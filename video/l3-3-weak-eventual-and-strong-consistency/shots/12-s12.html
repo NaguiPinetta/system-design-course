@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: the cost of strong consistency. Changes wait for confirmations (a timer runs while ticks come back);
+// during a partition some requests are refused: the C P behaviour from the last lesson.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = S3.mu;
+DRAW.title('the cost', A('The', 0) - 0.1);
+S3.badge('meet', A('cost') - 0.2);
+const R = S3.rep(A('cost') + 0.1, { d: 0.6 }), L = R.L;
+// changes take longer: write to all three, wait for each confirmation while a timer runs
+const w0 = A('Changes');
+[0, 1, 2].forEach((i) => R.w(i, w0 - 0.2 + i * 0.12));
+const SW = S3.stopwatch(250, 330, 56, w0 - 0.3, { w: 6 });
+WB.text('longer', 380, 300, A('longer,') - 0.1, { size: 46, color: mu });
+const ks = [A('wait') - 0.1, A('for') + 0.1, A('confirmations.') + 0.3];
+[0, 1, 2].forEach((i) => { DRAW.tick(1080, R.mid(i) - 30, ks[i], { w: 7 }); R.set(i, ks[i] - 0.2, 'new'); });
+const sw1 = ks[2] + 0.3;
+// during a network partition: a break between copy two and copy three
+const pt = A('partition,');
+S3.zigzag(700, 590, 1260, 590, A('network') - 0.1, { w: 8, amp: 20, n: 10, dur: 0.6 });
+WB.text('partition', 1380, 480, pt - 0.1, { align: 'center', size: 44 });
+// some requests have to be refused
+const rq = A('requests');
+WB.arrow(1600, 590, 1090, 745, rq - 0.3, 0.5, { w: 6, head: 20 });
+DRAW.cross(1345, 668, 26, A('refused.') - 0.3, { w: 9, color: 'var(--accent)' });
+WB.text('refused', 1380, 720, A('refused.'), { size: 46 });
+// the C P behaviour from the last lesson
+const cp = A('C P');
+WB.text('C P', 1680, 160, cp - 0.1, { align: 'center', size: 100 });
+WB.circle(1680, 222, 130, cp + 0.3, 0.6, { ry: 84, w: 8, color: 'var(--accent)', amp: 4 });
+WB.text('last lesson', 1680, 320, A('last') - 0.1, { align: 'center', size: 42, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-28 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(850, 190, 320, 580, A('wait'), { opacity: 0.3 });   // changes wait for confirmations: the ticks by each copy
+H_(1080, 560, 560, 240, A('have'), { opacity: 0.4 });   // some requests have to be refused
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  R.apply(t, 1);
+  SW.setAttribute('transform', `rotate(${(300 * prog(t, w0, sw1 - w0, 'linear')).toFixed(1)} 250 330)`);
+}});
+</script></body></html>

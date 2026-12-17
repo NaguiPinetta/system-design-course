@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: usage can mislead (three asks because two answers were bad); we need signals closer to usefulness.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = L94.mu;
+const t0 = Math.min(0.3, A('usage') - 0.4);
+L94.badge('helps', t0);
+// the usage meter
+WB.rect(1080, 220, 110, 480, t0 + 0.2, 0.6, { w: 6 });
+WB.text('usage', 1135, 716, A('usage') - 0.1, { align: 'center', size: 48 });
+const ml = WB.text('?', 1240, 180, A('mislead.') - 0.1, { size: 90, dur: 0.2 });
+// one person asks three times; the first two answers are bad
+const pp = A('People');
+L94.person(190, 330, 1.25, pp - 0.3, { w: 7 });
+const RY = [210, 410, 610], ts = [A('ask'), A('three') + 0.1, A('times') + 0.3];
+const fills = [];
+RY.forEach((y, k) => { const t = ts[k]; WB.seed(8100 + k);
+  L94.bubble(330, y, 170, 90, t - 0.2, { w: 5, text: '?', size: 50 });
+  WB.arrow(520, y + 45, 680, y + 45, t + 0.2, 0.3, { w: 5, head: 16 });
+  DRAW.doc(700, y - 10, 96, 116, t + 0.4, { w: 5, lines: 2 });
+  fills.push(WB.fill(1086, 700 - 4 - (k + 1) * 156, 98, 156, t + 0.1, 0.4, 'var(--tint)', { opacity: 0.45 })); });
+const fb = A('first'), bd = A('bad.');
+DRAW.cross(880, RY[0] + 45, 30, fb + 0.1, { w: 8 });
+DRAW.cross(880, RY[1] + 45, 30, bd - 0.2, { w: 8 });
+DRAW.tick(860, RY[2] + 40, bd + 0.4, { w: 8 });
+// closer to usefulness: a target
+const cl = A('closer'), uf = A('usefulness.');
+WB.arrow(1220, 460, 1440, 460, A('signals') - 0.1, 0.45, { w: 6, head: 22 });
+[120, 80, 40].forEach((r, k) => WB.circle(1600, 460, r, cl - 0.3 + k * 0.15, 0.4, { w: 6, amp: 1.5 }));
+WB.fill(1572, 432, 56, 56, uf, 0.3, 'var(--accent)', { opacity: 0.7, rx: 28 });
+WB.text('usefulness', 1600, 610, uf - 0.1, { align: 'center', size: 56, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1076, 216, 118, 488, A('mislead.') - 0.2, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(1460, 320, 280, 340, uf + 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(310, RY[0] - 20, 620, 360, bd - 0.2, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  ml.style.marginTop = (Math.sin(Math.max(0, t - A('mislead.')) * 6) * 8 * (1 - prog(t, A('mislead.'), 2, 'linear'))).toFixed(1) + 'px';
+}});
+</script></body></html>

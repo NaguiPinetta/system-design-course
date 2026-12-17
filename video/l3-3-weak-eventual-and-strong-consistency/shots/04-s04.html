@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the meeting. A table seen from above, a door nobody leaves by, every seat confirms; slow; one empty
+// seat makes it impossible; at the end everyone holds the same thing.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = S3.mu;
+DRAW.title('the meeting', A('The', 0) - 0.1);
+// the table and six people round it
+const TX = 820, TY = 540, m0 = A('meeting.');
+WB.circle(TX, TY, 300, m0 - 0.4, 0.7, { ry: 100, w: 7, amp: 2 });
+const SEATS = [[620, 420, -1], [820, 420, -1], [1020, 420, -1], [620, 830, 1], [820, 830, 1], [1020, 830, 1]];
+const seatG = SEATS.map(() => WB.group());
+SEATS.forEach(([x, y], k) => DRAW.person(x, y, m0 + 0.1 + k * 0.12, { s: 0.72, w: 6, parent: seatG[k] }));
+// nobody leaves: a door, crossed
+const d0 = A('Nobody');
+WB.rect(1440, 250, 180, 400, d0 - 0.2, 0.6, { w: 7 });
+WB.circle(1590, 460, 8, d0 + 0.3, 0.12, { w: 5 });
+WB.line(1400, 220, 1660, 680, A('leaves') + 0.1, 0.3, { w: 9, color: 'var(--accent)' });
+WB.line(1660, 220, 1400, 680, A('leaves') + 0.35, 0.3, { w: 9, color: 'var(--accent)' });
+// until everyone has heard and confirmed: a tick by each seat
+const k0 = A('everyone', 0) - 0.1, k1 = A('confirmed.') + 0.3;
+const tickG = SEATS.map(() => WB.group());
+SEATS.forEach(([x, y, d], k) => DRAW.tick(x + 40, y - 120, k0 + (k1 - k0) * k / 5, { w: 7, parent: tickG[k] }));
+// it's slow: a clock creeping
+const s0 = A('slow.');
+WB.circle(240, 760, 76, s0 - 0.3, 0.5, { w: 6 });
+const HAND = WB.group(); WB.line(240, 760, 240, 700, s0 + 0.1, 0.2, { w: 6, parent: HAND }); WB.circle(240, 760, 6, s0 + 0.2, 0.1, { w: 5 });
+WB.text('slow', 340, 726, s0 - 0.1, { size: 48, color: mu });
+// impossible if someone can't attend: one seat empties (dashed), then fills again when it ends
+const ca = A("can't"), back = A('ends,') - 0.2;
+const ghost = WB.group();
+for (let k = 0; k < 10; k++) { const a0 = (k / 10) * Math.PI * 2, a1 = a0 + Math.PI / 10;
+  WB.line(1020 + 22 * Math.cos(a0), 720 + 22 * Math.sin(a0), 1020 + 22 * Math.cos(a1), 720 + 22 * Math.sin(a1), ca - 0.2 + k * 0.03, 0.06, { w: 5, parent: ghost, amp: 0.2 }); }
+const gq = WB.text('?', 1020, 740, ca + 0.1, { align: 'center', size: 72 });
+// everyone knows exactly the same thing: the same page in front of every seat
+const sm = A('exactly') - 0.3, pageG = WB.group();
+SEATS.forEach(([x, y, d], k) => DRAW.doc(x * 0.82 + 820 * 0.18 - 22, d < 0 ? 466 : 556, 44, 56, sm + k * 0.1, { w: 4, lines: 2, parent: pageG }));
+const st = WB.text('same thing', 1275, 490, A('same') - 0.1, { align: 'center', size: 52, cls: 'accent' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-28 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(780, 520, 480, 400, A('someone'), { opacity: 0.27 });   // impossible if someone can't attend: the empty seat
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // hand: creeps slowly from "slow" to the end
+  HAND.setAttribute('transform', `rotate(${(140 * prog(t, s0, T - s0, 'linear')).toFixed(1)} 240 760)`);
+  const gone = prog(t, A('impossible') - 0.2, 0.5, 'inOutCubic') * (1 - prog(t, back, 0.5, 'inOutCubic'));
+  seatG[5].style.opacity = 1 - gone; tickG[5].style.opacity = 1 - gone;
+  ghost.style.opacity = gone; gq.style.opacity = gone;
+}});
+</script></body></html>

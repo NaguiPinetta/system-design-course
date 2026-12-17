@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: a reply to a prompt that skipped most of that. Left: a thin prompt; the four rules from s05 beside
+// it, three of them left out (dashed and crossed). Middle: the assistant. Right: the reply page that comes back.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu;
+// the assistant and the reply
+SC.bot(960, 420, 1.6, 0.15, { w: 6 });
+const rp = A('reply') - 0.3;
+WB.arrow(1090, 420, 1330, 420, rp, 0.3, { w: 6, head: 20 });
+DRAW.doc(1380, 250, 280, 360, rp + 0.2, { w: 6, lines: 0 });
+for (let k = 0; k < 6; k++) WB.line(1420, 330 + k * 44, 1420 + (k % 2 ? 150 : 190), 330 + k * 44, rp + 0.5 + k * 0.08, 0.15, { w: 4, color: mu });
+WB.text('reply', 1520, 630, rp + 0.4, { align: 'center', size: 50 });
+// the prompt: one short line
+const pm = A('prompt') - 0.4;
+DRAW.doc(140, 290, 200, 260, pm, { w: 6, lines: 1 });
+WB.text('prompt', 240, 570, pm + 0.3, { align: 'center', size: 50 });
+WB.arrow(480, 420, 820, 420, pm + 0.5, 0.3, { w: 6, head: 20 });
+// the rules: one kept, three skipped
+const sk = A('skipped') - 0.3;
+const RY = [240, 330, 420, 510];
+RY.forEach((y, k) => { const t0 = sk + k * 0.15;
+  if (k === 0) { WB.rect(384, y - 28, 56, 56, t0, 0.2, { w: 5 }); DRAW.tick(392, y, t0 + 0.2, { w: 6 }); }
+  else { SC.dashRect(384, y - 28, 56, 56, t0, 0.3, { w: 4, color: mu, dash: 10, gap: 8 }); DRAW.cross(412, y, 22, A('most') + (k - 1) * 0.2, { w: 6, color: 'var(--accent)' }); } });
+WB.text('rules', 412, 556, sk + 0.4, { align: 'center', size: 40, color: mu });
+MARK.T = T; const MK = WB.group(), H_ = MARK.hl;
+H_(370, 290, 90, 250, A('that.', 8) - 0.2, { hold: 0.6, opacity: 0.45, parent: MK });
+H_(1385, 300, 270, 300, A('that.', 8) + 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

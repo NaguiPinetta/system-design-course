@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: by directory. A lookup table (key | shard), each row pointing to a shard. Flexible: one key moves on
+// its own. But one more thing that must be fast and must never fail.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, F = SC.fader();
+WB.text('by directory', 960, 46, 0.1, { align: 'center', size: 60, cps: 18 });
+// the shards, in a column on the right
+const SXc = 1560, SYs = [170, 350, 530, 710], DW = 200, DH = 76;
+SYs.forEach((y, k) => DRAW.db(SXc, y, DW, DH, 0.7 + k * 0.25, { w: 6 }));
+// the lookup table: key | shard
+const TX = 120, TY = 200, TW = 560, RH = 76, RY = [1, 2, 3, 4].map((k) => TY + RH * k + RH / 2);
+const lt = A('lookup');
+SC.table(TX, TY, TW, 4, lt - 0.3, { rh: RH, cols: 0.5, step: 0.1 });
+WB.text('key', TX + TW * 0.25, TY + 10, lt + 0.3, { align: 'center', size: 42 });
+WB.text('shard', TX + TW * 0.75, TY + 10, lt + 0.5, { align: 'center', size: 42 });
+RY.forEach((y, k) => SC.key(TX + 90, y, 0.6, A('key') - 0.2 + k * 0.15, { w: 5 }));
+RY.forEach((y, k) => DRAW.db(TX + TW * 0.75, y - 20, 60, 30, A('lives') - 0.1 + k * 0.15, { w: 4 }));
+// each row points to its shard
+const MAP = [2, 0, 3, 1], ls = A('shard.');
+const OLD = F.group(A('flexible,') + 0.3, 0, 0.4);
+RY.forEach((y, k) => WB.arrow(TX + TW + 10, y, SXc - DW / 2 - 14, SYs[MAP[k]] + DH / 2, ls - 0.3 + k * 0.18, 0.35, { w: 5, head: 18, color: mu, parent: k === 3 ? OLD.g : undefined }));
+// flexible: the last key moves to another shard on its own
+const fx = A('flexible,');
+WB.arrow(TX + TW + 10, RY[3], SXc - DW / 2 - 14, SYs[3] + DH / 2, fx + 0.4, 0.4, { w: 6, head: 20 });
+const g3 = SC.glow(TX + 4, RY[3] - RH / 2 + 3, TW - 8, RH - 6, WB.group(), 4);
+// one more thing: it must be fast and must never fail
+MARK.T = T;
+MARK.hl(TX - 10, TY - 10, TW + 20, RH * 5 + 20, A('thing') - 0.2, { hold: 0.9, opacity: 0.25 });
+const fa = A('fast');
+SC.stopwatch(220, 760, 56, fa - 0.4, { w: 6 });
+WB.text('fast', 320, 730, fa - 0.1, { size: 46 });
+const nf = A('never');
+SC.warn(520, 760, 0.8, nf - 0.3, { w: 6 });
+WB.text('never fail', 600, 730, A('fail.') - 0.2, { size: 46 });
+WB.circle(TX + TW / 2, TY + RH * 2.5, 360, A('fail.') + 0.5, 0.6, { ry: 230, w: 6, amp: 4, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  g3.style.opacity = 0.4 * prog(t, fx - 0.1, 0.3) * (1 - prog(t, fx + 1.2, 0.4));
+}});
+</script></body></html>

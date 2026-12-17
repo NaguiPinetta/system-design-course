@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: the valet key in our pipeline, on the valet board. An answer with citations in the chat app; a click
+// asks the question service "may this person open doc 812?"; the same permission check as retrieval. Yes: a link
+// (read only, one file, five minutes). No: "not found". The browser fetches the file directly; the service never
+// touches the forty megabytes.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(2515);
+const T = NARR.words('s15').duration, mu = SC.mu, ac = 'var(--accent)', B = SC.B;
+const F = SC.fader();
+WB.text('our pipeline', 250, 50, 0.3, { align: 'center', size: 56, color: mu });
+WB.line(100, 122, 400, 122, 0.9, 0.4, { w: 5, color: mu });
+SC.board({ lap: 0.4 }, { lapLabel: 'chat app', d: 0.8 });
+// answers cite their sources: lines and citation chips on the screen
+const an = A('answers') - 0.2;
+[0, 1, 2].forEach((k) => WB.line(B.lx + 24, B.ly + 64 + k * 30, B.lx + (k === 2 ? 130 : 170), B.ly + 64 + k * 30, an + k * 0.15, 0.2, { w: 4, color: mu }));
+const ci = A('cite') - 0.1;
+[[B.lx + 186, B.ly + 52], [B.lx + 150, B.ly + 112]].forEach(([x, y], k) => WB.rect(x, y, 46, 26, ci + k * 0.2, 0.25, { w: 4 }));
+WB.fill(B.lx + 152, B.ly + 114, 42, 22, A('sources.') + 0.2, 0.3, 'var(--tint)', { opacity: 0.4 });
+WB.fill(B.lx + 188, B.ly + 54, 42, 22, A('sources.'), 0.3, 'var(--tint)', { opacity: 0.4 });
+const ck = A('clicks') - 0.2;
+WB.fill(B.lx + 188, B.ly + 54, 42, 22, ck + 0.2, 0.3, 'var(--tint)', { opacity: 0.6 });
+WB.poly([[B.lx + 210, B.ly + 66], [B.lx + 214, B.ly + 112], [B.lx + 226, B.ly + 100], [B.lx + 240, B.ly + 120], [B.lx + 248, B.ly + 114], [B.lx + 234, B.ly + 94], [B.lx + 250, B.ly + 90], [B.lx + 210, B.ly + 66]], ck, 0.4, { w: 4, amp: 0.3 });
+// the chat app asks the question service
+const as = A('asks') - 0.3;
+SC.board({ srv: A('question') - 0.6, sto: A('question') - 0.2 }, { srvLabel: 'question service', d: 0.8 });
+const Q = F.group(A('yes,') - 0.3);
+WB.arrow(B.via[3][0] + 10, B.via[3][1] + 10, B.via[2][0], B.via[2][1], as, 0.4, { w: 5, head: 20, parent: Q.g });
+SC.bubble(90, 180, 640, 100, A('may') - 0.4, { parent: Q.g, right: true });
+Q.text('may this person open doc 812?', 410, 204, A('may') - 0.1, { align: 'center', size: 40 });
+// the same permission check as retrieval
+const sm = A('same') - 0.3;
+SC.check(1165, 315, 1, A('runs') - 0.3, A('check') - 0.1, {});
+WB.text('same check as retrieval', B.sc[0], B.sy + B.sh + 24, sm, { align: 'center', size: 40, color: mu });
+// yes: a link, read only, one file, five minutes
+const ys = A('yes,') - 0.1;
+WB.rect(90, 160, 640, 300, A('returns') - 0.3, 0.6, { w: 6 });
+WB.text('if yes', 640, 170, ys + 0.1, { align: 'center', size: 38, color: mu });
+SC.link(160, 224, 0.9, A('link') - 0.3, { w: 6 });
+WB.text('read only', 230, 196, A('read') - 0.1, { size: 46 });
+DRAW.doc(130, 300, 72, 96, A('one') - 0.3, { w: 5 });
+WB.text('one file', 166, 404, A('file,') - 0.2, { align: 'center', size: 36, color: mu });
+const hand = SC.clock(450, 340, 50, A('valid') - 0.3, { w: 6 });
+WB.text('five minutes', 450, 400, A('five') - 0.1, { align: 'center', size: 38 });
+// no: not found, without even confirming the file exists
+const no = A('no,') - 0.2;
+WB.arrow(B.sx + B.sw + 20, B.sy + 60, 1360, B.sy + 60, no, 0.35, { w: 5, head: 18 });
+WB.text('if no', 1250, 200, no + 0.1, { align: 'center', size: 38, color: mu });
+WB.rect(1370, 230, 280, 80, A('not') - 0.3, 0.4, { w: 6 });
+WB.text('not found', 1510, 240, A('not') - 0.1, { align: 'center', size: 46, cls: 'accent' });
+const cf = A('confirm') - 0.3;
+SC.bubble(1690, 380, 90, 90, cf, { w: 5, color: mu });
+WB.text('?', 1735, 380, cf + 0.3, { align: 'center', size: 64, dur: 0.2 });
+DRAW.cross(1735, 425, 40, A('exists.') - 0.1, { w: 7 });
+// the browser fetches the file directly; the service never touches the forty megabytes
+const fe = A('fetches') - 0.3;
+WB.arrow(B.direct[1][0], B.direct[1][1], B.direct[0][0], B.direct[0][1], fe, 0.6, { w: 6, head: 22, color: ac });
+const file = SC.fileTok(WB.group(), { w: 130, h: 140, label: '40 MB', size: 34 });
+const bk = A('directly.') - 0.2;
+const nt = A('never') - 0.3;
+SC.noEntry(B.sc[0], B.sc[1] + 6, 96, nt, { w: 8 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(80, 150, 660, 320, A('read') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(80, 150, 330, 320, A('valid') - 0.1, { hold: 0.6, opacity: 0.65, parent: MK });
+MARK.hl(360, 150, 380, 320, A('minutes.') + 0.2, { hold: 0.6, opacity: 0.55, parent: MK });
+MARK.hl(1150, 160, 560, 160, A('no,') - 0.1, { hold: 0.6, opacity: 0.75, parent: MK });
+MARK.hl(120, 520, 360, 260, A('cite') - 0.1, { hold: 0.6, opacity: 0.55, parent: MK });
+MARK.hl(1180, 170, 500, 140, A('found,') + 0.1, { hold: 0.6, opacity: 0.72, parent: MK });
+MARK.hl(1440, 330, 420, 300, A('confirm') - 0.1, { hold: 0.6, opacity: 0.55, parent: MK });
+MARK.hl(120, 520, 360, 260, A('fetches') - 0.1, { hold: 0.6, opacity: 0.55, parent: MK });
+MARK.hl(120, 540, 340, 240, A('citation,') - 0.2, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(80, 170, 660, 130, A('twelve?') + 0.3, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(780, 380, 360, 90, A('retrieval.') - 0.1, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(800, 160, 330, 260, A('megabytes.') + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  SC.spin(hand, 450, 340, t > A('five') ? Math.min(1, (t - A('five')) / 3) * 300 : 0);
+  SC.track(file, [[bk, B.direct[0][0] - 40, B.direct[0][1] - 80, 0], [bk + 0.15, B.direct[0][0] - 40, B.direct[0][1] - 80, 1], [bk + 2.0, B.direct[1][0] + 80, B.direct[1][1] - 80, 1]], t);
+}});
+</script></body></html>

@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: the document workers' versions. Left: a worker fetches pages from a source one at a time, the hourglass
+// running for each page before the next one starts. Right: a big tokenizer (a heavy book) loaded again next to
+// every single document.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(119);
+const T = NARR.words('s19').duration, mu = SC.mu;
+SC.worker(660, 600, 0.2, { s: 1.4, w: 7 });
+DRAW.title('document workers', A('document') - 0.5);
+WB.line(960, 220, 960, 840, 1.5, 0.5, { w: 4, color: mu });
+// left: pages fetched one at a time, waiting for each
+const fe = A('Fetching');
+DRAW.box(100, 280, 300, 230, null, fe - 0.6, { w: 6 });
+WB.line(100, 330, 400, 330, fe - 0.2, 0.2, { w: 4 });
+[0, 1, 2].forEach((k) => WB.circle(125 + k * 24, 305, 6, fe - 0.1 + k * 0.05, 0.1, { w: 3 }));
+WB.text('source', 250, 530, A('source') - 0.1, { align: 'center', size: 44 });
+const sand = SC.hourglass(800, 380, 44, A('waiting') - 0.4, { w: 6 });
+WB.text('one at a time', 480, 680, A('one') - 0.1, { align: 'center', size: 46 });
+const PG = [0, 1, 2, 3, 4].map(() => SC.token(WB.group(), 1.6));
+const LOOP = 1.6, f0 = A('pages') - 0.2;
+// right: a big tokenizer loaded for every document
+const lo = A('loading'), tk = A('tokenizer');
+const DX = [1100, 1370, 1640];
+DX.forEach((x, k) => { const t0 = tk - 0.4 + k * 0.6;
+  DRAW.doc(x - 60, 300, 100, 130, t0, { w: 5 });
+  SC.book(x + 50, 240, 95, 210, t0 + 0.4, { w: 7 });
+  WB.fill(x + 54, 244, 87, 202, t0 + 0.6, 0.3, 'var(--tint)', { opacity: 0.4 }); });
+WB.text('tokenizer', 1390, 480, tk, { align: 'center', size: 48, cls: 'accent' });
+WB.text('for every document', 1390, 560, A('every') - 0.1, { align: 'center', size: 46 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1150, 270, 520, 190, A('document', 20) + 0.2, { hold: 0.9, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // a page travels from the source to the worker; the next waits for the hourglass
+  PG.forEach((g, k) => { const t1 = f0 + k * LOOP; SC.fly(g, t, t1, t1 + 0.5, [400, 420], [565, 420], t1 + LOOP - 0.1); });
+  sand(t, t > f0 ? ((t - f0 - 0.5) / LOOP + 1) % 1 : 0);
+}});
+</script></body></html>

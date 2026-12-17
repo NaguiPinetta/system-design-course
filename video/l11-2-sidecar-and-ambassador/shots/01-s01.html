@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the rally car seen from above. The driver watches the road; the co-driver beside her reads the notes,
+// keeps time and talks to the organisers. Same car: it starts and stops with it. A new driver: same co-driver.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = S11.mu, ac = 'var(--accent)';
+const CX = 720, CY = 440;
+// the road edges scroll past (the car is moving)
+const ROAD = WB.group();
+for (let k = 0; k < 18; k++) { const x = -120 + k * 130; WB.line(x, 190, x + 70, 190, 0.1 + k * 0.03, 0.12, { w: 5, color: mu, parent: ROAD });
+  WB.line(x, 690, x + 70, 690, 0.15 + k * 0.03, 0.12, { w: 5, color: mu, parent: ROAD }); }
+// the car (moves a little when it starts and stops)
+const CAR = WB.group(), F = SC.fader(), LB = F.group();
+const pos = S11.car(CX, CY, 0.2, { parent: CAR });
+WB.fill(CX - 372, CY - 162, 592, 324, A('same car') - 0.1, 0.6, 'var(--tint)', { opacity: 0.16, parent: CAR });
+[-22, 22].forEach((d, k) => WB.line(CX + 250, CY + d, CX + 375, CY + d, 1.0 + k * 0.1, 0.25, { w: 5, color: mu, parent: CAR }));   // bonnet stripes
+// the driver: head, steering wheel, eyes on the road
+const [dx, dy] = pos.driver, [cx2, cy2] = pos.co;
+const DRV = WB.group(); CAR.appendChild(DRV);
+const d0 = A('driver') - 0.2;
+S11.seat(dx, dy, d0, { parent: DRV });
+WB.circle(pos.wheel[0], pos.wheel[1], 12, d0 + 0.3, 0.3, { ry: 46, w: 6, parent: CAR });
+LB.text('driver', 520, dy - 32, d0 + 0.2, { align: 'center', size: 46 });
+SC.dashArrow(dx + 150, dy, 1330, dy, A('focuses') - 0.1, 0.6, { w: 5, color: mu, parent: CAR });
+LB.text('road', 1420, dy - 30, A('road') - 0.2, { align: 'center', size: 46, color: mu });
+// a second driver (same seat, a cap): "whoever is driving"
+const DRV2 = WB.group(); CAR.appendChild(DRV2);
+const wh = A('whoever');
+WB.circle(dx, dy, 36, wh - 0.1, 0.3, { w: 7, parent: DRV2 });
+WB.path(`M${dx - 30} ${dy - 22} Q${dx} ${dy - 50} ${dx + 30} ${dy - 22}`, wh + 0.15, 0.25, { w: 7, parent: DRV2 });
+WB.poly([[dx + 20, dy - 30], [dx + 62, dy - 20], [dx + 62, dy + 20], [dx + 20, dy + 30]], wh + 0.35, 0.3, { w: 7, parent: DRV2, amp: 0.6 });
+// the co-driver beside her (accent: the helper this lesson is about)
+const c0 = A('co-driver') - 0.2;
+S11.seat(cx2, cy2, c0, { parent: CAR, color: ac });
+LB.text('co-driver', 520, cy2 - 32, c0 + 0.2, { align: 'center', size: 46, cls: 'accent' });
+// her three jobs, in a row under the car
+const n0 = A('reads');
+DRAW.doc(cx2 + 60, cy2 - 40, 60, 76, n0 - 0.2, { w: 5, parent: CAR, lines: 2 });
+DRAW.doc(330, 720, 100, 130, n0, { w: 6, lines: 0 });
+WB.path(`M350 830 Q340 790 375 790 Q410 790 395 760 Q385 742 405 740`, n0 + 0.5, 0.4, { w: 5, color: mu });
+WB.circle(352, 830, 7, n0 + 0.9, 0.12, { w: 5 });
+LB.text('route notes', 450, 760, n0 + 0.2, { size: 46 });
+const k0 = A('keeps time');
+S11.stopwatch(840, 790, 54, k0 - 0.2, { w: 6 });
+LB.text('time', 914, 760, k0 + 0.2, { size: 46 });
+// talks to the organisers: waves from her side to a marshal with a flag
+const o0 = A('talks');
+[0, 1, 2].forEach((k) => WB.path(`M${1150 + k * 36} ${cy2 - 40 - k * 12} Q${1172 + k * 36} ${cy2} ${1150 + k * 36} ${cy2 + 40 + k * 12}`, o0 - 0.1 + k * 0.12, 0.25, { w: 5, color: mu }));
+DRAW.person(1560, 640, A('organisers') - 0.3, { w: 7 });
+WB.line(1596, 556, 1630, 380, A('organisers') + 0.2, 0.25, { w: 6 });
+WB.poly([[1630, 380], [1730, 400], [1630, 440]], A('organisers') + 0.4, 0.3, { w: 6, closed: true, amp: 0.8 });
+WB.fill(1636, 390, 70, 40, A('organisers') + 0.6, 0.4, 'var(--tint)', { opacity: 0.4 });
+LB.text('organisers', 1560, 706, A('organisers'), { align: 'center', size: 46 });
+// the driver never has to learn timekeeping: a thought with a crossed-out stopwatch
+const tk = A('never');
+WB.circle(dx + 60, dy - 120, 9, tk - 0.3, 0.15, { w: 5 });
+WB.circle(dx + 90, dy - 160, 14, tk - 0.2, 0.15, { w: 5 });
+WB.circle(dx + 210, 110, 120, tk - 0.1, 0.5, { ry: 58, w: 5, amp: 3 });
+S11.stopwatch(dx + 210, 118, 30, tk + 0.3, { w: 5 });
+DRAW.cross(dx + 210, 112, 44, A('timekeeping') - 0.1, { w: 9, color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(300, 700, 1020, 170, A('does the same job') - 0.05, { hold: 0.7, opacity: 0.18, parent: MK });
+// speed of the car: rolling, stops on "stops", rolls again on "does"
+const s1 = A('stops'), s2 = A('does the same');
+const v = (t) => 1 - prog(t, s1 - 0.1, 0.5, 'inOutCubic') + prog(t, s2 - 0.4, 0.8, 'inOutCubic');
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  let off = 0; for (let u = 0; u < t; u += 1 / 30) off += v(u) * 9;
+  ROAD.setAttribute('transform', `translate(${(-(off % 130)).toFixed(1)} 0)`);
+  // the car lurches forward when it starts, sits back when it stops
+  const lurch = 18 * Math.sin(Math.PI * prog(t, A('starts') - 0.1, 0.6)) - 14 * Math.sin(Math.PI * prog(t, s1 - 0.1, 0.6));
+  CAR.setAttribute('transform', `translate(${lurch.toFixed(1)} 0)`);
+  DRV.style.opacity = 1 - prog(t, wh - 0.4, 0.3);
+}});
+</script></body></html>

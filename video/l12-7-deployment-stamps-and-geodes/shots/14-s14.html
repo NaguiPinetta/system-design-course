@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: our pipeline: the honest default is one deployment; a bulkhead between the two paths plus a warm standby.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration; MARK.T = T;
+const mu = 'var(--muted)', ac = 'var(--accent)';
+WB.text('our pipeline', 690, 30, A('So') - 0.1, { align: 'center', size: 64, cps: 18 });
+// the pipeline: document path (top row) and question path (bottom row)
+const R1 = ['collect', 'clean', 'chunk', 'embed', 'index'], X1 = (k) => 150 + k * 220;
+R1.forEach((s, k) => { const t0 = A('pipeline') - 0.3 + k * 0.18; WB.rect(X1(k), 270, 190, 80, t0, 0.35, { w: 5 });
+  WB.text(s, X1(k) + 95, 284, t0 + 0.2, { align: 'center', size: 38 });
+  if (k) WB.arrow(X1(k) - 28, 310, X1(k) - 4, 310, t0 + 0.2, 0.15, { w: 4, head: 12 }); });
+const R2 = ['question', 'retrieve', 'answer'], X2 = (k) => 590 + k * 220;
+R2.forEach((s, k) => { const t0 = A('pipeline') + 0.6 + k * 0.18; WB.rect(X2(k), 500, 190, 80, t0, 0.35, { w: 5 });
+  WB.text(s, X2(k) + 95, 514, t0 + 0.2, { align: 'center', size: 38 });
+  if (k) WB.arrow(X2(k) - 28, 540, X2(k) - 4, 540, t0 + 0.2, 0.15, { w: 4, head: 12 }); });
+SC.dashArrow(X1(4) + 60, 356, X2(1) + 120, 494, A('pipeline') + 1.0, 0.4, { w: 4, color: mu });
+// the honest default: one deployment
+WB.rect(120, 220, 1140, 400, A('default') - 0.2, 0.8, { w: 7 });
+WB.text('one deployment', 690, 130, A('one deployment') - 0.1, { align: 'center', size: 50 });
+SC.tick(1180, 150, A('deployment') + 0.3, { s: 1.3, w: 8 });
+// one company, one region, one small team
+S.office(220, 860, 0.9, A('company') - 0.3, { w: 6 });
+WB.text('one company', 290, 770, A('company') + 0.1, { size: 42 });
+S.pin(640, 800, 1.3, A('region') - 0.3, { w: 6 });
+WB.text('one region', 700, 770, A('region') + 0.1, { size: 42 });
+[1000, 1060, 1120].forEach((x, k) => DRAW.person(x, 860, A('small') - 0.3 + k * 0.1, { s: 0.55, w: 5 }));
+WB.text('small team', 1170, 770, A('team') - 0.1, { size: 42 });
+// a bulkhead between the two paths
+WB.line(140, 430, 1240, 430, A('bulkhead') - 0.1, 0.6, { w: 9, color: ac });
+[...Array(12)].forEach((_, k) => WB.line(170 + k * 90, 446, 200 + k * 90, 416, A('between') + k * 0.04, 0.1, { w: 4, color: ac }));
+WB.text('bulkhead', 140, 440, A('bulkhead') + 0.3, { size: 40, color: mu });
+// plus a warm standby
+SC.dashRect(1370, 260, 430, 320, A('warm') - 0.3, 0.8, { w: 5, color: mu });
+[0, 1].forEach((r) => [0, 1, 2].forEach((c) => WB.rect(1400 + c * 135, 310 + r * 130, 100, 60, A('standby') + (r * 3 + c) * 0.06, 0.2, { w: 4, color: mu })));
+WB.text('warm standby', 1585, 590, A('standby') + 0.1, { align: 'center', size: 44 });
+S.flame(1826, 290, 0.45, A('warm') - 0.1, { w: 5 });
+// most of the protection for a fraction of the cost
+SC.shield(1500, 770, 1.3, A('protection') - 0.4, { w: 6 });
+SC.tick(1478, 768, A('protection') + 0.1, { s: 0.8, w: 6 });
+SC.coin(1690, 780, 34, A('fraction') - 0.1, { w: 5 });
+WB.text('a fraction', 1690, 822, A('cost') - 0.2, { align: 'center', size: 38, color: mu });
+const MK = WB.group();
+const TT = (t0, x, y, w, h, hold = 0.6) => MARK.hl(x, y, w, h, t0, { hold, opacity: Math.min(0.45, 66000 / (w * h)), parent: MK });
+TT(A('default') + 0.4, 120, 220, 1140, 400);
+TT(A('company') + 0.2, 150, 690, 400, 180);
+TT(A('region') + 0.2, 580, 690, 350, 180);
+TT(A('team') + 0.2, 950, 690, 400, 180);
+TT(A('bulkhead') + 0.4, 130, 400, 1120, 70);
+TT(A('warm') + 0.3, 1370, 260, 430, 320);
+TT(A('protection') + 0.2, 1440, 690, 320, 160);
+TT(A('cost') + 0.2, 1620, 730, 200, 140);
+MARK.hl(140, 260, 1100, 100, A('document') - 0.1, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(570, 490, 680, 100, A('question') - 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); S.render(t); MARK.marks(t); } });
+</script></body></html>

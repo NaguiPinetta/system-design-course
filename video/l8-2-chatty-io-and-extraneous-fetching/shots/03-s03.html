@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the opposite mistake. The same house and walker; a thought of one lemon. A whole fruit stall is
+// bought and pushed home in one trip (one tally mark), heavy (the walker sags, the stall wobbles), and most of
+// the fruit flies into a bin; only the lemon is kept (ringed).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s03').duration, mu = SC.mu;
+const F = SC.fader();
+const GY = 800;
+DRAW.title('the opposite mistake', 0.2, { size: 60, y: 46 });
+SC.house(300, GY, 300, 0.4);
+const W = SC.walker(0.8, { s: 0.95 });
+// the thought: one lemon
+const nd = A('need'), lm = A('lemon,');
+SC.thought(600, 300, 120, 80, 540, 600, nd - 0.3);
+SC.lemon(600, 300, 0.9, lm - 0.3);
+WB.text('one lemon', 600, 400, lm, { align: 'center', size: 42 });
+// the stall (a group that moves), its fruits
+const S = F.group();
+const sx = 1180, sy = 720, sw = 520, sh = 100, wh = A('whole');
+const slots = SC.stall(sx, sy, sw, sh, wh - 0.4, S.o());
+S.text('fruit stall', sx + sw / 2, sy + 16, A('stall') - 0.1, { align: 'center', size: 44 });
+const FR = slots.map((s, k) => ({ el: SC.fruit(S.g, 17, k % 3), x: s[0], y: s[1], t: A('fruit') - 0.2 + k * 0.05 }));
+const KEEP = 9;   // the one lemon among them
+FR[KEEP].el.remove();
+const lemonG = WB.group(); S.g.appendChild(lemonG);
+SC.lemon(FR[KEEP].x, FR[KEEP].y - 4, 0.42, A('fruit') + 0.2, { parent: lemonG, w: 5 });
+// buy it, push it home
+const by = A('buy'), ca = A('carry'), hm = A('home,') + 0.6, DX = -420;
+WB.text('“just in case”', 1440, 300, A('just') - 0.1, { align: 'center', size: 48, color: mu });
+// one trip: a single tally mark
+const on = A('One', 22);
+WB.line(900, 180, 900, 250, on - 0.1, 0.15, { w: 6 });
+WB.text('one trip', 1040, 186, on + 0.1, { align: 'center', size: 46 });
+// heavy
+const hv = A('heavy');
+WB.text('heavy', 1020, 420, hv, { align: 'center', size: 50, cls: 'accent' });
+[[640, 640], [630, 690], [770, 650]].forEach(([x, y], k) => WB.line(x, y, x + (k === 2 ? 22 : -22), y + (k === 2 ? -14 : 14), hv + 0.2 + k * 0.08, 0.12, { w: 5 }));
+// the bin, and most of the fruit going into it
+const ms = A('most');
+SC.bin(1640, GY, 170, ms - 0.5);
+WB.text('most of it', 1640, GY + 14, ms + 0.1, { align: 'center', size: 42, color: mu });
+const gs = A('goes') - 0.3, last = T - 1.5;
+const fly = FR.map((f, k) => k).filter((k) => k !== KEEP);
+fly.forEach((k, i) => { FR[k].go = gs + (last - gs) * i / fly.length; });
+// the kept lemon ringed at the end
+const bn = A('bin.');
+const ring = { el: null };
+const keepX = FR[KEEP].x + DX, keepY = FR[KEEP].y - 4;
+WB.circle(keepX, keepY, 46, bn - 0.1, 0.5, { w: 6, ry: 36, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  // stall position and wobble
+  const m = prog(t, ca, hm - ca, 'inOutSine'), heavyK = prog(t, hv - 0.2, 0.4);
+  const wob = Math.sin(t * 7) * 2.5 * m * (1 - prog(t, hm, 0.4)) + heavyK * Math.sin(t * 5) * 1.2;
+  S.g.setAttribute('transform', `translate(${(DX * m).toFixed(1)} 0) rotate(${wob.toFixed(2)} ${sx + sw / 2} ${sy + sh})`);
+  S.els.forEach((el) => (el.style.translate = `${(DX * m).toFixed(1)}px 0px`));
+  // walker: to the stall, then pushing it home; sags once it is heavy
+  const toStall = prog(t, by - 0.2, 1.0, 'inOutSine');
+  const wx = 560 + (1110 - 560) * toStall + DX * m;
+  const sag = heavyK * (4 + 3 * Math.sin(t * 6));
+  SC.place(W, wx, GY + (toStall > 0 && toStall < 1 ? SC.bob(toStall) : 0) + sag, 1, 1, -8 * m * (1 - 0.4 * heavyK) - 6 * heavyK);
+  // fruits: pop in, then fly to the bin (bin coordinates are outside the moving group, so undo the shift)
+  FR.forEach((f, k) => { if (k === KEEP) return;
+    const pop = prog(t, f.t, 0.25, 'outBack');
+    if (f.go == null || t < f.go) { SC.place(f.el, f.x, f.y, pop > 0 ? 1 : 0, Math.max(0.01, pop)); return; }
+    const p = prog(t, f.go, 0.6, 'inOutSine'), bx = 1640 - DX * m - 20 + (k % 5) * 10, by2 = GY - 120;
+    const [x, y] = SC.arcAt(f.x, f.y, bx, by2, -260, p);
+    SC.place(f.el, x, y, p < 1 ? 1 : 0, 1, p * 220); });
+}});
+</script></body></html>

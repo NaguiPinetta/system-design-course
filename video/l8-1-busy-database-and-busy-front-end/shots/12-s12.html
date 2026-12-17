@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: the busy front end. Heading. The front end is the service that receives people's requests and answers
+// them: people on the left, arrows in and back, a service box with worker slots. In our pipeline: the question
+// service. It's busy when it does heavy work itself (kettlebell in a slot, gear spinning) while people wait.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu;
+DRAW.title('busy front end', 0.3, { size: 64, y: 40 });
+const SX = 760, SY = 250, SW = 560, SH = 400;
+const fe = A('front', 7);
+const slots = SC.svc(SX, SY, SW, SH, 4, A('busy', 0) - 0.1, { w: 8, sh: 170 });
+WB.text('front end', SX + SW / 2, SY + 30, fe - 0.1, { align: 'center', size: 46 });
+const PY = [370, 600, 830], PX = 230;
+const pp = A("people's");
+PY.forEach((y, k) => SC.person(PX, y, pp - 0.5 + k * 0.2, { s: 0.7 }));
+const rq = A('requests');
+PY.forEach((y, k) => WB.arrow(PX + 60, y - 100, SX - 20, SY + 120 + k * 90, rq - 0.2 + k * 0.15, 0.35, { w: 5, head: 18 }));
+const an = A('answers');
+PY.forEach((y, k) => WB.arrow(SX - 20, SY + 160 + k * 90, PX + 60, y - 60, an - 0.1 + k * 0.15, 0.35, { w: 5, head: 18, color: mu }));
+const qs = A('question');
+WB.text('question service', SX + SW / 2, SY + SH + 16, qs - 0.2, { align: 'center', size: 46, cls: 'accent' });
+WB.text('our pipeline', SX + SW / 2, SY + SH + 80, A('pipeline,') - 0.2, { align: 'center', size: 38, color: mu });
+// heavy work inside, while people wait
+const hv = A('heavy');
+const [x0, y0, w0, h0] = slots[0];
+SC.kettle(x0 + w0 / 2, y0 + h0 / 2 + 14, 0.7, hv - 0.3, { w: 5 });
+const [x1, y1, w1, h1] = slots[1];
+const spin = SC.gear(x1 + w1 / 2, y1 + h1 / 2, 34, A('slow,') - 0.2, { d: 0.6 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(SX - 6, SY - 6, SW + 12, SH + 12, A('service', 0) - 0.2, { hold: 0.8, opacity: 0.25, parent: MK });
+MARK.hl(SX - 6, SY - 6, SW + 12, SH + 12, A('itself') - 0.1, { hold: 0.9, opacity: 0.25, parent: MK });
+const wt = A('wait.');
+const sand = PY.map((y, k) => SC.hourglass(PX - 120, y - 80, 36, wt - 0.5 + k * 0.15, { w: 5 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); SC.kbs(t); MARK.marks(t);
+  spin(prog(t, A('slow,'), T, 'linear') * T * 120);
+  sand.forEach((f, k) => f(t, prog(t, wt + k * 0.15, 2.5, 'linear')));
+}});
+</script></body></html>

@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the problem. Retries handle brief faults. A service is down for minutes: each call waits for its
+// time-out, fails, is retried. The person stares at a spinner for twenty seconds, then an error. Each waiting call
+// holds a worker. The extra calls pile onto the failing service while it tries to recover.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(303);
+const T = NARR.words('s03').duration, mu = S12.mu, ac = 'var(--accent)';
+S10.strip(0.1, 0, { hiAt: A('problem') - 0.1 });
+// person with a laptop, the app with four workers, the service
+DRAW.person(150, 770, 0.6, { s: 0.9, w: 6 });
+const scr = DRAW.laptop(240, 560, 210, 130, 0.9, { w: 6 });
+const AX = 540, AY = 380, AW = 320, AH = 330;
+WB.rect(AX, AY, AW, AH, 1.2, 0.5, { w: 6 });
+WB.text('app', AX + AW / 2, AY + 12, 1.5, { align: 'center', size: 46 });
+const SY = [470, 528, 586, 644];
+SY.forEach((y, k) => WB.rect(AX + 40, y, AW - 80, 44, 1.6 + k * 0.1, 0.3, { w: 4, color: mu }));
+WB.text('workers', AX + AW / 2, AY + AH + 10, 2.0, { align: 'center', size: 40, color: mu });
+WB.arrow(AX + AW + 10, 450, 1370, 450, 1.8, 0.4, { w: 5, head: 18 });
+const CX = 1600, CY = 440, CG = WB.group();
+DRAW.cloud(CX, CY, A('part') - 0.2, { r: 2.1, w: 7, parent: CG });
+WB.text('service', CX, CY + 74, A('part'), { align: 'center', size: 42 });
+DRAW.cross(CX, CY + 4, 40, A('down') - 0.1, { w: 9, color: ac, parent: CG });
+// down for minutes: a clock whose hand keeps turning
+const hand = SC.clock(CX, 690, 62, A('minutes,') - 0.3, { w: 6 });
+WB.text('minutes', CX + 90, 650, A('minutes,') + 0.1, { size: 40, color: mu });
+// retries handle brief faults
+const rt = A('Retries');
+SC.again(1010, 250, 44, rt - 0.1, { w: 6 });
+WB.text('brief', 1080, 214, A('brief') - 0.1, { size: 44 });
+DRAW.tick(1190, 236, A('faults.') - 0.1, { w: 7 });
+const FR = WB.group(); // (fades with the first call's props)
+// one call waits for its time-out (hourglass), fails (cross), is retried
+const TK = WB.group(), call = S11.token(TK, { r: 15 });
+const w0 = A('every') - 0.1, wt = A('waits'), fl = A('fails,'), rr = A('retried.');
+S10.hourglass(1290, 360, 0.6, wt - 0.2, { w: 5, parent: FR });
+const CR = WB.group(); DRAW.cross(1300, 450, 18, fl - 0.1, { w: 7, parent: CR });
+// spinner, twenty seconds, then an error on the laptop
+const SPX = scr.x + scr.w / 2, SPY = scr.y + scr.h / 2;
+const spin = S12.spinner(SPX, SPY, 30, A('spinner') - 0.2, { w: 6 });
+WB.text('20 s', 345, 470, A('twenty') - 0.1, { align: 'center', size: 48 });
+const ER = WB.group();
+WB.poly([[SPX, SPY - 44], [SPX + 46, SPY + 36], [SPX - 46, SPY + 36]], A('error.') - 0.2, 0.35, { w: 6, closed: true, color: ac, parent: ER, amp: 0.8 });
+WB.line(SPX, SPY - 16, SPX, SPY + 10, A('error.') + 0.1, 0.12, { w: 6, color: ac, parent: ER });
+WB.circle(SPX, SPY + 24, 2, A('error.') + 0.2, 0.1, { w: 6, color: ac, parent: ER });
+// each waiting call holds a worker: the slots fill one by one, a stuck dot in each
+const hw = A('holds') - 0.4;
+SY.forEach((y, k) => WB.fill(AX + 44, y + 4, AW - 88, 36, hw + k * 0.3, 0.4, 'var(--tint)', { opacity: 0.45 }));
+const stuck = SY.map(() => S11.token(TK, { r: 11 }));
+// extra calls land on the failing part; it tries to recover
+const ex = A('extra') - 0.2, flood = [0, 1, 2, 3, 4, 5, 6, 7].map(() => S11.token(TK, { r: 11 }));
+S11.heart(CX + 160, CY - 120, 0.7, A('recover.') - 0.4, { w: 5 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(AX, AY, AW, AH, A('worker.') + 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.spin(hand, CX, 690, 360 * Math.max(0, t - A('minutes,')) / 3);
+  // the one call: out to the service, waits, fails, back, out again
+  SC.track(call, [[w0, AX + AW + 20, 450, 0], [w0 + 0.1, AX + AW + 20, 450, 1], [wt + 0.1, 1300, 450, 1], [fl, 1300, 450, 1], [rr - 0.3, AX + AW + 20, 450, 1],
+    [rr + 0.6, 1300, 450, 1], [A('People'), 1300, 450, 1], [A('People') + 0.4, 1300, 450, 0]], t);
+  CR.style.opacity = prog(t, fl - 0.1, 0.1) * (1 - prog(t, rr - 0.4, 0.3)) + prog(t, A('People') - 0.6, 0.2) * (1 - prog(t, A('People') + 0.2, 0.3));
+  FR.style.opacity = 1 - prog(t, A('People') + 0.2, 0.5);
+  spin.style.opacity = 1 - prog(t, A('error.') - 0.3, 0.3);
+  SC.spin(spin, SPX, SPY, 300 * t);
+  stuck.forEach((g, k) => SC.place(g, AX + AW / 2, SY[k] + 22, prog(t, hw + 0.2 + k * 0.3, 0.2)));
+  // the flood: dots stream to the service and bump into it; the cloud shakes
+  flood.forEach((g, i) => { const ts = ex + i * 0.18; if (t < ts) { SC.place(g, 0, 0, 0); return; }
+    const p = ((t - ts) / 1.1) % 1; SC.place(g, AX + AW + 20 + (1360 - AX - AW - 20) * p, 450 + (i % 3 - 1) * 26 * Math.sin(Math.PI * p), Math.min(1, p * 8, (1 - p) * 8)); });
+  const sh = prog(t, A('land') - 0.2, 0.4) * Math.sin(t * 40) * 5;
+  CG.setAttribute('transform', `translate(${sh.toFixed(1)} 0)`);
+}});
+</script></body></html>

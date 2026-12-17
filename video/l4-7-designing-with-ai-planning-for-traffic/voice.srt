@@ -1,0 +1,472 @@
+1
+00:00:00,600 --> 00:00:02,680
+Ask an AI assistant how to
+
+2
+00:00:02,480 --> 00:00:03,620
+make your knowledge pipeline
+
+3
+00:00:03,420 --> 00:00:04,640
+handle more traffic,
+
+4
+00:00:04,840 --> 00:00:06,280
+and you'll get a familiar list.
+
+5
+00:00:07,059 --> 00:00:08,199
+Add a load balancer.
+
+6
+00:00:08,279 --> 00:00:09,419
+Use a CDN.
+
+7
+00:00:10,209 --> 00:00:11,109
+Autoscale.
+
+8
+00:00:11,109 --> 00:00:12,829
+Split into microservices.
+
+9
+00:00:13,049 --> 00:00:14,069
+Add a cache.
+
+10
+00:00:16,300 --> 00:00:18,660
+Every item on that list is a real technique.
+
+11
+00:00:19,493 --> 00:00:21,273
+But put together without your numbers,
+
+12
+00:00:21,613 --> 00:00:23,793
+the list is a guess dressed up as a plan.
+
+13
+00:00:24,659 --> 00:00:26,659
+It might add machinery you don't need.
+
+14
+00:00:27,467 --> 00:00:29,087
+And it might miss the one
+
+15
+00:00:28,887 --> 00:00:30,867
+limit that actually stops you.
+
+16
+00:00:32,267 --> 00:00:33,287
+So in this capsule,
+
+17
+00:00:33,447 --> 00:00:35,907
+we get a traffic plan that rests on our numbers.
+
+18
+00:00:37,467 --> 00:00:38,847
+Start with what you give it.
+
+19
+00:00:39,540 --> 00:00:41,140
+The busy-hour numbers from
+
+20
+00:00:40,940 --> 00:00:42,180
+your estimation sheet.
+
+21
+00:00:42,935 --> 00:00:43,915
+Questions per second,
+
+22
+00:00:44,075 --> 00:00:45,875
+answer time, answers in progress,
+
+23
+00:00:46,095 --> 00:00:47,675
+and the worst burst you can think of.
+
+24
+00:00:48,424 --> 00:00:51,224
+The parts of the pipeline, and what they share.
+
+25
+00:00:52,064 --> 00:00:53,064
+The limits you know,
+
+26
+00:00:53,444 --> 00:00:54,844
+especially the model provider's.
+
+27
+00:00:55,918 --> 00:00:57,998
+What is stateless, as far as you know.
+
+28
+00:00:58,278 --> 00:00:59,478
+And where people are.
+
+29
+00:01:00,933 --> 00:01:02,293
+Then ask for the traffic
+
+30
+00:01:02,293 --> 00:01:03,493
+checklist's sections back,
+
+31
+00:01:03,653 --> 00:01:05,353
+with every number traced to an
+
+32
+00:01:05,153 --> 00:01:07,173
+input or labelled as an assumption.
+
+33
+00:01:08,222 --> 00:01:09,122
+And one rule:
+
+34
+00:01:09,342 --> 00:01:11,062
+no technique without saying which
+
+35
+00:01:10,862 --> 00:01:12,802
+problem in our numbers it solves.
+
+36
+00:01:14,400 --> 00:01:16,220
+Here's a reply to that kind of prompt.
+
+37
+00:01:17,113 --> 00:01:19,513
+Six questions a second at the busy hour,
+
+38
+00:01:19,753 --> 00:01:20,993
+five seconds per answer.
+
+39
+00:01:21,812 --> 00:01:23,432
+So thirty answers in progress.
+
+40
+00:01:23,732 --> 00:01:25,332
+Good, that's Little's law.
+
+41
+00:01:26,767 --> 00:01:27,207
+Then:
+
+42
+00:01:27,287 --> 00:01:29,767
+one copy handles ten, so three copies.
+
+43
+00:01:30,666 --> 00:01:31,446
+Stop there.
+
+44
+00:01:31,826 --> 00:01:33,726
+That's every copy at a hundred
+
+45
+00:01:33,526 --> 00:01:35,246
+percent at the busiest moment.
+
+46
+00:01:36,131 --> 00:01:37,171
+And if one dies,
+
+47
+00:01:37,371 --> 00:01:39,671
+twenty slots are left for thirty answers.
+
+48
+00:01:40,668 --> 00:01:41,208
+Remember:
+
+49
+00:01:41,368 --> 00:01:44,188
+busy systems get slow long before they're full,
+
+50
+00:01:44,388 --> 00:01:46,548
+and you plan for one copy dying.
+
+51
+00:01:47,359 --> 00:01:48,479
+At seventy percent,
+
+52
+00:01:48,279 --> 00:01:50,459
+with one copy gone, you need six.
+
+53
+00:01:52,033 --> 00:01:52,553
+Next:
+
+54
+00:01:52,773 --> 00:01:54,533
+add a CDN to cache answers.
+
+55
+00:01:55,484 --> 00:01:56,804
+That's the classic mistake.
+
+56
+00:01:57,264 --> 00:01:58,984
+Answers are written for one question
+
+57
+00:01:58,784 --> 00:02:00,504
+and filtered by who is asking.
+
+58
+00:02:01,333 --> 00:02:02,433
+Caching them at a shared
+
+59
+00:02:02,233 --> 00:02:03,913
+edge is useless at best,
+
+60
+00:02:04,093 --> 00:02:05,193
+and a leak at worst.
+
+61
+00:02:06,128 --> 00:02:07,648
+And with everyone in one region,
+
+62
+00:02:07,808 --> 00:02:09,788
+a CDN may not be worth it at all.
+
+63
+00:02:11,200 --> 00:02:13,280
+But then the best line in the reply.
+
+64
+00:02:14,158 --> 00:02:16,318
+The plan needs thirty answers in progress,
+
+65
+00:02:16,478 --> 00:02:18,018
+and the provider allows twenty.
+
+66
+00:02:18,908 --> 00:02:20,128
+That's the real ceiling.
+
+67
+00:02:20,448 --> 00:02:22,288
+No number of copies fixes it.
+
+68
+00:02:22,965 --> 00:02:24,725
+A good plan should lead with that.
+
+69
+00:02:26,100 --> 00:02:27,640
+And notice one more thing.
+
+70
+00:02:28,474 --> 00:02:30,534
+It says it assumes conversation
+
+71
+00:02:30,334 --> 00:02:32,434
+history lives in a shared store.
+
+72
+00:02:33,237 --> 00:02:34,817
+That's labelled as an assumption.
+
+73
+00:02:35,782 --> 00:02:37,242
+Which tells you exactly what
+
+74
+00:02:37,042 --> 00:02:38,862
+to go and check with the team.
+
+75
+00:02:40,333 --> 00:02:42,833
+When a plan comes back, run a quick checklist.
+
+76
+00:02:44,467 --> 00:02:46,807
+Does the peak come from the estimation sheet,
+
+77
+00:02:46,607 --> 00:02:47,887
+at the busy hour?
+
+78
+00:02:48,673 --> 00:02:50,653
+Recompute the answers in progress yourself.
+
+79
+00:02:52,300 --> 00:02:53,640
+Is anything planned above
+
+80
+00:02:53,440 --> 00:02:55,560
+about seventy percent busy?
+
+81
+00:02:57,067 --> 00:02:59,887
+For each part, what happens when one copy dies?
+
+82
+00:03:00,857 --> 00:03:03,077
+Do the survivors stay under the line?
+
+83
+00:03:04,567 --> 00:03:06,087
+What do the health checks test,
+
+84
+00:03:06,467 --> 00:03:07,727
+and how long does a dead
+
+85
+00:03:07,527 --> 00:03:08,987
+copy keep getting traffic?
+
+86
+00:03:10,533 --> 00:03:13,133
+Does the balancing rule fit uneven questions?
+
+87
+00:03:14,152 --> 00:03:16,052
+Does it lean on sticky sessions?
+
+88
+00:03:17,667 --> 00:03:19,567
+Is anything personal cached at the edge?
+
+89
+00:03:19,727 --> 00:03:20,907
+That's a hard no.
+
+90
+00:03:22,400 --> 00:03:25,340
+Does it name the model limits and the index as
+
+91
+00:03:25,140 --> 00:03:27,660
+the parts that don't scale by adding copies?
+
+92
+00:03:29,267 --> 00:03:31,707
+And finally, can you point to a
+
+93
+00:03:31,507 --> 00:03:33,467
+number that needs each technique?
+
+94
+00:03:34,465 --> 00:03:36,045
+If not, cross it out.
+
+95
+00:03:37,433 --> 00:03:38,133
+Here's a trick.
+
+96
+00:03:38,393 --> 00:03:39,573
+Ask the assistant to play
+
+97
+00:03:39,373 --> 00:03:40,853
+the busiest hour forward,
+
+98
+00:03:40,993 --> 00:03:42,033
+minute by minute,
+
+99
+00:03:42,113 --> 00:03:43,933
+with one copy failing at the peak.
+
+100
+00:03:44,964 --> 00:03:46,464
+Plans that look fine on paper
+
+101
+00:03:46,264 --> 00:03:48,484
+often show their gaps when
+
+102
+00:03:48,284 --> 00:03:49,684
+someone has to say what each
+
+103
+00:03:49,484 --> 00:03:51,104
+part is doing at that minute.
+
+104
+00:03:52,667 --> 00:03:55,447
+This module adds one piece to the design kit:
+
+105
+00:03:55,647 --> 00:03:56,647
+the traffic checklist.
+
+106
+00:03:57,620 --> 00:03:59,280
+Questions for every layer,
+
+107
+00:03:59,540 --> 00:04:01,540
+from the busy-hour numbers to the edge,
+
+108
+00:04:01,520 --> 00:04:02,280
+the front door,
+
+109
+00:04:02,520 --> 00:04:04,380
+the balancing rule, health checks,
+
+110
+00:04:04,640 --> 00:04:06,640
+and the limits of the services we share.
+
+111
+00:04:07,660 --> 00:04:09,660
+Paste it into an assistant's instructions,
+
+112
+00:04:09,460 --> 00:04:11,520
+and ask it to answer each
+
+113
+00:04:11,320 --> 00:04:12,660
+question with your numbers.
+
+114
+00:04:14,233 --> 00:04:15,873
+Now go and see it move.
+
+115
+00:04:16,775 --> 00:04:18,855
+In lab seven, you'll run a load
+
+116
+00:04:18,655 --> 00:04:20,915
+balancer yourself, stop a copy,
+
+117
+00:04:21,175 --> 00:04:22,515
+and watch what health checks
+
+118
+00:04:22,315 --> 00:04:23,895
+and sticky sessions really do.
+

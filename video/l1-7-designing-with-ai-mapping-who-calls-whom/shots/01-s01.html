@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s01: the module in three sketches (who calls whom, style, failure), then an assistant puts them on
+// one page for our pipeline: the call map.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = S.mu;
+const F = S.fader();
+// heading
+const H = F.group();
+H.k(DRAW.title('how the parts talk', A('how') - 0.6, { size: 60 }));
+// three sketches across the top
+const K = F.group(A('put') + 0.2, 0.55, 0.8);
+const sk1 = A('Who') - 0.2;
+WB.rect(150, 230, 140, 90, sk1, 0.4, K.o()); WB.rect(380, 230, 140, 90, A('whom,') - 0.3, 0.4, K.o());
+WB.arrow(298, 275, 372, 275, A('calls') + 0.1, 0.3, K.o({ w: 5, head: 18 }));
+K.text('who calls whom', 335, 350, A('whom,'), { align: 'center', size: 42 });
+const sk2 = A('style,') - 0.6;
+WB.rect(790, 230, 130, 90, sk2, 0.4, K.o()); WB.rect(1000, 230, 130, 90, sk2 + 0.2, 0.4, K.o());
+WB.arrow(926, 258, 994, 258, A('style,') - 0.1, 0.25, K.o({ w: 5, head: 16 }));
+S.dashArrow(994, 296, 926, 296, A('style,') + 0.25, 0.3, K.o({ w: 5, head: 16, dash: 12, gap: 9 }));
+K.text('in what style', 960, 350, A('style,') + 0.1, { align: 'center', size: 42 });
+const sk3 = A('happens') - 0.2;
+WB.rect(1420, 230, 130, 90, sk3, 0.4, K.o()); WB.rect(1640, 230, 130, 90, sk3 + 0.2, 0.4, K.o());
+WB.arrow(1556, 275, 1634, 275, A('call', 20) - 0.2, 0.3, K.o({ w: 5, head: 18 }));
+DRAW.cross(1595, 275, 18, A('fails.') - 0.1, K.o({ color: 'var(--accent)', w: 8 }));
+K.text('when a call fails', 1595, 350, A('fails.') + 0.1, { align: 'center', size: 42 });
+// the assistant, the page, the pipeline
+const L = F.group();
+S.robot(300, 470, 0.85, A('AI') - 0.4, { parent: L.g });
+const pg = A('page') - 0.4;
+DRAW.doc(760, 470, 400, 390, A('put') - 0.2, { parent: L.g, lines: 0, w: 6 });
+[0, 1, 2, 3].forEach((k) => WB.line(790, 600 + k * 62, 1110, 600 + k * 62, pg + k * 0.12, 0.25, L.o({ w: 4, color: mu })));
+[0, 1].forEach((k) => WB.line(890 + k * 110, 580, 890 + k * 110, 800, pg + 0.5 + k * 0.1, 0.25, L.o({ w: 4, color: mu })));
+WB.arrow(420, 640, 740, 640, A('put') + 0.3, 0.4, L.o({ w: 6, head: 22 }));
+// all of that, onto the page
+const al = A('all');
+WB.arrow(335, 420, 745, 520, al - 0.1, 0.4, L.o({ w: 4, head: 16, color: mu }));
+WB.arrow(960, 410, 960, 460, al + 0.1, 0.25, L.o({ w: 4, head: 16, color: mu }));
+WB.arrow(1595, 420, 1150, 520, al + 0.3, 0.4, L.o({ w: 4, head: 16, color: mu }));
+// our pipeline (a small sketch: documents into an index, a person asking)
+const pp = A('pipeline.') - 0.6;
+DRAW.docs(1300, 560, 66, 82, 3, pp, { parent: L.g, w: 4 });
+WB.arrow(1410, 600, 1470, 600, pp + 0.3, 0.2, L.o({ w: 4, head: 14 }));
+WB.rect(1480, 565, 120, 70, pp + 0.4, 0.3, L.o({ w: 5 }));
+WB.arrow(1608, 600, 1668, 600, pp + 0.6, 0.2, L.o({ w: 4, head: 14 }));
+DRAW.db(1740, 570, 110, 60, pp + 0.7, { parent: L.g, w: 5 });
+DRAW.person(1400, 820, pp + 0.8, { parent: L.g, s: 0.6, w: 5 });
+WB.arrow(1450, 750, 1530, 750, pp + 1.1, 0.2, L.o({ w: 4, head: 14 }));
+WB.rect(1540, 715, 120, 70, pp + 1.2, 0.3, L.o({ w: 5 }));
+WB.arrow(1640, 708, 1715, 650, pp + 1.4, 0.25, L.o({ w: 4, head: 14 }));
+L.text('our pipeline', 1580, 806, A('pipeline.'), { align: 'center', size: 40, color: mu });
+WB.arrow(1290, 700, 1172, 700, A('We') - 0.2, 0.35, L.o({ w: 5, head: 18 }));
+// the call map
+const cm = A('map.');
+L.text('call map', 960, 500, A('call', 44) - 0.2, { align: 'center', size: 52, cls: 'accent', cps: 14 });
+L.tint(766, 576, 384, 278, cm + 0.2, 0.22, 0.7);
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); } });
+</script></body></html>

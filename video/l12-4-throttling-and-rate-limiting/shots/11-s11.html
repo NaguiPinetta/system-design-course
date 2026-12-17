@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s11: why a shared counter. Each worker's own bar stays under the limit line; stacked, the total goes over; only the
+// shared counter (the bucket every worker draws from) sees the total.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(1411);
+const T = NARR.words('s11').duration, mu = SC.mu, ac = SC.ac;
+DRAW.title('why a shared counter?', 0.2, { size: 60, y: 40 });
+// the limit
+SC.dashLine(120, 380, 1780, 380, 0.5, 0.9, { w: 5 });
+WB.text('limit', 1720, 316, 0.9, { align: 'center', size: 44 });
+// each worker with its own bar
+const WX = [220, 420, 620, 820], BH = 150, B0 = 760;
+const ew = A('each');
+WX.forEach((x, k) => SC.worker(x, 820, 1.3, ew - 0.6 + k * 0.12, { w: 6 }));
+const BARS = WX.map((x, k) => { const g = WB.group(), t0 = A('worker') - 0.2 + k * 0.15;
+  WB.fill(x - 50, B0 - BH, 100, BH, t0 + 0.3, 0.4, 'var(--tint)', { opacity: 0.45, parent: g });
+  WB.rect(x - 50, B0 - BH, 100, BH, t0, 0.4, { w: 5, parent: g }); return g; });
+const TK = WB.group();
+WX.forEach((x, k) => SC.tick(x - 18, 560, A('under') - 0.1 + k * 0.15, { w: 7, parent: TK }));
+// only the total goes over
+const tt = A('total');
+const SX = 1250;
+WB.text('total', SX, 780, tt, { align: 'center', size: 46 });
+SC.dashRect(SX - 60, B0 - 4 * BH - 8, 120, 380 - (B0 - 4 * BH) + 8, A('over.') + 0.1, 0.5, { w: 5, color: ac });
+// only a shared counter knows the total
+const sc = A('shared', 19);
+TR.bucket(1600, 480, 200, 150, sc - 0.4, { w: 7 });
+WB.text('shared counter', 1630, 404, sc, { align: 'center', size: 44 });
+WB.line(160, 874, 1600, 874, A('counter', 22) - 0.2, 0.6, { w: 4, color: mu });
+WB.arrow(1600, 874, 1600, 648, A('counter', 22) + 0.4, 0.3, { w: 4, head: 18, color: mu });
+WB.arrow(1490, 540, 1320, 330, A('knows') - 0.1, 0.4, { w: 5, head: 20 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1180, 140, 560, 560, A('total.', 25) + 0.4, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  TK.style.opacity = 1 - prog(t, tt - 0.4, 0.4);
+  BARS.forEach((g, k) => { const p = prog(t, tt - 0.3 + k * 0.12, 0.9, 'inOutCubic');
+    g.setAttribute('transform', `translate(${((SX - WX[k]) * p).toFixed(1)} ${(-k * BH * p).toFixed(1)})`); });
+}});
+</script></body></html>

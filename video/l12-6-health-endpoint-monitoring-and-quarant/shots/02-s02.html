@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = 'var(--muted)', F = SC.fader(); MARK.T = T;
+// Scene s02 (cut from s01): new deliveries come in at the door, skip the shelves, wait on a separate table
+// until someone checks the dates and the seals.
+const d0 = -6, f = 0.25;   // the s01 board is complete at the first frame
+const base = { title: d0, sun: d0, glance: d0, fridges: d0, light: d0, shut: d0, watch: d0, cal: d0, insp: d0, thermo: d0, sauce: d0, log: d0, hour: d0, find: d0 };
+const at = { ...base, door: A('new') - 0.2, crates: A('deliveries') - 0.1, shelves: A('straight') - 0.4, table: A('separate') - 0.4, checker: A('someone') - 0.3 };
+const KB = K.kitchen(at, F, f);
+KB.A.then(0.6, 0.3); KB.B.then(0.6, 0.3);
+const tw = A('wait'), sh = A('shelves.');
+// skip the shelves: a dashed path from the door to the shelves, crossed out
+const SK = F.group(A('someone') - 0.6);
+SC.dashArrow(1700, 690, 1560, 430, A('straight') + 0.1, 0.6, SK.o({ w: 5, color: mu }));
+SC.cross(1640, 560, 26, sh - 0.1, SK.o({ w: 8, color: 'var(--accent)' }));
+// the checks: dates and seals
+const dt = A('dates'), se = A('seals.');
+const lab1 = WB.text('dates', 1365, 450, dt - 0.1, { align: 'center', size: 42 });
+SC.tick(1342, 600, dt + 0.2, { w: 7 });
+const lab2 = WB.text('seals', 1490, 450, se - 0.1, { align: 'center', size: 42 });
+SC.tick(1466, 606, se + 0.2, { w: 7 });
+const MK = WB.group();
+MARK.hl(1280, 430, 460, 360, se + 0.9, { hold: 0.5, opacity: 0.25, parent: MK });
+K.hls([[1300, 220, 320, 200, A('straight') + 0.3], [1560, 480, 160, 160, sh + 0.1], [1290, 440, 160, 220, dt + 0.1], [1420, 440, 160, 220, se + 0.1]], MK);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const m = prog(t, tw - 0.1, 1.1, 'inOutCubic');
+  KB.crates.setAttribute('transform', `translate(${(300 * (1 - m)).toFixed(1)} ${(140 * (1 - m)).toFixed(1)})`);
+}});
+</script></body></html>

@@ -1,0 +1,552 @@
+1
+00:00:00,600 --> 00:00:02,900
+A bank statement doesn't just say “balance,
+
+2
+00:00:02,743 --> 00:00:03,200
+one thousand two hundred and forty”.
+
+3
+00:00:05,577 --> 00:00:07,857
+It lists every deposit and every
+
+4
+00:00:07,657 --> 00:00:09,317
+payment since the account opened.
+
+5
+00:00:10,156 --> 00:00:12,436
+The balance is what those lines add up to.
+
+6
+00:00:13,277 --> 00:00:15,597
+Ask what the balance was on the third of March,
+
+7
+00:00:15,897 --> 00:00:18,297
+and the bank adds up the lines until that date.
+
+8
+00:00:19,767 --> 00:00:21,487
+And the bank doesn't use one view
+
+9
+00:00:21,287 --> 00:00:22,747
+of your money for every job.
+
+10
+00:00:23,504 --> 00:00:25,884
+The teller's screen, the monthly statement,
+
+11
+00:00:26,364 --> 00:00:27,584
+the fraud team's charts.
+
+12
+00:00:28,520 --> 00:00:30,180
+All built from the same lines,
+
+13
+00:00:30,320 --> 00:00:31,540
+each shaped for its reader.
+
+14
+00:00:33,000 --> 00:00:34,460
+Those are today's two patterns.
+
+15
+00:00:35,040 --> 00:00:37,480
+Event sourcing, and CQRS.
+
+16
+00:00:39,833 --> 00:00:41,113
+Event sourcing first.
+
+17
+00:00:42,700 --> 00:00:45,100
+Most systems store only the current state.
+
+18
+00:00:45,981 --> 00:00:47,181
+A document changes,
+
+19
+00:00:46,981 --> 00:00:49,281
+and its record is overwritten.
+
+20
+00:00:50,144 --> 00:00:52,884
+The old version is gone, and so is the reason.
+
+21
+00:00:53,731 --> 00:00:55,231
+You can't ask what the index
+
+22
+00:00:55,031 --> 00:00:56,411
+contained last Tuesday.
+
+23
+00:00:57,967 --> 00:01:00,827
+Event sourcing stores each change as an event.
+
+24
+00:01:01,661 --> 00:01:03,721
+A short record of something that happened,
+
+25
+00:01:03,521 --> 00:01:04,921
+in the past tense.
+
+26
+00:01:05,856 --> 00:01:07,176
+Document eight twelve added.
+
+27
+00:01:07,316 --> 00:01:08,656
+Changed to version four.
+
+28
+00:01:09,518 --> 00:01:10,858
+Access list changed.
+
+29
+00:01:11,138 --> 00:01:11,638
+Deleted.
+
+30
+00:01:11,938 --> 00:01:14,478
+Events go into a log that's only ever added to.
+
+31
+00:01:15,303 --> 00:01:16,083
+Never edited.
+
+32
+00:01:16,403 --> 00:01:18,363
+The current state is whatever you get
+
+33
+00:01:18,163 --> 00:01:19,803
+by replaying the events in order.
+
+34
+00:01:20,600 --> 00:01:22,080
+And other parts build their
+
+35
+00:01:21,880 --> 00:01:23,300
+own views from the log.
+
+36
+00:01:24,144 --> 00:01:25,384
+Those are called projections.
+
+37
+00:01:25,924 --> 00:01:27,684
+Want a view built a new way?
+
+38
+00:01:28,500 --> 00:01:30,560
+Replay the log into it from the start.
+
+39
+00:01:32,067 --> 00:01:33,147
+When is it worth it?
+
+40
+00:01:33,830 --> 00:01:35,790
+When history is a real requirement.
+
+41
+00:01:36,724 --> 00:01:38,044
+A full audit trail.
+
+42
+00:01:38,364 --> 00:01:39,704
+Questions about the past.
+
+43
+00:01:41,233 --> 00:01:43,213
+And here I want to be honest.
+
+44
+00:01:44,183 --> 00:01:46,023
+Most of the time, it isn't worth it.
+
+45
+00:01:46,725 --> 00:01:47,865
+The costs are heavy.
+
+46
+00:01:48,245 --> 00:01:49,305
+Events are forever,
+
+47
+00:01:49,385 --> 00:01:51,265
+so changing their shape later is painful.
+
+48
+00:01:52,147 --> 00:01:53,787
+Mistakes are fixed with new events,
+
+49
+00:01:53,927 --> 00:01:54,887
+not by editing.
+
+50
+00:01:55,702 --> 00:01:57,122
+Deleting data is hard,
+
+51
+00:01:57,242 --> 00:01:59,082
+because the log never forgets,
+
+52
+00:01:58,882 --> 00:02:01,482
+so sensitive content has to live outside it,
+
+53
+00:02:01,282 --> 00:02:02,462
+where it can be removed.
+
+54
+00:02:03,524 --> 00:02:05,604
+Replays get slow as the log grows.
+
+55
+00:02:06,504 --> 00:02:07,664
+Views lag behind.
+
+56
+00:02:07,924 --> 00:02:09,484
+And the whole team has to
+
+57
+00:02:09,284 --> 00:02:10,504
+learn to think in events.
+
+58
+00:02:12,100 --> 00:02:15,060
+On a diagram, look for a box called event log,
+
+59
+00:02:14,860 --> 00:02:17,140
+with arrows in that say append,
+
+60
+00:02:16,940 --> 00:02:18,960
+and arrows out that say replay.
+
+61
+00:02:20,533 --> 00:02:21,973
+Now CQRS.
+
+62
+00:02:22,693 --> 00:02:24,653
+It stands for command and query
+
+63
+00:02:24,453 --> 00:02:26,253
+responsibility segregation.
+
+64
+00:02:27,056 --> 00:02:28,716
+A mouthful, for a simple idea.
+
+65
+00:02:30,300 --> 00:02:32,060
+The same data is used in
+
+66
+00:02:31,860 --> 00:02:33,160
+two very different ways.
+
+67
+00:02:34,058 --> 00:02:36,398
+Writing needs checks and a tidy structure.
+
+68
+00:02:37,283 --> 00:02:38,423
+Reading needs speed,
+
+69
+00:02:38,223 --> 00:02:41,123
+and a shape that fits each search or screen.
+
+70
+00:02:42,033 --> 00:02:43,453
+One model that tries to do
+
+71
+00:02:43,253 --> 00:02:45,553
+both does neither well.
+
+72
+00:02:47,067 --> 00:02:48,407
+So split them.
+
+73
+00:02:48,607 --> 00:02:50,787
+Commands, requests to change something,
+
+74
+00:02:50,907 --> 00:02:52,227
+go to a write model.
+
+75
+00:02:53,014 --> 00:02:56,354
+Queries, requests to read, go to read models,
+
+76
+00:02:56,554 --> 00:02:58,014
+shaped for those questions,
+
+77
+00:02:58,314 --> 00:03:00,094
+and kept up to date from the write side.
+
+78
+00:03:02,133 --> 00:03:02,733
+The cost?
+
+79
+00:03:03,093 --> 00:03:04,513
+Two models to keep in step.
+
+80
+00:03:05,272 --> 00:03:06,772
+And the read side lags.
+
+81
+00:03:07,476 --> 00:03:08,776
+Someone adds a document,
+
+82
+00:03:08,816 --> 00:03:10,776
+searches for it, and it isn't there yet.
+
+83
+00:03:11,036 --> 00:03:12,196
+That surprises people.
+
+84
+00:03:13,667 --> 00:03:15,407
+The two patterns are often paired,
+
+85
+00:03:15,647 --> 00:03:16,907
+but neither needs the other.
+
+86
+00:03:18,333 --> 00:03:19,493
+Here's the interesting part.
+
+87
+00:03:20,173 --> 00:03:23,013
+Our pipeline already has a CQRS shape.
+
+88
+00:03:23,862 --> 00:03:25,962
+The metadata store is the write model.
+
+89
+00:03:26,724 --> 00:03:30,264
+Sources, documents, versions, access lists.
+
+90
+00:03:31,175 --> 00:03:32,815
+The vector index and keyword
+
+91
+00:03:32,615 --> 00:03:34,175
+index are read models.
+
+92
+00:03:35,082 --> 00:03:36,522
+Questions only touch them.
+
+93
+00:03:36,582 --> 00:03:37,462
+Naming it helps.
+
+94
+00:03:38,371 --> 00:03:40,771
+How far behind may the indexes be?
+
+95
+00:03:41,566 --> 00:03:42,986
+Say, fifteen minutes.
+
+96
+00:03:43,386 --> 00:03:45,386
+And access changes must reach
+
+97
+00:03:45,186 --> 00:03:47,126
+the read side fastest of all,
+
+98
+00:03:47,126 --> 00:03:49,206
+because a person removed from a group
+
+99
+00:03:49,006 --> 00:03:50,786
+must stop seeing those documents.
+
+100
+00:03:52,400 --> 00:03:54,020
+Now event sourcing.
+
+101
+00:03:54,440 --> 00:03:56,220
+Suppose ingestion records
+
+102
+00:03:56,020 --> 00:03:57,600
+every change as an event,
+
+103
+00:03:57,800 --> 00:03:59,020
+each with a pointer to the
+
+104
+00:03:58,820 --> 00:04:00,300
+file in object storage.
+
+105
+00:04:01,438 --> 00:04:03,318
+Then the team switches to
+
+106
+00:04:03,118 --> 00:04:04,458
+a better embedding model.
+
+107
+00:04:05,249 --> 00:04:07,629
+Old vectors can't be compared with new ones,
+
+108
+00:04:07,669 --> 00:04:09,789
+so every vector must be redone.
+
+109
+00:04:10,575 --> 00:04:11,275
+With the log,
+
+110
+00:04:11,495 --> 00:04:13,455
+a rebuild worker replays the events,
+
+111
+00:04:13,735 --> 00:04:15,455
+fetches each document's file,
+
+112
+00:04:15,695 --> 00:04:17,055
+embeds it with the new model,
+
+113
+00:04:17,235 --> 00:04:18,475
+and fills a second index.
+
+114
+00:04:19,525 --> 00:04:21,965
+The old index keeps answering.
+
+115
+00:04:22,846 --> 00:04:24,286
+When the new one catches up,
+
+116
+00:04:24,466 --> 00:04:25,606
+questions switch over.
+
+117
+00:04:27,033 --> 00:04:28,453
+But be honest about it.
+
+118
+00:04:29,162 --> 00:04:31,782
+A rebuild alone doesn't need event sourcing.
+
+119
+00:04:32,578 --> 00:04:34,478
+A list of current documents plus
+
+120
+00:04:34,278 --> 00:04:35,758
+the stored files is enough.
+
+121
+00:04:36,539 --> 00:04:38,259
+The log earns its cost only
+
+122
+00:04:38,059 --> 00:04:39,419
+if you also want history.
+
+123
+00:04:40,276 --> 00:04:41,716
+What could this person find
+
+124
+00:04:41,516 --> 00:04:42,696
+on the first of March?
+
+125
+00:04:43,639 --> 00:04:45,999
+Who changed this access list, and when?
+
+126
+00:04:46,853 --> 00:04:48,933
+Many teams choose a middle way.
+
+127
+00:04:49,715 --> 00:04:50,795
+A normal database,
+
+128
+00:04:50,595 --> 00:04:53,315
+plus a change log written alongside it.
+
+129
+00:04:54,633 --> 00:04:55,953
+For your design document,
+
+130
+00:04:56,113 --> 00:04:58,213
+write down how you'll rebuild the index
+
+131
+00:04:58,013 --> 00:04:59,133
+when the model changes,
+
+132
+00:04:59,333 --> 00:05:01,193
+and whether that needs a log at all.
+
+133
+00:05:02,600 --> 00:05:04,980
+That's the last pattern lesson in this module.
+
+134
+00:05:06,067 --> 00:05:08,227
+Seventeen patterns, with fancy names.
+
+135
+00:05:09,049 --> 00:05:11,809
+Next, in the capsule, we'll see what happens
+
+136
+00:05:11,609 --> 00:05:14,069
+when an AI assistant reaches for those names,
+
+137
+00:05:14,209 --> 00:05:15,949
+and how to check that every label on
+
+138
+00:05:15,749 --> 00:05:17,449
+your diagram has earned its place.
+

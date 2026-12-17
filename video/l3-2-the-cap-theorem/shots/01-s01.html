@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s01. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = 'var(--muted)', F = SC.fader();
+// The two replicas from the last lesson, side by side; they slide apart and a building is drawn around each.
+const tb = A('different') - 0.2;
+const bd = SC.board({ repA: A("Let's") - 0.1, repB: A('take') - 0.1, docA: A('last') - 0.2, oldB: A('last') + 0.1,
+  bldA: tb, bldB: tb + 0.5, link: A('buildings') + 0.6 });
+// "the last lesson": both replicas hold the same document, joined by a short dashed line
+const L0 = F.group(A('put') + 0.2, 0, 0.4);
+SC.dashLine(805, 490, 1115, 490, A('lesson') - 0.2, 0.5, L0.o({ w: 5, color: mu }));
+const DX = 250, m0 = A('put'), m1 = A('different') - 0.2;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); bd.render(t);
+  const p = prog(t, m0, m1 - m0, 'inOutCubic'), dx = DX * (1 - p);
+  ['repA', 'docA'].forEach((n) => SC.shift(bd.parts[n], dx, 0)); ['repB', 'oldB'].forEach((n) => SC.shift(bd.parts[n], -dx, 0));
+}});
+</script></body></html>

@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s09: with stateless copies, any copy can answer any request; the load balancer can use any rule; a copy
+// that dies takes nothing with it.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu, FM = SC.FARM, Y = FM.ys;
+SC.farm3({ people: 0.1, lb: 0.4, copies: [0.6, 0.8, 1.0] });
+// any copy can answer any request
+const an = A('answer');
+const F = SC.fader(), G0 = F.group(A('dies') - 0.2, 0, 0.4);
+Y.forEach((y, k) => DRAW.tick(FM.cx + FM.cw + 30, y + 50, an - 0.1 + k * 0.25, k ? { w: 7 } : G0.o({ w: 7 })));
+WB.text('any copy', 1500, 440, A('copy') - 0.2, { size: 48 });
+WB.text('any request', 1500, 510, A('request.') - 0.2, { size: 48 });
+// any rule
+const ru = A('rule');
+SC.die(FM.lb.x + FM.lb.w / 2, 300, 38, A('use') - 0.2);
+WB.text('any rule', FM.lb.x + FM.lb.w / 2, 190, ru - 0.2, { align: 'center', size: 44 });
+const gl = SC.glow(FM.lb.x + 4, FM.lb.y + 4, FM.lb.w - 8, FM.lb.h - 8, WB.group());
+// a copy that dies takes nothing with it
+const di = A('dies');
+DRAW.cross(FM.cx + FM.cw / 2, Y[0] + FM.ch / 2, 46, di - 0.15, { w: 10, color: 'var(--accent)' });
+const no = A('nothing');
+SC.dashRect(1240, 150, 180, 100, no - 0.4, 0.6, { w: 4, color: mu });
+WB.text('lost: nothing', 1330, 256, no, { align: 'center', size: 44 });
+DRAW.tick(1450, 190, A('it.', 22), { w: 8 });
+const flow = SC.flow(6, (t) => (t > di - 0.2 ? [Y[1], Y[2]] : (Math.floor(t * 1.3) % 2 ? [Y[2], Y[0], Y[1]] : Y)), (t) => t > 0.9, { per: 1.4 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); flow(t);
+  gl.style.opacity = 0.35 * prog(t, ru - 0.3, 0.4) * (1 - prog(t, A('And') - 0.2, 0.5));
+}});
+</script></body></html>

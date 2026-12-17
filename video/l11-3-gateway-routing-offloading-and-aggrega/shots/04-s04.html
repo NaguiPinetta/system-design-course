@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s04: we don't re-teach the proxy jobs (icons struck out and cleared); the gateway carries out three patterns:
+// routing, offloading, aggregation (three cards under the door).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(404);
+const T = NARR.words('s04').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+// the jobs, struck out
+const J = F.group(A('We', 3) - 0.4, 0, 0.5);
+[SC.lock, SC.signpost, SC.shield].forEach((f, k) => { WB.seed(4100 + k); f(780 + k * 180, 300, 1.1, 0.1 + k * 0.2, J.o({ w: 6 })); });
+WB.seed(404);
+J.text('those jobs', 960, 420, A('those') - 0.3, { align: 'center', size: 48, color: mu });
+WB.line(680, 300, 1240, 300, A('re-teach') - 0.1, 0.4, J.o({ w: 9, color: ac }));
+// the gateway door and its three patterns
+const nm = A('name');
+SC.door(840, 230, 240, 230, nm - 0.3, { size: 48 });
+const th = A('three');
+const CX = [460, 960, 1460];
+CX.forEach((x, k) => WB.arrow(960 + (k - 1) * 60, 470, x, 580, th + k * 0.12, 0.35, { w: 5, head: 18 }));
+const tc = [A('Routing.'), A('Offloading.'), A('aggregation.')];
+const lab = ['routing', 'offloading', 'aggregation'];
+CX.forEach((x, k) => { SC.card(x - 200, 600, 400, 250, tc[k] - 0.4, { w: 7 });
+  WB.text(lab[k], x, 612, tc[k] - 0.1, { align: 'center', size: 52, dur: 0.4 }); });
+// icons inside the cards
+SC.signpost(CX[0], 770, 0.8, tc[0] + 0.2, { w: 5 });
+[SC.lock, SC.token, SC.stopwatch].forEach((f, k) => { WB.seed(4200 + k); f(CX[1] - 100 + k * 100, 770, 0.6, tc[1] + 0.15 + k * 0.12, { w: 4 }); });
+WB.seed(405);
+[-50, 0, 50].forEach((dy, k) => WB.line(CX[2] - 120, 770 + dy, CX[2] - 10, 770, tc[2] + 0.2 + k * 0.08, 0.2, { w: 5 }));
+WB.arrow(CX[2] - 10, 770, CX[2] + 110, 770, tc[2] + 0.5, 0.25, { w: 6, head: 18 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(260, 600, 1400, 250, tc[2] + 0.9, { hold: 0.5, opacity: 0.18, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

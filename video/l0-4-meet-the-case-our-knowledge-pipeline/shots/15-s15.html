@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s15: story two: a question goes ask -> retrieve -> answer -> return; fewer parts, but each adds waiting and the
+// language model step is usually the slowest. The two lists (what can fail, what can be slow) preview the course.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s15').duration, I = STRIP.ICON, mu = 'var(--muted)';
+const NAMES = ['docLabel', 'qLabel', 'sources', 'collect', 'clean', 'chunk', 'embed', 'index', 'vec', 'retrieve', 'ask', 'answer', 'ret'];
+const DP = ['docLabel', 'sources', 'collect', 'clean', 'chunk', 'embed'];
+const S = STRIP.make(STRIP.before(NAMES));
+const s2 = STORY.two(-3);
+WB.seed(171);
+const PH = [];
+// someone asks: how do I reset my access token?
+const PB = STRIP.phase(A('Those') - 0.4, PH), ob = PB.o;
+const sk = A('asks:');
+I.bubble(960, 590, 650, 90, sk - 0.1, ob({ w: 5 }));
+PB.k(WB.text('how do I reset my access token?', 1285, 606, A('how') - 0.1, { size: 42, align: 'center', dur: A('token?') + 0.4 - A('how') + 0.1 }));
+WB.path('M1612 610 C1630 610 1640 600 1648 590', A('how') + 0.5, 0.2, ob({ w: 4, color: mu }));
+// follow the question: ask, retrieve, answer, return
+const STOPS = [['Ask,', 0, 0], ['retrieve,', 1580 - 1650, 150 - 556], ['answer,', 1580 - 1650, 372 - 556], ['return.', 0, 0]].map(([w, x, y]) => ({ t: A(w) - 0.2, x, y }));
+const tk = WB.group();
+const tickAt = [[1500, 330], [1500, 552]];
+tickAt.forEach(([x, y], k) => DRAW.tick(x, y, STOPS[k + 1].t + 0.4, { w: 5, parent: tk }));
+const HLs = [S.tint('retrieve', STOPS[1].t, { opacity: 0.45 }), S.tint('answer', STOPS[2].t, { opacity: 0.45 })];
+// at each step: what would make this slow?
+const P1 = STRIP.phase(A('But') - 0.4, PH), o1 = P1.o;
+const sl = A('slow?');
+I.stopwatch(400, 720, 70, A('make') - 0.3, o1());
+P1.k(WB.text('slow?', 560, 690, sl - 0.1, { size: 56 }));
+// fewer parts than story one
+const fw = A('fewer');
+WB.rect(1440, 176, 426, 360, fw - 0.3, 0.8, { w: 4, color: mu, amp: 2, parent: P1.g });
+P1.k(WB.text('fewer parts', 1240, 400, fw, { size: 44, align: 'center' }));
+// each one adds waiting time; the language model step is usually the slowest
+const P2 = STRIP.phase(A('Those') - 0.4, PH), o2 = P2.o;
+const SEG = [['ask', 60, A('each', 37)], ['retrieve', 170, A('adds')], ['model', 420, A('language')], ['return', 60, A('slowest.') + 0.3]];
+let sx = 120;
+SEG.forEach(([s, w, t0], i) => { const x = sx; sx += w;
+  WB.rect(x, 600, w, 80, t0 - 0.2, 0.4, o2({ w: 5, color: i === 2 ? 'var(--accent)' : 'var(--ink)' }));
+  if (i === 2) WB.fill(x + 4, 604, w - 8, 72, A('slowest.') - 0.3, 0.6, 'var(--tint)', { opacity: 0.4, parent: P2.g });
+  P2.k(WB.text(s, x + w / 2, 700 + (i % 2) * 46, t0, { size: 36, align: 'center', cls: i === 2 ? 'accent' : '' })); });
+WB.arrow(120, 830, 820, 830, A('waiting') - 0.2, 0.6, o2({ w: 4, color: mu, head: 16 }));
+P2.k(WB.text('waiting time', 470, 772, A('time,') - 0.2, { size: 36, align: 'center', color: mu }));
+P2.k(WB.text('usually the slowest', 560, 540, A('slowest.') - 0.2, { size: 40, align: 'center' }));
+// those two lists preview most of this course
+const P3 = STRIP.phase(T - 0.7, PH), o3 = P3.o;
+const ls = A('lists,');
+const card = (x, t0, title, icon) => { WB.rect(x, 590, 400, 270, t0 - 0.3, 0.6, o3({ w: 6 })); P3.k(WB.text(title, x + 200, 604, t0, { size: 42, align: 'center' }));
+  [680, 730, 780].forEach((y, k) => { WB.line(x + 110, y, x + 360 - k * 40, y, t0 + 0.5 + k * 0.12, 0.2, o3({ w: 4, color: mu })); icon(x + 60, y, t0 + 0.45 + k * 0.12); }); };
+card(120, A('fail', 50), 'what can fail', (x, y, t) => P3.k(WB.text('!', x, y - 26, t, { size: 44, align: 'center' })));
+card(580, A('slow,', 55), 'what can be slow', (x, y, t) => I.stopwatch(x, y + 4, 12, t, o3({ w: 4 })));
+const pv = A('preview');
+WB.arrow(1000, 725, 1110, 725, pv - 0.2, 0.3, o3({ w: 6 }));
+[0, 1, 2, 3, 4].forEach((k) => WB.rect(1140 + k * 120, 680, 96, 90, pv + 0.1 + k * 0.12, 0.3, o3({ w: 5 })));
+P3.k(WB.text('most of this course', 1420, 790, A('most') - 0.1, { size: 42, align: 'center' }));
+STRIP.hl(956, 586, 658, 98, A('Ask,') - 0.1, { hold: 0.5, opacity: 0.3, parent: PB.g });
+STRIP.hl(956, 586, 658, 98, A('return.') - 0.1, { hold: 0.6, opacity: 0.3, parent: PB.g });
+STRIP.hl(1130, 670, 600, 110, A('most') + 0.2, { hold: 0.8, opacity: 0.3, parent: P3.g });
+STRIP.hl(110, 590, 260, 100, A('waiting') - 0.1, { hold: 0.7, opacity: 0.35, parent: P2.g });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); STRIP.marks(t);
+  STRIP.fade(t, PH);
+  const d = prog(t, A('Story') - 0.1, 0.6, 'inOutCubic');
+  S.op(DP, 1 - 0.65 * d);
+  // the question bubble travels the loop
+  // ask and return: the bubble pulses; retrieve and answer: each box lights up in turn
+  const pulse = 1 + 0.14 * (Math.sin(Math.PI * prog(t, STOPS[0].t, 0.5, 'linear')) + Math.sin(Math.PI * prog(t, STOPS[3].t, 0.5, 'linear')));
+  s2.g.setAttribute('transform', `translate(1705 586) scale(${pulse.toFixed(3)}) translate(-1705 -586)`);
+  s2.els[0].style.scale = pulse.toFixed(3);
+  HLs[0].style.opacity = 0.45 * (1 - prog(t, STOPS[2].t, 0.4)); HLs[1].style.opacity = 0.45 * (1 - prog(t, STOPS[3].t, 0.4));
+  s2.els[1].style.opacity = 1 - prog(t, sk - 0.5, 0.4);
+  tk.style.opacity = 1 - prog(t, A('Those') - 0.4, 0.6);
+}});
+</script></body></html>

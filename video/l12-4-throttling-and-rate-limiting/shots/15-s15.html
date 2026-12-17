@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s15: wrap-up. Four cards (retry, circuit breaker, bulkhead, throttling) shrink to a strip at the top; Lab 15 on a
+// laptop: a retry storm meets a circuit breaker; then lesson 12.5: a job with several steps fails halfway, undo
+// arrows run back over the steps already done: compensating transactions, and the saga.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(1415);
+const T = NARR.words('s15').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+// ---- the four patterns
+const G = F.group(), LB = [];
+const hd = A('reliability');
+const H = F.group(A('Lab') - 1.0, 0, 0.5);
+H.text('four reliability patterns', 960, 90, 0.5, { align: 'center', size: 60, dur: 1.4 });
+const CX = [140, 560, 980, 1400], CY = 220, CW = 380, CH = 300;
+const pt = [A('retry,'), A('circuit'), A('bulkhead,'), A('throttling.')];
+CX.forEach((x, k) => SC.card(x, CY, CW, CH, (k ? pt[k] : pt[0]) - 0.5 - (k ? 0 : 1.6), G.o({ w: 6 })));
+TR.retry(CX[0] + 190, CY + 120, 60, pt[0] - 0.2, G.o({ w: 7 }));
+LB.push(G.text('retry', CX[0] + 190, CY + 214, pt[0], { align: 'center', size: 46 }));
+const bx = CX[1] + 190, by = CY + 130;
+WB.line(bx - 130, by, bx - 62, by, pt[1] - 0.2, 0.2, G.o({ w: 6 })); WB.line(bx + 62, by, bx + 130, by, pt[1] - 0.1, 0.2, G.o({ w: 6 }));
+WB.circle(bx - 50, by, 11, pt[1], 0.15, G.o({ w: 5 })); WB.circle(bx + 50, by, 11, pt[1] + 0.05, 0.15, G.o({ w: 5 }));
+WB.line(bx - 42, by - 6, bx + 30, by - 60, pt[1] + 0.2, 0.25, G.o({ w: 7 }));
+LB.push(G.text('circuit breaker', bx, CY + 214, pt[1] + 0.1, { align: 'center', size: 46 }));
+const sx = CX[2] + 80, sy = CY + 70;
+WB.poly([[sx, sy], [sx + 220, sy], [sx + 190, sy + 110], [sx + 30, sy + 110]], pt[2] - 0.3, 0.4, G.o({ w: 7, closed: true, amp: 1 }));
+[sx + 60, sx + 110, sx + 160].forEach((x, k) => WB.line(x, sy + 4, x, sy + 106, pt[2] + k * 0.08, 0.15, G.o({ w: 6 })));
+WB.fill(sx + 112, sy + 50, 46, 56, pt[2] + 0.3, 0.3, 'var(--tint)', { opacity: 0.5, parent: G.g });
+LB.push(G.text('bulkhead', CX[2] + 190, CY + 214, pt[2] + 0.1, { align: 'center', size: 46 }));
+TR.bucket(CX[3] + 190, CY + 70, 150, 120, pt[3] - 0.3, G.o({ w: 7, dur: 0.45 }));
+LB.push(G.text('throttling', CX[3] + 190, CY + 214, pt[3] + 0.1, { align: 'center', size: 46 }));
+SC.tick(CX[3] + 310, CY + 50, pt[3] + 0.7, G.o({ w: 8 }));
+// ---- Lab 15 on a laptop
+const lb = A('Lab');
+const B = F.group(A('Then,') - 0.5, 0, 0.6);
+DRAW.laptop(580, 330, 760, 400, A('open') - 0.3, B.o({ w: 7 }));
+B.text('Lab 15', 960, 352, lb - 0.1, { align: 'center', size: 56 });
+const sw = 1120, sy2 = 540;
+const rs = A('storm');
+WB.rect(1240, 490, 90, 100, A('retry', 22) - 0.2, 0.35, B.o({ w: 5 }));
+WB.line(640, sy2, sw - 52, sy2, rs - 0.3, 0.4, B.o({ w: 3, color: mu })); WB.line(sw + 52, sy2, 1236, sy2, rs - 0.2, 0.2, B.o({ w: 3, color: mu }));
+WB.circle(sw - 40, sy2, 9, A('circuit', 25) - 0.2, 0.15, B.o({ w: 5 })); WB.circle(sw + 40, sy2, 9, A('circuit', 25) - 0.1, 0.15, B.o({ w: 5 }));
+const BL = WB.group(); B.g.appendChild(BL);
+WB.line(sw - 34, sy2 - 2, sw + 34, sy2 - 2, A('circuit', 25), 0.2, { w: 7, parent: BL });
+B.text('retry storm', 780, 610, rs, { align: 'center', size: 40, color: mu });
+B.text('circuit breaker', sw, 610, A('breaker', 25) + 0.1, { align: 'center', size: 40, color: mu });
+const D = WB.group(); B.g.appendChild(D);
+const R = MG.rng(15), drops = [...Array(60)].map((_, k) => ({ t0: rs + k * 0.09 + R() * 0.05, dy: (R() - 0.5) * 34, d: SC.dot(D, 8) }));
+const wt = A('watch');
+// ---- lesson 12.5: a job with several steps fails halfway
+const ls = A('lesson');
+WB.text('next: lesson 12.5', 960, 300, ls - 0.1, { align: 'center', size: 56 });
+WB.text('a different kind of failure', 960, 372, A('different') - 0.1, { align: 'center', size: 42, color: mu });
+const SXs = [300, 640, 980, 1320], sj = A('job');
+SXs.forEach((x, k) => { SC.card(x, 460, 260, 120, sj - 0.2 + k * 0.2, { w: 6 });
+  WB.text('step', x + 130, 490, sj + k * 0.2, { align: 'center', size: 42 });
+  if (k < 3) WB.arrow(x + 266, 520, x + 334, 520, sj + 0.1 + k * 0.2, 0.2, { w: 5, head: 16 }); });
+SC.tick(390, 450, A('several') + 0.3, { w: 7 }); SC.tick(730, 450, A('steps', 50) + 0.2, { w: 7 });
+SC.cross(1110, 520, 40, A('halfway,') - 0.2, { w: 9 });
+// undo the steps that already happened
+const ud = A('undo');
+SC.arc(900, 600, 770, 600, 70, ud - 0.1, 0.45, { w: 6, color: ac });
+SC.arc(560, 600, 430, 600, 70, ud + 0.4, 0.45, { w: 6, color: ac });
+WB.text('undo?', 670, 650, A('happened?') - 0.2, { align: 'center', size: 46 });
+// compensating transactions, and the saga
+WB.text('compensating transactions', 960, 730, A('Compensating') - 0.1, { align: 'center', size: 56, dur: 1.3 });
+WB.text('and the saga', 960, 808, A('and', 67) - 0.1, { align: 'center', size: 56, cls: 'accent', dur: 0.8 });
+MARK.T = T; const MK = WB.group();
+// hold tints (inspector: area x opacity >= 65 000)
+MARK.hl(500, 30, 920, 160, 2.0, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(590, 340, 740, 380, 9.6, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(620, 420, 700, 240, 11.3, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(940, 390, 440, 340, 13.4, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(540, 270, 840, 180, 16.5, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(540, 270, 840, 180, 18.6, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(280, 440, 1320, 160, 20.8, { hold: 0.6, opacity: 0.33, parent: MK });
+MARK.hl(280, 440, 1320, 160, 22.7, { hold: 0.6, opacity: 0.33, parent: MK });
+MARK.hl(360, 570, 600, 240, 24.2, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(360, 570, 600, 240, 25.8, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(500, 700, 920, 170, 27.0, { hold: 0.6, opacity: 0.42, parent: MK });
+MARK.hl(500, 700, 920, 170, A('saga.') + 0.8, { hold: 0.6, opacity: 0.42, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const lf = 1 - prog(t, lb - 1.0, 0.45); LB.forEach((e) => (e.style.opacity = lf));
+  const z = prog(t, lb - 0.9, 0.9, 'inOutCubic');
+  SC.zoom(G, 1 - 0.55 * z, 960, 300, 0, -190 * z);
+  const open = prog(t, wt + 0.2, 0.4, 'outBack');
+  BL.setAttribute('transform', `rotate(${(-38 * open).toFixed(1)} ${sw - 40} ${sy2})`);
+  for (const e of drops) { const s = (t - e.t0) / 1.0; const stopAt = open > 0.5 && e.t0 > wt - 0.2;
+    if (s <= 0 || s >= 1 || stopAt && s > 0.42) { e.d.style.opacity = 0; continue; }
+    e.d.setAttribute('cx', (650 + 600 * s).toFixed(1)); e.d.setAttribute('cy', (sy2 + e.dy * (1 - s)).toFixed(1)); e.d.style.opacity = 1; }
+}});
+</script></body></html>

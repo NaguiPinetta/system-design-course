@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13 (cut from s12): checklist line one, all rows there. On the right, the reply as a table of ten rows,
+// one of them missing (a dashed gap). A missing row is not a fine (a tick in the gap, crossed out); it is an
+// unanswered question ("?" in the gap).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu, F = SC.fader();
+SC.clipboard(-3, 0, { skip: [0] });
+const LINE = SC.clipLine(0, 0.3, T - 1.2);
+const R = F.group(T - 0.8, 0, 0.6);
+const KIND = ['risk', 'fine', 'fine', 'unknown', 'risk', 'fine', null, 'fine', 'risk', 'fine'];
+const t0 = A('all') - 0.3, t1 = A('rows') + 0.4, Y = (i) => 168 + i * 70, MISS = 6;
+WB.rect(900, 130, 900, 710, t0 - 0.2, 0.5, R.o({ w: 6 }));
+KIND.forEach((k, i) => { const tt = t0 + (t1 - t0) * i / 10;
+  if (k) { SC.verdict(k, 950, Y(i), 0.55, tt, R.o({ w: 5 })).forEach((el) => R.k(el));
+    WB.line(1000, Y(i), 1000 + [520, 440, 600, 480, 560][i % 5], Y(i), tt + 0.1, 0.2, R.o({ w: 4, color: mu })); } });
+R.text('ten rows?', 1350, 62, A('ten') - 0.1, { align: 'center', size: 50 });
+// the missing row
+const ms = A('missing') - 0.2;
+SC.dashRect(925, Y(MISS) - 28, 850, 56, ms, 0.6, R.o({ w: 4 }));
+// not a fine: a tick in the gap, crossed out
+const nf = A('fine.') - 0.4;
+SC.verdict('fine', 1240, Y(MISS), 0.7, nf, R.o({ w: 6, color: mu }));
+DRAW.cross(1240, Y(MISS), 30, A('fine.') + 0.1, R.o({ w: 7 }));
+// an unanswered question
+const uq = A('unanswered') - 0.3;
+R.text('?', 1420, Y(MISS) - 40, uq, { align: 'center', size: 70, cls: 'accent', dur: 0.2 });
+R.text('unanswered', 1580, Y(MISS) - 26, uq + 0.3, { align: 'center', size: 42, cls: 'accent' });
+MARK.T = T; const H_ = MARK.hl;
+H_(905, Y(MISS) - 34, 890, 68, ms + 0.2, { hold: 1.2, opacity: 0.3 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); SC.lineOut(LINE, t, T); }});
+</script></body></html>

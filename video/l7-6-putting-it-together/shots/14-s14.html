@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: is it healthy? Four tiles: the age of the oldest message (a queue, the front envelope with a clock);
+// jobs finished against changes arriving (two bars); retries per minute (a line with a sudden jump, a struggling
+// cloud); the dead-letter queue (above zero: a person).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu;
+WB.text('is it healthy?', 960, 56, 0.3, { align: 'center', size: 64, cps: 22 });
+const TL = [[90, 170], [990, 170], [90, 530], [990, 530]], TW = 840, TH = 330;
+const wa = A('healthy?') + 0.1;
+TL.forEach(([x, y], k) => WB.rect(x, y, TW, TH, wa + k * 0.3, 0.5, { w: 5, color: mu }));
+// tile 1: age of the oldest message
+const [x1, y1] = TL[0], ag = A('age') - 0.3;
+WB.text('age of the oldest message', x1 + 30, y1 + 16, ag, { size: 44 });
+SC.queue(x1 + 60, y1 + 140, 500, 100, 5, ag + 0.3, { w: 6 });
+const env1 = [0, 1, 2, 3].map(() => SC.msg(null, 1.3));
+const old = SC.msg(null, 1.3, { fill: true });
+const ol = A('oldest') - 0.1;
+DRAW.clock(x1 + 680, y1 + 190, 56, ol, { w: 6 });
+WB.arrow(x1 + 616, y1 + 190, x1 + 568, y1 + 190, ol + 0.3, 0.2, { w: 5, head: 14 });
+WB.text('= how stale search is', x1 + 60, y1 + 262, A('stale') - 0.3, { size: 42, color: mu });
+// tile 2: jobs finished against changes arriving
+const [x2, y2] = TL[1], jf = A('Jobs') - 0.3;
+WB.text('jobs finished vs changes arriving', x2 + 30, y2 + 16, jf, { size: 44 });
+WB.text('arriving', x2 + 40, y2 + 120, A('arriving.') - 0.4, { size: 42, color: mu });
+WB.text('finished', x2 + 40, y2 + 220, jf + 0.4, { size: 42, color: mu });
+const barA = SC.glow(x2 + 240, y2 + 124, 1, 50, null, 6), barF = SC.glow(x2 + 240, y2 + 224, 1, 50, null, 6);
+WB.line(x2 + 240, y2 + 110, x2 + 240, y2 + 290, jf + 0.3, 0.3, { w: 5 });
+// tile 3: retries per minute, with a sudden jump
+const [x3, y3] = TL[2], rp = A('Retries') - 0.3;
+WB.text('retries per minute', x3 + 30, y3 + 16, rp, { size: 44 });
+WB.line(x3 + 60, y3 + 290, x3 + 540, y3 + 290, rp + 0.2, 0.4, { w: 5, color: mu });
+WB.poly([[x3 + 60, y3 + 262], [x3 + 140, y3 + 256], [x3 + 220, y3 + 266], [x3 + 300, y3 + 258]], rp + 0.4, 0.6, { w: 6, amp: 0.6 });
+const sj = A('sudden') - 0.2;
+WB.poly([[x3 + 300, y3 + 258], [x3 + 360, y3 + 250], [x3 + 400, y3 + 110], [x3 + 460, y3 + 100], [x3 + 530, y3 + 106]], sj, 0.5, { w: 7, amp: 0.6, color: 'var(--accent)' });
+const ss = A('shared') - 0.3;
+DRAW.cloud(x3 + 690, y3 + 170, ss, { r: 1.5, w: 6 });
+WB.text('struggling', x3 + 690, y3 + 230, A('struggling.') - 0.3, { align: 'center', size: 40, color: mu });
+// tile 4: the dead-letter queue
+const [x4, y4] = TL[3], dq = A('dead-letter') - 0.3;
+WB.text('dead-letter queue', x4 + 30, y4 + 16, dq, { size: 44 });
+SC.queue(x4 + 60, y4 + 140, 420, 100, 4, dq + 0.3, { w: 6 });
+const dl = SC.msg(null, 1.3);
+WB.text('above 0', x4 + 270, y4 + 256, A('zero') - 0.4, { align: 'center', size: 46, color: 'var(--accent)', cls: 'accent' });
+const pe = A('person.') - 0.5;
+WB.arrow(x4 + 500, y4 + 190, x4 + 610, y4 + 190, pe - 0.2, 0.25, { w: 5, head: 16 });
+SC.person(x4 + 700, y4 + 300, pe, { s: 0.85, w: 6 });
+MARK.T = T;
+MARK.hl(x1, y1, TW, TH, A('right') - 0.2, { hold: 0.6, opacity: 0.25 });
+MARK.hl(x4, y4, TW, TH, A('needs') - 0.1, { hold: 0.9, opacity: 0.25 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // tile 1: the envelopes sit; the oldest (front) one is tinted
+  const [qx, qy] = [x1 + 60, y1 + 190], sw = 100;
+  env1.forEach((m, k) => SC.place(m, qx + 500 - (k + 1.5) * sw, qy, prog(t, ag + 0.5 + k * 0.1, 0.2)));
+  SC.place(old, qx + 500 - 0.5 * sw, qy, prog(t, ol - 0.2, 0.3));
+  // tile 2: arriving bar first, finished bar catches up and wobbles around it
+  const a = 420 * prog(t, A('changes') - 0.3, 0.8, 'outCubic');
+  const f = 420 * prog(t, jf + 0.5, 1.4, 'outCubic') * (1 - 0.12 * prog(t, A('arriving.'), 0.6)) + Math.sin(t * 2.2) * 14 * prog(t, A('arriving.'), 0.5);
+  barA.setAttribute('width', Math.max(1, a).toFixed(1)); barA.style.opacity = a > 2 ? 0.5 : 0;
+  barF.setAttribute('width', Math.max(1, f).toFixed(1)); barF.style.opacity = f > 2 ? 0.35 : 0;
+  // tile 4: one dead letter arrives
+  SC.place(dl, x4 + 60 + 420 - 52, y4 + 190, prog(t, A('queue.', 30) - 0.2, 0.3));
+}});
+</script></body></html>

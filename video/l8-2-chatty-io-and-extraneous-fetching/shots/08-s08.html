@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: why chatty I/O happens. 1: a person thinking of one item; a code card "for each chunk: get its
+// text" with a loop arrow. 2: an ordinary-looking code line whose calls go into a wall that hides the database.
+// 3: in testing, one user and a database right next to the laptop; twenty fast calls (tally) still feel instant.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s08').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+DRAW.title('why it happens', 0.2, { size: 60, y: 30 });
+// ---- 1: one item at a time
+const pp = A('people'), it = A('item');
+const W = SC.walker(pp - 0.4, { s: 0.85 }); W.setAttribute('transform', 'translate(200 420)');
+SC.thought(370, 220, 100, 70, 230, 300, A('think') - 0.3);
+DRAW.doc(342, 180, 56, 72, it - 0.3, { w: 5 });
+WB.text('one at a time', 230, 432, A('time.') - 0.3, { align: 'center', size: 40, color: mu });
+const fe = A('For');
+WB.rect(560, 190, 460, 210, fe - 0.3, 0.5, { w: 6 });
+WB.text('for each chunk:', 590, 220, fe, { size: 44, cps: 22 });
+WB.text('get its text', 650, 300, A('get') - 0.1, { size: 44, cps: 22 });
+WB.path('M1030 370 C1120 370 1120 230 1030 230', A('text.') - 0.1, 0.5, { w: 5 });
+WB.poly([[1048, 218], [1030, 230], [1048, 244]], A('text.') + 0.4, 0.12, { w: 5, amp: 0.3 });
+const LOOP = SC.dot(null, 10, 'var(--accent)');
+// ---- 2: hidden behind ordinary code
+const tl = A('tools'), hd = A('hide');
+WB.rect(1170, 200, 340, 120, tl - 0.3, 0.45, { w: 6 });
+WB.text('chunk.text', 1340, 226, tl, { align: 'center', size: 46 });
+SC.store(1740, 200, 160, 100, null, A('database') - 0.3, {});
+const AR = [0, 1, 2, 3, 4].map((k) => WB.arrow(1520, 220 + k * 22, 1640, 220 + k * 22, A('database') + k * 0.1, 0.15, { w: 4, head: 12, color: mu }));
+const wall = document.createElementNS(NS, 'rect');
+Object.entries({ x: 1560, y: 170, width: 300, height: 220, rx: 6, fill: 'var(--ground)', stroke: 'var(--ink)', 'stroke-width': 6 }).forEach(([k, v]) => wall.setAttribute(k, v));
+const wallG = WB.group(); wallG.appendChild(wall);
+const wallTint = SC.glow(1566, 176, 288, 208, wallG);
+const wq = WB.text('?', 1710, 214, A('behind') + 0.4, { align: 'center', size: 96 });
+WB.text('ordinary-looking code', 1340, 330, A('ordinary-looking') - 0.1, { align: 'center', size: 38, color: mu });
+WB.text('invisible', 1710, 400, A('invisible.') - 0.1, { align: 'center', size: 42, cls: 'accent' });
+// ---- 3: in testing
+const ts = A('testing,'), us = A('user'), nb = A('nearby');
+SC.dashLine(100, 500, 1820, 500, ts - 0.6, 0.6, { w: 4, color: mu });
+WB.text('in testing', 960, 516, ts - 0.2, { align: 'center', size: 46 });
+DRAW.laptop(200, 620, 240, 150, A('with') - 0.2, { w: 6 });
+DRAW.person(130, 840, us - 0.3, { s: 0.6, w: 6 });
+WB.text('one user', 320, 560, us, { align: 'center', size: 40 });
+SC.store(640, 620, 140, 100, null, nb - 0.3, {});
+WB.text('nearby', 640, 780, nb, { align: 'center', size: 40 });
+const tw = A('twenty');
+const TK = []; for (let k = 0; k < 20; k++) TK.push(tw - 0.1 + k * 0.06);
+SC.tally(900, 600, 20, TK, 0, { h: 60, gap: 125 });
+WB.text('twenty fast calls', 1150, 680, A('fast') - 0.1, { align: 'center', size: 44 });
+WB.text('feel instant', 1150, 760, A('instant.') - 0.3, { align: 'center', size: 48, cls: 'accent' });
+DRAW.tick(1310, 784, A('instant.') + 0.1, { w: 8 });
+const BURST = [...Array(4)].map(() => SC.dot(null, 9));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // the wall slides in over the database
+  const wv = prog(t, A('behind') - 0.2, 0.6, 'inOutCubic');
+  wallG.setAttribute('transform', `translate(0 ${(-260 * (1 - wv)).toFixed(1)})`); wallG.style.opacity = wv; wallTint.style.opacity = 0.3 * wv;
+  // a token runs round the loop
+  const l0 = A('text.') + 0.5;
+  if (t < l0) LOOP.style.opacity = 0; else { const q = ((t - l0) / 1.0) % 1; const a = Math.PI * (q - 0.5);
+    SC.setDot(LOOP, 1030 + Math.cos(a) * 68, 300 - Math.sin(a) * 70); }
+  // fast calls between the laptop and the nearby database
+  BURST.forEach((d, k) => { const on = t > tw - 0.2; const q = ((t - tw + k * 0.1) / 0.4) % 1;
+    const back = Math.floor((t - tw + k * 0.1) / 0.4) % 2; SC.setDot(d, back ? 560 - 100 * q : 460 + 100 * q, 650 + k * 30, on ? 1 : 0); });
+}});
+</script></body></html>

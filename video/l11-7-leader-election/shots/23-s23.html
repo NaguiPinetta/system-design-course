@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s23: the last pattern in this module. Next: a short capsule on choosing between patterns with an AI assistant,
+// and spotting when it hands you more than you need. (Timed only with A(), so a re-recorded line still fits.)
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(123);
+const T = NARR.words('s23').duration, mu = 'var(--muted)';
+// the module's patterns; the last one is this lesson (the torch)
+const CX = [300, 520, 740, 960, 1180, 1400], CW = 170, CH = 110, CY = 150;
+CX.forEach((x, i) => { WB.rect(x, CY, CW, CH, 0.3 + i * 0.12, 0.35, { w: 6 });
+  if (i < 5) [0, 1].forEach((k) => WB.line(x + 30, CY + 42 + k * 30, x + CW - 30 - k * 40, CY + 42 + k * 30, 0.5 + i * 0.12, 0.15, { w: 4, color: mu })); });
+const TO = L.torch(null, A('last') - 0.2, { w: 6, beam: 110 }); L.tplace(TO, 1460, CY + CH / 2, 0, 0.7);
+WB.circle(1400 + CW / 2, CY + CH / 2, 120, A('pattern') - 0.1, 0.5, { ry: 80, w: 6, color: 'var(--accent)', amp: 3 });
+WB.path(`M300 ${CY + CH + 24} Q300 ${CY + CH + 44} 330 ${CY + CH + 44} L${(300 + 1570) / 2 - 20} ${CY + CH + 44} Q${(300 + 1570) / 2} ${CY + CH + 44} ${(300 + 1570) / 2} ${CY + CH + 64} Q${(300 + 1570) / 2} ${CY + CH + 44} ${(300 + 1570) / 2 + 20} ${CY + CH + 44} L1540 ${CY + CH + 44} Q1570 ${CY + CH + 44} 1570 ${CY + CH + 24}`, A('module.') - 0.4, 0.6, { w: 5, color: mu });
+WB.text('this module', 935, CY + CH + 70, A('module.') - 0.1, { align: 'center', size: 44, color: mu });
+// next: a short capsule
+WB.arrow(935, 400, 935, 470, A('Next,') - 0.1, 0.3, { w: 6, head: 20 });
+WB.path('M820 480 L1050 480 A50 50 0 0 1 1050 580 L820 580 A50 50 0 0 1 820 480 Z', A('short') - 0.2, 0.6, { w: 7 });
+WB.text('next capsule', 935, 502, A('capsule') - 0.1, { align: 'center', size: 46 });
+// choosing between patterns
+WB.rect(440, 660, 150, 110, A('choosing') - 0.2, 0.35, { w: 6 }); WB.rect(700, 660, 150, 110, A('between') - 0.1, 0.35, { w: 6 });
+WB.text('?', 645, 668, A('patterns', 10) - 0.1, { align: 'center', size: 80, dur: 0.2 });
+// an AI assistant
+SC.robot(1250, 860, A('AI') - 0.4, { s: 1.0, w: 6 });
+// hands you more than you need
+[0, 1, 2, 3].forEach((k) => WB.rect(1420 + k * 14, 760 - k * 64, 200, 56, A('hands') - 0.3 + k * 0.15, 0.3, { w: 6 }));
+SC.magnifier(1720, 600, 46, A('spotting') - 0.1, { w: 6 });
+[1, 2, 3].forEach((k) => WB.line(1426 + k * 14, 760 - k * 64 + 50, 1614 + k * 14, 760 - k * 64 + 6, A('more') - 0.1 + k * 0.12, 0.25, { w: 7, color: 'var(--accent)' }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1400, 540, 280, 290, A('need.') + 0.3, { hold: 0.4, opacity: 0.25, parent: MK });
+MARK.hl(760, 470, 350, 120, A('need.') + 0.9, { hold: 0.3, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  TO.beam.style.opacity = (0.5 * prog(t, A('last') + 0.3, 0.3)).toFixed(3);
+}});
+</script></body></html>

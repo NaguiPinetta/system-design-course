@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('ai', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('ai').duration;
+const tint = (x, y, w, h, s, o = {}) => WB.fill(x, y, w, h, s, 0.5, 'var(--tint)', { opacity: 0.16, ...o });
+// heading
+WB.text('another reason: AI', 120, 60, A('another'), { size: 64, cps: 20 });
+tint(112, 66, 560, 78, A('another') + 0.3, { opacity: 0.2 });
+WB.line(120, 150, 660, 150, A('very current') - 0.1, 0.5, { w: 8 });
+// the assistant (robot), which builds parts quickly
+const gR = WB.group(), ro = (o = {}) => ({ w: 5, parent: gR, ...o }), rT = [];
+const ai = A('AI');
+WB.rect(190, 300, 220, 150, A('current.') - 0.1, 0.6, ro({ w: 6 }));
+tint(196, 306, 208, 138, ai + 0.1, { parent: gR, opacity: 0.32 });
+WB.line(300, 300, 300, 266, ai + 0.4, 0.2, ro()); WB.circle(300, 256, 10, ai + 0.55, 0.2, ro());
+WB.circle(255, 362, 16, ai + 0.5, 0.25, ro()); WB.circle(345, 362, 16, ai + 0.6, 0.25, ro());
+WB.rect(215, 470, 170, 180, A('build') - 0.1, 0.5, ro());
+const body = tint(221, 476, 158, 168, A('build') + 0.3, { parent: gR, opacity: 0.2 });
+const q = A('quickly.');
+[330, 380, 430].forEach((y, i) => WB.line(160, y, 100, y, q - 0.3 + i * 0.1, 0.15, ro({ color: 'var(--muted)', w: 5 })));
+[460, 620, 780].forEach((x, i) => { WB.rect(x, 186, 140, 70, q - 0.4 + i * 0.2, 0.3, ro()); tint(x + 5, 191, 130, 60, q - 0.2 + i * 0.2, { parent: gR, opacity: 0.3 }); });
+// an assistant will happily write a search service for you
+WB.poly([[385, 520], [470, 500], [548, 466]], A('assistant'), 0.4, ro({ w: 6 }));
+WB.poly([[262, 408], [300, 428], [338, 408]], A('happily'), 0.3, ro({ w: 5 }));
+rT.push(WB.text('assistant', 300, 664, A('assistant') - 0.1, { align: 'center', size: 46, cps: 18 }));
+WB.line(200, 724, 400, 724, A('assistant') + 0.4, 0.4, ro({ w: 7 }));
+[[150, 300, 118, 270], [450, 300, 482, 270], [150, 450, 118, 480], [450, 450, 482, 480]].forEach(([a, b, c, d], i) => WB.line(a, b, c, d, A('happily') + 0.1 + i * 0.06, 0.15, ro({ w: 6, color: 'var(--muted)' })));
+const wr = A('happily') + 0.3;
+WB.rect(566, 386, 348, 138, A('will') - 0.1, 0.7, ro({ w: 4, color: 'var(--muted)', amp: 3 }));
+WB.rect(560, 380, 360, 150, wr, 0.9, ro({ w: 7 }));
+rT.push(WB.text('search service', 740, 428, A('search'), { align: 'center', size: 46, cps: 22 }));
+tint(566, 386, 348, 138, A('search') - 0.2, { parent: gR, opacity: 0.22 });
+// but it won't decide: a person, with the questions only people answer
+const gP = WB.group(), po = (o = {}) => ({ w: 5, parent: gP, ...o }), pT = [];
+const bt = A('But');
+WB.circle(1600, 480, 34, bt, 0.35, po()); WB.line(1600, 514, 1600, 620, bt + 0.3, 0.25, po());
+WB.line(1552, 560, 1648, 560, bt + 0.45, 0.2, po());
+WB.poly([[1564, 700], [1600, 620], [1636, 700]], bt + 0.55, 0.25, po());
+WB.circle(1380, 260, 400, bt + 0.3, 0.8, po({ ry: 120, amp: 3 }));
+WB.circle(1520, 405, 16, bt + 0.9, 0.2, po()); WB.circle(1556, 440, 9, bt + 1.0, 0.15, po());
+const Q = [['do we need it?', A('whether'), A('whether')], ['what must it handle?', A('what it must'), A('what it must')], ['how does it fit?', A('how it fits'), A('everything')]];
+Q.forEach(([str, t0, tf], i) => {
+  tint(1080, 172 + i * 56, 600, 54, tf - 0.2, { parent: gP, opacity: 0.34 });
+  pT.push(WB.text(str, 1100, 174 + i * 56, t0, { size: 44, cps: 22 }));
+});
+const qm = A('else.') - 0.2;
+WB.poly([[1668, 452], [1676, 424], [1704, 414], [1730, 428], [1732, 456], [1708, 476], [1704, 504]], qm, 0.5, po({ w: 8, amp: 1 }));
+WB.circle(1704, 530, 6, qm + 0.5, 0.15, po({ w: 8 }));
+// that's the design question, and it's ours
+WB.circle(1380, 262, 440, A("That's the design"), 0.9, po({ ry: 150, color: 'var(--accent)', w: 7, amp: 4 }));
+pT.push(WB.text("and it's ours", 1600, 728, A('ours.') - 0.4, { align: 'center', size: 60, cls: 'accent', cps: 18 }));
+tint(1390, 726, 420, 90, A('ours.') - 0.2, { parent: gP, opacity: 0.3 });
+// "the design no longer matters, because a machine can write the code" — no.
+const gQ = WB.group(), qT = [];
+qT.push(WB.text('“the design no longer matters”', 960, 576, A('design no longer') - 0.2, { align: 'center', size: 52, dur: 1.6 }));
+qT.push(WB.text('because a machine can write the code', 960, 646, A('because'), { align: 'center', size: 42, dur: 1.6 }));
+tint(600, 650, 720, 54, A('machine') - 0.2, { parent: gQ, opacity: 0.4 });
+WB.rect(1340, 640, 76, 58, A('machine'), 0.4, { w: 6, parent: gQ }); WB.circle(1362, 668, 7, A('machine') + 0.3, 0.15, { w: 5, parent: gQ }); WB.circle(1394, 668, 7, A('machine') + 0.4, 0.15, { w: 5, parent: gQ });
+WB.line(600, 610, 1320, 600, A('answer is no') - 0.1, 0.35, { w: 9, parent: gQ });
+qT.push(WB.text('No.', 960, 712, A('answer is no') + 0.3, { align: 'center', size: 96, dur: 0.4 }));
+// the assistant builds what it is asked for
+WB.rect(572, 392, 336, 126, A('builds'), 0.6, ro({ w: 4, color: 'var(--muted)' }));
+[560, 750].forEach((x, i) => { WB.rect(x, 560, 170, 90, A('builds') + 0.2 + i * 0.3, 0.4, ro()); tint(x + 5, 565, 160, 80, A('builds') + 0.5 + i * 0.3, { parent: gR, opacity: 0.25 }); });
+WB.arrow(1548, 560, 930, 470, A('what it is asked') - 0.1, 0.8, { w: 7, parent: gR });
+WB.rect(1130, 396, 220, 70, A('asked') - 0.1, 0.4, { w: 5, parent: gR }); tint(1135, 401, 210, 60, A('asked') + 0.2, { parent: gR, opacity: 0.4 });
+rT.push(WB.text('a request', 1240, 406, A('asked') + 0.1, { align: 'center', size: 40, cps: 20 }));
+// deciding what to ask for is still the work
+const dc = A('Deciding');
+WB.text('deciding what to ask for = the work', 960, 800, dc, { align: 'center', size: 52, cps: 24 });
+WB.line(560, 880, 1360, 878, A('still') - 0.1, 0.6, { w: 8 });
+tint(560, 806, 800, 70, A('work.') - 0.2, { opacity: 0.3 });
+const set = (g, els, v) => { g.style.opacity = v; els.forEach((e) => (e.style.opacity = v)); };
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  set(gR, rT, 1 - 0.65 * prog(t, bt, 0.6, 'inOutCubic') + 0.65 * prog(t, A('The assistant builds'), 0.6, 'inOutCubic'));
+  set(gP, pT, 1 - 0.65 * prog(t, A('So'), 0.6, 'inOutCubic') + 0.65 * prog(t, dc - 0.2, 0.6, 'inOutCubic'));
+  body.style.opacity = 0.2 + 0.22 * prog(t, A('assistant') - 0.1, 0.5, 'inOutCubic');
+  set(gQ, qT, 1 - prog(t, A('The assistant builds') - 0.2, 0.6, 'inOutCubic'));
+} });
+</script></body></html>

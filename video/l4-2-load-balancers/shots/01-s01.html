@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script src="../lib/bank.js"></script><script>
+// Scene s01: a bank with one cashier window. A quiet morning (sun, one customer, fine); payday: the line grows
+// along the counter and out of the door.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu;
+const F = SC.fader();
+// the bank: roof, walls, door, counter, one window with its cashier
+const bk = A('bank') - 0.6;
+BANK.building(F.group(), { roof: Math.max(0.1, bk), walls: bk + 0.5, label: bk + 0.6 });
+const W = F.group();
+BANK.window(0, A('one') - 0.3, W);
+BANK.cashier(0, A('cashier.') - 0.4, W);
+BANK.counter(F.group(), A('one') - 0.5);
+// quiet morning: a sun, one customer, fine
+const qm = A('quiet');
+const S = F.group(A('payday,') - 0.2, 0);
+WB.circle(230, 170, 46, qm - 0.3, 0.4, S.o({ w: 6 }));
+[...Array(8)].forEach((_, k) => { const a = k * Math.PI / 4;
+  WB.line(230 + Math.cos(a) * 62, 170 + Math.sin(a) * 62, 230 + Math.cos(a) * 86, 170 + Math.sin(a) * 86, qm + 0.05 * k, 0.12, S.o({ w: 5 })); });
+S.text('morning', 230, 270, A('morning,') - 0.1, { align: 'center', size: 42, color: mu });
+const C = BANK.queue(F, [A('morning,') + 0.3], { from: 0 });
+const ok = F.group(A('payday,') - 0.2, 0);
+DRAW.tick(1050, 730, A('fine.') - 0.1, ok.o({ w: 8 }));
+// payday: the line grows, out of the door
+const pd = A('payday,');
+const PD = F.group();
+PD.text('payday', 230, 130, pd - 0.1, { align: 'center', size: 60, cls: 'accent' });
+const n = BANK.QX.length - 1, l0 = A('line') - 0.5, l1 = A('door.') + 0.2;
+BANK.queue(F, BANK.QX.slice(1).map((_, k) => l0 + (l1 - l0) * k / (n - 1)), { from: 1 });
+// motion marks
+MARK.T = T; const MK = WB.group();
+MARK.hl(70, 620, 560, 250, A('door.') + 0.4, { opacity: 0.3, parent: MK, hold: 0.8 });   // out the door
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

@@ -1,0 +1,83 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: the four costs, one panel each, all on the shared unit with three jobs.
+// Contention: arrows to processor / memory / disk / network shake; one job gets loud (noisy neighbour).
+// Shared fate: a bolt hits the host, the disk fills, every job pauses. Coupled scaling: the whole unit is copied.
+// Coupled releases: the unit restarts for one job's update and the other jobs pause.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(1001);
+const T = NARR.words('s10').duration, mu = 'var(--muted)', NS = 'http://www.w3.org/2000/svg';
+S10.strip(0.1, -1);
+WB.text('it always costs something', 960, 136, A('always') - 0.2, { align: 'center', size: 56, cps: 24 });
+const PN = [[100, 215], [1000, 215], [100, 565], [1000, 565]], PW = 820, PH = 315;
+const titles = [['contention', A('Contention:')], ['shared fate', A('Shared')], ['coupled scaling', A('Coupled')], ['coupled releases', A('coupled', 50)]];
+PN.forEach(([x, y], i) => { const t0 = titles[i][1];
+  WB.rect(x, y, PW, PH, t0 - 0.5, 0.6, { w: 3, color: mu });
+  WB.text(titles[i][0], x + 24, y + 12, t0 - 0.1, { size: 46 }); });
+// a unit with three jobs inside a panel; returns the chip rows' y and a group per chip
+function board(x, y, t0, o = {}) {
+  const uw = o.uw || 360;
+  L6.unit(x + 24, y + 80, uw, 222, t0, { w: 6, hb: 34, d: 0.7 });
+  return [0, 1, 2].map((k) => { const g = WB.group(); L6.job(x + 50, y + 130 + k * 56, o.cw || 180, 44, null, t0 + 0.3 + k * 0.12, { w: 5, parent: g, d: 0.6 }); return g; });
+}
+// ---- contention
+const [cx0, cy0] = PN[0], c0 = A('Contention:');
+const C1 = board(cx0, cy0, c0 + 0.2);
+const RES = [['processor', A('processor,')], ['memory', A('memory,')], ['disk', A('disk', 13)], ['network', A('network.')]];
+const rx = (i) => cx0 + 570 + (i % 2) * 170, ry = (i) => cy0 + 112 + Math.floor(i / 2) * 118;
+const FG = WB.group();
+RES.forEach(([s, t0], i) => { const x = rx(i), y = ry(i);
+  if (i === 0) { WB.rect(x - 22, y - 22, 44, 44, t0 - 0.3, 0.3, { w: 5 }); [-10, 10].forEach((d) => { WB.line(x + d, y - 22, x + d, y - 34, t0, 0.08, { w: 4 }); WB.line(x + d, y + 22, x + d, y + 34, t0 + 0.05, 0.08, { w: 4 }); }); }
+  if (i === 1) { WB.rect(x - 40, y - 16, 80, 32, t0 - 0.3, 0.3, { w: 5 }); [-20, 0, 20].forEach((d, k) => WB.line(x + d, y - 8, x + d, y + 8, t0 + k * 0.05, 0.08, { w: 4 })); }
+  if (i === 2) DRAW.db(x, y - 22, 64, 34, t0 - 0.3, { w: 5 });
+  if (i === 3) DRAW.cloud(x, y, t0 - 0.3, { r: 0.6, w: 5 });
+  WB.text(s, x, y + 32, t0, { align: 'center', size: 34, color: mu, dur: 0.3 });
+  });
+WB.path(`M${cx0 + 490} ${cy0 + 90} Q${cx0 + 470} ${cy0 + 90} ${cx0 + 470} ${cy0 + 140} L${cx0 + 470} ${cy0 + 180} Q${cx0 + 470} ${cy0 + 195} ${cx0 + 455} ${cy0 + 195} Q${cx0 + 470} ${cy0 + 195} ${cx0 + 470} ${cy0 + 210} L${cx0 + 470} ${cy0 + 250} Q${cx0 + 470} ${cy0 + 300} ${cx0 + 490} ${cy0 + 300}`, A('same') - 0.2, 0.5, { w: 5, color: mu });
+[0, 1, 2].forEach((k) => WB.arrow(cx0 + 305, cy0 + 152 + k * 56, cx0 + 445, cy0 + 195, A('fight') - 0.1 + k * 0.15, 0.3, { w: 4, head: 14, parent: FG, color: mu }));
+const ny = A('noisy'), hv = A('heavy');
+const loud = WB.fill(cx0 + 53, cy0 + 133, 174, 38, hv - 0.1, 0.4, 'var(--accent)', { opacity: 0.55 });
+[0, 1, 2].forEach((k) => WB.path(`M${cx0 + 240 + k * 18} ${cy0 + 134} Q${cx0 + 252 + k * 18} ${cy0 + 152} ${cx0 + 240 + k * 18} ${cy0 + 170}`, ny - 0.2 + k * 0.12, 0.2, { w: 5, color: 'var(--accent)' }));
+WB.text('lesson 8.4', cx0 + 790, cy0 + 16, A('lesson'), { size: 38, color: mu, cls: '', dur: 0.4 }).style.transform = 'translateX(-100%)';
+// ---- shared fate
+const [fx, fy] = PN[1], f0 = A('Shared');
+const C2 = board(fx, fy, f0 + 0.2);
+DRAW.db(fx + 560, fy + 140, 120, 120, f0 + 0.7, { w: 6 });
+WB.line(fx + 390, fy + 200, fx + 495, fy + 200, f0 + 0.9, 0.3, { w: 4, color: mu });
+const lvl = document.createElementNS(NS, 'rect'); Object.entries({ x: fx + 503, width: 114, fill: 'var(--tint)', rx: 4 }).forEach(([k, v]) => lvl.setAttribute(k, v)); lvl.style.opacity = 0.5;
+document.querySelector('svg').insertBefore(lvl, document.querySelector('svg').firstChild);
+L4.bolt(fx + 352, fy + 72, 1.0, A('down,') - 0.4, { w: 7, color: 'var(--accent)' });
+const st = A('stops');
+const P2 = WB.group();
+C2.forEach((_, k) => { const y = fy + 130 + k * 56; [0, 14].forEach((d) => WB.line(fx + 290 + d, y + 8, fx + 290 + d, y + 36, st - 0.2 + k * 0.15, 0.12, { w: 6, parent: P2 })); });
+// ---- coupled scaling
+const [sx, sy] = PN[2], s0 = A('Coupled'), ad = A('add');
+const C3 = board(sx, sy, s0 + 0.2, { uw: 320 });
+WB.text('+', sx + 400, sy + 150, ad - 0.3, { align: 'center', size: 80, dur: 0.2 });
+L6.unit(sx + 460, sy + 80, 320, 222, ad, { w: 6, hb: 34, d: 0.7 });
+[0, 1, 2].forEach((k) => L6.job(sx + 486, sy + 130 + k * 56, 180, 44, null, A('whole') - 0.2 + k * 0.12, { w: 5, d: 0.6 }));
+// ---- coupled releases
+const [qx, qy] = PN[3], q0 = A('coupled', 50), re = A('restarting');
+const C4 = board(qx, qy, q0 + 0.2);
+SC.again(qx + 330, qy + 97, 14, re - 0.2, { w: 4, hl: 10 });
+L6.wrench(qx + 250, qy + 172, 0.6, A('update') - 0.2, { w: 6 });
+const ir = A('interrupts');
+[1, 2].forEach((k, j) => { const y = qy + 130 + k * 56; [0, 14].forEach((d) => WB.line(qx + 290 + d, y + 8, qx + 290 + d, y + 36, ir - 0.1 + j * 0.25, 0.12, { w: 6 })); });
+SC.again(qx + 600, qy + 180, 62, re + 0.1, { w: 7 });
+WB.text('restart', qx + 600, qy + 256, re + 0.4, { align: 'center', size: 42, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(cx0 + 4, cy0 + 4, PW - 8, PH - 8, A('noisy') - 0.3, { hold: 0.6, opacity: 0.26, parent: MK });
+MARK.hl(cx0 + 4, cy0 + 4, PW - 8, PH - 8, A('lesson') + 0.9, { hold: 0.5, opacity: 0.12, parent: MK });
+MARK.hl(fx + 4, fy + 4, PW - 8, PH - 8, A('together.') + 0.3, { hold: 0.5, opacity: 0.12, parent: MK });
+MARK.hl(sx + 4, sy + 4, PW - 8, PH - 8, A('group.') + 0.3, { hold: 0.5, opacity: 0.12, parent: MK });
+MARK.hl(qx + 4, qy + 4, PW - 8, PH - 8, A('rest.') + 0.5, { hold: 0.5, opacity: 0.12, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // contention: arrows shake while jobs fight
+  const sh = prog(t, A('fight'), 0.3) * (1 - prog(t, A('network.') + 0.8, 0.4));
+  FG.setAttribute('transform', `translate(${(Math.sin(t * 40) * 4 * sh).toFixed(1)} ${(Math.cos(t * 33) * 3 * sh).toFixed(1)})`);
+  // shared fate: disk fills, jobs dim when everything stops
+  const h = 112 * prog(t, A('fills') - 0.1, 1.4, 'inOutCubic'); lvl.setAttribute('y', fy + 252 - h); lvl.setAttribute('height', h);
+  C2.forEach((g) => (g.style.opacity = 1 - 0.6 * prog(t, st, 0.6, 'inOutCubic')));
+  C4.slice(1).forEach((g) => (g.style.opacity = 1 - 0.6 * prog(t, ir + 0.2, 0.6, 'inOutCubic')));
+}});
+</script></body></html>

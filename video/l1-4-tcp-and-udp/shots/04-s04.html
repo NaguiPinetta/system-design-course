@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s04: the TCP handshake as a sequence diagram: three short messages, one round trip before any data.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = S.mu;
+const CX = 420, SX = 1300;
+WB.rect(830, 40, 260, 110, A('TCP') - 0.2, 0.5, { w: 6 });
+WB.text('TCP', 960, 52, A('TCP'), { align: 'center', size: 72, dur: 0.3 });
+const E = S.layer();
+S.ends(A('opens') - 0.2, E, { d: 0.6, cl: { x: CX - 130, y: 140, w: 260, h: 150 }, sv: { x: SX - 90, y: 110, w: 180, h: 190 }, left: false, right: false });
+E.text('client', CX + 230, 196, A('Client') - 0.1, { align: 'center', size: 44 });
+E.text('server', SX + 200, 180, A('server') - 0.1, { align: 'center', size: 44 });
+WB.line(CX, 360, CX, 870, A('Client'), 0.6, { w: 5, color: mu });
+WB.line(SX, 360, SX, 870, A('server'), 0.6, { w: 5, color: mu });
+// three short messages, previewed as three small envelopes
+const pv = S.layer(), th = A('three');
+[0, 1, 2].forEach((k) => S.envelope(760 + k * 140, 220, 100, 64, th - 0.1 + k * 0.25, pv.o({ w: 5 })));
+// the three messages
+const m1 = A('Can', 0), m2 = A('Yes,', 0), m3 = A('Yes.', 17);
+const Y = [[400, 500], [540, 640], [680, 780]];
+WB.arrow(CX + 10, Y[0][0], SX - 10, Y[0][1], m1 - 0.2, 0.7, { w: 6, head: 22 });
+WB.text('can we talk?', 860, 380, m1, { align: 'center', size: 44, cps: 16 });
+WB.arrow(SX - 10, Y[1][0], CX + 10, Y[1][1], m2 - 0.2, 0.7, { w: 6, head: 22 });
+WB.text('yes, can we talk?', 860, 522, m2, { align: 'center', size: 44, cps: 16 });
+WB.arrow(CX + 10, Y[2][0], SX - 10, Y[2][1], m3 - 0.2, 0.6, { w: 6, head: 22 });
+WB.text('yes', 860, 664, m3, { align: 'center', size: 44 });
+// the handshake bracket (accent) and the round trip
+const hs = A('handshake,');
+WB.poly([[1360, 400], [1390, 400], [1390, 780], [1360, 780]], hs - 0.4, 0.5, { w: 7, color: 'var(--accent)', amp: 0.6 });
+WB.text('handshake', 1600, 556, hs - 0.1, { align: 'center', size: 60, cls: 'accent' });
+const rt = A('round');
+WB.poly([[CX - 30, 400], [CX - 60, 400], [CX - 60, 640], [CX - 30, 640]], A('one') - 0.2, 0.5, { w: 6, amp: 0.6 });
+WB.text('one', 220, 440, A('one'), { align: 'center', size: 48 });
+WB.text('round trip', 220, 496, rt, { align: 'center', size: 48 });
+DRAW.clock(220, 640, 46, A('full'), {});
+// then the real data
+const dm = A('data');
+WB.arrow(CX + 10, 820, SX - 10, 860, dm - 0.3, 0.8, { w: 9, head: 26 });
+WB.text('data', 330, 800, dm - 0.1, { align: 'center', size: 44 });
+const pk = [0, 1, 2].map((k) => S.packet(560 + k * 300, 0, '', A('moves.') + 0.1 + k * 0.2, { s: 0.6 }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(750, 210, 400, 90, A('three'));   // three short messages
+H_(1350, 520, 500, 100, A('handshake,'));   // the handshake
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  pv.set(1 - prog(t, m1 - 0.6, 0.5));
+  pk.forEach((L, k) => { const p = prog(t, A('moves.') + 0.1 + k * 0.2, 1.6, 'inOutSine'); const x = 520 + k * 130 + p * 450;
+    L.move(x - L.cx, 820 + (x - CX) / (SX - CX) * 40 - 46); });
+}});
+</script></body></html>

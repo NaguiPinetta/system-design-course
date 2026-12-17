@@ -1,0 +1,436 @@
+1
+00:00:00,600 --> 00:00:02,140
+This module was about how
+
+2
+00:00:01,940 --> 00:00:03,440
+the parts of a system talk.
+
+3
+00:00:04,273 --> 00:00:06,253
+Who calls whom, in what style,
+
+4
+00:00:06,493 --> 00:00:08,073
+and what happens when a call fails.
+
+5
+00:00:09,079 --> 00:00:11,579
+Let's use an AI assistant to put all
+
+6
+00:00:11,379 --> 00:00:13,099
+of that on one page for our pipeline.
+
+7
+00:00:14,031 --> 00:00:15,571
+We call it the call map.
+
+8
+00:00:17,067 --> 00:00:19,267
+First, what to give the assistant.
+
+9
+00:00:20,164 --> 00:00:21,804
+A call map is only as good
+
+10
+00:00:21,604 --> 00:00:22,844
+as the facts behind it,
+
+11
+00:00:22,844 --> 00:00:24,544
+and the assistant doesn't have them.
+
+12
+00:00:25,319 --> 00:00:26,599
+It doesn't know our pipeline.
+
+13
+00:00:27,541 --> 00:00:28,801
+So give it the parts you know,
+
+14
+00:00:28,941 --> 00:00:30,301
+and where each one runs:
+
+15
+00:00:30,341 --> 00:00:32,281
+our machines, a cloud region,
+
+16
+00:00:32,401 --> 00:00:33,441
+or an outside company.
+
+17
+00:00:34,464 --> 00:00:36,884
+Give it the calls you know, written simply:
+
+18
+00:00:37,104 --> 00:00:39,244
+this part calls that part to do this.
+
+19
+00:00:40,092 --> 00:00:42,232
+Mark what you don't know as unknown.
+
+20
+00:00:43,767 --> 00:00:44,827
+Then the important one:
+
+21
+00:00:44,947 --> 00:00:47,407
+paste the documentation of the outside services.
+
+22
+00:00:48,336 --> 00:00:50,916
+Their API style, their limits,
+
+23
+00:00:51,216 --> 00:00:52,136
+their error codes.
+
+24
+00:00:53,099 --> 00:00:54,259
+Don't let the assistant
+
+25
+00:00:54,059 --> 00:00:55,579
+fill those in from memory.
+
+26
+00:00:56,486 --> 00:00:57,426
+Products change,
+
+27
+00:00:57,666 --> 00:01:00,126
+and it will sound just as sure when it's wrong.
+
+28
+00:01:01,633 --> 00:01:04,073
+Finally, tell it exactly what you want back.
+
+29
+00:01:04,924 --> 00:01:07,304
+One row per call, with the style,
+
+30
+00:01:07,524 --> 00:01:10,064
+whether the caller waits, which path it's on,
+
+31
+00:01:10,224 --> 00:01:12,804
+the timeout, and what happens on “too
+
+32
+00:01:12,604 --> 00:01:14,784
+many requests” and on server errors.
+
+33
+00:01:15,901 --> 00:01:16,901
+The path matters:
+
+34
+00:01:17,201 --> 00:01:19,661
+on the question path, a person is waiting.
+
+35
+00:01:20,512 --> 00:01:22,692
+On the document path, nobody is.
+
+36
+00:01:23,566 --> 00:01:24,966
+And ask for one more column:
+
+37
+00:01:25,186 --> 00:01:25,926
+assumptions.
+
+38
+00:01:28,067 --> 00:01:29,947
+Here's what a typical answer looks like.
+
+39
+00:01:30,729 --> 00:01:31,849
+A neat table.
+
+40
+00:01:32,369 --> 00:01:34,649
+The retrieval step calls the model provider,
+
+41
+00:01:34,769 --> 00:01:35,689
+sends the question
+
+42
+00:01:35,489 --> 00:01:37,149
+and the chunks, waits,
+
+43
+00:01:37,339 --> 00:01:39,669
+thirty-second timeout, retry three times.
+
+44
+00:01:40,714 --> 00:01:41,714
+Looks sensible.
+
+45
+00:01:41,914 --> 00:01:42,694
+Another row:
+
+46
+00:01:42,714 --> 00:01:44,174
+the collector asks the wiki for
+
+47
+00:01:43,974 --> 00:01:46,014
+everything changed since the last run,
+
+48
+00:01:46,194 --> 00:01:48,594
+and if the wiki says “too many requests”,
+
+49
+00:01:48,974 --> 00:01:50,074
+it waits and resumes.
+
+50
+00:01:51,317 --> 00:01:52,237
+Also sensible.
+
+51
+00:01:52,577 --> 00:01:53,737
+And in the last column,
+
+52
+00:01:53,757 --> 00:01:55,397
+it admits the timeouts weren't given,
+
+53
+00:01:55,557 --> 00:01:56,937
+and the wiki's limits are unknown.
+
+54
+00:01:57,902 --> 00:01:58,362
+Good.
+
+55
+00:01:58,802 --> 00:02:00,282
+Those timeouts are proposals
+
+56
+00:02:00,082 --> 00:02:01,762
+until the team agrees on them.
+
+57
+00:02:03,767 --> 00:02:05,427
+But do the sum on that first row.
+
+58
+00:02:06,266 --> 00:02:08,506
+Three retries of a thirty-second call.
+
+59
+00:02:09,323 --> 00:02:10,523
+A person could be waiting
+
+60
+00:02:10,323 --> 00:02:11,923
+two minutes for an answer.
+
+61
+00:02:12,761 --> 00:02:14,781
+Each row is fine on its own.
+
+62
+00:02:15,527 --> 00:02:17,207
+The path as a whole is not.
+
+63
+00:02:18,058 --> 00:02:19,558
+The assistant didn't catch that.
+
+64
+00:02:20,323 --> 00:02:23,083
+You did, because you set a total budget
+
+65
+00:02:22,883 --> 00:02:25,103
+for the question path in Lesson 1.4.
+
+66
+00:02:27,133 --> 00:02:29,873
+The best part of the answer is usually the
+
+67
+00:02:29,673 --> 00:02:31,513
+list of calls that seem to be missing.
+
+68
+00:02:32,387 --> 00:02:33,287
+In this example:
+
+69
+00:02:33,627 --> 00:02:35,327
+the person's identity is mentioned,
+
+70
+00:02:35,527 --> 00:02:37,207
+but nothing checks their permissions.
+
+71
+00:02:38,193 --> 00:02:39,713
+And nothing records which
+
+72
+00:02:39,513 --> 00:02:41,153
+documents have been processed.
+
+73
+00:02:42,175 --> 00:02:44,255
+Two real gaps, found in seconds.
+
+74
+00:02:45,900 --> 00:02:46,940
+So here's the checklist.
+
+75
+00:02:47,420 --> 00:02:49,900
+Every row should trace back to a fact you gave,
+
+76
+00:02:49,940 --> 00:02:51,480
+or to an assumption it named.
+
+77
+00:02:52,514 --> 00:02:55,074
+Any product limit or error code that isn't
+
+78
+00:02:54,874 --> 00:02:57,234
+in the documentation you pasted is suspect.
+
+79
+00:02:58,203 --> 00:03:00,183
+Add up the timeouts and retries
+
+80
+00:02:59,983 --> 00:03:01,283
+along the question path,
+
+81
+00:03:01,543 --> 00:03:03,543
+and compare them with the answer time
+
+82
+00:03:03,343 --> 00:03:05,143
+you promised in your design document.
+
+83
+00:03:06,225 --> 00:03:08,105
+Check that retries match the error family:
+
+84
+00:03:08,365 --> 00:03:09,845
+never retry “not allowed”,
+
+85
+00:03:10,125 --> 00:03:11,705
+and retry the server errors
+
+86
+00:03:11,505 --> 00:03:13,405
+and “too many requests” with
+
+87
+00:03:13,205 --> 00:03:14,525
+growing delays and a limit.
+
+88
+00:03:15,487 --> 00:03:17,587
+Make sure every callee is called by name,
+
+89
+00:03:17,767 --> 00:03:19,007
+a name that someone owns.
+
+90
+00:03:19,941 --> 00:03:21,901
+And walk both paths through the table,
+
+91
+00:03:22,081 --> 00:03:22,821
+start to finish,
+
+92
+00:03:23,081 --> 00:03:24,881
+a document from source to index,
+
+93
+00:03:25,081 --> 00:03:27,141
+and a question from a person to an answer,
+
+94
+00:03:26,941 --> 00:03:28,841
+using only the rows you have.
+
+95
+00:03:30,200 --> 00:03:32,120
+The call map is the piece of the
+
+96
+00:03:31,920 --> 00:03:33,680
+design kit this module adds.
+
+97
+00:03:34,515 --> 00:03:36,555
+One row per call, with its style,
+
+98
+00:03:36,775 --> 00:03:38,415
+its timing and how it fails.
+
+99
+00:03:39,375 --> 00:03:40,615
+It goes into the appendix
+
+100
+00:03:40,415 --> 00:03:41,515
+of your design document,
+
+101
+00:03:41,515 --> 00:03:43,295
+and later modules, seven,
+
+102
+00:03:43,095 --> 00:03:45,295
+eight and twelve, add columns to it.
+
+103
+00:03:46,600 --> 00:03:47,180
+Next:
+
+104
+00:03:47,360 --> 00:03:49,420
+the second lab, where you follow
+
+105
+00:03:49,220 --> 00:03:50,840
+one request through our pipeline.
+
+106
+00:03:51,798 --> 00:03:53,498
+And after that, Module 2:
+
+107
+00:03:53,538 --> 00:03:54,098
+performance.
+
+108
+00:03:55,065 --> 00:03:56,485
+How fast is fast enough,
+
+109
+00:03:56,585 --> 00:03:58,945
+and how to estimate it before anything is built.
+

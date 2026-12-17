@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: when to use choreography. The bus board again (smaller): a new subscriber drops in, teams add their
+// own reactions without asking, and side reactions hang off the bus: an audit entry, and a team lead told when a
+// page's owner leaves.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = 'var(--muted)';
+S10.strip(0.1, 2, { hiAt: 0.4 });
+const F = SC.fader();
+const BX = (i) => 120 + i * 300, BY = 190, BW = 200, BH = 100, BUSY = 430, BUSH = 64;
+// quick to build: the line and its bus, drawn fast
+const q0 = A('quick') - 0.4;
+L3.LN.names.forEach((nm, i) => { WB.rect(BX(i), BY, BW, BH, q0 + i * 0.1, 0.3, { w: 6 });
+  WB.text(nm, BX(i) + BW / 2, BY + 24, q0 + 0.15 + i * 0.1, { align: 'center', size: 44, dur: 0.2 });
+  WB.line(BX(i) + BW / 2, BY + BH + 6, BX(i) + BW / 2, BUSY - 6, q0 + 0.5 + i * 0.1, 0.15, { w: 4, color: mu }); });
+L4.bus(q0 + 0.3, { y: BUSY, h: BUSH, d: 0.6 });
+// adding a step: a new subscriber slides up under the bus
+const ad = A('Adding'), sb = A('subscriber');
+const NEW = WB.group();
+WB.rect(140, 640, 260, 110, ad - 0.1, 0.4, { w: 7, parent: NEW, color: 'var(--accent)' });
+const newL = WB.text('new step', 270, 664, ad + 0.2, { align: 'center', size: 44 });
+WB.arrow(270, BUSY + BUSH + 8, 270, 628, sb - 0.2, 0.3, { w: 5, head: 18 });
+// different teams, their own reactions, without asking anyone
+const tm = A('teams');
+const TEAM = (x, t0) => [0, 1, 2].forEach((k) => DRAW.person(x + k * 52, 860, t0 + k * 0.12, { s: 0.55, w: 5 }));
+TEAM(470, tm - 0.2);
+const ow = A('own');
+WB.rect(1240, 640, 240, 110, ow - 0.3, 0.4, { w: 6 });
+WB.text('reaction', 1360, 664, ow, { align: 'center', size: 44 });
+WB.arrow(1360, BUSY + BUSH + 8, 1360, 628, ow + 0.2, 0.3, { w: 5, head: 18 });
+TEAM(1080, ow + 0.1);
+const NA = F.group(A('side') - 0.3);
+SC.bubble(620, 560, 150, 90, A('asking') - 0.2, NA.o({ w: 5 }));
+NA.text('?', 695, 562, A('asking') + 0.1, { align: 'center', size: 64, dur: 0.12 });
+DRAW.cross(695, 605, 52, A('anyone'), NA.o({ w: 7 }));
+// side reactions: an audit entry
+const au = A('audit');
+L4.book(860, 660, 220, 120, au - 0.4, { w: 6, lines: 3 });
+WB.arrow(860, BUSY + BUSH + 8, 860, 640, au - 0.5, 0.3, { w: 5, head: 18 });
+WB.text('audit', 860, 800, au, { align: 'center', size: 44 });
+// a page's owner leaves (top right): a door, a person walking out; an event drops onto the bus
+const lv = A('leaves'), tl = A('team lead');
+L4.door(1640, 150, 120, 200, A('page\'s') - 0.6, { w: 6 });
+const OWN = WB.group(); DRAW.person(1572, 350, A('owner') - 0.3, { s: 0.85, w: 6, parent: OWN });
+// the team lead (below the bus, right) with a bell
+DRAW.person(1720, 860, tl - 0.3, { s: 0.85, w: 6 });
+L4.bell(1810, 650, 0.9, tl + 0.2, { w: 5, ring: true });
+WB.arrow(1720, BUSY + BUSH + 8, 1720, 680, tl - 0.1, 0.3, { w: 5, head: 18 });
+const TG = WB.group(), ev = L3.tag(TG, 'left', { size: 36, h: 62 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  const up = 80 * (1 - prog(t, ad, 0.6, 'outBack'));
+  NEW.setAttribute('transform', `translate(0 ${up.toFixed(1)})`); newL.style.translate = `0 ${up.toFixed(1)}px`;
+  const walk = 128 * prog(t, lv - 0.2, 0.9, 'inOutCubic');
+  OWN.setAttribute('transform', `translate(${walk.toFixed(1)} 0)`); OWN.style.opacity = 1 - prog(t, lv + 0.5, 0.4);
+  SC.track(ev, [[lv - 0.01, 1700, 380, 0], [lv + 0.1, 1700, 380, 1], [lv + 0.6, 1700, BUSY + BUSH / 2, 1], [lv + 1.1, 1720, 560, 1], [lv + 1.4, 1720, 560, 0]], t);
+}});
+</script></body></html>

@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = S.mu, F = S.fader();
+// Scene s10: one more line: it assumes conversation history lives in a shared store, and labels that as an
+// assumption, which tells you what to check with the team.
+const rec = S.replyFrame(F, 4, A('says') - 0.2, { 0: 'tick', 1: 'flag', 2: 'flag', 3: 'tick' });
+const G = F.group();
+// notice one more thing
+const nt = A('notice') - 0.2;
+S.magnifier(560, 780, 56, nt, G.o({ w: 7 }));
+G.text('?', 700, 700, A('thing.') - 0.1, { size: 70, color: mu, dur: 0.15 });
+// the copies share a store that holds the conversation history
+const G2 = F.group();
+const CX = [1080, 1340, 1600], cp = A('conversation') - 0.4;
+G.then(A('assumes') - 0.4, 0, 0.4);
+CX.forEach((x, k) => S.srv(x, 130, cp + k * 0.15, { sw: 150, sh: 96, w: 5, parent: G2.g }));
+const st = A('shared') - 0.3;
+DRAW.db(1340, 380, 170, 90, st, { parent: G2.g, w: 6 });
+CX.forEach((x, k) => WB.line(x, 232, 1340 + (k - 1) * 50, 362, st + 0.3 + k * 0.1, 0.25, G2.o({ w: 4, color: mu })));
+G2.text('history', 1340, 520, A('history') - 0.1, { align: 'center', size: 46 });
+S.bubble(1450, 390, 110, 64, 1440, 470, A('history') + 0.2, G2.o({ w: 4, dur: 0.4 }));
+S.talk(1470, 422, 70, A('history') + 0.5, { parent: G2.g, w: 4 });
+G2.text('shared store', 1340, 580, A('store.') - 0.2, { align: 'center', size: 40, color: mu });
+// labelled as an assumption: a tag on the store, and on the reply's line
+const lb = A('labelled') - 0.2;
+S.tag(1530, 520, 330, 70, lb, G2.o({ w: 5 }));
+G2.text('assumption', 1705, 494, A('assumption.') - 0.2, { align: 'center', size: 42 });
+S.rtint(rec, 4, A('assumption.'), 0.22);
+G2.text('?', 1170, 360, A('assumption.') + 0.4, { size: 76, color: mu, dur: 0.15 });
+// what to go and check with the team
+const tm = A('team.') - 0.5, ck = A('check') - 0.3;
+S.magnifier(1220, 700, 44, A('exactly') - 0.1, G2.o({ w: 6 }));
+WB.arrow(1300, 760, 1440, 760, ck, 0.4, G2.o({ w: 6, head: 20 }));
+[1520, 1610, 1700].forEach((x, k) => S.mini(x, 850, 1.3, A('with', 29) - 0.1 + k * 0.15, G2.o({ w: 5 })));
+G2.text('the team', 1790, 640, tm + 0.2, { align: 'center', size: 44, color: mu });
+S.tick(1760, 760, A('team.') + 0.5, G2.o({ w: 8, s: 1.2, color: 'var(--accent)' }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1460, 620, 380, 240, A('team.') + 1.0, { hold: 0.8, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

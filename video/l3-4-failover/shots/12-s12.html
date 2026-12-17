@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s12: a cold standby. Same board (cold marked): the standby is not running (dashed); it is started from
+// backups when needed; the cheapest and the slowest: tens of minutes, or hours.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, B = SC.STB;
+const co = A('cold');
+const SB = SC.standbyBoard(2, { strip: 0.1, active: A('standby') - 0.2 });
+WB.text('cold standby', 960, 170, co - 0.2, { align: 'center', size: 64, cps: 20 });
+// not running at all: a dashed outline
+const nr = A("isn't");
+const OFF = WB.group();
+SC.dashRect(B.sx, B.sy, B.w, B.h, nr - 0.2, 0.8, { w: 5, color: mu, parent: OFF });
+const lb = WB.text('standby', B.sx + B.w / 2, B.sy + B.h + 12, nr + 0.2, { align: 'center', size: 46, color: mu });
+WB.text('off', B.sx + B.w / 2, B.sy + 56, A('all.') - 0.2, { align: 'center', size: 52, color: mu });
+// started from backups when needed
+const st = A('started'), bk = A('backups');
+const OFFt = document.querySelectorAll('.wb-text'); const offLabel = OFFt[OFFt.length - 1];
+DRAW.docs(900, 410, 90, 110, 3, bk - 0.4, { w: 5 });
+WB.text('backups', 975, 540, bk + 0.1, { align: 'center', size: 42 });
+SC.dashArrow(B.ax + B.w + 14, B.ly, 880, B.ly, bk - 0.6, 0.5, { w: 5, color: mu });
+WB.arrow(1030, B.ly, B.sx - 14, B.ly, A('when') - 0.1, 0.5, { w: 6, head: 22 });
+const ON = WB.group();
+SC.srv(B.sx, B.sy, null, A('needed.') - 0.1, { sw: B.w, sh: B.h, w: 7, parent: ON });
+const pcx = B.sx + B.w + 70, pcy = B.sy + B.h / 2;
+WB.path(`M${pcx - 18} ${pcy - 22} A30 30 0 1 0 ${pcx + 18} ${pcy - 22}`, st - 0.1, 0.4, { w: 6 });
+WB.line(pcx, pcy - 40, pcx, pcy - 8, st + 0.2, 0.2, { w: 6 });
+// the cheapest
+const ch = A('cheapest,');
+WB.text('$', 1490, 650, ch - 0.1, { align: 'center', size: 96, dur: 0.2 });
+WB.text('cost', 1490, 780, ch + 0.3, { align: 'center', size: 42, color: mu });
+// the slowest: the clock hand keeps going round
+const sl = A('slowest.');
+WB.circle(470, 720, 70, sl - 0.5, 0.4, { w: 6 }); WB.circle(470, 720, 6, sl - 0.2, 0.1, { w: 5 });
+const SW = WB.group(); WB.line(470, 720, 470, 666, sl - 0.2, 0.2, { w: 6, parent: SW });
+WB.text('tens of minutes,', 570, 650, A('Tens') - 0.1, { size: 56 });
+WB.text('or hours', 570, 726, A('or', 20) - 0.1, { size: 56, cls: 'accent' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  SB.hi.style.opacity = 0.3 * prog(t, co - 0.1, 0.5);
+  const on = prog(t, A('needed.') - 0.1, 0.5);
+  OFF.style.opacity = 1 - on; offLabel.style.opacity = 1 - on; lb.style.color = on > 0.5 ? 'var(--ink)' : '';
+  const a = 360 * 4 * prog(t, sl + 0.1, T - sl - 0.4, 'inOutSine');
+  SW.setAttribute('transform', `rotate(${a.toFixed(1)} 470 720)`);
+}});
+</script></body></html>

@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s07: when to use the claim check: large items, or sizes that vary; a message that passes several steps where
+// only some need the content (those fetch from the store).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(107);
+const T = NARR.words('s07').duration, mu = SC.mu, ac = 'var(--accent)';
+WB.text('when to use it', 960, 70, 0.3, { align: 'center', size: 64, cps: 26 });
+WB.line(760, 156, 1160, 156, A('use') + 0.2, 0.5, { w: 5, color: mu });
+// large items, sizes that vary
+const lg = A('large');
+DRAW.doc(300, 210, 190, 250, lg - 0.4, { w: 7, lines: 4 });
+WB.text('large', 395, 475, lg, { align: 'center', size: 44 });
+const vr = A('vary');
+DRAW.doc(600, 330, 70, 90, vr - 0.3, { w: 5, lines: 2 });
+DRAW.doc(720, 280, 110, 140, vr - 0.1, { w: 6, lines: 3 });
+DRAW.doc(880, 370, 46, 56, vr + 0.1, { w: 4, lines: 1 });
+WB.text('sizes vary', 760, 475, A('size') - 0.2, { align: 'center', size: 44 });
+// several steps
+const SX = [160, 600, 1040, 1480], st = A('several');
+SX.forEach((x, k) => { DRAW.box(x, 650, 280, 110, 'step', st - 0.5 + k * 0.2, { w: 6, size: 44 });
+  if (k) WB.arrow(SX[k - 1] + 285, 705, x - 6, 705, st - 0.3 + k * 0.2, 0.25, { w: 5, head: 16 }); });
+// the store above
+SC.bucket(1350, 230, 280, 150, A('passes') - 0.2, { w: 6 });
+WB.text('object storage', 1510, 270, A('passes') + 0.3, { size: 40 });
+// only some need the content
+const so = A('some');
+WB.arrow(740, 640, 1270, 405, so - 0.1, 0.5, { w: 6, color: ac, head: 20 });
+WB.arrow(1620, 640, 1440, 405, so + 0.2, 0.4, { w: 6, color: ac, head: 20 });
+WB.fill(604, 654, 272, 102, A('need') - 0.2, 0.5, 'var(--tint)', { opacity: 0.35 });
+WB.fill(1484, 654, 272, 102, A('need'), 0.5, 'var(--tint)', { opacity: 0.35 });
+WB.text('need the content', 960, 790, A('content') - 0.3, { align: 'center', size: 44, color: mu });
+const TOK = WB.group(), tk = SC.token('ticket', TOK, 1, ac);
+MARK.T = T; const MK = WB.group();
+MARK.hl(260, 190, 720, 340, A('size') + 0.4, { hold: 0.5, opacity: 0.15, parent: MK });
+MARK.hl(1250, 200, 560, 230, A('content') + 0.5, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  const p = prog(t, A('message') - 0.1, 3.4, 'inOutSine');
+  SC.place(tk, 300 + 1320 * p, 630, prog(t, A('message') - 0.3, 0.3), 1.1); } });
+</script></body></html>

@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: outside services are reached by their DNS names (their DNS failing looks like them being down);
+// and the time to live on the question API's name decides how fast people switch when it moves.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f); const N = (p, k) => S.nth('s14', p, k);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = S.mu, F = S.fader();
+const tB = A('question') + 0.1;
+const PA = F.group(tB - 0.6, 0, 0.6);
+// our pipeline (left), the outside services (right)
+const t0 = A('consequences.');
+S.dashRect(90, 150, 700, 600, 0.2, 1.0, PA.o({ w: 4, color: mu, dash: 18, gap: 12 }));
+PA.k(WB.text('our pipeline', 120, 160, 0.5, { size: 44, color: mu, align: 'left' }));
+PA.k(DRAW.box(150, 260, 280, 100, 'answering', 0.8, { size: 40, parent: PA.g }));
+PA.k(DRAW.box(150, 420, 280, 100, 'ingestion', 1.1, { size: 40, parent: PA.g }));
+const to = A('outside');
+DRAW.cloud(1560, 300, to - 0.1, { r: 1.5, w: 6, parent: PA.g });
+PA.k(WB.text('model provider', 1560, 360, A('model') - 0.1, { align: 'center', size: 44 }));
+DRAW.cloud(1560, 600, A('sources,') - 0.4, { r: 1.5, w: 6, parent: PA.g });
+PA.k(WB.text('sources', 1560, 660, A('sources,') - 0.1, { align: 'center', size: 44 }));
+// reached through their DNS names
+const tr = A('reached');
+WB.arrow(440, 310, 1460, 310, tr - 0.2, 0.6, PA.o({ w: 5, head: 20 }));
+WB.arrow(440, 470, 1460, 600, tr + 0.1, 0.6, PA.o({ w: 5, head: 20 }));
+const NM = F.group(tB - 0.6, 0, 0.6);
+NM.k(S.chip(1080, 310, 'models.example.net', A('names.') - 0.4, { center: true, size: 38, bg: true, parent: NM.g }).el);
+NM.k(S.chip(1080, 553, 'docs.example.org', A('names.') - 0.1, { center: true, size: 38, bg: true, parent: NM.g }).el);
+// their DNS has a problem
+const tp = A('problem,');
+S.book(1330, 430, 66, A('DNS', N('DNS', 2)) - 0.4, { w: 5, parent: PA.g });
+PA.k(WB.text('their DNS', 1330, 475, A('DNS', N('DNS', 2)) - 0.1, { align: 'center', size: 38, color: mu }));
+DRAW.cross(1330, 430, 50, tp - 0.1, { w: 9, color: 'var(--accent)', parent: PA.g });
+// fails in a way that looks like their service being down
+const tdn = A('down.');
+PA.k(WB.text('down?', 1720, 196, tdn - 0.3, { size: 48, align: 'left' }));
+PA.k(WB.text('down?', 1720, 500, tdn, { size: 48, align: 'left' }));
+PA.k(WB.text('!', 500, 360, A('fails') - 0.1, { align: 'center', size: 72, dur: 0.12 }));
+PA.k(WB.text('!', 740, 405, A('way') - 0.1, { align: 'center', size: 72, dur: 0.12 }));
+// pauses: our parts light up as "we depend on"; the outside services light up as "their service"
+const GP = [260, 420].map((y) => S.glow(154, y + 4, 272, 92, PA.g)), GC = [250, 550].map((y) => S.glow(1462, y + 10, 196, 96, PA.g, 44));
+const pulse = (t, a, b) => 0.4 * (prog(t, a, 0.4) - prog(t, b, 0.5));
+// monitoring can tell the difference
+const tm = A('monitoring');
+const nd = DRAW.gauge(250, 650, 76, tm - 0.3, { w: 6, parent: PA.g });
+PA.k(WB.text('monitoring', 250, 664, tm + 0.2, { size: 38, align: 'center' }));
+const td = A('difference.');
+PA.k(S.chip(440, 600, 'DNS?', td - 0.4, { size: 38, parent: PA.g }).el);
+PA.k(WB.text('or', 600, 626, td - 0.2, { size: 36, color: mu, align: 'left' }));
+PA.k(S.chip(440, 700, 'down?', td, { size: 38, parent: PA.g }).el);
+// ---- B: the question API moves or runs in two places; its time to live decides how fast people switch
+const tq = A('question');
+[130, 210, 290].forEach((x, k) => DRAW.person(x, 600, tq - 0.2 + k * 0.15, { s: 0.75, w: 6 }));
+WB.arrow(340, 500, 470, 460, tq + 0.3, 0.3, { w: 5, head: 18 });
+const nm = S.chip(480, 450, 'ask.example.com', tq + 0.2, { size: 44, fill: 0.2 });
+WB.text('its name', 480 + nm.w / 2, 360, tq + 0.5, { align: 'center', size: 38, color: mu });
+DRAW.box(1300, 200, 340, 120, 'question API', tq + 0.4, { size: 42 });
+const A1 = WB.group(), A2 = WB.group();
+WB.arrow(nm.x + nm.w + 10, 440, 1290, 270, tq + 0.7, 0.4, { w: 5, head: 18, parent: A1 });
+const tmv = A('move,');
+DRAW.box(1300, 580, 340, 120, 'question API', tmv - 0.2, { size: 42 });
+S.dashArrow(1470, 330, 1470, 570, tmv - 0.1, 0.5, { w: 4, color: mu, dash: 16, gap: 12 });
+WB.text('two places', 1660, 420, A('places,') - 0.2, { size: 38, color: mu, align: 'left' });
+const tt = A('time');
+const sand = S.hourglass(660, 650, 60, tt - 0.4, { w: 6 });
+WB.text('time to live', 660, 726, A('live') - 0.1, { align: 'center', size: 40 });
+const ts = A('switched');
+WB.arrow(nm.x + nm.w + 10, 470, 1290, 640, ts - 0.2, 0.4, { w: 6, head: 20, parent: A2, color: 'var(--accent)' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1200, 375, 260, 140, A('problem,'));   // their DNS has a problem
+H_(80, 470, 280, 160, A('quickly'));   // the people who get switched over
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const wob = 22 * Math.sin((t - tm) * 3.2) * prog(t, tm + 0.3, 0.4) * (1 - prog(t, td - 0.6, 0.3));
+  nd.setAttribute('transform', `rotate(${(80 * prog(t, td - 0.4, 0.8, 'outBack') + wob).toFixed(1)} 250 650)`);
+  GP.forEach((g) => (g.style.opacity = pulse(t, A('depend') - 0.3, A('model') + 0.2)));
+  GC.forEach((g, k) => (g.style.opacity = pulse(t, A('service', N('service', 1)) - 0.6 + k * 0.2, tdn + 0.6)));
+  sand(t, prog(t, tt, T - tt - 0.1, 'linear'));
+  A1.style.opacity = 1 - 0.75 * prog(t, ts + 0.2, 0.4);
+}});
+</script></body></html>

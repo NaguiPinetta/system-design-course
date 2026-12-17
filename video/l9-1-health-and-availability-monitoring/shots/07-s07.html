@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: alive versus ready, kept apart by a line. Alive: a heart, the program answers; if not, restart.
+// Ready: it can reach the index and the store, work flows in; if not, stop sending work. Restarting won't fix
+// a down index.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu, F = SC.fader();
+const LG = F.group(), RG = F.group();
+// two kinds: two programs, then a line keeps them apart
+const tk = A('two'), ap = A('apart.');
+SC.service(330, 330, 360, 150, 'program', 0.3, LG);
+SC.service(1230, 330, 360, 150, 'program', tk - 0.2, RG);
+SC.dashLine(960, 70, 960, 860, ap - 0.6, 0.8, { w: 5, color: mu });
+// alive
+const al = A('Alive');
+WB.text('alive', 510, 70, al - 0.1, { align: 'center', size: 68 });
+const HG = WB.group(); SC.heart(510, 232, 1.3, al + 0.2, { w: 7, parent: HG });
+const ru = A('running');
+WB.path(WB.roughD([[350, 560], [420, 560], [445, 520], [470, 600], [495, 540], [515, 560], [670, 560]], 1), ru - 0.3, 1.0, { w: 5, color: mu });
+const an = A('answer.');
+WB.arrow(700, 405, 860, 405, an - 0.3, 0.35, { w: 6, head: 20 }); SC.tick(812, 340, an + 0.1);
+const re = A('restart');
+SC.cross(510, 232, 40, A("isn't,") - 0.1, { w: 7 });
+const RS = SC.restart(510, 690, 62, re - 0.2, { w: 7 });
+WB.text('restart', 510, 770, re + 0.1, { align: 'center', size: 44 });
+// ready
+const rd = A('Ready', 0);
+WB.text('ready', 1410, 70, rd - 0.1, { align: 'center', size: 68 });
+const wk = A('real');
+DRAW.doc(975, 290, 60, 74, wk - 0.4, { w: 5, lines: 2 }); DRAW.doc(990, 380, 60, 74, wk - 0.2, { w: 5, lines: 2 });
+WB.arrow(1080, 405, 1222, 405, wk, 0.35, { w: 6, head: 20 });
+WB.text('work', 1020, 470, wk + 0.2, { align: 'center', size: 40, color: mu });
+const rc = A('reach'), dp = A('depends');
+WB.arrow(1320, 486, 1320, 590, rc - 0.2, 0.35, { w: 6, head: 18 }); WB.arrow(1500, 486, 1500, 590, rc + 0.1, 0.35, { w: 6, head: 18 });
+DRAW.db(1320, 620, 150, 70, rc + 0.2, { w: 6, label: 'index', size: 42 });
+DRAW.db(1520, 620, 150, 70, dp - 0.2, { w: 6, label: 'store', size: 42 });
+// not ready: stop sending work
+const sp = A('stop');
+const oct = [...Array(8)].map((_, k) => [1152 + 66 * Math.cos(Math.PI / 8 + k * Math.PI / 4), 405 + 66 * Math.sin(Math.PI / 8 + k * Math.PI / 4)]);
+const SG = WB.group();
+const octEl = WB.poly(oct, sp - 0.3, 0.45, { w: 6, closed: true, amp: 0.6, color: 'var(--accent)', parent: SG }); octEl.setAttribute('fill', 'var(--ground)');
+const stopT = WB.text('STOP', 1152, 383, sp, { align: 'center', size: 34, cls: 'accent', dur: 0.2 });
+// restarting won't help if the index is down
+const rs2 = A('restarting'), hp = A('help'), dn = A('down.');
+const RS2 = SC.restart(1720, 405, 46, rs2 - 0.1, { w: 6 });
+SC.cross(1720, 405, 34, hp - 0.1, { w: 7 });
+SC.cross(1320, 650, 46, A('index', 50) - 0.1, { w: 8, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(887, 216, 486, 357, A('sending') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t); MARK.marks(t);
+  // the heart beats while alive, the restart arrows spin
+  const beat = 1 + 0.08 * Math.max(0, Math.sin((t - al) * 7)) * (prog(t, al + 0.6, 0.2) - prog(t, A("isn't,") - 0.2, 0.2));
+  HG.setAttribute('transform', `translate(510 232) scale(${beat.toFixed(3)}) translate(-510 -232)`);
+  RS.setAttribute('transform', `rotate(${(300 * prog(t, re + 0.4, 1.6, 'inOutCubic')).toFixed(1)} 510 690)`);
+  RS2.setAttribute('transform', `rotate(${(300 * prog(t, rs2 + 0.5, 1.4, 'inOutCubic') + 300 * prog(t, dn + 0.3, 1.2, 'inOutCubic')).toFixed(1)} 1720 405)`);
+  SG.style.opacity = prog(t, sp - 0.3, 0.2); stopT.style.opacity = 1;
+}});
+</script></body></html>

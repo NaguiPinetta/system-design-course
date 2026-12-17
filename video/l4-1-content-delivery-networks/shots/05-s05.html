@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the pull/push board appears: origin on the left, an edge server in the middle with an empty shelf,
+// people on the right. Two ways to get files onto the edge: two arrows into it, each with a "?".
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu, B = SC.PP;
+SC.ppBoard({ origin: 0.1, edge: 0.45, shelf: A('get') - 0.3 });
+SC.person(B.px, B.py, 0.8, { s: 0.9 });
+const tw = A('two');
+SC.dashArrow(B.ox + B.ow + 14, 505, B.ex - 16, 505, tw - 0.2, 0.5, { w: 5 });
+WB.text('?', 610, 400, tw + 0.2, { align: 'center', size: 72, dur: 0.15, cls: 'accent' });
+SC.dashArrow(1340, 210, B.ex + B.ew + 14, 410, tw + 0.2, 0.5, { w: 5 });
+WB.text('?', 1215, 190, tw + 0.5, { align: 'center', size: 72, dur: 0.15, cls: 'accent' });
+const fl = A('files') - 0.1;
+const TOK = [0, 1].map(() => SC.token(WB.group(), 1.3));
+const eg = A('edge.');
+const tint = SC.glow(B.ex - 6, B.ey - 6, B.ew + 12, B.eh + 12);
+const stint = SC.glow(B.shelf[0], B.shelf[1], B.shelf[2], B.shelf[3]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  tint.style.opacity = 0.3 * prog(t, eg - 0.2, 0.4); stint.style.opacity = 0.25 * prog(t, eg + 0.3, 0.4);
+  // a file drifts along each way, then waits at the arrow head
+  const p1 = prog(t, fl, 1.2, 'inOutQuad'), p2 = prog(t, fl + 0.4, 1.2, 'inOutQuad');
+  SC.place(TOK[0], 430 + (760 - 430) * p1, 560, p1 > 0 ? 1 : 0);
+  SC.place(TOK[1], 1300 + (1195 - 1300) * p2, 270 + (345 - 270) * p2, p2 > 0 ? 1 : 0);
+}});
+</script></body></html>

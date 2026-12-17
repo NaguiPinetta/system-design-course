@@ -1,0 +1,285 @@
+<title>System Design Tracker 2</title>
+<meta name="claude:search" content="Second production tracker for the System Design for Knowledge Builders course, holding the last 17 lesson videos. Rows with status, comment, a video player and a link to each lesson text. A tidy review table grouped by module.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@700&display=swap">
+<style>
+/* Same layout as the AI Engineering course tracker: two tabs (Videos, Content); status counts as filter chips;
+   one table per module, one row per lesson. Adds a read-only "checks" line per video (written by the agent). */
+:root {
+  --bg: #f7f8fa; --surface: #ffffff; --ink: #1d2433; --muted: #5b6577; --line: #dfe3ea;
+  --accent: #1473e6; --accent-soft: #e6f0fd;
+  --s-none: #6b7386; --s-none-bg: #eceef2;
+  --s-prog: #8a5a00; --s-prog-bg: #fdf1d6;
+  --s-review: #1259b8; --s-review-bg: #e2edfc;
+  --s-change: #a8321f; --s-change-bg: #fce6e1;
+  --s-done: #1c6b3c; --s-done-bg: #dff3e6;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --hand: "Caveat", "Bradley Hand", cursive;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161f; --surface: #1a202c; --ink: #e9edf5; --muted: #a0aabb; --line: #2c3545;
+  --accent: #6aa9ff; --accent-soft: #1c2c47;
+  --s-none: #a7afc0; --s-none-bg: #262d3b; --s-prog: #f0c060; --s-prog-bg: #3a2e12;
+  --s-review: #8dbcff; --s-review-bg: #1b2d4b; --s-change: #ff9c8a; --s-change-bg: #45201a;
+  --s-done: #7fd9a2; --s-done-bg: #173524; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161f; --surface: #1a202c; --ink: #e9edf5; --muted: #a0aabb; --line: #2c3545;
+  --accent: #6aa9ff; --accent-soft: #1c2c47;
+  --s-none: #a7afc0; --s-none-bg: #262d3b; --s-prog: #f0c060; --s-prog-bg: #3a2e12;
+  --s-review: #8dbcff; --s-review-bg: #1b2d4b; --s-change: #ff9c8a; --s-change-bg: #45201a;
+  --s-done: #7fd9a2; --s-done-bg: #173524; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 400 15px/1.5 var(--sans); padding-inline: 16px; padding-block: 28px 80px }
+.wrap { max-width: 1040px; margin-inline: auto; display: grid; gap: 20px }
+.wrap > * { min-width: 0 }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+h1 { font: 700 clamp(34px, 6vw, 48px)/1 var(--hand); margin: 4px 0 6px; text-wrap: balance }
+.lede { color: var(--muted); max-width: 68ch; margin: 0 }
+.lede a { color: var(--accent) }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap }
+.tab { font: 600 15px var(--sans); color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; cursor: pointer }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent) }
+.tab:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { font: 500 13px var(--sans); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 4px 11px; cursor: pointer; font-variant-numeric: tabular-nums }
+.chip b { font-weight: 600; margin-left: 4px }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft) }
+.actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+.note { font-size: 13px; color: var(--muted) }
+.btn { font: 600 13px var(--sans); border: 1px solid var(--accent); background: var(--accent); color: var(--surface); border-radius: 6px; padding: 6px 12px; cursor: pointer }
+.btn.ghost { background: transparent; color: var(--accent) }
+.btn:disabled { opacity: .35; cursor: default }
+.module { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+.module h2 { font: 600 15px var(--sans); margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; justify-content: space-between; align-items: baseline; flex-wrap: wrap }
+.module h2 span { font: 500 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums }
+.row { display: grid; grid-template-columns: 46px minmax(0, 1.2fr) 74px 168px minmax(0, 1.5fr) 62px; gap: 10px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line) }
+.row:last-child { border-bottom: 0 }
+.row.dirty { background: var(--accent-soft) }
+.num { font: 500 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums }
+.title { overflow-wrap: anywhere }
+.tlink { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px }
+.tlink:hover { text-decoration-color: var(--accent) }
+.checks { display: block; font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 2px }
+select, input[type="text"] { font: 400 14px var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; min-width: 0 }
+select { font-weight: 500 }
+select[data-s="Not started"] { color: var(--s-none); background: var(--s-none-bg) }
+select[data-s="In progress"] { color: var(--s-prog); background: var(--s-prog-bg) }
+select[data-s="Ready for review"] { color: var(--s-review); background: var(--s-review-bg) }
+select[data-s="Needs changes"] { color: var(--s-change); background: var(--s-change-bg) }
+select[data-s="Done"] { color: var(--s-done); background: var(--s-done-bg) }
+.row .btn { padding: 5px 8px }
+.empty { padding: 14px; color: var(--muted) }
+.play { font: 600 13px var(--sans); border: 1px solid var(--line); background: var(--surface); color: var(--accent); border-radius: 6px; padding: 5px 9px; cursor: pointer; white-space: nowrap }
+.play:disabled { color: var(--muted); opacity: .5; cursor: default }
+dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 0; width: min(920px, calc(100vw - 24px)); max-height: calc(100vh - 24px) }
+dialog::backdrop { background: rgba(10, 14, 22, .6) }
+.dlg { display: grid; gap: 12px; padding: 16px }
+.dlg-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline }
+.dlg-head h3 { font: 600 17px/1.3 var(--sans); margin: 0; overflow-wrap: anywhere }
+.dlg video { width: 100%; max-height: 56vh; background: #000; border-radius: 6px; display: block }
+.dlg textarea { font: 400 14px/1.45 var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px; width: 100%; min-height: 96px; resize: vertical }
+.dlg-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center }
+.dlg-row select { width: 190px }
+.dlg-row .grow { flex: 1 }
+.banner { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 10px 14px; font-size: 14px }
+@media (max-width: 720px) {
+  .row { grid-template-columns: 40px minmax(0, 1fr) 62px; }
+  .row .title { grid-column: 2 / 3 }
+  .row .play { grid-column: 3; grid-row: 1 }
+  .row select { grid-column: 1 / 3 }
+  .row input { grid-column: 1 / 3 }
+  .row .btn { grid-column: 3; grid-row: 2 / 4; align-self: center }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">System Design for Knowledge Builders</div>
+    <h1>Course production tracker · part 2</h1>
+    <p class="lede">The last 17 lesson videos (Modules 9–13), moved here because the <a href="https://claude.ai/artifact/XNm9ipHBNJxPgmAf8YVuBA" target="_blank" rel="noopener">first tracker</a> ran out of video storage. Every other lesson is on the first tracker. Play opens the video with a comment box; click a title to read the lesson in the <a href="https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP" target="_blank" rel="noopener">course reader</a>; the grey line under a title is what the automatic checks found.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-videos" aria-selected="true" data-tab="videos">Videos</button>
+    
+  </div>
+
+  <div class="bar">
+    <div class="chips" id="chips"></div>
+    <div class="actions">
+      <span class="note" id="state">Loading saved statuses…</span>
+      <button class="btn" id="saveAll" disabled>Save all changes</button>
+    </div>
+  </div>
+
+  <div id="banner" class="banner" hidden></div>
+  <div id="list" style="display:grid;gap:14px"></div>
+</div>
+
+<dialog id="player" aria-labelledby="pl-title">
+  <div class="dlg">
+    <div class="dlg-head"><h3 id="pl-title"></h3><button class="btn ghost" id="pl-close">Close</button></div>
+    <video id="pl-video" controls playsinline preload="metadata"></video>
+    <div class="note" id="pl-checks"></div>
+    <label class="note" for="pl-comment">Comments for this video</label>
+    <textarea id="pl-comment" maxlength="2000" placeholder="What should change? Use “Add time” to mark the moment."></textarea>
+    <div class="dlg-row">
+      <button class="btn ghost" id="pl-time">Add time</button>
+      <select id="pl-status" aria-label="Status"></select>
+      <span class="grow note" id="pl-state"></span>
+      <button class="btn" id="pl-save">Save</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const LESSONS = [[9, "Monitoring", "9.2", "Performance monitoring"], [9, "Monitoring", "9.5", "Instrumentation, visualization and alerts"], [10, "Messaging and data patterns", "10.3", "Pipes and filters, sequential convoy"], [10, "Messaging and data patterns", "10.5", "Claim check and asynchronous request-reply"], [11, "Design and implementation patterns", "11.3", "Gateway routing, offloading and aggregation"], [11, "Design and implementation patterns", "11.4", "Backends for frontends"], [11, "Design and implementation patterns", "11.6", "Compute resource consolidation"], [12, "Reliability patterns", "12.1", "Retry"], [12, "Reliability patterns", "12.2", "Circuit breaker"], [12, "Reliability patterns", "12.3", "Bulkhead"], [12, "Reliability patterns", "12.5", "Compensating transaction and saga"], [12, "Reliability patterns", "12.6", "Health endpoint monitoring and quarantine"], [12, "Reliability patterns", "12.7", "Deployment stamps and geodes"], [12, "Reliability patterns", "12.8", "12.8 \u00b7 Designing with AI: a reliability review"], [13, "Capstone", "13.1", "Putting the design document together"], [13, "Capstone", "13.2", "Running a design review"], [13, "Capstone", "13.3", "Your capstone design review"]]
+;
+const READ = {"0.1": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m00-orientation--0-1-what-system-design-is", "0.2": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m00-orientation--0-2-how-to-approach-a-design", "0.3": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m00-orientation--0-3-reading-architecture-diagrams", "0.4": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m00-orientation--0-4-meet-the-case-our-knowledge-pipeline", "0.5": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m00-orientation--0-5-designing-with-ai-a-first-design-conversation", "1.1": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m01-how-computers-talk--1-1-clients-servers-and-latency-numbers", "1.2": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m01-how-computers-talk--1-2-what-an-api-is", "1.3": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m01-how-computers-talk--1-3-http", "1.4": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m01-how-computers-talk--1-4-tcp-and-udp", "1.5": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m01-how-computers-talk--1-5-rest-rpc-grpc-and-graphql", "1.6": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m01-how-computers-talk--1-6-dns", "1.7": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m01-how-computers-talk--1-7-designing-with-ai-mapping-who-calls-whom", "2.1": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m02-performance--2-1-performance-vs-scalability", "2.2": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m02-performance--2-2-latency-vs-throughput", "2.3": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m02-performance--2-3-back-of-the-envelope-estimates", "2.4": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m02-performance--2-4-percentiles", "2.5": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m02-performance--2-5-designing-with-ai-estimates-you-can-check", "3.1": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m03-availability-and-consistency--3-1-availability-vs-consistency", "3.2": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m03-availability-and-consistency--3-2-the-cap-theorem", "3.3": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m03-availability-and-consistency--3-3-weak-eventual-and-strong-consistency", "3.4": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m03-availability-and-consistency--3-4-failover", "3.5": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m03-availability-and-consistency--3-5-replication", "3.6": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m03-availability-and-consistency--3-6-availability-in-numbers", "3.7": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m03-availability-and-consistency--3-7-designing-with-ai-recording-a-decision", "4.1": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m04-handling-traffic--4-1-content-delivery-networks", "4.2": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m04-handling-traffic--4-2-load-balancers", "4.3": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m04-handling-traffic--4-3-load-balancer-vs-reverse-proxy", "4.4": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m04-handling-traffic--4-4-balancing-algorithms-layer-4-and-layer-7", "4.5": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m04-handling-traffic--4-5-horizontal-scaling", "4.6": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m04-handling-traffic--4-6-the-application-layer", "4.7": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m04-handling-traffic--4-7-designing-with-ai-planning-for-traffic", "5.1": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m05-databases--5-1-sql-or-nosql", "5.2": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m05-databases--5-2-database-replication", "5.3": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m05-databases--5-3-sharding-and-federation", "5.4": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m05-databases--5-4-denormalization-and-sql-tuning", "5.5": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m05-databases--5-5-key-value-and-document-stores", "5.6": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m05-databases--5-6-wide-column-and-graph-databases", "5.7": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m05-databases--5-7-vector-databases", "5.8": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m05-databases--5-8-search-indexes", "5.9": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m05-databases--5-9-choosing-a-store", "5.10": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m05-databases--5-10-designing-with-ai-placing-the-data", "6.1": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m06-caching--6-1-where-caches-live", "6.2": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m06-caching--6-2-cache-aside", "6.3": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m06-caching--6-3-write-through", "6.4": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m06-caching--6-4-write-behind", "6.5": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m06-caching--6-5-refresh-ahead", "6.6": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m06-caching--6-6-designing-with-ai-deciding-what-to-cache", "7.1": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m07-asynchronism--7-1-message-queues", "7.2": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m07-asynchronism--7-2-task-queues", "7.3": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m07-asynchronism--7-3-back-pressure", "7.4": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m07-asynchronism--7-4-background-jobs", "7.5": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m07-asynchronism--7-5-idempotent-operations", "7.6": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m07-asynchronism--7-6-putting-it-together", "7.7": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m07-asynchronism--7-7-designing-with-ai-describing-a-background-job", "8.1": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m08-performance-antipatterns--8-1-busy-database-and-busy-front-end", "8.2": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m08-performance-antipatterns--8-2-chatty-io-and-extraneous-fetching", "8.3": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m08-performance-antipatterns--8-3-synchronous-io-and-improper-instantiation", "8.4": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m08-performance-antipatterns--8-4-monolithic-persistence-and-noisy-neighbor", "8.5": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m08-performance-antipatterns--8-5-retry-storm-and-no-caching", "8.6": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m08-performance-antipatterns--8-6-designing-with-ai-reviewing-a-design-for-antipatterns", "9.1": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m09-monitoring--9-1-health-and-availability-monitoring", "9.2": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m09-monitoring--9-2-performance-monitoring", "9.3": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m09-monitoring--9-3-security-monitoring", "9.4": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m09-monitoring--9-4-usage-monitoring", "9.5": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m09-monitoring--9-5-instrumentation-visualization-and-alerts", "9.6": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m09-monitoring--9-6-designing-with-ai-writing-a-monitoring-plan", "10.1": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m10-messaging-and-data-patterns--10-1-queue-based-load-leveling-and-competing-consumers", "10.2": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m10-messaging-and-data-patterns--10-2-publisher-subscriber-and-priority-queue", "10.3": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m10-messaging-and-data-patterns--10-3-pipes-and-filters-and-sequential-convoy", "10.4": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m10-messaging-and-data-patterns--10-4-choreography-and-scheduler-agent-supervisor", "10.5": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m10-messaging-and-data-patterns--10-5-claim-check-and-asynchronous-request-reply", "10.6": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m10-messaging-and-data-patterns--10-6-valet-key-and-static-content-hosting", "10.7": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m10-messaging-and-data-patterns--10-7-sharding-materialized-view-and-index-table", "10.8": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m10-messaging-and-data-patterns--10-8-event-sourcing-and-cqrs", "10.9": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m10-messaging-and-data-patterns--10-9-designing-with-ai-naming-the-patterns", "11.1": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m11-design-and-implementation-patterns--11-1-strangler-fig-and-anti-corruption-layer", "11.2": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m11-design-and-implementation-patterns--11-2-sidecar-and-ambassador", "11.3": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m11-design-and-implementation-patterns--11-3-gateway-routing-offloading-and-aggregation", "11.4": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m11-design-and-implementation-patterns--11-4-backends-for-frontends", "11.5": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m11-design-and-implementation-patterns--11-5-external-configuration-store", "11.6": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m11-design-and-implementation-patterns--11-6-compute-resource-consolidation", "11.7": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m11-design-and-implementation-patterns--11-7-leader-election", "11.8": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m11-design-and-implementation-patterns--11-8-designing-with-ai-choosing-between-patterns", "12.1": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m12-reliability-patterns--12-1-retry", "12.2": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m12-reliability-patterns--12-2-circuit-breaker", "12.3": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m12-reliability-patterns--12-3-bulkhead", "12.4": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m12-reliability-patterns--12-4-throttling-and-rate-limiting", "12.5": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m12-reliability-patterns--12-5-compensating-transaction-and-saga", "12.6": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m12-reliability-patterns--12-6-health-endpoint-monitoring-and-quarantine", "12.7": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m12-reliability-patterns--12-7-deployment-stamps-and-geodes", "12.8": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m12-reliability-patterns--12-8-designing-with-ai-a-reliability-review", "13.1": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m13-capstone--13-1-putting-the-design-document-together", "13.2": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m13-capstone--13-2-running-a-design-review", "13.3": "https://claude.ai/artifact/MncvTSNHxQ7pL9x5kF5HTP#modules--m13-capstone--13-3-your-capstone-design-review"};
+const STATUSES = ["Not started", "In progress", "Ready for review", "Needs changes", "Done"];
+const TABS = { videos: "Lesson video (narrated whiteboard)", content: "Lesson content (lesson, script, diagram, exercise)" };
+const saved = { videos: {}, content: {} };     // from the store: {"L0-1": {status, comment, assetId, checks}}
+const draft = { videos: {}, content: {} };     // unsaved edits
+let tab = "videos";
+let filter = null, db = null, canWrite = true, loaded = { videos: false, content: false };
+const $ = id => document.getElementById(id);
+const key = id => "L" + id.replace(".", "-");
+const cur = (t, k) => Object.assign({ status: "Not started", comment: "" }, saved[t][k] || {}, draft[t][k] || {});
+const isDirty = (t, k) => { const d = draft[t][k]; if (!d) return false; const s = Object.assign({ status: "Not started", comment: "" }, saved[t][k] || {}); return d.status !== s.status || d.comment !== s.comment; };
+
+function renderChips() {
+  const counts = Object.fromEntries(STATUSES.map(s => [s, 0]));
+  LESSONS.forEach(l => counts[cur(tab, key(l[2])).status]++);
+  const box = $("chips"); box.textContent = "";
+  const mk = (label, n, val) => { const b = document.createElement("button"); b.className = "chip"; b.setAttribute("aria-pressed", String(filter === val)); b.textContent = label; const c = document.createElement("b"); c.textContent = n; b.appendChild(c); b.onclick = () => { filter = (filter === val) ? null : val; render(); }; box.appendChild(b); };
+  mk("All", LESSONS.length, null);
+  STATUSES.forEach(s => mk(s, counts[s], s));
+}
+
+function render() {
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+  renderChips();
+  const list = $("list"); list.textContent = "";
+  const mods = new Map();
+  LESSONS.forEach(l => { if (!mods.has(l[0])) mods.set(l[0], { name: l[1], rows: [] }); mods.get(l[0]).rows.push(l); });
+  let shown = 0;
+  mods.forEach((m, num) => {
+    const rows = m.rows.filter(l => !filter || cur(tab, key(l[2])).status === filter);
+    if (!rows.length) return;
+    const done = m.rows.filter(l => cur(tab, key(l[2])).status === "Done").length;
+    const sec = document.createElement("section"); sec.className = "module";
+    const h = document.createElement("h2"); h.textContent = "Module " + num + " · " + m.name;
+    const sp = document.createElement("span"); sp.textContent = done + " of " + m.rows.length + " done"; h.appendChild(sp); sec.appendChild(h);
+    rows.forEach(l => { sec.appendChild(rowEl(l)); shown++; });
+    list.appendChild(sec);
+  });
+  if (!shown) { const e = document.createElement("div"); e.className = "module empty"; e.textContent = "No lessons have this status."; list.appendChild(e); }
+  updateBar();
+}
+
+function rowEl(l) {
+  const k = key(l[2]), v = cur(tab, k);
+  const r = document.createElement("div"); r.className = "row" + (isDirty(tab, k) ? " dirty" : ""); r.dataset.k = k;
+  const n = document.createElement("div"); n.className = "num"; n.textContent = l[2];
+  const t = document.createElement("div"); t.className = "title"; if (READ[l[2]]) { const ta = document.createElement("a"); ta.href = READ[l[2]]; ta.target = "_blank"; ta.rel = "noopener"; ta.className = "tlink"; ta.textContent = l[3]; t.appendChild(ta); } else t.textContent = l[3];
+  const chk = saved[tab][k] && saved[tab][k].checks;
+  if (chk) { const c = document.createElement("span"); c.className = "checks"; c.textContent = chk; t.appendChild(c); }
+  const s = document.createElement("select"); s.id = "st-" + tab + "-" + k; s.setAttribute("aria-label", "Status for " + l[2]); s.dataset.s = v.status; s.disabled = !canWrite;
+  STATUSES.forEach(x => { const o = document.createElement("option"); o.value = o.textContent = x; if (x === v.status) o.selected = true; s.appendChild(o); });
+  const c = document.createElement("input"); c.type = "text"; c.id = "cm-" + tab + "-" + k; c.placeholder = "Comment"; c.value = v.comment; c.maxLength = 2000; c.setAttribute("aria-label", "Comment for " + l[2]); c.disabled = !canWrite;
+  const b = document.createElement("button"); b.className = "btn ghost"; b.textContent = "Save"; b.disabled = !isDirty(tab, k) || !canWrite;
+  const touch = () => { draft[tab][k] = { status: s.value, comment: c.value.trim() }; if (!isDirty(tab, k)) delete draft[tab][k]; s.dataset.s = s.value; r.classList.toggle("dirty", isDirty(tab, k)); b.disabled = !isDirty(tab, k); renderChips(); updateBar(); };
+  s.onchange = touch; c.oninput = touch;
+  c.onkeydown = e => { if (e.key === "Enter" && isDirty(tab, k)) b.click(); };
+  b.onclick = async () => { b.disabled = true; b.textContent = "Saving"; const ok = await save(tab, k); b.textContent = "Save"; if (!ok) b.disabled = false; };
+  const pv = document.createElement("button"); pv.className = "play";
+  const aid = tab === "videos" && saved.videos[k] && saved.videos[k].assetId;
+  pv.textContent = aid ? "▶ Play" : "No video"; pv.disabled = !aid; pv.hidden = tab !== "videos";
+  pv.setAttribute("aria-label", aid ? "Play the video for " + l[2] : "No video yet for " + l[2]);
+  pv.onclick = () => openPlayer(l);
+  if (tab === "content" && READ[l[2]]) { const a = document.createElement("a"); a.className = "play"; a.textContent = "Read"; a.href = READ[l[2]]; a.target = "_blank"; a.rel = "noopener"; a.style.textDecoration = "none"; a.style.textAlign = "center"; a.setAttribute("aria-label", "Read the content of " + l[2]); r.append(n, t, a, s, c, b); return r; }
+  r.append(n, t, pv, s, c, b);
+  return r;
+}
+
+function dirtyKeys() { const out = []; for (const t of ["videos", "content"]) for (const k of Object.keys(draft[t])) if (isDirty(t, k)) out.push([t, k]); return out; }
+function updateBar() {
+  const d = dirtyKeys().length;
+  $("saveAll").disabled = !d || !canWrite;
+  $("saveAll").textContent = d ? "Save all changes (" + d + ")" : "Save all changes";
+  if (!db) return;
+  $("state").textContent = !canWrite ? "Read-only for you" : d ? d + " unsaved " + (d === 1 ? "change" : "changes") : (loaded[tab] ? "All changes saved · " + TABS[tab] : "Loading saved statuses…");
+}
+function banner(msg) { const b = $("banner"); b.textContent = msg; b.hidden = !msg; }
+
+async function save(t, k) {
+  const d = draft[t][k]; if (!d || !db) return false;
+  try {
+    const prev = saved[t][k] || {};
+    // update keeps the fields the page does not edit (assetId, checks)
+    await db.doc(t + "/" + k).set(Object.assign({}, prev.assetId ? { assetId: prev.assetId } : {}, prev.checks ? { checks: prev.checks } : {},
+      { status: d.status, comment: d.comment, updatedAt: new Date().toISOString() }));
+    saved[t][k] = Object.assign({}, prev, { status: d.status, comment: d.comment }); delete draft[t][k]; banner("");
+    const row = document.querySelector('.row[data-k="' + k + '"]'); if (row && t === tab) row.classList.remove("dirty");
+    renderChips(); updateBar(); return true;
+  } catch (e) {
+    if (e && e.code === "invalid_argument") { canWrite = false; banner("You can read this tracker but not change it. Ask the owner for Contributor access."); render(); }
+    else banner("Could not save " + k + ". Check your connection and press Save again.");
+    return false;
+  }
+}
+$("saveAll").onclick = async () => { $("saveAll").disabled = true; for (const [t, k] of dirtyKeys()) { if (!(await save(t, k))) break; } render(); };
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => { tab = b.dataset.tab; filter = null; render(); });
+
+// ---- player: watch one lesson video, write comments with time marks, save
+let plKey = null;
+STATUSES.forEach(x => { const o = document.createElement("option"); o.value = o.textContent = x; $("pl-status").appendChild(o); });
+function openPlayer(l) {
+  plKey = key(l[2]); const v = cur("videos", plKey);
+  $("pl-title").textContent = l[2] + " · " + l[3];
+  $("pl-video").src = "/_blob/" + saved.videos[plKey].assetId;
+  $("pl-checks").textContent = saved.videos[plKey].checks || "";
+  $("pl-comment").value = v.comment; $("pl-status").value = v.status; $("pl-status").dataset.s = v.status;
+  $("pl-comment").disabled = $("pl-status").disabled = $("pl-save").disabled = !canWrite;
+  $("pl-state").textContent = canWrite ? "" : "Read-only for you";
+  $("player").showModal();
+}
+function closePlayer() { const v = $("pl-video"); v.pause(); v.removeAttribute("src"); v.load(); if ($("player").open) $("player").close(); plKey = null; render(); }
+$("pl-close").onclick = closePlayer;
+$("player").addEventListener("cancel", e => { e.preventDefault(); closePlayer(); });
+$("pl-status").onchange = () => { $("pl-status").dataset.s = $("pl-status").value; $("pl-state").textContent = "Unsaved"; };
+$("pl-comment").oninput = () => { $("pl-state").textContent = "Unsaved"; };
+$("pl-time").onclick = () => {
+  const s = Math.floor($("pl-video").currentTime || 0), mark = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " ";
+  const c = $("pl-comment"); c.value = (c.value && !c.value.endsWith("\n") ? c.value + "\n" : c.value) + mark; c.focus(); $("pl-state").textContent = "Unsaved";
+};
+$("pl-save").onclick = async () => {
+  if (!plKey) return;
+  draft.videos[plKey] = { status: $("pl-status").value, comment: $("pl-comment").value.trim() };
+  if (!isDirty("videos", plKey)) { delete draft.videos[plKey]; $("pl-state").textContent = "Nothing to save"; return; }
+  $("pl-save").disabled = true; $("pl-state").textContent = "Saving…";
+  const ok = await save("videos", plKey);
+  $("pl-save").disabled = false; $("pl-state").textContent = ok ? "Saved" : "Not saved";
+};
+
+function editing() { const a = document.activeElement; return a && (a.tagName === "INPUT" || a.tagName === "SELECT"); }
+async function start() {
+  render();
+  db = await window.claude?.use("db");
+  if (!db) { canWrite = false; $("state").textContent = ""; banner("Saved statuses are not available in this view. Open the tracker while signed in to see and change them."); render(); return; }
+  const user = await window.claude?.use("user");
+  const can = user ? await user.can("data.write") : null;
+  if (can === false) { canWrite = false; }
+  for (const t of ["videos", "content"]) {
+    db.collection(t).onSnapshot(snap => {
+      const m = {}; snap.docs.forEach(d => { const x = d.data() || {}; m[d.id] = {
+        status: STATUSES.includes(x.status) ? x.status : "Not started", comment: typeof x.comment === "string" ? x.comment : "",
+        assetId: /^[0-9a-f]{32}$/.test(x.assetId || "") ? x.assetId : "", checks: typeof x.checks === "string" ? x.checks.slice(0, 600) : "" }; });
+      saved[t] = m; loaded[t] = true;
+      if (t === tab && !editing() && !$("player").open) render(); else { renderChips(); updateBar(); }
+    }, () => { banner("Live updates stopped. Reload the page to reconnect."); });
+  }
+}
+start();
+</script>

@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: idea three, a match in a short chunk weighs a bit more than the same match buried in a very long
+// one: a balance beam tipping slightly towards the short chunk.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu, F = SC.fader();
+WB.circle(420, 92, 44, 0.1, 0.4, { w: 6 });
+WB.text('3', 420, 58, A('Three.') - 0.1, { align: 'center', size: 56, dur: 0.15 });
+WB.text('short chunks weigh a bit more', 510, 50, A('Three.') + 0.2, { size: 64, cps: 26 });
+WB.line(510, 146, 1420, 146, A('match') + 0.2, 0.5, { w: 5, color: mu });
+// the balance
+const CX = 960, CY = 730;
+WB.poly([[CX, CY + 6], [CX - 60, CY + 100], [CX + 60, CY + 100]], A('match') - 0.2, 0.4, { w: 7, closed: true, amp: 0.6 });
+const BEAM = WB.group();
+WB.line(CX - 560, CY, CX + 560, CY, A('match'), 0.5, { w: 9, parent: BEAM });
+// the short chunk, one match
+const sh = A('short');
+DRAW.doc(420, CY - 250, 220, 240, sh - 0.3, { w: 6, lines: 0, parent: BEAM });
+[0, 1].forEach((k) => WB.line(450, CY - 170 + k * 60, 600, CY - 170 + k * 60, sh + k * 0.1, 0.15, { w: 4, color: mu, parent: BEAM }));
+WB.fill(456, CY - 186, 92, 34, sh + 0.3, 0.3, 'var(--tint)', { opacity: 0.7, parent: BEAM });
+// the very long chunk, the same match buried in it
+const lg = A('weighs') - 0.1;
+DRAW.doc(1280, CY - 520, 220, 510, lg, { w: 6, lines: 0, parent: BEAM });
+for (let k = 0; k < 10; k++) WB.line(1310, CY - 440 + k * 43, k % 3 === 1 ? 1420 : 1470, CY - 440 + k * 43, lg + 0.3 + k * 0.06, 0.12, { w: 4, color: mu, parent: BEAM });
+WB.fill(1316, CY - 286, 92, 34, A('same') - 0.1, 0.3, 'var(--tint)', { opacity: 0.7, parent: BEAM });
+WB.circle(1362, CY - 270, 76, A('buried') - 0.1, 0.5, { w: 5, ry: 44, color: mu, parent: BEAM });
+// labels (not on the beam)
+WB.text('short', 530, CY + 50, sh + 0.2, { align: 'center', size: 46 });
+WB.text('very long', 1700, CY - 330, A('very') - 0.1, { align: 'center', size: 46 });
+WB.arrow(1560, CY - 510, 1560, CY - 40, A('long') - 0.3, 0.5, { w: 5, head: 18, color: mu });
+WB.arrow(1560, CY - 40, 1560, CY - 510, A('long') - 0.3, 0.5, { w: 5, head: 18, color: mu });
+const MK = WB.group(); MARK.T = T;
+MARK.hl(400, CY - 270, 260, 290, A('one.') + 0.3, { hold: 0.9, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  const a = -2.5 * prog(t, A('bit') - 0.1, 0.9, 'inOutCubic');
+  BEAM.setAttribute('transform', `rotate(${a.toFixed(3)} ${CX} ${CY})`);
+}});
+</script></body></html>

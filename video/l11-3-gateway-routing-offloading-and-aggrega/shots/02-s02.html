@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s02: that desk is an API gateway: the hospital desk, an equals sign, the gateway door with requests passing.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(202);
+const T = NARR.words('s02').duration, mu = SC.mu, ac = SC.ac;
+// the desk (from the hospital)
+DRAW.person(450, 640, 0.1, { s: 0.9 });
+SC.card(290, 560, 320, 140, 0.4, { w: 7 });
+WB.text('the desk', 450, 730, A('desk') - 0.1, { align: 'center', size: 48, color: mu });
+// equals
+const eq = A('is');
+WB.line(760, 470, 880, 470, eq - 0.2, 0.2, { w: 9 }); WB.line(760, 520, 880, 520, eq, 0.2, { w: 9 });
+// the gateway door
+const gw = A('API');
+SC.door(1120, 300, 280, 460, gw - 0.3, { label: 'API gateway', size: 64, cls: 'accent' });
+// requests in, routes out
+const ra = A('gateway.') + 0.4;
+WB.arrow(980, 610, 1110, 610, ra - 0.2, 0.3, { w: 6, head: 20 });
+[[1700, 420], [1700, 560], [1700, 700]].forEach(([x, y], k) => WB.arrow(1410, 560, x, y, ra + 0.2 + k * 0.12, 0.3, { w: 5, head: 18 }));
+const D = WB.group(), dots = [0, 1, 2].map(() => SC.dot(D, 14));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1100, 160, 320, 620, A('gateway.') + 0.1, { hold: 0.7, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const ys = [420, 560, 700];
+  dots.forEach((d, k) => { const p = prog(t, ra + 0.6 + k * 0.35, 1.0, 'inOutSine');
+    SC.along(d, [[980, 610], [1260, 610], [1410, 560], [1700, ys[k]]], p); });
+}});
+</script></body></html>

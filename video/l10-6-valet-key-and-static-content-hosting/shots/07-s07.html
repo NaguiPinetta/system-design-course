@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: when to use the valet key. Left: a large file with arrows in and out. Right: many people downloading
+// from storage at once.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(1707);
+const T = NARR.words('s07').duration, mu = SC.mu, ac = 'var(--accent)';
+SC.vkey(560, 110, 0.7, 0.2, { tag: false });
+WB.text('use it when', 1000, 72, 0.4, { align: 'center', size: 64 });
+DRAW.tick(1210, 104, A('it?') - 0.1, { w: 8 });
+WB.line(700, 170, 1300, 170, A('it?') + 0.2, 0.5, { w: 5, color: mu });
+// large files, in or out
+const lf = A('large') - 0.3;
+DRAW.doc(260, 290, 240, 320, lf, { w: 7 });
+WB.text('large files', 380, 680, A('files,') - 0.2, { align: 'center', size: 50 });
+const io = A('in') - 0.2;
+WB.arrow(580, 560, 580, 330, io, 0.35, { w: 7, head: 24 });
+WB.arrow(660, 330, 660, 560, A('out.') - 0.2, 0.35, { w: 7, head: 24 });
+WB.text('in', 560, 580, io + 0.2, { align: 'center', size: 40, color: mu });
+WB.text('out', 680, 580, A('out.'), { align: 'center', size: 40, color: mu });
+// lots of downloads at once
+WB.line(960, 260, 960, 760, A('For', 11) - 0.5, 0.4, { w: 4, color: mu });
+const lo = A('lots') - 0.3;
+DRAW.db(1400, 250, 240, 120, lo, { w: 7, label: 'storage' });
+const PX = [1110, 1250, 1400, 1550, 1690];
+PX.forEach((x, k) => DRAW.person(x, 780, A('downloads') - 0.3 + k * 0.12, { s: 0.75 }));
+PX.forEach((x, k) => WB.arrow(1400 + (x - 1400) * 0.3, 495, x, 620, A('at') - 0.2 + k * 0.08, 0.3, { w: 5, head: 16 }));
+WB.text('many at once', 1400, 800, A('once.') - 0.2, { align: 'center', size: 48, cls: 'accent' });
+const DG = WB.group(), S = PX.map((x, k) => SC.stream(DG, [[1400 + (x - 1400) * 0.3, 495], [x, 605]], 2, A('at') + 0.4 + k * 0.1, T + 1, { per: 1.1, r: 9 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(220, 270, 520, 480, A('files,') + 0.2, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); S.forEach((f) => f(t)); } });
+</script></body></html>

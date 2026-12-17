@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = S.mu, F = S.fader();
+// Scene s02 (cut from s01): the products might be good (ticks), but the question was the wrong shape (a square
+// peg, a round hole): it asks about the furniture before anyone has described the food (an empty plate).
+const B = S.askBoard(F, { you: -1, ask: -1, pipe: -1, bot: -1, list: -1, items: [-1, -1, -1, -1], subs: [-1, -1, null, -1] }, { d: 0.1 });
+B.B.text('a shopping list', 1680, 730, -1, { align: 'center', size: 44, color: mu, dur: 0.1 });
+WB.fill(744, 174, 752, 672, -1, 0.1, 'var(--tint)', { opacity: 0.1, parent: B.Bo.g });
+B.G.text('(maybe)', 1250, S.LY(3) + 12, -1, { size: 38, color: mu, dur: 0.1 });
+// the products might be good ones
+const pr = A('products') - 0.1;
+[0, 1, 2, 3].forEach((k) => S.tick(1400, S.LY(k) + 30, pr + k * 0.35, B.G.o({ w: 7, s: 0.9 })));
+MARK.T = T; const MK = WB.group();
+const PU = S.pulser(); PU.add(760, 190, 720, 640, A('good') - 0.1, 0.7, 0.2, MK);
+// but the question was the wrong shape
+const bt = A('But') - 0.1;
+[B.G, B.Bo, B.B].forEach((g) => g.then(bt, 0, 0.5));
+const q = B.Y.els[0];
+const qr = S.ring(q, A('question') - 0.1, B.Y.o({ w: 6, px: 40, py: 16 }));
+const W = F.group();
+const wr = A('wrong') - 0.3;
+WB.rect(960, 190, 150, 150, wr, 0.4, W.o({ w: 7 }));
+WB.fill(964, 194, 142, 142, wr + 0.3, 0.4, 'var(--tint)', { opacity: 0.3, parent: W.g });
+WB.arrow(1140, 265, 1330, 265, wr + 0.4, 0.3, W.o({ w: 6, head: 20 }));
+WB.circle(1440, 265, 78, A('shape.') - 0.3, 0.5, W.o({ w: 7 }));
+DRAW.cross(1440, 265, 44, A('shape.') + 0.2, W.o({ w: 9, color: 'var(--accent)' }));
+W.text('wrong shape', 1200, 380, A('shape.') - 0.1, { align: 'center', size: 48 });
+// it asks about the furniture before anyone has described the food
+const as = A('asks') - 0.2;
+S.dashLine(680, 420, 880, 620, as, 0.5, W.o({ w: 5, color: mu }));
+const fu = A('furniture') - 0.3;
+S.furniture(900, 840, 0.9, fu, W.o({ w: 6 }));
+W.text('furniture', 1080, 560, A('furniture') + 0.2, { align: 'center', size: 46 });
+const bf = A('before') - 0.1;
+WB.arrow(1300, 750, 1440, 750, bf, 0.3, W.o({ w: 6, head: 20, color: mu }));
+W.text('before', 1370, 680, bf + 0.1, { align: 'center', size: 38, color: mu });
+const ds = A('described') - 0.4;
+S.plate(1640, 790, 0.85, ds, W.o({ w: 6 }));
+W.text('?', 1600, 600, A('food.') - 0.4, { align: 'center', size: 100, dur: 0.2 });
+W.text('food', 1700, 630, A('food.') - 0.1, { size: 46 });
+S.oval(1650, 722, 200, 138, A('food.') + 0.6, W.o({ w: 5, color: mu, dur: 0.8 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); PU.apply(t); F.apply(t);
+}});
+</script></body></html>

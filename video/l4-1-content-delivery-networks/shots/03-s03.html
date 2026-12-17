@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: a CDN. The world board again: copies of the files fly from the origin to small edge servers on every
+// continent, near the people; they are the edge servers, at the edge of the network; the origin holds the originals.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu;
+SC.world(0.1, { step: 0.12, dur: 0.5 });
+// the origin (unnamed until the end) with its files
+const OX = 150, OY = 420, OW = 150, OH = 105, OC = [OX + OW / 2, OY + OH / 2];
+SC.srv(OX, OY, null, 0.3, { sw: OW, sh: OH, w: 6 });
+DRAW.docs(326, 418, 40, 52, 3, 0.6, { w: 4 });
+DRAW.title('content delivery network', A('content') - 0.2, { size: 60, y: 40 });
+WB.text('CDN', 1440, 46, A('CDN,') - 0.1, { size: 60, cls: 'accent' });
+// edge servers on every continent, each gets a copy
+const E = [[240, 615], [800, 360], [870, 585], [1440, 380], [1560, 600]], EW = 110, EH = 76;
+const cp = A('copies') - 0.2, ms = A('many') - 0.3;
+E.forEach(([x, y], k) => SC.srv(x, y, null, ms + k * 0.3, { sw: EW, sh: EH, w: 5 }));
+const ARR = E.map(([x, y], k) => [OC[0], OC[1], x + EW - 7, y - 28, -90, cp + 0.6 + k * 0.45]);
+const TOK = ARR.map(() => SC.token(WB.group(), 1.1));
+E.forEach(([x, y], k) => DRAW.doc(x + EW - 24, y - 50, 34, 44, ARR[k][5] + 1.0, { w: 4, lines: 2 }));
+// close to the people
+const pe = A('people', 0) - 0.3;
+E.forEach(([x, y], k) => SC.person(x + EW + 50, y + EH + 20, pe + k * 0.2, { s: 0.55, w: 5 }));
+// they are edge servers: each tinted; the edge of the network (dashed links from the origin)
+const es = A('edge', 0) - 0.1;
+const tints = E.map(([x, y]) => SC.glow(x - 6, y - 6, EW + 12, EH + 12));
+WB.text('edge servers', 960, 820, es, { align: 'center', size: 52 });
+const nw = A('network,', 40);
+E.forEach(([x, y], k) => SC.dashLine(OX + OW + 4, OC[1] + 12 * (k - 2) + 20, x, y + EH / 2, nw - 0.7 + k * 0.12, 0.5, { w: 3, color: mu, dash: 14, gap: 12 }));
+const nr = A('near');
+const ptints = E.map(([x, y]) => SC.glow(x + EW + 18, y - 6, 64, EH + 30, null, 30));
+// the origin
+const ow = A('own') - 0.2, og = A('origin.');
+const otint = SC.glow(OX - 8, OY - 8, OW + 16, OH + 16);
+const dtint = SC.glow(318, 380, 90, 96);
+WB.text('origin', OC[0], OY + OH + 8, og - 0.1, { align: 'center', size: 50, cls: 'accent' });
+WB.line(OC[0] - 70, OY + OH + 74, OC[0] + 70, OY + OH + 74, og + 0.4, 0.4, { w: 5, color: 'var(--accent)' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(340, 40, 1240, 100, A('fixes', 6) - 0.1, { hold: 1.6, opacity: 0.45, parent: MK });   // the CDN title
+H_(160, 540, 1600, 140, A('sit', 36) - 0.1, { hold: 1.6, opacity: 0.27, parent: MK });   // the edge servers along the edge of the network
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  TOK.forEach((g, k) => { const [x1, y1, x2, y2, b, t1] = ARR[k], p = prog(t, t1, 1.0, 'inOutQuad');
+    const [x, y] = SC.arcAt(x1, y1, x2, y2, b, p); SC.place(g, x, y, p > 0 && p < 1 ? 1 : 0); });
+  tints.forEach((g, k) => (g.style.opacity = 0.35 * prog(t, es + k * 0.15, 0.4) * (1 - prog(t, ow - 0.3, 0.5))));
+  ptints.forEach((g, k) => (g.style.opacity = 0.3 * prog(t, nr - 0.2 + k * 0.12, 0.4) * (1 - prog(t, ow - 0.3, 0.5))));
+  otint.style.opacity = 0.35 * prog(t, ow, 0.5); dtint.style.opacity = 0.35 * prog(t, A('original') - 0.1, 0.5);
+}});
+</script></body></html>

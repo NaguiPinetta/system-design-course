@@ -1,0 +1,544 @@
+1
+00:00:00,600 --> 00:00:02,940
+Picture a small hotel with a night porter.
+
+2
+00:00:03,838 --> 00:00:05,758
+Every hour he walks the corridor.
+
+3
+00:00:06,681 --> 00:00:07,581
+The lights are on.
+
+4
+00:00:07,821 --> 00:00:09,201
+The lift answers its button.
+
+5
+00:00:09,321 --> 00:00:10,341
+The front door locks.
+
+6
+00:00:12,533 --> 00:00:13,193
+That's useful.
+
+7
+00:00:13,693 --> 00:00:16,073
+But once a night he does something cleverer.
+
+8
+00:00:16,760 --> 00:00:17,980
+He goes out to the street
+
+9
+00:00:17,780 --> 00:00:19,360
+and rings the front desk,
+
+10
+00:00:19,380 --> 00:00:21,800
+as if he were a guest, and asks for a room.
+
+11
+00:00:22,798 --> 00:00:25,378
+If the phone rings out, he knows something no
+
+12
+00:00:25,178 --> 00:00:27,378
+walk down the corridor would ever tell him.
+
+13
+00:00:28,800 --> 00:00:30,620
+This module is about monitoring.
+
+14
+00:00:31,558 --> 00:00:33,458
+Monitoring means collecting numbers
+
+15
+00:00:33,258 --> 00:00:35,078
+and events from a running system,
+
+16
+00:00:35,378 --> 00:00:37,758
+so people can tell whether it's doing its job,
+
+17
+00:00:37,778 --> 00:00:40,018
+notice when it stops, and find out why.
+
+18
+00:00:41,533 --> 00:00:43,513
+We start with the most basic question of all.
+
+19
+00:00:43,933 --> 00:00:44,673
+Is it working?
+
+20
+00:00:46,233 --> 00:00:47,853
+There are two ways to find out,
+
+21
+00:00:47,813 --> 00:00:49,213
+and the porter uses both.
+
+22
+00:00:50,667 --> 00:00:52,987
+The first is to ask each part.
+
+23
+00:00:53,849 --> 00:00:56,409
+A health endpoint is a special address on
+
+24
+00:00:56,209 --> 00:00:58,889
+a service that answers one tiny question.
+
+25
+00:00:59,772 --> 00:01:00,472
+Are you working?
+
+26
+00:01:00,812 --> 00:01:02,892
+We met it in module four,
+
+27
+00:01:02,692 --> 00:01:03,852
+where the load balancer
+
+28
+00:01:03,652 --> 00:01:05,172
+asks it every few seconds.
+
+29
+00:01:06,767 --> 00:01:07,667
+There are two kinds,
+
+30
+00:01:07,927 --> 00:01:09,467
+and it's worth keeping them apart.
+
+31
+00:01:10,258 --> 00:01:12,118
+Alive means the program is
+
+32
+00:01:11,918 --> 00:01:13,338
+running and can answer.
+
+33
+00:01:14,179 --> 00:01:15,939
+If it isn't, restart it.
+
+34
+00:01:16,625 --> 00:01:18,565
+Ready means it can do real work,
+
+35
+00:01:18,485 --> 00:01:20,345
+because it can reach what it depends on.
+
+36
+00:01:21,130 --> 00:01:23,350
+If it isn't ready, stop sending it work.
+
+37
+00:01:24,184 --> 00:01:25,884
+But restarting it won't
+
+38
+00:01:25,684 --> 00:01:27,384
+help if the index is down.
+
+39
+00:01:28,900 --> 00:01:31,220
+Mix them up, and you get a nasty loop.
+
+40
+00:01:32,018 --> 00:01:34,678
+If the alive check calls the model provider,
+
+41
+00:01:35,238 --> 00:01:36,118
+then a provider
+
+42
+00:01:35,918 --> 00:01:37,758
+outage makes every copy of the
+
+43
+00:01:37,558 --> 00:01:39,158
+question service look dead.
+
+44
+00:01:40,157 --> 00:01:42,717
+They all get restarted, again and again,
+
+45
+00:01:42,517 --> 00:01:44,557
+for a problem that isn't theirs.
+
+46
+00:01:46,133 --> 00:01:48,273
+The second way is to act like a person.
+
+47
+00:01:49,144 --> 00:01:51,744
+A synthetic check is a small program that uses
+
+48
+00:01:51,544 --> 00:01:53,844
+the system from the outside, on a schedule.
+
+49
+00:01:54,769 --> 00:01:56,949
+It signs in, asks a known question,
+
+50
+00:01:57,089 --> 00:01:58,069
+and checks the reply.
+
+51
+00:01:59,600 --> 00:02:02,260
+Why bother, if every part says it's healthy?
+
+52
+00:02:03,198 --> 00:02:05,698
+Because the worst faults live between parts.
+
+53
+00:02:06,657 --> 00:02:08,177
+An expired certificate.
+
+54
+00:02:08,637 --> 00:02:09,997
+A wrong network rule.
+
+55
+00:02:10,842 --> 00:02:13,002
+A permission setting that blocks everyone.
+
+56
+00:02:13,949 --> 00:02:16,789
+Every part is green, and nobody can use it.
+
+57
+00:02:17,465 --> 00:02:19,025
+The synthetic check is the
+
+58
+00:02:18,825 --> 00:02:20,225
+porter ringing the front desk.
+
+59
+00:02:21,667 --> 00:02:23,807
+And then there's the fullest answer of all.
+
+60
+00:02:24,572 --> 00:02:25,432
+Real traffic.
+
+61
+00:02:25,832 --> 00:02:27,092
+Of all the questions people
+
+62
+00:02:26,892 --> 00:02:28,492
+asked in the last five minutes,
+
+63
+00:02:28,632 --> 00:02:30,572
+how many got an answer without an error?
+
+64
+00:02:31,580 --> 00:02:33,720
+That's your most honest availability number,
+
+65
+00:02:33,820 --> 00:02:35,960
+because it's what people actually lived through.
+
+66
+00:02:37,400 --> 00:02:39,880
+Now three short words from module three.
+
+67
+00:02:40,702 --> 00:02:43,802
+S L I, S L O, S L A.
+
+68
+00:02:45,800 --> 00:02:47,680
+The S L I is the measurement.
+
+69
+00:02:48,609 --> 00:02:49,749
+The share of questions
+
+70
+00:02:49,549 --> 00:02:51,549
+answered without an error,
+
+71
+00:02:51,349 --> 00:02:52,909
+over thirty days.
+
+72
+00:02:55,100 --> 00:02:56,920
+The S L O is your target for it.
+
+73
+00:02:57,610 --> 00:02:58,410
+Say, ninety-nine point five percent.
+
+74
+00:03:00,696 --> 00:03:02,336
+It's a proposal the team agrees.
+
+75
+00:03:03,358 --> 00:03:04,438
+Not a law of nature.
+
+76
+00:03:06,633 --> 00:03:09,053
+The S L A is a promise to someone else,
+
+77
+00:03:09,173 --> 00:03:10,853
+with a consequence if you miss it.
+
+78
+00:03:11,575 --> 00:03:13,675
+Plenty of internal tools don't have one,
+
+79
+00:03:13,755 --> 00:03:14,575
+and that's fine.
+
+80
+00:03:16,133 --> 00:03:18,073
+The gap between a hundred percent and
+
+81
+00:03:17,873 --> 00:03:19,953
+your target is called the error budget.
+
+82
+00:03:20,747 --> 00:03:22,730
+Say you get a hundred and eighty
+
+83
+00:03:22,530 --> 00:03:23,767
+thousand questions a month.
+
+84
+00:03:24,593 --> 00:03:26,333
+Half a percent of that is nine hundred.
+
+85
+00:03:27,508 --> 00:03:28,608
+That's how many failures
+
+86
+00:03:28,408 --> 00:03:29,748
+you've agreed to accept.
+
+87
+00:03:30,690 --> 00:03:33,110
+If one bad release burns six hundred of
+
+88
+00:03:32,910 --> 00:03:34,890
+them in an afternoon, the team knows,
+
+89
+00:03:35,070 --> 00:03:37,010
+in numbers, that it's time to fix
+
+90
+00:03:36,810 --> 00:03:38,510
+things rather than ship more.
+
+91
+00:03:39,933 --> 00:03:42,193
+In our pipeline, two synthetic checks
+
+92
+00:03:41,993 --> 00:03:43,733
+are worth more than all the rest.
+
+93
+00:03:45,833 --> 00:03:47,793
+The first is the known question.
+
+94
+00:03:48,706 --> 00:03:51,206
+Every minute, a test account asks a question
+
+95
+00:03:51,006 --> 00:03:53,626
+whose answer lives in a known test document.
+
+96
+00:03:54,408 --> 00:03:56,868
+It passes only if an answer comes back in time,
+
+97
+00:03:57,108 --> 00:03:58,968
+the right document was retrieved,
+
+98
+00:03:58,768 --> 00:04:00,488
+and the answer cites it.
+
+99
+00:04:01,376 --> 00:04:03,876
+One check covers sign-in, search, permissions,
+
+100
+00:04:04,256 --> 00:04:06,756
+the model, and citations, all at once.
+
+101
+00:04:08,267 --> 00:04:10,627
+A bigger version runs a test set of, say,
+
+102
+00:04:10,647 --> 00:04:12,207
+fifty questions every hour,
+
+103
+00:04:12,007 --> 00:04:14,167
+and reports the retrieval hit rate.
+
+104
+00:04:14,937 --> 00:04:16,457
+How often the right document
+
+105
+00:04:16,257 --> 00:04:17,617
+came back near the top.
+
+106
+00:04:18,420 --> 00:04:20,113
+If that drops from ninety-two
+
+107
+00:04:19,913 --> 00:04:21,680
+percent to seventy,
+
+108
+00:04:21,480 --> 00:04:22,480
+search got worse.
+
+109
+00:04:23,469 --> 00:04:24,849
+Even though nothing is down.
+
+110
+00:04:26,333 --> 00:04:28,313
+The second is the canary document.
+
+111
+00:04:29,155 --> 00:04:31,815
+Every hour, a script writes the current time
+
+112
+00:04:31,615 --> 00:04:33,975
+into a test document in one of the sources.
+
+113
+00:04:34,953 --> 00:04:36,653
+Another check searches for that
+
+114
+00:04:36,453 --> 00:04:38,633
+time and notes when it shows up.
+
+115
+00:04:39,428 --> 00:04:41,368
+The gap is the freshness lag.
+
+116
+00:04:42,229 --> 00:04:43,609
+How long from a document
+
+117
+00:04:43,409 --> 00:04:45,269
+changing to it being searchable.
+
+118
+00:04:46,054 --> 00:04:47,434
+The whole document path,
+
+119
+00:04:47,574 --> 00:04:49,754
+measured in the one number people care about.
+
+120
+00:04:51,167 --> 00:04:51,947
+One more thing.
+
+121
+00:04:52,247 --> 00:04:54,187
+Availability isn't usefulness.
+
+122
+00:04:55,021 --> 00:04:56,501
+A pipeline that answers every
+
+123
+00:04:56,301 --> 00:04:58,401
+question instantly with “I
+
+124
+00:04:58,201 --> 00:05:00,681
+couldn't find anything” is fully up,
+
+125
+00:05:00,481 --> 00:05:02,041
+and completely useless.
+
+126
+00:05:03,078 --> 00:05:05,218
+So health checks have to look at the answer,
+
+127
+00:05:05,458 --> 00:05:07,158
+not just the fact that one came back.
+
+128
+00:05:08,633 --> 00:05:09,953
+For your design document,
+
+129
+00:05:10,153 --> 00:05:11,673
+write the availability part.
+
+130
+00:05:12,426 --> 00:05:15,726
+Your S L Is, a proposed target for each,
+
+131
+00:05:15,986 --> 00:05:17,426
+whether slow or empty
+
+132
+00:05:17,226 --> 00:05:19,006
+answers count as success,
+
+133
+00:05:19,286 --> 00:05:21,266
+and which synthetic checks you'll run.
+
+134
+00:05:22,700 --> 00:05:23,260
+Next:
+
+135
+00:05:23,500 --> 00:05:24,540
+is it fast enough,
+
+136
+00:05:24,340 --> 00:05:26,320
+and is it about to run out of room?
+

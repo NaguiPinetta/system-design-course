@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15 (cut from s14): checklist line three, every fine says why. Three "fine" rows; two carry a "why:" line,
+// one does not. Read the fine rows hardest: a magnifier moves down them. Where misses hide: under the row without
+// a why, a warning triangle shows through.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu, F = SC.fader();
+SC.clipboard(-3, 2, { skip: [2] });
+const LINE = SC.clipLine(2, 0.3, T - 1.2);
+const R = F.group(T - 0.8, 0, 0.6);
+const RY = [220, 440, 660], fn = A('fine') - 0.3;
+RY.forEach((y, i) => { SC.verdict('fine', 950, y, 1, fn + i * 0.25, R.o({ w: 7 }));
+  WB.line(1010, y, 1230, y, fn + 0.2 + i * 0.25, 0.3, R.o({ w: 4, color: mu })); });
+const wy = A('why?') - 0.3;
+[0, 1].forEach((i) => { R.text('why:', 1290, RY[i] - 30, wy + i * 0.3, { size: 44 });
+  WB.line(1390, RY[i] + 6, 1700, RY[i] + 6, wy + 0.3 + i * 0.3, 0.4, R.o({ w: 4, color: mu })); });
+R.text('?', 1340, RY[2] - 42, wy + 0.9, { align: 'center', size: 60, dur: 0.15 });
+// read the fine rows hardest: a magnifier sweeps down
+const rd = A('Read') - 0.2;
+const MG_ = WB.group(); R.g.appendChild(MG_);
+SC.magnifier(0, 0, 70, rd, { w: 9, parent: MG_ });
+// where misses hide
+const mh = A('misses') - 0.3;
+SC.warn(1560, RY[2] + 6, 0.8, mh, R.o({ w: 7, color: 'var(--accent)' }));
+R.text('miss', 1680, RY[2] - 30, mh + 0.4, { size: 46, cls: 'accent' });
+MARK.T = T; const H_ = MARK.hl;
+H_(900, RY[2] - 70, 900, 140, A('hide.') - 0.1, { hold: 0.8, opacity: 0.25 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t); SC.lineOut(LINE, t, T);
+  const p = prog(t, rd + 0.3, A('That\'s') - rd, 'inOutCubic'), x = 1150, y = RY[0] + (RY[2] - RY[0]) * p;
+  MG_.setAttribute('transform', 'translate(' + x + ' ' + (y - 10).toFixed(1) + ')');
+  MG_.style.opacity = prog(t, rd, 0.2) * (1 - prog(t, mh - 0.2, 0.4));
+}});
+</script></body></html>

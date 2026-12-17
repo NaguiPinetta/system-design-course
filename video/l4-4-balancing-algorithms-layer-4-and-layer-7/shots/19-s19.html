@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu; MARK.T = T;
+// Scene s19: in our pipeline questions vary a lot in cost: a short question takes a second or two; one that pulls
+// many chunks and asks for a long summary takes much longer. That is where least connections beats round robin.
+WB.text('our pipeline: questions', 80, 50, 0.3, { size: 64 });
+const qn = A('questions'), co = A('cost');
+// the two questions
+SC.bubble(100, 210, 150, 80, qn - 0.3, { w: 5, dur: 0.4 });
+WB.text('?', 175, 214, qn, { align: 'center', size: 56, dur: 0.15 });
+SC.bubble(100, 440, 230, 120, qn + 0.1, { w: 6, dur: 0.5 });
+WB.text('?', 215, 448, qn + 0.4, { align: 'center', size: 84, dur: 0.15 });
+// cost column header
+WB.text('time', 760, 136, co - 0.2, { size: 44, color: mu });
+WB.circle(720, 166, 24, co - 0.4, 0.3, { w: 5, color: mu }); WB.line(720, 166, 720, 150, co - 0.1, 0.1, { w: 4, color: mu }); WB.line(720, 166, 732, 172, co, 0.1, { w: 4, color: mu });
+WB.line(690, 200, 690, 640, co, 0.5, { w: 4, color: mu });
+// row 1: short question, short answer, a second or two
+const sa = A('answer');
+WB.arrow(290, 250, 380, 250, A('short', 14) - 0.2, 0.25, { w: 5, head: 16 });
+WB.rect(400, 222, 150, 56, A('short', 14), 0.35, { w: 5 }); WB.line(420, 250, 500, 250, sa, 0.2, { w: 4, color: mu });
+const sc = A('second');
+WB.line(700, 250, 820, 250, A('might') - 0.1, 0.6, { w: 18 });
+WB.text('a second or two', 850, 222, sc - 0.2, { size: 46 });
+// row 2: pulls many chunks, asks for a long summary, much longer
+const pl = A('pulls'), lg = A('summary');
+WB.arrow(345, 500, 380, 500, pl - 0.4, 0.2, { w: 5, head: 16 });
+DRAW.docs(390, 470, 56, 70, 4, pl - 0.2, { w: 4 });
+WB.text('many chunks', 450, 580, A('chunks') - 0.2, { align: 'center', size: 38, color: mu });
+WB.rect(560, 410, 100, 180, lg - 0.4, 0.4, { w: 5 });
+[0, 1, 2, 3, 4, 5].forEach((k) => WB.line(574, 436 + k * 26, k === 5 ? 610 : 646, 436 + k * 26, lg - 0.1 + k * 0.06, 0.12, { w: 3, color: mu }));
+const ml = A('much');
+WB.path(WB.roughD([[700, 500], [1780, 500]], 0.8), A('takes') - 0.2, 2.4, { w: 18, ease: 'linear' });
+WB.text('much longer', 1240, 530, ml, { align: 'center', size: 46 });
+// least connections beats round robin
+const bt = A('beats');
+SC.ruleIcon(2, 150, 770, 0.8, A('least') - 0.3, { w: 6 });
+WB.text('least connections', 210, 730, A('least') - 0.1, { size: 54 });
+WB.text('beats', 860, 736, bt - 0.1, { size: 48, color: 'var(--accent)' });
+SC.ruleIcon(0, 1060, 770, 0.8, A('round') - 0.3, { w: 6, color: mu });
+WB.text('round robin', 1120, 730, A('round') - 0.1, { size: 54, color: mu });
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['short',14,390,210,170,80],['question',23,90,430,260,150],['asks',null,550,400,120,200],['pipeline',null,70,40,700,100],['questions',null,90,200,260,380],['vary',null,90,200,260,380],['cost',null,690,130,200,70],['short',null,90,200,180,110],['answer',null,390,210,170,80],['second',null,690,230,560,60],['two',null,690,230,560,60],['question',22,90,430,260,150],['pulls',null,380,450,140,130],['chunks',null,380,450,140,170],['long',null,550,400,120,200],['summary',null,550,400,120,200],['takes',null,690,480,1100,60],['much',null,690,480,1100,60],['longer',null,1100,520,300,70],['exactly',null,120,720,640,100],['least',null,120,720,640,100],['beats',null,850,720,140,90],['round',null,1020,720,520,100]]);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); SC.marksRender(t, T); } });
+
+</script></body></html>

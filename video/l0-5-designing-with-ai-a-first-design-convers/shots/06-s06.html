@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/chat.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: the questions come back. The assistant's reply lists five questions (left); each is drawn on the
+// right: documents and change, freshness, how many people, saying "I don't know", permissions (ringed).
+// Then the questions go to the team before any diagram is accepted.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(506);
+const T = NARR.words('s06').duration, mu = 'var(--muted)';
+const C = CHAT.layer(), R = CHAT.layer(), R2 = CHAT.layer();
+const P = CHAT.panel(C, 70, 100, 800, 770, 0, { speed: 2 });
+CHAT.say(C, P, 'me', 180, 70, ['ask me 5 questions'], 0.3, { speed: 2 });
+// the reply: five questions
+const q = [A('How'), A('How fresh'), A('How many people'), A('Is'), A('this one:')];
+const Bq = CHAT.say(C, P, 'ai', 300, 520, ['1 · how many docs? change?', '2 · how fresh?', '3 · how many people?', "4 · ok to say “I don't know”?", '5 · permission changes?'],
+  A('questions') - 0.4, { at: q, size: 38, lh: 100 });
+// the most valuable part
+const mv = A('valuable');
+R.text('the most valuable part', 1400, 100, A('most') - 0.2, { align: 'center', size: 56, cps: 24 });
+WB.poly([[1790, 112], [1802, 140], [1832, 142], [1808, 160], [1818, 190], [1790, 172], [1762, 190], [1772, 160], [1748, 142], [1778, 140]], mv + 0.2, 0.6, R.o({ w: 5, closed: true, amp: 0.6 }));
+R.tint(1752, 116, 76, 70, mv + 0.7, 0.3);
+// 1. how many documents, how often do they change
+DRAW.docs(1020, 260, 110, 130, 3, q[0] + 0.3, { parent: R.g, w: 5 });
+R.text('how many?', 1300, 244, A('documents,') + 0.1, { align: 'center', size: 40, color: mu });
+const ch = A('change?');
+WB.circle(1300, 356, 40, A('often') - 0.1, 0.6, R.o({ w: 5, turns: 0.8, amp: 1 }));
+WB.poly([[1332, 322], [1342, 348], [1316, 348]], ch, 0.2, R.o({ w: 5, amp: 0.4 }));
+// 2. how fresh: minutes, hours or a day
+DRAW.clock(1530, 320, 64, q[1] - 0.1, { parent: R.g });
+['minutes', 'hours', 'a day'].forEach((s, k) => R.text(s, 1640, 232 + k * 54, A(['minutes,', 'hours,', 'day?'][k]) - 0.1, { size: 40 }));
+// 3. how many people will ask
+[0, 1, 2, 3, 4].forEach((k) => DRAW.person(1040 + k * 70, 630, q[2] + 0.1 + k * 0.12, { parent: R.g, s: 0.7, w: 5 }));
+R.text('?', 1420, 490, A('ask?') - 0.1, { align: 'center', size: 80, dur: 0.2 });
+// 4. is it all right to say "I don't know"
+WB.poly([[1460, 480], [1820, 480], [1820, 570], [1540, 570], [1500, 608], [1510, 570], [1460, 570]], q[3] - 0.1, 0.5, R.o({ w: 5, closed: true, amp: 1 }));
+R.text("I don't know", 1640, 494, A('“I') - 0.1, { align: 'center', size: 44 });
+R.text('ok?', 1700, 586, A('know”?') + 0.2, { size: 40, color: mu });
+// 5. permissions in the sources: change often? follow them exactly?
+const pm = A('permissions');
+DRAW.doc(1020, 690, 100, 130, pm - 0.2, { parent: R.g, w: 5, lines: 0 });
+const lock = (x, y, t0) => { WB.rect(x, y, 48, 40, t0, 0.25, R.o({ w: 5 }));
+  WB.path(WB.roughD([...Array(7)].map((_, k) => [x + 24 - 16 * Math.cos(Math.PI * k / 6), y - 22 * Math.sin(Math.PI * k / 6)]), 0.5), t0 + 0.2, 0.2, R.o({ w: 5 })); };
+lock(1046, 760, pm + 0.1);
+WB.arrow(1140, 760, 1250, 760, A('pipeline') - 0.2, 0.3, R.o({ w: 5, head: 16 }));
+WB.rect(1264, 712, 220, 96, A('pipeline') - 0.1, 0.4, R.o());
+R.text('pipeline', 1374, 730, A('pipeline') + 0.1, { align: 'center', size: 40 });
+WB.arrow(1498, 760, 1600, 760, A('follow') - 0.1, 0.3, R.o({ w: 5, head: 16 }));
+DRAW.person(1660, 850, A('follow'), { parent: R.g, s: 0.7, w: 5 });
+lock(1720, 760, A('exactly?') - 0.1);
+// easy to miss, and it affects the whole design
+const em = A('easy');
+WB.rect(985, 668, 860, 200, em - 0.2, 0.9, R.o({ w: 7, amp: 2.5, color: 'var(--accent)' }));
+WB.fill(P.x + 120, Bq.y + 14 + 4 * 100 - 6, Bq.w - 30, 62, A('affects') - 0.2, 0.5, 'var(--tint)', { opacity: 0.3, parent: C.g });
+CHAT.op(R, [[A('Take') - 0.6, 1], [A('Take') - 0.1, 0]]);
+// take the questions to the team before you accept any diagram
+const tk = A('Take');
+WB.rect(1000, 230, 290, 330, tk - 0.1, 0.5, R2.o({ w: 5 }));
+[0, 1, 2, 3, 4].forEach((k) => R2.text('?', 1036, 244 + k * 60, tk + 0.3 + k * 0.1, { size: 46, dur: 0.15 }));
+[0, 1, 2, 3, 4].forEach((k) => WB.line(1080, 276 + k * 60, k % 2 ? 1220 : 1260, 276 + k * 60, tk + 0.35 + k * 0.1, 0.2, R2.o({ w: 4, color: mu })));
+const tm = A('team');
+WB.arrow(1310, 400, 1440, 400, tm - 0.4, 0.4, R2.o({ w: 7, head: 22 }));
+[0, 1, 2].forEach((k) => DRAW.person(1520 + k * 110, 520, tm - 0.2 + k * 0.15, { parent: R2.g, s: 1.0, w: 6 }));
+R2.text('the team', 1630, 534, tm + 0.3, { align: 'center', size: 44 });
+const bf = A('before');
+[0, 1, 2].forEach((k) => { WB.rect(1040 + k * 220, 690, 150, 90, bf + k * 0.2, 0.4, R2.o({ w: 5, color: mu }));
+  if (k < 2) WB.arrow(1196 + k * 220, 735, 1254 + k * 220, 735, bf + 0.3 + k * 0.2, 0.2, R2.o({ w: 4, color: mu, head: 14 })); });
+R2.text('diagram: not yet', 1260, 800, A('accept') - 0.1, { align: 'center', size: 42, color: mu });
+const ac = A('diagram.');
+WB.circle(1740, 735, 56, ac - 0.4, 0.5, R2.o({ w: 7 }));
+WB.line(1724, 710, 1724, 760, ac, 0.2, R2.o({ w: 8 })); WB.line(1756, 710, 1756, 760, ac + 0.15, 0.2, R2.o({ w: 8 }));
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+const Q1 = [1000, 220, 420, 220], Q2 = [1440, 220, 400, 220], Q3 = [1000, 460, 440, 200], Q4 = [1440, 460, 400, 200], Q5 = [990, 670, 850, 200], BB = [178, 300, 570, 520];
+const at = (r, t0) => H_(r[0], r[1], r[2], r[3], t0);
+H_(1090, 80, 780, 120, A('part')); at(BB, A('whole'));
+at(Q1, A('documents,')); at(Q1, A('change?')); at(Q2, A('fresh')); at(Q2, A('day?'));
+at(Q3, A('people')); at(Q4, A('right')); at(Q4, A('know”?') + 0.3);
+at(BB, A('this one:')); at(Q5, A('permissions')); at(BB, A('pipeline')); at(Q5, A('follow')); at(BB, A('miss,'));
+H_(1440, 300, 400, 280, A('team')); H_(1020, 670, 640, 180, A('accept'));
+MG.scene({ duration: T, render(t) { WB.render(t); CHAT.render(t); MARK.marks(t); } });
+</script></body></html>

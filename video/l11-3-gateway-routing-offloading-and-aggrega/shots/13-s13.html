@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s13: the honest part: the gateway door with a price tag "?" hanging from its knob.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(1313);
+const T = NARR.words('s13').duration, mu = SC.mu, ac = SC.ac;
+WB.text('the honest part', 960, 80, A('honest') - 0.4, { align: 'center', size: 64, cps: 26 });
+WB.line(740, 168, 1180, 168, A('part.') + 0.1, 0.4, { w: 5, color: mu });
+SC.door(760, 330, 280, 500, 0.15, { label: false });
+WB.text('gateway', 900, 650, A('gateway') - 0.2, { align: 'center', size: 48 });
+// price tag on a string from the knob
+const cs = A('cost?');
+const kx = 1012, ky = 605;
+WB.path(`M${kx} ${ky} Q1090 560 1170 470`, A('What') - 0.1, 0.4, { w: 4 });
+const TG = WB.group();
+WB.poly([[1170, 470], [1210, 420], [1420, 420], [1420, 560], [1210, 560]], A('does') - 0.1, 0.5, { w: 7, closed: true, amp: 0.8, parent: TG });
+WB.circle(1205, 490, 10, A('does') + 0.4, 0.15, { w: 5, parent: TG });
+const q = WB.text('cost?', 1320, 448, cs - 0.1, { align: 'center', size: 60, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1150, 400, 300, 180, cs + 0.5, { hold: 0.5, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const sw = Math.sin((t - A('does')) * 5) * 3 * prog(t, A('does'), 0.3) * (1 - prog(t, T - 1.5, 1));
+  TG.setAttribute('transform', `rotate(${sw.toFixed(2)} 1170 470)`); q.style.rotate = `${sw.toFixed(2)}deg`;
+}});
+</script></body></html>

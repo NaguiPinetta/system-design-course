@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(231);
+const T = NARR.words('s23').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s23: next lesson: copies of a database to handle more reads, and a surprise: reading something you just
+// wrote and not finding it.
+const PX = 520, PY = 300;
+DRAW.db(PX, PY, 260, 190, 0.2, { w: 8 });
+SC.tableIcon(PX - 90, PY + 60, 180, 120, 0.7);
+const co = A('copies');
+const CY = [130, 380, 630];
+CY.forEach((y, k) => { const t0 = co - 0.2 + k * 0.3;
+  WB.arrow(PX + 140, PY + 100, 1020, y + 55, t0, 0.35, { w: 5, head: 16, color: mu });
+  DRAW.db(1120, y, 180, 90, t0 + 0.2, { w: 6 }); });
+WB.text('copies', 1120, 790, A('database') - 0.2, { align: 'center', size: 44, color: mu });
+// more reads: people reading from the copies
+const rd = A('reads,');
+[0, 1, 2].forEach((k) => SC.person(1520 + k * 120, 560, A('more') - 0.3 + k * 0.2, { s: 0.75 }));
+WB.arrow(1220, 180, 1490, 420, rd - 0.2, 0.35, { w: 5, head: 16 });
+WB.arrow(1220, 430, 1480, 470, rd + 0.1, 0.35, { w: 5, head: 16 });
+WB.text('more reads', 1640, 600, rd, { align: 'center', size: 44 });
+// a surprise: you write, then read a copy, and it isn't there
+const wr = A('wrote,'), fi = A('finding');
+SC.person(170, 860, A('surprise:') - 0.3, { s: 0.8 });
+WB.text('!', 120, 600, A('surprise:'), { align: 'center', size: 110, cls: 'accent', dur: 0.2 });
+DRAW.doc(250, 590, 56, 70, A('something') - 0.2, { w: 5, lines: 2 });
+WB.arrow(320, 620, PX - 140, PY + 190, A('just') - 0.2, 0.4, { w: 6, head: 20 });
+WB.text('write', 420, 640, wr - 0.2, { size: 42 });
+WB.arrow(1020, 700, 250, 780, A('and', 20) - 0.1, 0.6, { w: 6, head: 20 });
+WB.text('read', 640, 760, A('not') - 0.2, { size: 42 });
+SC.dashRect(1095, CY[2] + 28, 50, 60, A('not') - 0.1, 0.4, { w: 4, color: mu, dash: 10, gap: 8 });
+WB.text('?', 1260, CY[2] + 10, fi - 0.1, { align: 'center', size: 80, dur: 0.15 });
+DRAW.cross(1120, CY[2] + 58, 36, A('it.', 22) - 0.2, { w: 8 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+
+</script></body></html>

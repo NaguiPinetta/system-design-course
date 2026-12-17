@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s17 (cut from s16): checklist row 7: does the result make sense? A wiki that "needs a terabyte" means
+// one line went wrong: find it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = S.mu;
+const F = S.fader();
+const { G } = S.ckFrame(F, 6, { labelAt: A('result') - 0.4, hiAt: A('finally,') - 0.2, tickAt: A('wrong.') + 0.8 });
+const out = A('go') - 0.4;
+const P1 = F.group(out);
+// the result: does it make sense?
+const rs = A('result') - 0.2;
+WB.rect(1060, 200, 620, 130, rs, 0.5, P1.o({ w: 6 }));
+P1.text('result', 1180, 240, rs + 0.3, { size: 48, color: mu });
+P1.text('?', 1520, 196, A('sense?') - 0.2, { size: 120, dur: 0.2 });
+// your wiki needs a terabyte
+const wk = A('wiki') - 0.3;
+DRAW.doc(1010, 470, 130, 170, wk, { parent: P1.g, lines: 3 });
+P1.text('your wiki', 1075, 660, wk + 0.3, { align: 'center', size: 44 });
+const tb = A('terabyte,') - 0.4;
+DRAW.db(1530, 430, 340, 260, tb, { parent: P1.g, w: 7 });
+P1.text('a terabyte', 1530, 750, tb + 0.4, { align: 'center', size: 48 });
+WB.arrow(1170, 560, 1340, 560, A('needs') - 0.1, 0.35, P1.o({ w: 6, head: 22 }));
+P1.text('?!', 1255, 470, A('terabyte,') + 0.2, { align: 'center', size: 64, dur: 0.2 });
+// go and find the line where it went wrong
+const P2 = F.group();
+DRAW.doc(1000, 170, 800, 680, out + 0.4, { parent: P2.g, lines: 0 });
+const LY = [300, 400, 500, 600, 700];
+LY.forEach((y, k) => WB.line(1070, y, 1560 - (k % 2) * 80, y, out + 0.7 + k * 0.12, 0.3, P2.o({ w: 5, color: mu })));
+const MGN = WB.group(); P2.g.appendChild(MGN);
+S.magnifier(0, 0, 50, A('find') - 0.3, { parent: MGN, w: 7 });
+const wr = A('wrong.') - 0.4;
+WB.circle(1310, LY[3], 270, wr, 0.6, P2.o({ ry: 46, w: 7, amp: 3 }));
+DRAW.cross(1640, LY[3], 26, wr + 0.4, P2.o({ w: 8, color: 'var(--accent)' }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  // the magnifier walks down the lines and stops on the wrong one
+  const p = prog(t, A('find'), A('wrong.') - A('find') - 0.4, 'inOutSine');
+  const y = LY[0] + (LY[3] - LY[0]) * p, x = 1700 - 60 * Math.sin(p * Math.PI * 3) + 70 * prog(t, wr + 0.1, 0.4, 'inOutCubic');
+  MGN.setAttribute('transform', `translate(${x.toFixed(1)} ${(y - 10).toFixed(1)})`);
+}});
+</script></body></html>

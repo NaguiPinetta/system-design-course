@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 10 · Cache hit rate, expiry and stale answers</title>
+<style>
+  :root {
+    --paper: #f5f5f5; --panel: #ffffff; --ink: #2d3142; --muted: #4f5d75; --soft: #8b93a7;
+    --rule: rgba(45,49,66,0.14); --accent: #eb6c36; --accent-tint: rgba(235,108,54,0.10);
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); }
+  body { font-family: var(--sans); color: var(--ink); overflow-x: hidden; }
+  header { padding: 20px 24px 12px; border-bottom: 1px solid var(--rule); }
+  .eyebrow { font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 900px; line-height: 1.45; }
+  main { padding: 16px 24px 32px; display: grid; gap: 18px; max-width: 1100px; }
+  .group { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+  h2 { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; margin-bottom: 12px; }
+  .ctl label, .ctl .lbl { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 4px; }
+  .ctl output { font: 600 13px var(--mono); color: var(--accent); white-space: nowrap; }
+  input[type=range] { width: 100%; accent-color: var(--accent); touch-action: pan-y; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; touch-action: manipulation; }
+  button:hover { border-color: var(--muted); }
+  button.on { border-color: var(--accent); background: var(--accent-tint); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 4px 0 10px; }
+  .stat { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; background: var(--paper); min-width: 0; }
+  .stat .k { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { font: 600 18px var(--mono); margin-top: 2px; }
+  .stat .s { font: 500 11px var(--mono); color: var(--muted); margin-top: 2px; }
+  .stat.bad { border-color: var(--accent); }
+  .stat.bad .v { color: var(--accent); }
+  .bars { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-items: end; height: 120px; margin-top: 6px; }
+  .bars .b { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; min-width: 0; }
+  .bars .fill { background: var(--muted); border-radius: 3px 3px 0 0; min-height: 1px; }
+  .bars .fill.stale { background: var(--accent); }
+  .bars .cap { font: 500 10px var(--mono); color: var(--muted); text-align: center; margin-top: 4px; white-space: nowrap; overflow: hidden; }
+  .bars .num { font: 600 11px var(--mono); color: var(--ink); text-align: center; margin-bottom: 2px; }
+  .strip { display: flex; flex-wrap: wrap; gap: 3px; margin: 6px 0 12px; }
+  .strip span { width: 18px; height: 18px; border-radius: 3px; font: 600 10px/18px var(--mono); text-align: center; border: 1.5px solid var(--muted); color: var(--muted); }
+  .strip span.h { background: var(--muted); color: #fff; }
+  .strip span.s { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
+  .strip span.l { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .key { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
+  .key span { display: inline-flex; align-items: center; gap: 6px; }
+  .key i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--muted); font: 600 9px/11px var(--mono); font-style: normal; text-align: center; }
+  .key i.h { background: var(--muted); color: #fff; } .key i.s { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
+  .key i.l { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .note { font-size: 14px; line-height: 1.5; color: var(--ink); margin-top: 10px; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+  .sub { font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+  @media (max-width: 760px) { header { padding: 16px; } main { padding: 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Lab 10 · Module 6 · Simulator</div>
+  <h1>Cache hit rate, expiry and stale answers</h1>
+  <p>An example working day of questions reaches the question service, which keeps whole answers in a cache. A few questions are asked very often and most are asked rarely. Meanwhile, the documents behind the answers change. Set the cache size, the time to live and how often documents change, then see how many answers come from the cache, how many model calls that saves, and how many answers were out of date or shown to the wrong people. All numbers are examples. The random draws come from a fixed seed, so the same settings always give the same day.</p>
+</header>
+<main>
+  <section class="group">
+    <h2>The cache and the documents</h2>
+    <div class="controls">
+      <div class="ctl">
+        <label for="size">Cache size (answers kept) <output id="sizeOut"></output></label>
+        <input id="size" type="range" min="0" max="7" step="1" value="3">
+      </div>
+      <div class="ctl">
+        <label for="ttl">Time to live (TTL) <output id="ttlOut"></output></label>
+        <input id="ttl" type="range" min="0" max="8" step="1" value="4">
+      </div>
+      <div class="ctl">
+        <label for="chg">Documents changed per hour <output id="chgOut"></output></label>
+        <input id="chg" type="range" min="0" max="60" step="5" value="10">
+      </div>
+      <div class="ctl">
+        <label for="skew">Popularity skew <output id="skewOut"></output></label>
+        <input id="skew" type="range" min="0" max="4" step="1" value="2">
+      </div>
+    </div>
+    <div class="controls">
+      <div class="ctl">
+        <div class="lbl">Invalidate on document change</div>
+        <div class="row" id="inv">
+          <button type="button" data-v="1">On</button>
+          <button type="button" data-v="0" class="on">Off</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="lbl">Include permission group in the key</div>
+        <div class="row" id="grp">
+          <button type="button" data-v="1" class="on">On</button>
+          <button type="button" data-v="0">Off</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="lbl">Settings</div>
+        <div class="row"><button type="button" id="reset">Back to the defaults</button></div>
+      </div>
+    </div>
+    <p class="hint">The day: 8 hours, 300 questions an hour (2,400 in all), drawn from 1,000 different questions about 200 documents. People belong to one of three example permission groups (Support 60%, Engineering 25%, Finance 15%); one document in five can be read by one group only. When the cache is full, the answer used least recently is thrown out (LRU). Results update as soon as you move a control.</p>
+  </section>
+
+  <section class="group">
+    <h2>Results for the day</h2>
+    <div class="stats">
+      <div class="stat"><div class="k">Hit rate</div><div class="v" id="sHit"></div><div class="s" id="sHitN"></div></div>
+      <div class="stat"><div class="k">Average answer time</div><div class="v" id="sAvg"></div><div class="s">hit 0.05 s · miss 4 s</div></div>
+      <div class="stat"><div class="k">Model calls saved</div><div class="v" id="sSaved"></div><div class="s" id="sSavedN"></div></div>
+      <div class="stat" id="staleBox"><div class="k">Stale answers served</div><div class="v" id="sStale"></div><div class="s">answer older than its document</div></div>
+      <div class="stat" id="leakBox"><div class="k">Permission leaks</div><div class="v" id="sLeak"></div><div class="s">answer from a document the asker may not read</div></div>
+    </div>
+    <div class="sub">Hit rate per hour (orange: share of answers that were stale)</div>
+    <div class="bars" id="bars"></div>
+    <p class="note" id="story"></p>
+    <p class="hint">Example timings: an answer from the cache takes about 0.05 seconds; a miss runs retrieval and the model, about 4 seconds. Each hit is one model call not made. In this page invalidation is instant; in a real pipeline it happens only after the change has been noticed and processed (Lesson 3.3).</p>
+  </section>
+
+  <section class="group">
+    <h2>The stream of questions</h2>
+    <div class="key">
+      <span><i></i> miss: asked the model</span>
+      <span><i class="h">H</i> hit</span>
+      <span><i class="s">S</i> hit, but stale</span>
+      <span><i class="l">L</i> hit, but leaked</span>
+    </div>
+    <div class="sub">First 60 questions of the day (the cache starts empty)</div>
+    <div class="strip" id="first"></div>
+    <div class="sub">Last 60 questions of the day</div>
+    <div class="strip" id="last"></div>
+    <div class="sub">The ten most asked questions today</div>
+    <div class="hint" id="top"></div>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var SEED = 20261208, HOURS = 8, PER_HOUR = 300, NQ = 1000, ND = 200, HIT_S = 0.05, MISS_S = 4;
+  var SIZES = [0, 25, 50, 100, 200, 400, 800];
+  var TTLS = [1, 5, 15, 30, 60, 120, 240, 480, Infinity];
+  var SKEWS = [0.6, 0.8, 1.0, 1.1, 1.2];
+  var SKEW_NAMES = ['mild', 'moderate', 'strong', 'stronger', 'very strong'];
+  var GROUPS = ['Support', 'Engineering', 'Finance'], GSHARE = [0.6, 0.25, 0.15];
+  var DEF = { size: '3', ttl: '4', chg: '10', skew: '2', inv: false, grp: true };
+  var $ = function (id) { return document.getElementById(id); };
+  var inv = DEF.inv, grp = DEF.grp;
+
+  function rng(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function hash(x) { var h = Math.imul(x + 0x9E37, 2654435761) >>> 0; h ^= h >>> 13; h = Math.imul(h, 1274126177) >>> 0; return (h ^ (h >>> 16)) >>> 0; }
+  // Which document answers each question, and who may read each document (fixed for every run).
+  var docOf = [], restricted = [];
+  for (var q = 0; q < NQ; q++) docOf.push(hash(q * 3 + 1) % ND);
+  for (var d = 0; d < ND; d++) { var hd = hash(d + 500); restricted.push(hd % 5 === 0 ? 1 + (hd >>> 3) % 2 : -1); }
+  var CHG_CUM = (function () { var w = [], sum = 0, i, c = [], acc = 0;
+    for (i = 0; i < NQ; i++) { w.push(1 / Math.pow(i + 1, 0.7)); sum += w[i]; }
+    for (i = 0; i < NQ; i++) { acc += w[i] / sum; c.push(acc); } return c; })();
+  function canRead(g, doc) { return restricted[doc] < 0 || restricted[doc] === g; }
+
+  // The same people ask the same questions at the same times in every run; only the skew changes which.
+  function makeStream(skew) {
+    var r = rng(SEED), w = [], sum = 0, i;
+    for (i = 0; i < NQ; i++) { w.push(1 / Math.pow(i + 1, skew)); sum += w[i]; }
+    var cum = [], acc = 0; for (i = 0; i < NQ; i++) { acc += w[i] / sum; cum.push(acc); }
+    var out = [], n = HOURS * PER_HOUR;
+    for (i = 0; i < n; i++) {
+      var t = (i + r()) * 60 / PER_HOUR; // minutes since the start of the day
+      var x = r(), lo = 0, hi = NQ - 1;
+      while (lo < hi) { var mid = (lo + hi) >> 1; if (cum[mid] < x) lo = mid + 1; else hi = mid; }
+      var y = r(), g = y < GSHARE[0] ? 0 : y < GSHARE[0] + GSHARE[1] ? 1 : 2;
+      out.push({ t: t, q: lo, g: g });
+    }
+    return out;
+  }
+  function makeChanges(perHour) {
+    var r = rng(SEED + 99), out = [], n = Math.round(perHour * HOURS);
+    // Example assumption: the documents people ask about most are also edited most often.
+    for (var i = 0; i < n; i++) {
+      var t = r() * HOURS * 60, x = r(), lo = 0, hi = NQ - 1;
+      while (lo < hi) { var mid = (lo + hi) >> 1; if (CHG_CUM[mid] < x) lo = mid + 1; else hi = mid; }
+      out.push({ t: t, doc: docOf[lo] });
+    }
+    out.sort(function (a, b) { return a.t - b.t; });
+    return out;
+  }
+
+  function simulate(o) {
+    var stream = makeStream(SKEWS[o.skew]), changes = makeChanges(o.chg);
+    var cap = SIZES[o.size], ttl = TTLS[o.ttl];
+    var cache = new Map(); // key -> {doc, ver, t0, g}; Map order = least recently used first
+    var ver = new Array(ND).fill(0), ci = 0;
+    var res = { hits: 0, miss: 0, stale: 0, leak: 0, evict: 0, expire: 0, marks: [], hour: [], counts: new Array(NQ).fill(0) };
+    for (var h = 0; h < HOURS; h++) res.hour.push({ n: 0, hit: 0, stale: 0 });
+    stream.forEach(function (ev) {
+      while (ci < changes.length && changes[ci].t <= ev.t) {
+        var c = changes[ci++]; ver[c.doc]++;
+        if (o.inv) cache.forEach(function (e, k) { if (e.doc === c.doc) cache.delete(k); });
+      }
+      var doc = docOf[ev.q], key = o.grp ? ev.q + '|' + ev.g : String(ev.q);
+      var hr = res.hour[Math.min(HOURS - 1, Math.floor(ev.t / 60))]; hr.n++;
+      res.counts[ev.q]++;
+      var e = cap ? cache.get(key) : null, mark = 'm';
+      if (e && ev.t - e.t0 > ttl) { cache.delete(key); e = null; res.expire++; }
+      if (e) {
+        cache.delete(key); cache.set(key, e); // now the most recently used
+        res.hits++; hr.hit++; mark = 'h';
+        if (e.ver < ver[doc]) { res.stale++; hr.stale++; mark = 's'; }
+        // The cached answer was written for e.g; it used the restricted document only if that group could read it.
+        if (canRead(e.g, doc) && !canRead(ev.g, doc)) { res.leak++; mark = 'l'; }
+      } else {
+        res.miss++;
+        if (cap) {
+          cache.set(key, { doc: doc, ver: ver[doc], t0: ev.t, g: ev.g });
+          if (cache.size > cap) { cache.delete(cache.keys().next().value); res.evict++; }
+        }
+      }
+      res.marks.push(mark);
+    });
+    res.n = stream.length;
+    return res;
+  }
+
+  function opts() {
+    return { size: +$('size').value, ttl: +$('ttl').value, chg: +$('chg').value, skew: +$('skew').value, inv: inv, grp: grp };
+  }
+  function pct(a, b) { return b ? Math.round(100 * a / b) + '%' : '–'; }
+  function ttlName(i) { var m = TTLS[i]; return m === Infinity ? 'never expires' : m < 60 ? m + ' min' : (m / 60) + (m === 60 ? ' hour' : ' hours'); }
+
+  function strip(el, marks) {
+    el.textContent = '';
+    marks.forEach(function (m) {
+      var s = document.createElement('span'); s.className = m === 'm' ? '' : m;
+      s.textContent = m === 'm' ? '' : m.toUpperCase(); el.appendChild(s);
+    });
+  }
+
+  function render() {
+    var o = opts();
+    $('sizeOut').textContent = SIZES[o.size] ? SIZES[o.size] + ' answers' : 'no cache';
+    $('ttlOut').textContent = ttlName(o.ttl);
+    $('chgOut').textContent = o.chg + ' an hour';
+    $('skewOut').textContent = SKEW_NAMES[o.skew];
+    var r = simulate(o);
+    $('sHit').textContent = pct(r.hits, r.n);
+    $('sHitN').textContent = r.hits + ' of ' + r.n + ' questions';
+    var avg = (r.hits * HIT_S + r.miss * MISS_S) / r.n;
+    $('sAvg').textContent = avg.toFixed(2) + ' s';
+    $('sSaved').textContent = r.hits;
+    $('sSavedN').textContent = r.miss + ' model calls made';
+    $('sStale').textContent = r.stale; $('staleBox').classList.toggle('bad', r.stale > 0);
+    $('sLeak').textContent = o.grp ? '0' : r.leak; $('leakBox').classList.toggle('bad', r.leak > 0);
+    var bars = $('bars'); bars.textContent = '';
+    r.hour.forEach(function (h, i) {
+      var b = document.createElement('div'); b.className = 'b';
+      var hp = h.n ? h.hit / h.n : 0, sp = h.n ? h.stale / h.n : 0;
+      b.innerHTML = '<div class="num">' + Math.round(hp * 100) + '%</div>' +
+        '<div class="fill stale" style="height:' + (sp * 90) + 'px"></div>' +
+        '<div class="fill" style="height:' + ((hp - sp) * 90) + 'px"></div><div class="cap">h' + (i + 1) + '</div>';
+      bars.appendChild(b);
+    });
+    strip($('first'), r.marks.slice(0, 60));
+    strip($('last'), r.marks.slice(-60));
+    var top = r.counts.map(function (c, i) { return [c, i]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 10);
+    var topSum = top.reduce(function (s, x) { return s + x[0]; }, 0);
+    $('top').textContent = top.map(function (x) { return 'Q' + (x[1] + 1) + ' ×' + x[0]; }).join(' · ') +
+      '. Together they are ' + pct(topSum, r.n) + ' of the day’s questions, out of ' + r.counts.filter(function (c) { return c > 0; }).length + ' different questions asked.';
+    $('story').textContent = story(o, r);
+    window.__lab10 = { o: o, hits: r.hits, miss: r.miss, stale: r.stale, leak: r.leak, evict: r.evict, expire: r.expire, n: r.n, avg: avg };
+  }
+
+  function story(o, r) {
+    var cap = SIZES[o.size];
+    if (!cap) return 'No cache: every question goes to retrieval and the model. Nothing is stale and nothing leaks, but every answer takes the full time and costs a model call.';
+    var t = [];
+    if (!o.grp && r.leak > 0) t.push('The cache key is the question text only, so an answer written for a group that may read a restricted document was handed to people who may not: ' + r.leak + ' leaks. The hit rate is higher, but these hits must never happen. Put the permission group in the key.');
+    if (r.stale > 0 && !o.inv) t.push(r.stale + ' answers came from the cache after their document had changed. A shorter TTL lowers this; invalidating on change removes it.');
+    if (o.inv && o.chg > 0) t.push('Invalidation throws out cached answers as soon as their document changes, so nothing is stale; the price is a few more misses.');
+    if (o.size < SIZES.length - 1) {
+      var big = simulate({ size: SIZES.length - 1, ttl: o.ttl, chg: o.chg, skew: o.skew, inv: o.inv, grp: o.grp });
+      if (big.hits - r.hits >= 0.03 * r.n) t.push('Some repeated questions are thrown out (least recently used) before they are asked again: with room for ' + SIZES[SIZES.length - 1] + ' answers the hit rate would be ' + pct(big.hits, big.n) + ' instead of ' + pct(r.hits, r.n) + '.');
+      else t.push('A bigger cache would barely help here: the hit rate is limited by the TTL and by how many questions are asked only once.');
+    }
+    if (TTLS[o.ttl] <= 5) t.push('With a very short TTL most answers expire before anyone asks again, so the hit rate falls.');
+    if (o.grp && cap) t.push('With the group in the key, the same question from two groups is stored twice: safer, at the cost of some hit rate.');
+    return t.join(' ');
+  }
+
+  function setRow(id, val) { Array.prototype.forEach.call($(id).children, function (b) { b.classList.toggle('on', (b.getAttribute('data-v') === '1') === val); }); }
+  $('inv').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; inv = b.getAttribute('data-v') === '1'; setRow('inv', inv); render(); });
+  $('grp').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; grp = b.getAttribute('data-v') === '1'; setRow('grp', grp); render(); });
+  ['size', 'ttl', 'chg', 'skew'].forEach(function (id) { $(id).addEventListener('input', render); });
+  $('reset').addEventListener('click', function () {
+    $('size').value = DEF.size; $('ttl').value = DEF.ttl; $('chg').value = DEF.chg; $('skew').value = DEF.skew;
+    inv = DEF.inv; grp = DEF.grp; setRow('inv', inv); setRow('grp', grp); render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

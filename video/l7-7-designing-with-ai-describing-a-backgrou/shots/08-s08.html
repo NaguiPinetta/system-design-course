@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: the retries line (mini reply, second line) as three parts, each with its problem below:
+// immediately -> a worker hammering a service that says "too many requests"; any error -> a deleted document
+// retried ten times (tally); after ten tries -> "?", no dead-letter queue, a poison document vanishes or loops.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu;
+SC.miniReply(1, 0.1, 'retries');
+// the line, in three parts
+const CX = [400, 960, 1530], CY = 230;
+const PARTS = [['retry immediately', A('immediately,', 0) - 0.3, 470], ['on any error', A('any', 0) - 0.3, 360], ['up to ten times', A('up') - 0.2, 400]];
+PARTS.forEach(([s, t0, w], k) => { WB.rect(CX[k] - w / 2, CY, w, 80, t0 - 0.1, 0.4, { w: 5, amp: 1 });
+  WB.text(s, CX[k], CY + 14, t0, { align: 'center', size: 44 }); });
+// three problems
+const tp = A('Three') - 0.2;
+CX.forEach((x, k) => SC.warn(x, 380, 0.5, tp + k * 0.25, { w: 5 }));
+// ---- 1. immediately: hammering a service already saying "too many requests"
+const im = A('Immediately', 10) - 0.3;
+WB.rect(100, 600, 150, 90, im, 0.4, { w: 6 });
+WB.text('worker', 175, 700, im + 0.2, { align: 'center', size: 40, color: mu });
+DRAW.server(390, 580, 170, 120, im + 0.3, { w: 6 });
+WB.text('service', 475, 710, A('service') - 0.2, { align: 'center', size: 40, color: mu });
+const hm = A('hammering') - 0.2;
+[0, 1, 2].forEach((k) => WB.arrow(260, 620 + k * 25, 380, 620 + k * 25, hm + k * 0.15, 0.2, { w: 5, head: 14 }));
+const tm = A('too') - 0.3;
+SC.bubble(420, 430, 290, 120, tm, { w: 5 });
+WB.text('too many', 565, 438, tm + 0.2, { align: 'center', size: 40, cls: 'accent' });
+WB.text('requests', 565, 488, tm + 0.5, { align: 'center', size: 40, cls: 'accent' });
+const dots = [0, 1, 2, 3].map(() => SC.dot(null, 9));
+// ---- 2. any error: a deleted document retried ten times
+const ae = A('Any', 20) - 0.3;
+DRAW.doc(820, 470, 110, 140, ae, { w: 6 });
+DRAW.cross(875, 540, 50, A('deleted') - 0.2, { w: 8 });
+WB.text('deleted', 875, 630, A('deleted') + 0.1, { align: 'center', size: 42, color: mu });
+const tt = A('ten', 30) - 0.4;
+for (let k = 0; k < 10; k++) { const x = 1000 + k * 18 + Math.floor(k / 5) * 26, t0 = tt + k * 0.12;
+  if (k % 5 === 4) WB.line(x - 82, 530, x + 6, 470, t0, 0.12, { w: 5 }); else WB.line(x, 465, x, 540, t0, 0.12, { w: 5 }); }
+SC.arc(1080, 570, 1000, 570, 70, tt - 0.2, 0.6, { w: 5 });
+WB.text('ten times', 1060, 640, tt + 0.6, { align: 'center', size: 42 });
+// ---- 3. after ten tries: then what?
+const tw = A('what?') - 0.4;
+WB.text('?', 1340, 420, tw, { align: 'center', size: 110, cls: 'accent', dur: 0.2 });
+const dl = A('dead-letter') - 0.4;
+SC.dashRect(1460, 450, 320, 76, dl, 0.6, { w: 5, color: mu });
+WB.text('dead-letter queue', 1620, 536, dl + 0.3, { align: 'center', size: 40, color: mu });
+DRAW.cross(1620, 488, 28, A('queue.') - 0.1, { w: 7 });
+// a poison document: vanishes, or loops
+const po = A('poison') - 0.3;
+DRAW.doc(1290, 670, 90, 116, po, { w: 6, lines: 0 });
+WB.path('M1316 742 Q1335 722 1354 742', po + 0.4, 0.2, { w: 5 });
+[1318, 1352].forEach((x, k) => WB.circle(x, 716, 6, po + 0.3 + k * 0.05, 0.1, { w: 5 }));
+WB.text('poison', 1335, 800, po + 0.3, { align: 'center', size: 40, color: mu });
+const va = A('vanishes,') - 0.3;
+SC.dashArrow(1400, 700, 1510, 670, va, 0.3, { w: 5 });
+SC.dashRect(1530, 615, 64, 84, va + 0.3, 0.5, { w: 4, color: mu, dash: 12, gap: 12 });
+WB.text('vanishes', 1620, 625, va + 0.3, { size: 40 });
+const lo = A('loops.') - 0.3;
+WB.arrow(1400, 760, 1510, 790, lo, 0.25, { w: 5, head: 16 });
+WB.path('M1540 800 C1550 740 1630 740 1630 790 C1630 840 1550 850 1540 810', lo + 0.2, 0.5, { w: 5 });
+WB.poly([[1528, 790], [1540, 812], [1556, 794]], lo + 0.65, 0.12, { w: 5, amp: 0.3 });
+WB.text('loops', 1660, 765, lo + 0.3, { size: 40 });
+MARK.T = T; const H_ = MARK.hl;
+H_(CX[0] - 250, CY - 10, 500, 100, A('Immediately', 10) - 0.2, { hold: 0.8, opacity: 0.25 });
+H_(CX[1] - 200, CY - 10, 400, 100, A('Any', 20) - 0.2, { hold: 0.8, opacity: 0.25 });
+H_(CX[2] - 220, CY - 10, 440, 100, A('after') - 0.2, { hold: 0.8, opacity: 0.25 });
+H_(1200, 560, 340, 330, A('either') - 0.1, { hold: 0.5, opacity: 0.3 });
+H_(1480, 540, 400, 280, A('or', 45) - 0.1, { hold: 0.5, opacity: 0.3 });
+H_(1480, 600, 400, 280, A('loops.') + 0.1, { hold: 0.5, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // hammering: requests keep flying at the service
+  dots.forEach((d, k) => { const p = ((t - hm) * 1.6 + k * 0.25) % 1, on = t > hm + 0.4;
+    d.setAttribute('cx', 260 + 120 * p); d.setAttribute('cy', 645 + ((k % 3) - 1) * 25); d.style.opacity = on ? Math.min(1, p * 5, (1 - p) * 5) : 0; });
+}});
+</script></body></html>

@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = 'var(--muted)', F = SC.fader(); MARK.T = T;
+// Scene s13: our pipeline. Files from outside sources land in a quarantine bucket first; clean ones move to main
+// storage and their job goes on the queue. Rejected ones stay for thirty days; the source owner sees a weekly list.
+// Internal sources that already pass the same checks skip the hold.
+DRAW.title('our pipeline', 0.3);
+const fi = A('files'), os = A('outside'), qb = A('quarantine'), cl = A('Clean'), ms = A('main'), jb = A('job'), qu = A('queue.');
+DRAW.docs(90, 250, 100, 125, 3, fi - 0.3, { w: 5 });
+WB.text('outside sources', 180, 420, os - 0.1, { align: 'center', size: 40 });
+WB.arrow(250, 320, 420, 320, A('land') - 0.2, 0.35, { w: 6, head: 20 });
+K.bucket(540, 250, 220, 170, qb - 0.4, { w: 7, color: 'var(--accent)' });
+WB.text('quarantine', 540, 440, qb + 0.1, { align: 'center', size: 42 });
+WB.arrow(670, 320, 830, 320, cl - 0.1, 0.35, { w: 6, head: 20 });
+SC.tick(726, 250, cl + 0.2, { w: 7 });
+K.bucket(960, 250, 220, 170, ms - 0.4, { w: 7 });
+WB.text('main storage', 960, 440, ms + 0.1, { align: 'center', size: 42 });
+WB.arrow(1090, 320, 1250, 320, jb - 0.2, 0.35, { w: 6, head: 20 });
+WB.rect(1270, 270, 420, 100, qu - 0.6, 0.5, { w: 7 });
+[1, 2, 3].forEach((k) => WB.line(1270 + k * 105, 270, 1270 + k * 105, 370, qu - 0.3 + k * 0.08, 0.15, { w: 5 }));
+WB.text('queue', 1480, 390, qu, { align: 'center', size: 42 });
+const JG = WB.group(); WB.rect(0, 0, 70, 60, jb - 0.1, 0.25, { w: 5, parent: JG });
+// rejected ones stay for thirty days; the source owner sees a weekly list
+const rj = A('Rejected'), th = A('thirty'), ow = A('owner'), wk = A('weekly');
+WB.arrow(540, 500, 540, 580, rj - 0.2, 0.3, { w: 6, head: 18 });
+DRAW.docs(470, 600, 90, 110, 2, rj, { w: 5 });
+SC.cross(585, 640, 22, rj + 0.5, { w: 7 });
+K.calendar(700, 600, 120, 100, th - 0.3, { w: 5 });
+WB.text('thirty days', 760, 720, th, { align: 'center', size: 40 });
+DRAW.person(160, 860, ow - 0.4, { s: 0.85 });
+WB.text('source owner', 170, 590, ow - 0.1, { align: 'center', size: 40 });
+K.clipboard(280, 700, 100, 130, wk - 0.3, { w: 5 });
+WB.text('weekly', 330, 840, wk, { align: 'center', size: 36 });
+WB.arrow(460, 720, 395, 750, wk - 0.4, 0.3, { w: 5, head: 16 });
+// internal sources skip the hold
+const in_ = A('Internal'), pa = A('pass'), sk = A('skip');
+DRAW.docs(1180, 640, 90, 110, 2, in_ - 0.3, { w: 5 });
+WB.text('internal sources', 1250, 790, in_, { align: 'center', size: 40 });
+SC.tick(1330, 650, pa, { w: 7 });
+WB.arrow(1170, 640, 1080, 480, sk - 0.3, 0.5, { w: 7, head: 22 });
+const MK = WB.group();
+K.hls([[700, 30, 520, 130, 0.9], [70, 220, 280, 260, os + 0.1], [420, 220, 240, 270, qb + 0.2], [660, 220, 180, 160, cl + 0.1], [400, 200, 280, 320, cl - 0.9], [840, 220, 240, 270, ms + 0.3], [1260, 260, 440, 180, qu + 0.2],
+  [450, 560, 160, 180, rj + 0.6], [680, 580, 170, 200, th + 0.3], [80, 570, 330, 300, ow + 0.3], [260, 680, 140, 200, wk + 0.3], [1150, 600, 220, 240, in_ + 0.3],
+  [1300, 610, 100, 100, pa + 0.2], [990, 450, 220, 220, sk + 0.2, 0.6]], MK);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const m = prog(t, jb + 0.2, 1.0, 'inOutCubic');
+  JG.setAttribute('transform', `translate(${(1100 + 340 * m).toFixed(1)} ${(250 - 0 * m + 40).toFixed(1)})`); JG.style.opacity = t < jb - 0.1 ? 0 : 1;
+}});
+</script></body></html>

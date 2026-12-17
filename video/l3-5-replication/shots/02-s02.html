@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: the first way. One conductor decides changes, tells the section leaders, they tell their singers;
+// everyone sings the same version. If she is out, the song is locked until a leader becomes the new conductor.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = S5.mu;
+const CY = [250, 490, 730], LX = 760, SX = (k) => 1010 + k * 165;
+// singers and leaders (the choir from s01, now in sections)
+const s0 = 0.2;
+CY.forEach((cy, r) => [0, 1, 2, 3, 4].forEach((k) => S5.singer(SX(k), cy, 0.95, s0 + r * 0.25 + k * 0.06)));
+const LEAD = CY.map((cy, r) => { const L = S5.layer(); S5.singer(LX, cy, 1.25, s0 + 0.9 + r * 0.15, L.o({ w: 6 })); return L; });
+WB.text('singers', SX(2), 92, s0 + 1.2, { align: 'center', size: 42, color: mu });
+const lt = A('section') - 0.1;
+const leadLabel = WB.text('section leaders', LX, 92, lt, { align: 'center', size: 42, color: mu });
+const lg = CY.map((cy) => S5.glow(LX - 62, cy - 40, 124, 130));
+// the conductor and her arrangement
+const C = S5.layer();
+const cd = S5.conductor(250, 650, 1.1, A('conductor.', 0) - 0.4, C.o());
+C.text('conductor', 250, 670, A('conductor.', 0) + 0.2, { align: 'center', size: 42 });
+const sh = A('decides') - 0.2;
+S5.sheet(120, 140, 220, 250, sh, C.o({ w: 6 }));
+const pen = A('arrangement.') - 0.3;
+WB.path(WB.roughD([[170, 230], [200, 200], [230, 250], [260, 205], [290, 240]], 1.5), pen, 0.5, C.o({ w: 7, color: 'var(--accent)' }));
+// she tells the section leaders, they tell their singers
+const tl = A('tells');
+const AR = CY.map((cy, r) => { const L = S5.layer(); WB.arrow(345, 470, LX - 80, cy + 24, tl + r * 0.3, 0.4, L.o({ w: 5, head: 18 })); return L; });
+const ts = A('tell', 19);
+CY.forEach((cy, r) => WB.arrow(LX + 70, cy + 24, SX(0) - 60, cy + 24, ts + r * 0.25, 0.3, { w: 5, head: 18 }));
+// everyone sings the same version: the same note over every head
+const ev = A('Everyone') - 0.1;
+let n = 0;
+CY.forEach((cy, r) => { S5.note(LX + 48, cy - 34, 0.7, ev + (n++) * 0.05, { w: 4 });
+  [0, 1, 2, 3, 4].forEach((k) => S5.note(SX(k) + 32, cy - 30, 0.7, ev + (n++) * 0.07, { w: 4 })); });
+const same = CY.map((cy) => S5.glow(SX(0) - 50, cy - 82, SX(4) - SX(0) + 120, 168));
+// changes only come from one place
+const op = A('one', 35) - 0.3;
+WB.circle(235, 400, 200, op, 0.8, { ry: 330, w: 7, amp: 5, color: 'var(--accent)', parent: C.g });
+// the conductor is out: nobody may change the song
+const out = A('out,') - 0.2;
+const LK = S5.layer();
+S5.lock(230, 268, 1.3, A('nobody') - 0.1, LK.o({ w: 7 }));
+WB.fill(130, 150, 200, 230, A('change', 44) - 0.2, 0.4, 'var(--ground)', { opacity: 0.75, parent: LK.g });
+// a new conductor is chosen: the middle leader steps forward and takes a baton
+const nc = A('new');
+const BT = WB.group(); LEAD[1].g.appendChild(BT);
+WB.line(LX + 52, CY[1] + 40, LX + 112, CY[1] - 22, A('chosen.') - 0.2, 0.25, { w: 5, parent: BT });
+DRAW.tick(LX - 30, CY[1] - 90, A('chosen.') + 0.2, { parent: LEAD[1].g });
+const newL = WB.text('new conductor', 260, 650, A('chosen.') - 0.1, { align: 'center', size: 42 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-30 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(60, 110, 400, 590, A('changes', 9), { opacity: 0.22, parent: MK });   // she decides changes to the arrangement
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  lg.forEach((g, r) => (g.style.opacity = 0.35 * prog(t, lt + r * 0.15, 0.4) * (1 - prog(t, ev, 0.5))));
+  same.forEach((g, r) => (g.style.opacity = 0.2 * prog(t, A('same') - 0.2 + r * 0.15, 0.5) * (1 - prog(t, out - 0.5, 0.6))));
+  const co = (1 - 0.8 * prog(t, out, 0.7, 'inOutCubic')) * (1 - prog(t, nc - 0.6, 0.5));
+  C.set(co); AR.forEach((L) => L.set(co));
+  LK.set(1 - prog(t, nc + 0.2, 0.5));
+  // the middle leader moves to the conductor's place
+  const m = prog(t, nc - 0.3, 1.0, 'inOutCubic');
+  LEAD[1].g.setAttribute('transform', `translate(${(-500 * m).toFixed(1)} ${(40 * m).toFixed(1)})`);
+  const wave = Math.sin((t - A('Only', 0)) * 4) * 12 * prog(t, A('Only', 0), 0.3) * (1 - prog(t, out, 0.3));
+  cd.g.setAttribute('transform', `rotate(${wave.toFixed(1)} ${cd.hand[0]} ${cd.hand[1]})`);
+  const w2 = Math.sin((t - nc) * 4) * 10 * prog(t, A('chosen.') + 0.3, 0.3);
+  BT.setAttribute('transform', `rotate(${w2.toFixed(1)} ${LX + 52} ${CY[1] + 40})`);
+}});
+</script></body></html>

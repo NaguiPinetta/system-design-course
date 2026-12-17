@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: the kitchen rail from Lesson 7.1. Left ticket: "table 6, soup", a fact; the cook reading it wonders
+// what to do. Right ticket: a task (gear): make one soup, ready by quarter past eight (clock), if it burns twice
+// (two flames) tell the chef. Then the two halves of a task: what to do, and what to do when things go wrong.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu;
+MARK.T = T;
+// the rail with clips
+const rl = 0.15;
+WB.line(120, 170, 1800, 170, rl, 0.8, { w: 9 });
+WB.text('kitchen rail', 160, 82, A('kitchen') - 0.2, { size: 44, color: mu });
+// ticket 1: a fact
+const tb = A('“Table') - 0.4;
+SC.ticket(200, 200, 540, 330, tb, { w: 6 });
+WB.text('table 6', 470, 240, A('six') - 0.1, { align: 'center', size: 56 });
+const sp = A('soup”', 0) - 0.2;
+WB.path('M380 400 Q470 500 560 400 Z', sp, 0.5, { w: 6 });
+[430, 470, 510].forEach((x, k) => WB.path(`M${x} 385 q-12 -18 0 -36`, sp + 0.4 + k * 0.08, 0.15, { w: 4, color: mu }));
+const fa = A('fact.');
+WB.text('fact', 470, 548, fa - 0.1, { align: 'center', size: 60 });
+// whoever reads it decides
+const wh = A('Whoever') - 0.2;
+SC.person(300, 870, wh, { s: 1.0 });
+SC.bubble(360, 640, 200, 110, A('decides') - 0.2, { w: 5 });
+WB.text('?', 460, 642, A('decides') + 0.2, { align: 'center', size: 80, dur: 0.15 });
+// ticket 2: a task
+const bt = A('But') - 0.1;
+SC.ticket(880, 200, 860, 600, bt, { w: 6 });
+WB.text('make one soup', 1000, 232, A('“make') - 0.1, { size: 52 });
+const rd = A('ready');
+WB.text('ready by', 1000, 352, rd - 0.1, { size: 52 });
+// quarter past eight: hour hand just past 8, minute hand at 3
+SC.clock(1330, 385, 56, A('quarter') - 0.2, { w: 6, h: 247, m: 90 });
+const bu = A('burns');
+WB.text('if it burns', 1000, 472, A('if', 29) - 0.1, { size: 52 });
+SC.flame(1370, 565, 0.85, bu - 0.1, { w: 5 });
+const tw = A('twice,');
+SC.flame(1440, 565, 0.85, tw - 0.1, { w: 5 });
+WB.text('twice', 1490, 490, tw + 0.1, { size: 48, color: mu });
+const ch = A('tell');
+WB.text('tell the chef', 1000, 600, ch - 0.1, { size: 52 });
+// the chef: a person with a tall hat
+SC.person(1590, 770, A('chef”?') - 0.3, { s: 0.75 });
+WB.path('M1568 638 C1546 604 1572 586 1590 600 C1610 586 1636 604 1612 638 Z', A('chef”?'), 0.4, { w: 5 });
+// it's a task
+const tk = A('task.');
+SC.gear(1820, 250, 26, tk - 0.3, { w: 5, color: 'var(--accent)' });
+WB.text('task', 1810, 300, tk, { align: 'center', size: 60, cls: 'accent' });
+// what to do / when things go wrong
+const MK = WB.group();
+MARK.hl(980, 222, 560, 230, A('what', 41) - 0.1, { hold: 1.6, opacity: 0.3, parent: MK });
+MARK.hl(980, 462, 700, 330, A('wrong.') - 0.6, { hold: 1.5, opacity: 0.3, parent: MK });
+WB.text('what to do', 1000, 820, A('what', 41), { size: 44, color: mu });
+WB.text('when things go wrong', 1260, 820, A('when', 45), { size: 44, color: mu });
+// hold fixes (real-voice build): short tints on the thing the voice names, so the board keeps moving
+const MK2 = WB.group();
+[
+  [330, 230, 280, 90, A('six', 7)],
+  [360, 340, 220, 180, A('soup”', 9) + 0.3],
+  [220, 620, 360, 260, A('reads', 14)],
+  [350, 630, 220, 130, A('to', 18)],
+  [990, 225, 340, 80, A('one', 22)],
+  [990, 345, 240, 80, A('ready', 24)],
+  [1260, 320, 140, 130, A('past', 27)]
+].forEach(([x, y, w, h, t0]) => MARK.hl(x, y, w, h, t0, { hold: 0.6, opacity: 0.3, parent: MK2 }));
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

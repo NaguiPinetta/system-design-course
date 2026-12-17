@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: latency. One request travels from a person to the system and back; a bar measures start to finish.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = S.mu;
+DRAW.title('latency', A('latency.', 0) - 0.3, { size: 72 });
+// the person and the system
+DRAW.person(250, 600, A('how') - 0.3, { s: 1.1 });
+WB.fill(1354, 334, 292, 172, A('takes,') - 0.1, 0.5, 'var(--tint)', { opacity: 0.2 });
+DRAW.box(1350, 330, 300, 180, 'system', A('Latency', 4) - 0.1, { size: 48 });
+const p0 = A('piece');
+const it = S.item(52);
+WB.arrow(380, 400, 1336, 400, p0 - 0.3, 0.6, { w: 4, color: mu, head: 16 });
+WB.arrow(1336, 470, 380, 470, p0 - 0.1, 0.6, { w: 4, color: mu, head: 16 });
+// the timeline: start ... finish
+const ts = A('start'), tf = A('finish,');
+const X0 = 380, X1 = 1450, BY = 720;
+WB.line(X0, BY - 30, X0, BY + 90, ts - 0.2, 0.2, { w: 6 });
+WB.text('start', X0, BY + 100, ts, { align: 'center', size: 42 });
+WB.line(X1, BY - 30, X1, BY + 90, tf - 0.2, 0.2, { w: 6 });
+WB.text('finish', X1, BY + 100, tf, { align: 'center', size: 42 });
+const bar = S.liveBar(X0, BY, 60, { op: 0.45 });
+// the person waiting: a stopwatch above their head
+const wt = A('waiting');
+const hand = S.stopwatch(250, 300, 56, wt - 0.2, { w: 6 });
+// the answer comes back: "4 seconds" over the bar
+const an = A('answer'), back = A('back');
+S.bubble(1480, 120, 170, 110, an - 0.4, { tail: 'l' });
+WB.text('!', 1565, 122, an, { align: 'center', size: 84, dur: 0.15 });
+const fs = A('four');
+WB.text('4 seconds', (X0 + X1) / 2, BY - 92, fs - 0.1, { align: 'center', size: 56, cls: 'accent' });
+// latency is a time
+const tm = A('time.');
+WB.circle(250, 300, 84, tm - 0.4, 0.6, { w: 6, color: 'var(--accent)', amp: 3 });
+WB.text('a time', 1640, BY - 4, tm - 0.1, { size: 56 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(380, 700, 1070, 100, A('Latency', 30));   // latency is a time: the start-to-finish bar
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the item: out to the system by "finish", inside (working) until "answer", back by "back"
+  const go = ts, arr = tf + 0.2, leave = an, ret = back + 0.3;
+  let x, y = 400, show = t >= p0;
+  if (t < go) x = 380;
+  else if (t < arr) x = 380 + (1330 - 380) * prog(t, go, arr - go, 'inOutQuad');
+  else if (t < leave) { x = 1500; y = 468; }
+  else { x = 1330 - (1330 - 380) * prog(t, leave, ret - leave, 'inOutQuad'); y = 470; }
+  it.set(x, y, show, 1);
+  const w = (X1 - X0) * Math.min(1, Math.max(0, (t - go) / (ret - go)));
+  bar.set(w, t > go);
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - wt) * 120).toFixed(1)} 250 300)`);
+}});
+</script></body></html>

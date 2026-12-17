@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: trap one, retries multiply. The worker tries three times; under it the ambassador tries three times for
+// each, so one failure fans out into nine calls at a struggling provider (a retry storm). Decide which layer retries:
+// the worker's fan is crossed out, only the ambassador's stays.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(1313);
+const T = NARR.words('s13').duration, mu = S11.mu, ac = 'var(--accent)';
+SC.warn(560, 110, 0.6, 0.2, { w: 6 });
+WB.text('trap one: retries multiply', 1000, 70, 0.4, { align: 'center', size: 56, cps: 26 });
+const Y = 380, F = SC.fader(), WF = F.group();
+const wk = A('worker');
+DRAW.box(110, Y - 65, 270, 130, 'worker', wk - 0.4, { w: 7 });
+DRAW.box(600, Y - 65, 300, 130, 'ambassador', A('ambassador') - 0.4, { w: 7, size: 42 });
+S11.provider(1610, Y - 10, A('ambassador') - 0.2, { r: 2.6, size: 44 });
+// the worker's three tries
+const w3 = A('three');
+[-70, 0, 70].forEach((b, k) => SC.arc(390, Y, 590, Y, b, w3 - 0.2 + k * 0.25, 0.35, { w: 5, parent: WF.g }));
+WF.text('3 times', 490, Y - 150, A('times,') - 0.1, { align: 'center', size: 44 });
+// the ambassador's three for each: nine calls
+const a3 = A('three', 12), nn = A('nine');
+const B9 = [-240, -180, -120, -60, 0, 60, 120, 180, 240];
+const AR = WB.group();
+B9.forEach((b, k) => { const first = k >= 3 && k <= 5; const t0 = first ? a3 - 0.2 + (k - 3) * 0.25 : nn - 0.6 + k * 0.06;
+  SC.arc(910, Y, 1420, Y, b, t0, 0.4, { w: 4, color: first ? 'var(--ink)' : mu, parent: AR }); });
+WB.text('3 times each', 1165, Y + 150, A('times,', 12) - 0.1, { align: 'center', size: 42, color: mu });
+WB.text('9 calls', 1165, 610, nn - 0.1, { align: 'center', size: 72, cls: 'accent' });
+// the provider struggles: sweat and a warning
+const st = A('struggling.');
+[[1460, Y - 120], [1760, Y - 120], [1780, Y + 50]].forEach(([x, y], k) => WB.line(x, y, x + (k === 0 ? -30 : 30), y - 30 + k * 20, st - 0.4 + k * 0.12, 0.15, { w: 6 }));
+WB.text('retry storm', 1610, 590, A('storm') - 0.2, { align: 'center', size: 52 });
+WB.text('lesson 8.5', 1610, 656, A('lesson') - 0.1, { align: 'center', size: 40, color: mu });
+// decide which layer retries: only one
+const dc = A('decide');
+DRAW.cross(490, Y, 60, dc - 0.1, { w: 10, color: ac });
+WF.then(dc + 0.4, 0.3, 0.5);
+const on = A('Only');
+WB.text('one layer retries', 750, 740, A('layer') - 0.2, { align: 'center', size: 56 });
+DRAW.tick(980, 754, on, { w: 9, color: 'var(--ink)' });
+WB.circle(750, Y, 210, on + 0.2, 0.6, { ry: 118, w: 7, amp: 3 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1380, Y - 160, 460, 360, A('point') - 0.1, { hold: 0.7, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // a gentle pulse on the nine calls while the storm is named, then they calm down once one layer is chosen
+  const storm = prog(t, A('storm') - 0.3, 0.3) * (1 - prog(t, dc, 0.3));
+  AR.style.opacity = (1 - 0.55 * prog(t, dc + 0.4, 0.6)) * (1 - 0.45 * storm * (0.5 + 0.5 * Math.sin(t * 7)));
+}});
+</script></body></html>

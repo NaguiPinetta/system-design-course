@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s08: what makes copies interchangeable? HTTP is stateless (lesson 1.3): each request carries everything.
+// A stateless service: no copy keeps anything about a person in its own memory between requests.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu, F = SC.fader();
+// A: interchangeable?
+const PA = F.group(A('In') - 0.3);
+const XS = [460, 840, 1220];
+XS.forEach((x, k) => DRAW.server(x, 360, 240, 130, 0.15 + k * 0.3, PA.o({ w: 7 })));
+const ic = A('interchangeable?');
+PA.text('interchangeable?', 960, 90, A('copies') - 0.4, { align: 'center', size: 72, cps: 18 });
+[770, 1150].forEach((x, k) => PA.text('?', x, 378, ic + 0.2 + k * 0.3, { align: 'center', size: 72 }));
+// B: HTTP is stateless, each request carries everything
+const PB = F.group(A('A') - 0.4);
+const le = A('lesson');
+WB.rect(120, 80, 280, 80, le - 0.3, 0.4, PB.o({ w: 5, color: mu }));
+PB.text('lesson 1.3', 260, 92, le, { align: 'center', size: 44, color: mu });
+const ht = A('HTTP');
+SC.person(260, 640, ht - 0.6, { s: 0.9, parent: PB.g });
+DRAW.server(1480, 380, 260, 170, ht - 0.3, PB.o({ w: 7 }));
+WB.arrow(340, 470, 1460, 470, ht - 0.1, 0.6, PB.o({ w: 6, head: 22 }));
+PB.text('HTTP', 610, 400, ht + 0.1, { align: 'center', size: 52 });
+PB.text('stateless', 610, 500, A('stateless.') - 0.1, { align: 'center', size: 48, color: mu });
+// the request card on the arrow, filled with everything needed
+const rq = A('request');
+const card = WB.rect(840, 330, 440, 280, rq - 0.3, 0.5, PB.o({ w: 6 })); card.setAttribute('fill', 'var(--ground)');
+PB.text('request', 1060, 620, rq, { align: 'center', size: 44 });
+const ev = A('everything');
+SC.tag(880, 370, 150, 60, A('carries') - 0.1, PB.o());
+PB.text('who', 1100, 372, A('carries') + 0.2, { size: 40, color: mu });
+SC.bubble(880, 460, 110, 60, ev - 0.2, PB.o({ w: 5 }));
+SC.doc(1180, 450, ev + 0.2, { dw: 60, dh: 76, parent: PB.g });
+PB.text('what', 1010, 470, ev + 0.1, { size: 40, color: mu });
+const gcard = SC.glow(844, 334, 432, 272, PB.g);
+// C: a stateless service: no copy keeps anything about a person in memory
+const se = A('service');
+WB.text('a stateless service', 960, 60, se - 0.2, { align: 'center', size: 72, cps: 18 });
+const nc = A('copy');
+XS.forEach((x, k) => DRAW.server(x, 230, 240, 130, se + 0.3 + k * 0.25, { w: 7 }));
+const mem = A('memory');
+XS.forEach((x, k) => SC.dashRect(x + 10, 470, 220, 170, A('keeps') - 0.3 + k * 0.3, 0.6, { w: 4, color: mu }));
+XS.forEach((x, k) => WB.line(x + 120, 360, x + 120, 466, A('keeps') - 0.4 + k * 0.3, 0.2, { w: 4, color: mu }));
+WB.text('own memory', 960, 660, A('own') - 0.1, { align: 'center', size: 44, color: mu });
+// "anything about a person": a person in the first memory box, crossed out
+const pe = A('person');
+SC.person(580, 620, pe - 0.4, { s: 0.7 });
+DRAW.cross(580, 555, 60, pe + 0.1, { w: 9, color: 'var(--accent)' });
+const br = A('between');
+XS.forEach((x, k) => WB.text('empty', x + 120, 760, br - 0.2 + k * 0.2, { align: 'center', size: 40 }));
+const gm = XS.map((x) => SC.glow(x + 14, 474, 212, 162, WB.group()));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  gcard.style.opacity = 0.3 * prog(t, A('needed') - 0.2, 0.5);
+  gm.forEach((g, k) => (g.style.opacity = 0.25 * prog(t, A('requests.') - 0.2 + k * 0.3, 0.4)));
+}});
+</script></body></html>

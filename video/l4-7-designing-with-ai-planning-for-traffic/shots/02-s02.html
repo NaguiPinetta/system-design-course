@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = S.mu, F = S.fader();
+// Scene s02 (cut from s01): every item is a real technique (ticks), but without your numbers (an empty card)
+// the list is a guess dressed up as a plan (a page around it); it adds machinery (gears) and misses the limit (a wall).
+const B = S.askBoard(F, { you: -1, ask: -1, bot: -1, list: -1, pipe: -1, traffic: -1, items: [-1, -1, -1, -1, -1] }, { d: 0.1 });
+B.B.text('a familiar list', 1660, 700, -1, { align: 'center', size: 44, color: mu, dur: 0.1 });
+const G = B.G;
+// every item is a real technique
+const ev = A('Every') - 0.1;
+[0, 1, 2, 3, 4].forEach((k) => S.tick(1236, S.LY(k) + 30, ev + k * 0.42, G.o({ w: 7, s: 0.9 })));
+WB.fill(780, 220, 640, 560, A('technique.') - 0.2, 0.6, 'var(--tint)', { opacity: 0.14, parent: G.g });
+// but without your numbers: the question goes, an empty card for the numbers
+const bt = A('But');
+B.Y.then(bt - 0.2, 0, 0.5);
+const N = F.group();
+const wn = A('without') - 0.2;
+S.dashRect(140, 250, 480, 300, wn, 0.8, N.o({ w: 5 }));
+N.text('your numbers', 380, 276, A('your') - 0.1, { align: 'center', size: 46 });
+N.text('?', 380, 360, A('numbers,') - 0.1, { align: 'center', size: 120, color: mu, dur: 0.2 });
+// the list is a guess, dressed up as a plan
+const gs = A('guess');
+const gl = N.text('a guess', 380, 650, gs - 0.1, { size: 64, align: 'center', cls: 'accent' });
+WB.arrow(560, 690, 740, 600, gs + 0.4, 0.3, N.o({ w: 6, head: 20 }));
+const dr = A('dressed') - 0.1;
+B.Bo.then(dr, 0, 0.5);
+DRAW.doc(760, 190, 680, 640, dr, { parent: G.g, lines: 0, w: 6 });
+G.text('plan', 1060, 64, A('plan.') - 0.2, { align: 'center', size: 60 });
+WB.line(990, 140, 1130, 138, A('plan.') + 0.2, 0.3, G.o({ w: 5, color: mu }));
+// it might add machinery you don't need
+const it = A('It', 25) - 0.2;
+B.B.then(it, 0, 0.5);
+const M = F.group();
+const mc = A('machinery') - 0.2;
+S.gear(1620, 280, 46, mc, M.o({ w: 6 }));
+S.gear(1760, 360, 36, mc + 0.35, M.o({ w: 6 }));
+S.srv(1640, 380, mc + 0.7, { sw: 120, sh: 80, parent: M.g, w: 5 });
+M.text('not needed', 1690, 490, A("don't") - 0.1, { align: 'center', size: 42, color: mu });
+// and miss the one limit that actually stops you
+const ms = A('miss') - 0.1;
+S.wall(1640, 580, 150, 200, ms, M.o({ w: 6 }));
+M.text('the limit', 1715, 794, A('limit') - 0.1, { align: 'center', size: 46, cls: 'accent' });
+WB.arrow(1460, 680, 1625, 680, A('actually') - 0.2, 0.4, M.o({ w: 8, head: 24 }));
+S.bolt(1600, 620, 0.5, A('stops'), M.o({ w: 6 }));
+WB.fill(1644, 584, 142, 192, A('you.', 40) + 0.1, 0.6, 'var(--tint)', { opacity: 0.4, parent: M.g });
+WB.arrow(1600, 740, 1480, 800, A('you.', 40) + 0.6, 0.35, M.o({ w: 6, head: 18, color: mu }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+}});
+</script></body></html>

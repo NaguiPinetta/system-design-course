@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s20: chunk text is written once, then read by id when someone asks a question: a key-value pattern.
+const S = SC.strip(0.1, null, { fast: true });
+const cb = S.chunk;
+WB.fill(cb.x + 4, cb.y + 4, cb.w - 8, cb.h - 8, 0.6, 0.4, 'var(--tint)', { opacity: 0.4 });
+// chunk text: pieces
+const ch = A('Chunk');
+WB.arrow(cb.x + 40, cb.y + cb.h + 8, 360, 290, 0.7, 0.35, { w: 5, head: 16, color: mu });
+[0, 1, 2].forEach((k) => SC.sheet(160 + k * 40, 320 + k * 40, 200, 170, 'text', ch - 0.2 + k * 0.2));
+WB.text('chunk text', 300, 600, A('text') - 0.1, { align: 'center', size: 44 });
+// written once into a lookup table
+const wr = A('written'), on = A('once');
+WB.arrow(480, 440, 720, 440, wr - 0.1, 0.4, { w: 6, head: 20 });
+WB.text('written once', 600, 360, on - 0.4, { align: 'center', size: 40 });
+const tx = 740, ty = 300, rh = 90;
+WB.rect(tx, ty, 420, rh * 3, wr + 0.2, 0.5, { w: 6 });
+WB.line(tx + 130, ty, tx + 130, ty + rh * 3, wr + 0.5, 0.25, { w: 4 });
+[1, 2].forEach((k) => WB.line(tx, ty + k * rh, tx + 420, ty + k * rh, wr + 0.6 + k * 0.1, 0.2, { w: 3, color: mu }));
+[0, 1, 2].forEach((k) => { SC.key(tx + 34, ty + rh / 2 + k * rh, 0.6, on + k * 0.15, { w: 4 }); SC.scrib(tx + 160, ty + rh / 2 + k * rh, 220, on + 0.1 + k * 0.15); });
+// read by id when someone asks a question
+const rd = A('read'), id = A('id');
+WB.fill(tx + 134, ty + rh + 4, 282, rh - 8, id - 0.1, 0.3, 'var(--tint)', { opacity: 0.5 });
+WB.arrow(1180, 440, 1430, 440, rd - 0.1, 0.4, { w: 6, head: 20 });
+WB.text('read by id', 1305, 360, id - 0.3, { align: 'center', size: 40 });
+SC.person(1600, 660, A('someone') - 0.2, { s: 0.9 });
+SC.bubble(1660, 370, 150, 90, A('asks') - 0.2, { w: 5 });
+WB.text('?', 1735, 376, A('question.') - 0.2, { align: 'center', size: 60, dur: 0.15 });
+// a key-value pattern
+const kv = A('key-value');
+SC.kvIcon(560, 720, kv - 0.4, null, 1.1);
+WB.text('key-value pattern', 1080, 730, kv - 0.1, { align: 'center', size: 56, cls: 'accent', cps: 26 });
+MARK.hl(tx - 10, ty - 10, 440, rh * 3 + 20, A('pattern.') + 0.3, { hold: 0.6, opacity: 0.2 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+
+</script></body></html>

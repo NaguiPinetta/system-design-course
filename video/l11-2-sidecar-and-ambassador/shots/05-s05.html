@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the solution. The chores move into a separate helper box attached under the service, inside one
+// dashed outline (same machine). Every copy gets one. They power off and on together. A local arrow joins them
+// inside the outline. The sidecar ships logs and metrics to a monitoring screen and checks a caller.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(505);
+const T = NARR.words('s05').duration, mu = S11.mu, ac = 'var(--accent)';
+S10.strip(0.1, 1, { hiAt: A('solution') });
+const F = SC.fader(), M = F.group();
+const X = 660, Y = 250, W = 600;
+const st = A('Started'), sp = A('stopped');
+M.then(st + 0.1, 0.2, 0.3).then(st + 0.5, 1, 0.3).then(sp + 0.1, 0.2, 0.3).then(sp + 0.5, 1, 0.3);
+const sv = WB.rect(X, Y, W, 190, 0.3, 0.5, { w: 7, parent: M.g });
+M.text('service', X + W / 2, Y + 24, 0.6, { align: 'center', size: 50 });
+// the chores leave the service as a separate helper
+const hp = A('separate');
+WB.rect(X, Y + 190, W, 140, hp - 0.3, 0.5, { w: 7, color: ac, parent: M.g });
+WB.fill(X + 4, Y + 194, W - 8, 132, hp, 0.4, 'var(--tint)', { opacity: 0.25, parent: M.g });
+M.text('sidecar', X + 150, Y + 232, hp + 0.1, { align: 'center', size: 46, cls: 'accent' });
+[0, 1, 2].forEach((c) => S11.chore(c, X + 330 + c * 100, Y + 262, 0.7, A('chores') + 0.3 + c * 0.15, { parent: M.g, w: 4 }));
+// one per copy: two small copies, each with its own helper
+const cp = A('each copy');
+[[110, 350], [1560, 350]].forEach(([x, y], i) => { const t0 = cp - 0.4 + i * 0.3;
+  WB.rect(x, y, 250, 100, t0, 0.35, { w: 6, parent: M.g }); M.text('copy', x + 125, y + 22, t0 + 0.2, { align: 'center', size: 40 });
+  WB.rect(x, y + 100, 250, 70, t0 + 0.3, 0.3, { w: 6, parent: M.g }); WB.fill(x + 4, y + 104, 242, 62, t0 + 0.5, 0.3, 'var(--tint)', { opacity: 0.25, parent: M.g });
+  SC.dashRect(x - 16, y - 16, 282, 202, t0 + 0.5, 0.5, { w: 4, color: mu, parent: M.g }); });
+// same machine: the dashed outline round both
+const sm = A('Same machine');
+SC.dashRect(X - 26, Y - 26, W + 52, 382, sm - 0.4, 0.8, { w: 5, color: mu });
+WB.text('same machine', X + W / 2, Y + 366, sm + 0.1, { align: 'center', size: 42, color: mu });
+// the local connection, inside the outline
+const lc = A('local');
+WB.arrow(X + W - 120, Y + 120, X + W - 120, Y + 214, A('talks') - 0.1, 0.3, { w: 6, head: 16, parent: M.g });
+WB.arrow(X + W - 80, Y + 214, X + W - 80, Y + 120, A('talks') + 0.2, 0.3, { w: 6, head: 16, parent: M.g });
+M.text('local', X + W - 200, Y + 108, lc - 0.1, { align: 'center', size: 42, color: mu });
+// ships logs and metrics to monitoring; checks a caller
+const mx = 440, my = 700;
+S11.screen(mx, my, 260, 150, A('ships') - 0.4, { w: 6 });
+WB.text('monitoring', mx - 130, my + 46, A('ships') - 0.2, { align: 'center', size: 40, color: mu });
+WB.arrow(X + 140, Y + 330, mx + 200, my - 6, A('ships') - 0.1, 0.4, { w: 5, head: 16 });
+const cl = A('callers.');
+DRAW.person(1460, 870, cl - 0.6, { s: 0.9, w: 6 });
+WB.arrow(1410, 720, X + W - 60, Y + 336, cl - 0.2, 0.4, { w: 5, head: 16 });
+S11.lock(1400, 640, 0.9, cl + 0.1, { w: 5 });
+// the service only does its own job
+const oj = A('own job');
+WB.text('its own job', X + 40, Y + 100, oj - 0.4, { size: 46 });
+DRAW.tick(X + 290, Y + 130, oj + 0.2, { w: 8, color: 'var(--ink)' });
+// tokens: log lines and metric dots ride the arrow to monitoring
+const TK = WB.group(), toks = [0, 1, 2, 3].map(() => S11.token(TK, { r: 11 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(X - 26, Y - 26, W + 52, 382, A('never') - 0.1, { hold: 0.7, opacity: 0.2, parent: MK });
+MARK.hl(X - 26, Y - 26, W + 52, 382, A('its sidecar') - 0.1, { hold: 0.6, opacity: 0.27, parent: MK });
+MARK.hl(300, 600, 600, 280, A('logs,') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(1200, 560, 500, 320, A('checks') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const s0 = A('ships') + 0.3, s1 = A('callers.') + 0.2;
+  toks.forEach((g, k) => { const ts = s0 + k * 0.6; if (t < ts || t > s1 + 2) { SC.place(g, 0, 0, 0); return; }
+    const p = ((t - ts) / 1.4) % 1; SC.place(g, X + 140 + (mx + 200 - X - 140) * p, Y + 330 + (my - 6 - Y - 330) * p, Math.min(1, p * 6, (1 - p) * 6)); });
+}});
+</script></body></html>

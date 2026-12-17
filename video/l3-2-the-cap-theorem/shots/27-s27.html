@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s27. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s27', p, f);
+WB.init($('#stage')); WB.seed(271);
+const T = NARR.words('s27').duration, mu = 'var(--muted)', F = SC.fader();
+// Same pipeline, same partition, two choices: normal. The mistake: not choosing, and finding out on the day the link breaks.
+const tz = 0.1;
+const zb = SC.zones({ zA: tz, zB: tz + 0.2, iA: tz + 0.4, iB: tz + 0.6, link: tz + 0.8, cut: A('partition,') - 0.1 }, { d: 0.5 });
+const U = F.group(A('The', 0) - 0.2, 0.2, 0.7).then(A('day') - 0.6, 0.08, 0.6);
+SC.bolt(960, 560, 0.8, A('partition,'), U.o({ w: 7 }));
+U.k(SC.tag('search: A P', 150, 120, 440, A('two') - 0.2, U.o({ fill: 0.25, size: 46 })));
+U.k(SC.tag('permissions: C P', 1170, 120, 600, A('different') - 0.1, U.o({ fill: 0.25, size: 46 })));
+WB.line(380, 210, 500, 440, A('choices.') - 0.3, 0.3, U.o({ w: 4, color: mu })); WB.line(1460, 210, 1420, 440, A('choices.') - 0.1, 0.3, U.o({ w: 4, color: mu }));
+DRAW.tick(930, 720, A('normal.') - 0.2, U.o({ w: 9 }));
+// not choosing at all: a shrug
+const t1 = A('not') - 0.4;
+SC.person(960, 820, t1, { s: 1 });
+WB.text('?', 960, 372, A('choosing') - 0.1, { align: 'center', size: 120, dur: 0.2 });
+// finding out what the system does on the day the link breaks
+const tq = A('finding') - 0.1;
+WB.text('?', 500, 360, tq, { align: 'center', size: 90, color: mu, dur: 0.2 }); WB.text('?', 1420, 360, tq + 0.3, { align: 'center', size: 90, color: mu, dur: 0.2 });
+const td = A('day') - 0.4, CG0 = WB.group(), CG = WB.group(), cg = { parent: CG };
+WB.fill(1540, 560, 280, 250, td, 0.4, 'var(--ground)', { opacity: 1, parent: CG0 });
+WB.rect(1540, 560, 280, 250, td, 0.6, { w: 6, ...cg }); WB.line(1540, 630, 1820, 630, td + 0.4, 0.3, { w: 6, ...cg });
+[1600, 1760].forEach((x, k) => WB.line(x, 540, x, 580, td + 0.5 + k * 0.1, 0.15, { w: 7, ...cg }));
+[0, 1, 2].forEach((r) => [0, 1, 2, 3].forEach((c) => WB.rect(1568 + c * 62, 652 + r * 50, 36, 30, td + 0.6 + (r * 4 + c) * 0.03, 0.12, { w: 3, color: mu, ...cg })));
+WB.fill(1564 + 2 * 62, 650 + 50, 40, 34, A('actually') - 0.3, 0.3, 'var(--tint)', { opacity: 0.7, parent: CG });
+SC.bolt(1710, 690, 0.9, A('breaks.') - 0.2, { color: 'var(--accent)', ...cg });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); zb.render(t); zb.op(['zA', 'zB', 'iA', 'iB', 'link', 'cut'], 1 - 0.8 * prog(t, A('The', 0) - 0.2, 0.7) - 0.12 * prog(t, A('day') - 0.6, 0.6)); } });
+</script></body></html>

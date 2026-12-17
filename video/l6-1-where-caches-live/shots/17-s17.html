@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: search results. Reusable when many people ask the same thing (several askers, one result, tick).
+// They go stale when documents change (a changed document, the result greys), and they differ by who is asking
+// (two badges, two different lists).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+const R = F.group();
+SC.results(820, 160, 260, 180, 0.15, R.o({ w: 6 }));
+WB.text('search results', 950, 70, 0.4, { align: 'center', size: 52 });
+// many people ask the same thing
+const re = A('Reusable');
+WB.text('reusable', 520, 120, re - 0.1, { align: 'center', size: 44 });
+const XS = [200, 330, 460];
+XS.forEach((x, k) => { SC.person(x, 420, A('many') - 0.3 + k * 0.25, { s: 0.7 });
+  WB.text('?', x + 26, 236, A('ask') - 0.2 + k * 0.15, { size: 48, dur: 0.12 }); });
+XS.forEach((x, k) => WB.arrow(510, 290 + k * 22, 806, 240 + k * 22, A('same') - 0.4 + k * 0.15, 0.4, { w: 4, head: 14, color: mu }));
+SC.tick(1110, 200, A('thing.') - 0.1, { w: 7 });
+// stale when documents change
+const sd = A('stale');
+DRAW.doc(1420, 160, 130, 170, sd - 0.3, { w: 5, lines: 3 });
+const dc = A('documents');
+WB.path('M1442 290 q 14 -12 28 0 t 28 0 t 28 0', dc, 0.35, { w: 5, color: 'var(--accent)' });
+WB.arrow(1410, 250, 1110, 250, A('change,') - 0.1, 0.4, { w: 5, head: 16 });
+R.then(A('change,') + 0.2, 0.4, 0.5);
+WB.text('stale', 950, 360, A('change,') + 0.3, { align: 'center', size: 48 });
+// differ by who is asking
+const di = A('differ');
+WB.line(160, 470, 1760, 470, di - 0.6, 0.5, { w: 3, color: mu });
+SC.badge(560, 600, 1.3, di - 0.3, { w: 5 });
+SC.results(660, 530, 180, 130, di, { w: 5 });
+SC.badge(1180, 600, 1.3, A('who') - 0.3, { w: 5, color: 'var(--ink)' });
+SC.results(1280, 530, 180, 130, A('who'), { w: 5, lc: 'var(--ink)' });
+WB.text('≠', 960, 560, A('asking.') - 0.2, { align: 'center', size: 72, cls: 'accent' });
+WB.text('who is asking', 960, 730, A('asking.'), { align: 'center', size: 44 });
+H_(1180, 530, 330, 140, A('asking.') + 0.6, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

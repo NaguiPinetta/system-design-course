@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: the catch: a feature that searches all business units must ask both stamps and respect the EU rules; maybe a reason to say no.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration; MARK.T = T;
+const mu = 'var(--muted)', ac = 'var(--accent)';
+function stampBox(x, y, w, h, label, t0) {
+  WB.rect(x, y, w, h, t0, 0.5, { w: 7 }); WB.text(label, x + 24, y + 14, t0 + 0.3, { size: 56 });
+  [0, 1, 2, 3].forEach((k) => WB.rect(x + 40 + k * 80, y + 120, 56, 46, t0 + 0.3 + k * 0.05, 0.15, { w: 4 }));
+  [0, 1, 2].forEach((k) => WB.rect(x + 150 + k * 80, y + 260, 56, 46, t0 + 0.5 + k * 0.05, 0.15, { w: 4 }));
+  DRAW.db(x + 430, y + 110, 90, 50, t0 + 0.5, { w: 5 });
+}
+stampBox(260, 420, 520, 360, 'EU', A('Check') - 0.4);
+stampBox(1140, 420, 520, 360, 'US', A('Check') - 0.2);
+WB.text('the catch', 960, 40, A('catch') - 0.2, { align: 'center', size: 64 });
+// a feature that searches all business units
+WB.rect(700, 170, 520, 110, A('feature') - 0.2, 0.5, { w: 7 });
+SC.magnifier(760, 215, 26, A('searches') - 0.2, { w: 6 });
+WB.text('search all units', 980, 190, A('searches') - 0.1, { align: 'center', size: 46 });
+// asks both stamps
+const P = [[[820, 286], [520, 414]], [[1100, 286], [1400, 414]]];
+P.forEach(([[a, b], [c, d]], k) => WB.arrow(a, b, c, d, A('ask') - 0.1 + k * 0.2, 0.4, { w: 6, head: 18 }));
+const D = P.map(() => S.dot(WB.group(), 14));
+// and respects the EU rules while it does
+SC.padlock(640, 340, 0.8, A('respect') - 0.2, { w: 6 });
+DRAW.doc(90, 470, 110, 140, A('rules') - 0.4, { w: 5, lines: 3 });
+WB.text('EU rules', 145, 630, A('rules') - 0.1, { align: 'center', size: 44 });
+// a reason to say no
+WB.text('no?', 1680, 130, A('say') - 0.2, { align: 'center', size: 96, cls: 'accent' });
+WB.circle(1680, 196, 130, A('no.') - 0.1, 0.6, { ry: 92, w: 7, color: ac, amp: 4 });
+const MK = WB.group();
+const TT = (t0, x, y, w, h, hold = 0.6) => MARK.hl(x, y, w, h, t0, { hold, opacity: Math.min(0.45, 66000 / (w * h)), parent: MK });
+TT(A('feature') + 0.3, 700, 170, 520, 110);
+TT(A('units') + 0.2, 1140, 420, 520, 360);
+TT(A('respect') + 0.2, 260, 420, 520, 360);
+TT(A('rules') + 0.3, 80, 460, 160, 220);
+TT(A('no.') + 0.4, 1540, 90, 280, 220);
+MARK.hl(240, 160, 1440, 300, A('alone') - 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); S.render(t);
+  P.forEach((p, k) => S.along(D[k], p, prog(t, A('both') + k * 0.2, 0.8, 'inOutSine')));
+  MARK.marks(t);
+}});
+</script></body></html>

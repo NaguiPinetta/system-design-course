@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s05: failover defined. Work flows to a part; the part fails; the switch swings the work to another part
+// that can do the same job. (The parts are servers: the board the rest of the lesson uses.)
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu;
+// heading
+const fo = A('failover.');
+WB.text('failover', 960, 60, fo - 0.7, { align: 'center', size: 96, cps: 12 });
+WB.line(780, 186, 1140, 182, fo + 0.2, 0.5, { w: 8, color: 'var(--accent)' });
+// the work and the two parts
+const sw = A('Switching'), wk = A('work');
+WB.circle(300, 560, 16, sw - 0.3, 0.2, { w: 6 });
+WB.text('work', 300, 610, sw - 0.1, { align: 'center', size: 44 });
+const pa = A('part', 0);
+SC.srv(880, 300, null, sw, { sw: 240, sh: 170, w: 7 });
+WB.text('part', 1000, 482, pa - 0.1, { align: 'center', size: 42, color: mu });
+const fl = A('failed,');
+DRAW.cross(1000, 385, 70, fl - 0.2, { w: 10, color: 'var(--accent)' });
+WB.text('failed', 1250, 360, fl + 0.1, { size: 48 });
+const an = A('another');
+SC.srv(880, 620, null, an - 0.2, { sw: 240, sh: 170, w: 7 });
+WB.text('another part', 1000, 802, A('part', 12) - 0.1, { align: 'center', size: 42, color: mu });
+const sj = A('same');
+WB.text('same job', 1250, 680, sj - 0.1, { size: 48 });
+DRAW.tick(1460, 706, A('job.') + 0.1, { w: 8 });
+const tintB = SC.glow(884, 624, 232, 162, WB.group());
+// the switch: a lever from the work to whichever part is live
+const LV = WB.group(), L = 548;
+WB.line(316, 560, 300 + L, 560, wk - 0.1, 0.4, { w: 7, parent: LV });
+WB.poly([[300 + L - 26, 544], [300 + L, 560], [300 + L - 26, 576]], wk + 0.25, 0.15, { w: 7, parent: LV, amp: 0.4 });
+const dots = [0, 1, 2, 3].map(() => SC.dot(WB.group(), 12));
+const aA = -17.7, aB = 16.4, swing = A('part', 12) - 0.3;
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const a = aA + (aB - aA) * prog(t, swing, 0.7, 'outBack');
+  LV.setAttribute('transform', `rotate(${a.toFixed(2)} 300 560)`);
+  tintB.style.opacity = 0.3 * prog(t, sj, 0.6);
+  // work items flow along the lever; they stop while the first part is failing and the switch is not yet made
+  const r = (a * Math.PI) / 180, flowing = (t > wk + 0.3 && t < fl - 0.2) || t > swing + 0.6;
+  dots.forEach((d, i) => { const p = (((t - wk + i * 0.4) / 1.6) % 1 + 1) % 1, s = 40 + p * (L - 80);
+    d.setAttribute('cx', 300 + Math.cos(r) * s); d.setAttribute('cy', 560 + Math.sin(r) * s); d.style.opacity = flowing ? 1 : 0; });
+}});
+</script></body></html>

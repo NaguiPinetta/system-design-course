@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s06: the solution: one store outside every application; services read at start, then poll or get told.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(606);
+const T = NARR.words('s06').duration, mu = 'var(--muted)';
+WB.text('the solution', 960, 30, A('solution') - 0.3, { align: 'center', size: 60, cps: 18 });
+// the store (the chalkboard)
+const ck = A('chalkboard.');
+SC.store(760, 320, 400, 280, ck - 0.4, { rows: 3 });
+WB.text('one store', 960, 616, A('One') - 0.1, { align: 'center', size: 46 });
+// outside every application: four services
+const S = [['chunker', 140, 170], ['embedder', 140, 600], ['retrieval', 1440, 170], ['collector', 1440, 600]];
+const ou = A('outside');
+S.forEach(([n, x, y], k) => SC.svc(x, y, 340, 130, n, ou + k * 0.3, { size: 44 }));
+WB.fill(764, 324, 392, 272, A('every') - 0.1, 0.5, 'var(--tint)', { opacity: 0.2 });
+// whose only job is to hold settings
+const hs = A('hold');
+WB.text('settings only', 960, 690, hs - 0.2, { align: 'center', size: 40, color: mu });
+// each service reads what it needs when it starts
+const R = [[760, 380, 490, 250], [760, 540, 490, 650], [1160, 380, 1430, 250], [1160, 540, 1430, 650]];
+const rd = A('reads');
+R.forEach(([a, b, c, d], k) => WB.arrow(a, b, c, d, rd - 0.2 + k * 0.2, 0.35, { w: 4, head: 16 }));
+const stt = A('starts.');
+[[110, 235], [110, 665], [1810, 235], [1810, 665]].forEach(([x, y], k) => SC.power(x, y, 20, stt - 0.4 + k * 0.12, { w: 5 }));
+// then it either checks again now and then...
+const ckA = A('checks');
+SC.clock = null;
+WB.circle(1610, 105, 34, ckA - 0.3, 0.35, { w: 5 }); WB.line(1610, 105, 1610, 82, ckA, 0.12, { w: 4 }); WB.line(1610, 105, 1628, 105, ckA + 0.1, 0.12, { w: 4 });
+const D = WB.group(), d1 = SC.dot(D, 12), d2 = SC.dot(D, 12, 'var(--accent)');
+// ...or gets told when something changes
+const tl = A('told');
+WB.arrow(1170, 590, 1430, 700, tl - 0.2, 0.4, { w: 7, color: 'var(--accent)', head: 22 });
+const bg = WB.group(); SC.bell(1810, 540, 0.55, A('something') - 0.3, { w: 5, parent: bg });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1160, 60, 640, 340, A('again') + 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1390, 480, 460, 300, A('changes.') + 0.6, { hold: 0.5, opacity: 0.36, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  SC.runs(d1, t, [[ckA, 0.5, 1430, 250, 1160, 380], [ckA + 0.55, 0.5, 1160, 380, 1430, 250], [ckA + 1.2, 0.5, 1430, 250, 1160, 380], [ckA + 1.75, 0.5, 1160, 380, 1430, 250]]);
+  SC.runs(d2, t, [[tl + 0.3, 0.6, 1170, 590, 1430, 700], [A('changes.'), 0.6, 1170, 590, 1430, 700]]);
+  const w = Math.sin((t - A('changes.')) * 18) * 12 * (1 - prog(t, A('changes.'), 1.2, 'linear')) * (t > A('changes.') ? 1 : 0);
+  bg.setAttribute('transform', `rotate(${w.toFixed(1)} 1810 480)`); } });
+</script></body></html>

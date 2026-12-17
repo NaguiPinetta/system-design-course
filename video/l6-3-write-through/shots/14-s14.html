@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: where write-through fits: the pipeline (a worker gear) writes something once into the cache, then
+// it is read many times (a fan of arrows to many eyes).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, SC.from('s14', f));
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu;
+MARK.T = T;
+WB.text('where write-through fits', 960, 40, A('Write-through') - 0.4, { align: 'center', size: 64, cps: 24 });
+WB.line(640, 128, 1280, 128, A('fits') + 0.2, 0.5, { w: 5, color: mu });
+// the pipeline writes
+const pl = A('pipeline');
+SC.gear(300, 480, 70, pl - 0.5, { w: 6 });
+WB.text('pipeline', 300, 600, pl, { align: 'center', size: 44 });
+WB.rect(760, 360, 400, 240, A('where') - 0.3, 0.5, { w: 7 });
+WB.text('cache', 960, 290, A('where'), { align: 'center', size: 44, color: mu });
+SC.card(880, 430, 160, 100, A('the') - 0.2);
+const wr = A('writes');
+WB.arrow(400, 480, 740, 480, wr - 0.2, 0.4, { w: 6, head: 20 });
+WB.text('writes', 570, 400, wr + 0.1, { align: 'center', size: 40, color: mu });
+const G = WB.group(), tok = SC.cardTok(G, 100, 64, true);
+SC.tint([880, 430, 160, 100], A('something') + 0.3);
+// read many times
+const rd = A('read');
+const EY = [[1560, 220], [1660, 350], [1700, 480], [1660, 610], [1560, 740]];
+EY.forEach(([x, y], k) => { const t0 = rd - 0.3 + k * 0.25;
+  WB.arrow(1170, 480, x - 70, y, t0, 0.3, { w: 5, head: 16 }); SC.eye(x, y, 0.8, t0 + 0.2, { w: 5 }); });
+WB.text('many times', 1330, 800, A('many') - 0.1, { align: 'center', size: 48 });
+MARK.hl(1480, 160, 300, 640, A('times.') + 0.3, { hold: 0.9, opacity: 0.2 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const a = wr - 0.1, b = A('something') + 0.3;
+  if (t >= a && t < b + 0.2) { SC.travel(tok, t, a, b, [300, 480], [960, 480]); tok.style.opacity = 1 - prog(t, b, 0.2); } else tok.style.opacity = 0;
+}});
+</script></body></html>

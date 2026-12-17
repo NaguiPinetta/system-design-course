@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the first answer: choreography, written big, and the folk dancers from s01 under it.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = 'var(--muted)';
+WB.text('the first answer', 960, 110, A('The') - 0.1, { align: 'center', size: 52, color: mu });
+const ch = A('choreography');
+WB.text('choreography', 960, 190, ch - 0.2, { align: 'center', size: 110, cps: 16 });
+WB.line(640, 345, 1280, 340, ch + 0.7, 0.5, { w: 8, color: 'var(--accent)' });
+// the folk dance: four dancers, notes, a loop around them
+const fd = A('folk');
+const DN = [620, 840, 1080, 1300].map((x, k) => ({ x, k, g: L4.dancer(x, 820, 1.35, fd - 0.5 + k * 0.15, { skirt: k % 2 === 0 }) }));
+[[730, 500], [1190, 480]].forEach(([x, y], k) => L4.mnote(x, y, 1, fd + k * 0.2, { color: mu }));
+SC.arc(1440, 420, 480, 420, -40, A('dance') - 0.1, 0.6, { w: 6, color: mu });
+L4.fiddle(300, 620, 0.9, fd - 0.2);
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  DN.forEach((d) => { const b = -Math.abs(Math.sin(t * 3.4 + d.k * 0.9)) * 18 * prog(t, A('folk'), 0.4); d.g.setAttribute('transform', `translate(0 ${b.toFixed(1)})`); });
+}});
+</script></body></html>

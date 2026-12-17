@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s03: that chalkboard is the pattern: the external configuration store.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(303);
+const T = NARR.words('s03').duration, mu = 'var(--muted)';
+// the chalkboard again (left)
+const c0 = 0.15;
+SC.chalk(180, 300, 400, 300, c0);
+WB.text('fish', 220, 340, c0 + 0.4, { size: 48, dur: 0.3 });
+WB.line(430, 378, 520, 378, c0 + 0.6, 0.15, { w: 7, color: 'var(--accent)' });
+[460, 530].forEach((y, k) => { WB.line(220, y, 360 - k * 30, y, c0 + 0.7 + k * 0.1, 0.12, { w: 4, color: mu }); WB.line(430, y, 520, y, c0 + 0.8 + k * 0.1, 0.12, { w: 6 }); });
+// is the pattern
+const pt = A('pattern');
+WB.arrow(640, 450, 900, 450, pt - 0.2, 0.5, { w: 7, head: 26 });
+WB.text('pattern', 770, 370, pt, { align: 'center', size: 44, color: mu });
+// the store: a board of settings
+SC.store(980, 260, 640, 400, A('lesson.') - 0.3, { rows: 4 });
+const ex = A('external');
+WB.text('external configuration store', 960, 60, ex - 0.1, { align: 'center', size: 72, cps: 26 });
+WB.line(500, 160, 1420, 160, A('store.') + 0.1, 0.5, { w: 8, color: 'var(--accent)' });
+WB.fill(1000, 280, 600, 360, A('configuration') - 0.1, 0.6, 'var(--tint)', { opacity: 0.18 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(140, 280, 480, 340, A('store.') + 0.7, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

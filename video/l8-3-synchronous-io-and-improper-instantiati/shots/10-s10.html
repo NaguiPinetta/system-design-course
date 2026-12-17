@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: two honest warnings. Left: blocking and asynchronous, the same five-second bar for one person; what
+// changes is the crowd one copy can serve while they wait. Right: the provider's limit of forty answers in progress;
+// the bar fills to forty with fewer machines, and cannot pass it (forty-one crossed out).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(110);
+const T = NARR.words('s10').duration, mu = SC.mu;
+DRAW.title('two honest warnings', 0.15);
+WB.line(960, 200, 960, 860, 0.8, 0.6, { w: 4, color: mu });
+// ---- 1. not faster for one answer
+const as = A('Asynchronous');
+WB.text('one answer: not faster', 480, 170, A('faster.') - 0.8, { align: 'center', size: 48 });
+const ROWS = [['blocking', 300], ['asynchronous', 420]];
+ROWS.forEach(([s, y], k) => { const t0 = as - 0.4 + k * 0.5;
+  WB.text(s, 300, y - 20, t0, { align: 'right', size: 42 }).style.transform = 'translateX(-100%)';
+  WB.rect(330, y - 22, 380, 52, t0 + 0.3, 0.4, { w: 5 });
+  WB.fill(334, y - 18, 372, 44, A('waits') - 0.2 + k * 0.2, 0.9, 'var(--tint)', { opacity: 0.35 });
+  WB.text('5 seconds', 820, y - 22, A('five') - 0.1 + k * 0.2, { align: 'center', size: 42 }); });
+// what changes: how many people one copy can serve while they wait
+const hm = A('many');
+DRAW.box(380, 600, 200, 160, 'copy', A('copy') - 0.3, { size: 42 });
+const CROWD = [[150, 700], [230, 700], [310, 700], [650, 700], [730, 700], [810, 700], [190, 840], [270, 840], [690, 840], [770, 840], [480, 860]];
+CROWD.slice(0, 10).forEach(([x, y], k) => SC.worker(x, y, hm - 0.2 + k * 0.35, { s: 0.42, w: 4 }));
+// ---- 2. it doesn't raise outside limits
+const ol = A('outside');
+WB.text('outside limits stay', 1420, 170, ol - 0.2, { align: 'center', size: 48 });
+const pv = A('provider');
+DRAW.box(1500, 250, 300, 140, 'provider', pv - 0.4, { size: 44 });
+const fy = A('forty');
+WB.rect(1060, 500, 540, 90, fy - 0.6, 0.5, { w: 5 });
+WB.line(1600, 470, 1600, 620, fy - 0.2, 0.3, { w: 9, color: 'var(--accent)' });
+WB.text('40', 1600, 400, fy - 0.1, { align: 'center', size: 56 });
+WB.text('in progress', 1330, 610, A('progress,') - 0.2, { align: 'center', size: 40, color: mu });
+const bar = SC.glow(1064, 504, 0, 82);
+const rc = A('reach');
+// fewer machines
+const fw = A('fewer');
+const MS = WB.group(), MSf = WB.group();
+[1090, 1260].forEach((x, k) => DRAW.server(x, 710, 130, 90, rc - 0.3 + k * 0.15, { w: 5, parent: MS }));
+[1430, 1600].forEach((x, k) => DRAW.server(x, 710, 130, 90, rc + k * 0.15, { w: 5, parent: MSf }));
+WB.text('fewer machines', 1260, 820, fw - 0.1, { align: 'center', size: 40 });
+// you don't get forty-one
+const fo = A('forty-one.');
+WB.text('41', 1720, 500, fo - 0.2, { align: 'center', size: 64, cls: 'accent' });
+DRAW.cross(1720, 540, 34, fo + 0.4, { w: 5 });
+// motion marks
+MARK.T = T; const MK = WB.group();
+MARK.hl(320, 270, 400, 180, A('changes', 1), { hold: 0.5, parent: MK }); // hold fix: the two bars, then the crowd
+MARK.hl(110, 640, 740, 240, A('people', 1), { hold: 0.5, parent: MK });
+MARK.hl(80, 250, 860, 210, A('still') - 0.1, { hold: 0.8, parent: MK });
+MARK.hl(80, 600, 860, 270, A('wait.') + 0.2, { hold: 0.7, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the bar fills to the limit, then pushes and bounces back at forty-one
+  const f = prog(t, rc, 1.2, 'inOutCubic'), push = Math.max(0, Math.sin((t - fo) * 6)) * 30 * (t > fo ? Math.exp(-(t - fo) * 0.5) : 0);
+  bar.setAttribute('width', (532 * f + push).toFixed(1)); bar.style.opacity = f > 0 ? 0.35 : 0;
+  MSf.style.opacity = 1 - 0.8 * prog(t, fw - 0.2, 0.6, 'inOutCubic');
+}});
+</script></body></html>

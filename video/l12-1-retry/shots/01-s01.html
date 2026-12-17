@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the phone story in three panels (busy then through; disconnected; everyone at once). s02 cuts in on this board.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, X = R12.PB.X;
+const at = { div: 0.3, p1: A('You') - 0.1, shop1: A('shop'), line1: A('and'), busy: A('busy'),
+  clock1: A('wait') - 0.2, call2: A('call'), through: A('through.'),
+  p2: A('But'), disc: A('disconnected,'), hour: A('calling'), pointless: A('pointless.'),
+  crowd: A('everyone'), calls: A('calls'), same: A('exactly'), again: A('line') };
+const B = R12.phoneBoard(at);
+MARK.T = T; const MK = WB.group();
+MARK.hl(X[0] - 300, 380, 600, 400, A('wait') + 0.3, { hold: 0.6, opacity: 0.22, parent: MK });          // wait a minute, call again
+MARK.hl(X[0] - 300, 160, 600, 420, A('through.') - 0.2, { hold: 0.5, opacity: 0.2, parent: MK });     // through
+MARK.hl(X[1] - 300, 480, 600, 400, A('hour') - 0.2, { hold: 0.5, opacity: 0.22, parent: MK });        // every minute for an hour
+MARK.hl(X[2] - 330, 280, 400, 570, A('same') - 0.1, { hold: 0.5, opacity: 0.22, parent: MK });        // everyone, the same second
+MARK.hl(X[2] - 130, 160, 420, 420, A('line') - 0.1, { hold: 0.4, opacity: 0.3, parent: MK });         // the busy line
+MARK.hl(X[0] - 290, 300, 230, 280, A('You', 9), { hold: 0.5, opacity: 0.2, parent: MK });          // you (the caller)
+MARK.hl(X[0] + 80, 330, 200, 240, A('shop', 10), { hold: 0.6, opacity: 0.25, parent: MK });        // the shop
+MARK.hl(X[1] - 300, 160, 600, 600, A('pointless.') + 0.8, { hold: 0.5, opacity: 0.12, parent: MK }); // panel 2
+MARK.hl(X[2] - 300, 160, 600, 600, A('again.', 60) + 0.5, { hold: 0.6, opacity: 0.12, parent: MK });    // panel 3
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.spin(B.h1, X[0], R12.PB.FY + 90, 360 * prog(t, at.clock1 + 0.5, 1.2, 'inOutCubic'));
+  SC.spin(B.h2, X[1] - 150, R12.PB.FY + 90, 1440 * prog(t, at.hour + 0.4, 1.8, 'inOutQuad'));
+  SC.spin(B.sw, X[2] - 20, 300, 90 * prog(t, A('same'), 0.5, 'outBack'));
+}});
+</script></body></html>

@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: the pattern across the five stations of the layer board. Closer to the person: a faster hit (arrow
+// toward the person) and it knows less (second arrow). The browser and the CDN cannot check who may see what
+// (padlock, cross); the application can (padlock, tick). Anything that depends on who is asking (a badge) can only
+// be cached in the application.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu, F = SC.fader(), LB = SC.LB;
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+const B = SC.board(F, 0.05, { sp: 0.6 });
+WB.seed(142);
+const fv = A('five.');
+const HD = F.group(A('faster') - 0.7, 0, 0.4); HD.text('all five', 960, 70, A('pattern') - 0.2, { align: 'center', size: 56 });
+H_(300, 380, 1560, 200, fv - 0.3, { hold: 0.8, parent: MK });
+// closer to the person: faster hit, and knows less
+const cl = A('closer');
+WB.circle(LB.px, LB.y + 10, 70, cl - 0.1, 0.4, { w: 5, ry: 120, amp: 3 });
+const fa = A('faster');
+WB.arrow(1700, 180, 330, 180, fa - 0.4, 0.8, { w: 6, head: 22 });
+WB.text('faster hit', 1015, 105, fa, { align: 'center', size: 46 });
+const ls = A('less');
+WB.arrow(1700, 310, 330, 310, ls - 0.4, 0.8, { w: 6, head: 22, color: mu });
+WB.text('knows less', 1015, 236, ls, { align: 'center', size: 46, color: mu });
+// the browser and the CDN cannot check who may see what
+const ck = A('check');
+[0, 1].forEach((k) => { const x = LB.cx[k]; SC.lock(x - 30, 806, A('browser') + k * 0.9 + 0.3, { w: 5 }, 0.55);
+  SC.cross(x + 50, 820, 20, ck - 0.1 + k * 0.3, { w: 7 }); });
+WB.text('who may see what?', 60, 612, A('allowed') - 0.2, { size: 34, color: mu });
+// the application can
+const cn = A('can.');
+SC.lock(LB.cx[3] - 30, 806, A('application') - 0.1, { w: 5 }, 0.55);
+SC.tick(LB.cx[3] + 30, 820, cn, { w: 7 });
+// anything that depends on who is asking: only in the application
+const as = A('asking');
+const bd = WB.group(); const bdg = document.createElementNS('http://www.w3.org/2000/svg', 'g'); bd.appendChild(bdg);
+SC.badge(0, 0, 1.0, 0, { w: 4, parent: bdg });
+const ct = A('cached');
+[0, 1, 2].forEach((k) => B.stk[k].then(ct - 0.2 + k * 0.15, 0.3));
+B.st[4].then(ct - 0.2, 0.3); B.stk[4].then(ct - 0.2, 0.3);
+WB.circle(LB.cx[3], LB.sy + 20, 120, A('application', 50) - 0.2, 0.5, { w: 6, ry: 70, color: 'var(--accent)' });
+H_(LB.cx[3] - 110, LB.y - 90, 220, 180, A('application', 50) + 0.8, { hold: 1.0, parent: MK });
+// hold-fix: tints through quiet stretches of the real voice
+H_(LB.cx[0] - 110, LB.y - 90, 220, 180, A('browser', 24), { hold: 0.5, parent: MK });
+H_(LB.cx[1] - 110, LB.y - 90, 220, 180, A('CDN', 27) + 0.2, { hold: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the badge travels from the person to the application's cache
+  const p = prog(t, A('depends') - 0.2, 3.2, 'inOutCubic');
+  const x = LB.px + 40 + p * (LB.cx[3] - LB.px - 40), y = p < 0.8 ? 400 : 400 + (LB.sy + 30 - 400) * (p - 0.8) / 0.2;
+  bdg.setAttribute('transform', `translate(${x.toFixed(1)} ${(p < 0.8 ? 395 : y).toFixed(1)})`);
+  bdg.style.opacity = t < A('anything') - 0.2 ? 0 : 1;
+}});
+</script></body></html>

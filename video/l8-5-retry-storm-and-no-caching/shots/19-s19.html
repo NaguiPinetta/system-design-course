@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu; MARK.T = T;
+// Scene s19: the design note. A design document on the left fills with lines as the rule is written: a retry
+// rule for every outside call (which layer, how many tries, what waits, which errors), then the repeated
+// expensive work and what would make its cached copy stale.
+DRAW.doc(110, 120, 460, 660, 0.15, { w: 7, lines: 0 });
+WB.text('design document', 340, 790, A('design') - 0.1, { align: 'center', size: 44 });
+const LN = (k, t0) => WB.line(170, 260 + k * 56, k % 3 === 2 ? 400 : 510, 260 + k * 56, t0, 0.3, { w: 4, color: mu });
+const rr = A('retry');
+WB.text('retry rule', 1160, 90, rr - 0.1, { align: 'center', size: 58 });
+WB.text('for every outside call', 1160, 170, A('every') - 0.1, { align: 'center', size: 40, color: mu });
+LN(0, rr); LN(1, rr + 0.4);
+const IT = [['which layer', A('Which', 0)], ['how many tries', A('how')], ['what waits', A('what', 0)], ['which errors', A('which', 19)]];
+const PX = [[760, 280], [1200, 280], [760, 420], [1200, 420]];
+IT.forEach(([s, t0], k) => { const [x, y] = PX[k]; WB.text(s, x + 90, y, t0 - 0.1, { size: 44 }); LN(2 + k, t0); });
+// icons
+const [a, b, c, d] = IT.map((i) => i[1]);
+WB.rect(770, 285, 60, 22, a - 0.3, 0.2, { w: 4 }); WB.rect(770, 312, 60, 22, a - 0.2, 0.2, { w: 4 }); WB.rect(770, 339, 60, 22, a - 0.1, 0.2, { w: 4 });
+SC.loop(1240, 312, 26, b - 0.3, { w: 5, head: 14 });
+SC.hourglass(800, 452, 32, c - 0.4, { w: 5 });
+SC.warn(1240, 452, 0.45, d - 0.3, { w: 5 });
+// cached work
+const ls = A('list');
+WB.line(700, 540, 1800, 540, ls - 0.3, 0.5, { w: 4, color: mu });
+SC.gear(800, 650, 50, A('repeated') - 0.3, { w: 5 });
+WB.text('repeated expensive work', 880, 620, A('repeated') - 0.1, { size: 44 });
+LN(6, A('repeated')); LN(7, A('cached') - 0.2);
+WB.text('stale when?', 1130, 720, A('stale.') - 0.3, { align: 'center', size: 48, cls: 'accent' });
+SC.hourglass(1380, 745, 34, A('stale.') - 0.1, { w: 5 });
+MARK.hl(740, 590, 700, 130, A('work,') - 0.1, { hold: 1.0, opacity: 0.3 });
+MARK.hl(700, 250, 1150, 260, d + 0.6, { hold: 0.9, opacity: 0.15 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

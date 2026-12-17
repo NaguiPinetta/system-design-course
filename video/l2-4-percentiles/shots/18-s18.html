@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: two cautions. First: a p99 from fifty requests is just the slowest one. Second: you cannot average
+// percentiles; a day's p95 is worked out from all the requests. Monitoring tools do this; know it when reading charts.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = S.mu;
+WB.text('two cautions', 1000, 56, 0.3, { align: 'center', size: 60 });
+WB.poly([[750, 130], [790, 62], [830, 130]], 0.5, 0.5, { w: 6, closed: true, amp: 0.6 });
+WB.text('!', 790, 72, 0.9, { align: 'center', size: 48, dur: 0.1 });
+// first: enough requests
+const LL = S.layer();
+LL.text('first:', 110, 180, A('First,') - 0.1, { size: 48, color: mu });
+LL.text('enough requests', 230, 180, A('enough') - 0.1, { size: 48 });
+const n = 50, BX = (i) => 140 + i * 15, BH = (i) => S.REQ.h(i * 99 / 49) * 0.75, BY = 690;
+WB.line(110, BY + 8, 890, BY + 8, A('needs') - 0.2, 0.5, LL.o({ w: 5, color: mu }));
+S.bars(0, 0, { n, x: BX, h: BH, base: BY, w: 8, parent: LL.g, at: (i) => A('enough') + (i / n) * (A('fifty') + 0.3 - A('enough')), d: 0.12 });
+LL.text('50 requests', 500, 716, A('fifty') + 0.1, { align: 'center', size: 44, color: mu });
+const p0 = A('p', 12);
+S.marker(BX(49) - 8, 250, BY, p0 - 0.2, { w: 5, parent: LL.g, d: 0.3 });
+LL.text('p99', BX(49) - 8, 250 - 70, p0 + 0.2, { align: 'center', size: 52, dur: 0.15 });
+const sl = A('slowest');
+WB.line(BX(49), BY, BX(49), BY - BH(49), sl - 0.1, 0.4, LL.o({ w: 11, amp: 0.4, color: 'var(--accent)' }));
+const slg = S.glow(BX(49) - 16, BY - BH(49) - 12, 32, BH(49) + 12, LL.g);
+LL.text('= the slowest one', BX(49) - 50, 300, sl + 0.1, { size: 48 }).style.transform = 'translateX(-100%)';
+// second: you cannot average percentiles
+const LR = S.layer();
+LR.text('second:', 1010, 180, A('Second,') - 0.1, { size: 48, color: mu });
+LR.text("can't average percentiles", 1190, 180, A('average', 26) - 0.1, { size: 48 });
+LR.text('p95 of a day', 1010, 270, A('p', 28) - 0.1, { size: 52 });
+LR.text('≠', 1010, 350, A('not') - 0.1, { size: 64, cls: 'accent', dur: 0.1 });
+LR.text('average of hourly ones', 1080, 360, A('average', 36) - 0.1, { size: 48 });
+for (let k = 0; k < 6; k++) { const x = 1010 + k * 132, t0 = A('hourly') - 0.2 + k * 0.12;
+  WB.rect(x, 440, 112, 64, t0, 0.3, LR.o({ w: 5 })); LR.text('p95', x + 56, 448, t0 + 0.15, { align: 'center', size: 40, dur: 0.1 }); }
+// worked out from all the requests
+const a0 = A('all'), RX = (i) => 1020 + i * 8;
+WB.line(1000, 768, 1500, 768, A('worked') - 0.2, 0.5, LR.o({ w: 5, color: mu }));
+S.bars(0, 0, { n: 60, x: RX, h: (i) => S.REQ.h(i * 99 / 59) * 0.38, base: 760, w: 5, parent: LR.g, at: (i) => a0 - 0.3 + i * 0.015, d: 0.1 });
+LR.text('all requests', 1250, 790, A('requests.', 50) - 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(1510, 680, 1570, 680, A('requests.', 50) + 0.2, 0.3, LR.o({ w: 6, head: 18 }));
+LR.text('p95 of a day', 1585, 656, A('requests.', 50) + 0.4, { size: 44 });
+DRAW.tick(1680, 600, A('requests.', 50) + 1.0, LR.o({ w: 7 }));
+// monitoring tools do this
+const mo = A('monitoring'), LM = S.layer();
+WB.rect(620, 250, 680, 380, mo - 0.3, 0.6, LM.o({ w: 7 }));
+WB.poly([[620, 630], [560, 700], [1360, 700], [1300, 630]], mo + 0.2, 0.4, LM.o({ w: 7, amp: 1 }));
+WB.line(670, 580, 1250, 580, mo + 0.5, 0.4, LM.o({ w: 4, color: mu }));
+const ch = [...Array(25)].map((_, k) => [680 + k * 23.5, 520 - 60 * Math.abs(Math.sin(k * 0.9)) - (k === 16 ? 150 : 0)]);
+WB.poly(ch, A('tools') - 0.1, 1.4, LM.o({ w: 6, amp: 0.4 }));
+LM.text('monitoring', 960, 720, mo + 0.3, { align: 'center', size: 48 });
+DRAW.tick(1090, 760, A('good') - 0.1, LM.o({ w: 7 }));
+const MG2 = WB.group(); LM.g.appendChild(MG2);
+S.magnifier(0, 0, 66, A('read') - 0.2, { w: 7, parent: MG2 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(420, 290, 500, 410, A('really'));   // really just the slowest one: the last bar and its label
+H_(1000, 260, 420, 90, A('of a day'));   // the p ninety-five of a day: its label
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const dim = prog(t, mo - 0.6, 0.6);
+  LL.set(1 - dim); LR.set(1 - dim); slg.style.opacity = 0.35 * prog(t, sl, 0.4);
+  const mx = 860 + 340 * prog(t, A('read'), 3.0, 'inOutSine');
+  MG2.setAttribute('transform', `translate(${mx.toFixed(1)} 420)`);
+}});
+</script></body></html>

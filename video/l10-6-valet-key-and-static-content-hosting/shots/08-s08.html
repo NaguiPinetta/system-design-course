@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: when not to use it. Storage -> service -> reader; the service looks at and changes the content on the
+// way (magnifier, pencil): some paragraphs are hidden from some readers (dark bars). A valet key skips the service
+// and hands over the whole file: the bars vanish.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(1808);
+const T = NARR.words('s08').duration, mu = SC.mu, ac = 'var(--accent)', NS = 'http://www.w3.org/2000/svg';
+SC.vkey(560, 110, 0.7, 0.2, { tag: false });
+WB.text('not when', 960, 72, 0.4, { align: 'center', size: 64 });
+DRAW.cross(1140, 112, 20, A('not?') - 0.1, { w: 8 });
+WB.line(720, 170, 1220, 170, A('not?') + 0.2, 0.5, { w: 5, color: mu });
+// storage -> service -> reader
+const sv = A('service') - 0.5;
+const SVG = WB.group();
+DRAW.db(330, 480, 220, 120, A('When', 2) - 0.2, { w: 7, label: 'storage' });
+DRAW.server(700, 450, 360, 180, sv, { w: 7, parent: SVG });
+const svl = WB.text('service', 880, 376, sv + 0.3, { align: 'center', size: 48 });
+WB.arrow(460, 540, 680, 540, sv + 0.3, 0.3, { w: 5, head: 18 });
+WB.arrow(1080, 540, 1220, 540, sv + 0.5, 0.3, { w: 5, head: 18 });
+// it looks at the content, and changes it
+const lk = A('look') - 0.3, ch = A('change,') - 0.3;
+SC.magnifier(830, 520, 46, lk, { parent: SVG });
+WB.line(1010, 480, 960, 580, ch, 0.25, { w: 9, parent: SVG }); WB.poly([[960, 580], [952, 602], [970, 588]], ch + 0.25, 0.15, { w: 5, parent: SVG, amp: 0.3 });
+const tok = SC.fileTok(WB.group(), { w: 80, h: 100 });
+const ow = A('content') - 0.3;
+// the document the reader gets: some paragraphs hidden from some readers
+const D = { x: 1250, y: 330, w: 300, h: 430 };
+DRAW.doc(D.x, D.y, D.w, D.h, A('way.') - 0.4, { w: 7, lines: 0 });
+const PY = [420, 500, 580, 660];
+PY.forEach((y, k) => WB.line(D.x + 40, y, D.x + D.w - (k === 3 ? 120 : 40), y, A('paragraphs') - 0.4 + k * 0.12, 0.25, { w: 5, color: mu }));
+const BARS = WB.group(), bars = [1, 2].map((k) => { const r = document.createElementNS(NS, 'rect');
+  Object.entries({ x: D.x + 32, y: PY[k] - 20, width: D.w - 64, height: 40, rx: 4, fill: 'var(--ink)' }).forEach(([a, v]) => r.setAttribute(a, v)); BARS.appendChild(r); return r; });
+const hd = A('hidden') - 0.2;
+DRAW.person(1730, 790, A('readers.') - 0.5, { s: 0.95 });
+WB.text('some readers', 1720, 810, A('readers.') - 0.2, { align: 'center', size: 42 });
+// a valet key hands over the whole file
+const vk = A('valet') - 0.3, wf = A('whole') - 0.2;
+const key = SC.keyTok(WB.group(), 0.8);
+SC.arc(460, 470, 1240, 400, -300, vk + 0.2, 0.8, { w: 6, color: ac });
+WB.text('the whole file', 1400, 790, wf, { align: 'center', size: 48, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(690, 440, 380, 200, A('look') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1230, 310, 340, 540, A('file.') + 0.2, { hold: 0.7, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.track(tok, [[sv + 0.6, 400, 540, 0], [sv + 0.75, 400, 540, 1], [sv + 1.6, 880, 540, 1], [ow, 880, 540, 1], [ow + 1.0, 1180, 540, 1], [ow + 1.4, 1250, 540, 0]], t);
+  const b = prog(t, hd, 0.4) * (1 - prog(t, wf, 0.6, 'inOutCubic'));
+  bars.forEach((r, k) => { r.style.opacity = 0.85 * prog(t, hd + k * 0.25, 0.35) * (1 - prog(t, wf, 0.6, 'inOutCubic')); });
+  const dim = 1 - 0.6 * prog(t, vk, 0.6); SVG.style.opacity = dim; svl.style.opacity = dim;
+  SC.track(key, [[vk, 400, 440, 0], [vk + 0.15, 400, 440, 1], [vk + 1.0, 1150, 320, 1]], t, 'inOutSine');
+}});
+</script></body></html>

@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu; MARK.T = T;
+// Scene s15: the fix for no caching. Three tests with ticks (expensive: gear; repeated: tally; slow to change:
+// hourglass) lead into the cache box, which keeps the result (a page). A stale rule on the copy (a tag with a
+// "?"). The key: a key icon made of the question plus who is asking (a person). Module six covers how.
+const TY = [190, 360, 530];
+DRAW.title('the fix', 0.15, { size: 60, x: 1640, y: 60 });
+const ex = A('expensive,'), rp = A('repeated,'), sl = A('slow');
+WB.text('find work that is', 330, 80, A('find') - 0.1, { align: 'center', size: 44, color: mu });
+SC.gear(150, TY[0] + 30, 50, ex - 0.4, { w: 5 });
+WB.text('expensive', 230, TY[0], ex - 0.1, { size: 46 });
+[0, 1, 2, 3].forEach((k) => WB.line(120 + k * 18, TY[1] + 2, 120 + k * 18, TY[1] + 62, rp - 0.4 + k * 0.08, 0.12, { w: 5 }));
+WB.line(108, TY[1] + 54, 186, TY[1] + 10, rp - 0.05, 0.15, { w: 5 });
+WB.text('repeated', 230, TY[1], rp - 0.1, { size: 46 });
+SC.hourglass(150, TY[2] + 30, 40, sl - 0.4, { w: 5 });
+WB.text('slow to change', 230, TY[2], sl - 0.1, { size: 46 });
+TY.forEach((y, k) => DRAW.tick(560, y + 22, [ex, rp, sl][k] + 0.5, { w: 7 }));
+// keep the result
+const kp = A('Keep');
+const CB = [900, 160, 460, 360];
+WB.arrow(640, 360, CB[0] - 20, 340, kp - 0.3, 0.4, { w: 6, head: 22 });
+WB.rect(...CB, kp - 0.2, 0.6, { w: 7 });
+WB.text('cache', CB[0] + CB[2] / 2, 80, kp, { align: 'center', size: 48 });
+DRAW.doc(970, 230, 140, 180, A('result.', 0) - 0.2, { w: 6 });
+WB.text('result', 1040, 430, A('result.', 0), { align: 'center', size: 40 });
+// stale rule: a tag tied to the copy
+const st = A('stale.');
+WB.poly([[1180, 250], [1290, 250], [1320, 290], [1290, 330], [1180, 330]], A('Decide') - 0.1, 0.5, { w: 5, closed: true, amp: 0.6 });
+WB.line(1110, 290, 1180, 290, A('Decide') + 0.3, 0.2, { w: 4 });
+WB.text('stale?', 1240, 262, st - 0.2, { align: 'center', size: 38 });
+// the key
+const ky = A('key,');
+SC.key(140, 720, 1.1, A('put') - 0.1, { w: 7 });
+WB.text('key =', 380, 680, ky, { size: 52 });
+WB.text('question', 530, 680, A('everything') - 0.1, { size: 52 });
+WB.arrow(640, 670, 960, 520, A('result', 26) - 0.2, 0.5, { w: 5, color: mu, head: 18 });
+WB.text('+', 800, 680, A('who') - 0.4, { size: 56 });
+SC.person(920, 790, A('who') - 0.2, { s: 0.75 });
+WB.text('who is asking', 990, 690, A('who'), { size: 52, cls: 'accent' });
+WB.text('module 6', 1700, 790, A('Module') - 0.1, { align: 'center', size: 44, color: mu });
+MARK.hl(80, 170, 520, 440, sl + 0.8, { hold: 0.9, opacity: 0.2 });
+MARK.hl(880, 150, 500, 380, A('result.', 0) + 0.3, { hold: 0.8, opacity: 0.25 });
+MARK.hl(80, 640, 1240, 200, A('covers') - 0.1, { hold: 1.2, opacity: 0.2 });
+const MK = WB.group();   // real-voice hold fixes: short tints on the named thing
+MARK.hl(80, 660, 300, 130, A('key,', 29) - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(880, 600, 560, 220, A('asking.', 33) - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1560, 770, 280, 90, A('six', 35) - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(890, 150, 480, 380, A('how.', 36) + 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

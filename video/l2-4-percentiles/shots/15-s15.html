@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: large systems care about the p99 of each part: a part's rare slowness becomes the whole request's
+// common slowness.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = S.mu, C = S.CH;
+S.chain([0.2, 0.4, 0.6, 0.8, 1.0], { person: 0.1, d: 0.6 });
+WB.text('large systems', 960, 70, A('large') - 0.1, { align: 'center', size: 60 });
+WB.line(770, 150, 1150, 150, A('systems') + 0.3, 0.4, { w: 5, color: mu });
+// the p99 of each part
+const p0 = A('p');
+[0, 1, 2, 3, 4].forEach((k) => WB.text('p99', C.cx(k), C.y + C.h + 22, p0 + k * 0.3, { align: 'center', size: 52, dur: 0.15 }));
+// a part's rare slowness
+const r0 = A('rare');
+const rare = S.dot(C.cx(2) + 72, C.y + C.h + 56, 14);
+WB.text('rare', C.cx(2), C.y + C.h + 96, r0, { align: 'center', size: 44, color: mu });
+// becomes the whole request's common slowness
+const xr = C.x0 + 4 * C.dx + C.w, b0 = A('becomes');
+WB.arrow(C.cx(2) + 72, C.y + C.h + 80, C.cx(2) + 72, 724, b0 - 0.1, 0.4, { w: 5, head: 18 });
+WB.rect(C.x0, 734, xr - C.x0, 90, A('whole') - 0.3, 0.6, { w: 6 });
+WB.text('whole request', C.x0 + 30, 754, A('whole') + 0.1, { size: 44 });
+const cm = A('common');
+const dots = [...Array(9)].map((_, k) => S.dot(1000 + k * 86, 779, 14));
+WB.text('common', xr, 664, cm + 0.1, { size: 48 }).style.transform = 'translateX(-100%)';
+const gb = S.glow(C.x0 + 4, 738, xr - C.x0 - 8, 82);
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(300, 540, 1620, 80, A('ninety-nine'));   // the p ninety-nine of each part: the p99 labels
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  rare.style.opacity = prog(t, r0 - 0.2, 0.3);
+  dots.forEach((d, k) => (d.style.opacity = prog(t, cm - 0.2 + k * 0.12, 0.2)));
+  gb.style.opacity = 0.25 * prog(t, A('slowness.', 20) + 0.4, 0.6);
+}});
+</script></body></html>

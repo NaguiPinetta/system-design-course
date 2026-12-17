@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: what an antipattern is. Heading "performance antipatterns". A timeline: something gets built, it
+// looks reasonable (eye + tick), works at first (tick), causes trouble later (warning). Then a performance
+// antipattern: a graph of load against slowness, flat at first, then climbing, then shaking (unstable).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu;
+const F = SC.fader();
+const head = DRAW.title('performance antipatterns', 0.3, { size: 64, y: 50 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(560, 44, 800, 90, A('antipatterns.') - 0.1, { hold: 0.8, parent: MK });
+// ---- the timeline
+const out = A('A', 26) - 0.4;
+const TL = F.group(out, 0);
+WB.arrow(180, 560, 1740, 560, A('An') - 0.1, 0.9, TL.o({ w: 6, head: 26 }));
+TL.text('time', 1700, 586, A('An') + 0.6, { align: 'center', size: 38, color: mu });
+// something gets built: three blocks stacked
+const bu = A('building') - 0.3;
+[[230, 460], [330, 460], [280, 370]].forEach(([x, y], k) => WB.rect(x, y, 90, 80, bu + k * 0.2, 0.3, TL.o({ w: 6, amp: 0.8 })));
+TL.text('built', 325, 586, bu + 0.5, { align: 'center', size: 40 });
+// looks reasonable
+const lk = A('looks');
+SC.eye(640, 460, 1.1, lk - 0.2, TL.o());
+SC.tick(700, 380, A('reasonable,') + 0.2, TL.o({ w: 6 }));
+TL.text('looks reasonable', 640, 586, lk, { align: 'center', size: 40 });
+// works at first
+const wk = A('works');
+const spin = SC.gear(1040, 455, 42, wk - 0.2, { parent: TL.g, d: 0.5 });
+SC.tick(1100, 380, A('first,') + 0.1, TL.o({ w: 6 }));
+TL.text('works at first', 1040, 586, wk + 0.1, { align: 'center', size: 40 });
+// causes trouble later
+const tr = A('trouble');
+SC.warn(1450, 455, 1.0, A('causes') - 0.1, TL.o({ w: 7, color: 'var(--accent)' }));
+TL.text('trouble later', 1450, 586, tr, { align: 'center', size: 40 });
+// ---- the graph: load against slowness
+const GR = F.group();
+const g0 = A('A', 26);
+WB.arrow(420, 800, 1560, 800, g0, 0.6, GR.o({ w: 6, head: 24 }));
+WB.arrow(420, 800, 420, 200, g0 + 0.3, 0.6, GR.o({ w: 6, head: 24 }));
+const ld = A('load');
+GR.text('load', 1560, 820, ld - 0.2, { align: 'center', size: 44 });
+const sl = A('slow,');
+GR.text('slow', 330, 190, sl - 0.3, { align: 'center', size: 44 });
+const curve = [...Array(26)].map((_, k) => { const x = 440 + k * 34; const f = Math.max(0, (x - 800) / 500); return [x, 760 - 380 * f * f]; });
+WB.path(WB.roughD(curve, 0.8), A('makes') - 0.2, 1.4, GR.o({ w: 7 }));
+const shake = [...Array(9)].map((_, k) => [1290 + k * 22, 380 - k * 22 + (k % 2 ? 26 : -26)]);
+WB.path(WB.roughD(shake, 0.6), A('unstable,') - 0.1, 0.6, GR.o({ w: 7, color: 'var(--accent)' }));
+GR.text('unstable', 1560, 210, A('unstable,') + 0.2, { align: 'center', size: 42 });
+const dt = SC.dot(GR.g, 16, 'var(--ink)');
+MARK.hl(860, 350, 360, 320, A('first,') - 0.3, { hold: 0.5, parent: MK });
+MARK.hl(1270, 350, 360, 320, A('trouble') - 0.1, { hold: 0.5, parent: MK });
+MARK.hl(1240, 170, 440, 260, A('unstable,') + 0.4, { hold: 0.5, parent: MK });
+MARK.hl(420, 720, 1180, 110, A('load') - 0.1, { hold: 0.6, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  spin(prog(t, wk + 0.4, 2.4, 'linear') * 180);
+  // a dot rides the curve as the load grows
+  const p = prog(t, ld - 0.4, T - 0.6 - (ld - 0.4), 'inOutSine'), i = Math.min(curve.length - 1, p * (curve.length - 1));
+  const a = curve[Math.floor(i)], b = curve[Math.min(curve.length - 1, Math.floor(i) + 1)], f = i - Math.floor(i);
+  SC.placeDot(dt, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f - 2, p > 0 ? 1 : 0);
+}});
+</script></body></html>

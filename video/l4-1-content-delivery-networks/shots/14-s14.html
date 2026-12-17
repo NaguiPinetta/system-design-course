@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: the time-to-live trade-off. The hourglass from s06 on top. Left: a week -> many cache hits, the
+// origin's gauge low (less work), but a fix crawls to everyone (a week). Right: a minute -> a fix spreads quickly,
+// but many more requests go back to the origin (gauge high).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu;
+const sand = SC.hourglass(560, 100, 46, 0.15, { w: 5 });
+DRAW.title('time to live', A('time', 0) - 0.3, { size: 60, y: 46, x: 960 });
+WB.line(960, 200, 960, 860, A('long') - 0.6, 0.6, { w: 4, color: mu });
+// ---- left: a week
+const lg = A('long') - 0.2;
+DRAW.title('a week', A('week,', 0) - 0.4, { size: 54, y: 214, x: 480 });
+SC.calendar(140, 200, 120, 100, lg, { w: 4, cols: 4, rows: 2 });
+// more cache hits: a row of ticks
+const mh = A('hits') - 0.5;
+WB.text('cache hits', 620, 360, mh, { align: 'center', size: 44 });
+[0, 1, 2, 3, 4].forEach((k) => DRAW.tick(470 + k * 64, 450, mh + 0.3 + k * 0.12, { w: 6 }));
+// less work for the origin: gauge low
+const lw = A('less') - 0.3;
+const gL = DRAW.gauge(240, 560, 100, lw, { w: 6 });
+WB.text('origin', 240, 580, lw + 0.5, { align: 'center', size: 42 });
+WB.text('less work', 620, 520, A('work') - 0.1, { align: 'center', size: 44, color: mu });
+// but a fix takes a week to reach everyone
+const fx = A('fix') - 0.2;
+DRAW.doc(120, 680, 70, 90, fx, { w: 5, lines: 2 });
+WB.text('fix', 155, 780, fx + 0.3, { align: 'center', size: 40 });
+SC.dashArrow(220, 725, 640, 725, A('take') - 0.2, 1.6, { w: 5, dash: 12, gap: 18 });
+WB.text('a week', 430, 650, A('week', 30) - 0.2, { align: 'center', size: 46, cls: 'accent' });
+[0, 1, 2].forEach((k) => SC.person(700 + k * 70, 800, A('everyone.') - 0.4 + k * 0.12, { s: 0.5, w: 4 }));
+// ---- right: a minute
+const sh = A('short') - 0.2;
+DRAW.title('a minute', A('minute,') - 0.4, { size: 54, y: 214, x: 1440 });
+DRAW.clock(1160, 250, 46, sh, { w: 5 });
+// spreads changes quickly
+const sp = A('spreads') - 0.2;
+DRAW.doc(1080, 680, 70, 90, sp, { w: 5, lines: 2 });
+WB.text('fix', 1115, 780, sp + 0.3, { align: 'center', size: 40 });
+WB.arrow(1180, 725, 1600, 725, A('quickly,') - 0.3, 0.3, { w: 6, head: 22 });
+WB.text('quickly', 1390, 650, A('quickly,') - 0.1, { align: 'center', size: 46 });
+[0, 1, 2].forEach((k) => SC.person(1660 + k * 70, 800, A('quickly,') + 0.1 + k * 0.08, { s: 0.5, w: 4 }));
+// more requests back to the origin: gauge high, arrows in
+const mr = A('requests') - 0.4;
+const gR = DRAW.gauge(1200, 560, 100, A('sends') - 0.3, { w: 6 });
+WB.text('origin', 1200, 580, A('sends') + 0.2, { align: 'center', size: 42 });
+[0, 1, 2, 3, 4].forEach((k) => WB.arrow(1700, 380 + k * 40, 1330, 470 + k * 12, mr + k * 0.15, 0.3, { w: 4, head: 14 }));
+WB.text('more requests', 1600, 300, mr + 0.2, { align: 'center', size: 44, cls: 'accent' });
+const og = A('origin.', 45), gg = SC.glow(1080, 440, 240, 190); gg.dataset.k = 1;
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(100, 640, 840, 180, A('reach', 33) - 0.1, { hold: 1.6, opacity: 0.38, parent: MK });   // the fix crawling to everyone
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  gg.style.opacity = 0.2 * prog(t, og - 0.1, 0.5);
+  sand(t, ((t - 0.6) / 6) % 1);
+  // needles: the gauge's needle points low-left; rotate to raise it
+  gL.setAttribute('transform', `rotate(${(8 * prog(t, lw + 1.0, 0.6)).toFixed(1)} 240 560)`);
+  gR.setAttribute('transform', `rotate(${(125 * prog(t, mr + 0.6, 1.2, 'outBack')).toFixed(1)} 1200 560)`);
+}});
+</script></body></html>

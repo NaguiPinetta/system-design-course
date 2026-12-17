@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: four tool cards (key, upsert slot, fingerprint, done mark); they come back as the badge of s09-s12.
+// Below them: repeated work (an "again" arrow) made harmless (a shield with a tick).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu;
+WB.text('four tools', 960, 50, 0.3, { align: 'center', size: 72, cps: 18 });
+const K = ['key', 'upsert', 'hash', 'done'], X = [130, 560, 990, 1420];
+K.forEach((k, i) => { const t0 = A('tools') - 0.2 + i * 0.25;
+  WB.rect(X[i], 200, 370, 320, t0, 0.45, { w: 6 });
+  SC.tool(k, X[i] + 185, 360, 1.15, t0 + 0.3, { w: 6 }); });
+const rp = A('repeated');
+SC.again(700, 720, 70, rp - 0.2, { w: 7, dur: 0.6 });
+WB.text('repeated work', 700, 810, rp, { align: 'center', size: 44, color: mu });
+WB.arrow(820, 720, 1010, 720, A('work') + 0.1, 0.35, { w: 6 });
+const hm = A('harmless.');
+WB.path('M1150 640 L1230 665 L1230 730 Q1230 790 1150 820 Q1070 790 1070 730 L1070 665 Z', hm - 0.3, 0.6, { w: 7, color: 'var(--accent)' });
+DRAW.tick(1128, 728, hm + 0.2, { w: 8 });
+WB.text('harmless', 1270, 690, hm + 0.1, { size: 56 });
+MARK.T = T;
+const GL = K.map((_, i) => SC.glow(X[i] + 6, 206, 358, 308));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // a light wave over the four cards while "repeated work" is said
+  GL.forEach((g, i) => (g.style.opacity = 0.35 * SC.flash(t, [rp + 0.2 + i * 0.25], 0.8)));
+}});
+</script></body></html>

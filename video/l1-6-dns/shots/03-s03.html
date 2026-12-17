@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the lookup board, left half: program -> operating system (its memory) -> resolver.
+// The right column (root, .com, authoritative) is drawn in s04 where the "?" marks are.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f); const N = (p, k) => S.nth('s03', p, k);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = S.mu, F = S.fader();
+const tl = A('lookup');
+S.lookupBoard({ comp: tl - 0.3, program: A('program') - 0.3, os: A('operating') - 0.3, resolver: A('resolver,', N('resolver', 1)) - 0.3 });
+// the name the program wants
+const tw = A('wants');
+const nm = S.chip(100, 170, S.NAME, tw - 0.1, { size: 44, fill: 0.2 });
+WB.arrow(270, 205, 270, 284, tw + 0.5, 0.25, { w: 5, head: 16 });
+// the program asks: its window lights up, then the operating system is asked first
+const gP = S.glow(104, 294, 332, 162), gO = S.glow(104, 549, 332, 177);
+const t5 = A('dot', N('dot', 2)), tf = A('First'), dF = S.dot([[270, 462], [270, 540]], { r: 14 });
+// the operating system checks its own memory: not there
+const tc = A('checks');
+S.note(140, 622, 74, tc - 0.2, { w: 5 });
+S.magnifier(262, 652, 26, tc + 0.3, { w: 5 });
+WB.text('memory', 372, 644, A('memory.') - 0.2, { align: 'center', size: 34, color: mu });
+DRAW.cross(178, 660, 34, A('Not') - 0.1, { w: 7, color: 'var(--accent)' });
+// the question goes to the resolver
+const tq = A('question');
+WB.arrow(450, 650, 640, 540, tq - 0.1, 0.45, { w: 6, head: 20 });
+const dq = S.dot([[270, 380], [270, 610], [450, 650], [640, 540]], { r: 15 });
+// run by your company network or your internet provider
+const tco = A('company');
+const bx = 640, by = 700;
+WB.rect(bx, by, 90, 120, tco - 0.2, 0.4, { w: 5 });
+[0, 1, 2].forEach((r) => [0, 1].forEach((c) => WB.rect(bx + 16 + c * 36, by + 16 + r * 34, 22, 20, tco + 0.1 + (r * 2 + c) * 0.04, 0.1, { w: 4 })));
+WB.text('company', bx + 45, by + 126, tco + 0.1, { align: 'center', size: 36, color: mu });
+WB.text('or', 790, 740, A('or') - 0.05, { align: 'center', size: 36, color: mu });
+const tpv = A('provider.');
+DRAW.cloud(900, 770, tpv - 0.4, { r: 0.9 });
+WB.text('provider', 900, 826, tpv - 0.1, { align: 'center', size: 36, color: mu });
+// the resolver does the legwork: three faint "?" stops ahead
+const tlg = A('legwork.'), gRes = S.glow(654, 444, 222, 142);
+const Q = [];
+Object.values(S.LK.srv).forEach((s, i) => {
+  S.dashArrow(900, 515, s.x - 20, s.y + 60, tlg - 0.6 + i * 0.25, 0.5, { w: 4, color: mu, dash: 16, gap: 12 });
+  Q.push(WB.text('?', s.x + 105, s.y + 4, tlg - 0.2 + i * 0.25, { align: 'center', size: 80, color: mu, dur: 0.15 }));
+});
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(800, 700, 220, 150, A('internet'));   // the internet provider that runs the resolver
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  gRes.style.opacity = 0.35 * (prog(t, tlg - 1.5, 0.4) - prog(t, tlg + 0.8, 0.5));
+  gP.style.opacity = 0.35 * (prog(t, t5 - 0.3, 0.4) - prog(t, tf + 0.6, 0.5));
+  dF(t, tf, 0.8); gO.style.opacity = 0.35 * (prog(t, A('operating') + 0.2, 0.4) - prog(t, tc + 1.2, 0.5));
+  dq(t, tq - 0.5, A('resolver,', N('resolver', 1)) - tq + 0.6);
+}});
+</script></body></html>

@@ -1,0 +1,540 @@
+1
+00:00:00,600 --> 00:00:02,220
+Let's start with a quick recap.
+
+2
+00:00:03,166 --> 00:00:05,006
+An embedding model reads a piece of
+
+3
+00:00:04,806 --> 00:00:07,326
+text and gives back a list of numbers.
+
+4
+00:00:08,236 --> 00:00:10,276
+Say, a thousand and twenty-four of them.
+
+5
+00:00:11,026 --> 00:00:13,806
+And that list captures what the text means.
+
+6
+00:00:15,400 --> 00:00:18,640
+“How do I reset my password?” and “I forgot
+
+7
+00:00:18,440 --> 00:00:21,140
+my login details” share almost no words.
+
+8
+00:00:22,017 --> 00:00:23,297
+But their lists of numbers
+
+9
+00:00:23,097 --> 00:00:24,637
+come out very similar.
+
+10
+00:00:26,167 --> 00:00:28,367
+Think of each list as a point on a map.
+
+11
+00:00:29,232 --> 00:00:30,952
+A normal map has two directions.
+
+12
+00:00:32,030 --> 00:00:34,870
+This map has a thousand and twenty-four,
+
+13
+00:00:34,670 --> 00:00:36,010
+which nobody can picture.
+
+14
+00:00:36,897 --> 00:00:38,057
+But the rule is simple.
+
+15
+00:00:38,876 --> 00:00:40,776
+Nearby points mean similar meaning.
+
+16
+00:00:41,656 --> 00:00:43,236
+Each list is called a vector,
+
+17
+00:00:43,496 --> 00:00:45,936
+and that's why we talk about vector databases.
+
+18
+00:00:47,633 --> 00:00:49,013
+So how does search work?
+
+19
+00:00:49,898 --> 00:00:51,078
+On the document path,
+
+20
+00:00:51,218 --> 00:00:52,718
+every chunk gets embedded once,
+
+21
+00:00:52,898 --> 00:00:54,198
+and its vector is stored.
+
+22
+00:00:55,032 --> 00:00:56,132
+On the question path,
+
+23
+00:00:56,212 --> 00:00:57,872
+the question gets embedded too,
+
+24
+00:00:57,672 --> 00:00:59,032
+with the same model.
+
+25
+00:00:59,814 --> 00:01:02,194
+Now it's one more point on the map.
+
+26
+00:01:03,038 --> 00:01:03,998
+And the search is:
+
+27
+00:01:03,798 --> 00:01:06,098
+find the stored points nearest to the question.
+
+28
+00:01:06,998 --> 00:01:08,478
+That's similarity search.
+
+29
+00:01:10,600 --> 00:01:12,620
+The simplest way is to compare the
+
+30
+00:01:12,420 --> 00:01:14,300
+question with every stored vector.
+
+31
+00:01:15,201 --> 00:01:17,421
+That always finds the true nearest.
+
+32
+00:01:18,436 --> 00:01:20,876
+But take our example from the estimation sheet.
+
+33
+00:01:22,046 --> 00:01:23,486
+Four hundred thousand chunks.
+
+34
+00:01:24,006 --> 00:01:25,946
+Every question means four
+
+35
+00:01:25,746 --> 00:01:27,066
+hundred thousand comparisons,
+
+36
+00:01:26,866 --> 00:01:29,006
+of a thousand numbers each.
+
+37
+00:01:29,901 --> 00:01:31,321
+With many questions a second,
+
+38
+00:01:31,561 --> 00:01:33,141
+or tens of millions of chunks,
+
+39
+00:01:33,281 --> 00:01:35,421
+that gets too slow and too expensive.
+
+40
+00:01:37,600 --> 00:01:40,400
+So vector databases build an approximate index,
+
+41
+00:01:40,520 --> 00:01:42,000
+prepared ahead of time.
+
+42
+00:01:42,755 --> 00:01:44,415
+It lets a search look at only
+
+43
+00:01:44,215 --> 00:01:45,975
+a small part of the vectors,
+
+44
+00:01:46,215 --> 00:01:48,315
+and still usually find the nearest ones.
+
+45
+00:01:49,833 --> 00:01:50,933
+Two common ideas.
+
+46
+00:01:51,273 --> 00:01:52,353
+The first is neighbourhoods.
+
+47
+00:01:53,380 --> 00:01:55,040
+Group the points into districts,
+
+48
+00:01:55,300 --> 00:01:56,780
+each with a centre.
+
+49
+00:01:57,608 --> 00:01:59,948
+To search, find the closest few districts,
+
+50
+00:02:00,128 --> 00:02:01,848
+then look only inside them.
+
+51
+00:02:02,638 --> 00:02:04,718
+Like finding a café by first
+
+52
+00:02:04,518 --> 00:02:05,898
+picking the right part of town.
+
+53
+00:02:07,367 --> 00:02:09,427
+The second is a network of shortcuts.
+
+54
+00:02:10,506 --> 00:02:12,086
+Link every point to a few
+
+55
+00:02:11,886 --> 00:02:12,806
+of its near neighbours,
+
+56
+00:02:12,606 --> 00:02:14,826
+and add some long links on top,
+
+57
+00:02:15,446 --> 00:02:17,586
+like motorways above local roads.
+
+58
+00:02:18,688 --> 00:02:20,468
+A search takes the motorways
+
+59
+00:02:20,268 --> 00:02:21,308
+towards the question,
+
+60
+00:02:21,668 --> 00:02:23,348
+then walks the local roads
+
+61
+00:02:23,148 --> 00:02:24,288
+to the closest points.
+
+62
+00:02:25,201 --> 00:02:26,421
+The best-known version of
+
+63
+00:02:26,221 --> 00:02:27,701
+this is called H N S W.
+
+64
+00:02:30,533 --> 00:02:32,273
+But approximate has a price.
+
+65
+00:02:33,214 --> 00:02:35,874
+Sometimes the true nearest chunk sits
+
+66
+00:02:35,674 --> 00:02:37,534
+in a district the search didn't open.
+
+67
+00:02:38,358 --> 00:02:40,798
+You get a near chunk, but not the nearest.
+
+68
+00:02:42,433 --> 00:02:44,573
+The measure for this is called recall.
+
+69
+00:02:45,468 --> 00:02:47,448
+Of the true top ten,
+
+70
+00:02:47,248 --> 00:02:48,788
+how many did the search find?
+
+71
+00:02:49,632 --> 00:02:51,112
+Every index has settings
+
+72
+00:02:50,912 --> 00:02:52,732
+that trade recall for speed.
+
+73
+00:02:53,584 --> 00:02:55,964
+Look in more districts, and recall goes up,
+
+74
+00:02:56,104 --> 00:02:57,624
+but every search gets slower.
+
+75
+00:02:58,430 --> 00:02:59,650
+There's no free setting.
+
+76
+00:03:00,090 --> 00:03:02,250
+The team picks a point, by testing on its
+
+77
+00:03:02,050 --> 00:03:04,330
+own questions, not by trusting a default.
+
+78
+00:03:05,833 --> 00:03:07,153
+Next, filtering.
+
+79
+00:03:07,553 --> 00:03:09,773
+Next to each vector, we store details.
+
+80
+00:03:10,860 --> 00:03:13,240
+Which document it came from, the date,
+
+81
+00:03:13,460 --> 00:03:15,880
+and, most important, who may see it.
+
+82
+00:03:17,200 --> 00:03:19,360
+And where the filter runs really matters.
+
+83
+00:03:20,318 --> 00:03:22,418
+If you search first and filter afterwards,
+
+84
+00:03:22,718 --> 00:03:23,638
+you might find the
+
+85
+00:03:23,568 --> 00:03:24,678
+fifty nearest chunks,
+
+86
+00:03:24,878 --> 00:03:26,998
+then drop every one the person can't see.
+
+87
+00:03:27,967 --> 00:03:29,907
+For someone who can see very little,
+
+88
+00:03:29,707 --> 00:03:31,747
+that can leave no sources at all.
+
+89
+00:03:32,471 --> 00:03:34,311
+If the index filters during the search,
+
+90
+00:03:34,411 --> 00:03:35,951
+it keeps looking until it
+
+91
+00:03:35,751 --> 00:03:37,111
+has enough allowed chunks.
+
+92
+00:03:38,085 --> 00:03:41,005
+Either way, the rule from module zero holds.
+
+93
+00:03:42,014 --> 00:03:43,834
+The permission filter runs before
+
+94
+00:03:43,634 --> 00:03:45,114
+anything reaches the model.
+
+95
+00:03:45,932 --> 00:03:46,672
+Every time.
+
+96
+00:03:46,952 --> 00:03:49,592
+A missing filter isn't a quality problem.
+
+97
+00:03:49,852 --> 00:03:50,572
+It's a leak.
+
+98
+00:03:52,067 --> 00:03:53,867
+Last idea, and a big one.
+
+99
+00:03:54,644 --> 00:03:56,404
+Vectors from different embedding
+
+100
+00:03:56,204 --> 00:03:57,744
+models can't be compared.
+
+101
+00:03:58,543 --> 00:04:00,223
+Each model draws its own map.
+
+102
+00:04:01,096 --> 00:04:02,516
+Search old chunks with a
+
+103
+00:04:02,316 --> 00:04:03,736
+question from a new model,
+
+104
+00:04:03,836 --> 00:04:04,816
+and you get nonsense,
+
+105
+00:04:04,616 --> 00:04:06,476
+delivered with full confidence.
+
+106
+00:04:08,133 --> 00:04:09,713
+So changing the model means
+
+107
+00:04:09,513 --> 00:04:11,073
+re-embedding every chunk,
+
+108
+00:04:10,873 --> 00:04:12,753
+and building a new index.
+
+109
+00:04:13,651 --> 00:04:15,071
+The safe way is to build the
+
+110
+00:04:14,871 --> 00:04:16,671
+new index next to the old one,
+
+111
+00:04:16,831 --> 00:04:17,951
+fill it in the background,
+
+112
+00:04:18,191 --> 00:04:19,471
+test it with real questions,
+
+113
+00:04:19,771 --> 00:04:21,411
+then switch over in one step.
+
+114
+00:04:22,337 --> 00:04:23,717
+And store the model name and
+
+115
+00:04:23,517 --> 00:04:24,997
+version on every vector,
+
+116
+00:04:25,157 --> 00:04:27,617
+so you always know which map it belongs to.
+
+117
+00:04:29,033 --> 00:04:31,173
+You can feel all of this with a pencil.
+
+118
+00:04:32,023 --> 00:04:34,383
+Draw twenty dots in four clumps,
+
+119
+00:04:34,183 --> 00:04:36,703
+and circle each clump as a neighbourhood.
+
+120
+00:04:37,597 --> 00:04:40,377
+Put a question right at the edge of one clump.
+
+121
+00:04:41,110 --> 00:04:42,970
+Search only inside the nearest circle,
+
+122
+00:04:43,250 --> 00:04:44,090
+and you may miss
+
+123
+00:04:43,890 --> 00:04:45,370
+a dot just across the border
+
+124
+00:04:45,170 --> 00:04:46,310
+that's actually closer.
+
+125
+00:04:46,750 --> 00:04:48,290
+That's recall, on paper.
+
+126
+00:04:49,833 --> 00:04:51,013
+For your design document,
+
+127
+00:04:51,153 --> 00:04:52,393
+write down the embedding
+
+128
+00:04:52,193 --> 00:04:54,633
+model and version, how many vectors we'll hold,
+
+129
+00:04:54,833 --> 00:04:56,233
+where the permission filter runs,
+
+130
+00:04:56,513 --> 00:04:58,013
+the recall we're aiming for,
+
+131
+00:04:58,093 --> 00:05:00,213
+and how we'll re-embed when the model changes.
+
+132
+00:05:01,833 --> 00:05:02,593
+Next lesson:
+
+133
+00:05:02,813 --> 00:05:04,693
+the older cousin of vector search,
+
+134
+00:05:04,893 --> 00:05:06,333
+the keyword search index,
+
+135
+00:05:06,513 --> 00:05:08,213
+and why we usually want both.
+

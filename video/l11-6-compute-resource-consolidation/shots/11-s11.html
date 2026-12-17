@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: on a diagram. Left: one compute box with small job boxes inside, a clock next to each. Then
+// "both": two dashed boxes on the right become dedicated hosts, one for a heavy job, one for a sensitive job.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(1101);
+const T = NARR.words('s11').duration, mu = 'var(--muted)';
+S10.strip(0.1, 4, { hiAt: A('diagram,') - 0.2 });
+// one compute box with small job boxes, each with a schedule
+const cb = A('compute');
+WB.rect(140, 190, 760, 630, cb - 0.3, 0.7, { w: 7 });
+WB.text('compute', 170, 204, cb, { size: 44, color: mu });
+const sv = A('several'), sc = A('schedule');
+const JY = (k) => 290 + k * 128;
+const hands = [0, 1, 2, 3].map((k) => {
+  DRAW.box(200, JY(k), 300, 84, 'job', sv - 0.2 + k * 0.3, { w: 5, fill: 0.35, size: 40 });
+  WB.line(520, JY(k) + 42, 600, JY(k) + 42, sc - 0.3 + k * 0.15, 0.2, { w: 3, color: mu });
+  return SC.clock(650, JY(k) + 42, 38, sc - 0.2 + k * 0.15, { w: 5 }); });
+WB.text('schedule', 800, JY(0) + 14, A('next') - 0.1, { align: 'center', size: 36, color: mu });
+// real diagrams show both
+const bo = A('both.');
+SC.dashRect(1060, 190, 720, 290, bo - 0.4, 0.8, { w: 4, color: mu });
+SC.dashRect(1060, 530, 720, 290, bo - 0.1, 0.8, { w: 4, color: mu });
+const sh = A('shared');
+WB.text('shared host', 520, 830, sh - 0.1, { align: 'center', size: 42 });
+WB.fill(146, 196, 748, 618, sh + 0.2, 0.6, 'var(--tint)', { opacity: 0.15 });
+// dedicated: heavy, sensitive
+const de = A('Dedicated'), hv = A('heavy'), se = A('sensitive.');
+WB.rect(1060, 190, 720, 290, de - 0.2, 0.6, { w: 7 });
+WB.text('dedicated', 1090, 204, de + 0.1, { size: 40, color: mu });
+DRAW.box(1140, 300, 460, 120, 'heavy job', hv - 0.3, { w: 6, fill: 0.45, size: 46 });
+L6.metric(1640, 316, 1.3, hv + 0.2, { w: 5 });
+WB.rect(1060, 530, 720, 290, A('and', 38) - 0.1, 0.6, { w: 7 });
+WB.text('dedicated', 1090, 544, A('and', 38) + 0.2, { size: 40, color: mu });
+DRAW.box(1140, 640, 460, 120, 'sensitive job', se - 0.4, { w: 6, fill: 0.45, size: 46 });
+L6.padlock(1690, 712, 0.9, se - 0.1, { w: 5 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1066, 196, 708, 618, se + 0.6, { hold: 0.3, opacity: 0.12, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  hands.forEach((g, k) => SC.spin(g, 650, JY(k) + 42, [30, 120, 210, 300][k] * prog(t, sc, 1.0, 'inOutCubic')));
+}});
+</script></body></html>

@@ -1,0 +1,94 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: the checklist clipboard (Lesson 9.6 / 10.9 picture) on the left, five lines written as they are read;
+// on the right, one picture per line, cleared before the next: a suggestion quoting a problem from the list; one
+// client counted before a gateway or BFF ("?"); running parts weighed against the team (a tilting beam); smaller
+// siblings first (lock before election, shared file before config store); the trigger written in the decision log
+// (BFF when a mobile app ships).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = M.mu, F = S9.fader();
+Object.assign(S9.CL, { rows: 5, y0: 260, dy: 128 });
+S9.CL_LABELS.splice(0, S9.CL_LABELS.length, 'quotes a problem', 'count the clients', 'count running parts', 'smaller sibling', 'trigger to adopt later');
+S9.clipboard(0.2, 0, { skip: [0, 1, 2, 3, 4] });
+const L1 = A('Does'), L2 = A('Count'), L3 = A('Count', 24), L4 = A('Ask'), L5 = A('And', 52);
+const LN = [S9.clipLine(0, L1 + 0.3, A('list?') + 0.1), S9.clipLine(1, L2 + 0.1, A('BFF.') + 0.1), S9.clipLine(2, L3 + 0.1, A('team.') + 0.1),
+  S9.clipLine(3, L4 + 0.1, A('store.') + 0.1), S9.clipLine(4, L5 + 0.2, A('log.') + 0.1)];
+const OFF = [L2 - 0.3, L3 - 0.3, L4 - 0.3, L5 - 0.3, T + 1];
+// 1. quotes a problem from your list
+const G1 = F.group(L2 - 0.4, 0, 0.5), o1 = G1.o;
+L.nameTag(G1, 'suggestion', 900, 330, A('suggestion') - 0.2, { size: 42, w: 300 });
+WB.arrow(1210, 360, 1380, 360, A('quote') - 0.2, 0.3, o1({ w: 6, head: 18 }));
+G1.text('“ ”', 1295, 250, A('quote'), { align: 'center', size: 90 });
+const pl = A('problem') - 0.3;
+WB.rect(1400, 210, 420, 330, pl, 0.45, o1({ w: 6 }));
+G1.text('your problems', 1610, 226, pl + 0.2, { align: 'center', size: 42 });
+[0, 1, 2].forEach((k) => WB.line(1440, 330 + k * 70, 1440 + [300, 240, 280][k], 330 + k * 70, pl + 0.4 + k * 0.12, 0.2, o1({ w: 5, color: mu })));
+WB.fill(1420, 336, 380, 58, A('list?') - 0.2, 0.3, 'var(--tint)', { opacity: 0.4, parent: G1.g });
+// 2. count the clients before a gateway or BFF
+const G2 = F.group(L3 - 0.4, 0, 0.5), o2 = G2.o;
+M.chatApp(920, 260, 300, 190, A('clients') - 0.3, o2({ w: 6 }));
+WB.line(1070, 490, 1070, 560, A('clients') + 0.3, 0.2, o2({ w: 8 }));
+G2.text('clients', 1070, 580, A('before') - 0.1, { align: 'center', size: 42, color: mu });
+const gw = A('gateway') - 0.4;
+M.door(1420, 230, 120, 240, gw, o2({ w: 7 }));
+L.nameTag(G2, 'BFF', 1600, 300, A('BFF.') - 0.4, { size: 42, w: 180 });
+G2.text('?', 1560, 500, A('BFF.') + 0.1, { align: 'center', size: 110 });
+// 3. count the new running parts, compare with the team
+const G3 = F.group(L4 - 0.4, 0, 0.5), o3 = G3.o, PX = 1360, PY = 640, BG = WB.group(); G3.g.appendChild(BG);
+WB.poly([[PX - 50, 760], [PX, PY + 6], [PX + 50, 760]], L3 + 0.2, 0.35, o3({ w: 6, closed: true }));
+WB.line(PX - 420, PY, PX + 420, PY, L3 + 0.4, 0.4, { w: 8, parent: BG });
+const rp = A('running') - 0.3;
+[[-380, 0], [-300, 0], [-220, 0], [-340, -70], [-260, -70]].forEach(([dx, dy], k) => WB.rect(PX + dx, PY - 70 + dy, 70, 62, rp + k * 0.12, 0.2, { w: 5, parent: BG }));
+G3.text('running parts', PX - 260, 440, A('parts,') - 0.1, { align: 'center', size: 42 });
+const cm = A('compare') - 0.2;
+DRAW.person(PX + 230, PY - 6, cm, { s: 0.75, w: 6, parent: BG }); DRAW.person(PX + 320, PY - 6, cm + 0.2, { s: 0.75, w: 6, parent: BG });
+G3.text('team', PX + 275, 376, A('team.') - 0.1, { align: 'center', size: 42 });
+// 4. the smaller sibling first
+const G4 = F.group(L5 - 0.4, 0, 0.5), o4 = G4.o;
+const lk = A('lock') - 0.3;
+S9.padlock(1000, 320, 1.0, lk, o4({ w: 6 }));
+G4.text('lock', 1000, 380, lk + 0.3, { align: 'center', size: 42 });
+WB.arrow(1100, 320, 1330, 320, A('before', 40) - 0.1, 0.3, o4({ w: 6, head: 18 }));
+G4.text('before', 1215, 250, A('before', 40), { align: 'center', size: 40, color: mu });
+M.crown(1480, 360, 1.3, A('election.') - 0.3, o4({ w: 7 }));
+G4.text('election', 1480, 380, A('election.'), { align: 'center', size: 42 });
+const sf = A('shared') - 0.3;
+DRAW.doc(950, 520, 110, 140, sf, o4({ w: 6, lines: 3 }));
+G4.text('shared file', 1005, 676, sf + 0.3, { align: 'center', size: 42 });
+WB.arrow(1100, 590, 1330, 590, A('before', 47) - 0.1, 0.3, o4({ w: 6, head: 18 }));
+G4.text('before', 1215, 520, A('before', 47), { align: 'center', size: 40, color: mu });
+M.store(1360, 500, 280, 170, A('config') - 0.3, o4({ w: 6, rows: 3 }));
+G4.text('config store', 1500, 686, A('store.') - 0.1, { align: 'center', size: 42 });
+// 5. what would make you adopt it later: the trigger in the decision log
+const ad = A('adopt') - 0.3;
+S9.dashRect(930, 240, 220, 90, ad, 0.5, { w: 5, color: mu });
+WB.text('BFF', 1040, 258, ad + 0.3, { align: 'center', size: 46, color: mu });
+WB.text('later', 1040, 350, A('later.') - 0.1, { align: 'center', size: 40, color: mu });
+const mb = A('mobile') - 0.3;
+M.phone(1420, 190, 90, 160, mb, { w: 6 });
+WB.text('mobile app', 1620, 230, A('app', 60) - 0.1, { size: 42 });
+WB.arrow(1400, 285, 1170, 285, A('ships.') - 0.1, 0.35, { w: 6, head: 18 });
+const lg = A('Write') - 0.3;
+WB.rect(960, 470, 820, 360, lg, 0.5, { w: 7 });
+WB.line(1000, 470, 1000, 830, lg + 0.4, 0.2, { w: 4 });
+WB.text('decision log', 1370, 486, A('decision') - 0.1, { align: 'center', size: 46 });
+[0, 1].forEach((k) => WB.line(1040, 600 + k * 70, 1040 + [560, 460][k], 600 + k * 70, lg + 0.5 + k * 0.15, 0.25, { w: 5, color: mu }));
+WB.text('trigger: mobile app ships → BFF', 1040, 718, A('trigger') - 0.1, { size: 40, cls: 'accent', cps: 30 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(970, 480, 800, 340, A('log.') + 0.3, { hold: 0.6, opacity: 0.15, parent: MK });
+// pacing tints (short marks where only thin strokes move)
+MARK.hl(90, 140, 700, 720, 1.2, { hold: 0.5, opacity: 0.1, parent: MK });
+MARK.hl(900, 220, 940, 380, 9.0, { hold: 0.4, opacity: 0.14, parent: MK });
+MARK.hl(920, 400, 880, 380, 13.3, { hold: 0.4, opacity: 0.15, parent: MK });
+MARK.hl(90, 600, 710, 110, 16.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(930, 240, 700, 170, 18.9, { hold: 0.4, opacity: 0.42, parent: MK });
+MARK.hl(900, 220, 300, 200, 25.0, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1400, 170, 440, 200, 26.6, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(900, 180, 940, 200, 28.3, { hold: 0.4, opacity: 0.27, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  LN.forEach((Ln, k) => S9.lineOut(Ln, t, OFF[k]));
+  const a = -10 * prog(t, rp + 0.3, 0.8, 'outBack') + 0 * prog(t, cm, 0.6);
+  BG.setAttribute('transform', `rotate(${a.toFixed(2)} ${PX} ${PY})`);
+}});
+</script></body></html>

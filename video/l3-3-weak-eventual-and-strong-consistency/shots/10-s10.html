@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s10: caution two: strange things during the lag. Copies mid-catch-up (new, old, new): two people asking at
+// once get different answers; one person refreshing sees the change appear, disappear and appear again.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = S3.mu;
+S3.warn(150, 96, 0.7, A('Second,') - 0.3, { w: 6 });
+WB.text('second', 220, 76, A('Second,') + 0.1, { size: 44, color: mu });
+DRAW.title('during the lag', A('during') - 0.1);
+const R = S3.rep(A('lag,') - 0.4, { d: 0.6, writer: false, reader: false, vals: ['new', 'old', 'new'] });
+const sx = WB.text('?!', 1200, 150, A('strange') - 0.1, { align: 'center', size: 96 });
+// ---- two people asking at the same moment
+const P2 = S3.layer(), p0 = A('Two');
+DRAW.person(1480, 420, p0 - 0.2, P2.o({ s: 0.9, w: 7 }));
+DRAW.person(1480, 860, p0 + 0.1, P2.o({ s: 0.9, w: 7 }));
+R.r(0, A('asking') - 0.1, { x2: 1410, y2: 330, parent: P2.g });
+R.r(1, A('asking') + 0.2, { x2: 1410, y2: 760, parent: P2.g });
+const sa = A('see', 0);
+S3.bubble(1560, 210, 200, 100, sa - 0.4, P2.o({ tail: 'l' }));
+S3.bubble(1560, 630, 200, 100, sa - 0.2, P2.o({ tail: 'l' }));
+const b1 = P2.text('new', 1660, 232, sa, { align: 'center', size: 52 });
+const b2 = P2.text('old', 1660, 652, sa + 0.2, { align: 'center', size: 52 });
+P2.text('≠', 1660, 400, A('different', 0) - 0.1, { align: 'center', size: 110, cls: 'accent' });
+const o2 = A('And', 0) - 0.2;
+// ---- one person refreshing the page
+const P1 = S3.layer(), q0 = A('one');
+DRAW.person(300, 760, q0 - 0.1, P1.o({ s: 0.9, w: 7 }));
+WB.rect(120, 190, 380, 300, A('refreshing') - 0.3, 0.6, P1.o({ w: 7 }));
+WB.line(120, 250, 500, 250, A('refreshing') + 0.1, 0.3, P1.o({ w: 5 }));
+[0, 1, 2].forEach((k) => WB.circle(150 + k * 30, 220, 8, A('refreshing') + 0.2 + k * 0.05, 0.12, P1.o({ w: 4 })));
+const REF = S3.refresh(460, 220, 18, A('page') - 0.2, P1.o({ w: 4 }));
+// the change, shown on the page when the request lands on a "new" copy
+const PG = WB.group(); P1.g.appendChild(PG);
+DRAW.doc(250, 290, 110, 150, A('appear,', 0) - 0.1, { w: 6, parent: PG });
+const hits = [[0, A('appear,', 0) - 0.3, true], [1, A('disappear,') - 0.3, false], [2, A('appear', 31) - 0.3, true]];
+const arrG = hits.map(([i, t0]) => { const g = WB.group(); P1.g.appendChild(g);
+  R.w(i, t0, { x1: 380, y1: 620, parent: g, dur: 0.3 }); return g; });
+// requests landing on different copies
+const dc = A('copies.');
+WB.text('different copies', 1440, 440, A('different', 30) + 0.2, { align: 'center', size: 52 });
+WB.circle(R.CX, 485, 210, A('different', 30) - 0.3, 0.8, { ry: 330, w: 7, color: 'var(--accent)', amp: 5 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  R.apply(t, 1);
+  sx.style.opacity = 1 - prog(t, A('Two') - 0.4, 0.4);
+  P2.set(1 - prog(t, o2, 0.6, 'inOutCubic'));
+  // each refresh: the arrow of the previous request fades, the page shows the change or not
+  const nowHit = hits.reduce((k, h, j) => (t >= h[1] ? j : k), -1);
+  arrG.forEach((g, j) => (g.style.opacity = j === nowHit ? 1 : j < nowHit ? 1 - prog(t, hits[j + 1][1] - 0.1, 0.3) : 1));
+  let show = 0;
+  if (nowHit >= 0) { const [, t0, on] = hits[nowHit]; const prev = nowHit ? hits[nowHit - 1][2] : false;
+    const p = prog(t, t0 + 0.3, 0.3); show = prev + ((on ? 1 : 0) - prev) * p; }
+  PG.style.opacity = show;
+  const spin = hits.reduce((a, h) => a + 360 * prog(t, h[1] - 0.2, 0.5, 'inOutCubic'), 0);
+  REF.setAttribute('transform', `rotate(${spin.toFixed(1)} 460 220)`);
+}});
+</script></body></html>

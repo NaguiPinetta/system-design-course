@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: one more trick: estimate the same thing a second way (per user instead of per document). Close
+// landings: trust the order of magnitude. Far apart: one route has a wrong assumption, and finding it teaches you.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = S.mu;
+const F = S.fader(), G = F.group();
+S.title(G, 'one more trick', A('Here') - 0.1, { size: 60, y: 30 });
+S.robot(240, 230, 0.5, A('Ask') - 0.4, { head: true, parent: G.g });
+// the thing to estimate
+const st = A('estimate') - 0.3;
+G.k(S.chip(240, 470, 'storage?', st, G.o({ center: true, size: 50, w: 6 })).el);
+// two routes fork out
+const fk = A('second') - 0.3;
+WB.arrow(370, 440, 490, 330, fk, 0.35, G.o({ w: 6, head: 20 }));
+WB.arrow(370, 500, 490, 600, fk + 0.3, 0.35, G.o({ w: 6, head: 20 }));
+// route 2: per user
+const pu = A('user,') - 0.6;
+[0, 1, 2].forEach((k) => S.mini(530 + k * 50, 700, 1.1, pu + k * 0.15, G.o({ w: 6 })));
+G.text('per user', 580, 712, A('user,') - 0.1, { align: 'center', size: 44 });
+// route 1: per document
+const pd = A('document,') - 0.6;
+DRAW.docs(520, 220, 80, 100, 3, pd, { parent: G.g, w: 5 });
+G.text('per document', 600, 350, A('document,') - 0.1, { align: 'center', size: 44 });
+// each route reaches a number
+const ex = A('example.') - 0.4;
+WB.arrow(680, 280, 820, 280, ex, 0.3, G.o({ w: 6, head: 20 }));
+G.k(S.chip(900, 280, '#', ex + 0.2, G.o({ center: true, size: 56, w: 6 })).el);
+WB.arrow(680, 640, 820, 640, ex + 0.4, 0.3, G.o({ w: 6, head: 20 }));
+G.k(S.chip(900, 640, '#', ex + 0.6, G.o({ center: true, size: 56, w: 6 })).el);
+// the landing scale (order of magnitude, no numbers)
+const sc = A('routes') - 0.4, SX = 1350;
+WB.line(SX, 180, SX, 820, sc, 0.6, G.o({ w: 6 }));
+[220, 370, 520, 670, 800].forEach((y, k) => WB.line(SX - 24, y, SX + 24, y, sc + 0.3 + k * 0.06, 0.12, G.o({ w: 5 })));
+WB.arrow(960, 290, SX - 30, 418, A('land', 0) - 0.2, 0.4, G.o({ w: 5, head: 18 }));
+const M1 = WB.group(); G.g.appendChild(M1); WB.circle(SX, 420, 16, A('land', 0) + 0.2, 0.3, { w: 9, parent: M1 });
+const fa = A('far') - 0.2;
+const R2 = F.group(fa);
+WB.arrow(960, 630, SX - 30, 474, A('close') - 0.3, 0.4, R2.o({ w: 5, head: 18 }));
+const M2 = WB.group(); G.g.appendChild(M2); WB.circle(0, 0, 16, A('close') + 0.1, 0.3, { w: 9, parent: M2 });
+// close: trust the order of magnitude
+const CL = F.group(fa);
+CL.tint(SX - 44, 392, 88, 108, A('each') - 0.2, 0.35, 0.5);
+CL.text('same order', 1420, 380, A('trust') - 0.2, { size: 44 });
+CL.text('of magnitude', 1420, 432, A('magnitude.') - 0.3, { size: 44 });
+S.tick(1700, 520, A('magnitude.') + 0.5, CL.o({ w: 8 }));
+// far apart: one of them has a wrong assumption
+WB.arrow(960, 650, SX - 30, 752, fa + 0.6, 0.4, G.o({ w: 5, head: 18 }));
+G.text('far apart', 1420, 560, A('apart,') - 0.1, { size: 48 });
+WB.line(1396, 440, 1396, 740, A('apart,') + 0.4, 0.4, G.o({ w: 4, color: mu }));
+const wa = A('wrong') - 0.3;
+WB.circle(585, 650, 165, wa, 0.6, G.o({ ry: 132, w: 7, color: 'var(--accent)' }));
+G.text('wrong assumption?', 585, 800, A('assumption.') - 0.2, { align: 'center', size: 44 });
+// finding it teaches you something: a magnifier, then a light bulb
+S.magnifier(800, 500, 40, A('finding') - 0.3, G.o({ w: 7 }));
+const bl = A('teach') - 0.3, BX = 1740, BY = 700;
+WB.path(`M${BX - 30} ${BY + 50} C${BX - 30} ${BY + 10} ${BX - 60} ${BY - 10} ${BX - 60} ${BY - 50} A60 60 0 1 1 ${BX + 60} ${BY - 50} C${BX + 60} ${BY - 10} ${BX + 30} ${BY + 10} ${BX + 30} ${BY + 50} Z`, bl, 0.7, G.o({ w: 6 }));
+WB.line(BX - 26, BY + 66, BX + 26, BY + 66, bl + 0.6, 0.15, G.o({ w: 6 }));
+WB.line(BX - 18, BY + 82, BX + 18, BY + 82, bl + 0.7, 0.15, G.o({ w: 6 }));
+[[-110, -60, -82, -56], [-96, -132, -72, -114], [96, -132, 72, -114], [110, -60, 82, -56], [0, -170, 0, -140]].forEach(([a, b, c, d], k) =>
+  WB.line(BX + a, BY + b, BX + c, BY + d, A('system.') - 0.2 + k * 0.12, 0.15, G.o({ w: 5 })));
+WB.circle(BX, BY - 50, 22, A('something') - 0.2, 0.4, G.o({ w: 5, color: mu }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-25 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(80, 190, 440, 380, A('thing'), { opacity: 0.3 });   // the same thing: the assistant and the storage question
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the second landing: close at first, then far apart
+  const p = prog(t, fa + 0.1, 0.8, 'inOutCubic');
+  M2.setAttribute('transform', `translate(${SX} ${(476 + 280 * p).toFixed(1)})`);
+}});
+</script></body></html>

@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: Lab 11. A burst button is pressed; the four answer cards (s06) line up as rows and each row's result
+// is written next to it as it is said: keeps every document / nearly an hour to clear; stays short / refuses
+// about 9,000; loses nothing / oldest waits just as long; about 10 minutes / until the embedding limit (a lid).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu;
+WB.text('Lab 11', 220, 50, 0.3, { align: 'center', size: 72 });
+WB.line(120, 140, 320, 140, 0.8, 0.3, { w: 5, color: mu });
+const pr = A('press'), bt = A('button');
+const CAP = SC.button(560, 110, 46, pr - 0.6, { w: 6 });
+WB.text('burst', 680, 80, A('burst') - 0.1, { size: 48 });
+const fing = WB.group();
+WB.poly([[560, 20], [560, 58]], pr - 0.2, 0.2, { w: 8, parent: fing });
+WB.arrow(560, -10, 560, 50, pr - 0.2, 0.2, { w: 6, head: 16, parent: fing });
+WB.text('compare', 1500, 80, A('compare.') - 0.2, { align: 'center', size: 48, color: mu });
+const RY = [200, 370, 540, 710], K = ['nothing', 'refuse', 'slow', 'workers'];
+const ea = A('each');
+K.forEach((k, i) => SC.card(k, 100, RY[i], 190, 130, ea - 0.3 + i * 0.3, { w: 5 }));
+const X1 = 340, X2 = 1020, Y = (i) => RY[i] + 36;
+const tx = (s, x, i, t0, o = {}) => WB.text(s, x, Y(i), t0, { size: 46, ...o });
+// do nothing
+tx('keeps every document', X1, 0, A('keeps') - 0.1); DRAW.tick(X1 + 470, Y(0) + 6, A('document,') + 0.2, { w: 7 });
+const sand = SC.hourglass(X2 + 20, Y(0) + 30, 34, A('wait') - 0.4, { w: 5 });
+tx('nearly an hour to clear', X2 + 70, 0, A('nearly') - 0.1);
+// bounded
+tx('stays short', X1, 1, A('stays') - 0.1);
+tx('refuses about 9,000', X2 + 70, 1, A('refuses') - 0.1);
+DRAW.cross(X2 + 20, Y(1) + 30, 20, A('refuses') - 0.2, { w: 7 });
+// slow
+tx('loses nothing', X1, 2, A('loses') - 0.1); DRAW.tick(X1 + 290, Y(2) + 6, A('nothing,', 30) + 0.2, { w: 7 });
+const sand2 = SC.hourglass(X2 + 20, Y(2) + 30, 34, A('oldest') - 0.4, { w: 5 });
+tx('oldest waits just as long', X2 + 70, 2, A('oldest') - 0.1);
+// add workers
+tx('clears in about 10 minutes', X1, 3, A('clears') - 0.1, { cls: 'accent' });
+WB.line(X2 + 70, Y(3) - 6, X2 + 470, Y(3) - 6, A('limit') - 0.3, 0.4, { w: 10 });
+tx('until the embedding limit', X2 + 70, 3, A('until') - 0.1);
+MARK.T = T; const MK = WB.group();
+MARK.hl(80, RY[3] - 10, 1780, 150, A('faster.') - 0.4, { hold: 0.8, parent: MK });
+// short tints along rows three and four, on the card or result the voice names
+MARK.hl(90, RY[2] - 6, 210, 142, A('Slowing', 30) - 0.1, { hold: 0.5, parent: MK });
+MARK.hl(X1 - 10, RY[2] + 20, 360, 80, A('loses', 30) - 0.1, { hold: 0.6, parent: MK });
+MARK.hl(X2, RY[2] + 20, 680, 80, A('oldest', 30) - 0.1, { hold: 0.6, parent: MK });
+MARK.hl(X2, RY[2] + 20, 680, 80, A('long.', 40) - 0.1, { hold: 0.5, parent: MK });
+MARK.hl(90, RY[3] - 6, 210, 142, A('Adding', 40) - 0.1, { hold: 0.5, parent: MK });
+MARK.hl(X1 - 10, RY[3] + 20, 620, 80, A('ten', 50) - 0.1, { hold: 0.6, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const press = Math.sin(Math.PI * prog(t, bt - 0.2, 0.5, 'linear'));
+  CAP.setAttribute('transform', `translate(0 ${(12 * press).toFixed(1)})`);
+  fing.setAttribute('transform', `translate(0 ${(12 * press).toFixed(1)})`); fing.style.opacity = 1 - prog(t, bt + 0.4, 0.4);
+  sand(t, prog(t, A('wait'), 3, 'linear')); sand2(t, prog(t, A('oldest'), 3, 'linear'));
+}});
+</script></body></html>

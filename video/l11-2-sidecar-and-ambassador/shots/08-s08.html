@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: the sidecar on a diagram. Three copies of a service; a small box attached to every copy, inside the
+// same dashed outline; arrows from the small boxes go down to monitoring and security, not to other services.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(808);
+const T = NARR.words('s08').duration, mu = S11.mu, ac = 'var(--accent)';
+S10.strip(0.1, 4, { hiAt: A('diagram,') });
+const XS = [180, 720, 1260], SY = 230, SW = 420, SH = 120, HW = 170, HH = 76;
+XS.forEach((x, i) => DRAW.box(x, SY, SW, SH, 'service', 0.3 + i * 0.2, { w: 6 }));
+const sb = A('small box');
+XS.forEach((x, i) => { const hx = x + SW - HW - 30;
+  WB.rect(hx, SY + SH, HW, HH, sb - 0.2 + i * 0.25, 0.35, { w: 6, color: ac });
+  WB.fill(hx + 4, SY + SH + 4, HW - 8, HH - 8, sb + 0.1 + i * 0.25, 0.3, 'var(--tint)', { opacity: 0.35 });
+  WB.text('sidecar', hx + HW / 2, SY + SH + 12, sb + i * 0.25, { align: 'center', size: 36, color: ac }); });
+const ol = A('outline,');
+XS.forEach((x, i) => SC.dashRect(x - 22, SY - 22, SW + 44, SH + HH + 44, A('inside') - 0.1 + i * 0.2, 0.6, { w: 4, color: mu }));
+WB.text('same outline', 170, 466, ol - 0.1, { size: 42, color: mu });
+// arrows down to monitoring and security
+const ar = A('arrows'), mo = A('monitoring'), se = A('security.');
+S11.screen(380, 640, 250, 150, mo - 0.4, { w: 6 });
+WB.text('monitoring', 505, 830 - 0, mo - 0.1, { align: 'center', size: 40 });
+S11.lock(1440, 700, 1.6, se - 0.4, { w: 6 });
+WB.text('security', 1440, 790, se - 0.1, { align: 'center', size: 40 });
+XS.forEach((x, i) => { const hx = x + SW - HW - 30 + HW / 2, y0 = SY + SH + HH + 24;
+  WB.arrow(hx - 20, y0, 505 + (i - 1) * 50, 630, ar - 0.1 + i * 0.15, 0.35, { w: 4, head: 14, color: mu });
+  WB.arrow(hx + 20, y0, 1440 + (i - 1) * 40, 640, ar + 0.5 + i * 0.15, 0.35, { w: 4, head: 14, color: mu }); });
+MARK.T = T; const MK = WB.group();
+MARK.hl(158, SY - 22, 1544, SH + HH + 44, A('every copy') - 0.1, { hold: 0.6, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

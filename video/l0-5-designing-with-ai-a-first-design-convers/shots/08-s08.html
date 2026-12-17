@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/chat.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08 (continues s07: the end state is redrawn in the first 0.5 s). The reading routine finds three gaps
+// in the draft: no keyword index, no record of what was processed, nothing about failures. Your job: ask.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(508);
+const T = NARR.words('s08').duration, mu = 'var(--muted)';
+const C = CHAT.layer(), Dg = CHAT.layer(), Tg = CHAT.layer(), R = CHAT.layer();
+// redraw of s07's last frame
+const P = CHAT.panel(C, 70, 100, 800, 770, 0, { speed: 6 });
+const tt = { me: 0.05, ai: 0.1, as1: 0.2, as2: 0.25 };
+const B = CHAT.draftChat(C, P, tt, { speed: 6 });
+WB.fill(B.me.x + 8, B.me.y + 8, B.me.w - 16, B.me.h - 16, 0.3, 0.2, 'var(--tint)', { opacity: 0.22, parent: C.g });
+CHAT.draft(Dg, 0, { speed: 14 });
+CHAT.tag(Tg, tt, { speed: 6 });
+CHAT.op(Tg, [[A('reading') - 0.5, 1], [A('reading') - 0.1, 0]]);
+// the reading routine from Lesson 0.3
+const rr = A('reading');
+WB.circle(1040, 150, 36, rr - 0.1, 0.4, R.o({ w: 7 }));
+WB.line(1066, 176, 1100, 210, rr + 0.25, 0.2, R.o({ w: 9 }));
+R.text('reading routine', 1130, 96, rr + 0.1, { size: 46 });
+R.text('Lesson 0.3', 1500, 104, A('Lesson') - 0.1, { size: 40, color: mu });
+R.text("what's missing?", 1130, 156, A("What's") - 0.1, { size: 48, cls: 'accent' });
+// no keyword index
+const kw = A('keyword');
+DRAW.db(1745, 500, 130, 70, kw - 0.3, { parent: R.g, w: 5, color: mu });
+R.text('?', 1745, 506, kw + 0.3, { align: 'center', size: 56, color: mu, dur: 0.15 });
+R.text('keyword', 1745, 616, kw, { align: 'center', size: 40 });
+R.text('index?', 1745, 662, A('index.') - 0.1, { align: 'center', size: 40 });
+// no record of what was processed
+const rc = A('record');
+WB.arrow(1350, 376, 1350, 426, rc - 0.3, 0.25, R.o({ w: 4, color: mu, head: 14 }));
+WB.rect(1262, 432, 176, 130, rc - 0.2, 0.4, R.o({ w: 5, color: mu }));
+R.text('record?', 1350, 446, rc + 0.1, { align: 'center', size: 40 });
+[0, 1].forEach((k) => DRAW.tick(1296 + k * 64, 522, A('processed.') - 0.2 + k * 0.2, { parent: R.g, w: 4, color: mu }));
+// nothing about failures
+const fl = A('failures.');
+WB.poly([[1600, 730], [1566, 800], [1600, 800], [1572, 866]], A('Nothing') - 0.1, 0.5, R.o({ w: 7, amp: 0.4 }));
+R.text('failures?', 1640, 770, fl - 0.2, { size: 44 });
+// normal for a first draft
+const nm = A('normal');
+C.text('normal for a first draft', 180, 650, nm - 0.1, { size: 40, color: mu });
+DRAW.tick(620, 660, A('draft.') + 0.1, { parent: C.g, w: 5 });
+// your job is to ask
+const jb = A('job');
+const Q = CHAT.say(C, P, 'me', 740, 76, ['what about these 3?'], jb - 0.4, { at: [A('ask.') - 0.3] });
+WB.arrow(Q.x + Q.w + 100, 778, 1000, 778, A('ask.') + 0.3, 0.5, R.o({ w: 7, color: 'var(--accent)', head: 24 }));
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(990, 90, 560, 130, A('routine')); H_(990, 240, 860, 190, A('Lesson'));
+H_(980, 240, 860, 480, A('missing?'), { hold: 0.6 }); H_(1620, 470, 240, 240, A('index.') + 0.3);
+H_(1240, 260, 220, 480, A('record')); H_(1500, 690, 360, 190, A('Nothing'));
+H_(80, 620, 780, 250, A('normal')); H_(178, 320, 570, 290, A('draft.') + 0.3);
+H_(1240, 400, 620, 480, A('ask.') + 0.6);
+MG.scene({ duration: T, render(t) { WB.render(t); CHAT.render(t); MARK.marks(t); } });
+</script></body></html>

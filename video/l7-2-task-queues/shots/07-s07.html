@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07 (continues s06 with a cut): the s06 board fades; ten workers with four slots each fill up: forty tasks
+// in progress. A fan of calls goes from them to the embedding service: up to forty at the same moment, the number
+// the outside world feels. Little's law from module 2.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(61);   // same seed as s06: the board redraws identically at the cut
+const T = NARR.words('s07').duration, mu = SC.mu, B = SC.B6;
+MARK.T = T;
+const F = SC.fader();
+// ---- the s06 end state, redrawn fast
+const out = A('matters.') - 0.2;
+const PA = F.group(out, 0, 0.6);
+const slots = SC.board6(-3, { dw: 0, da: 0, parent: PA.g, k: PA.k });
+const sw = (slots[1][0] - slots[0][0]) - 10, x0 = slots[0][0] - sw / 2, x1 = slots[3][0] + sw / 2;
+WB.poly([[x0, B.wy + B.wh + 24], [x0, B.wy + B.wh + 50], [x1, B.wy + B.wh + 50], [x1, B.wy + B.wh + 24]], -3, 0.3, PA.o({ w: 5, color: 'var(--accent)', amp: 0.6 }));
+PA.text('concurrency', (x0 + x1) / 2, B.wy + B.wh + 70, -3, { align: 'center', size: 56, cls: 'accent', dur: 0.3 });
+const MV = slots.map(([x, y]) => { const g = SC.chip(PA.g, 1.9); SC.place(g, x, y - 12, 1); return g; });
+const q0 = SC.chip(PA.g, 1.7); SC.place(q0, B.qx + B.qw - 56, B.qy + B.qh / 2, 1);
+// ---- ten workers, four slots each
+const GX = 440, GW = 420, GY = 150, PIT = 70, GH = 56, N = 10;
+const tn = A('Ten') - 0.2, MK = WB.group();
+const cells = [];
+for (let r = 0; r < N; r++) { const y = GY + r * PIT, t0 = tn + r * 0.08;
+  WB.rect(GX, y, GW, GH, t0, 0.3, { w: 5 });
+  for (let c = 0; c < 4; c++) { const cx = GX + 14 + c * ((GW - 28) / 4); cells.push([cx + 6, y + 8, (GW - 28) / 4 - 12, GH - 16, r, c]);
+    WB.rect(cx + 6, y + 8, (GW - 28) / 4 - 12, GH - 16, t0 + 0.2 + c * 0.04, 0.12, { w: 3, color: mu, amp: 0.3 }); } }
+WB.text('10 workers', 230, 440, A('workers,') - 0.2, { align: 'center', size: 52 });
+const fo = A('four');
+WB.text('4 at once', GX + GW / 2, 66, fo - 0.1, { align: 'center', size: 46, color: mu });
+// every slot fills: columns left to right on "four ... at once"
+cells.forEach(([x, y, w, h, r, c]) => WB.fill(x, y, w, h, fo + c * 0.3 + r * 0.03, 0.25, 'var(--tint)', { opacity: 0.5 }));
+// forty in progress: a bracket on the right
+const ft = A('forty', 0);
+WB.poly([[GX + GW + 24, GY], [GX + GW + 50, GY], [GX + GW + 50, GY + 9 * PIT + GH], [GX + GW + 24, GY + 9 * PIT + GH]], ft - 0.3, 0.5, { w: 5, amp: 0.6 });
+WB.text('40 in progress', 1160, 640, ft, { align: 'center', size: 60, cls: 'accent' });
+// the embedding service and the fan of calls
+const ca = A('calls');
+SC.svc(1660, 300, A('forty', 18) - 0.2, { r: 2.0 });
+const FX = GX + GW + 60, FY = GY + (9 * PIT + GH) / 2, ENDS = [[1450, 230], [1440, 270], [1435, 310], [1440, 350], [1450, 390]];
+ENDS.forEach(([x, y], k) => WB.arrow(FX, FY, x, y, ca - 0.3 + k * 0.08, 0.45, { w: 4, head: 16 }));
+WB.text('up to 40 calls', 1660, 470, A('up') - 0.1, { align: 'center', size: 48 });
+const DOTS = ENDS.flatMap(() => [0, 1, 2].map(() => SC.dot(WB.group(), 9)));
+const sm = A('same');
+// the outside world feels it
+const ow = A('outside');
+MARK.hl(1420, 190, 480, 350, ow - 0.1, { hold: 1.4, opacity: 0.3, parent: MK });
+// Little's law, again
+const ll = A('Little\'s');
+WB.text('Little\'s law', 1600, 690, ll - 0.1, { align: 'center', size: 56 });
+WB.text('module 2', 1600, 770, A('module') - 0.1, { align: 'center', size: 42, color: mu });
+WB.circle(1600, 745, 240, A('This') - 0.2, 0.6, { ry: 115, w: 5, amp: 3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // calls fly to the service: from "calls", all at the same moment
+  DOTS.forEach((d, i) => { const k = Math.floor(i / 3), j = i % 3, s = ca + 0.3 + j * 0.45, p = ((t - s) / 1.35) % 1, on = t > s && t < ow + 2.0;
+    const [ex, ey] = ENDS[k]; d.setAttribute('cx', FX + (ex - FX) * p); d.setAttribute('cy', FY + (ey - FY) * p); d.style.opacity = on ? Math.min(1, p * 6, (1 - p) * 6) : 0; });
+}});
+</script></body></html>

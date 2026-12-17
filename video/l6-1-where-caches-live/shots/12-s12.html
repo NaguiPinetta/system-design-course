@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12 (cut from s11): the database keeps popular data in memory (a memory chip above it, fed by an arrow)
+// on its own (a loop arrow). You tune it (a dial whose pointer turns) more than you design it (a plan, dimmed).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, F = SC.fader(), LB = SC.LB;
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+const B = SC.board(F, 0);
+WB.seed(122);
+const db = A('database');
+B.focus(4, db - 0.3);
+WB.circle(LB.cx[4], LB.y - 6, 125, db, 0.5, { w: 5, ry: 92, amp: 3 });
+// popular data in memory
+const po = A('popular');
+[0, 1, 2].forEach((k) => WB.circle(1640 + k * 50, 300, 12, po - 0.2 + k * 0.15, 0.2, { w: 5 }));
+WB.text('popular', 1690, 320, po + 0.3, { align: 'center', size: 38, color: mu });
+const me = A('memory');
+SC.ram(1700, 150, 0.8, me - 0.3, { w: 5 });
+WB.arrow(1760, 290, 1760, 210, me + 0.2, 0.3, { w: 5, head: 16 });
+WB.text('memory', 1480, 125, me, { align: 'center', size: 42 });
+// on its own: a loop
+const ow = A('own.');
+{ const cx = 1560, cy = 250, r = 34, a0 = -0.3, a1 = 4.6;
+  const pts = [...Array(21)].map((_, k) => { const a = a0 + (a1 - a0) * k / 20; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
+  WB.path(WB.roughD(pts, 0.6), ow - 0.5, 0.6, { w: 5 });
+  const [ex, ey] = pts[20], ang = a1 + Math.PI / 2;
+  WB.poly([[ex - 16 * Math.cos(ang - 0.45), ey - 16 * Math.sin(ang - 0.45)], [ex, ey], [ex - 16 * Math.cos(ang + 0.45), ey - 16 * Math.sin(ang + 0.45)]], ow + 0.1, 0.15, { w: 5, amp: 0.3 }); }
+// you tune it: a dial
+const tu = A('tune');
+const DXc = 1180, DYc = 230;
+WB.circle(DXc, DYc, 66, tu - 0.3, 0.4, { w: 6 });
+[0, 1, 2, 3, 4].forEach((k) => { const a = Math.PI * (0.8 + k * 0.35); WB.line(DXc + Math.cos(a) * 78, DYc + Math.sin(a) * 78, DXc + Math.cos(a) * 92, DYc + Math.sin(a) * 92, tu - 0.1 + k * 0.05, 0.1, { w: 4 }); });
+const ptr = WB.group(); WB.line(DXc, DYc, DXc, DYc - 50, tu, 0.2, { w: 7, parent: ptr }); WB.circle(DXc, DYc, 8, tu, 0.15, { w: 6, parent: ptr });
+WB.text('tune', DXc, 330, tu + 0.2, { align: 'center', size: 44 });
+// more than you design it
+const de = A('design');
+const DG = F.group(); DG.then(de + 0.8, 0.35);
+WB.rect(860, 160, 150, 120, de - 0.4, 0.4, DG.o({ w: 5 }));
+[0, 1].forEach((k) => WB.line(860, 200 + k * 40, 1010, 200 + k * 40, de - 0.1 + k * 0.08, 0.15, DG.o({ w: 3, color: mu })));
+[0, 1].forEach((k) => WB.line(910 + k * 50, 160, 910 + k * 50, 280, de + 0.05 + k * 0.08, 0.15, DG.o({ w: 3, color: mu })));
+DG.text('design', 935, 300, de + 0.1, { align: 'center', size: 40, color: mu });
+WB.text('>', 1070, 190, A('more') - 0.1, { align: 'center', size: 64 });
+// hold-fix: tints through quiet stretches of the real voice
+H_(DXc - 100, DYc - 100, 200, 260, A('tune', 11) + 0.1, { hold: 0.5, parent: MK });
+H_(850, 150, 180, 180, A('design', 16) + 0.2, { hold: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const a = keys(t, [[0, -60], [tu, -60], [tu + 0.8, 40], [tu + 1.6, 10], [tu + 2.6, 60], [T - 0.5, 30]]);
+  ptr.setAttribute('transform', `rotate(${a.toFixed(1)} ${DXc} ${DYc})`);
+}});
+</script></body></html>

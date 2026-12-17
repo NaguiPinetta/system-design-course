@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: for a knowledge pipeline, consistency shows up as a simpler question: after a document changes, how long
+// until search and answers reflect it? That delay is staleness. Uses the course pipeline strip (STRIP, Lesson 0.4).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = S.mu;
+const k0 = A('knowledge') - 0.4;
+const ST = STRIP.make({ sources: k0, collect: k0 + 0.3, clean: k0 + 0.55, chunk: k0 + 0.8, embed: k0 + 1.05, index: k0 + 1.3, vec: k0 + 1.5,
+  retrieve: k0 + 1.8, ask: k0 + 1.9, answer: k0 + 2.1, ret: k0 + 2.3 }, { vec2: k0 + 1.6 });
+// consistency, as a simpler question
+const QL = S.layer(), cs = A('consistency');
+QL.text('consistency', 560, 640, cs - 0.1, { align: 'center', size: 60, color: mu });
+WB.arrow(800, 680, 980, 680, A('simpler') - 0.2, 0.4, QL.o({ w: 6, head: 20 }));
+QL.text('?', 1060, 620, A('question.') - 0.1, { align: 'center', size: 110 });
+// after a document changes
+const gS = ST.tint('sources', A('document') - 0.1, { opacity: 0.4 });
+WB.line(100, 360, 200, 360, A('changes,') - 0.1, 0.3, { w: 7, color: 'var(--accent)' });
+// how long until search and answers reflect it: the change travels the path
+const PATH = [[150, 280], [376, 250], [602, 250], [828, 250], [1054, 250], [1300, 250], [1546, 250], [1546, 470]];
+const dt = S.dot(150, 280, 16, null, 'var(--accent)');
+const t1 = A('long'), t2 = A('it?') + 0.2;
+const ck = S.clock(300, 730, 64, A('how', 0) - 0.2, { w: 7 });
+const gI = ST.tint('index', A('search') + 0.6, { opacity: 0.35 }), gA = ST.tint('answer', A('it?') + 0.1, { opacity: 0.35 });
+// that delay has a name: staleness
+const dl = A('delay');
+WB.line(150, 570, 1640, 570, dl - 0.1, 0.8, { w: 6 });
+WB.line(150, 545, 150, 595, dl - 0.2, 0.15, { w: 6 }); WB.line(1640, 545, 1640, 595, dl + 0.6, 0.15, { w: 6 });
+WB.text('staleness', 960, 610, A('staleness.') - 0.2, { align: 'center', size: 84 });
+// how far behind is the copy you are reading?
+const hf = A('far');
+const pg1 = WB.group(), pg2 = WB.group();
+const g1 = S.glow(1294, 714, 92, 122, pg1, 4);
+DRAW.doc(1290, 710, 100, 130, A('How', 20) - 0.2, { w: 5, parent: pg1 });
+DRAW.doc(1640, 710, 100, 130, A('copy') - 0.3, { w: 5, parent: pg2 });
+WB.arrow(1420, 775, 1610, 775, A('behind') - 0.1, 0.35, { w: 6, head: 20 });
+WB.arrow(1610, 775, 1420, 775, A('behind') + 0.2, 0.35, { w: 6, head: 20 });
+WB.text('?', 1515, 670, A('reading?') - 0.1, { align: 'center', size: 72, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-26 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(1260, 650, 520, 230, A('copy'), { opacity: 0.35 });   // the copy you are reading
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  QL.set(1 - prog(t, A('After') - 0.4, 0.5));
+  const p = prog(t, t1, t2 - t1, 'linear') * (PATH.length - 1), i = Math.min(PATH.length - 2, Math.floor(p)), f = p - i;
+  dt.setAttribute('cx', (PATH[i][0] + (PATH[i + 1][0] - PATH[i][0]) * f).toFixed(1));
+  dt.setAttribute('cy', (PATH[i][1] + (PATH[i + 1][1] - PATH[i][1]) * f).toFixed(1));
+  dt.style.opacity = prog(t, t1 - 0.3, 0.3) * (1 - prog(t, t2 + 0.2, 0.3));
+  ck.turn(t, keys(t, [[A('how', 0), 0], [t2, 500, 'linear']]));
+  g1.style.opacity = 0.45 * prog(t, A('How', 20), 0.4);
+}});
+</script></body></html>

@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: cost: the model is usually the biggest part; providers charge by tokens a model reads and writes.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = L94.mu;
+const t0 = Math.min(0.3, A('cost.') - 0.5);
+L94.badge('cost', t0);
+WB.text('cost', 960, 50, A('cost.') - 0.2, { align: 'center', size: 72 });
+WB.line(860, 144, 1060, 144, A('cost.') + 0.3, 0.3, { w: 5, color: mu });
+// the biggest one is usually the model
+const bg = A('biggest'), md = A('model.');
+L94.axes(160, 220, 640, 420, bg - 0.6, { w: 5, color: mu });
+L94.bar(220, 640, 120, 380, md - 0.3, { w: 6, op: 0.45 });
+[[400, 90], [540, 60], [680, 110]].forEach(([x, h], k) => L94.bar(x, 640, 90, h, bg - 0.2 + k * 0.15, { w: 5, op: 0.25 }));
+WB.text('model', 280, 660, md - 0.1, { align: 'center', size: 48, cls: 'accent' });
+WB.text('the rest', 590, 660, bg + 0.4, { align: 'center', size: 44, color: mu });
+// tokens: the little pieces of text a model reads and writes
+const tk = A('tokens,'), lp = A('little'), rd = A('reads'), wr = A('writes.');
+L94.coin(1010, 280, 46, A('charge') - 0.2, { w: 6 });
+WB.text('per token', 1010, 340, tk + 0.1, { align: 'center', size: 40, color: mu });
+const IN = ['the', 'lit', 'tle', 'pie', 'ces'];
+let x = 1120; IN.forEach((s, k) => { const c = L94.chip(x, 250, s, lp - 0.2 + k * 0.15); x += c.w + 12; });
+WB.arrow(1400, 340, 1400, 440, rd - 0.3, 0.35, { w: 6, head: 20 });
+WB.text('reads', 1480, 360, rd - 0.1, { size: 40, color: mu });
+DRAW.box(1240, 450, 320, 120, '', A('model', 15) - 0.4, { w: 7 });
+WB.text('model', 1400, 478, A('model', 15) - 0.2, { align: 'center', size: 48 });
+WB.arrow(1400, 580, 1400, 680, wr - 0.4, 0.35, { w: 6, head: 20 });
+WB.text('writes', 1480, 600, wr - 0.2, { size: 40, color: mu });
+x = 1250; ['an', 'swer'].forEach((s, k) => { const c = L94.chip(x + 30, 700, s, wr + 0.1 + k * 0.15); x += c.w + 12; });
+MARK.T = T; const MK = WB.group();
+MARK.hl(210, 250, 140, 400, A('Providers') - 0.2, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(1110, 240, 560, 84, lp + 0.9, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: tokens per question (5 chunks + question in, answer out) and per day.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu;
+const W = SC.work('example: the model', A('model.') - 0.5, { gap: 92 });
+// the model
+const md = A('model.') - 0.2;
+SC.robot(460, 610, 1.6, md, { w: 6 });
+WB.text('model', 680, 520, md + 0.5, { align: 'center', size: 44, color: mu });
+// in: five chunks of 400 tokens, plus the question and instructions
+const ch = A('five') - 0.2;
+[0, 1, 2, 3, 4].forEach((k) => { WB.rect(110 + k * 106, 200, 92, 70, ch + k * 0.12, 0.25, { w: 6 }); });
+WB.text('5 chunks × 400', 360, 290, A('four') - 0.2, { align: 'center', size: 40, color: mu });
+const pl = A('plus') - 0.1;
+WB.text('+', 660, 196, pl, { size: 60 });
+WB.rect(700, 200, 110, 70, pl + 0.2, 0.3, { w: 6 });
+WB.fill(704, 204, 102, 62, pl + 0.5, 0.3, 'var(--tint)', { opacity: 0.4 });
+WB.text('?', 755, 202, pl + 0.4, { align: 'center', size: 52, dur: 0.15 });
+WB.text('question', 755, 290, A('question', 18) - 0.2, { align: 'center', size: 36, color: mu });
+const tin = A('twenty-three') - 0.4;
+WB.path(`M140 350 Q140 380 170 380 L430 380 Q460 380 460 410 Q460 380 490 380 L770 380 Q800 380 800 350`, tin - 0.3, 0.6, { w: 5, color: mu });
+WB.arrow(460, 418, 460, 452, tin + 0.2, 0.25, { w: 6, head: 16 });
+WB.text('in', 400, 404, tin + 0.3, { align: 'center', size: 44 });
+// out: the answer, about 300 tokens
+const ou = A('answer') - 0.2;
+WB.arrow(570, 640, 640, 700, ou, 0.3, { w: 6, head: 18 });
+WB.poly([[640, 710], [840, 710], [840, 800], [700, 800], [670, 836], [672, 800], [640, 800]], ou + 0.2, 0.5, { w: 6, closed: true, amp: 0.8 });
+[0, 1, 2].forEach((k) => WB.line(664, 732 + k * 22, k === 2 ? 760 : 816, 732 + k * 22, ou + 0.6 + k * 0.1, 0.15, { w: 4, color: mu }));
+WB.text('out', 690, 630, A('out.') - 0.2, { align: 'center', size: 44 });
+// per day: the robot's work repeated, a stack of token pages
+const pd = A('Times') - 0.1;
+[0, 1, 2, 3, 4, 5].forEach((k) => WB.rect(110 + k * 14, 730 - k * 12, 120, 90, pd + k * 0.1, 0.2, { w: 4, color: mu }));
+WB.text('every day', 190, 830, pd + 0.6, { align: 'center', size: 36, color: mu });
+// the working
+W.line(0, '5 chunks × 400 tokens', A('five') - 0.1);
+W.line(1, '+ 300 question & instructions', A('plus') - 0.1, { size: 44 });
+W.line(2, '= 2,300 tokens in', A('twenty-three') - 0.1);
+W.line(3, '+ 300 tokens out', A('three', 31) - 0.3);
+W.line(4, '≈ 2,600 tokens / question', A('two') - 0.1);
+W.line(5, '× 6,000 questions / day', A('Times') - 0.1);
+const r6 = W.line(6, '≈ 16 million tokens / day', A('sixteen') - 0.1, { cls: 'accent', size: 56 });
+SC.under(r6, A('day.') + 0.3, { color: 'var(--accent)', w: 6 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(930, 380, 720, 96, A('hundred', 23));   // twenty-three hundred tokens in: that row
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

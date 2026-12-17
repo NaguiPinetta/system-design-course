@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17 (cut from s16): checklist line five, the shared things. Two paths, the weekly import (top) and the
+// question service (bottom), both use one store and one allowance (arrows from both into both). What protects
+// questions: a shield on the question path, and a "?" until it is drawn.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu, F = SC.fader();
+SC.clipboard(-3, 4, { skip: [4] });
+const LINE = SC.clipLine(4, 0.3, T - 1.2);
+const R = F.group(T - 0.8, 0, 0.6);
+const sh = A('shared') - 0.3;
+WB.rect(860, 170, 330, 100, sh, 0.4, R.o({ w: 6 }));
+R.text('weekly import', 1025, 196, sh + 0.3, { align: 'center', size: 42 });
+WB.rect(860, 620, 330, 100, sh + 0.5, 0.4, R.o({ w: 6 }));
+R.text('question service', 1025, 646, sh + 0.8, { align: 'center', size: 40 });
+// every store and allowance both paths use
+const st = A('store') - 0.3, al = A('allowance') - 0.3, bp = A('both') - 0.2;
+DRAW.db(1640, 170, 170, 80, st, R.o({ w: 6 }));
+R.text('store', 1640, 285, st + 0.4, { align: 'center', size: 42 });
+const nd = DRAW.gauge(1640, 690, 85, al, R.o({ w: 6 }));
+R.text('allowance', 1640, 712, al + 0.5, { align: 'center', size: 42 });
+WB.arrow(1200, 220, 1540, 220, bp, 0.3, R.o({ w: 5, head: 18 }));
+WB.arrow(1200, 245, 1545, 640, bp + 0.2, 0.35, R.o({ w: 5, head: 18 }));
+WB.arrow(1200, 645, 1540, 250, bp + 0.4, 0.35, R.o({ w: 5, head: 18 }));
+WB.arrow(1200, 670, 1530, 670, bp + 0.6, 0.3, R.o({ w: 5, head: 18 }));
+R.text('both paths', 1025, 420, A('paths') - 0.2, { align: 'center', size: 46, color: mu });
+// what protects questions?
+const pq = A('protects') - 0.3;
+SC.shield(950, 800, 1.1, pq, R.o({ w: 7, color: 'var(--accent)' }));
+R.text('protects questions?', 1030, 772, pq + 0.3, { size: 44, cls: 'accent' });
+MARK.T = T; const H_ = MARK.hl;
+H_(1530, 140, 220, 190, st - 0.1, { hold: 0.6, opacity: 0.3 });
+H_(1530, 590, 220, 170, al - 0.1, { hold: 0.6, opacity: 0.3 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); SC.lineOut(LINE, t, T);
+  nd.setAttribute('transform', 'rotate(' + (100 * prog(t, bp, 1.5, 'inOutCubic') * (1 - prog(t, T - 0.8, 0.6))).toFixed(1) + ' 1640 690)'); }});
+</script></body></html>

@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04 (cut from s03): the assistant and its card clear, the prompt's lines dim, and one new line is added
+// at the bottom of the prompt. On the right, what it asks: for each step, a crash right after it (a bolt after
+// every step) and the same message processed twice (twin envelopes into every step).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu, F = SC.fader();
+const PX = 100, PY = 130, PW = 900, PH = 730, LX = PX + 110;
+// ---- s03's end state
+WB.rect(PX, PY, PW, PH, -3, 0.5, { w: 7 });
+WB.text('prompt', PX + 30, PY - 70, -3, { size: 48, dur: 0.1 });
+const dimAt = A('add') - 0.1;
+const L = F.group(dimAt, 0.4, 0.8);
+WB.poly([[PX + 40, 175], [PX + 80, 200], [PX + 40, 225]], -3, 0.3, L.o({ w: 6, closed: true, amp: 0.4 }));
+L.text('what starts the job', LX, 170, -3, { size: 46, dur: 0.1 });
+L.text('#', PX + 60, 270, -3, { align: 'center', size: 56, dur: 0.1 });
+L.text('the numbers', LX, 270, -3, { size: 46, dur: 0.1 });
+['changes a day', 'biggest burst', 'embedding limit'].forEach((s, k) => { const y = 350 + k * 70;
+  WB.circle(LX + 20, y + 28, 7, -3, 0.12, L.o({ w: 6 }));
+  L.text(s, LX + 50, y, -3, { size: 42, color: mu, dur: 0.1 });
+  WB.line(LX + 470, y + 50, LX + 600, y + 50, -3, 0.2, L.o({ w: 4, color: mu }));
+  L.text('?', LX + 535, y - 2, -3, { align: 'center', size: 46, dur: 0.1 }); });
+SC.queue(PX + 25, 592, 60, 40, 2, -3, L.o({ w: 5 }));
+L.text('queue promises', LX, 575, -3, { size: 46, dur: 0.1 });
+L.text('if unsure:', LX + 40, 650, -3, { size: 42, color: mu, dur: 0.1 });
+L.text('at least once', LX + 260, 650, -3, { size: 46, cls: 'accent', dur: 0.1 });
+const out = A('add') - 0.3;
+const R = F.group(out, 0, 0.6);
+WB.arrow(1030, 400, 1280, 300, -3, 0.3, R.o({ w: 5, head: 18 }));
+SC.bot(1400, 260, 1.1, -3, R.o({ w: 6 }));
+WB.arrow(1400, 340, 1400, 410, -3, 0.25, R.o({ w: 5, head: 16 }));
+SC.card(1230, 430, 420, 400, -3, R.o({ w: 6, lines: 5 }));
+R.text('job template', 1440, 434, -3, { align: 'center', size: 40, dur: 0.1 });
+[0, 1].forEach((k) => SC.dashArrow(1240, 560 + k * 92, LX + 620, 380 + k * 70, -3, 0.4, R.o({ w: 4, head: 16 })));
+R.text('traced', 1100, 650, -3, { align: 'center', size: 40, color: mu, dur: 0.1 });
+WB.poly([[1690, 720], [1790, 720], [1820, 750], [1790, 780], [1690, 780]], -3, 0.3, R.o({ w: 5, closed: true, amp: 0.5 }));
+WB.circle(1710, 750, 6, -3, 0.1, R.o({ w: 5 }));
+WB.line(1652, 750, 1688, 750, -3, 0.2, R.o({ w: 4 }));
+R.text('labelled', 1755, 795, -3, { align: 'center', size: 40, color: mu, dur: 0.1 });
+// ---- one new instruction at the bottom of the prompt
+const on = A('one') - 0.2;
+WB.line(PX + 30, 735, PX + PW - 30, 735, on, 0.4, { w: 4, color: mu });
+WB.text('+', PX + 60, 752, on + 0.2, { align: 'center', size: 56, dur: 0.1 });
+WB.text('for each step:', LX, 755, A('instruction') - 0.2, { size: 50, cls: 'accent' });
+WB.fill(PX + 20, 745, PW - 40, 92, A('more') - 0.2, 0.6, 'var(--tint)', { opacity: 0.3 });
+WB.text('crash? twice?', LX + 340, 760, A('For') + 0.3, { size: 46 });
+// ---- on the right: the steps, a crash right after each, the same message twice
+const fe = A('For') - 0.2, BX = [1110, 1300, 1490, 1680], BY = 250, BW = 140, BH = 90;
+WB.text('for each step', 1450, 130, fe, { align: 'center', size: 52 });
+BX.forEach((x, k) => { WB.rect(x - BW / 2, BY, BW, BH, fe + 0.2 + k * 0.2, 0.35, { w: 6 });
+  if (k) WB.arrow(x - 190 + BW / 2 + 6, BY + BH / 2, x - BW / 2 - 6, BY + BH / 2, fe + 0.15 + k * 0.2, 0.15, { w: 4, head: 14 }); });
+const cr = A('crashes') - 0.4, ra = A('after');
+BX.forEach((x, k) => SC.bolt(x + 70, 420, 0.75, cr + k * 0.35, { w: 6 }));
+WB.text('crash right after it?', 1450, 490, ra - 0.1, { align: 'center', size: 46 });
+const sm = A('same') - 0.3, tw = A('twice.');
+BX.forEach((x, k) => { SC.env(x - 60, 610, 54, 38, sm + k * 0.25, { w: 4 }); SC.env(x + 6, 610, 54, 38, tw - 0.5 + k * 0.15, { w: 4 }); });
+WB.text('processed twice?', 1450, 680, tw - 0.3, { align: 'center', size: 46 });
+// arrows: the new line points at the right-hand questions
+WB.arrow(PX + PW + 20, 790, 1180, 740, A('processed') - 0.2, 0.4, { w: 5, head: 18 });
+MARK.T = T; const H_ = MARK.hl;
+H_(1020, 370, 820, 180, ra + 0.6, { hold: 0.8, opacity: 0.2 });
+H_(PX + 20, 150, PW - 40, 560, A('than') - 0.1, { hold: 0.7, opacity: 0.12 });
+H_(1020, 230, 820, 140, A('say') - 0.1, { hold: 0.7, opacity: 0.2 });
+H_(1020, 370, 820, 110, A('worker') - 0.2, { hold: 0.5, opacity: 0.25 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

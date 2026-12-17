@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the queue board with two dials, how fast work arrives and how fast workers finish. Below, two charts
+// of the queue's length over time: arrivals below the finish pace (it rises, then drains to nothing) and above
+// it (a straight climb by the difference, step by step every second, off the top: forever).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu, B = SC.QB;
+const BD = SC.board({ tube: 0.15, docs: 0.35, gear: 0.6 }, { dur: 0.4 });
+WB.text('queue', B.tx + B.tw / 2, 200, 0.5, { align: 'center', size: 52 });
+const TOK = WB.group();
+const row = SC.qrow(TOK, 12, B.front, B.cy, B.step);
+const inN = SC.stream(TOK, 6, 330, B.cy, 490, B.cy, 0.6, 0.5), out = SC.stream(TOK, 3, 1290, B.cy, 1430, B.cy, 0.6, 0.9);
+// two numbers: two dials
+const two = A('two');
+WB.text('?', 405, 120, two, { align: 'center', size: 64, dur: 0.2 }); WB.text('?', 1370, 120, two + 0.3, { align: 'center', size: 64, dur: 0.2 });
+const ar = A('arrives,'), fi = A('finish');
+const NA = DRAW.gauge(405, 260, 64, A('How') - 0.2, { w: 6, label: 'arrive', size: 38 });
+const NF = DRAW.gauge(1370, 260, 64, A('fast', 6) - 0.2, { w: 6, label: 'finish', size: 38 });
+// the charts: queue length over time
+const L = { x: 160, y: 590, w: 680, h: 250 }, R = { x: 1080, y: 590, w: 680, h: 250 };
+const bl = A('below'), ab = A('above');
+SC.axes(L.x, L.y, L.w, L.h, bl - 0.6);
+WB.text('queue length', L.x + 16, L.y - 50, bl - 0.3, { size: 36, color: mu });
+WB.text('time', L.x + L.w - 40, L.y + L.h + 4, bl - 0.1, { align: 'center', size: 36, color: mu });
+WB.text('below', L.x + L.w / 2 + 60, L.y - 10, bl, { align: 'center', size: 44 });
+const dr = A('drains');
+SC.curve([[L.x + 10, L.y + L.h - 6], [L.x + 90, L.y + 150], [L.x + 170, L.y + 80], [L.x + 250, L.y + 70], [L.x + 330, L.y + 130], [L.x + 420, L.y + 210], [L.x + 480, L.y + L.h - 8], [L.x + L.w - 40, L.y + L.h - 8]],
+  A('any') - 0.4, 2.2, { w: 7 });
+WB.text('drains', L.x + 520, L.y + L.h - 70, dr + 0.3, { size: 40, color: mu });
+SC.axes(R.x, R.y, R.w, R.h, ab - 0.7);
+WB.text('queue length', R.x + 16, R.y - 50, ab - 0.4, { size: 36, color: mu });
+WB.text('time', R.x + R.w - 40, R.y + R.h + 4, ab - 0.2, { align: 'center', size: 36, color: mu });
+WB.text('above', R.x + R.w / 2 + 60, R.y - 10, ab, { align: 'center', size: 44 });
+// climbing in steps: one step a second, each one the difference
+const gr = A('grows'), df = A('difference,'), ev = A('every'), fo = A('forever.');
+const ST = 6, sx = (R.w - 200) / ST, sy = (R.h - 60) / ST;
+const steps = []; for (let k = 0; k <= ST; k++) { const x = R.x + 10 + k * sx, y = R.y + R.h - 8 - k * sy; steps.push([x, y], [x + sx, y]); }
+SC.curve(steps.slice(0, -1).map(([x, y], i) => [x, i % 2 ? y : y]).concat([[R.x + 10 + ST * sx, R.y + R.h - 8 - ST * sy]]), gr - 0.2, (fo - gr) + 0.3, { w: 7, amp: 0.4 });
+// zoom on one step: its rise is the difference
+const k0 = 2, dx0 = R.x + 10 + (k0 + 1) * sx, dy0 = R.y + R.h - 8 - k0 * sy;
+WB.fill(dx0 - 6, dy0 - sy - 6, 26, sy + 12, df - 0.2, 0.3, 'var(--tint)', { opacity: 0.6 });
+WB.text('difference', dx0 + 40, dy0 - 10, df - 0.1, { size: 40, cls: 'accent' });
+WB.arrow(R.x + 10 + ST * sx + 10, R.y + R.h - 18 - ST * sy, R.x + R.w - 20, R.y - 30, fo - 0.1, 0.4, { w: 7, head: 20, color: 'var(--accent)' });
+WB.text('forever', R.x + R.w - 70, R.y + 70, fo + 0.2, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(L.x + 30, L.y + 60, 420, 190, A('again.') + 0.1, { hold: 0.8, parent: MK });
+MARK.hl(1290, 170, 170, 140, A('workers', 10) - 0.1, { hold: 0.6, parent: MK });   // the finish dial
+MARK.hl(1450, 280, 170, 170, A('it.', 12) - 0.1, { hold: 0.6, parent: MK });       // the worker
+MARK.hl(320, 280, 180, 170, A('If', 15) - 0.1, { hold: 0.5, parent: MK });          // the arrive dial
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  if (BD.gear) SC.spin(BD.gear, t * 90);
+  // dials: the needle starts low-left; rotate to raise it
+  const ra = keys(t, [[0, 0], [ar, 0], [ar + 0.6, 70], [bl - 0.2, 70], [bl + 0.4, 45], [ab - 0.2, 45], [ab + 0.4, 135], [T, 140]]);
+  const rf = keys(t, [[0, 0], [fi - 0.2, 0], [fi + 0.4, 90], [T, 90]]);
+  NA.setAttribute('transform', `rotate(${ra.toFixed(1)} 405 260)`); NF.setAttribute('transform', `rotate(${rf.toFixed(1)} 1370 260)`);
+  const n = keys(t, [[0, 0], [0.6, 4], [bl - 0.2, 6], [dr + 1.2, 0], [ab, 0], [T, 12, 'linear']]);
+  row.set(n);
+  inN(t, 0.8, T); out(t, 1.0, T);
+}});
+</script></body></html>

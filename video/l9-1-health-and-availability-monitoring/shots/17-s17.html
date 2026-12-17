@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: the course pipeline strip (document path, question path). Two synthetic-check robots below it, one
+// by the question path, one by the sources; many small checks in the middle dim: worth less than these two.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage'));
+const T = NARR.words('s17').duration, mu = SC.mu;
+const n = ['docLabel', 'qLabel', 'sources', 'collect', 'clean', 'chunk', 'embed', 'index', 'vec', 'retrieve', 'ask', 'answer', 'ret'];
+const S = STRIP.make(Object.fromEntries(n.map((k, i) => [k, 0.2 + i * 0.13])), { d: 0.6 });
+WB.seed(171);
+// two synthetic checks: two robots
+const tw = A('two'), sy = A('synthetic');
+SC.robot(1560, 860, tw - 0.2, { s: 0.8, w: 6 });
+SC.dashArrow(1620, 700, 1720, 560, tw + 0.5, 0.4, { w: 5, color: mu });
+SC.robot(240, 860, sy - 0.1, { s: 0.8, w: 6 });
+SC.dashArrow(240, 680, 170, 420, sy + 0.6, 0.4, { w: 5, color: mu });
+// all the rest: many small checks in the middle, which dim
+const rs = A('rest.'), al = A('all');
+const R = WB.group(), RE = [];
+[...Array(14)].forEach((_, k) => { const x = 520 + (k % 7) * 130, y = 680 + Math.floor(k / 7) * 100, t0 = al - 0.9 + k * 0.06;
+  WB.rect(x, y, 70, 60, t0, 0.2, { w: 4, color: mu, parent: R }); SC.tick(x + 14, y + 30, t0 + 0.15, { w: 4, s: 0.6, color: mu, parent: R }); });
+const wm = A('worth'), mo = A('more');
+const g1 = SC.glow(1440, 640, 240, 240), g2 = SC.glow(120, 640, 240, 240);
+MARK.T = T; const MK = WB.group();
+MARK.hl(60, 630, 1800, 250, rs + 0.5, { hold: 0.6, opacity: 0.14, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  R.style.opacity = 1 - 0.65 * prog(t, rs - 0.2, 0.6);
+  g1.style.opacity = g2.style.opacity = 0.25 * prog(t, mo - 0.2, 0.5);
+}});
+</script></body></html>

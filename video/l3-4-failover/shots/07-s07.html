@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s07: the heartbeat trade-off. A slider from quick to slow; quick: a brief hiccup triggers a needless
+// switch; slow: the server stays down for a long stretch before anyone declares it.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu;
+// heading and slider
+const to = A('trade-off.');
+WB.text('declare failure after…', 960, 50, 0.3, { align: 'center', size: 56, cps: 26 });
+WB.line(620, 210, 1300, 210, to - 0.6, 0.5, { w: 6 });
+WB.text('quick', 500, 182, to - 0.2, { align: 'center', size: 44 });
+WB.text('slow', 1420, 182, to + 0.1, { align: 'center', size: 44 });
+const KN = WB.group(); WB.circle(0, 0, 22, to - 0.1, 0.3, { w: 7, parent: KN });
+const kq = WB.text('?', 960, 236, A('needs') + 0.2, { align: 'center', size: 56, color: mu, dur: 0.2 });
+// row 1: too quickly
+const q0 = A('quickly,');
+WB.text('too quickly', 110, 330, q0 - 0.3, { size: 44 });
+const X1 = (t) => 400 + (t - q0) * 340, Y1 = 470;
+WB.path(WB.roughD([[400, Y1], [1700, Y1]], 1), q0, (1700 - 400) / 340, { w: 5, color: mu, ease: 'linear' });
+const blip = (x, y, t0) => WB.poly([[x - 22, y], [x - 10, y - 26], [x, y + 34], [x + 10, y - 60], [x + 22, y]], t0, 0.18, { w: 6, amp: 0.4 });
+for (let x = 470; x < 1700; x += 110) { if (Math.abs(x - 910) < 30) continue; blip(x, Y1, q0 + (x - 400) / 340); }
+const hc = A('hiccup');
+WB.text('?', 910, Y1 - 110, hc - 0.2, { align: 'center', size: 56, color: mu, dur: 0.15 });
+WB.line(980, Y1 - 120, 980, Y1 + 50, A('causes') - 0.1, 0.25, { w: 7, color: 'var(--accent)' });
+WB.text('needless switch', 1000, Y1 + 60, A('needless') - 0.1, { size: 44 });
+// row 2: too long
+const w0 = A('Wait');
+WB.text('too long', 110, 600, w0 - 0.1, { size: 44 });
+const r2 = A('long,'), X2 = (t) => 400 + (t - r2) * 300, Y2 = 740, stopX = 800, decl = 1560;
+WB.path(WB.roughD([[400, Y2], [1700, Y2]], 1), r2, (1700 - 400) / 300, { w: 5, color: mu, ease: 'linear' });
+for (let x = 470; x < stopX; x += 110) blip(x, Y2, r2 + (x - 400) / 300);
+const dz = WB.group();
+const down = SC.glow(stopX, Y2 - 90, 1, 90, dz, 4);
+const tDecl = r2 + (decl - 400) / 300;
+WB.line(decl, Y2 - 130, decl, Y2 + 40, tDecl - 0.1, 0.25, { w: 7, color: 'var(--accent)' });
+WB.text('down', (stopX + decl) / 2, Y2 + 20, Math.max(A('down') - 0.1, r2 + ((stopX + decl) / 2 - 400) / 300), { align: 'center', size: 48 });
+WB.arrow(stopX + 10, Y2 + 110, decl - 10, Y2 + 110, tDecl + 0.1, 0.6, { w: 5, head: 18 });
+WB.arrow(decl - 10, Y2 + 110, stopX + 10, Y2 + 110, tDecl + 0.4, 0.6, { w: 5, head: 18 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const kx = keys(t, [[0, 960], [q0 - 0.4, 960], [q0 + 0.2, 700], [w0 - 0.2, 700], [r2, 1220], [A('needs') - 0.4, 1220], [A('needs') + 0.4, 960]]);
+  KN.setAttribute('transform', `translate(${kx.toFixed(1)} 210)`);
+  kq.style.opacity = prog(t, A('needs') + 0.2, 0.3);
+  const w = Math.max(0, Math.min(decl, X2(t)) - stopX);
+  down.setAttribute('width', w.toFixed(1)); down.style.opacity = 0.3;
+}});
+</script></body></html>

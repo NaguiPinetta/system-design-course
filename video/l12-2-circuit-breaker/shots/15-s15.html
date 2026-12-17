@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: the breaker's state on the dashboard. A big screen: the switch, "breaker: open", and a timeline whose
+// open bar grows past "5 min"; then an alert bell rings: a symptom, people are getting fallbacks.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(1515);
+const T = NARR.words('s15').duration, mu = S12.mu, ac = 'var(--accent)', NS = 'http://www.w3.org/2000/svg';
+WB.rect(240, 130, 1440, 640, 0.3, 0.8, { w: 7 });
+WB.line(960, 770, 960, 820, 0.9, 0.2, { w: 7 }); WB.line(860, 830, 1060, 830, 1.0, 0.2, { w: 7 });
+WB.text('dashboard', 960, 150, A('dashboard.') - 0.3, { align: 'center', size: 46, color: mu });
+// the state
+const st = A('state') - 0.3;
+const S = S12.sw(520, 340, 150, st, { stub: 50 });
+WB.text('breaker: open', 520, 400, A('state') + 0.1, { align: 'center', size: 46 });
+// the timeline: open for more than five minutes
+const op = A('“Open') - 0.2;
+WB.line(320, 600, 1080, 600, op - 0.6, 0.5, { w: 4, color: mu });
+WB.text('time', 1100, 580, op - 0.3, { size: 36, color: mu });
+const bar = document.createElementNS(NS, 'rect'); Object.entries({ x: 420, y: 560, height: 40, fill: 'var(--accent)' }).forEach(([k, v]) => bar.setAttribute(k, v)); bar.style.opacity = 0.35; WB.group().appendChild(bar);
+WB.text('open', 470, 500, op, { align: 'center', size: 40 });
+WB.line(880, 540, 880, 640, A('five') - 0.2, 0.3, { w: 6 });
+WB.text('5 min', 880, 650, A('five') - 0.1, { align: 'center', size: 44 });
+// the alert
+const BG = WB.group(), al = A('alert,') - 0.2;
+S12.bell(1380, 360, 2.2, al, { w: 7, ring: true, parent: BG, color: ac });
+WB.text('alert', 1380, 470, al + 0.3, { align: 'center', size: 46 });
+WB.text('symptom', 1380, 540, A('symptom.') - 0.1, { align: 'center', size: 42, color: mu });
+// people are getting fallbacks
+[1270, 1380, 1490].forEach((x, k) => { DRAW.person(x, 750, A('People') - 0.3 + k * 0.2, { s: 0.5, w: 5 }); DRAW.doc(x + 26, 676, 32, 42, A('fallbacks.') - 0.2 + k * 0.15, { w: 4, lines: 1 }); });
+MARK.T = T; const MK = WB.group();
+MARK.hl(280, 290, 480, 170, A('state') + 0.6, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(1220, 600, 340, 160, A('fallbacks.') + 0.4, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  S12.lever(S, [[0, 0], [A('state') + 0.2, -34]], t, 0.3);
+  bar.setAttribute('width', 600 * prog(t, op, 1.8, 'linear'));
+  const r = 10 * Math.sin((t - al) * 18) * prog(t, al + 0.5, 0.2) * (1 - prog(t, al + 2.4, 0.4)) + 8 * Math.sin((t - al) * 18) * prog(t, A('fallbacks.') + 0.8, 0.2);
+  BG.setAttribute('transform', `rotate(${r.toFixed(1)} 1380 290)`);
+}});
+</script></body></html>

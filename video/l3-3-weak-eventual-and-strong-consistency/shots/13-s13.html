@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: a middle ground between eventual and strong, narrower than strong: after I change something I see my
+// change; other people see it a bit later, and that's fine.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = S3.mu;
+// the line from weak to strong, with the three office pictures
+const LY = 290, XS = [400, 960, 1520], kinds = ['rumour', 'news', 'meet'], names = ['weak', 'eventual', 'strong'];
+WB.line(300, LY, 1620, LY, A('Now,') - 0.2, 0.6, { w: 6 });
+XS.forEach((x, i) => { const t0 = A('Now,') + 0.2 + i * 0.25;
+  WB.line(x, LY - 16, x, LY + 16, t0, 0.15, { w: 6 });
+  S3.ICON[kinds[i]](x, 170, t0 + 0.1, { s: 0.8 });
+  WB.text(names[i], x, LY + 24, t0 + 0.2, { align: 'center', size: 44 }); });
+// the middle ground
+const mg = A('middle');
+WB.circle(1240, LY, 16, mg - 0.2, 0.3, { w: 9, color: 'var(--accent)' });
+WB.text('middle ground', 1240, 180, mg + 0.1, { align: 'center', size: 46 });
+// narrower than strong: an arrow back from strong towards the middle ground
+WB.path(`M1500 ${LY + 90} Q1380 ${LY + 150} 1270 ${LY + 90}`, A('narrower') - 0.2, 0.5, { w: 6 });
+WB.poly([[1290, LY + 82], [1268, LY + 90], [1282, LY + 112]], A('narrower') + 0.3, 0.15, { w: 6, amp: 0.4 });
+WB.text('narrower', 1385, LY + 140, A('narrower') + 0.1, { align: 'center', size: 42, color: mu });
+WB.circle(1520, LY + 58, 104, A('strong') - 0.2, 0.6, { ry: 36, w: 6, amp: 3 });
+// I change something and I see my change
+const i0 = A('They');
+DRAW.person(330, 850, i0 - 0.2, { w: 7 });
+WB.text('I', 250, 690, A('I', 0) - 0.1, { align: 'center', size: 56 });
+DRAW.doc(480, 650, 130, 170, A('need', 17) - 0.1, { w: 6 });
+const ch = A('change', 0);
+WB.fill(486, 690, 118, 124, ch, 0.5, 'var(--tint)', { opacity: 0.35 });
+WB.arrow(400, 720, 470, 720, ch - 0.2, 0.25, { w: 5, head: 16 });
+S3.bubble(220, 480, 200, 96, A('see', 0) - 0.4, { tail: 'l' });
+WB.text('new', 320, 498, A('see', 0) - 0.1, { align: 'center', size: 52 });
+DRAW.tick(440, 500, A('change.', 26) + 0.2, { w: 8 });
+S3.dashLine(960, 470, 960, 860, A('Other') - 0.4, 0.5, { w: 4, color: mu });
+// other people see it a bit later; that's fine
+const o0 = A('Other');
+[1240, 1500].forEach((x, k) => DRAW.person(x, 850, o0 - 0.1 + k * 0.2, { w: 7 }));
+const bubs = [1240, 1500].map((x, k) => { S3.bubble(x - 90, 520, 180, 90, A('see', 27) - 0.3 + k * 0.15, { tail: 'l' });
+  const sw = S3.swap(x, 534, ['old', 'new'], A('see', 27) + k * 0.15, 'old', { size: 50 });
+  sw.at(A('later.') + 0.2 + k * 0.25, 'new'); return sw; });
+const LS = S3.stopwatch(1740, 600, 46, A('bit') - 0.3, { w: 6 });
+WB.text('a bit later', 1740, 670, A('later.') - 0.1, { align: 'center', size: 42, color: mu });
+DRAW.tick(1740, 770, A('fine.') - 0.2, { w: 9, color: 'var(--accent)' });
+WB.text('fine', 1740, 800, A('fine.'), { align: 'center', size: 46 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-28 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(1100, 150, 540, 330, A('actually'), { opacity: 0.3 });   // what people actually need: the middle ground, narrower than strong
+H_(200, 460, 440, 420, A('something,'), { opacity: 0.3 });   // after I change something: me and my document
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  bubs.forEach((b) => b.apply(t));
+  LS.setAttribute('transform', `rotate(${(240 * prog(t, A('bit'), 2.5, 'inOutSine')).toFixed(1)} 1740 600)`);
+}});
+</script></body></html>

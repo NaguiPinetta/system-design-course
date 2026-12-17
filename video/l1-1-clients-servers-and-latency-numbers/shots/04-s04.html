@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(104);
+const T = NARR.words('s04').duration, mu = 'var(--muted)';
+// heading
+const ro = A('roles,');
+WB.text('roles, not machines', 960, 46, ro - 0.1, { align: 'center', size: 64 });
+WB.line(700, 132, 1220, 132, A('machines.') + 0.4, 0.5, { w: 5, color: mu });
+// phase A: two roles, and a machine that is not what they name
+const PA = S.layer();
+const cT = S.tag('client', 600, 260, A('client') - 0.2), sT = S.tag('server', 940, 260, A('server') - 0.2);
+DRAW.server(1340, 180, 260, 76, A('machines.') - 0.5, PA.o()); DRAW.server(1340, 266, 260, 76, A('machines.') - 0.3, PA.o());
+DRAW.cross(1470, 260, 120, A('not') + 0.1, PA.o({ w: 9, color: mu }));
+// phase B: our pipeline
+const PB = S.layer();
+const rt = A('retrieval'), ch = A('chat'), ix = A('index,'), lm = A('language');
+S.pipeParts({ ret: rt - 0.2, chat: ch - 0.5, idx: ix - 0.5, mdl: lm - 0.4 }, PB);
+const H = S.HOPS;
+WB.arrow(...H[0][0], ...H[0][1], A('serves') - 0.2, 0.4, PB.o({ w: 5 }));
+WB.arrow(...H[5][0], ...H[5][1], A('window.') + 0.2, 0.4, PB.o({ w: 5 }));
+WB.arrow(...H[1][0], ...H[1][1], ix - 0.4, 0.4, PB.o({ w: 5 }));
+WB.arrow(...H[3][0], ...H[3][1], lm - 0.3, 0.4, PB.o({ w: 5 }));
+// a second client tag for the model
+const c2 = S.tag('client', 1250, 640, A('client', 34) - 0.1);
+const sm = A('Same program');
+WB.fill(746, 366, 348, 128, sm - 0.2, 0.6, 'var(--tint)', { opacity: 0.35, parent: PB.g });
+const tw = WB.text('two roles', 920, 530, A('two') - 0.1, { align: 'center', size: 52, cls: 'accent' });
+const dq = S.dot(12);
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(500, 200, 560, 120, A('important')); H_(520, 220, 170, 80, A('client')); H_(860, 220, 170, 80, A('server')); H_(746, 366, 348, 128, A('moment,')); H_(480, 280, 170, 80, A('roles.', 40));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const pa = A('In') - 0.2;
+  PA.set(1 - prog(t, pa, 0.5, 'inOutCubic'));
+  // tags travel to the jobs the retrieval step does
+  const mv = (T0, a, b) => { const p = prog(t, T0, 0.8, 'inOutCubic'); return [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p]; };
+  sT.at(...mv(A('serves') - 0.3, [940, 260], [560, 320]));
+  cT.at(...(t < A('client', 25) - 0.5 ? ((q) => [q[0], q[1] - 88 * Math.min(1, 2.2 * Math.sin(Math.PI * prog(t, A('In'), 0.8, 'inOutCubic')))])(mv(A('In'), [600, 260], [1180, 250])) : mv(A('client', 25) - 0.5, [1180, 250], [1250, 220])));
+  // both tags lean on the same box when the scene says it
+  const pulse = 1 + 0.08 * Math.sin(Math.PI * prog(t, A('two'), 0.6));
+  [sT, cT, c2].forEach((g) => g.g.setAttribute('transform', g.g.getAttribute('transform').replace(/ scale\([^)]*\)/, '') + ` scale(${pulse.toFixed(3)})`));
+  // requests flowing: chat -> retrieval, retrieval -> index, retrieval -> model
+  const legs = [[A('serves'), H[0]], [A('window.') + 0.4, H[5]], [ix - 0.1, H[1]], [lm, H[3]]];
+  const leg = legs.find(([s0]) => t > s0 && t < s0 + 0.9);
+  if (leg) dq.set(...S.along(leg[1], (t - leg[0]) / 0.9)); else {
+    const u = (t - (sm + 0.5)) % 3.6, k = Math.floor(u / 0.9), hop = [H[0], H[1], H[3], H[5]][k];
+    dq.set(...S.along(hop || H[0], (u % 0.9) / 0.9), t > sm + 0.5);
+  }
+}});
+</script></body></html>

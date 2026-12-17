@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: each chunk's embedding, 4 KB; 1.6 GB of vectors, plus text, doubled: about 4 or 5 GB.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu;
+const W = SC.work('example: storage', -3, { gap: 92 });
+W.line(0, '400,000 chunks', 0.1, { color: mu, dur: 0.4 });
+// phase A: one chunk gets an embedding, numbers of 4 bytes
+const PA = SC.layer();
+const c0 = A('chunk') - 0.3;
+WB.rect(100, 220, 160, 90, c0, 0.4, PA.o({ w: 6 }));
+PA.text('chunk', 180, 240, c0 + 0.3, { align: 'center', size: 40 });
+WB.arrow(270, 265, 350, 265, A('embedding') - 0.3, 0.3, PA.o({ w: 5, head: 18 }));
+const em = A('embedding');
+for (let k = 0; k < 7; k++) WB.rect(370 + k * 60, 225, 52, 80, em + k * 0.06, 0.2, PA.o({ w: 5 }));
+PA.text('…', 790, 230, em + 0.5, { size: 64, color: mu });
+PA.text('≈ 1,000 numbers', 600, 150, A('thousand') - 0.1, { align: 'center', size: 44, color: mu });
+const fb = A('four') - 0.2;
+WB.fill(372, 227, 48, 76, fb - 0.2, 0.3, 'var(--tint)', { opacity: 0.45, parent: PA.g });
+WB.line(370, 310, 350, 450, fb, 0.25, PA.o({ w: 3, color: mu })); WB.line(422, 310, 610, 450, fb, 0.25, PA.o({ w: 3, color: mu }));
+[0, 1, 2, 3].forEach((k) => WB.rect(340 + k * 70, 460, 60, 60, fb + 0.2 + k * 0.1, 0.2, PA.o({ w: 5 })));
+PA.text('4 bytes', 480, 530, A('bytes') - 0.1, { align: 'center', size: 44, color: mu });
+const kb = A('kilobytes') - 0.2;
+WB.rect(100, 620, 720, 100, kb - 0.2, 0.5, PA.o({ w: 6 }));
+WB.fill(104, 624, 712, 92, kb + 0.2, 0.5, 'var(--tint)', { opacity: 0.25, parent: PA.g });
+PA.text('one embedding ≈ 4 KB', 460, 640, kb, { align: 'center', size: 48 });
+// phase B: a stacked bar for the whole index
+const PB = SC.layer(), BX = 220, BW = 260, BOT = 850;   // 150 px per GB
+const vb = A('Four', 21) - 0.1;
+WB.line(BX - 40, BOT, BX + BW + 40, BOT, vb - 0.2, 0.3, PB.o({ w: 5, color: mu }));
+const seg = (y0, h, t0, op) => { WB.rect(BX, y0 - h, BW, h, t0, 0.5, PB.o({ w: 6 })); WB.fill(BX + 4, y0 - h + 4, BW - 8, h - 8, t0 + 0.3, 0.5, 'var(--tint)', { opacity: op, parent: PB.g }); };
+seg(BOT, 240, vb + 0.4, 0.35);
+PB.text('vectors 1.6 GB', BX + BW + 30, BOT - 150, A('gigabytes.') - 0.2, { size: 44 });
+const tx = A('text') - 0.1;
+seg(BOT - 240, 90, tx, 0.2);
+PB.text('text > ½ GB', BX + BW + 30, BOT - 312, tx + 0.4, { size: 44 });
+const db = A('double') - 0.3;
+WB.rect(BX, BOT - 660, BW, 330, db, 0.6, PB.o({ w: 5, color: mu }));
+WB.fill(BX + 4, BOT - 656, BW - 8, 322, db + 0.4, 0.5, 'var(--tint)', { opacity: 0.12, parent: PB.g });
+PB.text('indexes & metadata', BX + BW + 30, BOT - 520, A('Indexes') - 0.1, { size: 44, color: mu });
+// the total: a brace and the answer
+const tt = A('four', 52) - 0.2;
+WB.path(`M${BX - 30} ${BOT - 660} Q${BX - 60} ${BOT - 660} ${BX - 60} ${BOT - 620} L${BX - 60} ${BOT - 360} Q${BX - 60} ${BOT - 330} ${BX - 85} ${BOT - 330} Q${BX - 60} ${BOT - 330} ${BX - 60} ${BOT - 300} L${BX - 60} ${BOT - 40} Q${BX - 60} ${BOT} ${BX - 30} ${BOT}`, tt - 0.4, 0.6, PB.o({ w: 5, color: mu }));
+// the working
+W.line(1, 'embedding ≈ 1,000 numbers', A('embedding') - 0.1);
+W.line(2, '× 4 bytes ≈ 4 KB / chunk', A('four') - 0.1);
+W.line(3, '400,000 × 4 KB ≈ 1.6 GB', A('Four', 21) - 0.1);
+W.line(4, '+ text: a bit over ½ GB', A('text') - 0.1);
+W.line(5, '× 2 for indexes & metadata', A('double') - 0.2);
+const r6 = W.line(6, '≈ 4 or 5 GB', A('four', 52) - 0.1, { cls: 'accent', size: 60 });
+SC.under(r6, A('gigabytes.', 56) + 0.4, { color: 'var(--accent)', w: 6 });
+{ const sp = SC.span(r6); DRAW.tick(sp[1] + 30, sp[2] + 26, A('gigabytes.', 56) + 1.2, { w: 8 }); }
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(210, 600, 640, 260, A('one'));   // about one point six gigabytes: the vectors block
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  PA.set(1 - prog(t, vb - 0.6, 0.5, 'inOutCubic'));
+}});
+</script></body></html>

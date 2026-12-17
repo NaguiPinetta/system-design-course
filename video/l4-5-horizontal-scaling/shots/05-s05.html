@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: vertical scaling. One server grows (processors, memory, disks) up to a ceiling; the price climbs
+// steeply near the top; it is still one machine, and if it fails everything stops.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu, F = SC.fader();
+// heading
+WB.text('vertical', 700, 56, 0.1, { align: 'center', size: 72, cps: 14 });
+const su = A('scaling', 2);
+WB.text('= scaling up', 1020, 56, su - 0.1, { align: 'center', size: 72, cps: 16 });
+WB.line(560, 156, 1200, 156, A('up,') + 0.2, 0.5, { w: 6, color: mu });
+const UA = F.group(A('price') - 0.6);
+WB.arrow(760, 820, 760, 420, A('up,') - 0.2, 0.6, UA.o({ w: 7, head: 26 }));
+// the one machine grows
+const S = SC.grow(400, 820, [[200, 140, A('giving') - 0.2], [260, 200, A('processors,') - 0.1], [320, 260, A('memory,') - 0.1],
+  [380, 340, A('disks.') - 0.1], [440, 440, A('biggest') - 0.1]], F);
+// what it gets: right column
+const R = F.group(A('price') - 0.6);
+const pr = A('processors,');
+SC.chip(1060, 320, 1, pr - 0.2, R.o());
+R.text('processors', 1060, 410, pr + 0.1, { align: 'center', size: 40, color: mu });
+const me = A('memory,');
+SC.ram(1360, 320, 1, me - 0.3, R.o());
+R.text('memory', 1360, 410, me, { align: 'center', size: 40, color: mu });
+const di = A('disks.');
+DRAW.db(1640, 270, 130, 80, di - 0.4, R.o({ w: 6 }));
+R.text('faster disks', 1640, 410, di - 0.1, { align: 'center', size: 40, color: mu });
+// nothing in the design changes
+const no = A('Nothing');
+SC.person(1080, 740, no - 0.3, { s: 0.65, parent: R.g });
+WB.arrow(1140, 640, 1260, 640, no, 0.3, R.o({ w: 5, head: 18 }));
+DRAW.server(1280, 590, 150, 100, no + 0.2, R.o({ w: 6 }));
+R.text('same design', 1580, 610, A('design') - 0.1, { align: 'center', size: 46 });
+DRAW.tick(1560, 690, A('changes.'), R.o({ w: 8 }));
+// the ceiling
+const ce = A('ceiling,');
+SC.dashLine(140, 380, 720, 380, ce - 0.2, 0.6, { w: 7, color: 'var(--accent)' });
+WB.text('ceiling', 430, 296, ce, { align: 'center', size: 48, cls: 'accent' });
+// the price climbs steeply near the top
+const P2 = F.group(A('still') - 0.4);
+const pc = A('price');
+WB.arrow(1060, 800, 1060, 250, pc - 0.4, 0.4, P2.o({ w: 6, head: 20 }));
+WB.arrow(1060, 800, 1760, 800, pc - 0.2, 0.4, P2.o({ w: 6, head: 20 }));
+P2.text('price', 1110, 240, pc, { size: 44, color: mu });
+P2.text('machine size', 1520, 812, pc + 0.2, { align: 'center', size: 40, color: mu });
+const pts = [...Array(25)].map((_, k) => { const f = k / 24; return [1080 + f * 600, 780 - 500 * Math.pow(f, 4)]; });
+WB.poly(pts, A('climbs') - 0.1, 1.4, P2.o({ w: 7, amp: 0.6 }));
+const gtop = SC.glow(1560, 270, 140, 520, P2.g);
+P2.text('top', 1630, 640, A('top.') - 0.1, { align: 'center', size: 44 });
+// still one machine; if it fails, everything stops
+const fl = A('fails,');
+const gs = SC.glow(S.x + 4, S.y + 4, S.w - 8, S.h - 8, WB.group());
+DRAW.cross(400, 600, 90, fl - 0.1, { w: 11, color: 'var(--accent)' });
+const ev = A('everything');
+[1100, 1260, 1420].forEach((x, k) => SC.person(x, 800, A('If') - 0.4 + k * 0.2, { s: 0.75 }));
+WB.arrow(1040, 700, 660, 700, A('If'), 0.4, { w: 6, head: 20 });
+SC.stop(1650, 500, 100, ev - 0.2);
+WB.text('stop', 1650, 470, A('stops.') - 0.1, { align: 'center', size: 52 });
+const gst = SC.glow(1570, 420, 160, 160, WB.group(), 40);
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(260, 620, 280, 210, A('one') - 0.2, { hold: 0.4, opacity: 0.3, parent: MK });
+H_(600, 380, 300, 460, A('power.') - 0.2, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  gtop.style.opacity = 0.3 * prog(t, A('steeply') + 0.2, 0.5);
+  gs.style.opacity = 0.3 * prog(t, A('one', SC.idx('s05', 'still one')) - 0.2, 0.5);
+  gst.style.opacity = 0.35 * prog(t, A('stops.') + 0.6, 0.5);
+}});
+</script></body></html>

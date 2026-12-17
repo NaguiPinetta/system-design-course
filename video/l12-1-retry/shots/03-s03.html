@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: Module 12 opens. Reliability patterns answer "what happens when a part fails?", with Module 10's five questions.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu;
+// heading with a shield
+SC.shield(560, 98, 1.0, 0.5, { w: 6 });
+WB.text('reliability patterns', 1000, 52, A('reliability') - 0.5, { align: 'center', size: 68, cps: 22 });
+WB.line(720, 140, 1280, 140, A('patterns.') + 0.2, 0.5, { w: 5, color: mu });
+// three parts calling each other; one fails
+const na = A('Named'), BX = [400, 860, 1320];
+BX.forEach((x, i) => { DRAW.box(x, 230, 200, 120, '', na - 0.1 + i * 0.25, { w: 6 });
+  if (i < 2) WB.arrow(x + 210, 290, x + 450, 290, na + 0.3 + i * 0.25, 0.3, { w: 5, head: 18 }); });
+WB.text('part', 960, 254, A('part') - 0.1, { align: 'center', size: 44 });
+WB.text('what happens when a part fails?', 960, 410, A('question:') + 0.1, { align: 'center', size: 54, cps: 22 });
+SC.bolt(1062, 238, 0.9, A('fails?') - 0.1, { w: 7, color: 'var(--accent)' });
+// the five questions (as in Module 10)
+const QL = ['problem', 'solution', 'when to use', 'when not', 'on a diagram'];
+const QT = [A('problem,'), A('solution,'), A('use'), A('not'), A('spot') - 0.3];
+const fq = A('five'), CX = (i) => 150 + i * 330;
+QL.forEach((s, i) => { WB.rect(CX(i), 620, 300, 150, fq - 0.1 + i * 0.18, 0.4, { w: 6 });
+  WB.text(s, CX(i) + 150, 664, QT[i] - 0.1, { align: 'center', size: 44 });
+  WB.fill(CX(i) + 4, 624, 292, 142, QT[i] - 0.1, 0.5, 'var(--tint)', { opacity: 0.3 }); });
+SC.mag(CX(4) + 240, 590, 26, A('diagram.') - 0.2, { w: 5 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(480, 30, 960, 140, A('patterns.') + 0.3, { hold: 0.6, opacity: 0.3, parent: MK });         // the module's name
+MARK.hl(340, 210, 1240, 280, A('fails?') + 0.6, { hold: 0.6, opacity: 0.15, parent: MK });        // the parts and the question
+MARK.hl(140, 610, 1640, 170, A('ten.') - 0.2, { hold: 0.6, opacity: 0.12, parent: MK });          // the five questions
+MARK.hl(140, 610, 1640, 170, A('diagram.') + 0.6, { hold: 0.6, opacity: 0.12, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

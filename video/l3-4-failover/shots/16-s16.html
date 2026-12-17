@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: risk one, losing recent changes. Changes reach the active server, then the standby a little later;
+// a crash strands the last few in flight. The timeline below shows the lost stretch: the recovery point.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu;
+const hi = SC.riskStrip(0, 0.1);
+WB.text('lost changes', 960, 160, A('losing') - 0.2, { align: 'center', size: 60, cps: 20 });
+// servers and the copy line
+const dt = A('data');
+SC.srv(300, 290, 'active', dt - 0.4, { sw: 240, sh: 160, w: 7, size: 44 });
+SC.srv(1380, 290, 'standby', A('standby') - 0.3, { sw: 240, sh: 160, w: 7, size: 44 });
+WB.arrow(100, 370, 288, 370, dt - 0.2, 0.3, { w: 6, head: 20 });
+WB.arrow(556, 370, 1366, 370, A('reaches', 0) + 0.1, 0.6, { w: 6, head: 22 });
+WB.text('a little later', 960, 300, A('little') - 0.1, { align: 'center', size: 42, color: mu });
+// changes: created, reach the active server, then the standby after a lag
+const t0 = dt + 0.1, P = 0.9, LAG = 2.0, crash = A('crash');
+const ch = []; for (let tk = t0; tk < crash; tk += P) ch.push(tk);
+const dots = ch.map(() => SC.dot(WB.group(), 12));
+const lostK = ch.map((tk) => tk + 0.5 + LAG > crash);
+// the crash
+SC.bolt(420, 230, 0.7, crash - 0.3, { color: 'var(--accent)' });
+DRAW.cross(420, 370, 60, crash, { w: 9 });
+WB.text('never arrive', 960, 410, A('never') - 0.1, { align: 'center', size: 44 });
+// the timeline
+const TY = 640, X = (k) => 300 + k * 130, crashX = X((crash - t0) / P);
+WB.line(240, TY, 1700, TY, t0 - 0.3, 1.2, { w: 5, color: mu });
+WB.text('changes', 120, TY - 30, t0, { size: 40, color: mu, align: 'center' });
+ch.forEach((tk, k) => { WB.line(X(k), TY - 22, X(k), TY + 22, tk, 0.15, { w: 6 }); });
+const lastOk = lostK.indexOf(true) - 1;
+WB.line(crashX, TY - 60, crashX, TY + 40, crash, 0.25, { w: 7 });
+WB.text('crash', crashX, TY - 110, crash + 0.1, { align: 'center', size: 40 });
+const lost = SC.glow(X(lastOk) + 10, TY - 40, crashX - X(lastOk) - 14, 80, WB.group(), 4);
+// recovery point: a bracket under the lost stretch
+const rp = A('recovery');
+WB.poly([[X(lastOk) + 10, TY + 44], [X(lastOk) + 10, TY + 62], [crashX - 4, TY + 62], [crashX - 4, TY + 44]], rp - 0.3, 0.5, { w: 5, amp: 0.4 });
+WB.text('recovery point', (X(lastOk) + crashX) / 2, TY + 70, rp, { align: 'center', size: 48, cls: 'accent' });
+WB.text('example: at most the last 30 s', (X(lastOk) + crashX) / 2 - 60, TY + 150, A('example,') - 0.1, { align: 'center', size: 42, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-29 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(220, 230, 600, 280, A('it', 14), { opacity: 0.3, parent: MK });   // it reaches the active server
+const mx = (X(lastOk) + crashX) / 2;
+H_(mx - 320, TY - 60, 640, 260, A('called', 0), { opacity: 0.3, parent: MK });   // called the recovery point
+H_(mx - 560, 690, 1000, 190, A('at', 43), { opacity: 0.27, parent: MK });   // at most the last thirty seconds
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  hi.style.opacity = 0.3 * prog(t, 0.6, 0.5);
+  lost.style.opacity = 0.35 * prog(t, A('afford') - 0.2, 0.6);
+  dots.forEach((d, k) => { const tk = ch[k]; let x, y = 370, op = 1;
+    if (t < tk) op = 0;
+    else if (t < tk + 0.5) x = 100 + 190 * (t - tk) / 0.5;
+    else { const p = (t - tk - 0.5) / LAG;
+      if (lostK[k] && t > crash) { const pc = (crash - tk - 0.5) / LAG; x = 556 + 800 * Math.max(0, pc); op = 1; d.setAttribute('fill', 'var(--ground)'); d.setAttribute('stroke', 'var(--ink)'); d.setAttribute('stroke-width', 5);
+        if (pc < 0) { x = 300 + 120; op = 0; } }
+      else if (p < 1) x = 556 + 800 * p; else op = 0; }
+    d.setAttribute('cx', x || 0); d.setAttribute('cy', y); d.style.opacity = op; });
+}});
+</script></body></html>

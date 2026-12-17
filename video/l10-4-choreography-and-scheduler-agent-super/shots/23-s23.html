@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s23: next, lesson 10.5. A message too big to carry (an envelope that does not fit through the pipe), a
+// request too slow to wait for (hourglass). Claim check (a ticket stands in for the big payload) and asynchronous
+// request-reply (send now, the answer comes back later).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(231);
+const T = NARR.words('s23').duration, mu = 'var(--muted)';
+WB.text('next', 960, 90, A('Next') - 0.1, { align: 'center', size: 44, color: mu });
+WB.text('lesson 10.5', 960, 150, A('lesson') - 0.1, { align: 'center', size: 64 });
+WB.line(820, 232, 1100, 232, A('five') - 0.1, 0.5, { w: 5, color: mu });
+// too big: a narrow channel and a big envelope that does not fit
+const bg = A('big');
+WB.line(430, 385, 860, 385, A('message') - 0.4, 0.4, { w: 6 }); WB.line(430, 435, 860, 435, A('message') - 0.3, 0.4, { w: 6 });
+const ENV = WB.group();
+const ex = 0, ey = 0;
+WB.rect(-120, -90, 240, 180, bg - 0.4, 0.4, { w: 7, parent: ENV });
+WB.line(-120, -90, 0, 10, bg - 0.1, 0.25, { w: 6, parent: ENV }); WB.line(0, 10, 120, -90, bg + 0.05, 0.25, { w: 6, parent: ENV });
+WB.text('too big', 300, 520, A('carry') - 0.2, { align: 'center', size: 46 });
+// too slow: a request and an hourglass
+const sl = A('slow');
+DRAW.person(1170, 470, A('request') - 0.4, { s: 0.85, w: 6 });
+WB.arrow(1240, 380, 1580, 380, A('request') - 0.1, 0.4, { w: 6, head: 20 });
+DRAW.box(1600, 330, 200, 100, 'service', A('request') + 0.2, { w: 6, size: 40 });
+S10.hourglass(1410, 290, 1.0, sl - 0.2, { w: 6 });
+WB.text('too slow', 1400, 520, A('wait') - 0.2, { align: 'center', size: 46 });
+// claim check: big payload parked in a store, a small ticket travels instead
+const cc = A('Claim');
+DRAW.db(240, 660, 150, 110, cc - 0.4, { w: 6 });
+WB.line(340, 700, 860, 700, cc - 0.2, 0.4, { w: 6, color: mu }); WB.line(340, 760, 860, 760, cc - 0.1, 0.4, { w: 6, color: mu });
+const TKG = WB.group(); const TK = L3.tag(TKG, 'claim', { size: 34, h: 52 });
+WB.text('claim check', 480, 820, A('check') - 0.1, { align: 'center', size: 50, cls: 'accent' });
+// asynchronous request-reply: send now, the reply comes back later
+const ar = A('asynchronous');
+WB.arrow(1150, 690, 1580, 690, ar - 0.3, 0.4, { w: 6, head: 20 });
+DRAW.box(1600, 650, 200, 90, 'service', ar - 0.1, { w: 6, size: 40 });
+SC.dashArrow(1620, 760, 1160, 760, A('request-reply') - 0.5, 0.6, { w: 5, head: 18 });
+WB.text('request-reply', 1400, 820, A('request-reply') + 0.1, { align: 'center', size: 50, cls: 'accent' });
+const RG = WB.group(); const RP = L3.tag(RG, 'reply', { size: 34, h: 52 });
+const rr = A('request-reply');
+MARK.T = T; const MK = WB.group();
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the envelope tries to enter the channel, bumps, and backs off
+  const p = prog(t, bg + 0.2, 0.7, 'inOutCubic'), b = prog(t, bg + 0.9, 0.4, 'outCubic');
+  ENV.setAttribute('transform', `translate(${(180 + 120 * p - 40 * b).toFixed(1)} 410)`);
+  SC.track(RP, [[rr + 0.6, 1640, 760, 0], [rr + 0.8, 1620, 760, 1], [T - 0.6, 1230, 760, 1]], t);
+  SC.track(TK, [[cc + 0.3, 320, 730, 0], [cc + 0.5, 360, 730, 1], [cc + 1.6, 760, 730, 1]], t);
+}});
+</script></body></html>

@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s16: the model provider. The language model and the embedding service allow a fixed number of requests per
+// minute, sometimes a fixed number in progress at once. Little's law: at most twenty in progress, five seconds
+// each -> at most four answers a second, however many copies run.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu, F = SC.fader();
+const at = STRIP.before(SC.PIPE); at.llm = -3;
+const S = SC.pipe(at);
+const keep = ['answer', 'embed', 'llm'];
+const re = A('Remember');
+const P1 = F.group(re - 0.4);
+const gc = SC.glow(1600, 650, 200, 80, P1.g, 30);
+const lm = A('language');
+P1.text('language model', 1330, 372, lm - 0.1, { align: 'center', size: 40 });
+const em = A('embedding');
+WB.arrow(1462, 400, 1505, 412, lm + 0.4, 0.25, P1.o({ w: 4, head: 14 }));
+SC.dashLine(1054, 308, 1606, 718, em - 0.3, 0.7, P1.o({ w: 4 }));
+P1.text('embedding', 900, 372, em, { align: 'center', size: 40 });
+const fx = A('fixed');
+WB.rect(1000, 620, 440, 90, fx - 0.3, 0.5, P1.o({ w: 6 }));
+P1.text('# requests / minute', 1220, 632, A('requests') - 0.2, { align: 'center', size: 42 });
+const ip = A('progress');
+WB.rect(1000, 750, 440, 90, A('fixed', 24) - 0.3, 0.5, P1.o({ w: 6 }));
+P1.text('# at once', 1220, 762, ip - 0.2, { align: 'center', size: 42 });
+WB.arrow(1450, 680, 1560, 710, A('minute,') - 0.2, 0.3, P1.o({ w: 5, head: 16 }));
+WB.arrow(1450, 790, 1585, 742, A('once.') - 0.2, 0.3, P1.o({ w: 5, head: 16 }));
+// P2: Little's law
+const ll = A("Little's");
+WB.text("Little's law", 960, 50, ll - 0.2, { align: 'center', size: 72, cps: 16 });
+WB.text('in progress = rate × time', 960, 160, A('law.') + 0.1, { align: 'center', size: 46, color: mu });
+const BX = 620, BY = 300, BW = 700, BH = 330;
+const tw = A('twenty');
+WB.rect(BX, BY, BW, BH, A('If') - 0.2, 0.6, { w: 7 });
+WB.text('answer step', BX + BW / 2, BY + BH + 14, A('answer', 49) - 0.2, { align: 'center', size: 44 });
+const slots = [];
+for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) slots.push([BX + 110 + c * 120, BY + 60 + r * 70]);
+slots.forEach(([x, y], k) => WB.circle(x, y, 22, tw - 0.3 + k * 0.05, 0.15, { w: 5 }));
+const fills = slots.map(([x, y]) => { const d = SC.dot(WB.group(), 18, 'var(--tint)'); d.setAttribute('cx', x); d.setAttribute('cy', y); return d; });
+WB.text('20 in progress', BX + BW / 2, 230, A('progress,', 41) - 0.3, { align: 'center', size: 46 });
+const fi = A('five');
+SC.stopwatch(1560, 330, 60, fi - 0.4);
+WB.text('5 s each', 1560, 410, fi, { align: 'center', size: 46 });
+const fo = A('four');
+WB.arrow(BX + BW + 10, BY + BH / 2 + 40, 1820, BY + BH / 2 + 40, A('delivers') - 0.3, 0.5, { w: 7, head: 24 });
+WB.text('4 a second', 1580, 560, fo - 0.1, { align: 'center', size: 52, cls: 'accent' });
+WB.text('20 ÷ 5 s = 4 a second', 960, 760, A('second.', 57) - 0.2, { align: 'center', size: 50 });
+const out = [0, 1, 2, 3].map(() => SC.dot(WB.group(), 12));
+// however many copies you run
+const ho = A('However');
+const cy = [260, 370, 480, 590, 700];
+cy.forEach((y, k) => DRAW.server(150, y, 200, 80, (k < 2 ? A('If') + 0.2 : ho - 0.2) + k * 0.2, { w: 5 }));
+cy.forEach((y, k) => WB.arrow(360, y + 40, BX - 10, BY + BH / 2, (k < 2 ? A('If') + 0.5 : ho) + k * 0.2, 0.3, { w: 4, head: 16, color: mu }));
+WB.text('copies', 250, 800, ho + 0.4, { align: 'center', size: 42, color: mu });
+WB.circle(1580, 590, 170, A('run.') - 0.2, 0.6, { ry: 60, w: 6, amp: 3, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  const f = prog(t, re - 0.5, 0.6);
+  SC.PIPE_ALL.forEach((n) => S.op(n, (keep.includes(n) ? 1 : 1 - 0.8 * prog(t, 0.3, 0.6)) * (1 - f)));
+  gc.style.opacity = 0.3 * prog(t, A('provider.') - 0.2, 0.5);
+  fills.forEach((d, k) => (d.style.opacity = 0.6 * prog(t, A('may') - 0.2 + k * 0.04, 0.2)));
+  out.forEach((d, i) => { const p = (((t - fo) / 1.0 + i / 4) % 1 + 1) % 1; d.setAttribute('cx', BX + BW + 20 + (1790 - BX - BW - 20) * p); d.setAttribute('cy', BY + BH / 2 + 40);
+    d.style.opacity = t > fo - 0.2 ? 1 : 0; });
+}});
+</script></body></html>

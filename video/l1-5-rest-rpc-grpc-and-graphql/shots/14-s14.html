@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s14: internal calls on the question path (retrieval to index, retrieval to embedding): use whatever the chosen
+// products offer; many offer both REST and gRPC. Continues s13's map (cut).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = S.mu, L = S.layer();
+L.text('our pipeline: a starting point', 960, 40, 0, { align: 'center', size: 60, dur: 0.3 });
+L.text('to discuss, not to adopt', 960, 120, 0.05, { align: 'center', size: 40, color: mu, dur: 0.2 });
+S.pipeFull(0, L); S.pipeTags(['ask'], 0.3, L);
+L.text('?', 1840, 120, 0.1, { size: 80, dur: 0.1, align: 'center' });
+// s13's streaming answer, redrawn and cleared
+const F = S.fader(), X = F.group(1.0);
+WB.arrow(420, 390, 300, 390, 0, 0.15, X.o({ w: 5, head: 16 })); S.bubble(20, 120, 160, 84, 0, X.o({ w: 5, tail: 'r' }));
+[0, 1, 2].forEach((i) => WB.line(44, 140 + i * 22, 156 - (i === 2 ? 50 : 0), 140 + i * 22, 0.1, 0.1, X.o({ w: 4, color: mu })));
+X.text('streamed', 575, 420, 0.1, { align: 'center', size: 36, color: mu, dur: 0.1 }); DRAW.tick(560, 226, 0.1, X.o({ w: 7 }));
+// internal calls on the question path
+const ic = A('internal');
+const gr = S.glow(904, 294, 252, 112, L.g), gi = S.glow(1462, 190, 196, 130, L.g), ge = S.glow(1454, 424, 302, 102, L.g);
+L.text('internal calls', 1030, 440, ic - 0.1, { align: 'center', size: 44 });
+const w1 = S.walker(S.HOP.idx, A('index,') - 0.5, 0.7), w2 = S.walker(S.HOP.emb, A('embedding') - 0.4, 0.7);
+// whatever the chosen products offer
+const pr = A('products');
+L.text('product ?', 1700, 286, A('chosen') - 0.1, { size: 38, cls: 'accent' });
+L.text('product ?', 1605, 540, A('chosen') + 0.3, { align: 'center', size: 38, cls: 'accent' });
+// many offer both REST and gRPC
+const bo = A('both');
+S.tag('REST · gRPC', S.PTAG.idx[0], S.PTAG.idx[1], bo - 0.2, L, { size: 38, fill: 0.3 });
+S.tag('REST · gRPC', S.PTAG.emb[0], S.PTAG.emb[1], bo + 0.3, L, { size: 38, fill: 0.3 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1440, 180, 330, 360, A('products'));   // the chosen products
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t); w1(t); w2(t);
+  gr.style.opacity = 0.35 * prog(t, ic - 0.2, 0.4) * (1 - prog(t, A('use') - 0.2, 0.5));
+  gi.style.opacity = 0.3 * prog(t, A('vector') - 0.1, 0.4); ge.style.opacity = 0.3 * prog(t, A('model') - 0.1, 0.4);
+}});
+</script></body></html>

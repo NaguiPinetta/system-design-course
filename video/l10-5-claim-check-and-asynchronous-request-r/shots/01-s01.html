@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s01: the theatre cloakroom. Heavy coat, not to the seat; handed in; small ticket; pocket; ticket gets the coat.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+WB.text('at the theatre', 960, 70, 0.2, { align: 'center', size: 64, cps: 26 });
+WB.line(740, 156, 1180, 156, A('theatre') + 0.2, 0.5, { w: 5, color: mu });
+// the person (stays)
+DRAW.person(300, 830, 0.4, { s: 1.5, w: 7 });
+// heavy coat over the arm (handed in later)
+const C1 = F.group(A('hand') + 0.2, 0, 0.5);
+const hv = A('heavy');
+SC.coat(440, 470, 0.8, hv - 0.5, C1.o({ d: 0.7 }));
+[400, 440, 480].forEach((x, k) => SC.dashLine(x, 712, x, 770, A('coat') + 0.1 + k * 0.1, 0.2, C1.o({ w: 5, dash: 14, gap: 10 })));
+C1.text('heavy', 440, 780, A('coat'), { align: 'center', size: 44, color: mu });
+// the seats (fade when the cloakroom comes)
+const S = F.group(A('hand') - 0.2, 0, 0.5);
+const th = A('theatre') - 0.1;
+WB.path('M1300 300 Q1560 230 1820 300', th, 0.5, S.o({ w: 6 }));
+WB.line(1320, 300, 1320, 470, th + 0.3, 0.3, S.o({ w: 6 })); WB.line(1800, 300, 1800, 470, th + 0.35, 0.3, S.o({ w: 6 }));
+WB.path('M1320 300 Q1400 390 1380 470', th + 0.5, 0.3, S.o({ w: 5 })); WB.path('M1800 300 Q1720 390 1740 470', th + 0.55, 0.3, S.o({ w: 5 }));
+WB.line(1300, 470, 1820, 470, th + 0.7, 0.3, S.o({ w: 6 }));
+const sx = [1380, 1500, 1620, 1740];
+sx.forEach((x, k) => { const t0 = A('carry') + k * 0.12;
+  WB.poly([[x - 40, 640], [x - 40, 720], [x + 40, 720], [x + 40, 640]], t0, 0.25, S.o({ w: 6, amp: 0.6 }));
+  WB.line(x - 46, 690, x + 46, 690, t0 + 0.2, 0.15, S.o({ w: 5 }));
+  WB.line(x - 30, 720, x - 30, 760, t0 + 0.25, 0.1, S.o({ w: 5 })); WB.line(x + 30, 720, x + 30, 760, t0 + 0.25, 0.1, S.o({ w: 5 })); });
+S.text('your seat', 1560, 780, A('seat') - 0.1, { align: 'center', size: 44, color: mu });
+const sa = A('to your seat');
+SC.dashArrow(570, 600, 1300, 660, sa, 0.7, S.o({ w: 5 }));
+SC.cross(940, 630, 34, A('seat') + 0.5, S.o({ w: 9 }));
+// the cloakroom: rail with hangers, counter
+const hd = A('hand');
+WB.line(1150, 300, 1790, 300, hd, 0.5, { w: 7 });
+WB.line(1170, 300, 1170, 250, hd + 0.2, 0.15, { w: 6 }); WB.line(1770, 300, 1770, 250, hd + 0.25, 0.15, { w: 6 });
+[1250, 1690].forEach((x, k) => SC.coat(x, 300, 0.62, hd + 0.3 + k * 0.15, { w: 5, d: 0.6 }));
+SC.coat(1470, 300, 0.8, hd + 0.6, { w: 6, d: 0.7 });
+WB.rect(1110, 600, 720, 110, A('cloakroom') - 0.4, 0.5, { w: 7 });
+WB.fill(1114, 604, 712, 102, A('cloakroom') - 0.1, 0.5, 'var(--tint)', { opacity: 0.22 });
+WB.text('cloakroom', 1470, 625, A('cloakroom'), { align: 'center', size: 48 });
+// the small numbered ticket (slides into the pocket)
+const TK = F.group(); const tk = A('small');
+TK.k(SC.ticket(420, 470, 190, 80, tk - 0.2, TK.o({ color: ac, w: 6, label: '#', size: 48 })));
+// pocket: a U whose front hides the ticket
+const pk = A('pocket') - 0.6;
+const pocket = WB.path('M400 560 L412 690 Q525 745 638 690 L650 560 Z', pk, 0.6, { w: 6 });
+pocket.setAttribute('fill', 'var(--ground)');
+WB.line(400, 560, 650, 560, pk + 0.5, 0.2, { w: 6 });
+WB.text('pocket', 525, 760, A('pocket'), { align: 'center', size: 44, color: mu });
+// later: the ticket gets you the coat
+const lt = A('Later');
+DRAW.clock(930, 300, 52, lt - 0.3, { w: 5 }); WB.text('later', 930, 366, lt, { align: 'center', size: 40, color: mu });
+SC.arc(640, 520, 1400, 520, -170, A('gets') - 0.2, 0.7, { w: 6, color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1260, 230, 420, 365, A('coat', 30) - 0.1, { hold: 0.6, opacity: 0.32, parent: MK });
+const pkd = A('fits');
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t);
+  SC.shift(TK, 0, 46 * prog(t, pkd, 0.6, 'inOutCubic')); MARK.marks(t); } });
+</script></body></html>

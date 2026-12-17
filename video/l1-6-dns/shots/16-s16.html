@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: the design note lists the names the pipeline depends on, with an owner for each outside name;
+// that list starts the call map, this module's piece of the design kit.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f); const N = (p, k) => S.nth('s16', p, k);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = S.mu;
+// the page
+const tn = A('note,');
+WB.poly([[130, 70], [1000, 70], [1060, 130], [1060, 860], [130, 860], [130, 70]], A('design', N('design', 1)) - 0.3, 0.8, { w: 7 });
+WB.poly([[1000, 70], [1000, 130], [1060, 130]], A('design', N('design', 1)) + 0.4, 0.2, { w: 5 });
+WB.text('design note', 595, 92, tn - 0.3, { align: 'center', size: 56 });
+const tl = A('list', N('list', 1));
+WB.text('names we depend on', 190, 190, tl, { size: 44, align: 'left' });
+WB.line(190, 248, 590, 246, A('depends') - 0.2, 0.4, { w: 5, color: mu });
+// its own names
+const to = A('own');
+WB.text('our own', 190, 280, to - 0.2, { size: 38, color: mu, align: 'left' });
+const row = (str, y, t0) => { WB.circle(214, y + 28, 7, t0 - 0.1, 0.15, { w: 5 }); WB.text(str, 240, y, t0, { size: 44, align: 'left' }); };
+row('question API', 340, A('question') - 0.1);
+row('internal services', 410, A('internal') - 0.1);
+// the outside ones
+const tou = A('outside', N('outside', 1));
+WB.text('outside', 190, 510, tou - 0.1, { size: 38, color: mu, align: 'left' });
+row('model provider', 570, A('model') - 0.1);
+row('each source', 640, A('source.') - 0.2);
+// who owns each outside name
+const tw = A('owns');
+WB.text('owner', 760, 510, A('write') - 0.1, { size: 38, color: mu, align: 'left' });
+WB.fill(150, 500, 890, 210, A('every') - 0.2, 0.6, 'var(--tint)', { opacity: 0.15 });
+[570, 640].forEach((y, k) => { WB.line(760, y + 50, 980, y + 50, tw - 0.4 + k * 0.2, 0.3, { w: 4, color: mu });
+  WB.text('?', 860, y - 4, tw + k * 0.25, { align: 'center', size: 48, dur: 0.12 }); });
+// the start of the call map
+const tc = A('call');
+WB.arrow(1080, 460, 1200, 380, A('start') - 0.2, 0.35, { w: 6, head: 20 });
+const B = [[1240, 170], [1560, 170], [1400, 380]];
+B.forEach(([x, y], k) => WB.rect(x, y, 200, 90, tc - 0.6 + k * 0.2, 0.35, { w: 5 }));
+WB.arrow(1444, 215, 1554, 215, tc, 0.25, { w: 5, head: 16 });
+WB.arrow(1350, 266, 1420, 374, tc + 0.15, 0.25, { w: 5, head: 16 });
+WB.arrow(1650, 266, 1580, 374, tc + 0.3, 0.25, { w: 5, head: 16 });
+WB.text('call map', 1500, 500, tc + 0.2, { align: 'center', size: 56, cls: 'accent' });
+// the design kit this module adds to
+const tk = A('kit');
+WB.poly([[1180, 630], [1340, 630], [1370, 600 + 30], [1820, 630], [1820, 860], [1180, 860], [1180, 630]], tk - 0.5, 0.6, { w: 6 });
+WB.poly([[1180, 630], [1180, 600], [1320, 600], [1350, 630]], tk - 0.1, 0.3, { w: 6 });
+WB.text('design kit', 1300, 650, tk, { size: 44, align: 'left' });
+[0, 1].forEach((k) => WB.rect(1220 + k * 150, 730, 130, 100, tk + 0.3 + k * 0.15, 0.3, { w: 4, color: mu }));
+const tad = A('adds.');
+WB.rect(1520, 720, 260, 110, tad - 0.4, 0.4, { w: 6, color: 'var(--accent)' });
+WB.fill(1524, 724, 252, 102, tad - 0.1, 0.4, 'var(--tint)', { opacity: 0.3 });
+WB.text('call map', 1650, 746, tad - 0.2, { align: 'center', size: 40 });
+// "that list": the whole list lights up before it becomes the call map
+const gL = S.glow(150, 330, 890, 380), tls = A('list', N('list', 2));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(740, 500, 300, 210, A('write'));   // the owner column
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  gL.style.opacity = 0.3 * (prog(t, tls - 0.3, 0.4) - prog(t, tc + 0.4, 0.6));
+}});
+</script></body></html>

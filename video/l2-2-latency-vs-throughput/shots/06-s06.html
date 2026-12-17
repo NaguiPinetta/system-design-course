@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06 (continues s05 after a cut): quiet = no waiting, latency = working time; busy = the queue fills, waiting grows to most of it.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage'));
+const T = NARR.words('s06').duration, Q = S.QB, mu = S.mu;
+const z = -3;   // the board is already drawn when the scene starts (same calls and seed as s05, so the cut is seamless)
+const B = S.qBoard({ title: z, dash: z, qm: -9, req: z, line: z, wk: z, db: z, conn: z, sl: z, free: z, person: z, feels: z,
+  two: z, parts: z, wo: z, wa: z, starts: z }, 0.3);
+WB.seed(61);
+// quiet / busy
+const qt = A('quiet,'), bz = A('busy,');
+const lq = WB.text('quiet', Q.QX + Q.QW / 2, 200, qt - 0.2, { align: 'center', size: 64, color: mu });
+const lb = WB.text('busy', Q.QX + Q.QW / 2, 200, bz - 0.1, { align: 'center', size: 64 });
+// "just the working time": a ring around the working part of the bar
+const jr = WB.group();
+WB.circle(0, 0, 240, A('just') - 0.2, 0.6, { ry: 66, w: 5, parent: jr, amp: 3 });
+// most of the latency: a brace under the waiting part
+const ms = A('most');
+const BIG = 1000, x0 = Q.BX, x1 = Q.BX + BIG, mid = (x0 + x1) / 2;
+WB.path(WB.roughD([[x0, 800], [x0 + 24, 826], [mid - 24, 826], [mid, 852], [mid + 24, 826], [x1 - 24, 826], [x1, 800]], 1), ms - 0.3, 0.7, { w: 7, color: 'var(--accent)' });
+// items: four already queued (from s05) leave one by one; then eight arrive fast
+const old = [...Array(4)].map(() => S.item(56)), rush = [...Array(8)].map(() => S.item(56));
+const slotX = (k) => Q.QX + Q.QW - 50 - k * 100;          // k = 0 is the slot next to the worker
+const leave = (k) => qt + 0.1 + k * 0.55;
+const come = (k) => bz - 1.0 + k * 0.3;
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(340, 630, 1000, 90, A('of', 29));   // waiting becomes most of the latency
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  B.qm.style.opacity = 0; B.solid.style.opacity = 1;
+  B.ticks.style.opacity = 1 - prog(t, qt - 0.3, 0.4);
+  B.ring.style.opacity = 1 - prog(t, qt - 0.3, 0.4);
+  // the old items step forward and go to the worker
+  old.forEach((it, k) => { const t0 = leave(k);
+    const x = slotX(k) + (1240 - slotX(k)) * prog(t, t0, 0.5, 'inQuad'), op = 1 - prog(t, t0 + 0.35, 0.2);
+    it.set(x, 380 - 40 * prog(t, t0 + 0.2, 0.3), op > 0, op); });
+  rush.forEach((it, k) => { const t0 = come(k), sx = k < 6 ? slotX(k) : Q.QX - 70 - (k - 6) * 70;
+    const x = 100 + (sx - 100) * prog(t, t0, 0.6, 'outCubic'); it.set(x, 380, t >= t0, 1); });
+  // waiting: from the full bar (end of s05) down to almost nothing, then up to most of the latency
+  const wa = keys(t, [[0, Q.WA], [qt + 0.2, Q.WA], [A('waiting,', 0) + 0.6, 24], [bz + 0.3, 24], [ms + 0.2, BIG]]);
+  B.barWa.set(wa, true);
+  B.barWo.set(Q.WO, true, Q.BX + wa);
+  B.lWa.style.left = (Q.BX + Math.max(wa, 160) / 2) + 'px';
+  B.lWa.style.opacity = 1 - prog(t, qt + 0.6, 0.4) + prog(t, bz + 0.4, 0.4);
+  B.lWo.style.left = (Q.BX + wa + Q.WO / 2) + 'px';
+  B.qHatch.set((Q.QW - 8) * Math.max(1 - prog(t, qt + 0.2, 1.4), prog(t, bz + 0.2, 1.6)), true);
+  jr.setAttribute('transform', `translate(${(Q.BX + wa + Q.WO / 2).toFixed(1)} ${Q.BY + Q.BH / 2})`);
+  jr.style.opacity = 1 - prog(t, bz - 0.3, 0.4);
+  lq.style.opacity = 1 - prog(t, bz - 0.4, 0.3);
+}});
+</script></body></html>

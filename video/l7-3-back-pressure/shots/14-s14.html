@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14 (continues s13, cut): the question path joins the board. A person asks; the question (a grey dot) is
+// embedded by the same service, then searches the vector index. When document work floods the service, the question
+// waits outside it (a clock). Keeping a share of the limit: a dashed line splits the service, the lower slice
+// tinted and kept for questions, and the question goes straight through.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu, L = SC.PL;
+const F = SC.fader();
+// s13's end state, redrawn fast
+WB.text('our pipeline', 960, 50, 0, { align: 'center', size: 56, color: mu, dur: 0.2 });
+const R = SC.pipeline({ sources: 0, queue: 0, gear: 0.1, box: 0.1, index: 0.2, docLabel: 0.1, lid: 0.25, boxLabel: 0.2 }, { d: 0.5, fast: true });
+const qp = A('question') - 0.2;
+const OLD = F.group(qp - 0.6, 0);
+OLD.text('10,000 changes', 610, 470, 0.1, { align: 'center', size: 52, dur: 0.3 });
+OLD.text('at once', 610, 540, 0.15, { align: 'center', size: 44, color: mu, dur: 0.2 });
+OLD.text('reorganised', 140, 450, 0.1, { align: 'center', size: 38, color: mu, dur: 0.2 });
+SC.sync(140, 600, 44, 0.1, OLD.o({ w: 6 }));
+OLD.text('rebuild', 140, 670, 0.2, { align: 'center', size: 38, color: mu, dur: 0.2 });
+const TOK = WB.group();
+const row = SC.qrow(TOK, 8, 820, 360, 60, 1.4);
+const HEAP = [[420, 280], [480, 276], [540, 282], [450, 236], [510, 232], [600, 280], [570, 236], [660, 282]];
+const heap = HEAP.map(() => SC.token(TOK, 1.3));
+const out = SC.stream(TOK, 3, 1050, 360, 1200, 360, 0.6, 0.8, 1.0);
+const DOTS = WB.group(); const dots = [...Array(12)].map(() => SC.dot(DOTS, 14));
+// the question path
+DRAW.person(200, 830, qp - 0.1, { s: 0.85, w: 6 });
+WB.text('question path', 640, 680, qp + 0.2, { align: 'center', size: 48 });
+WB.arrow(290, 700, 1205, 585, qp + 0.4, 0.6, { w: 6, head: 22 });
+const qe = A('embedded'), vi = A('vector');
+WB.text('?', 250, 560, A('Questions') - 0.2, { align: 'center', size: 56, dur: 0.2 });
+const Q = SC.dot(WB.group(), 18, mu);
+// both share it
+const sh = A('share', 0), fl = A('flood'), sw = A('slow');
+const clk = WB.group();
+DRAW.clock(1110, 500, 34, sw - 0.4, { w: 5, parent: clk });
+// keep a share for questions
+const kp = A('Keeping'), fq = A('questions', 30);
+SC.dashLine(L.bx + 6, 530, L.bx + L.bw - 6, 530, kp - 0.1, 0.6, { w: 5 });
+const res = SC.glow(L.bx + 6, 534, L.bw - 12, 82);
+WB.text('kept for questions', 1380, 700, fq - 0.2, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(L.bx, L.by, L.bw, L.bh, sh - 0.2, { hold: 1.2, parent: MK });
+MARK.hl(340, 200, 540, 240, fl - 0.1, { hold: 1.2, parent: MK });
+MARK.hl(L.bx, 530, L.bw, 90, A('questions', 36) - 0.1, { hold: 0.6, parent: MK });   // the slice kept
+MARK.hl(L.bx, L.by, L.bw, 230, A('back', 38) - 0.1, { hold: 0.6, parent: MK });        // the shared service
+MARK.hl(1200, 690, 360, 70, A('decision.', 38) - 0.1, { hold: 0.6, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  SC.spin(R.gear, t * 120);
+  row.set(keys(t, [[0, 8]]));
+  const hp = keys(t, [[0, HEAP.length], [fl - 0.3, HEAP.length], [fl + 2, HEAP.length + 0.0]]);
+  heap.forEach((g, k) => SC.place(g, HEAP[k][0], HEAP[k][1], Math.max(0, Math.min(1, hp - k))));
+  out(t, 0.4, T);
+  // doc work fills the service; after the split it stays in the upper part
+  const up = 100 * prog(t, kp + 0.2, 0.8, 'inOutCubic');
+  dots.forEach((d, k) => { d.setAttribute('cx', L.bx + 50 + (k % 4) * 73); d.setAttribute('cy', L.by + L.bh - 40 - Math.floor(k / 4) * 50 - up);
+    d.style.opacity = 0.8 * Math.min(1, prog(t, 0.2, 0.3) * 2); });
+  res.style.opacity = 0.35 * prog(t, kp + 0.4, 0.6);
+  // the question: to the service, then the index; during the flood it waits outside
+  let qx, qy, qo = 1;
+  const a0 = qe - 0.6;
+  if (t < a0) qo = 0;
+  else if (t < kp + 0.5) { // first trip (before the flood) or stuck
+    const p = prog(t, a0, 1.4, 'linear'), p2 = prog(t, a0 + 1.4, 1.0, 'linear');
+    if (t < fl) { if (p < 1) { qx = 290 + (1180 - 290) * p; qy = 700 - 115 * p; } else { qx = 1380 + 300 * p2; qy = 585 - 125 * p2; qo = p2 < 1 ? 1 : 0; } }
+    else { const p3 = prog(t, fl, 1.6, 'linear'); qx = 290 + (1150 - 290) * p3; qy = 700 - 111 * p3; }
+  } else { const c = (t - kp - 0.5) / 2.0, k = Math.floor(c), p = c - k, sx0 = k ? 290 : 1150, sy0 = k ? 700 : 589;
+    qx = sx0 + (1700 - sx0) * p; qy = sy0 + (459 - sy0) * p; qo = Math.min(1, (1 - p) * 6, k ? p * 6 : 1); if (false) { } }
+  if (qx != null) { Q.setAttribute('cx', qx); Q.setAttribute('cy', qy); }
+  Q.style.opacity = qo;
+  clk.style.opacity = 1 - prog(t, kp + 0.5, 0.4);
+}});
+</script></body></html>

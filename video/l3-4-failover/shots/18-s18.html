@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: risk three, split brain. The active server is cut off from the network (not dead); the standby
+// takes over; both now wear a crown and accept changes: the partition of Lesson 3.2 in a costume (a mask on the
+// gap). Then the fix: a third voter, and a rule that only the side that reaches a majority may act.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu;
+const F = SC.fader();
+const hi = SC.riskStrip(2, 0.1);
+WB.text('split brain', 960, 160, A('split') - 0.2, { align: 'center', size: 60, cps: 18 });
+// the two servers and the network between them
+const ac = A('active');
+SC.srv(300, 300, 'active', ac - 0.4, { sw: 240, sh: 160, w: 7, size: 44 });
+SC.srv(1380, 300, 'standby', ac - 0.1, { sw: 240, sh: 160, w: 7, size: 44 });
+WB.line(556, 380, 1366, 380, ac + 0.2, 0.6, { w: 6 });
+const nw = F.group(A('partition') - 0.5, 0);
+nw.text('network', 960, 300, A('network.') - 0.2, { align: 'center', size: 42, color: mu });
+// not dead: a heart keeps beating on the active server
+const dd = A('dead,');
+const H = WB.group(); SC.heart(0, 0, 0.9, dd - 0.3, { w: 5, parent: H });
+// cut off from the network
+const cu = A('cut');
+const gap = SC.cut(900, 1020, 380, cu, {});
+// the standby takes over: a crown; the original keeps working: a crown too
+WB.seed(1801);
+SC.crown(1500, 284, 90, A('over.') - 0.3, { w: 6 });
+WB.seed(1802);
+SC.crown(420, 284, 90, A('believe') - 0.2, { w: 6 });
+const wk = F.group(A('Designs') - 0.3, 0);
+wk.text('still working', 420, 530, A('working') - 0.1, { align: 'center', size: 40, color: mu });
+// both accept changes: a client on each side with a change
+const C = F.group(A('Designs') - 0.3, 0);
+const bc = A('accept');
+SC.person(120, 700, bc - 0.8, C.o({ s: 0.7 })); SC.person(1800, 700, bc - 0.6, C.o({ s: 0.7 }));
+WB.arrow(150, 540, 300, 470, bc - 0.3, 0.35, C.o({ w: 5, head: 18 }));
+WB.arrow(1770, 540, 1620, 470, bc - 0.1, 0.35, C.o({ w: 5, head: 18 }));
+SC.doc(180, 590, A('changes.') - 0.2, C.o({ fresh: true })); SC.doc(1690, 590, A('changes.'), C.o({}));
+// the partition from Lesson 3.2, in a new costume: a mask over the gap
+const pt = A('partition');
+C.text('partition', 960, 420, pt - 0.1, { align: 'center', size: 46 });
+C.text('from lesson 3.2', 960, 474, A('lesson') - 0.1, { align: 'center', size: 40, color: mu });
+const cs = A('costume.');
+WB.path('M870 380 Q870 330 920 340 Q960 352 1000 340 Q1050 330 1050 380 Q1050 420 1000 410 Q960 398 920 410 Q870 420 870 380', cs - 0.4, 0.6, C.o({ w: 6 }));
+WB.circle(925, 376, 14, cs + 0.1, 0.2, C.o({ w: 5 })); WB.circle(995, 376, 14, cs + 0.2, 0.2, C.o({ w: 5 }));
+// the fix: a third voter, and a majority rule
+const tv = A('voter,');
+SC.srv(840, 600, null, A('third', 50) - 0.3, { sw: 240, sh: 140, w: 7 });
+WB.text('third voter', 960, 752, tv - 0.1, { align: 'center', size: 44 });
+WB.text('tie-breaker', 600, 690, A('tie-breaker,') - 0.1, { align: 'center', size: 44, color: mu });
+WB.line(540, 470, 836, 640, tv + 0.3, 0.5, { w: 6 });
+WB.line(1380, 470, 1084, 640, tv + 0.5, 0.5, { w: 6 });
+// the A-voter cut is drawn along the slanted line: a small break marker
+const brk = WB.group(); WB.line(665, 520, 705, 586, A('server', 60) - 0.2, 0.2, { w: 14, color: 'var(--ground)', parent: brk });
+DRAW.cross(688, 548, 20, A('server', 60), { w: 6 });
+const mj = A('majority.');
+const RG = WB.group(); RG.setAttribute('transform', 'rotate(-28 1230 525)');
+WB.circle(1230, 525, 530, mj - 0.3, 0.8, { ry: 235, w: 6, amp: 5, color: 'var(--accent)', parent: RG });
+WB.text('majority', 1600, 780, mj + 0.2, { align: 'center', size: 48, cls: 'accent' });
+DRAW.cross(420, 256, 44, mj + 0.8, { w: 9 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-29 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(220, 200, 440, 400, A('original', 0), { opacity: 0.3, parent: MK });   // the original keeps working
+H_(240, 200, 1440, 300, A('two', 0), { opacity: 0.15, parent: MK });   // two servers both believe they're in charge
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t); gap.render(t);
+  hi.style.opacity = 0.3 * prog(t, 0.6, 0.5);
+  const beat = Math.max(0, Math.sin((t - dd) * 7)) ** 6;
+  H.setAttribute('transform', `translate(236 330) scale(${(1 + 0.25 * beat).toFixed(3)})`);
+  H.style.opacity = t < A('Designs') ? 1 : 0.5;
+}});
+</script></body></html>

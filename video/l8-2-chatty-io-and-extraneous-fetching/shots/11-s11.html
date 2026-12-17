@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: extraneous fetching. Left: the fruit stall again, the one lemon tinted. Right: a store sends a
+// whole stream of documents to a service; they pile up; the task uses one (ringed), the rest dim.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s11').duration, mu = SC.mu;
+DRAW.title('extraneous fetching', 0.2, { size: 64, y: 30 });
+// the stall
+const fs = A('fruit');
+const slots = SC.stall(130, 640, 460, 90, 0.6, { w: 6, cols: 7, rows: 3 });
+const FR = slots.map((s, k) => ({ el: SC.fruit(null, 16, k % 3), x: s[0], y: s[1] }));
+const KEEP = 10; FR[KEEP].el.remove();
+SC.lemon(FR[KEEP].x, FR[KEEP].y - 4, 0.4, 1.0, { w: 5 });
+WB.text('fruit stall', 360, 660, fs - 0.1, { align: 'center', size: 44 });
+WB.circle(FR[KEEP].x, FR[KEEP].y - 4, 40, A('stall.') - 0.1, 0.4, { w: 5, ry: 30, color: mu });
+SC.dashLine(700, 200, 700, 860, fs + 0.2, 0.5, { w: 4, color: mu });
+// the service and its store
+const fe = A('Fetching', 6), md = A('more'), us = A('uses.');
+SC.store(1660, 260, 200, 130, 'store', fe - 0.5, {});
+DRAW.box(840, 260, 260, 150, 'service', fe - 0.3, { size: 44 });
+WB.arrow(1540, 330, 1120, 330, fe, 0.4, { w: 8, head: 24 });
+WB.text('more data', 1330, 240, md - 0.1, { align: 'center', size: 44 });
+// the pile under the service
+const P = [];
+for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) P.push({ x: 800 + c * 90, y: 520 + r * 100, g: SC.token(null, 1.4) });
+P.forEach((p, k) => (p.t = fe + k * 0.07));
+const U = 11;
+WB.text('the task uses this', 1580, 600, us - 0.2, { align: 'center', size: 42 });
+WB.arrow(1420, 650, P[U].x + 50, P[U].y + 6, us, 0.3, { w: 5, head: 16 });
+WB.circle(P[U].x, P[U].y, 46, us - 0.1, 0.4, { w: 6, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  FR.forEach((f, k) => { if (k === KEEP) return; const pop = prog(t, 0.9 + k * 0.04, 0.25, 'outBack'); SC.place(f.el, f.x, f.y, pop > 0 ? 1 : 0, Math.max(0.01, pop)); });
+  const dim = 1 - 0.65 * prog(t, us + 0.2, 0.5);
+  P.forEach((p, k) => { const q = prog(t, p.t, 0.7, 'inOutSine'); if (q <= 0) { p.g.style.opacity = 0; return; }
+    const x = 1560 + (p.x - 1560) * q, y = 330 + (p.y - 330) * q; SC.place(p.g, x, y, k === U ? 1 : dim); });
+}});
+</script></body></html>

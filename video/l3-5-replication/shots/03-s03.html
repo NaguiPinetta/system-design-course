@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the second way. Each section leader has an arrangement and may change it. Faster, and nothing stops
+// when one is away. But two leaders change the same bar differently on the same evening: who decides?
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = S5.mu;
+const CY = [250, 490, 730], LX = 760, SX = (k) => 1010 + k * 165;
+// the choir in sections (same layout as s02), no conductor
+CY.forEach((cy, r) => [0, 1, 2, 3, 4].forEach((k) => S5.singer(SX(k), cy, 0.95, 0.1 + r * 0.15 + k * 0.04)));
+WB.text('singers', SX(2), 92, 0.5, { align: 'center', size: 42, color: mu });
+const LEAD = CY.map((cy, r) => { const L = S5.layer(); S5.singer(LX, cy, 1.25, 0.5 + r * 0.15, L.o({ w: 6 })); return L; });
+const ld = A('leader,', 0) - 0.3;
+WB.text('section leaders', LX, 92, A('section') - 0.1, { align: 'center', size: 42, color: mu });
+const lg = CY.map((cy) => S5.glow(LX - 62, cy - 40, 124, 130));
+// each leader has an arrangement, and may change it
+const SHX = 470, SHW = 170, SHH = 160;
+const SH = CY.map((cy, r) => { const ti = A('any') - 0.2 + r * 0.3;
+  S5.sheet(SHX, cy - 70, SHW, SHH, ti, LEAD[r].o({ w: 5 }));
+  WB.path(WB.roughD([[SHX + 30, cy - 10], [SHX + 60, cy - 36], [SHX + 90, cy + 6], [SHX + 130, cy - 30]], 1.2), A('change', 0) - 0.2 + r * 0.25, 0.4, LEAD[r].o({ w: 6 }));
+  return ti; });
+// faster: each leader tells their own row at once
+const fs = A('faster,') - 0.2;
+CY.forEach((cy, r) => WB.arrow(LX + 70, cy + 24, SX(0) - 60, cy + 24, fs, 0.3, { w: 5, head: 18 }));
+CY.forEach((cy, r) => [0, 1, 2].forEach((k) => WB.line(LX + 90 + k * 12, cy - 4 - k * 14, LX + 140 + k * 12, cy - 4 - k * 14, fs + 0.3 + k * 0.08, 0.12, { w: 4, color: mu })));
+// nothing stops if one leader is away: notes keep rising over every row
+const rise = [];
+const nt = A('nothing') - 0.2;
+for (let i = 0; i < 12; i++) { const r = i % 3, k = (i * 2) % 5, g = WB.group(), ti = nt + i * 0.45;
+  S5.note(SX(k) + 34, CY[r] - 28, 0.7, ti, { parent: g, w: 4 }); rise.push([g, ti]); }
+const aw = A('away.') - 0.3;
+// the same bar, changed two ways
+const sb = A('same', 0) - 0.2;
+const bar = [0, 1].map((r) => S5.glow(SHX + 70, CY[r] - 60, 70, 140));
+const tk = [S5.token('circle', 18, LEAD[0].g), S5.token('tri', 18, LEAD[1].g)];
+const dw = A('different') - 0.1;
+// the same evening: a moon
+const ev = A('evening.') - 0.6;
+WB.path('M 380 92 A 48 48 0 1 0 420 178 A 38 38 0 1 1 380 92', ev, 0.6, { w: 6 });
+// someone has to decide which version
+const sd = A('someone') - 0.2;
+const DEC = S5.layer();
+DRAW.person(200, 650, sd, DEC.o({ w: 7, s: 1.05 }));
+WB.arrow(460, CY[0] + 30, 280, 470, A('decide') - 0.2, 0.35, DEC.o({ w: 5, head: 18 }));
+WB.arrow(460, CY[1] + 30, 280, 520, A('decide'), 0.35, DEC.o({ w: 5, head: 18 }));
+const qv = A('which') - 0.1;
+S5.bubble(80, 260, 150, 110, qv, DEC.o({ w: 6, tail: 'r', th: 30 }));
+DEC.text('?', 155, 268, qv + 0.4, { align: 'center', size: 80, dur: 0.15, cls: 'accent' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-30 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(940, 150, 800, 710, A('nothing'), { opacity: 0.15, parent: MK });   // nothing stops: every row keeps singing
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  lg.forEach((g, r) => (g.style.opacity = 0.35 * prog(t, ld + r * 0.15, 0.4) * (1 - prog(t, fs, 0.5))));
+  // the bottom leader is away for a moment, then back
+  LEAD[2].set(1 - 0.8 * prog(t, aw, 0.5) + 0.8 * prog(t, A('But') - 0.2, 0.5));
+  rise.forEach(([g, ti]) => { const p = prog(t, ti, 2.6, 'linear');
+    g.setAttribute('transform', `translate(0 ${(-70 * p).toFixed(1)})`); g.style.opacity = (1 - prog(t, ti + 1.8, 0.8, 'linear')).toFixed(3); });
+  bar.forEach((g, r) => (g.style.opacity = 0.3 * prog(t, sb + r * 0.2, 0.4)));
+  tk[0].set(SHX + 105, CY[0] - 6, prog(t, dw, 0.25), 1 + 0.3 * Math.sin(Math.PI * prog(t, dw, 0.4, 'linear')));
+  tk[1].set(SHX + 105, CY[1] - 6, prog(t, dw + 0.4, 0.25), 1 + 0.3 * Math.sin(Math.PI * prog(t, dw + 0.4, 0.4, 'linear')));
+  const wob = Math.sin((t - qv) * 6) * 8 * prog(t, qv + 0.6, 0.3);
+  DEC.els[0].style.transform = `translateX(-50%) rotate(${wob.toFixed(1)}deg)`;
+}});
+</script></body></html>

@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu; MARK.T = T;
+// Scene s09: retries multiply. The chat app tries three times (three arrows into three copies of the question
+// service); each of those tries three times (three arrows each into the provider): up to nine calls for one
+// question, all landing on the provider at once.
+const QY = [130, 380, 630], QX = 650, QW = 260, QH = 130, PV = [1500, 340, 260, 200];
+SC.chatWin(90, 380, 240, 150, 0.15, { w: 6 });
+WB.text('chat app', 210, 550, 0.5, { align: 'center', size: 42 });
+DRAW.server(...PV, 0.4, { w: 7 });
+WB.text('model provider', PV[0] + PV[2] / 2, PV[1] + PV[3] + 14, 0.8, { align: 'center', size: 42 });
+const mu1 = A('multiply.');
+SC.loop(210, 320, 36, mu1 - 0.3, { w: 5 });
+const th = A('Three', 0);
+QY.forEach((y, k) => { WB.arrow(345, 455, QX - 14, y + QH / 2, th - 0.1 + k * 0.2, 0.4, { w: 5, head: 18 }); });
+WB.text('3 tries', 460, 160, th + 0.3, { align: 'center', size: 46 });
+const qs = A('question', 0);
+QY.forEach((y, k) => { WB.rect(QX, y, QW, QH, A('times') - 0.4 + k * 0.15, 0.4, { w: 6 }); });
+WB.text('question service', QX + QW / 2, 62, qs - 0.1, { align: 'center', size: 40, color: mu });
+const tm = A('times');
+QY.forEach((y, k) => SC.loop(QX + QW / 2, y + QH / 2, 30, tm + 0.1 + k * 0.15, { w: 5, head: 14 }));
+WB.text('× 3', 1180, 62, A('three', 9) - 0.1, { align: 'center', size: 56 });
+const ARR = [];
+QY.forEach((y, k) => [0, 1, 2].forEach((j) => { const x1 = QX + QW + 14, y1 = y + QH / 2 + (j - 1) * 30, y2 = PV[1] + 40 + (k * 3 + j) * 15;
+  ARR.push([x1, y1, PV[0] - 14, y2]); WB.arrow(x1, y1, PV[0] - 14, y2, A('three', 9) + 0.2 + (k * 3 + j) * 0.08, 0.35, { w: 4, head: 14 }); }));
+const nn = A('nine');
+WB.text('up to 9 calls', PV[0] + PV[2] / 2, 680, nn - 0.1, { align: 'center', size: 56, cls: 'accent' });
+WB.text('for one question', PV[0] + PV[2] / 2, 760, A('one question') - 0.1, { align: 'center', size: 42, color: mu });
+const pr = A('provider');
+SC.warn(PV[0] + PV[2] / 2, 240, 0.8, pr - 0.2, { w: 6 });
+const tint = SC.glow(PV[0] - 8, PV[1] - 8, PV[2] + 16, PV[3] + 16);
+const G = WB.group(), D = ARR.map(() => SC.dot(G, 9)), ar = A('arriving');
+const MK = WB.group();   // real-voice hold fixes: short tints on the named thing
+MARK.hl(910, 120, 590, 640, A('nine', 18) - 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(80, 370, 270, 230, A('question.', 22), { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // all nine land together, again and again
+  D.forEach((d, k) => { const [x1, y1, x2, y2] = ARR[k]; const p = ((t - ar + 0.6) / 1.6) % 1;
+    d.setAttribute('cx', x1 + (x2 - x1) * p); d.setAttribute('cy', y1 + (y2 - y1) * p); d.style.opacity = t > ar - 0.6 ? Math.min(1, (1 - p) * 6) : 0; });
+  tint.style.opacity = t > ar ? 0.15 + 0.25 * Math.max(0, Math.sin(((t - ar + 0.6) / 1.6) * Math.PI * 2 - 1.2)) : 0;
+}});
+</script></body></html>

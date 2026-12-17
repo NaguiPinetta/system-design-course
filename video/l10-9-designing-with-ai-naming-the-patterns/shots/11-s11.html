@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: the last suggestion, CQRS across the whole pipeline. The design board again; on the right the prompt's
+// problem list (slow dashboard, model switch) searched with a magnifier: nothing about reads and writes clashing.
+// The board already splits them: a dashed line, the write side above (detector, queue, workers) and the indexes
+// below as the read side. The useful remark in a bubble, "already CQRS-shaped"; a clock and "?" on the arrow into
+// the indexes: how far behind may they run.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = L.mu, F = S9.fader(), B = L.B;
+WB.text('CQRS everywhere?', 90, 40, 0.1, { size: 56, cps: 22 });
+const bd = L.board(F, 0.3, { d: 0.6 });
+// ---- the prompt's problems: nothing about reads and writes
+const pp = A('prompt') - 0.4;
+DRAW.doc(1200, 150, 380, 360, pp, { w: 6, lines: 0 });
+WB.text('problems', 1360, 180, pp + 0.3, { align: 'center', size: 40, color: mu });
+S9.hourglass(1260, 290, 24, pp + 0.4, { w: 4 }); WB.text('slow dashboard', 1310, 262, pp + 0.5, { size: 36 });
+S9.chip(1260, 390, 0.7, pp + 0.6, { w: 4 }); WB.text('model switch', 1310, 362, pp + 0.7, { size: 36 });
+const rw = A('reads') - 0.2, mag = S10.magnifier(rw - 0.3, { r: 46 });
+WB.text('reads vs writes?', 1390, 540, rw, { align: 'center', size: 42 });
+DRAW.cross(1640, 570, 26, A('way.') - 0.1, { w: 6, color: mu });
+// ---- already separated: write side above the dashed line, indexes = read side
+const sp = A('separates') - 0.3;
+S9.dashLine(690, 590, 1080, 590, sp, 0.6, { w: 5, color: mu, dash: 18, gap: 12 });
+WB.text('write side', 120, 400, sp + 0.4, { size: 42 });
+const rs = A('read') - 0.3;
+WB.text('read side', 930, 690, rs, { size: 42 });
+// ---- the useful remark
+const ur = A('useful') - 0.3;
+S9.bubble(1160, 640, 660, 120, ur, { w: 5, left: true });
+WB.text('“already CQRS-shaped”', 1490, 670, A('CQRS-shaped,') - 0.2, { align: 'center', size: 44, cps: 22 });
+const hf = A('far') - 0.3;
+const hand = SC.clock(980, 535, 32, hf, { w: 5 });
+WB.text('?', 1030, 480, hf + 0.4, { size: 70, dur: 0.12 });
+const lagTok = SC.ticket(WB.group(), { w: 40, h: 50 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(80, 130, 1000, 450, A('across') + 0.4, { hold: 0.6, opacity: 0.15, parent: MK });
+MARK.hl(80, 130, 900, 450, A('pipeline', 20), { hold: 0.6, opacity: 0.16, parent: MK });
+MARK.hl(700, 480, 400, 400, A('behind'), { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(1180, 140, 500, 470, A("other's"), { hold: 0.6, opacity: 0.28, parent: MK });
+MARK.hl(1140, 520, 700, 260, A('would'), { hold: 0.6, opacity: 0.36, parent: MK });
+MARK.hl(1140, 520, 700, 260, A('say'), { hold: 0.6, opacity: 0.36, parent: MK });
+MARK.hl(80, 130, 1000, 450, A('them.') - 0.1, { hold: 0.6, opacity: 0.12, parent: MK });
+MARK.hl(700, 600, 380, 260, A('side.') - 0.2, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(1160, 640, 660, 120, T - 1.9, { hold: 0.6, opacity: 0.45, parent: MK });
+const mv = [[rw - 0.3, 1290, 300], [rw + 0.6, 1300, 400], [rw + 1.4, 1470, 330]], lg = A('behind') - 0.2;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t); bd.update(t);
+  let k = mv.findIndex((q) => q[0] > t), x, y;
+  if (k === 0) [, x, y] = mv[0]; else if (k < 0) [, x, y] = mv[mv.length - 1];
+  else { const a = mv[k - 1], b = mv[k], p = prog(t, a[0], b[0] - a[0], 'inOutCubic'); x = a[1] + (b[1] - a[1]) * p; y = a[2] + (b[2] - a[2]) * p; }
+  SC.place(mag, x, y, t < rw - 0.3 ? 0 : 1 - prog(t, A('way.') + 0.2, 0.4));
+  SC.spin(hand, 980, 535, 360 * prog(t, hf + 0.4, 2.0, 'inOutQuad'));
+  // a message on its way down to the indexes, slowly (the lag)
+  const u = Math.max(0, t - lg), ph = (u / 2.4) % 1;
+  SC.place(lagTok, 825, 520 + 80 * ph, t < lg ? 0 : Math.min(1, ph * 6, (1 - ph) * 6));
+}});
+</script></body></html>

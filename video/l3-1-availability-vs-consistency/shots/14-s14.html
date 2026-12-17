@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: most of the time the difference is tiny (changes arrive in well under a second). The choice matters in
+// the bad moments (a copy slow, overloaded or cut off). Decide in advance, on purpose; otherwise whoever writes the
+// code decides by accident. A time line runs across the board; the bad moment is a wide window on it.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = S.mu;
+const TY = 400;
+WB.arrow(120, TY, 1800, TY, 0.2, 0.8, { w: 6, head: 24 });
+WB.text('time', 1760, TY + 20, 0.8, { align: 'center', size: 40, color: mu });
+// tiny moments when the copies differ: small blips along the line
+const BX = [220, 330, 450, 560, 690, 800, 920, 1030];
+const bl = BX.map((x, i) => WB.fill(x, TY - 30, 14, 60, A('Most') + i * 0.35, 0.2, 'var(--tint)', { opacity: 0.7 }));
+WB.text('tiny', 380, TY - 110, A('tiny.') - 0.1, { align: 'center', size: 52 });
+WB.text('well under a second', 640, TY - 190, A('under') - 0.2, { align: 'center', size: 44, color: mu });
+// nobody notices
+S.person(300, 800, A('nobody') - 0.3, { s: 0.8, w: 6 });
+S.tick(370, 640, A('notices.') + 0.1, { w: 7 });
+// the bad moments: a wide window
+const bd = A('bad');
+const gW = WB.fill(1150, TY - 50, 420, 100, bd - 0.2, 0.7, 'var(--tint)', { opacity: 0.45 });
+WB.line(1150, TY - 60, 1150, TY + 60, bd - 0.2, 0.2, { w: 7, color: 'var(--accent)' });
+WB.line(1570, TY - 60, 1570, TY + 60, bd + 0.2, 0.2, { w: 7, color: 'var(--accent)' });
+WB.text('bad moments', 1360, TY + 70, A('moments.', 0) - 0.1, { align: 'center', size: 48 });
+// slow, overloaded, cut off: three small copies above the window
+const ic = [[1185, A('slow,')], [1360, A('overloaded,')], [1535, A('cut')]];
+ic.forEach(([x, t0], i) => DRAW.db(x, 150, 90, 56, t0 - 0.3, { w: 5 }));
+S.clock(1185 + 52, 225, 24, ic[0][1] - 0.1, { w: 4 });
+[0, 1, 2].forEach((k) => WB.rect(1330 + (k % 2) * 30, 118 - k * 26 + (k === 2 ? 0 : 0), 34, 22, ic[1][1] - 0.1 + k * 0.12, 0.15, { w: 4 }));
+WB.line(1600, 175, 1650, 175, ic[2][1] - 0.2, 0.15, { w: 5 }); WB.poly([[1665, 155], [1675, 175], [1663, 195]], ic[2][1], 0.15, { w: 5 }); WB.line(1690, 175, 1740, 175, ic[2][1] + 0.1, 0.15, { w: 5 });
+WB.text('slow', 1185, 245, ic[0][1] + 0.1, { align: 'center', size: 36, color: mu });
+WB.text('overloaded', 1360, 245, ic[1][1] + 0.1, { align: 'center', size: 36, color: mu });
+WB.text('cut off', 1535, 245, ic[2][1] + 0.1, { align: 'center', size: 36, color: mu });
+// decide in advance, on purpose: a plan written before the window
+const PL = S.layer(), dc = A('deciding');
+DRAW.doc(700, 500, 130, 170, A('design') - 0.2, PL.o({ w: 6 }));
+PL.text('in advance', 765, 690, A('advance,') - 0.1, { align: 'center', size: 46 });
+S.tick(740, 600, A('purpose,') - 0.1, PL.o({ w: 8 }));
+WB.line(765, 490, 765, TY + 10, A('in', 15) - 0.1, 0.3, PL.o({ w: 5, color: mu }));
+const toW = WB.group();
+WB.arrow(850, 560, 1150, 470, A('happens') - 0.1, 0.4, { w: 5, head: 18, parent: toW });
+// otherwise: by accident, by whoever writes the code
+const ot = A('Otherwise');
+const Qm = WB.text('?', 1130, 560, A('accident,') - 0.1, { align: 'center', size: 96, color: mu });
+const lp = DRAW.laptop(1220, 640, 220, 130, A('whoever') - 0.3, { w: 6 });
+S.person(1600, 860, A('whoever') - 0.1, { s: 0.75, w: 6 });
+WB.text('</>', 1330, 666, A('code.') - 0.2, { align: 'center', size: 48, dur: 0.3 });
+[0, 1, 2].forEach((k) => WB.line(1245 + k * 60, 740, 1290 + k * 60, 740, A('code.') + 0.5 + k * 0.4, 0.25, { w: 5, color: mu }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-26 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(190, 250, 880, 200, A('difference'), { opacity: 0.3 });   // the difference is tiny
+H_(330, 180, 620, 120, A('under'), { opacity: 0.35 });   // well under a second
+H_(1120, 110, 480, 350, A('copy'), { opacity: 0.3 });   // when a copy is slow, overloaded or cut off
+H_(640, 470, 260, 280, A('deciding'), { opacity: 0.35 });   // deciding in advance: the plan
+H_(1120, 300, 480, 220, A('happens'), { opacity: 0.3 });   // what happens in those moments
+H_(1040, 480, 640, 400, A('accident,'), { opacity: 0.2 });   // made by accident
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  PL.set(1 - 0.7 * prog(t, ot - 0.1, 0.6));
+  toW.style.opacity = 1 - prog(t, ot - 0.1, 0.6);
+}});
+</script></body></html>

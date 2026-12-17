@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16 (cut from s15): thumbs up and down on answers (an answer bubble with up/down votes). Usually fine: the
+// card goes in the "fine" column, with a "?" because, if the votes feed something stricter (arrow to a locked
+// box), the answer changes.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage'));
+const T = NARR.words('s16').duration, mu = SC.mu;
+SC.sorterBefore(['counters', 'lastused']);
+const F = SC.fader();
+const C = F.group(T - 0.9, 0, 0.6);
+const uf = A('Usually');
+SC.card('thumbs', uf - 0.3);
+WB.seed(161);
+const th = A('Thumbs');
+SC.votes(960, 520, 1.3, th - 0.2, C.o({ w: 6 }));
+const an = A('answers?');
+SC.bubble(720, 260, 480, 130, an - 0.3, C.o({ w: 6 }));
+[0, 1].forEach((k) => WB.line(770, 305 + k * 40, k ? 1000 : 1140, 305 + k * 40, an + k * 0.15, 0.25, C.o({ w: 4, color: mu })));
+const un = A('unless');
+const r = SC.cardRect('thumbs');
+WB.text('?', r.x + r.w - 40, r.y + 14, un - 0.1, { align: 'center', size: 70, cls: 'accent' });
+WB.arrow(960, 590, 960, 680, A('feed') - 0.2, 0.3, C.o({ w: 6, head: 18 }));
+WB.rect(800, 700, 320, 110, A('something') - 0.2, 0.4, C.o({ w: 6 }));
+SC.padlock(870, 760, 0.6, A('stricter.') - 0.3, C.o({ w: 5 }));
+C.text('stricter', 1010, 728, A('stricter.') - 0.1, { align: 'center', size: 42 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); } });
+</script></body></html>

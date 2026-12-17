@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = 'var(--muted)', F = SC.fader(); MARK.T = T;
+// Scene s01: the kitchen. Morning glance at the fridges (light on? door shut? seconds); the weekly inspector
+// (temperature, sauces, delivery log, an hour) finds what the glance never would.
+const at = { title: 0.3, sun: A('morning,') - 0.2, glance: A('someone') - 0.1, fridges: A('glances') - 0.5, light: A('light') - 0.2, shut: A('shut?') - 0.2,
+  watch: A('Seconds.') - 0.3, cal: A('Once') - 0.1, insp: A('inspector') - 0.3, thermo: A('temperature') - 0.2, sauce: A('tastes') - 0.2,
+  log: A('reads') - 0.2, hour: A('An', 30) - 0.3, find: A('finds') - 0.3 };
+const KB = K.kitchen(at, F);
+const MK = WB.group();
+K.hls([[620, 50, 680, 100, 1.4, 0.6], [100, 150, 400, 160, at.sun + 0.3], [120, 350, 390, 440, at.fridges + 0.6], [140, 360, 360, 110, at.light + 0.3], [120, 560, 390, 130, at.shut + 0.2],
+  [330, 170, 180, 180, at.watch + 0.9, 0.4], [640, 170, 200, 190, at.cal + 0.2], [660, 540, 260, 250, at.insp + 0.5], [940, 380, 200, 220, at.thermo + 0.4],
+  [1100, 430, 200, 170, at.sauce + 0.4], [790, 580, 120, 150, at.log + 0.3], [930, 170, 330, 140, at.hour + 0.4], [820, 330, 440, 200, at.find + 0.5],
+  [120, 350, 390, 440, A('glance', 40) - 0.1], [930, 340, 330, 450, A('never') + 0.2, 0.6]], MK);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  K.spin(KB.watch, 420, 230, 360 * prog(t, at.watch + 0.6, 1.4, 'inOutCubic'));
+  K.spin(KB.clock, 1000, 238, 360 * prog(t, at.hour + 0.5, 2.2, 'inOutSine'));
+}});
+</script></body></html>

@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the question stairs (they come back in s23). A person at the foot; the first step is the most basic
+// question: is it working? The higher steps stay "?" for later lessons.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu, F = SC.fader(), G = F.group();
+SC.stairs(0.2, G);
+const st = A('start');
+const PG = WB.group(); DRAW.person(170, 840, st - 0.2, { s: 0.75, w: 7, parent: PG });
+const ba = A('basic'), qu = A('question');
+const tint = SC.glow(264, 684, 452, 152);
+[1, 2].forEach((k) => { const [x, y] = SC.STEP(k); WB.text('?', x + 230, y - 110, qu + 0.1 + k * 0.25, { align: 'center', size: 80, color: mu, dur: 0.2 }); });
+const iw = A('Is');
+const [x0, y0] = SC.STEP(0);
+WB.text('is it working?', x0 + 230, y0 - 230, iw - 0.1, { align: 'center', size: 60, cls: 'accent', cps: 18 });
+WB.circle(x0 + 230, y0 - 192, 215, A('working?') + 0.3, 0.7, { ry: 62, w: 6, amp: 4 });
+const up = A('working?') + 0.9;
+MARK.T = T; const MK = WB.group();
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const p = prog(t, up, 0.9, 'inOutCubic'), hop = Math.sin(Math.PI * Math.min(1, p * 1.0)) * 50;
+  PG.setAttribute('transform', `translate(${(150 * p).toFixed(1)} ${(-160 * p - hop).toFixed(1)})`);
+  tint.style.opacity = 0.35 * prog(t, ba - 0.1, 0.4);
+}});
+</script></body></html>

@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21: the design note. A design document with a table: what the pipeline could reuse (embeddings, search
+// results, answers, anything else), the layer where each would live, what its key must contain (handwriting
+// squiggles), then a padlock on every row whose key needs the permission scope. The list starts this module's kit piece.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+// the document
+WB.poly([[260, 80], [1520, 80], [1600, 160], [1600, 860], [260, 860], [260, 80]], 0.1, 0.8, { w: 6 });
+WB.poly([[1520, 80], [1520, 160], [1600, 160]], 0.7, 0.25, { w: 4 });
+WB.text('design document', 930, 100, A('design') - 0.2, { align: 'center', size: 52 });
+// the table
+const ls = A('list');
+const CX = [320, 900, 1200], RY = [300, 410, 520, 630];
+WB.text('reuse', CX[0], 200, ls - 0.1, { size: 44 });
+WB.text('layer', CX[1], 200, A('layer') - 0.4, { size: 44 });
+WB.text('key', CX[2], 200, A('key') - 0.4, { size: 44 });
+WB.line(300, 262, 1560, 262, ls + 0.2, 0.5, { w: 4 });
+WB.line(870, 200, 870, 740, ls + 0.5, 0.4, { w: 3, color: mu }); WB.line(1170, 200, 1170, 740, ls + 0.6, 0.4, { w: 3, color: mu });
+const ITEMS = [['embeddings', A('Embeddings,')], ['search results', A('search')], ['answers', A('answers,')], ['anything else', A('anything')]];
+ITEMS.forEach(([s, t0], k) => { WB.text(s, CX[0], RY[k], t0 - 0.1, { size: 44 });
+  if (k < 3) WB.line(300, RY[k] + 80, 1560, RY[k] + 80, t0 + 0.3, 0.4, { w: 2, color: mu }); });
+// for each: the layer and what the key must contain (handwriting)
+const scrib = (x, y, w, t0) => WB.path(`M${x} ${y} ` + [...Array(Math.round(w / 24))].map((_, j) => `q 6 -16 12 0 t 12 0`).join(' '), t0, 0.5, { w: 4, color: mu });
+const ly = A('layer');
+RY.forEach((y, k) => scrib(CX[1], y + 30, 200, ly - 0.1 + k * 0.25));
+const ky = A('key');
+RY.forEach((y, k) => scrib(CX[2], y + 30, 290, ky - 0.1 + k * 0.3));
+H_(880, 270, 280, 470, ly + 0.2, { hold: 1.0, parent: MK });
+H_(1180, 270, 370, 470, A('contain.') - 0.1, { hold: 0.9, parent: MK });
+// mark every item whose key needs the permission scope
+const mk = A('mark');
+[1, 2].forEach((k, i) => SC.lock(1660, RY[k] + 10, mk + 0.2 + i * 0.4, { w: 5, color: 'var(--accent)' }, 0.6));
+const pm = A('permission');
+WB.text('permission', 1730, 640, pm - 0.1, { align: 'center', size: 36, color: mu });
+WB.text('scope', 1730, 684, A('scope.') - 0.1, { align: 'center', size: 36, color: mu });
+[1, 2].forEach((k, i) => WB.fill(304, RY[k] - 14, 1252, 92, pm + 0.3 + i * 0.2, 0.5, 'var(--tint)', { opacity: 0.3 }));
+// the start of this module's kit piece
+const kp = A('kit');
+WB.rect(1640, 160, 220, 140, A('start') - 0.3, 0.5, { w: 6 });
+WB.line(1640, 200, 1860, 200, A('start'), 0.2, { w: 4 });
+WB.text('kit piece', 1750, 220, kp - 0.1, { align: 'center', size: 42 });
+WB.arrow(1580, 330, 1660, 310, A('That') - 0.1, 0.4, { w: 5, head: 16 });
+H_(1640, 160, 220, 140, A('piece.') + 0.4, { hold: 1.0, parent: MK });
+// hold-fix: tints through quiet stretches of the real voice
+H_(304, RY[1] - 14, 1252, 92, A('every', 34), { hold: 0.5, parent: MK });
+H_(304, RY[2] - 14, 1252, 92, A('key', 37) + 0.2, { hold: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

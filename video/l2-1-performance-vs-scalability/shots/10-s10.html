@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s10: an important point: fast does not mean scalable.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu, ac = 'var(--accent)';
+// an important point
+const IM = WB.group();
+WB.circle(960, 230, 100, A('important') - 0.4, 0.6, { w: 8, color: ac, parent: IM });
+const ex = WB.text('!', 960, 150, A('point.') - 0.4, { align: 'center', size: 140, dur: 0.2, cls: 'accent' });
+// fast ...
+const hand = SC.stopwatch(520, 520, 100, A('Fast') - 0.3, { w: 7 });
+WB.text('fast', 520, 660, A('Fast') - 0.1, { align: 'center', size: 88 });
+// ... does not mean ...
+WB.line(880, 500, 1040, 500, A('does') - 0.1, 0.25, { w: 10 }); WB.line(880, 560, 1040, 560, A('does') + 0.1, 0.25, { w: 10 });
+WB.line(910, 630, 1010, 430, A('not') - 0.05, 0.3, { w: 10 });
+// ... scalable: more people, still keeping up
+SC.crowd(1270, 620, 4, 90, 0.75, A('mean') - 0.2, 0.1, { w: 5 });
+WB.arrow(1250, 440, 1560, 300, A('mean') + 0.2, 0.4, { w: 7, head: 26 });
+WB.text('scalable', 1400, 660, A('scalable.') - 0.2, { align: 'center', size: 88 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  SC.turn(hand, 900 * prog(t, A('Fast') + 0.2, 1.6, 'outCubic'), 520, 520);
+  const pop = 1 + 0.15 * Math.sin(Math.PI * prog(t, A('point.') - 0.2, 0.5, 'linear'));
+  IM.setAttribute('transform', `translate(960 230) scale(${pop.toFixed(3)}) translate(-960 -230)`);
+  ex.style.scale = pop.toFixed(3);
+}});
+</script></body></html>

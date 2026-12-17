@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s02 (cut from s01): mirrors checked (mirror, tick), speed right (gauge, needle to the middle, tick), a sensible
+// decision when a cyclist appears (cyclist ahead, the car slows and keeps its distance); nobody expects a perfect
+// drive (star, crossed); notice what matters (eye, ring on the cyclist) and handle it (tick by the car).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s02').duration, mu = SC.mu, ac = SC.ac;
+// end state of s01, redrawn fast
+C.road(80, 1840, 640, 0.0);
+C.sign(560, 630, 0.05, { w: 6 });
+L.flag(1700, 630, 1.1, 0.1, { w: 6 });
+const CYG = WB.group();   // the cyclist, behind the car in drawing order
+const CG = WB.group(), CY = 690;
+C.car(0.0, { parent: CG, s: 1.1, d: 0.4 });
+WB.circle(36, -112, 15, 0.3, 0.15, { w: 5, parent: CG });
+// mirrors checked
+const mi = A('Mirrors');
+C.mirror(300, 230, 1.1, mi - 0.3, { w: 6 });
+WB.text('mirrors', 300, 330, mi + 0.1, { align: 'center', size: 44 });
+DRAW.tick(400, 160, A('checked.') + 0.05, { w: 7 });
+// speed right for the road
+const sp = A('Speed');
+const ND = DRAW.gauge(720, 300, 100, sp - 0.3, { w: 6 });
+WB.text('speed', 720, 330, sp + 0.2, { align: 'center', size: 44 });
+DRAW.tick(830, 160, A('road.') + 0.1, { w: 7 });
+// a cyclist appears
+const cy = A('cyclist');
+C.cyclist(cy - 0.3, { parent: CYG, s: 1.0 });
+const dc = A('decision');
+WB.text('a sensible decision', 1250, 230, dc - 0.2, { align: 'center', size: 46 });
+SC.arc(1250, 300, 1430, 520, 20, dc + 0.6, 0.35, { w: 4, color: mu });
+// nobody expects a perfect drive
+const pf = A('perfect');
+C.star(1640, 200, 70, A('Nobody') - 0.1, { w: 6 });
+WB.text('perfect', 1640, 290, pf - 0.1, { align: 'center', size: 44, color: mu });
+SC.cross(1640, 215, 80, A('drive.') + 0.1, { w: 8 });
+// notice what matters, and handle it
+const nt = A('notice');
+const RG = WB.group();
+WB.circle(0, -110, 130, A('matters,') - 0.1, 0.5, { ry: 120, w: 6, color: ac, amp: 3, parent: RG });
+DRAW.tick(-150, -190, A('handle') - 0.05, { w: 8, color: ac, parent: CG });
+MARK.T = T; const MK = WB.group();
+MARK.hl(180, 120, 780, 260, A('checked.') + 0.6, { hold: 0.4, opacity: 0.3, parent: MK });
+MARK.hl(1100, 210, 300, 80, A('Nobody') - 0.6, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1530, 120, 220, 220, A('drive.') + 0.6, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(560, 420, 1300, 330, A('it.') + 0.5, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const a = 50 * prog(t, sp + 0.4, 1.0, 'outBack');
+  ND.setAttribute('transform', `rotate(${a.toFixed(1)} 720 300)`);
+  // the car: on to the cyclist, then slows and follows at a distance
+  const x = 760 + 260 * prog(t, sp, 2.0, 'inOutCubic') + 160 * prog(t, cy - 0.2, 2.4, 'outCubic') + 90 * prog(t, nt, 3.5, 'inOutQuad');
+  CG.setAttribute('transform', `translate(${x.toFixed(1)} ${CY})`);
+  const bx = 1460 + 110 * prog(t, cy - 0.3, T - cy, 'linear');
+  CYG.setAttribute('transform', `translate(${bx.toFixed(1)} ${CY})`);
+  RG.setAttribute('transform', `translate(${bx.toFixed(1)} ${CY})`);
+}});
+</script></body></html>

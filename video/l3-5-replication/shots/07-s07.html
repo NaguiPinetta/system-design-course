@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: the weak spot. The primary fails, writes stop, until a replica is promoted to be the new primary:
+// the failover from the last lesson, with its risks.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = S5.mu;
+const PX = 640, PY = 330, PW = 240, PH = 130, RX = 1240, RY = [150, 390, 630], RW = 200, RH = 96;
+// the board from s05, redrawn quickly
+const PL = S5.layer();
+DRAW.db(PX, PY, PW, PH, 0.1, PL.o());
+PL.text('primary', PX, PY + PH + 42, 0.4, { align: 'center', size: 44 });
+RY.forEach((y, i) => WB.arrow(770, 400, RX - RW / 2 - 14, y + 50, 0.5 + i * 0.1, 0.3, PL.o({ w: 5, head: 18 })));
+const R = RY.map((y, i) => { const L = S5.layer(); DRAW.db(RX, y, RW, RH, 0.2 + i * 0.15, L.o()); L.text('replica', RX, y + RH + 34, 0.5 + i * 0.1, { align: 'center', size: 40 }); return L; });
+DRAW.person(200, 650, 0.3, { w: 7 });
+WB.text('writer', 200, 664, 0.6, { align: 'center', size: 40, color: mu });
+const WA = S5.layer();
+WB.arrow(265, 520, 505, 420, 0.6, 0.3, WA.o({ w: 5, head: 18 }));
+WB.text('the weak spot?', 430, 50, A('weak') - 0.2, { align: 'center', size: 60, cps: 20 });
+// the primary fails
+const fl = A('fails,') - 0.4;
+S5.crack(PX - 110, PY - 20, PX + 110, PY + 150, fl, PL.o({ w: 9 }));
+// writes stop
+const ws = A('stop') - 0.3;
+DRAW.cross(385, 470, 30, ws, { color: 'var(--accent)', w: 9, parent: WA.g });
+WA.text('writes stop', 400, 560, ws + 0.2, { size: 40, color: mu });
+// a replica is promoted to be the new primary
+const pr = A('promoted') - 0.3, mv = 1.0;
+const NP = S5.layer();
+NP.text('new primary', PX, PY + PH + 42, A('primary.', 17) - 0.1, { align: 'center', size: 44 });
+WB.circle(PX, PY + 98, 185, A('primary.', 17) + 0.3, 0.7, { ry: 160, w: 7, amp: 4, parent: NP.g });
+[1, 2].forEach((i) => WB.arrow(770, 400, RX - RW / 2 - 14, RY[i] + 50, A('primary.', 17) + 0.6 + i * 0.15, 0.3, NP.o({ w: 5, head: 18 })));
+WB.arrow(265, 520, 505, 420, A('primary.', 17) + 1.0, 0.35, NP.o({ w: 5, head: 18 }));
+// that's the failover from the last lesson
+const fo = A('failover') - 0.2;
+WB.text('failover', 1500, 40, fo, { align: 'center', size: 56 });
+WB.text('from the last lesson', 1500, 116, A('last') - 0.2, { align: 'center', size: 38, color: mu });
+// with all its risks
+const rk = A('risks.') - 0.6;
+S5.warn(960, 250, 0.7, rk, { w: 6 }); S5.warn(400, 760, 0.7, rk + 0.3, { w: 6 }); S5.warn(1500, 270, 0.7, rk + 0.6, { w: 6 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-30 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(120, 380, 520, 380, A('writes'), { opacity: 0.26, parent: MK });   // writes stop
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the old primary greys out, then leaves when the replica takes its place
+  PL.set(1 - 0.6 * prog(t, fl + 0.3, 0.5) - 0.4 * prog(t, pr, 0.5));
+  WA.set(1 - prog(t, A('primary.', 17) + 0.4, 0.4));
+  // the top replica moves into the primary's place and grows
+  const m = prog(t, pr + 0.3, mv, 'inOutCubic'), dx = (PX - RX) * m, dy = (PY + 6 - RY[0]) * m, sc = 1 + 0.2 * m;
+  R[0].g.setAttribute('transform', `translate(${(RX + dx).toFixed(1)} ${(RY[0] + dy).toFixed(1)}) scale(${sc.toFixed(3)}) translate(${-RX} ${-RY[0]})`);
+  R[0].els[0].style.opacity = 1 - prog(t, pr + 0.2, 0.3);
+  NP.set(prog(t, pr + mv, 0.3));
+}});
+</script></body></html>

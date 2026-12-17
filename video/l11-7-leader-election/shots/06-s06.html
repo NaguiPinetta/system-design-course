@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s06: an election. All copies are candidates; one becomes the leader and does the once-only work; the others
+// are followers, ready to step in. First scene of the scheduler board (copies A, B, C in a column).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(106);
+const T = NARR.words('s06').duration, mu = 'var(--muted)', B = L.B;
+L.title('election', A('solution') - 0.1, { y: 50, size: 64 });
+// the ballot box on the left
+const bx = 230, by = 400;
+WB.rect(bx, by, 200, 150, A('election.') - 0.2, 0.5, { w: 7 });
+WB.line(bx + 60, by + 14, bx + 140, by + 14, A('election.') + 0.2, 0.2, { w: 8 });
+WB.fill(bx + 4, by + 4, 192, 142, A('election.') + 0.2, 0.4, 'var(--tint)', { opacity: 0.12 });
+// the candidates
+L.copies({ A: A('All') - 0.3, B: A('copies') - 0.2, C: A('are') - 0.1 });
+const BAL = ['A', 'B', 'C'].map((n) => SC.ticket(null, { w: 56, h: 70, label: n, size: 36, ly: 12 }));
+const bt = (i) => A('candidates.') - 0.1 + i * 0.2;
+// one becomes the leader
+const TO = L.torch(null, A('One') - 0.3, { w: 6 });
+WB.text('leader', 1240, 336, A('leader,') - 0.1, { align: 'center', size: 48, cls: 'accent' });
+WB.arrow(...L.toWork('B'), A('does') - 0.3, 0.5, { w: 6, head: 20 });
+L.work(null, A('once-only') - 0.3);
+SC.gear(1450, 475, 30, A('once-only'), { w: 5, n: 7 });
+WB.text('once-only work', 1650, 448, A('once-only') + 0.1, { align: 'center', size: 44 });
+// the others are followers, ready to step in
+WB.text('follower', 1240, 206, A('followers,') - 0.4, { align: 'center', size: 44, color: mu });
+WB.text('follower', 1240, 686, A('followers,') - 0.1, { align: 'center', size: 44, color: mu });
+SC.dashArrow(860, B.ys.A + B.h + 8, 860, B.ys.B - 10, A('ready') - 0.1, 0.35, { w: 5, color: mu });
+SC.dashArrow(860, B.ys.C - 8, 860, B.ys.B + B.h + 10, A('step') - 0.2, 0.35, { w: 5, color: mu });
+SC.eye(L.TS('A')[0], L.cy('A'), 80, A('step') + 0.1, { w: 5 });
+SC.eye(L.TS('C')[0], L.cy('C'), 80, A('in.') + 0.1, { w: 5 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(B.x - 20, B.ys.A - 70, 600, 240, A('ready') + 0.05, { hold: 0.6, opacity: 0.5, parent: MK });
+MARK.hl(B.wx - 10, B.wy - 10, B.ww + 20, B.wh + 20, A('work.') + 0.6, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(B.x - 10, B.ys.A - 10, 620, B.h + 20, A('in.') + 0.4, { hold: 0.4, opacity: 0.3, parent: MK });
+MARK.hl(B.x - 10, B.ys.C - 10, 620, B.h + 20, A('in.') + 0.8, { hold: 0.3, opacity: 0.3, parent: MK });
+const tf = A('One') - 0.1;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  ['A', 'B', 'C'].forEach((n, i) => {
+    const p = prog(t, bt(i), 0.8, 'inOutCubic'), x = B.x - 40 + (bx + 100 - (B.x - 40)) * p, y = L.cy(n) + (by - 10 - L.cy(n)) * p;
+    SC.place(BAL[i], x, y, prog(t, bt(i) - 0.1, 0.15) * (1 - prog(t, bt(i) + 0.75, 0.15)));
+  });
+  const [tx, ty] = L.TS('B'), p = prog(t, tf, 0.8, 'inOutCubic');
+  const x = bx + 100 + (tx - bx - 100) * p, y = by - 40 + (ty - by + 40) * p - Math.sin(Math.PI * p) * 140;
+  L.tplace(TO, x, y, 0, L.TSC + 0.25 * (1 - p));
+  TO.beam.style.opacity = (0.5 * prog(t, tf + 0.7, 0.3)).toFixed(3);
+}});
+</script></body></html>

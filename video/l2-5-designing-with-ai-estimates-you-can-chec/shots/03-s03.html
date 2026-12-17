@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s03: this capsule: estimates you can actually check (a sheet of working, line by line, each one checked).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = S.mu;
+const F = S.fader(), G = F.group();
+// a sheet of working, one step per line
+const sx = 560, sy = 250, sw = 800, sh = 600;
+WB.rect(sx, sy, sw, sh, 0.3, 0.7, G.o({ w: 6 }));
+G.tint(sx + 4, sy + 4, sw - 8, sh - 8, 0.8, 0.07, 0.5);
+S.robot(sx - 110, sy + 10, 0.5, A('capsule,') - 0.4, { head: true, parent: G.g });
+const LY = [330, 430, 530, 630, 730], LW = [500, 420, 480, 380, 450];
+LY.forEach((y, k) => {
+  const t = A('in') + 0.3 + k * 0.4;
+  WB.circle(sx + 50, y, 7, t - 0.1, 0.12, G.o({ w: 6 }));
+  WB.line(sx + 90, y, sx + 90 + LW[k], y, t, 0.35, G.o({ w: 5, color: mu }));
+  WB.rect(sx + 110 + LW[k], y - 24, 70, 48, t + 0.3, 0.2, G.o({ w: 4 }));
+});
+// the heading
+const hd = G.text('estimates you can check', 960, 60, A('estimates') - 0.2, { align: 'center', size: 76, cps: 20 });
+// check: a magnifier moves down the lines, a tick on each
+const ck = A('check.') - 0.6;
+const MGN = WB.group(); G.g.appendChild(MGN);
+S.magnifier(1450, 310, 52, ck - 0.4, { parent: MGN, color: 'var(--accent)', w: 7 });
+LY.forEach((y, k) => S.tick(sx + 230 + LW[k], y - 2, ck + 0.2 + k * 0.32, G.o({ w: 7, s: 0.9 })));
+S.under(hd, A('actually') + 0.2, G.o({ w: 6, dur: 0.6, color: mu }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  const p = prog(t, ck, 1.8, 'inOutCubic');
+  MGN.setAttribute('transform', `translate(${(-30 * p).toFixed(1)} ${(400 * p).toFixed(1)})`);
+}});
+</script></body></html>

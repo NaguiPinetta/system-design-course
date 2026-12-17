@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s08: an embedding is a row of numbers; each number takes four bytes.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu;
+const C = SC.conv(-3);
+// one number: a cell
+const n0 = A('number') - 0.3, CW = 110, Y = 380, X0 = 300;
+WB.rect(X0, Y, CW - 12, 110, n0, 0.35, { w: 7 });
+WB.text('#', X0 + (CW - 12) / 2, Y + 18, n0 + 0.3, { align: 'center', size: 60 });
+// the embedding: a long row of numbers
+const e0 = A('embedding') - 0.4;
+for (let k = 1; k < 10; k++) { WB.rect(X0 + k * CW, Y, CW - 12, 110, e0 + k * 0.07, 0.25, { w: 6 }); WB.text('#', X0 + k * CW + (CW - 12) / 2, Y + 18, e0 + 0.2 + k * 0.07, { align: 'center', size: 60, color: mu, dur: 0.12 }); }
+WB.text('…', X0 + 10 * CW + 40, Y + 10, e0 + 0.9, { size: 80, color: mu });
+WB.text('embedding', X0 + 5.5 * CW, Y - 110, A('embedding') - 0.1, { align: 'center', size: 56 });
+WB.path(`M${X0} ${Y - 20} Q${X0} ${Y - 40} ${X0 + 20} ${Y - 40} L${X0 + 11 * CW} ${Y - 40} Q${X0 + 11 * CW + 20} ${Y - 40} ${X0 + 11 * CW + 20} ${Y - 20}`, A('embedding') + 0.2, 0.6, { w: 5, color: mu });
+// zoom into the first number: four bytes
+const b0 = A('four') - 0.5;
+WB.fill(X0 + 4, Y + 4, CW - 20, 102, b0 - 0.2, 0.4, 'var(--tint)', { opacity: 0.4 });
+WB.line(X0, Y + 116, X0 - 10, 640, b0, 0.3, { w: 4, color: mu }); WB.line(X0 + CW - 12, Y + 116, X0 + 600, 640, b0 + 0.05, 0.3, { w: 4, color: mu });
+[0, 1, 2, 3].forEach((k) => { WB.rect(X0 - 10 + k * 155, 650, 140, 110, b0 + 0.3 + k * 0.15, 0.3, { w: 7, color: 'var(--accent)' });
+  WB.fill(X0 - 6 + k * 155, 654, 132, 102, b0 + 0.5 + k * 0.15, 0.3, 'var(--tint)', { opacity: 0.3 }); });
+WB.text('4 bytes', X0 + 900, 670, A('bytes.') - 0.2, { align: 'center', size: 72 });
+WB.text('per number', X0 + 900, 760, A('bytes.') + 0.6, { align: 'center', size: 44, color: mu });
+MG.scene({ duration: T, render(t) { WB.render(t); C.apply(t, 3, 0.3); } });
+</script></body></html>

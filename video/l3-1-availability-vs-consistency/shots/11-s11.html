@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s11: in that window (copies disagree), the system has to pick a behaviour: wait, or answer.
+// Continues s10 after a cut: its end state is drawn before t = 0, then moves up and shrinks.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = S.mu;
+const R0 = -3, LX = 460, RX = 1460, LY = 460;
+const ALL = WB.group(), o = (e = {}) => ({ w: 7, parent: ALL, ...e });
+WB.rect(LX - 160, 340, 320, 240, R0, 0.5, o()); const cL = S.copy(LX - 20, 380, R0, { s: 1.2, parent: ALL });
+WB.rect(RX - 160, 340, 320, 240, R0, 0.5, o()); const cR = S.copy(RX - 20, 380, R0, { s: 1.2, parent: ALL });
+S.ver(cL, 2); S.ver(cR, 1);
+WB.line(630, LY, 940, LY, R0, 0.4, o()); WB.line(980, LY, 1290, LY, R0, 0.4, o());
+WB.poly([[945, LY - 40], [965, LY - 10], [950, LY + 10], [972, LY + 42]], R0, 0.3, o({ color: 'var(--accent)' }));
+S.neq(960, LY + 150, 0.9, R0, o({ w: 9, color: 'var(--accent)' }));
+const ck = S.clock(960, 250, 54, R0, o({ w: 6 }));
+const dt = S.dot(912, LY, 14, ALL, 'var(--ink)'); dt.style.opacity = 1;
+const OUT = S.layer();
+OUT.text('the catch', 960, 60, R0, { align: 'center', size: 64 });
+OUT.text('?', RX, 220, R0, { align: 'center', size: 90, color: mu });
+// in that window: a time line with the window when the copies disagree
+const wn = A('window,');
+WB.arrow(220, 560, 1700, 560, A('In') - 0.1, 0.6, { w: 6, head: 22 });
+const gW = WB.fill(780, 520, 360, 80, wn - 0.2, 0.6, 'var(--tint)', { opacity: 0.35 });
+WB.line(780, 510, 780, 610, wn - 0.1, 0.2, { w: 6 }); WB.line(1140, 510, 1140, 610, wn + 0.1, 0.2, { w: 6 });
+// pick a behaviour: wait, or answer
+const pk = A('pick');
+WB.arrow(900, 620, 640, 720, pk - 0.3, 0.35, { w: 6, head: 20 });
+WB.arrow(1020, 620, 1280, 720, pk - 0.1, 0.35, { w: 6, head: 20 });
+const c2 = S.clock(540, 790, 60, pk + 0.2, { w: 7 });
+WB.text('wait', 680, 760, A('behaviour.') - 0.2, { size: 52 });
+S.bubble(1310, 730, 190, 100, pk + 0.4, { w: 7 });
+WB.text('answer', 1540, 750, A('behaviour.') + 0.3, { size: 52 });
+WB.text('?', 960, 700, A('behaviour.') + 1.0, { align: 'center', size: 90, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const p = prog(t, 0.2, 0.9, 'inOutCubic'), k = 1 - 0.3 * p;
+  ALL.setAttribute('transform', `translate(960 ${(140 * p).toFixed(1)}) scale(${k.toFixed(4)}) translate(-960 ${(-140 * p).toFixed(1)})`);
+  OUT.set(1 - prog(t, 0, 0.5));
+  ck.turn(t, 2400 + 200 * t);
+  c2.turn(t, keys(t, [[pk + 0.6, 0], [T, 300]]));
+}});
+</script></body></html>

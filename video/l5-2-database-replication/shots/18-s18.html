@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: our pipeline's metadata store. Dashboards and source listings read from replicas and show when they
+// were last updated; an administrator's own changes use read your own writes; the permission check at question
+// time always reads the primary, so a removed permission takes effect at once.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu;
+const PX = 1000, PY = 150, PW = 300, PH = 140;
+SC.dbL(PX, PY, PW, PH, 'primary', 0.2, { w: 7 });
+WB.text('metadata store', 1560, 50, A('pipeline,') - 0.2, { align: 'center', size: 48 });
+WB.line(1400, 120, 1720, 120, A('pipeline,') + 0.4, 0.3, { w: 5, color: mu });
+// replicas, fed by the primary
+const ex = A('example') - 0.3, RX = [230, 480], RY = 630;
+RX.forEach((x, i) => WB.arrow(PX - PW / 2 - 14, PY + 90 + i * 30, x + 40, RY - 46, ex + i * 0.2, 0.45, { w: 4, head: 16, color: mu }));
+RX.forEach((x, i) => SC.dbL(x, RY, 200, 100, 'replica', ex + 0.4 + i * 0.25, { w: 6 }));
+// dashboards and source listings read from replicas
+const dbd = A('Dashboards') - 0.3, BX = 70, BY = 150, BW = 420, BH = 290;
+const C = SC.browser(BX, BY, BW, BH, dbd, { w: 6 });
+SC.bars(C.x + 10, C.y + 10, 170, 130, dbd + 0.4, { hs: [0.5, 0.9, 0.7] });
+SC.list(C.x + 215, C.y + 30, 170, 4, A('listings') - 0.2, { gap: 32 });
+WB.text('dashboards · listings', BX + BW / 2, BY - 66, dbd + 0.3, { align: 'center', size: 40, color: mu });
+const rf = A('read', 0) - 0.2;
+RX.forEach((x, i) => WB.arrow(x, RY - 50, x + (i ? -20 : 20), BY + BH + 14, rf + i * 0.2, 0.35, { w: 5, head: 18 }));
+// the page says when it was last updated
+const lu = A('says') - 0.2;
+WB.circle(C.x + 30, C.y + C.h - 26, 20, lu, 0.3, { w: 5 });
+WB.line(C.x + 30, C.y + C.h - 26, C.x + 30, C.y + C.h - 40, lu + 0.25, 0.1, { w: 4 }); WB.line(C.x + 30, C.y + C.h - 26, C.x + 42, C.y + C.h - 26, lu + 0.3, 0.1, { w: 4 });
+WB.text('last updated', C.x + 64, C.y + C.h - 52, A('last') - 0.2, { size: 36 });
+// an administrator's own changes: read your own writes
+const ad = A("administrator's") - 0.3, AX = 1000;
+DRAW.person(AX, 860, ad, { s: 0.85, w: 7 });
+WB.text('admin', AX - 70, 800, ad + 0.4, { align: 'center', size: 36, color: mu });
+WB.arrow(AX, 680, AX, PY + PH + 100, A('changes') - 0.2, 0.45, { w: 5, head: 20 });
+SC.save(AX + 70, 560, 0.7, A('changes'), { w: 5 });
+WB.text('read your own writes', AX + 120, 480, A('read', 25) - 0.2, { size: 42 });
+// the permission check at question time always reads the primary
+const pc = A('permission', 0) - 0.3, LX = 1560, LY = 470;
+SC.lock(LX, LY, 1.1, pc, { w: 6 });
+WB.text('permission check', LX + 20, LY + 80, pc + 0.4, { align: 'center', size: 40 });
+const qt = A('question') - 0.3;
+DRAW.person(1740, 860, qt, { s: 0.8, w: 6 });
+SC.bubble(1780, 610, 90, 70, qt + 0.4, { w: 5, tail: 'l', th: 26 });
+WB.text('?', 1825, 612, qt + 0.6, { align: 'center', size: 48, dur: 0.15 });
+WB.arrow(1700, 700, LX + 40, LY + 140, qt + 0.6, 0.35, { w: 5, head: 18 });
+const aw = A('always') - 0.2;
+WB.arrow(LX - 60, LY - 30, PX + PW / 2 + 20, PY + 90, aw, 0.5, { w: 7, head: 22, color: 'var(--accent)' });
+WB.text('always', 1330, 240, aw + 0.3, { size: 44 });
+// a removed permission takes effect at once
+const rm = A('removed') - 0.3;
+SC.key(1560, 320, 0.8, rm, { w: 5 });
+DRAW.cross(1600, 324, 38, rm + 0.5, { w: 8 });
+WB.text('at once', 1760, 290, A('once.') - 0.3, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(BX - 10, BY - 10, BW + 20, BH + 20, A('page') - 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(C.x, C.y + C.h - 70, 320, 80, A('updated.') - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(1430, 400, 280, 260, A('effect') - 0.1, { hold: 1.0, opacity: 0.3, parent: MK });
+MARK.hl(AX - 150, 400, 560, 330, A('writes.') + 0.1, { hold: 0.9, opacity: 0.25, parent: MK });
+MARK.hl(PX - PW / 2 - 20, PY - 50, PW + 40, PH + 130, A('primary.') - 0.1, { hold: 0.8, opacity: 0.3, parent: MK });
+const rds = [0, 1, 2].map(() => SC.dot(null, 10)), pds = [0, 1].map(() => SC.dot(null, 10));
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  rds.forEach((d, i) => { const x = RX[i % 2], t0 = rf + 0.5 + i * 0.5, u = (t - t0) / 1.2, p = u - Math.floor(u), x2 = x + (i % 2 ? -20 : 20);
+    d.setAttribute('cx', x + (x2 - x) * p); d.setAttribute('cy', RY - 50 + (BY + BH + 14 - RY + 50) * p); d.style.opacity = t > t0 && p < 0.9 ? 1 : 0; });
+  pds.forEach((d, i) => { const t0 = aw + 0.6 + i * 0.7, u = (t - t0) / 1.4, p = u - Math.floor(u), x1 = LX - 60, y1 = LY - 30, x2 = PX + PW / 2 + 20, y2 = PY + 90;
+    d.setAttribute('cx', x1 + (x2 - x1) * p); d.setAttribute('cy', y1 + (y2 - y1) * p); d.style.opacity = t > t0 && p < 0.9 ? 1 : 0; });
+}});
+</script></body></html>

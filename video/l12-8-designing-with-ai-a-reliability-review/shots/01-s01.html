@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: patterns are easy to recommend and easy to stack (five name tags pile up). Ask the assistant (S9.bot)
+// about the pipeline (the call chain in a dashed frame: person -> chat app -> service -> provider) and the whole
+// module lands everywhere: a retry arrow on every call (Lesson 12.1), a breaker switch in front of every service
+// (Lesson 12.2), copies in three regions (two small copies of the framed chain). Each one ticked; together: a warning.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = N.mu, F = S9.fader();
+// pile of pattern tags
+const TG = F.group(A('Ask') - 0.4, 0, 0.5);
+[['retry', 0, 0.4], ['breaker', 30, 1.0], ['bulkhead', -20, A('recommend,') - 0.4], ['rate limit', 25, A('stack.') - 0.6], ['stamps', -10, A('stack.') - 0.1]]
+  .forEach(([s, dx, t0], k) => L.nameTag(TG, s, 810 + dx, 740 - k * 75, t0, { size: 42, w: 300 }));
+// the assistant
+S9.bot(210, 720, 1.3, A('assistant') - 0.4, { w: 6 });
+// the chain in a frame; drawn again small for the copies. k: stroke factor; d: speed; lab: write labels.
+const LP = [], BR = [];
+function row(g, t0, d, k, lab) {
+  const q = (e = {}) => ({ w: 6 * k, parent: g, ...e });
+  DRAW.person(170, 410, t0, { s: 0.85, w: 6 * k, parent: g });
+  WB.arrow(222, 330, 288, 330, t0 + 0.3 * d, 0.2 * d, q({ w: 5 * k, head: 16 }));
+  WB.rect(300, 270, 250, 120, t0 + 0.4 * d, 0.4 * d, q());
+  if (lab) WB.text('chat app', 425, 304, t0 + 0.6 * d, { align: 'center', size: 42 });
+  WB.arrow(560, 330, 728, 330, t0 + 0.7 * d, 0.25 * d, q({ w: 5 * k, head: 18 }));
+  WB.rect(740, 270, 280, 120, t0 + 0.8 * d, 0.4 * d, q());
+  if (lab) WB.text('service', 880, 304, t0 + 1.0 * d, { align: 'center', size: 42 });
+  WB.arrow(1030, 330, 1262, 330, t0 + 1.1 * d, 0.3 * d, q({ w: 5 * k, head: 18 }));
+  DRAW.cloud(1410, 326, t0 + 1.2 * d, q({ r: 2.2, w: 7 * k }));
+  if (lab) WB.text('provider', 1410, 396, t0 + 1.4 * d, { align: 'center', size: 42 });
+}
+const RG = WB.group(), pl = A('pipeline') - 0.5;
+row(RG, pl, 1, 1, true);
+S9.arc(310, 640, 560, 500, -50, A('whole') - 0.2, 0.5, { w: 5, color: mu });
+// retries on every call
+const rt = A('Retries') - 0.4;
+[[255, 240, 26], [645, 238, 34], [1145, 238, 34]].forEach(([x, y, r], k) => LP.push(N.retry(x, y, r, rt + k * 0.35, { w: 6, parent: RG })));
+// a breaker in front of every service
+const bk = A('breaker') - 0.3;
+[645, 1145].forEach((x, k) => BR.push(N.breaker(x - 60, 372, 120, 84, bk + k * 0.45, { parent: RG, fill: 0.15, a: -24 })));
+// copies in three regions
+const cp = A('Copies') - 0.4;
+S9.dashRect(100, 200, 1500, 290, cp, 0.6, { w: 4, color: mu, parent: RG });
+const CP = [[460, 520], [1140, 520]].map(([tx, ty], k) => {
+  const g = WB.group(); g.setAttribute('transform', `translate(${tx} ${ty}) scale(0.4)`);
+  const t0 = A('three') - 0.2 + k * 0.4;
+  S9.dashRect(100, 200, 1500, 290, t0, 0.4, { w: 10, color: mu, parent: g });
+  row(g, t0 + 0.1, 0.4, 2.2, false);
+  [[255, 245, 24], [645, 245, 30], [1145, 245, 30]].forEach(([x, y, r], j) => N.retry(x, y, r, t0 + 0.5 + j * 0.05, { w: 13, dur: 0.2, parent: g }));
+  [645, 1145].forEach((x) => { WB.rect(x - 60, 372, 120, 84, t0 + 0.55, 0.2, { w: 12, parent: g }); N.sw(x, 424, 60, t0 + 0.6, { stub: 0, w: 12, bw: 13, a: -24, parent: g }); });
+  return g; });
+WB.text('three regions', 1140, 730, A('regions.') - 0.1, { align: 'center', size: 44, color: mu });
+// each one sounds sensible
+const ss = A('sounds') - 0.3;
+DRAW.tick(1188, 250, ss, { w: 6, color: mu }); DRAW.tick(1218, 410, ss + 0.3, { w: 6, color: mu }); DRAW.tick(1790, 600, A('sensible.') - 0.1, { w: 6, color: mu });
+// together, worse
+S9.warn(210, 520, 0.9, A('Together,') - 0.1, { w: 7, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(110, 210, 1480, 270, A('everywhere.') - 0.1, { hold: 0.5, opacity: 0.16, parent: MK });
+MARK.hl(470, 590, 1360, 200, A('regions.') + 0.3, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(110, 210, 1720, 600, A('worse.') - 0.2, { hold: 0.6, opacity: 0.08, parent: MK });
+// pacing tints (short marks where only thin strokes move)
+MARK.hl(110, 210, 1480, 270, 8.3, { hold: 0.4, opacity: 0.16, parent: MK });
+MARK.hl(200, 190, 1050, 140, 11.9, { hold: 0.4, opacity: 0.44, parent: MK });
+MARK.hl(100, 340, 1500, 150, 14.8, { hold: 0.4, opacity: 0.29, parent: MK });
+MARK.hl(470, 590, 1360, 200, 19.3, { hold: 0.4, opacity: 0.24, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const sh = prog(t, A('make', 40) - 0.1, 0.2) * (1 - prog(t, A('worse.') + 0.6, 0.4));
+  const j = sh * Math.sin(t * 40) * 3;
+  [RG, ...CP].forEach((g, k) => { const base = k ? g.getAttribute('transform').replace(/ rotate.*$/, '') : '';
+    g.setAttribute('transform', `${base} rotate(${(j * 0.3 * (k % 2 ? -1 : 1)).toFixed(2)} 860 340)`.trim()); });
+}});
+</script></body></html>

@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: recap. A piece of text goes into the embedding model and comes out as a list of numbers (the vector
+// strip, no digits): a thousand and twenty-four of them, capturing what the text means.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu, MK = WB.group();
+DRAW.title('a quick recap', 0.3, { size: 60 });
+// the text
+const pc = A('piece');
+DRAW.doc(110, 330, 190, 250, pc - 0.3, { w: 6 });
+WB.text('text', 205, 600, A('text') - 0.1, { align: 'center', size: 44 });
+// the embedding model
+const em = A('embedding');
+DRAW.box(450, 380, 360, 150, 'embedding model', em - 0.2, { size: 44, w: 7 });
+WB.arrow(320, 455, 430, 455, A('reads') - 0.1, 0.35, { w: 6, head: 20 });
+// a list of numbers
+const gv = A('gives');
+WB.arrow(830, 455, 930, 455, gv - 0.1, 0.35, { w: 6, head: 20 });
+const HS = SC.bars(16, 5);
+const V = SC.vec(960, 415, HS, A('list') - 0.2, { cw: 46, h: 84, dur: 1.0, dots: true });
+WB.text('a list of numbers', V.x + V.w / 2, 300, A('numbers.') - 0.3, { align: 'center', size: 44, color: mu });
+// a thousand and twenty-four of them
+const th = A('thousand');
+WB.path(`M${V.x} 530 q 0 24 24 24 L${V.x + V.w / 2 - 24} 554 q 24 0 24 24 q 0 -24 24 -24 L${V.x + V.w + 40} 554 q 24 0 24 -24`, A('Say,') - 0.1, 0.6, { w: 5, color: mu });
+WB.text('1,024 numbers', V.x + V.w / 2 + 30, 600, th - 0.1, { align: 'center', size: 56 });
+// captures what the text means: an arc back from the strip to the text
+const cp = A('captures');
+WB.path(`M${V.x + V.w / 2} 720 Q 960 860 300 740`, cp - 0.2, 0.9, { w: 6, color: 'var(--accent)' });
+WB.arrow(330, 752, 296, 738, cp + 0.68, 0.01, { w: 6, head: 22, color: 'var(--accent)' });
+WB.text('its meaning', 960, 800, A('means.') - 0.4, { align: 'center', size: 48 });
+MARK.T = T;
+MARK.hl(100, 320, 210, 270, A('text', 14) - 0.2, { hold: 1.0, opacity: 0.3, parent: MK });
+MARK.hl(950, 405, V.w + 20, 104, th - 0.2, { hold: 1.2, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: read replicas (Lesson 5.2) take the reads, but every write still goes to the primary and every copy
+// holds all the data. For that, divide the data itself: the primary splits into two databases, each with part.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu, F = SC.fader();
+const fo = A('For') - 0.2;
+const DB = { w: 220, h: 150, y: 300 }, PX = 560, RX = [1120, 1480];
+// the primary and two read replicas
+const PR = F.group(A('divide') + 0.5, 0, 0.6);
+const lvP = SC.level(PX, DB.y, PR.g, { dw: DB.w, dh: DB.h, opacity: 0.4 });
+DRAW.db(PX, DB.y, DB.w, DB.h, 0.1, PR.o({ w: 7 }));
+PR.text('primary', PX - 230, 330, 0.5, { align: 'center', size: 44 });
+const RP = F.group(fo, 0, 0.6);
+const lvR = RX.map((x) => SC.level(x, DB.y, RP.g, { dw: DB.w, dh: DB.h, opacity: 0.4 }));
+RX.forEach((x, k) => DRAW.db(x, DB.y, DB.w, DB.h, A('Read') - 0.1 + k * 0.35, RP.o({ w: 6 })));
+RP.text('read replicas', 1300, 506, A('replicas,') + 0.2, { align: 'center', size: 44 });
+SC.dashLine(690, 360, 990, 360, A('last') - 0.4, 0.5, RP.o({ w: 5, color: mu }));
+WB.arrow(980, 360, 1000, 360, A('last') + 0.1, 0.1, RP.o({ w: 5, head: 18, color: mu }));
+// readers: many reads go to the replicas
+const RD = RX;
+RD.forEach((x, k) => SC.person(x, 860, A('help') - 0.2 + k * 0.25, { s: 0.75, parent: RP.g }));
+RP.text('reads', 1580, 640, A('reads.') - 0.3, { size: 44 });
+SC.tick(1700, 600, A('reads.') + 0.3, RP.o({ w: 8 }));
+// the writer: every write still lands on the primary
+const WR = F.group(fo, 0, 0.6);
+SC.person(560, 860, A("don't") - 0.2, { s: 0.75, parent: WR.g });
+WR.text('writes', 640, 690, A('writes,') - 0.3, { size: 44 });
+const gP = SC.level(PX, DB.y, PR.g, { dw: DB.w, dh: DB.h }); SC.lvl(gP, 1.15);
+DRAW.cross(820, 600, 30, A('writes,') + 0.3, WR.o({ w: 8, color: 'var(--accent)' }));
+// too much data: every copy holds all of it; records pile on top of the primary
+const td = A('much');
+DRAW.docs(510, 170, 64, 76, 3, A('data.') - 0.1, PR.o({ w: 5 }));
+// divide the data itself: two databases, each holding part
+const dv = A('divide');
+SC.dashLine(PX, 220, PX, 520, dv - 0.5, 0.4, PR.o({ w: 6, color: 'var(--accent)' }));
+const DV = F.group();
+const NX = [860, 1260];
+const lvN = NX.map((x) => SC.level(x, DB.y, DV.g, { dw: DB.w, dh: DB.h, opacity: 0.4 }));
+NX.forEach((x, k) => DRAW.db(x, DB.y, DB.w, DB.h, dv - 0.1 + k * 0.35, DV.o({ w: 7 })));
+NX.forEach((x, k) => DV.text('part of the data', x, 506, A('itself.') - 0.2 + k * 0.4, { align: 'center', size: 40, color: mu }));
+NX.forEach((x, k) => SC.tick(x + 130, 250, A('itself.') + 1.0 + k * 0.4, DV.o({ w: 8 })));
+const dots = [...Array(6)].map(() => SC.dot(null, 11)), wdots = [...Array(6)].map(() => SC.dot(null, 11)), cdots = [0, 1].map(() => SC.dot(null, 9, mu));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  // the replicas are copied from the primary
+  cdots.forEach((d, i) => { const p = ((t - A('last')) / 1.1 + i * 0.5) % 1;
+    d.setAttribute('cx', 700 + 290 * p); d.setAttribute('cy', 360); d.style.opacity = t > A('last') + 0.3 && t < fo ? 1 : 0; });
+  // reads flow from the readers up to the replicas
+  dots.forEach((d, i) => { const p = ((t - A('too')) / 1.0 + i / 6) % 1, x0 = RD[i % 2], x1 = RX[i % 2];
+    d.setAttribute('cx', x0 + (x1 - x0) * p); d.setAttribute('cy', 680 - 190 * p); d.style.opacity = t > A('too') && t < A('They') ? 1 : 0; });
+  // writes all go up into the primary
+  wdots.forEach((d, i) => { const p = ((t - A('writes,')) / 0.7 + i / 6) % 1;
+    d.setAttribute('cx', 560 + ((i % 3) - 1) * 30); d.setAttribute('cy', 680 - 190 * p); d.style.opacity = t > A('writes,') - 0.4 && t < fo ? 1 : 0; });
+  gP.style.opacity = 0.35 * prog(t, A('writes,'), 0.5) * (1 - prog(t, fo, 0.5));
+  const f = 0.2 + 0.8 * prog(t, td - 0.2, 1.4);
+  SC.lvl(lvP, f); lvR.forEach((r) => SC.lvl(r, f));
+  lvN.forEach((r, k) => SC.lvl(r, 0.5 * prog(t, A('itself.') + 0.2 + k * 0.3, 0.6)));
+}});
+</script></body></html>

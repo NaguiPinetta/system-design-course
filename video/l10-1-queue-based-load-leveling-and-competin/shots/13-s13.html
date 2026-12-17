@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/scene10.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: the problem behind competing consumers. One worker can't keep up (the queue fills); it crashes and the
+// work stops. We need many workers, without two on the same job and without a boss handing out tasks.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(113);
+const T = NARR.words('s13').duration, mu = SC.mu, ac = 'var(--accent)';
+const ST = S10.strip(0.1, 0);
+SC.queueBox(0.3, { x: 300, y: 400, w: 600, h: 160, label: 'queue', size: 44 });
+const WX = 1120, WY = [230, 430, 630], WW = 200, WH = 100;
+S10.worker(WX, WY[1], WW, WH, 0.6, { w: 7 });
+WB.arrow(910, 480, WX - 10, WY[1] + 50, 0.9, 0.3, { w: 5, head: 18 });
+// one worker can't keep up
+const ku = A('keep');
+WB.text("can't keep up", WX + WW / 2, WY[1] + WH + 14, ku - 0.3, { align: 'center', size: 42 });
+[[WX + WW + 20, WY[1] + 10], [WX + WW + 30, WY[1] + 40], [WX + WW + 20, WY[1] + 70]].forEach(([x, y], k) => WB.line(x, y, x + 40, y + (k - 1) * 14, ku + 0.2 + k * 0.1, 0.15, { w: 5, color: mu }));
+// it crashes
+const cr = A('crashes.');
+DRAW.cross(WX + WW / 2, WY[1] + WH / 2, 70, cr - 0.2, { w: 10, color: ac });
+WB.text('crash', WX + WW + 90, WY[1] + 20, cr, { size: 44, cls: 'accent' });
+WB.text('survive?', 600, 300, A('survive') - 0.1, { align: 'center', size: 46, color: mu });
+// many workers
+const mw = A('many');
+[0, 2].forEach((k, i) => { S10.worker(WX, WY[k], WW, WH, mw - 0.3 + i * 0.25, { w: 7 });
+  WB.arrow(910, 480, WX - 10, WY[k] + 50, mw + i * 0.25, 0.3, { w: 5, head: 18 }); });
+WB.text('many workers', WX + WW / 2, 140, mw + 0.2, { align: 'center', size: 44 });
+// not two on the same job
+const tw = A('two');
+SC.dashArrow(870, 420, WX - 10, WY[0] + 60, tw - 0.2, 0.4, { w: 5, head: 16, color: mu });
+SC.dashArrow(870, 540, WX - 10, WY[2] + 40, tw, 0.4, { w: 5, head: 16, color: mu });
+DRAW.cross(1010, 480, 34, A('same') - 0.1, { w: 8 });
+WB.text('same job twice', 600, 640, A('same') - 0.2, { align: 'center', size: 42 });
+WB.line(440, 668, 760, 668, A('job,') + 0.1, 0.4, { w: 6 });
+// no boss handing out tasks
+const bs = A('boss');
+DRAW.person(1600, 860, bs - 0.4, { s: 0.95 });
+WB.poly([[1600, 740], [1590, 770], [1600, 800], [1610, 770], [1600, 740]], bs, 0.25, { w: 5, amp: 0.4 });
+WB.text('boss', 1600, 630, bs, { align: 'center', size: 44 });
+const ho = A('handing');
+WB.arrow(1550, 770, WX + WW + 20, WY[2] + 60, ho - 0.1, 0.35, { w: 5, head: 16 });
+DRAW.cross(1600, 760, 90, A('tasks.') - 0.2, { w: 10, color: ac });
+// tokens
+const arr = [...Array(11)].map((_, i) => 0.5 + i * 0.5);
+const lv = [1.1, 2.7, 4.3, cr - 1.6, mw + 0.6, mw + 1.0, Infinity, Infinity, Infinity, Infinity, Infinity];
+const msgs = arr.map((a, i) => ({ arr: a, leave: lv[i] }));
+const sim = SC.qsim(msgs, { slotX: (i) => 860 - i * 68, entry: 200, cy: 480, dIn: 0.6 });
+const TG = WB.group(), tks = msgs.map(() => SC.ticket(TG, { w: 46, h: 58 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(260, 360, 680, 260, A('up.') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1420, 560, 440, 320, A('tasks.') + 0.4, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1080, 380, 460, 360, A('crashes.') + 0.4, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(380, 560, 460, 380, A('job,') + 0.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  tks.forEach((g, i) => { const p = sim(i, t);
+    if (!p.out) { SC.place(g, p.x, p.y, p.op); return; }
+    const k = i < 4 ? 1 : (i === 4 ? 0 : 2), y = WY[k] + 50, q = prog(t, lv[i], 0.4, 'inOutCubic');
+    let op = 1 - prog(t, lv[i] + 1.2, 0.3);
+    if (i === 3) op = 1 - prog(t, cr - 0.2, 0.4);
+    if (i >= 4) op = 1;
+    SC.place(g, 860 + (WX + 70 - 860) * q, 480 + (y - 480) * q, op); });
+} });
+</script></body></html>

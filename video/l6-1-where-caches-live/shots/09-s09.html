@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09 (cut from s08): the browser. It keeps files it has already downloaded (files drop into its card
+// stack); the server tells it how long (a tag with an hourglass travels back from the web server), with the
+// headers from Lesson 1.3.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu, F = SC.fader(), LB = SC.LB;
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+const B = SC.board(F, 0);
+WB.seed(92);
+const br = A('browser');
+B.focus(0, br - 0.3);
+WB.circle(LB.cx[0], LB.y - 8, 150, br - 0.1, 0.5, { w: 5, ry: 92, amp: 3 });
+// files it has already downloaded
+const fl = A('files');
+[0, 1, 2].forEach((k) => DRAW.doc(300 + k * 90, 140, 70, 90, fl - 0.3 + k * 0.2, { w: 4, lines: 2 }));
+const dl = A('downloaded.');
+const chips = [0, 1, 2].map(() => SC.chip(WB.group(), 0.7));
+H_(LB.cx[0] - 90, LB.sy - 30, 180, 120, dl + 0.6, { hold: 0.8, parent: MK });
+// the server tells it how long
+const sv = A('server');
+B.st[2].then(sv - 0.2, 1, 0.4).then(A('headers') + 0.4, 0.3, 0.5);
+SC.arc(1060, 380, 520, 380, -170, A('tells') - 0.2, 0.7, { w: 5 });
+const TG = F.group();
+SC.tag(700, 230, 250, 70, A('how') - 0.3, TG.o({ w: 5 }));
+TG.text('how long?', 840, 238, A('how'), { align: 'center', size: 40 });
+const sand = SC.hourglass(1000, 265, 30, A('long,') - 0.1, TG.o({ w: 5 }));
+const hd = A('headers');
+WB.text('headers', 820, 120, hd - 0.1, { align: 'center', size: 44 });
+WB.text('Lesson 1.3', 1120, 120, A('lesson') - 0.1, { align: 'center', size: 44, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  chips.forEach((c, k) => { const p = prog(t, dl - 0.2 + k * 0.3, 0.8, 'inOutCubic');
+    if (p > 0 && p < 1) SC.place(c, 335 + k * 90 + (LB.cx[0] - 335 - k * 90) * p, 200 + (LB.sy + 30 - 200) * p, 1 - p * 0.3); else c.style.opacity = 0; });
+  sand(t, prog(t, A('long,'), T - A('long,'), 'linear'));
+}});
+</script></body></html>

@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s07: busy systems get slow long before they are full. A "how busy" gauge rises to about three quarters;
+// the latency bar (waiting hatched, working tinted, as in s05-s06) is already long; the gap to "full" is marked.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = S.mu;
+DRAW.title('the surprising idea', A('most') - 0.6, { size: 64 });
+WB.text('!', 1290, 30, A('surprising') + 0.3, { size: 96, dur: 0.15 });
+// the gauge: how busy
+const GX = 560, GY = 680, R = 250, g0 = A('lesson.') - 0.6;
+const needle = DRAW.gauge(GX, GY, R, g0, { w: 7 });
+WB.text('how busy', GX, GY + 30, g0 + 0.8, { align: 'center', size: 48 });
+WB.text('full', GX + R + 56, GY - 44, A('full.') - 0.4, { size: 52 });
+// the latency bar
+const BX = 1060, BY = 520, BH = 80, WO = 170;
+WB.text('latency', BX, BY - 90, A('Busy') - 0.4, { size: 48 });
+WB.line(BX, BY - 20, BX, BY + BH + 20, A('Busy') - 0.3, 0.2, { w: 6 });
+const bar = S.splitBar(BX, BY, BH);
+WB.text('slow', 1460, BY + BH + 40, A('slow') - 0.1, { align: 'center', size: 72, cls: 'accent' });
+// the gap still left before full: an accent arc along the gauge, from the needle tip to the right end
+const F = 0.75, a1 = Math.PI * (1 - F);
+const arc = [...Array(13)].map((_, k) => { const a = a1 - (a1 * k) / 12; return [GX + (R + 34) * Math.cos(a), GY - (R + 34) * Math.sin(a)]; });
+WB.path(WB.roughD(arc, 1), A('before') - 0.2, 0.7, { w: 9, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // busy fraction: low, then up to F while "busy systems get slow" is said
+  const f = keys(t, [[0, 0.17], [A('Busy') - 0.1, 0.17], [A('slow') + 0.5, F]]);
+  needle.setAttribute('transform', `rotate(${(150 - 180 * (1 - f)).toFixed(2)} ${GX} ${GY})`);
+  const wait = 160 * f / (1 - f), on = t > A('Busy') - 0.2;
+  bar.set(wait * prog(t, A('Busy') - 0.2, 0.3), WO * prog(t, A('Busy') - 0.2, 0.3), on);
+}});
+</script></body></html>

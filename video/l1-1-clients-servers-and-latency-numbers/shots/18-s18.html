@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(117);
+const T = NARR.words('s18').duration, mu = 'var(--muted)';
+const L = { p: S.layer(), h: S.layer(), c: S.layer(), s: S.layer() };
+// s17's end state, redrawn in the first half second
+S.hopsBoard({ head: -3, chat: -3, ret: -3, idx: -3, mdl: -3, hop: [-3, -3, -3, -3, -3, -3], clock: -3, slow: -3, fast: true }, L);
+// separate parts are often worth it: the parts get a tint
+const wo = A('worth');
+[[86, 336, 288, 188], [746, 366, 348, 128]].forEach(([x, y, w, h], k) => WB.fill(x, y, w, h, wo - 0.2 + k * 0.15, 0.5, 'var(--tint)', { opacity: 0.25 }));
+// easier to change: the index can be swapped (a turn arrow beside it)
+const ch = A('change');
+const X = 1770, Y = 210;
+WB.path(WB.roughD([...Array(13)].map((_, k) => [X + 40 * Math.cos(-Math.PI * 0.1 - k * Math.PI * 0.07), Y + 40 * Math.sin(-Math.PI * 0.1 - k * Math.PI * 0.07)]), 0.5), ch - 0.2, 0.4, { w: 5 });
+WB.path(WB.roughD([...Array(13)].map((_, k) => [X + 40 * Math.cos(Math.PI * 0.9 - k * Math.PI * 0.07), Y + 40 * Math.sin(Math.PI * 0.9 - k * Math.PI * 0.07)]), 0.5), ch, 0.4, { w: 5 });
+WB.arrow(X - 34, Y - 30, X - 38, Y - 12, ch + 0.15, 0.1, { w: 5, head: 14 }); WB.arrow(X + 34, Y + 30, X + 38, Y + 12, ch + 0.35, 0.1, { w: 5, head: 14 });
+// and to grow: more copies of retrieval behind it
+const gr = A('grow.');
+[1, 2].forEach((k) => WB.poly([[740 + k * 16, 360 - k * 16], [1100 + k * 16, 360 - k * 16], [1100 + k * 16, 500 - k * 16]], gr - 0.3 + k * 0.2, 0.4, { w: 5, color: mu }));
+// every hop should earn its place: a question mark at each clock
+const eh = A('earn');
+const QM = [[600, 330], [1196, 222], [1410, 350], [1446, 512], [1340, 650], [600, 490]].map(([x, y], k) => WB.text('?', x, y, eh - 0.3 + k * 0.12, { size: 40, dur: 0.12 }));
+WB.text('earn its place', 230, 640, A('place.') - 0.4, { align: 'center', size: 48 });
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1470, 150, 240, 180, A('easier')); H_(730, 330, 400, 180, A('grow.')); H_(90, 630, 290, 80, A('place.'));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the slow mark from the last scene steps back
+  L.s.set(1 - 0.75 * prog(t, 0.6, 0.6));
+  const pulse = 0.55 + 0.45 * Math.cos(Math.PI * 2 * prog(t, A('every') - 0.1, 1.2));
+  L.h.set(t > A('every') - 0.1 && t < A('every') + 1.1 ? pulse : 1);
+}});
+</script></body></html>

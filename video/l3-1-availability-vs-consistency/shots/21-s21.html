@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21: permissions (who may read a document). A salary file shared with everyone by mistake; access removed five
+// minutes ago; an answer still quoting it is a real problem. Being current matters more: the slider moves to "current".
+// Continues s20 after a cut.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = S.mu, L = S.PAN.L, R = S.PAN.R;
+const R0 = -3;
+const PN = S.panels(R0, { labels: { L: R0, R: A('Permissions,') - 0.1 } });
+const gL = S.glow(L - 90, 86, 180, 180, PN.A.g), gR = S.glow(R - 90, 86, 180, 180, PN.B.g);
+gL.style.opacity = 0.25; gR.style.opacity = 0.25;
+// s20's left panel, as it ended
+WB.rect(150, 340, 280, 220, R0, 0.5, PN.A.o({ w: 6 }));
+[0, 1, 2, 3].forEach((k) => WB.line(180, 380 + k * 44, 400 - (k === 3 ? 90 : 0), 380 + k * 44, R0, 0.25, PN.A.o({ w: 5, color: mu })));
+const ck0 = S.clock(640, 410, 52, R0, PN.A.o({ w: 6 })); ck0.turn(0, 240);
+PN.A.text('a few minutes old', 640, 478, R0, { align: 'center', size: 40, color: mu });
+S.tick(800, 360, R0, PN.A.o({ w: 9 }));
+S.bubble(470, 570, 170, 74, R0, PN.A.o({ w: 6 }));
+[0, 1, 2].forEach((k) => WB.circle(515 + k * 40, 607, 6, R0, 0.15, PN.A.o({ w: 5 })));
+WB.circle(210, 755, 100, R0, 0.6, PN.A.o({ ry: 40, w: 6, amp: 3, color: 'var(--accent)' }));
+const Q2 = WB.text('?', R, 560, R0, { align: 'center', size: 80, color: mu });
+// who may read: two readers by the padlock
+[1580, 1660].forEach((x, i) => S.person(x, 235, A('who') - 0.2 + i * 0.3, PN.B.o({ s: 0.45, w: 5 })));
+WB.arrow(1540, 170, 1480, 170, A('read') - 0.1, 0.25, PN.B.o({ w: 5, head: 14 }));
+// a file with salary data
+const fl = A('file', 0);
+DRAW.doc(1030, 340, 110, 140, fl - 0.3, PN.B.o({ w: 6 }));
+PN.B.text('salary', 1085, 490, A('salary') - 0.1, { align: 'center', size: 42 });
+// shared with everyone by mistake
+const ev = A('everyone');
+const PX = [1300, 1380, 1460, 1540];
+PX.forEach((x, i) => S.person(x, 480, ev - 0.2 + i * 0.12, PN.B.o({ s: 0.55, w: 5 })));
+const SH = S.layer(PN.B.g);
+[0, 1].forEach((k) => WB.arrow(1150, 390 + k * 40, 1270, 360 + k * 70, A('shared') - 0.1 + k * 0.2, 0.3, SH.o({ w: 5, head: 16 })));
+// access was removed, five minutes ago
+const rm = A('removed');
+WB.line(1210, 330, 1210, 500, rm - 0.3, 0.3, PN.B.o({ w: 8 }));
+S.lock(1210, 520, 0.6, rm, PN.B.o({ w: 5 }));
+const ck = S.clock(1730, 370, 44, A('five') - 0.3, PN.B.o({ w: 6 }));
+PN.B.text('five minutes ago', 1720, 425, A('minutes') - 0.1, { align: 'center', size: 36, color: mu });
+// an answer that still quotes that file: a real problem
+const qt = A('quotes');
+S.bubble(1300, 540, 230, 100, A('answer') - 0.1, PN.B.o({ w: 6 }));
+DRAW.doc(1390, 552, 52, 70, qt - 0.1, PN.B.o({ w: 4, lines: 2 }));
+S.cross(1415, 590, 60, A('problem.') - 0.2, PN.B.o({ w: 9, color: 'var(--accent)' }));
+// being current matters more than answering at all
+WB.circle(R + 300, 755, 100, A('all.') - 0.1, 0.6, PN.B.o({ ry: 40, w: 6, amp: 3 }));
+S.noEntry(1110, 620, 30, A('all.') + 0.6, PN.B.o({ w: 6 }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-26 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(1300, 80, 420, 220, A('who'), { opacity: 0.35 });   // who may read a document
+H_(1280, 520, 270, 140, A('real'), { opacity: 0.35 });   // an answer quoting that file is a real problem
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const sw = prog(t, 0.2, 0.7);
+  PN.A.set(1 - 0.7 * sw); PN.B.set(0.3 + 0.7 * sw);
+  SH.set(1 - 0.75 * prog(t, rm - 0.2, 0.5));
+  Q2.style.opacity = (0.3 + 0.7 * sw) * (1 - prog(t, A('answer') - 0.7, 0.4));
+  ck.turn(t, keys(t, [[A('five'), 0], [A('ago.'), 150]]));
+  PN.sA.set(0.04, t);
+  PN.sB.set(keys(t, [[A('matters') - 0.1, 0.5], [A('matters') + 0.9, 0.96]]), t);
+}});
+</script></body></html>

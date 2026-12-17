@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: work locks. A worker taking a document sets a lock in the cabinet with a time to live of, say, 15
+// minutes. The worker crashes; the lock expires on its own; someone else picks the document up.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const MK = WB.group();
+const S = SC.pipe(SC.pipeBefore(), { vec2: -3 });
+SC.slots(-3, [['seen before?', -3], ['chunk text', -3], ['work locks', A('locks.') - 0.2]]);
+WB.text('jobs', 1500, 690, -3, { size: 40, color: mu });
+const keep = ['chunk', 'embed', 'kv', 'clean'];
+// a worker takes a document
+const wo = A('worker', 0);
+DRAW.person(130, 840, wo - 0.3, { s: 0.85, w: 7 });
+WB.text('worker', 130, 520, wo, { align: 'center', size: 42 });
+const D = F.group();
+DRAW.doc(200, 640, 80, 100, A('document', 0) - 0.3, { w: 5, parent: D.g });
+WB.arrow(800, 310, 270, 625, A('taking') - 0.2, 0.4, { w: 5, head: 18, color: mu });
+// sets a lock with a time to live of, say, 15 minutes
+const L = F.group();
+const se = A('sets');
+SC.lock(420, 650, se - 0.2, L.o({ w: 6 }));
+WB.arrow(490, 680, 845, 690, A('lock', 0) - 0.1, 0.4, L.o({ w: 6, head: 22 }));
+const tl = A('time');
+SC.stopwatch(620, 600, 40, tl - 0.2, L.o({ w: 6 }));
+L.text('say, 15 minutes', 500, 760, A('fifteen') - 0.2, { align: 'center', size: 42 });
+// the worker crashes
+const cr = A('crashes,');
+DRAW.cross(130, 740, 70, cr - 0.2, { w: 10, color: 'var(--accent)' });
+// the lock expires on its own
+const ex = A('expires');
+L.then(ex, 0, 0.7);
+[[-50, -40], [0, -60], [50, -40], [-60, 20], [60, 20]].forEach(([dx, dy], k) =>
+  WB.line(420 + dx * 0.4, 680 + dy * 0.4, 420 + dx, 680 + dy, ex + 0.4 + k * 0.05, 0.15, { w: 5, color: mu }));
+WB.text('expired', 420, 760, A('own,') - 0.1, { align: 'center', size: 42, color: mu });
+// someone else picks the document up
+const so = A('someone');
+DRAW.person(590, 840, so - 0.2, { s: 0.85, w: 7 });
+WB.text('someone else', 590, 520, so + 0.1, { align: 'center', size: 42 });
+D.move(A('picks') - 0.1, 450, 0, 0.8);
+MARK.hl(490, 500, 360, 360, A('up.') + 0.2, { hold: 1.0, opacity: 0.3, parent: MK });
+// hold-fix marks
+MARK.hl(560, 540, 120, 120, A('live'), { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(330, 750, 340, 70, A('minutes.'), { hold: 0.5, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); SC.focus(S, keep, prog(t, 0.2, 0.6), 0.25); } });
+</script></body></html>

@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: the solution. A small community centre (from s01-s03) top left; four job chips fly into one shared
+// unit, its day bar fills through the day. Each job keeps its own row: dashed border (separate code), clock,
+// log page, bell. "They just share a host": the unit is tinted.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(701);
+const T = NARR.words('s07').duration, mu = 'var(--muted)';
+S10.strip(0.1, 1, { hiAt: A('solution') - 0.1 });
+// the community centre, small
+const cc = A('community');
+L6.hall(110, 390, 200, 130, cc - 0.6, { w: 6, d: 0.7 });
+WB.text('community centre', 210, 404, cc, { align: 'center', size: 38, color: mu });
+// four jobs, waiting on the left, fly into the shared unit
+const UX = 580, UY = 175, UW = 940, UH = 640;
+const RY = (k) => UY + 70 + k * 118;
+const gr = A('Group'), sh = A('shared');
+const chips = [0, 1, 2, 3].map((k) => { const C = SC.fader().group();
+  L6.job(0, 0, 210, 72, null, gr - 0.6 + k * 0.15, C.o({ d: 0.7 }));
+  C.text('job', 105, 8, gr - 0.4 + k * 0.15, { align: 'center', size: 38, dur: 0.2 });
+  return { C, x0: 110, y0: 520 + k * 92, x1: UX + 40, y1: RY(k) }; });
+L6.unit(UX, UY, UW, UH, gr + 0.1, { w: 8 });
+WB.text('one shared', 1690, 360, sh, { align: 'center', size: 46 });
+WB.text('unit', 1690, 416, sh + 0.4, { align: 'center', size: 46 });
+// capacity used through the day
+const ca = A('capacity');
+const DY = UY + UH - 80;
+L6.dayBar(UX + 40, DY, UW - 80, 44, [[0.04, 0.12], [0.2, 0.3], [0.37, 0.46], [0.53, 0.62], [0.7, 0.8], [0.86, 0.95]], ca - 0.3, { w: 4, at: [ca, ca + 0.3, ca + 0.6, A('through') - 0.1, A('through') + 0.2, A('day.') - 0.1] });
+WB.text('through the day', UX + UW / 2, UY + UH + 10, A('through'), { align: 'center', size: 40, color: mu });
+// separate pieces of code
+const sp = A('separate');
+[0, 1, 2, 3].forEach((k) => SC.dashRect(UX + 24, RY(k) - 14, UW - 48, 100, sp - 0.3 + k * 0.2, 0.6, { w: 3, color: mu }));
+// own schedule, logs, alerts
+const sc = A('schedule,'), lg = A('logs,'), al = A('alerts.');
+const hands = [0, 1, 2, 3].map((k) => { const y = RY(k) + 36;
+  const g = SC.clock(UX + 420, y, 32, sc - 0.3 + k * 0.15, { w: 5 });
+  L6.logIcon(UX + 560, y - 34, 0.95, lg - 0.3 + k * 0.15);
+  L4.bell(UX + 740, y - 4, 0.8, al - 0.3 + k * 0.15, { w: 5 });
+  return g; });
+WB.text('schedule', UX + 420, UY - 44, sc - 0.1, { align: 'center', size: 34, color: mu, dur: 0.3 });
+WB.text('logs', UX + 588, UY - 44, lg - 0.1, { align: 'center', size: 34, color: mu, dur: 0.25 });
+WB.text('alerts', UX + 740, UY - 44, al - 0.1, { align: 'center', size: 34, color: mu, dur: 0.3 });
+// they just share a host
+const ho = A('host.');
+WB.line(1580, 478, 1800, 478, ho - 0.2, 0.4, { w: 7, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(UX + 4, UY + 44, UW - 8, UH - 48, A('share') - 0.1, { hold: 0.7, opacity: 0.16, parent: MK });
+MARK.hl(UX + 30, RY(0) - 10, 240, 4 * 118 - 20, A('code.') + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  chips.forEach(({ C, x0, y0, x1, y1 }, k) => { const p = prog(t, sh - 0.3 + k * 0.2, 0.9, 'inOutCubic');
+    C.g.style.opacity = 1; C.els.forEach((e) => (e.style.opacity = 1));
+    SC.shift(C, x0 + (x1 - x0) * p, y0 + (y1 - y0) * p - 30 * Math.sin(Math.PI * p)); });
+  hands.forEach((g, k) => SC.spin(g, UX + 420, RY(k) + 36, [0, 90, 180, 270][k] + 60 * prog(t, sc, 1.2, 'inOutCubic') * (k + 1)));
+}});
+</script></body></html>

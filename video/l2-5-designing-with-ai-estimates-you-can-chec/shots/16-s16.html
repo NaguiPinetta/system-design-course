@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s16 (cut from s15): checklist row 6: if latency shows up, is it a percentile or just an average?
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = S.mu;
+const F = S.fader();
+const { G } = S.ckFrame(F, 5, { labelAt: A('percentile,') - 0.6, hiAt: A('If') - 0.2, tickAt: A('average?') + 1.0 });
+// latency: a stopwatch, then how long each request took (most fast, a long slow tail)
+S.stopwatch(1010, 260, 64, A('latency') - 0.3, G.o({ w: 6 }));
+G.text('latency', 1110, 222, A('latency') + 0.1, { size: 44 });
+const X0 = 960, BW = 50, AY = 760, H = [90, 260, 380, 330, 230, 150, 100, 70, 50, 40, 30, 26, 22, 30, 18, 22];
+const sh = A('shows') - 0.3;
+WB.line(X0 - 10, AY, X0 + H.length * BW + 10, AY, sh, 0.5, G.o({ w: 6 }));
+H.forEach((h, k) => WB.rect(X0 + k * BW + 6, AY - h, BW - 12, h, sh + 0.2 + k * 0.06, 0.2, G.o({ w: 4 })));
+G.text('how long', X0 + H.length * BW / 2, AY + 12, sh + 0.6, { align: 'center', size: 40, color: mu });
+// a percentile: out in the slow tail
+const pc = A('percentile,') - 0.3, px = X0 + 13 * BW + 25;
+WB.line(px, AY + 4, px, AY - 300, pc, 0.4, G.o({ w: 7, color: 'var(--accent)' }));
+G.text('percentile', px - 20, AY - 370, pc + 0.2, { align: 'center', size: 46, cls: 'accent' });
+// or just an average: in the crowd
+const av = A('average?') - 0.3, ax = X0 + 4 * BW + 10;
+S.dashLine(ax, AY + 4, ax, AY - 420, av, 0.5, G.o({ w: 5, color: mu, dash: 18, gap: 12 }));
+G.text('average', ax + 22, AY - 440, av + 0.2, { size: 44, color: mu });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

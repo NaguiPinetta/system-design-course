@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: what it buys, three columns. Popular items never miss (people, "miss" crossed out). A short time to
+// live (fast hourglass), fresh, no waiting. No stampede at expiry: many requests to the source are struck out and
+// replaced by one request.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(106);
+const T = NARR.words('s06').duration, mu = SC.mu;
+const F = SC.fader();
+DRAW.title('what it buys', 0.3, { size: 64 });
+[650, 1270].forEach((x, k) => WB.line(x, 210, x, 840, 1.0 + k * 0.2, 0.5, { w: 4, color: mu }));
+// 1. popular items never miss
+const pi = A('Popular') - 0.2;
+SC.trio(330, 400, 1.4, pi, { w: 6 });
+WB.text('popular items', 330, 430, A('items', 0) - 0.1, { align: 'center', size: 46 });
+WB.text('miss', 330, 560, A('never') - 0.1, { align: 'center', size: 60 });
+DRAW.cross(330, 600, 60, A('miss.') - 0.1, { w: 8 });
+WB.text('never', 330, 700, A('miss.') + 0.2, { align: 'center', size: 46, color: mu });
+// 2. short time to live, fresh, no wait
+const sh = A('short') - 0.3;
+const sand = SC.hourglass(960, 330, 80, sh, { w: 6 });
+WB.text('short time to live', 960, 440, A('time') - 0.1, { align: 'center', size: 44 });
+DRAW.tick(830, 560, A('fresh,') - 0.2);
+WB.text('fresh', 890, 530, A('fresh,') - 0.1, { size: 46 });
+const wt = A('waiting') - 0.2;
+DRAW.tick(830, 680, wt);
+WB.text('no waiting', 890, 650, wt + 0.1, { size: 46 });
+WB.text('on what matters most', 960, 760, A('matter') - 0.2, { align: 'center', size: 38, color: mu });
+// 3. no stampede at expiry
+const st = A('stampede') - 0.4;
+DRAW.db(1590, 220, 200, 120, st - 0.3, { w: 6, label: 'source', size: 42 });
+const PX = [1410, 1500, 1590, 1680, 1770];
+PX.forEach((x, k) => SC.person(x, 700, st + k * 0.1, { s: 0.55 }));
+const MANY = F.group(A('because') + 0.4, 0.15);
+PX.forEach((x, k) => DRAW.arrow(x, 590, 1590 + (x - 1590) * 0.3, 445, A('expiry,') - 0.3 + k * 0.08, { parent: MANY.g, w: 4, head: 16 }));
+DRAW.cross(1590, 515, 60, A('because') - 0.1, { parent: MANY.g });
+WB.text('no stampede', 1590, 735, A('stampede') - 0.1, { align: 'center', size: 46 });
+const one = A('one') - 0.2;
+DRAW.arrow(1590, 600, 1590, 448, one, { w: 7, color: 'var(--accent)', head: 22 });
+WB.text('one request', 1590, 805, A('request.') - 0.2, { align: 'center', size: 42, cls: 'accent' });
+const tok = SC.cardTok(null, 1.1);
+MARK.T = T; const MK = WB.group();
+MARK.hl(190, 550, 280, 190, A('miss.') + 0.3, { hold: 0.9, parent: MK });
+MARK.hl(700, 200, 520, 290, A('keep') - 0.1, { hold: 0.9, opacity: 0.25, parent: MK });
+MARK.hl(1490, 190, 200, 210, A('replaced') - 0.1, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  sand(t, ((Math.max(0, t - sh - 0.5)) / 2.2) % 1);
+  // after the one request, a fresh copy comes back, again and again
+  const s = one + 0.6, q = ((t - s) / 1.5) % 1;
+  SC.place(tok, 1590, 460 + 130 * q, t > s && t < T - 0.3 ? Math.min(1, q * 5, (1 - q) * 5) : 0);
+}});
+</script></body></html>

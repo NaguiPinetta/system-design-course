@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: the correlation ID: one label made when a question arrives, passed to every part, carried by every log line.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration; MARK.T = T; const mu = S.mu;
+// the three records, tied by one thread
+const th = A('thread');
+S.monitor(110, 80, 170, 100, th - 0.5, { beats: 1, stand: 0, w: 5 });
+S.clipboard(360, 86, 110, 96, th - 0.2, { lines: 2, w: 5 });
+S.traceIcon(560, 90, 170, 90, th + 0.1, { w: 4 });
+const ti = A('ties');
+WB.path(WB.roughD([[80, 210], [195, 190], [415, 205], [645, 190], [800, 205]], 1), ti - 0.1, 0.7, { w: 6, color: 'var(--accent)' });
+const co = A('correlation');
+S.tag(880, 92, 210, 80, co - 0.2, { label: 'ID', size: 44, w: 6, fill: true });
+WB.text('correlation ID', 1130, 86, co + 0.2, { size: 64, cps: 24 });
+// a question arrives: the label is created
+const qa = A('question');
+DRAW.person(150, 560, qa - 0.6, { s: 0.85 });
+S.bubble(200, 290, 90, 80, 190, 400, qa - 0.3, { w: 5 });
+WB.text('?', 245, 296, qa, { align: 'center', size: 60, dur: 0.2 });
+const un = A('unique');
+S.tag(240, 460, 140, 60, A('created') - 0.1, { label: 'ID', size: 38, w: 5, fill: true });
+// passed along to every part
+const PARTS = [['access check', A('access'), 440], ['embedding', A('embedding'), 800], ['search', A('search.'), 1160], ['model', A('model.'), 1520]];
+const ps = A('passed');
+WB.arrow(390, 490, 436, 430, ps - 0.1, 0.3, { w: 5, head: 16 });
+PARTS.forEach(([s, t0, x], k) => {
+  WB.rect(x, 330, 320, 100, (k ? t0 : ps + 0.2) - 0.2, 0.4, { w: 6 });
+  WB.text(s, x + 160, 352, t0 - 0.05, { align: 'center', size: 44 });
+  if (k) WB.arrow(x - 36, 380, x - 4, 380, t0 - 0.3, 0.2, { w: 5, head: 14 });
+  S.tag(x + 190, 440, 120, 52, t0 + 0.3, { label: 'ID', size: 34, w: 5, fill: 0.3 });
+});
+// every log line carries it
+const ev = A('log') - 0.3;
+PARTS.forEach(([s], k) => { const y = 560 + k * 78;
+  WB.line(900, y + 30, 1220, y + 30, ev + 0.2 + k * 0.25, 0.3, { w: 4, color: mu });
+  WB.text(s, 620, y - 4, ev + k * 0.25, { size: 38, color: mu });
+  S.tag(430, y, 140, 58, A('carries') - 0.1 + k * 0.25, { label: 'ID', size: 36, w: 5, fill: 0.4, dur: 0.3 }); });
+S.clipboard(1330, 560, 170, 230, ev - 0.4, { lines: 0, w: 6 });
+WB.text('logs', 1415, 640, ev, { align: 'center', size: 44 });
+const MK = WB.group();
+MARK.hl(420, 310, 1440, 200, A('every') + 0.1, { hold: 0.4, opacity: 0.18, parent: MK });
+MARK.hl(220, 420, 260, 140, A('works') + 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(870, 80, 860, 110, A('ID.') + 0.2, { hold: 0.4, opacity: 0.35, parent: MK });
+MARK.hl(80, 270, 250, 300, A('label,'), { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(230, 450, 160, 80, A('created') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(190, 280, 120, 120, A('arrives,'), { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(430, 320, 340, 180, A('access') + 0.5, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(790, 320, 340, 180, A('embedding') + 0.5, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(1150, 320, 340, 180, A('search.') + 0.4, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(1510, 320, 340, 180, A('model.') + 0.4, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(600, 550, 640, 320, A('log') + 0.2, { hold: 0.3, opacity: 0.2, parent: MK });
+MARK.hl(420, 550, 170, 310, A('it.', 30) + 0.3, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(80, 70, 740, 150, A('three') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: on a diagram. A magnifier passes over a row of boxes named with verbs (fetch, clean, chunk), arrows
+// all one way, queues between them: that is pipes and filters.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(309);
+const T = NARR.words('s09').duration, mu = SC.mu, ac = 'var(--accent)';
+S10.strip(0.1, 4);
+const BX = [300, 840, 1380], BW = 240, BY = 360, BH = 130, MY = BY + BH / 2;
+const rw = A('row');
+SC.dashRect(230, 170, 1460, 540, A('diagram,') - 0.5, 1.2, { w: 4, color: mu });
+BX.forEach((x, i) => WB.rect(x, BY, BW, BH, rw - 0.2 + i * 0.25, 0.4, { w: 8 }));
+WB.text('named with verbs', 960, 210, A('verbs.') - 0.4, { align: 'center', size: 50 });
+const VB = [['fetch', A('Fetch,')], ['clean', A('clean,')], ['chunk', A('chunk.')]];
+VB.forEach(([s, t0], i) => WB.text(s, BX[i] + BW / 2, BY + BH / 2 - 32, t0 - 0.1, { align: 'center', size: 54 }));
+// arrows all pointing one way
+const ar = A('Arrows');
+[0, 1].forEach((i) => { WB.arrow(BX[i] + BW + 4, MY, BX[i] + BW + 40, MY, ar - 0.1 + i * 0.2, 0.2, { w: 6, head: 16 });
+  WB.arrow(BX[i + 1] - 40, MY, BX[i + 1] - 6, MY, ar + 0.1 + i * 0.2, 0.2, { w: 6, head: 16 }); });
+WB.arrow(300, 620, 1620, 620, A('one') - 0.2, 0.8, { w: 7, head: 24 });
+WB.text('one way', 960, 640, A('way,') - 0.1, { align: 'center', size: 46, color: mu });
+// queues between them
+const qu = A('queues');
+[0, 1].forEach((i) => { const x = BX[i] + BW + 50; L3.pipe(x, MY - 30, 200, 60, qu - 0.3 + i * 0.25, { n: 4 });
+  WB.text('queue', x + 100, MY + 44, qu + i * 0.25, { align: 'center', size: 42, color: mu }); });
+// the verdict
+WB.text('pipes and filters', 960, 740, A('them.') + 0.1, { align: 'center', size: 64, cls: 'accent', cps: 22 });
+// the magnifier passes over the row
+const MG1 = S10.magnifier(A('look') - 0.1, { r: 70 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(280, 340, 1365, 180, A('between') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = prog(t, A('look'), A('Arrows') - A('look'), 'inOutSine');
+  SC.place(MG1, 380 + 1080 * p, 300 + 30 * Math.sin(p * 6), 1 - prog(t, A('Arrows') + 0.2, 0.5));
+} });
+</script></body></html>

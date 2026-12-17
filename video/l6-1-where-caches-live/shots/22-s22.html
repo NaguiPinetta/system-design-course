@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s22: next, cache-aside. The application asks the cache first (the card stack); on a miss it reads the
+// database, then puts a copy into the cache. Arrows only, no numbers.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(221);
+const T = NARR.words('s22').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+WB.text('next', 960, 80, 0.1, { align: 'center', size: 52, color: mu });
+// the application, the cache beside it, the database below
+WB.rect(560, 330, 240, 170, 0.3, 0.5, { w: 7 }); SC.gear(680, 415, 34, 0.6, { w: 6, tw: 9 });
+WB.text('application', 680, 262, 0.8, { align: 'center', size: 42 });
+const ca = A('cache:');
+SC.stack(1180, 380, A('fill') - 0.4, { w: 6, cw: 180, ch: 110 });
+WB.text('cache', 1290, 520, A('fill') - 0.1, { align: 'center', size: 42 });
+DRAW.db(680, 720, 200, 100, A('common') - 0.4, { w: 7 });
+WB.text('database', 900, 760, A('common'), { size: 42 });
+// look in the cache, miss, read the database, keep a copy
+WB.arrow(810, 390, 1170, 390, A('look') - 0.1, 0.5, { w: 6, head: 20 });
+SC.cross(1120, 340, 18, A('most') - 0.1, { w: 6 });
+WB.arrow(640, 510, 640, 700, A('way') - 0.2, 0.4, { w: 6, head: 20 });
+WB.arrow(720, 700, 720, 510, A('to', 8) - 0.1, 0.4, { w: 6, head: 20 });
+WB.arrow(810, 460, 1170, 460, A('fill') + 0.2, 0.5, { w: 6, head: 20, color: 'var(--accent)' });
+WB.text('cache-aside', 1290, 600, A('cache-aside.') - 0.2, { align: 'center', size: 80, cls: 'accent' });
+const chip = SC.chip(WB.group(), 1.0);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const p = prog(t, A('cache-aside.') + 0.4, 1.2, 'inOutCubic');
+  if (p > 0 && p < 1) SC.place(chip, 820 + (1170 - 820) * p, 460); else chip.style.opacity = 0;
+}});
+</script></body></html>

@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s14: the exercise: the search API's contract on half a page, in four parts; then two questions.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(1414);
+const T = NARR.words('s14').duration, mu = 'var(--muted)';
+// heading + pencil
+const ex = A('exercise.');
+WB.text('exercise', 460, 40, ex - 0.2, { align: 'center', size: 60 });
+WB.poly([[640, 120], [700, 60], [716, 76], [656, 136], [636, 140], [640, 120]], ex + 0.2, 0.5, { w: 5, amp: 0.4 });
+// a page; the contract fills its top half
+const pg = A('Pick');
+WB.rect(160, 160, 600, 700, pg - 0.3, 0.7, { w: 6 });
+const hp = A('half');
+S.dashLine(170, 510, 750, 510, hp - 0.1, 0.6, { w: 4, color: mu, dash: 14, gap: 10 });
+WB.text('half a page', 460, 520, hp + 0.2, { align: 'center', size: 40, color: mu });
+WB.text('search API', 460, 172, A('search') - 0.1, { align: 'center', size: 48 });
+const C = S.card(200, 236, 520, 56, A('search') + 0.2, { size: 40,
+  times: [A('four') - 0.2, A('four') + 0.1, A('four') + 0.4, A('parts.') + 0.1] });
+const wr = A('write');
+[0, 1, 2].forEach((k) => WB.line(540, C.rows[k].cy, 690 - k * 30, C.rows[k].cy, A('parts.') + 0.5 + k * 0.2, 0.3, { w: 4, color: mu }));
+WB.line(540, C.rows[3].cy, 640, C.rows[3].cy, A('parts.') + 1.1, 0.3, { w: 4, color: mu });
+// one of those APIs: pick the search API
+const PK = S.fader(), PG = PK.group(A('Then') - 0.4);
+[['question API', 940], ['search API', 1250], ['indexing API', 1520]].forEach(([s, x], k) => PG.k(S.chip(x, 330, s, A('those') - 0.2 + k * 0.25, PG.o({ size: 40 })).el));
+WB.circle(1352, 330, 150, A('search') - 0.2, 0.5, PG.o({ ry: 56, w: 5, amp: 3, color: mu }));
+// two questions
+const tw = A('two');
+WB.line(860, 160, 860, 860, tw - 0.3, 0.6, { w: 3, color: mu });
+// which input would be hardest to remove later?
+const q1 = A('Which');
+WB.text('which input is hardest to remove?', 920, 170, q1 - 0.1, { size: 48, cps: 26 });
+let x = 940; const ins = ['question', 'who is asking', 'how many'];
+const cx = [];
+ins.forEach((s, k) => { const c = S.chip(x, 330, s, A('input') + 0.2 + k * 0.2, { size: 38, fill: 0.2 }); cx.push(x + c.w / 2); x += c.w + 26; });
+const md = A('many');
+[0, 1, 2].forEach((k) => { const ty = 430;
+  WB.rect(cx[k] - 65, ty, 130, 50, md - 0.2 + k * 0.12, 0.3, { w: 4 });
+  WB.arrow(cx[k], ty - 4, cx[k], 366, A('depend') - 0.1 + k * 0.1, 0.25, { w: 3, head: 12, color: mu }); });
+WB.text('tools', cx[2] + 110, 436, md + 0.4, { size: 38, color: mu });
+WB.text('?', 1800, 290, A('remove') - 0.1, { size: 72, dur: 0.15 });
+WB.circle(1280, 330, 410, A('it?') - 0.3, 0.6, { ry: 70, w: 4, amp: 4, color: mu });
+// which error must every caller handle, and what should they do?
+const q2 = A('error');
+WB.text('which error must every caller handle?', 920, 540, q2 - 0.4, { size: 48, cps: 26 });
+S.warn(990, 700, 0.9, A('handle,') - 0.3, { w: 6, color: 'var(--accent)' });
+WB.text('?', 1080, 640, A('handle,') + 0.1, { size: 64, dur: 0.15 });
+const dd = A('do?');
+const B = [[630, 'retry'], [730, 'message'], [830, 'give up']];
+B.forEach(([y], k) => WB.arrow(1130, 730, 1300, y, A('what') - 0.2 + k * 0.15, 0.3, { w: 4, head: 14 }));
+S.refresh(1340, 630, 22, A('what') + 0.1, { w: 5 });
+WB.text('retry', 1390, 604, A('what') + 0.2, { size: 40 });
+WB.rect(1320, 712, 44, 34, A('should') - 0.1, 0.3, { w: 4 }); WB.text('message', 1390, 704, A('should'), { size: 40 });
+WB.line(1330, 846, 1330, 800, A('they') - 0.1, 0.2, { w: 5 }); WB.poly([[1330, 800], [1366, 808], [1330, 820]], A('they') + 0.05, 0.2, { w: 4, amp: 0.3 });
+WB.text('give up', 1390, 800, A('they'), { size: 40 });
+WB.text('?', 1600, 680, dd, { size: 72, dur: 0.15 });
+// pointer tints on the things the voice names (keep the picture moving)
+MARK.T = T;
+MARK.hl(165, 165, 590, 340, A('contract'), { opacity: 0.25 });   // write its contract on half a page
+MARK.hl(880, 150, 980, 330, A('two'), { opacity: 0.25 });        // two things: the first
+MARK.hl(880, 520, 980, 340, A('things.'), { opacity: 0.25 });    // and the second
+MARK.hl(930, 280, 830, 110, A('remove') + 0.2);                  // which input is hardest to remove
+MARK.hl(940, 415, 820, 80, A('tools') + 0.1);                    // once many tools depend on it
+MARK.hl(910, 530, 940, 70, A('caller'));                         // which error must every caller handle
+MARK.hl(1300, 590, 400, 260, A('do?') + 0.2);                    // and what should they do
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); PK.apply(t); } });
+</script></body></html>

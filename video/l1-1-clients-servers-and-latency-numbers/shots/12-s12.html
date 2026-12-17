@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(107);
+const T = NARR.words('s12').duration, mu = 'var(--muted)';
+const Hd = S.layer(); S.ladderHead(-2, Hd, 0.25);
+const LD = S.ladder(5, { rows: [-2, -2, -2, -2, -2, ], timeAt: [-2, -2, -2, -2, -2], grow: [0.2, 0.2, 0.2, 0.2, 0.2], fast: [true, true, true, true, true] });
+WB.arrow(1772, 748, 1846, 748, -2, 0.35, { w: 7, color: 'var(--accent)', head: 20, parent: LD.rows[4].L.g });
+const Ln = S.LADDER, yRow = (i) => Ln.Y[i] + Ln.H / 2;
+// real numbers side by side: compare the continent trip with memory
+const tp = A('trip'), mi = A('million');
+// memory and continent rows get a tint behind them
+WB.fill(70, Ln.Y[0] - 16, 1720, Ln.H + 32, A('trip') - 0.2, 0.6, 'var(--tint)', { opacity: 0.14 });
+WB.fill(70, Ln.Y[3] - 16, 1720, Ln.H + 32, A('continents') - 0.2, 0.6, 'var(--tint)', { opacity: 0.14 });
+// a million times: an arrow from the memory sliver down to the continent bar
+const MA = WB.group(); WB.arrow(1800, yRow(3) - 30, 1800, yRow(0) + 10, mi - 0.3, 0.6, { w: 7, color: 'var(--accent)', head: 20, parent: MA });
+const MT = WB.text('roughly a million times', 1280, Ln.Y[0] + 2, mi - 0.1, { align: 'center', size: 48, cls: 'accent' });
+// rough orders of magnitude, not exact figures
+const R = S.layer();
+R.text('rough sizes,', 1080, 796, A('rough') - 0.1, { align: 'center', size: 46 });
+R.text('not exact', 1390, 796, A('not') - 0.1, { align: 'center', size: 46, color: mu });
+WB.path(WB.roughD([...Array(25)].map((_, k) => [940 + k * 25, 860 + (k % 2 ? -6 : 6)]), 0.5), A('magnitude,') - 0.2, 0.8, R.o({ w: 4, color: mu }));
+// the gaps matter: the stretch of each bar beyond the row above
+const G = S.layer(), ga = A('gaps');
+const GT = WB.text('the gaps matter', 1320, 602, ga + 0.2, { align: 'center', size: 48 });
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(180, 230, 420, 560, A('real'), { opacity: 0.2 }); H_(80, 560, 640, 120, A('slower')); H_(80, 200, 640, 120, A('reading'));
+H_(930, 780, 300, 90, A('orders')); H_(900, 780, 640, 100, A('figures.')); H_(1100, 580, 440, 90, A('matter.'));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // zoom back so the continent trip fills the board; the model row steps aside meanwhile
+  const z = prog(t, tp - 0.3, 1.4, 'inOutCubic'), back = prog(t, ga - 0.4, 1.2, 'inOutCubic');
+  const sc = S.logLerp(Ln.rows[4].sec, Ln.rows[3].sec, z - back);
+  LD.update(t, sc);
+  LD.rows[4].L.set(1 - 0.8 * (z - back));
+  LD.rows[1].L.set(1 - 0.5 * prog(t, tp, 0.6) + 0.5 * back); LD.rows[2].L.set(1 - 0.5 * prog(t, tp, 0.6) + 0.5 * back);
+  Hd.set(1 - 0.5 * prog(t, A('real') - 0.2, 0.6));
+  // the million arrow and label fade when the gaps come in
+  MT.style.opacity = 1 - 0.6 * back; MA.style.opacity = 1 - 0.6 * back;
+  // the gaps: each bar's extra length over the one above, ringed by a bracket
+  G.g.innerHTML = '';
+  if (t > ga) {
+    const w = (i) => Math.min(Ln.L, Math.max(10, Ln.L * Ln.rows[i].sec / sc));
+    const p = prog(t, ga + 0.3, 0.8, 'outCubic');
+    [[3, 2], [4, 3]].forEach(([i, j]) => { const x0 = Ln.X + w(j), x1 = Ln.X + w(i), y = Ln.Y[i] - 16;
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const xe = x0 + (x1 - x0) * p;
+      el.setAttribute('d', `M${x0} ${y + 10} L${x0} ${y} L${xe} ${y} L${xe} ${y + 10}`);
+      Object.entries({ fill: 'none', stroke: 'var(--ink)', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }).forEach(([k, v]) => el.setAttribute(k, v));
+      G.g.appendChild(el); });
+  }
+}});
+</script></body></html>

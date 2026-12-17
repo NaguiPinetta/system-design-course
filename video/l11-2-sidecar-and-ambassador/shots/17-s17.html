@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: in our pipeline. Five workers (fetch, clean, chunk, embed, index), each with a sidecar under it. Every
+// log line comes out the same, with the ID. Two teams, two languages. The ops team changes the sidecar once and every
+// sidecar updates - not five workers, not two codebases. Then: each worker's small status page, which the sidecar
+// opens to monitoring and to nothing else.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(1717);
+const T = NARR.words('s17').duration, mu = S11.mu, ac = 'var(--accent)';
+const NM = ['fetch', 'clean', 'chunk', 'embed', 'index'], WX = (i) => 100 + i * 350, WW = 280, WY = 220;
+const nmT = [A('fetch,'), A('clean,'), A('chunk,'), A('embed'), A('index')];
+const SCAR = WB.group();
+NM.forEach((n, i) => { const x = WX(i);
+  WB.rect(x, WY, WW, 100, 0.4 + i * 0.12, 0.4, { w: 6 });
+  WB.text(n, x + WW / 2, WY + 22, nmT[i] - 0.1, { align: 'center', size: 46 });
+  WB.rect(x, WY + 100, WW, 64, A('sidecars') - 0.3 + i * 0.12, 0.35, { w: 6, parent: SCAR });
+  WB.fill(x + 4, WY + 104, WW - 8, 56, A('sidecars') + i * 0.12, 0.3, 'var(--tint)', { opacity: 0.3, parent: SCAR });
+  WB.text('sidecar', x + WW / 2, WY + 108, A('sidecars') + 0.1 + i * 0.12, { align: 'center', size: 36, color: mu }); });
+// two teams, two languages (above the row)
+const tt = A('teams'), lg = A('languages.');
+[[0, 2, 'team A · lang A'], [3, 4, 'team B · lang B']].forEach(([a, b, s], k) => {
+  WB.poly([[WX(a), 196], [WX(a), 180], [WX(b) + WW, 180], [WX(b) + WW, 196]], tt - 0.2 + k * 0.4, 0.5, { w: 5, color: mu, amp: 0.6 });
+  WB.text(s, (WX(a) + WX(b) + WW) / 2, 106, (k ? lg : tt) - 0.1, { align: 'center', size: 44 }); });
+// phase 1: the shared log, every line the same, with the ID
+const F = SC.fader(), P1 = F.group(A('sidecar can') - 0.6);
+const ll = A('log');
+NM.forEach((n, i) => WB.arrow(WX(i) + WW / 2, WY + 172, 960 + (i - 2) * 90, 512, ll - 0.4 + i * 0.1, 0.35, { w: 4, head: 14, color: mu, parent: P1.g }));
+WB.rect(460, 520, 1000, 300, ll - 0.2, 0.5, { w: 6, parent: P1.g });
+for (let k = 0; k < 5; k++) { const y = 556 + k * 52, t0 = A('same') - 0.3 + k * 0.12;
+  WB.line(600, y + 22, 1300, y + 22, t0, 0.3, { w: 5, color: mu, parent: P1.g });
+  P1.text('ID', 530, y, A('correlation') - 0.2 + k * 0.1, { size: 38 });
+  WB.rect(1320, y + 4, 110, 40, A('field') - 0.2 + k * 0.1, 0.25, { w: 5, color: ac, parent: P1.g }); }
+P1.text('new field', 1375, 828, A('field') - 0.1, { align: 'center', size: 42, cls: 'accent' });
+// the ops team changes the sidecar once
+const op = A('operations');
+DRAW.person(210, 800, op - 0.4, { s: 0.9, w: 6, parent: P1.g });
+P1.text('ops team', 210, 812, op, { align: 'center', size: 40 });
+const on = A('once.');
+WB.rect(110, 520, 220, 70, A('change') - 0.2, 0.35, { w: 6, parent: P1.g });
+P1.text('sidecar', 220, 530, A('change'), { align: 'center', size: 38 });
+WB.arrow(220, 512, 220, WY + 172, on - 0.2, 0.3, { w: 5, head: 16, parent: P1.g });
+// not five workers, not two codebases
+const n5 = A('five'), n2 = A('two', 55);
+P1.text('five workers', 1660, 470, n5 - 0.2, { align: 'center', size: 42 });
+WB.line(1530, 494, 1790, 488, n5 + 0.3, 0.3, { w: 6, color: 'var(--ink)', parent: P1.g });
+P1.text('two codebases', 1660, 560, n2 - 0.1, { align: 'center', size: 42 });
+WB.line(1520, 584, 1800, 578, A('codebases.') + 0.2, 0.3, { w: 6, color: 'var(--ink)', parent: P1.g });
+// phase 2: each worker's small status page, open to monitoring only
+const sp = A('status'), mo = A('monitoring,'), ne = A('nothing');
+NM.forEach((n, i) => DRAW.doc(WX(i) + WW / 2 - 40, 420, 80, 100, A('check') + 0.3 + i * 0.2, { w: 5, lines: 2 }));
+WB.text('status pages', 1110, 540, sp, { align: 'center', size: 42, color: mu });
+S11.screen(260, 660, 240, 140, mo - 0.6, { w: 6 });
+WB.text('monitoring', 380, 832, mo - 0.3, { align: 'center', size: 40 });
+[0, 1, 2].forEach((i) => WB.arrow(500, 700, WX(i) + WW / 2 - 10, 528, mo - 0.1 + i * 0.12, 0.3, { w: 4, head: 14 }));
+DRAW.tick(560, 640, mo + 0.4, { w: 8 });
+DRAW.person(1620, 860, ne - 0.8, { s: 0.85, w: 6 });
+WB.arrow(1570, 700, WX(4) + WW / 2 - 20, 530, ne - 0.4, 0.35, { w: 4, head: 14, color: mu });
+S11.noEntry(1570, 600, 38, ne, { w: 6, color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(90, WY + 92, 1700, 80, on + 0.2, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(90, WY + 92, 1700, 80, A('sidecar can') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04 (step three): the job queue on the left, three workers on the right. One worker takes the front
+// message; the queue keeps a hidden (dashed) copy in its slot until the worker says done; then it is gone.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu;
+SC.step('three', 'a worker takes the job', 0.3);
+const QX = 120, QY = 430, QW = 720, QH = 130, N = 5, slot = (k) => QX + QW - (k + 0.5) * QW / N;
+SC.queue(QX, QY, QW, QH, N, 0.4, { w: 7 });
+WB.text('job queue', QX + QW / 2, QY - 76, 0.7, { align: 'center', size: 50 });
+const WX = 1260, WS = [190, 420, 650], WW = 220, WH = 130;
+const sv = A('several') - 0.4;
+WS.forEach((y, k) => { SC.srv(WX, y, null, sv + k * 0.2, { sw: WW, sh: WH, w: 7 });
+  WB.arrow(QX + QW + 14, QY + QH / 2, WX - 14, y + WH / 2, sv + 0.4 + k * 0.15, 0.3, { w: 4, head: 16, color: mu }); });
+WB.text('workers', WX + WW / 2, 120, A('workers') - 0.2, { align: 'center', size: 50 });
+// messages waiting
+const MS = [0, 1, 2].map(() => SC.msg(null, 1.5));
+const tk = A('takes') - 0.2;
+// the hidden copy left in the slot, and its label
+const ghost = SC.msg(null, 1.5, { dashed: true, color: mu });
+const hid = WB.text('hidden', slot(0), QY + QH + 14, A('hides') - 0.1, { align: 'center', size: 42, color: mu });
+// done
+const dn = A('done.') - 0.4;
+SC.bubble(1530, 250, 250, 110, dn - 0.2, { w: 6 });
+WB.text('done', 1655, 268, dn + 0.1, { align: 'center', size: 54 });
+const tick = WB.group(); DRAW.tick(1510, 490, dn + 0.6, { w: 8, parent: tick, color: 'var(--accent)' });
+MARK.T = T;
+MARK.hl(WX - 20, WS[1] - 20, WW + 40, WH + 40, tk + 0.1, { hold: 0.8, opacity: 0.45 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const sh = prog(t, dn + 1.0, 0.8, 'inOutCubic');   // the rest move up one slot after the job is gone
+  // the front message flies to the middle worker
+  const q = prog(t, tk, 1.0, 'inOutCubic');
+  const x0 = slot(0), y0 = QY + QH / 2, x1 = WX + WW / 2, y1 = WS[1] + WH / 2;
+  SC.place(MS[0], x0 + (x1 - x0) * q, y0 + (y1 - y0) * q - Math.sin(Math.PI * q) * 40, prog(t, 0.9, 0.3) * (1 - prog(t, dn + 0.9, 0.5)), 1);
+  [1, 2].forEach((k) => SC.place(MS[k], slot(k) + (slot(k - 1) - slot(k)) * sh, y0, prog(t, 1.0 + k * 0.2, 0.3)));
+  // the hidden copy: appears as the message leaves, gone after done
+  const gOn = prog(t, tk + 0.3, 0.4) * (1 - prog(t, dn + 0.5, 0.5));
+  SC.place(ghost, x0, y0, gOn);
+  hid.style.opacity = 1 - prog(t, dn + 0.5, 0.5);
+}});
+</script></body></html>

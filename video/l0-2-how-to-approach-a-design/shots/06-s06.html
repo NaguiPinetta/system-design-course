@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l02.js"></script><script>
+// Scene s06: step three, a first diagram; walk a question and a document through it; a gap shows what is missing.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = 'var(--muted)';
+const S = L2.strip(-2, { done: [0, 1] }); L2.hl(S[0], -2); L2.hl(S[1], -2); L2.hl(S[2], A('Step') - 0.1); L2.tickBox(S[2], A('missing.') + 1.2);
+const C = L2.layer();
+const HL = WB.text('high-level design', 960, 192, A('high-level') - 0.1, { align: 'center', size: 56, cps: 22 });
+C.text('a first diagram', 960, 200, A('first') - 0.1, { align: 'center', size: 48, color: mu });
+const b0 = A('five') - 0.2, a0 = A('arrows') - 0.2;
+const G = L2.generic({ chat: b0, service: b0 + 0.25, search: b0 + 0.5, index: b0 + 0.75, model: b0 + 1.0, ingest: b0 + 1.25, docs: b0 + 1.5,
+  b1: a0, b2: a0 + 0.15, b3: a0 + 0.3, b4: a0 + 0.45, b5: a0 + 0.6, b6: a0 + 0.75 }, { parent: C });
+// walk one question through it, then one document
+const D1 = WB.group(); C.g.appendChild(D1);
+const q = L2.dot(G.qpath, { parent: D1, r: 16 }), d = L2.dot(G.dpath, { parent: D1, r: 16, color: 'var(--ink)' }), d2 = L2.dot(G.dpath, { parent: D1, r: 16, color: 'var(--ink)', stay: true });
+const qs = A('walk'), qe = A('end.') + 0.3, ds = A('document,'), de = A('searchable.') + 0.4;
+C.text('?', 230, 410, qs - 0.2, { align: 'center', size: 56, dur: 0.15 });
+C.text('start', 230, 230, A('start') - 0.1, { align: 'center', size: 40, color: mu });
+C.text('searchable', 1160, 470, A('searchable.') - 0.1, { align: 'center', size: 40, color: mu });
+// the document's path lights up as it is named
+const TT = L2.layer();
+WB.fill(866, 306, 228, 88, A('through') - 0.2, 0.4, 'var(--tint)', { opacity: 0.45, parent: TT.g });
+WB.fill(486, 546, 228, 88, A('start') - 0.2, 0.4, 'var(--tint)', { opacity: 0.45, parent: TT.g });
+WB.fill(126, 306, 208, 88, A('end.') - 0.1, 0.4, 'var(--tint)', { opacity: 0.45, parent: TT.g });
+WB.fill(1250, 616, 220, 88, A('arrival') - 0.2, 0.5, 'var(--tint)', { opacity: 0.5, parent: TT.g });
+WB.fill(1266, 300, 188, 108, A('searchable.') - 0.2, 0.5, 'var(--tint)', { opacity: 0.5, parent: TT.g });
+// if you can't walk a path: a flow is missing
+const ms = A('If') - 0.2;
+const Q = C.text('?', 1360, 452, A('missing.') - 0.3, { align: 'center', size: 96, cls: 'accent', dur: 0.2 });
+WB.rect(1300, 450, 120, 130, A('part') - 0.1, 0.5, C.o({ w: 5, color: 'var(--accent)' }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  L2.focus(S, 2, t, A('Step') - 0.1, [0.45, 1, 0.45, 0.45, 0.45]);
+  HL.style.opacity = 1 - prog(t, A('first') - 0.45, 0.3);
+  q(t, qs, qe - qs); d(t, ds, de - ds);
+  d2(t, A('walk', 30), 1.0, 0.33);   // stops at ingest: the arrow to the index is gone
+  G.b6.set(1 - 0.9 * prog(t, ms, 0.4) + 0.9 * prog(t, T - 0.9, 0.4));
+  const gone = prog(t, T - 1.1, 0.4); Q.style.opacity = 1 - gone; C.g.lastChild.style.opacity = 1 - gone;
+  D1.style.opacity = 1 - gone; TT.set(1 - prog(t, A('If') - 0.3, 0.5));
+}});
+</script></body></html>

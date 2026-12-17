@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s24. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s24', p, f);
+WB.init($('#stage')); WB.seed(123);
+const T = NARR.words('s24').duration, mu = 'var(--muted)';
+// s23's end state, same seed and drawing order (so the cut matches)
+WB.text('see it yourself', 960, 40, -3, { align: 'center', size: 64 });
+WB.line(720, 126, 1200, 126, -3, 0.5, { w: 5, color: mu });
+const L = S.layer();
+const R7 = S.layer();
+const boxes = S.devtools({ page: -3, dev: -3, net: -3, rl: -3, fast: true }, L, R7);
+// the key, menu and pointer were cleared in s23: replayed hidden, so the wobble of what follows matches
+const K = S.layer(); K.k(S.key(1290, 220, 170, 'F12', -3, K.o()));
+WB.rect(1300, 400, 420, 250, -3, 0.4, K.o({ w: 5 }));
+[450, 520].forEach((y, k) => WB.line(1330, y, 1560 - k * 60, y, -3, 0.2, K.o({ w: 4, color: mu })));
+WB.poly([[0, 0], [0, 44], [12, 33], [22, 54], [30, 50], [20, 30], [36, 30], [0, 0]], -3, 0.1, { w: 4, parent: K.g });
+K.set(0);
+const [bx, by, bw] = boxes[4];
+const RG = WB.group(); WB.circle(bx + bw / 2, by + 12, bw / 2 + 40, -3, 0.6, { ry: 30, w: 6, color: 'var(--accent)', amp: 3, parent: RG });
+const TT = S.layer();
+WB.rect(1250, 640, 560, 150, -3, 0.4, TT.o({ w: 5 }));
+[[1280, 300, 0.5], [1580, 140, 0.3], [1720, 60, 0.75]].forEach(([x, w, op], k) => { WB.rect(x, 690, w, 50, -3, 0.25, TT.o({ w: 4 }));
+  WB.fill(x + 2, 692, w - 4, 46, -3, 0.3, 'var(--tint)', { opacity: op, parent: TT.g }); });
+// dozens of requests: the list fills with many more rows
+const dz = A('dozens');
+const M = S.layer();
+for (let k = 0; k < 26; k++) { const y = 548 + k * 11, x0 = 420 + ((k * 37) % 300), w = 30 + ((k * 53) % 160);
+  WB.line(110, y + 4, 190 + (k % 4) * 20, y + 4, dz - 0.4 + k * 0.05, 0.1, M.o({ w: 3, color: mu }));
+  WB.line(x0, y + 4, x0 + w, y + 4, dz - 0.3 + k * 0.05, 0.12, M.o({ w: 7 })); }
+const DZ = WB.text('dozens', 1500, 300, dz - 0.1, { align: 'center', size: 64 });
+// one request's time, big: waiting and connecting are most of it; downloading is short
+const wt = A('waiting'), cn = A('connecting,'), dl = A('downloading.');
+const BG = S.layer(), Y0 = 470;
+const seg = [[1214, 340, 0.5, wt], [1558, 170, 0.3, cn], [1732, 60, 0.75, dl]];
+seg.forEach(([x, w, op, t0]) => { WB.rect(x, Y0, w, 80, t0 - 0.3, 0.35, BG.o({ w: 5 })); WB.fill(x + 3, Y0 + 3, w - 6, 74, t0, 0.4, 'var(--tint)', { opacity: op, parent: BG.g }); });
+BG.text('waiting', 1384, Y0 + 92, wt + 0.1, { align: 'center', size: 44 });
+BG.text('connecting', 1643, Y0 + 92, cn + 0.1, { align: 'center', size: 44 });
+BG.text('downloading', 1730, Y0 - 66, dl + 0.1, { align: 'center', size: 40, color: mu });
+WB.line(1762, Y0 - 12, 1762, Y0 - 2, dl + 0.3, 0.1, BG.o({ w: 4, color: mu }));
+// that waiting is latency
+const la = A('latency,');
+WB.poly([[1214, Y0 + 170], [1214, Y0 + 190], [1728, Y0 + 190], [1728, Y0 + 170]], la - 0.4, 0.5, BG.o({ w: 6, amp: 0.8 }));
+BG.text('latency', 1471, Y0 + 200, la - 0.1, { align: 'center', size: 64, cls: 'accent' });
+WB.line(1371, Y0 + 290, 1571, Y0 + 290, A('module') - 0.1, 0.5, BG.o({ w: 7, color: 'var(--accent)' }));
+BG.text('this module', 1471, Y0 + 310, A('module') + 0.2, { align: 'center', size: 44, color: mu });
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(120, 220, 460, 230, A('see')); H_(96, 540, 1068, 300, A('much'), { opacity: 0.15 }); H_(1200, 450, 370, 170, A('waiting', 25)); H_(1150, 775, 640, 175, A('about.'));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the seven rows and the tooltip make way for many more rows, then the big bar
+  const f = prog(t, dz - 0.6, 0.5, 'inOutCubic');
+  TT.set(1 - prog(t, 0.6, 0.5)); RG.style.opacity = 1 - f;
+  R7.set(1 - f);
+  DZ.style.opacity = 1 - prog(t, wt - 1.2, 0.5);
+}});
+</script></body></html>

@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: try it. Your notes and ten headings (the map board page, bullets instead of numbers). Each note is
+// sorted to a heading, then marked body or appendix. A requirement with no decision behind it: a review finding,
+// before the review has started.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(600);
+const T = NARR.words('s20').duration, mu = SC.mu, ac = SC.ac;
+L.page(A('make') - 0.4, { bullets: true, rows: L.SECT.map((_, k) => A('ten') - 0.2 + k * 0.1) });
+WB.seed(2020);
+const F = SC.fader();
+// your notes: a pile
+const P0 = F.group(A('You\'ll') - 0.3);
+DRAW.docs(150, 260, 150, 190, 3, A('take') - 0.3, P0.o({ w: 5 }));
+P0.text('your notes', 250, 480, A('notes') - 0.1, { align: 'center', size: 44 });
+// notes fly to rows, then into body / appendix columns
+const RW = [0, 1, 1, 3, 4, 5, 6, 8], COL = [0, 0, 1, 1, 0, 1, 1, 1], CX = [760, 1000];
+const NG = RW.map(() => { const g = WB.group(); DRAW.doc(-27, -32, 54, 64, A('Sort') - 0.6, { w: 4, lines: 2, opaque: true, parent: g, dur: 0.1 }); g.style.opacity = 0; return g; });
+WB.text('body', CX[0], 110, A('body') - 0.1, { align: 'center', size: 44 });
+WB.text('appendix', CX[1], 110, A('appendix.') - 0.2, { align: 'center', size: 44 });
+WB.line(CX[0] - 70, 172, CX[1] + 90, 172, A('mark') - 0.1, 0.4, { w: 4, color: mu });
+// a requirement with no decision behind it
+const fd = A('find') - 0.2;
+L.rowTint(1, fd); L.rowTint(6, A('decision') - 0.2);
+WB.path(`M${L.PG.x + 30} ${L.rowC(1) + 20} Q${L.PG.x - 70} ${(L.rowC(1) + L.rowC(6)) / 2} ${L.PG.x + 30} ${L.rowC(6) - 20}`, A('decision') - 0.1, 0.5, { w: 5, color: ac });
+WB.text('?', L.PG.x - 70, (L.rowC(1) + L.rowC(6)) / 2 - 60, A('behind') - 0.1, { align: 'center', size: 90, cls: 'accent' });
+// review finding, before the review
+L.flag(150, 820, 1.1, A('finding,') - 0.5, { w: 6 });
+WB.text('review finding', 480, 610, A('finding,') - 0.1, { align: 'center', size: 46 });
+L.calendar(400, 700, 150, 110, A('before') - 0.3, { w: 5 });
+WB.text('review', 475, 732, A('review', 40) - 0.1, { align: 'center', size: 36 });
+WB.text('not started', 400, 822, A('started.') - 0.3, { size: 40, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(140, 240, 360, 300, A('notes') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(660, 90, 480, 760, A('appendix.') + 0.4, { hold: 0.5, opacity: 0.17, parent: MK });
+MARK.hl(L.PG.x - 150, L.rowC(1) - 30, 170, L.rowC(6) - L.rowC(1) + 60, A('behind') + 0.6, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(120, 590, 520, 300, A('started.') + 0.6, { hold: 0.6, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  NG.forEach((g, k) => { const t1 = A('Sort') + k * 0.25, p1 = prog(t, t1, 0.7, 'inOutCubic'), t2 = A('mark') + k * 0.12, p2 = prog(t, t2, 0.6, 'inOutCubic');
+    const y1 = L.rowC(RW[k]), x0 = 230, y0 = 350, x1 = 1170;
+    let x = x0 + (x1 - x0) * p1, y = y0 + (y1 - y0) * p1; x = x + (CX[COL[k]] - x1) * p2;
+    g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); g.style.opacity = prog(t, t1 - 0.1, 0.15); });
+}});
+</script></body></html>

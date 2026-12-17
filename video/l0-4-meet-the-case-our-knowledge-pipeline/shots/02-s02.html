@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s02: two paths that meet in the middle, at the index.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration;
+// Two paths meeting at the index (shared by s02 and s03; s03 draws it before t=0).
+function twoPaths(tw, tp, tm, tx) {
+  const L = WB.group(), R = WB.group(), Lt = [], Rt = [];
+  WB.arrow(100, 420, 816, 420, tw - 0.1, 0.8, { w: 7, head: 26, parent: L });
+  Lt.push(WB.text('path 1', 455, 330, tw + 0.3, { size: 50, align: 'center' }));
+  DRAW.docs(380, 600, 110, 140, 3, tw + 0.5, { w: 5, parent: L });
+  WB.arrow(1820, 420, 1104, 420, tp - 0.1, 0.8, { w: 7, head: 26, parent: R });
+  Rt.push(WB.text('path 2', 1465, 330, tp + 0.3, { size: 50, align: 'center' }));
+  DRAW.person(1420, 780, tp + 0.5, { s: 1, w: 6, parent: R });
+  STRIP.ICON.bubble(1480, 520, 130, 80, tp + 1.0, { w: 5, parent: R });
+  Rt.push(WB.text('?', 1545, 526, tp + 1.3, { size: 56, align: 'center' }));
+  WB.rect(830, 320, 260, 200, tm - 0.1, 0.6, { w: 8 });
+  WB.fill(836, 326, 248, 188, tm + 0.4, 0.5, 'var(--tint)', { opacity: 0.2 });
+  WB.text('index', 960, 384, tx - 0.1, { size: 60, align: 'center' });
+  WB.circle(960, 420, 200, tx + 0.3, 0.8, { ry: 150, w: 6, color: 'var(--accent)', amp: 4 });
+  return { L, R, Lt, Rt };
+}
+WB.text('two paths', 960, 120, A('two') - 0.2, { size: 64, align: 'center' });
+const G = twoPaths(A('two'), A('paths,'), A('middle,') - 0.3, A('index.'));
+// they meet: both arrow tips pulse toward the middle
+STRIP.hl(820, 310, 280, 220, A('at') + 0.4, { hold: 0.8, opacity: 0.35 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); STRIP.marks(t);
+  const m = Math.sin(Math.PI * prog(t, A('meet') - 0.1, 0.6, 'linear')) * 24;
+  G.L.setAttribute('transform', `translate(${m.toFixed(1)} 0)`); G.R.setAttribute('transform', `translate(${(-m).toFixed(1)} 0)`);
+}});
+</script></body></html>

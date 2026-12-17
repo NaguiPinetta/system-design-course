@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: schedule-driven jobs. Two clocks (every night at two, with a moon; every fifteen minutes), a scheduler
+// ("cron job") starts the worker gear. The worker scans a source that can't send events, and catches a change the
+// events missed (the dashed "?" from s06 gets a tick).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, SC.from('s07', f));
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu;
+MARK.T = T; const MK = WB.group();
+DRAW.title('schedule-driven', 0.2, { y: 60, size: 64 });
+// every night at two
+const st = A('set');
+const c1 = SC.clock(270, 330, 92, st - 0.4, { w: 7, h: 2, m: 0 });
+const ni = A('night');
+SC.moon(400, 236, 34, ni - 0.2, { w: 5 });
+WB.text('every night at 2', 270, 436, A('two.') - 0.2, { align: 'center', size: 42 });
+// every fifteen minutes
+const fi = A('fifteen');
+const c2 = SC.clock(270, 650, 72, A('Every', 11) - 0.2, { w: 7, h: 12, m: 0 });
+const wedge = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+wedge.setAttribute('d', 'M270 650 L270 590 A60 60 0 0 1 330 650 Z'); wedge.setAttribute('fill', 'var(--tint)'); wedge.style.opacity = 0;
+WB.group().appendChild(wedge);
+WB.text('every 15 minutes', 270, 736, A('minutes.') - 0.2, { align: 'center', size: 42 });
+// the scheduler
+const sc = A('scheduler');
+WB.rect(600, 400, 300, 190, sc - 0.3, 0.5, { w: 7 });
+const c3 = SC.clock(750, 480, 52, sc, { w: 6, h: 2, m: 0 });
+WB.text('scheduler', 750, 606, sc + 0.3, { align: 'center', size: 44 });
+WB.arrow(390, 360, 590, 450, sc + 0.1, 0.35, { w: 5, head: 18 });
+WB.arrow(360, 640, 590, 550, sc + 0.25, 0.35, { w: 5, head: 18 });
+WB.text('cron job', 750, 672, A('cron') - 0.1, { align: 'center', size: 52, cls: 'accent' });
+// starts them: the worker gear
+const sw = A('starts', 15);
+WB.arrow(912, 495, 1110, 495, sw - 0.1, 0.35, { w: 6, head: 20 });
+const spin = SC.gear(1200, 495, 56, sw + 0.1, { w: 6 });
+WB.text('worker', 1200, 586, sw + 0.4, { align: 'center', size: 42 });
+// a source that can't send events: a folder with a crossed bolt
+const so = A('sources');
+SC.folder(1530, 210, 210, 150, so - 0.3, { w: 6 });
+WB.text('source', 1635, 372, so, { align: 'center', size: 42 });
+SC.bolt(1800, 200, 0.5, A("can't") - 0.1, { w: 5 });
+SC.cross(1800, 200, 30, A('send') , { w: 6 });
+// the worker scans it
+const ev = A('events.', 0);
+WB.arrow(1270, 450, 1500, 320, ev - 0.3, 0.4, { w: 5, head: 18 });
+SC.magnifier(1400, 300, 30, ev, { w: 5 });
+// catches what the events missed
+const ca = A('catch');
+SC.dashRect(1580, 560, 120, 130, ca - 0.3, 0.6, { w: 5, color: mu });
+WB.text('?', 1640, 580, ca + 0.1, { align: 'center', size: 70 });
+WB.text('missed', 1640, 706, A('missed.') - 0.3, { align: 'center', size: 42, color: mu });
+SC.tick(1700, 560, A('missed.') + 0.2, { w: 8 });
+WB.arrow(1280, 530, 1560, 610, A('whatever') - 0.1, 0.4, { w: 5, head: 18 });
+MARK.hl(1560, 540, 200, 220, A('missed.') + 0.5, { hold: 1.0, parent: MK });
+MARK.hl(170, 220, 260, 260, ni - 0.1, { hold: 0.8, parent: MK });
+// hold fixes (real voice)
+MARK.hl(170, 220, 200, 230, A('jobs', 0) - 0.1, { hold: 0.6, parent: MK });
+MARK.hl(170, 220, 260, 260, A('time.', 0) - 0.1, { hold: 0.6, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  c2(t > fi ? Math.min(90, (t - fi) * 90) : 0);
+  wedge.style.opacity = t > fi ? 0.45 * prog(t, fi, 1.0) : 0;
+  c1(t > ni ? (t - ni) * 40 : 0);
+  c3(t > sc ? (t - sc) * 120 : 0);
+  spin(t > sw ? (t - sw) * 70 : 0);
+}});
+</script></body></html>

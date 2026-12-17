@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s15: first, the right fix. One slow step makes one answer take thirty seconds: ten machines give ten slow
+// answers. And a faster step rarely fixes a problem that only appears under load.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+DRAW.title('first: the right fix', A('First,') - 0.1, { size: 64, cps: 30 });
+SC.wrench(1440, 90, 0.75, A('right') - 0.2, { w: 8 });
+// one answer through three steps, one of them slow
+const Y = 330, a0 = A('answer') - 0.4;
+DRAW.person(150, Y + 80, a0, { s: 0.7, w: 6 });
+WB.arrow(200, Y, 320, Y, a0 + 0.3, 0.2, { w: 5, head: 16 });
+const SX = [330, 580, 830];
+SX.forEach((x, k) => WB.rect(x, Y - 55, 190, 110, a0 + 0.4 + k * 0.2, 0.4, { w: 6 }));
+[0, 1].forEach((k) => WB.arrow(SX[k] + 196, Y, SX[k + 1] - 6, Y, a0 + 0.6 + k * 0.2, 0.15, { w: 4, head: 14 }));
+WB.arrow(1026, Y, 1110, Y, a0 + 1.0, 0.2, { w: 5, head: 16 });
+SC.bubbleR(1120, Y - 50, 120, 80, a0 + 1.1, { w: 5 });
+const sw = SC.stopwatch(1400, Y, 64, A('takes') - 0.2, {});
+WB.text('30 s', 1400, Y + 84, A('thirty') - 0.1, { align: 'center', size: 52 });
+const slow = SC.glow(584, Y - 51, 182, 102);
+WB.text('slow', 675, Y - 150, A('slow,', 0) - 0.3, { align: 'center', size: 48 });
+// ten machines, ten slow answers at once
+const PB = F.group(A('And') - 0.4, 0, 0.5);
+for (let k = 0; k < 10; k++) { const x = 130 + k * 168;
+  DRAW.server(x, 500, 130, 80, A('machines') - 0.4 + k * 0.08, PB.o({ w: 5 }));
+  SC.stopwatch(x + 65, 670, 30, A('ten', 20) - 0.3 + k * 0.08, PB.o({ w: 5 })); }
+PB.text('ten slow answers', 960, 740, A('answers') - 0.2, { align: 'center', size: 52 });
+// a faster step rarely solves a problem that only appears under load
+WB.text('faster', 675, Y + 70, A('faster') - 0.2, { align: 'center', size: 44, color: mu });
+WB.line(620, Y - 120, 730, Y - 112, A('faster') + 0.2, 0.25, { w: 5, color: mu });
+SC.crowd(170, 820, 9, 75, 0.6, A('rarely') - 0.6, 0.1, { w: 5 });
+WB.arrow(800, 720, 960, 420, A('rarely') + 0.2, 0.4, { w: 5, head: 18 });
+WB.text('under load', 1150, 700, A('under') - 0.1, { align: 'center', size: 52 });
+DRAW.cross(880, 570, 50, A('solves') - 0.1, { color: ac, w: 9 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(130, 700, 680, 130, A('only', 30));   // a problem that only appears under load
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  slow.style.opacity = 0.18 * prog(t, A('slow,', 0) - 0.3, 0.4);
+  SC.turn(sw, 300 * prog(t, A('takes'), 3.0, 'linear'), 1400, Y);
+}});
+</script></body></html>

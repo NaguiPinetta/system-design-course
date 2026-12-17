@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s10: the harder case: the leader freezes for a minute (overloaded); its lease expires; someone else takes over;
+// then the old leader wakes up still believing it is in charge. Two leaders: the split brain of lesson 3.4.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(110);
+const T = NARR.words('s10').duration, mu = 'var(--muted)', B = L.B;
+L.title('the harder case', A('harder') - 0.3, { y: 40, size: 56 });
+const BD = L.board(0.1);
+const F = SC.fader();
+const HB = F.group(A('takes') - 0.2, 0, 0.4);
+HB.k(L.holder('B', 0.5));
+const TO = L.torch(null, 0.4, { w: 6 });
+WB.arrow(...L.toWork('B'), 0.5, 0.4, { w: 6, head: 20 });
+L.work('work', 0.6);
+// not dead: a heart, then frozen
+const HG = F.group(A('freezes.') - 0.2, 0, 0.4);
+SC.heart(1240, 345, 0.6, A("doesn't") - 0.1, HG.o({ w: 5 }));
+const SN = F.group(A('wakes') - 0.2, 0, 0.5);
+const fx = B.x + 178, fy = L.cy('B');
+[0, 60, 120].forEach((a, i) => { const r = 44, c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180);
+  WB.line(fx - c * r, fy - s * r, fx + c * r, fy + s * r, A('freezes.') - 0.2 + i * 0.1, 0.2, SN.o({ w: 5 }));
+  [-1, 1].forEach((k) => { const ex = fx + k * c * r * 0.75, ey = fy + k * s * r * 0.75;
+    WB.line(ex, ey, ex + k * (c * 14 - s * 14), ey + k * (s * 14 + c * 14), A('freezes.') + 0.2, 0.1, SN.o({ w: 4 }));
+    WB.line(ex, ey, ex + k * (c * 14 + s * 14), ey + k * (s * 14 - c * 14), A('freezes.') + 0.25, 0.1, SN.o({ w: 4 })); }); });
+// for a minute: a clock; overloaded: a stack on top
+const CK = SC.clock(1240, 345, 40, A('minute,') - 0.3, SN.o({ w: 5 }));
+SN.text('a minute', 1300, 318, A('minute,') - 0.1, { size: 42 });
+[0, 1].forEach((k) => WB.rect(880 + k * 8, 366 - k * 32, 120 - k * 16, 30, A('overloaded.') - 0.2 + k * 0.15, 0.25, SN.o({ w: 5 })));
+// someone else takes over: C claims and gets its own torch
+L.holder('C', A('takes') + 0.1);
+const TKC = SC.ticket(null, { w: 56, h: 70, label: 'C', size: 36, ly: 12 });
+const TC = L.torch(null, A('over.') - 0.1, { w: 6 });
+L.tplace(TC, ...L.TS('C'), 0, L.TSC);
+// two leaders
+WB.circle(L.TS('B')[0] + 30, L.cy('B'), 82, A('Two') - 0.1, 0.5, { ry: 52, w: 6, color: 'var(--accent)', amp: 3 });
+WB.circle(L.TS('C')[0] + 30, L.cy('C'), 82, A('leaders.') - 0.1, 0.5, { ry: 52, w: 6, color: 'var(--accent)', amp: 3 });
+SC.arc(B.x + B.w + 8, L.cy('C'), B.wx + 140, B.wy + B.wh + 8, 40, A('leaders.') + 0.2, 0.5, { w: 6 });
+// the split brain
+const bx = 1430, by = 740, P = (dx, dy) => `${bx + dx} ${by + dy}`;
+WB.path(`M${P(-8, -70)} C${P(-60, -80)} ${P(-110, -50)} ${P(-104, 0)} C${P(-110, 50)} ${P(-60, 76)} ${P(-8, 66)}`, A('split') - 0.3, 0.5, { w: 6 });
+WB.path(`M${P(8, -70)} C${P(60, -80)} ${P(110, -50)} ${P(104, 0)} C${P(110, 50)} ${P(60, 76)} ${P(8, 66)}`, A('split') - 0.1, 0.5, { w: 6 });
+WB.path(`M${P(-70, -20)} q20 -20 40 0 t30 10`, A('brain') - 0.1, 0.25, { w: 4, color: mu });
+WB.path(`M${P(30, 20)} q20 -20 40 0`, A('brain'), 0.25, { w: 4, color: mu });
+WB.text('split brain', bx + 280, by - 50, A('brain') - 0.1, { align: 'center', size: 50 });
+WB.text('lesson 3.4', bx + 280, by + 14, A('lesson') - 0.1, { align: 'center', size: 42, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(B.x - 20, B.ys.B - 20, 600, 190, A('overloaded.') + 0.5, { hold: 0.6, opacity: 0.6, parent: MK });
+MARK.hl(1380, 660, 520, 180, A('lesson') + 0.05, { hold: 0.6, opacity: 0.75, parent: MK });
+MARK.hl(B.x - 10, B.ys.B - 10, B.w + 20, B.h + 20, A('believing') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1310, 650, 560, 190, A('four.') + 0.5, { hold: 0.4, opacity: 0.3, parent: MK });
+const frz = A('freezes.') - 0.2, wake = A('wakes') - 0.2, exp = A('expires.'), claim = A('Someone') - 0.2;
+const along = (n, p) => { const [x1, y1, x2, y2] = L.toStore[n]; return [x1 - 30 + (x2 - x1 + 50) * p, y1 + (y2 - y1) * p]; };
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const lv = t < frz ? 1 - Math.max(0, t - 0.8) / 14 : (1 - (frz - 0.8) / 14) * (1 - prog(t, frz + 0.6, exp - frz - 0.4, 'linear'));
+  L.bar(BD.card, (t >= claim + 0.8 ? 1 - (t - claim - 0.8) / 40 : lv) * prog(t, 0.6, 0.4));
+  BD.card.fill.style.opacity = 0.55 + 0.4 * Math.sin(Math.PI * prog(t, exp, 0.8));
+  BD.dim('B', 1 - 0.45 * (prog(t, frz, 0.4) - prog(t, wake, 0.5)));
+  SC.spin(CK, 1240, 345, 360 * 2 * prog(t, A('minute,'), wake - A('minute,'), 'linear'));
+  L.tplace(TO, ...L.TS('B'), 0, L.TSC);
+  TO.beam.style.opacity = (0.5 * prog(t, 0.7, 0.3) * (1 - 0.8 * prog(t, frz, 0.4) + 0.8 * prog(t, A('still'), 0.5))).toFixed(3);
+  TC.beam.style.opacity = (0.5 * prog(t, A('over.') + 0.4, 0.3)).toFixed(3);
+  const pc = prog(t, claim, 0.8, 'inOutCubic'), [cx, cyy] = along('C', pc);
+  SC.place(TKC, cx, cyy, prog(t, claim - 0.1, 0.15) * (1 - prog(t, claim + 0.8, 0.2)));
+}});
+</script></body></html>

@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: a thick cookbook, opened at the back: the index page (words in order, pages next to each word),
+// then "saffron" pulled out to the right with its three pages.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu, F = SC.fader();
+// the closed book
+const op = A('back.') - 0.3;
+const C = F.group(op, 0, 0.5);
+SC.bookClosed(500, 230, 420, 540, 0.15, C.o());
+C.text('cookbook', 730, 420, A('cookbook') - 0.2, { align: 'center', size: 60 });
+WB.line(600, 500, 860, 500, A('cookbook') + 0.3, 0.3, C.o({ w: 5, color: mu }));
+WB.rect(620, 560, 220, 120, A('thick') - 0.1, 0.4, C.o({ w: 4, color: mu }));
+// opened at the back
+const B = SC.bookOpen(700, 190, 440, 620, op + 0.2, { w: 6 });
+[0, 1, 2, 3, 4, 5, 6].forEach((k) => WB.line(320, 300 + k * 66, k % 3 === 2 ? 520 : 640, 300 + k * 66, op + 0.8 + k * 0.1, 0.2, { w: 4, color: mu }));
+WB.text('index', 920, 225, A('index.') - 0.1, { align: 'center', size: 56 });
+WB.line(840, 310, 1000, 310, A('index.') + 0.3, 0.3, { w: 4, color: mu });
+const words = ['pepper', 'rice', 'saffron', 'salt', 'thyme'], RY = (k) => 340 + k * 86, w0 = A('Words');
+words.forEach((w, k) => WB.text(w, 775, RY(k), w0 + k * 0.3, { size: 42 }));
+WB.arrow(745, 350, 745, 760, A('alphabetical') - 0.1, 0.7, { w: 4, head: 16, color: mu });
+// pages next to each word: dotted leaders (saffron's row waits for its numbers)
+const nx = A('next');
+[0, 1, 3, 4].forEach((k, i) => SC.dashLine(930, RY(k) + 36, 1100, RY(k) + 36, nx + i * 0.45, 0.3, { w: 4, dash: 10, gap: 12, color: mu }));
+const MK = WB.group(); MARK.T = T;
+MARK.hl(910, 330, 220, 440, A('pages') - 0.1, { hold: 1.2, opacity: 0.3, parent: MK });
+// saffron
+const sf = A('Saffron:');
+const hl = SC.glow(760, RY(2) - 4, 380, 72, WB.group());
+WB.text('41, 112, 230', 925, RY(2) + 6, A('forty-one,') - 0.1, { size: 34, dur: 3.2 });
+WB.arrow(1150, RY(2) + 30, 1390, 290, sf + 0.2, 0.4, { w: 5, head: 18 });
+WB.text('saffron', 1560, 220, sf + 0.3, { align: 'center', size: 72 });
+WB.line(1420, 320, 1700, 320, sf + 0.8, 0.4, { w: 7, color: 'var(--accent)' });
+const PX = [1300, 1500, 1700], nums = ['41', '112', '230'], pt = [A('forty-one,'), A('one hundred'), A('two hundred')];
+PX.forEach((x, k) => { DRAW.doc(x - 60, 420, 120, 160, pt[k] - 0.2, { w: 5 });
+  WB.text(nums[k], x, 600, pt[k] + 0.2, { align: 'center', size: 52 }); });
+MARK.hl(1230, 410, 560, 270, A('thirty.') + 0.6, { hold: 0.9, opacity: 0.3, parent: MK });
+// hold fixes (real voice)
+MARK.hl(760, 330, 170, 440, A('alphabetical'), { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(760, 330, 170, 440, A('order,') + 0.5, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  hl.style.opacity = 0.35 * prog(t, sf - 0.1, 0.4);
+}});
+</script></body></html>

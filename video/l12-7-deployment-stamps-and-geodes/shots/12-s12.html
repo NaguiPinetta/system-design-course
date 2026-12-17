@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: the difference in one line: stamps split the users (each tenant in one stamp); geodes share them (any node serves anyone).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration; MARK.T = T;
+const mu = 'var(--muted)', ac = 'var(--accent)';
+WB.text('the difference', 960, 40, A("Here's") - 0.1, { align: 'center', size: 72, cps: 18 });
+WB.line(960, 170, 960, 870, A('one line') - 0.1, 0.7, { w: 7, color: ac });
+// stamps split the users
+WB.text('stamps', 480, 190, A('Stamps') - 0.2, { align: 'center', size: 60 });
+const SX = [280, 680];
+SX.forEach((x, i) => { const g = WB.group(); g.setAttribute('transform', `translate(${x} 430) scale(0.8)`);
+  S.stamp(g, A('Stamps') + i * 0.2, { w: 300, h: 230, label: 'stamp ' + 'AB'[i], size: 40 }); });
+SX.forEach((x, i) => [-90, 0, 90].forEach((dx, k) => DRAW.person(x + dx, 850, A('split') - 0.2 + i * 0.3 + k * 0.08, { s: 0.55, w: 5 })));
+SC.dashLine(480, 650, 480, 870, A('users') - 0.1, 0.4, { w: 5, color: mu });
+SX.forEach((x, i) => WB.arrow(x, 730, x, 540, A('lives') - 0.1 + i * 0.2, 0.3, { w: 5, head: 16 }));
+// geodes share the users
+WB.text('geodes', 1440, 190, A('Geodes') - 0.2, { align: 'center', size: 60 });
+const NX = [1240, 1640];
+NX.forEach((x, i) => { DRAW.server(x - 90, 360, 180, 110, A('Geodes') + i * 0.2, { w: 6 }); WB.text('node', x, 476, A('Geodes') + 0.4 + i * 0.2, { align: 'center', size: 40 }); });
+const PX = [1260, 1350, 1440, 1530, 1620];
+PX.forEach((x, k) => DRAW.person(x, 850, A('share') - 0.2 + k * 0.08, { s: 0.55, w: 5 }));
+SC.dashEllipse(1440, 790, 260, 90, A('users', 18) - 0.1, 0.6, { w: 4, color: mu });
+NX.forEach((x, i) => PX.forEach((px, k) => WB.line(px, 720, x, 540, A('Any') - 0.1 + (i * 5 + k) * 0.05, 0.25, { w: 3, color: mu })));
+const D = [S.dot(WB.group(), 13), S.dot(WB.group(), 13)];
+const MK = WB.group();
+const TT = (t0, x, y, w, h, hold = 0.6) => MARK.hl(x, y, w, h, t0, { hold, opacity: Math.min(0.45, 66000 / (w * h)), parent: MK });
+TT(A('users') + 0.4, 150, 650, 660, 230);
+TT(A('Geodes') + 0.3, 1100, 330, 700, 200);
+TT(A('share') + 0.4, 1170, 690, 540, 200);
+TT(A('anyone') + 0.4, 1130, 350, 640, 150);
+MARK.hl(150, 300, 260, 580, A('tenant') - 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); S.render(t);
+  const a = A('serve') - 0.2;
+  S.along(D[0], [[1260, 720], [1640, 540]], prog(t, a, 0.8, 'inOutSine'));
+  S.along(D[1], [[1620, 720], [1240, 540]], prog(t, a + 0.5, 0.8, 'inOutSine'));
+  if (t > a + 1.4) { S.along(D[0], [[1440, 720], [1240, 540]], prog(t, a + 1.4, 0.8, 'inOutSine')); }
+  MARK.marks(t);
+}});
+</script></body></html>

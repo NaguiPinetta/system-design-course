@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s18: our pipeline. The question path is mostly about performance: how long one person waits for one answer.
+// The usual suspect is the answer step: a language model writing a reply often takes several seconds.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu, ac = 'var(--accent)';
+// the course pipeline strip, drawn quickly
+const t0 = 0.3, at = { sources: t0, collect: t0 + 0.25, clean: t0 + 0.45, chunk: t0 + 0.65, embed: t0 + 0.85, index: t0 + 1.05, vec: t0 + 1.25,
+  retrieve: t0 + 1.45, ask: t0 + 1.6, answer: t0 + 1.8, ret: t0 + 2.0, docLabel: t0 + 2.1, qLabel: A('question') - 0.2 };
+const S = STRIP.make(at, { sub: false });
+const DOC = ['docLabel', 'sources', 'collect', 'clean', 'chunk', 'embed', 'index', 'vec'], Q = ['qLabel', 'retrieve', 'answer', 'ask', 'ret'];
+const tq = [S.tint('retrieve', A('path') - 0.1), S.tint('answer', A('path') + 0.1)];
+WB.text('performance', 1180, 430, A('performance:') - 0.2, { align: 'center', size: 56, cls: 'accent' });
+// one person waits for one answer
+const hand = SC.stopwatch(1780, 690, 56, A('waits') - 0.3, {});
+WB.text('one answer', 1760, 770, A('answer.', 0) - 0.2, { align: 'center', size: 40 });
+// the usual suspect: the answer step
+WB.circle(1540, 470, 106, A('suspect') - 0.1, 0.7, { ry: 70, w: 7, color: ac, amp: 4 });
+// a language model writing a reply takes several seconds
+SC.robot(1546, 730, 1, A('language') - 0.3, {});
+SC.bubbleR(1150, 620, 260, 110, A('writing') - 0.2, { w: 5 });
+const lines = [0, 1, 2].map((k) => WB.line(1180, 650 + k * 26, 1380 - k * 40, 650 + k * 26, A('writing') + 0.4 + k * 0.9, 0.8, { w: 4, color: mu, ease: 'linear' }));
+WB.text('several seconds', 1240, 790, A('several') - 0.1, { align: 'center', size: 48 });
+WB.line(1546, 524, 1546, 640, A('language') - 0.5, 0.3, { w: 4, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+{ const r = S.rect('answer'); H_(r.x, r.y, r.w, r.h, A('the answer', 20)); }   // the usual suspect: the answer step
+H_(1080, 780, 320, 80, A('takes'));   // often takes several seconds
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const d = 1 - 0.7 * prog(t, A('question') - 0.2, 0.6);
+  S.op(DOC, d);
+  SC.turn(hand, 330 * prog(t, A('waits'), 1.6, 'linear'), 1780, 690);
+}});
+</script></body></html>

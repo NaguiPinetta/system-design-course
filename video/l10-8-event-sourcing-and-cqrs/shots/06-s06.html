@@ -1,0 +1,91 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s06: event sourcing. Each change becomes a past-tense event card; the cards sit in an append-only log;
+// replaying them gives the current state; projections are views built from the log; a new view is built by
+// replaying from the start. The log row (y 195-395) is the lesson's log thread.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(606);
+const T = NARR.words('s06').duration, mu = 'var(--muted)';
+const F = SC.fader();
+const CX = (k) => 300 + k * 320, CW = 290, CY = 220, CH = 150;
+// a change becomes an event
+const c0 = A('stores');
+DRAW.doc(90, 230, 120, 140, A('Event') - 0.2, { w: 5 });
+SC.pencil(150, 330, 0.7, A('sourcing') - 0.1, { w: 5 });
+WB.arrow(222, 300, 292, 300, A('change') - 0.1, 0.3, { w: 5, head: 16 });
+WB.rect(CX(0), CY, CW, CH, A('event.', 5) - 0.4, 0.5, { w: 6 });
+WB.fill(CX(0) + 4, CY + 4, CW - 8, CH - 8, A('short') - 0.1, 0.5, 'var(--tint)', { opacity: 0.18 });
+SC.stopwatch(CX(0) + CW - 24, CY + 36, 13, A('happened,') - 0.3, { w: 4 });
+const PT = F.group(A('Events') - 0.4);
+PT.text('past tense', 445, 74, A('past') - 0.1, { align: 'center', size: 52 });
+WB.line(345, 150, 545, 150, A('tense.'), 0.35, PT.o({ w: 5, color: mu }));
+// the four events (the past-tense word on line two)
+const EV = [[['doc 812', 'added'], A('Document'), A('added.')], [['changed', 'to v4'], A('Changed'), A('version')],
+  [['access list', 'changed'], A('Access'), A('changed.', 28)], [['deleted'], A('Deleted.'), null]];
+EV.forEach(([ls, t1, t2], k) => {
+  if (k) WB.rect(CX(k), CY, CW, CH, t1 - 0.4, 0.45, { w: 6 });
+  if (ls.length === 1) WB.text(ls[0], CX(k) + CW / 2, CY + 46, t1, { align: 'center', size: 44 });
+  else { WB.text(ls[0], CX(k) + CW / 2, CY + 22, t1, { align: 'center', size: 44 }); WB.text(ls[1], CX(k) + CW / 2, CY + 78, t2, { align: 'center', size: 44 }); }
+});
+// the log: an open-ended frame around the cards, then a new card appended at the end
+const lg = A('log');
+WB.line(270, 195, 1860, 195, lg - 0.6, 0.7, { w: 7 }); WB.line(270, 395, 1860, 395, lg - 0.5, 0.7, { w: 7 });
+WB.line(270, 195, 270, 395, lg - 0.6, 0.25, { w: 7 });
+WB.text('event log', 930, 92, lg, { align: 'center', size: 56 });
+const ap = A('added', 37);
+WB.text('append', 1710, 60, A('only') - 0.1, { align: 'center', size: 44 });
+WB.arrow(1710, 128, 1710, 205, A('only') + 0.3, 0.35, { w: 5, head: 18 });
+const NC = WB.group(), nc = SC.chipTok(NC, 'new', { w: 250, h: CH, size: 44, fill: 0.2 });
+// never edited
+const ne = A('Never');
+const PE = WB.group(); SC.pencil(CX(1) + 180, CY + 110, 0.9, ne - 0.3, { w: 6, parent: PE });
+SC.noEntry(CX(1) + CW / 2, CY + CH / 2, 88, ne + 0.1, { w: 8, color: 'var(--accent)', parent: PE });
+const PEf = F.group(A('current') - 0.2, 0, 0.6); PEf.g.appendChild(PE);
+// replay into the current state
+const BY = 560, BH = 230, BX = [140, 720, 1300], BW = 480;
+const cs = A('current');
+WB.rect(BX[0], BY, BW, BH, cs - 0.3, 0.6, { w: 7 });
+WB.text('current state', BX[0] + BW / 2, BY + 14, A('state') - 0.2, { align: 'center', size: 48 });
+WB.arrow(BX[0] + BW / 2, 405, BX[0] + BW / 2, BY - 10, A('replaying') - 0.2, 0.35, { w: 5, head: 18 });
+WB.text('replay', BX[0] + BW / 2 + 30, 445, A('replaying'), { size: 42, color: mu });
+const r0 = A('the', 51), r1 = A('order.');
+const ST = ['doc 812', 'doc 812, v4', 'v4, new access', 'gone'].map((s) => WB.text(s, BX[0] + BW / 2, BY + 110, 0, { align: 'center', size: 46, dur: 0.01 }));
+const stepT = (k) => r0 + (r1 - r0) * (k / 3.4);
+const sweep = SC.glow(0, CY - 6, CW + 12, CH + 12, WB.group());
+// projections: other views built from the log
+const vw = A('other');
+WB.rect(BX[1], BY, BW, BH, vw - 0.1, 0.6, { w: 7 });
+WB.text('view', BX[1] + BW / 2, BY + 14, A('views') - 0.2, { align: 'center', size: 48 });
+SC.bars(BX[1] + 150, BY + 90, 180, 110, [0.4, 0.8, 0.55, 0.95], A('views') + 0.1, { w: 5 });
+WB.arrow(BX[1] + BW / 2, 405, BX[1] + BW / 2, BY - 10, A('build') - 0.1, 0.35, { w: 5, head: 18 });
+const pj = A('projections.');
+WB.poly([[BX[0] + 10, 800], [BX[0] + 10, 816], [BX[1] + BW - 10, 816], [BX[1] + BW - 10, 800]], pj - 0.4, 0.5, { w: 5, amp: 0.5 });
+WB.text('projections', (BX[0] + BX[1] + BW) / 2, 818, pj, { align: 'center', size: 46 });
+// a view built a new way: replay from the start into a new box
+const nw = A('new', 70);
+SC.dashRect(BX[2], BY, BW, BH, A('Want') - 0.1, 1.0, { w: 6, color: 'var(--accent)' });
+WB.text('new view', BX[2] + BW / 2, BY + 14, nw - 0.1, { align: 'center', size: 48 });
+const fl0 = A('Replay'), fl1 = A('start.') + 0.4;
+WB.arrow(BX[2] + BW / 2, 405, BX[2] + BW / 2, BY - 10, fl0 + 0.2, 0.35, { w: 5, head: 18 });
+const nf = SC.glow(BX[2] + 6, BY + 80, BW - 12, BH - 90, WB.group(), 6);
+MARK.T = T; const MK = WB.group();
+MARK.hl(270, 195, 1590, 200, A('log.', 60) - 0.2, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(BX[2], BY, BW, BH, fl1 + 0.3, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(60, 195, 500, 230, A('stores') + 0.1, { hold: 0.6, opacity: 0.45, parent: MK });  // hold fix: change -> event
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // the appended card drops into the last slot
+  const pa = prog(t, ap - 0.3, 0.6, 'outBack');
+  SC.place(nc, 1710, 120 + 175 * pa, Math.min(1, prog(t, ap - 0.3, 0.2) * 1));
+  // current state changes as the replay passes each card
+  let k = -1; for (let i = 0; i < 4; i++) if (t >= stepT(i) + 0.15) k = i;
+  ST.forEach((el, i) => { el.style.opacity = i === k ? 1 : 0; el.style.clipPath = 'none'; el.style.visibility = i === k ? 'visible' : 'hidden'; });
+  // the sweep over the cards: first replay (state), second replay (new view)
+  const s1 = prog(t, r0, (r1 - r0) + 0.3, 'linear'), s2 = prog(t, fl0 + 0.3, fl1 - fl0 - 0.3, 'linear');
+  let sx = null, op = 0;
+  if (t > r0 - 0.2 && t < r1 + 0.9) { sx = CX(Math.min(3, s1 * 3.4)); op = 0.32 * (1 - prog(t, r1 + 0.4, 0.4)); }
+  if (t > fl0 + 0.1 && t < fl1 + 1.0) { sx = CX(Math.min(3, s2 * 3.4)); op = 0.32 * (1 - prog(t, fl1 + 0.3, 0.5)); }
+  if (sx != null) sweep.setAttribute('x', (sx - 6).toFixed(1));
+  sweep.style.opacity = op;
+  nf.setAttribute('width', ((BW - 12) * s2).toFixed(1)); nf.style.opacity = s2 > 0 ? 0.3 : 0;
+} });
+</script></body></html>

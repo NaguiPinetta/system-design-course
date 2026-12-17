@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: the design document gets three entries, each ticked on the page as it is drawn: (1) the full answer
+// key, every part, the permission scope marked; (2) the time to live, from the freshness number; (3) a changed or
+// deleted document removes the answers that depend on it.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f); const Ak = (p, k) => SC.nth('s19', p, k);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu;
+// the design document
+DRAW.doc(90, 160, 300, 400, 0.1, { w: 7, lines: 0 });
+WB.text('design', 240, 200, A('design') - 0.2, { align: 'center', size: 44 });
+WB.text('document', 240, 250, A('document,', 0) - 0.2, { align: 'center', size: 44 });
+const ROWS = [A('key') - 0.3, A('time') - 0.3, A('changed') - 0.4];
+ROWS.forEach((t0, k) => { WB.line(130, 360 + k * 60, 300, 360 + k * 60, t0, 0.3, { w: 4, color: mu }); DRAW.tick(310, 360 + k * 60 - 4, t0 + 2.0, { w: 6 }); });
+// 1: the full key
+const fk = A('full');
+SC.tag(520, 160, 1100, 100, fk - 0.4, { w: 6 });
+WB.text('answer key', 520, 96, fk, { size: 40, color: mu });
+const PARTS = [['question', 660, 780], ['scope', 860, 940], ['index version', 1070, 1205], ['model', 1275, 1350], ['instructions', 1470, 0]];
+const ev = A('every');
+PARTS.forEach(([s, x, sep], k) => { WB.text(s, x, 186, ev - 0.2 + k * 0.3, { align: 'center', size: 40, cls: k === 1 ? 'accent' : '' });
+  if (sep) WB.line(sep, 172, sep, 248, ev + k * 0.3, 0.2, { w: 4, color: mu }); });
+// 2: the time to live, from the freshness number
+const tl = A('time');
+const sand = SC.hourglass(1100, 450, 70, tl - 0.3, { w: 6 });
+WB.text('time to live', 1200, 420, tl + 0.1, { size: 44 });
+const fr = A('freshness');
+DRAW.doc(560, 370, 110, 140, fr - 0.4, { w: 5, lines: 2 });
+WB.text('freshness', 615, 520, fr, { align: 'center', size: 40 });
+WB.arrow(690, 445, 1000, 445, A('comes') - 0.2, 0.4, { w: 5, head: 18 });
+// 3: a changed or deleted document removes its answers
+const ch = A('changed');
+DRAW.doc(560, 640, 110, 140, ch - 0.4, { w: 5 });
+WB.path('M580 720 q12 -18 24 0 t24 0 t24 0', ch, 0.3, { w: 5, color: 'var(--accent)' });
+DRAW.cross(615, 710, 46, A('deleted') - 0.1, { w: 6 });
+WB.arrow(700, 710, 960, 710, A('removes') - 0.3, 0.4, { w: 5, head: 18 });
+const ANS = [0, 1].map(() => SC.cardTok(null, 80, 104));
+SC.trash(1400, 800, 0.9, A('removes') + 0.2, { w: 6 });
+WB.text('answers that depend on it', 1200, 820, A('depend') - 0.3, { align: 'center', size: 38, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(800, 165, 120, 90, A('permission') - 0.1, { hold: 1.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  sand(t, prog(t, tl, T - tl - 0.3, 'linear') * 0.8);
+  ANS.forEach((g, k) => { const t0 = A('answers', 39) - 0.5 + k * 0.2, d0 = A('depend') + k * 0.4;
+    const p = prog(t, d0, 0.8, 'inOutQuad'), [x, y] = SC.arcAt(1030 + k * 110, 710, 1400, 720, -120, p);
+    SC.place(g, x, y, prog(t, t0, 0.3) * (1 - prog(t, d0 + 0.7, 0.2)), 1 - 0.5 * p); });
+}});
+</script></body></html>

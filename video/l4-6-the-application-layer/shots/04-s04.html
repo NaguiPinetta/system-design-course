@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s04: the front door (CDN, reverse proxy, load balancer) and, behind it, the application layer: the code
+// that checks access, finds chunks and asks the model. (The board continues in s05 and s06.)
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T;
+const fd = A('front');
+const B = SC.frontBoard({ person: 0.2, door: fd - 0.3, cdn: A('CDN,') - 0.1, proxy: A('reverse') - 0.1, lb: A('load') - 0.1,
+  app: A('application') - 0.4, code: A('code') - 0.2, access: A('access,') - 0.3, chunks: A('chunks,') - 0.3, model: A('model.') - 0.4 }, F);
+// requests walking from the person to the door while the module so far is recalled
+const dots = [0, 1, 2].map(() => SC.dot(WB.group(), 11));
+const [dx, dy, dw, dh] = SC.FD.door;
+MARK.hl(dx - 70, 630, dw + 140, 60, A('CDN,') - 0.1, { hold: 0.5, opacity: 0.3 });
+MARK.hl(dx - 90, 692, dw + 180, 60, A('reverse') - 0.1, { hold: 0.5, opacity: 0.3 });
+MARK.hl(dx - 90, 754, dw + 180, 60, A('load') - 0.1, { hold: 0.6, opacity: 0.3 });
+MARK.hl(806, 196, 968, 608, A('Behind') - 0.1, { hold: 1.2, opacity: 0.12 });
+MARK.hl(906, 320, 500, 170, A('actual') - 0.1, { hold: 0.8, opacity: 0.25 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const behind = A('Behind');
+  dots.forEach((d, i) => { const p = ((t - 1.2 + i * 0.6) / 1.8) % 1;
+    const inApp = t > A('application') + 0.4;
+    const x = inApp ? 230 + p * 540 : 230 + p * 180;
+    const hide = (x > 396 && x < 616) || (t > behind - 0.3 && !inApp);
+    SC.place(d, x, 470, t > 1.2 && !hide ? Math.min(1, 4 * Math.sin(Math.PI * p)) : 0); });
+}});
+</script></body></html>

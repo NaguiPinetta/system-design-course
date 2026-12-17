@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: our pipeline. The question service calls the model provider; both antipatterns bite there (an
+// hourglass and a cube on the call). Seconds, not milliseconds. Blocking: a row of copies, each waiting. Async: one
+// copy keeps many answers in flight, and the limit becomes the provider's allowance (a gate at the provider).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(117);
+const T = NARR.words('s17').duration, mu = SC.mu;
+DRAW.title('our pipeline', 0.15);
+const F = SC.fader(), as = A('asynchronous'), PB = F.group(as - 0.3, 0, 0.5);
+DRAW.box(110, 300, 360, 200, 'question service', 0.7, { size: 40 });
+const md = A('model');
+DRAW.cloud(1620, 400, md - 0.6, { r: 2.4, w: 7 });
+WB.text('model provider', 1620, 480, md - 0.2, { align: 'center', size: 42 });
+WB.arrow(490, 400, 1470, 400, md - 0.1, 0.6, { w: 6, head: 22 });
+WB.text('model call', 980, 410, A('call') - 0.1, { align: 'center', size: 44 });
+// both bite here
+const bb = A('both');
+SC.hourglass(880, 300, 40, bb - 0.3, { w: 5, parent: PB.g })(0, 0);
+SC.cube(1080, 305, 0.7, bb, { w: 5, parent: PB.g });
+// seconds, not milliseconds
+const sc = A('seconds,');
+PB.text('seconds', 980, 480, sc - 0.1, { align: 'center', size: 50, cls: 'accent' });
+const ms = A('milliseconds.');
+PB.text('not milliseconds', 980, 550, ms - 0.3, { align: 'center', size: 42, color: mu });
+// blocking: a lot of machines, all waiting
+const bl = A('blocking'), mc = A('machines.');
+const CX = [180, 380, 580, 780, 980];
+const COP = CX.map((x, k) => { const g = WB.group(), t0 = bl - 0.2 + k * 0.4;
+  DRAW.server(x - 80, 740, 160, 100, t0, { w: 5, parent: g });
+  const s = SC.hourglass(x, 680, 28, t0 + 0.3, { w: 4, parent: g }); return [g, s, t0]; });
+WB.text('copies', 1180, 760, mc - 0.3, { size: 46 });
+// asynchronous: one copy, dozens in flight
+const FL = [...Array(14)].map(() => SC.token(WB.group(), 1.2));
+const dz = A('dozens');
+WB.text('dozens in flight', 980, 490, dz - 0.1, { align: 'center', size: 46 });
+// the provider's allowance: a gate
+const al = A('allowance.');
+WB.line(1450, 330, 1450, 480, A('limit') - 0.2, 0.3, { w: 10, color: 'var(--accent)' });
+WB.text('allowance', 1620, 560, al - 0.2, { align: 'center', size: 46, cls: 'accent' });
+DRAW.tick(1760, 270, A('belongs.') - 0.2, { w: 8 });
+// motion marks
+MARK.T = T; const MK = WB.group();
+MARK.hl(820, 240, 340, 130, bb + 0.4, { hold: 0.7, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // blocking copies: sand runs; with async calls all but one fade
+  COP.forEach(([g, s, t0], k) => { s(t, ((t - t0) / 3) % 1 * (t > t0 ? 1 : 0)); g.style.opacity = k === 0 ? 1 : 1 - 0.85 * prog(t, as + k * 0.1, 0.6); });
+  // many answers in flight along the call, out and back
+  FL.forEach((g, k) => { const t1 = as + 0.8 + k * 0.25; if (t < t1) { g.style.opacity = 0; return; }
+    const p = ((t - t1) / 3.5) % 1, out = p < 0.5, q = out ? p * 2 : 2 - p * 2;
+    const x = 500 + 930 * q, y = (out ? 250 : 260) + Math.sin(q * Math.PI) * -30 + (k % 3) * 18;
+    SC.place(g, x, y, Math.min(1, q * 10, (1 - q) * 10 + 0.3)); });
+}});
+</script></body></html>

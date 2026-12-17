@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: not every slow step can move. Left: the answer itself (gear in the service, an answer bubble back to
+// the person) has to happen while the person waits (hourglass): that is the point (ring). Right: the test, a
+// decision diamond "needed first?": yes stays in the request; no goes off it, onto a queue.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu;
+const PX = 230, PF = 640;
+SC.person(PX, PF, 0.3, { s: 0.9 });
+DRAW.box(400, 420, 330, 200, null, 0.5, { w: 7 });
+WB.text('service', 565, 640, 0.8, { align: 'center', size: 42 });
+WB.arrow(290, 500, 390, 500, 0.9, 0.3, { w: 5, head: 18 });
+const sp = SC.gear(565, 520, 44, A('slow') - 0.3, { d: 0.5 });
+const mv = A('move,');
+SC.dashArrow(740, 520, 900, 520, mv - 0.3, 0.4, { w: 5, color: mu });
+SC.cross(820, 520, 36, A('though.') - 0.1, { w: 7 });
+// the answer comes back while the person waits
+const an = A('answer');
+WB.arrow(390, 560, 290, 560, an - 0.2, 0.3, { w: 5, head: 18 });
+SC.bubble(150, 230, 270, 100, an, { w: 6 });
+WB.text('answer', 285, 252, an + 0.3, { align: 'center', size: 46 });
+const wt = A('waits.');
+const sand = SC.hourglass(100, 540, 46, A('while') - 0.2, { w: 5 });
+const pt = A('point.');
+WB.circle(285, 292, 180, pt - 0.4, 0.6, { ry: 108, w: 6, color: 'var(--accent)', amp: 3 });
+// the test
+const ts = A('test');
+SC.dashLine(980, 130, 980, 840, A('So') - 0.3, 0.5, { w: 4, color: mu });
+WB.text('the test', 1420, 90, ts - 0.2, { align: 'center', size: 52 });
+const nd = A('need');
+WB.poly([[1420, 190], [1630, 310], [1420, 430], [1210, 310]], A('Does') - 0.2, 0.6, { w: 7, closed: true, amp: 0.6 });
+WB.text('needed first?', 1420, 284, nd - 0.1, { align: 'center', size: 42 });
+const ay = A('anything');
+WB.arrow(1270, 380, 1170, 560, ay - 0.2, 0.35, { w: 6, head: 20 });
+WB.text('yes', 1170, 430, ay, { align: 'center', size: 40, color: mu });
+WB.text('in the request', 1170, 580, ay + 0.3, { align: 'center', size: 40 });
+const nt = A('not,', 37);
+WB.arrow(1570, 380, 1670, 560, A('If') - 0.2, 0.35, { w: 6, head: 20 });
+WB.text('no', 1680, 430, A('If'), { align: 'center', size: 40, color: mu });
+const bl = A('belong');
+SC.queue(1580, 590, 200, 70, 4, bl - 0.5, { w: 5 });
+WB.text('not in the request', 1690, 680, bl - 0.1, { align: 'center', size: 38, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(110, 180, 350, 330, A('result') - 0.1, { hold: 0.5, parent: MK });
+MARK.hl(1060, 360, 400, 290, A('else?') - 0.3, { hold: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  sp(prog(t, A('slow'), T, 'linear') * T * 100);
+  sand(t, prog(t, A('while') + 0.2, 4, 'linear'));
+}});
+</script></body></html>

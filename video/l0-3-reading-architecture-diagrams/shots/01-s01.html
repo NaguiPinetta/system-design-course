@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l03.js"></script><script>
+// s01: a product page with boxes and arrows -> the same picture in a design doc -> you draw your own.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = 'var(--muted)', F = L3.fader();
+// the product page (fades when the design doc arrives)
+const BR = F.group(A('Engineers') - 0.3);
+L3.browser(240, 110, 1440, 740, A('Open') - 0.2, { parent: BR.g });
+const pg = A('product');
+[0, 1].forEach((k) => WB.line(600, 236 + k * 44, k ? 1000 : 1200, 236 + k * 44, pg + 0.2 + k * 0.2, 0.4, BR.o({ w: 5, color: mu })));
+WB.line(1260, 236, 1620, 236, A('service,') + 0.2, 0.4, BR.o({ w: 5, color: mu }));
+WB.rect(300, 320, 1320, 480, A('find') - 0.2, 0.7, BR.o({ w: 4, color: mu }));
+DRAW.db(340, 222, 74, 40, A('database') - 0.2, { parent: BR.g, w: 5 });
+DRAW.cloud(480, 250, A('cloud') - 0.1, { parent: BR.g, r: 0.75 });
+// the picture: boxes and arrows (stays)
+const DG = F.group(); const dq = (o = {}) => DG.o(o);
+const pi = A('picture'), bx = A('boxes'), ar = A('arrows.');
+DRAW.person(580, 600, pi - 0.2, { s: 0.7, parent: DG.g });
+WB.rect(700, 470, 160, 100, bx - 0.1, 0.4, dq()); DG.k(WB.text('app', 780, 494, bx + 0.1, { align: 'center', size: 40 }));
+WB.rect(950, 470, 180, 100, bx + 0.3, 0.4, dq()); DG.k(WB.text('search', 1040, 494, bx + 0.5, { align: 'center', size: 40 }));
+DRAW.db(1270, 480, 110, 70, bx + 0.6, { parent: DG.g });
+WB.arrow(624, 520, 690, 520, ar - 0.2, 0.25, dq({ w: 5, head: 18 }));
+WB.arrow(870, 520, 940, 520, ar + 0.1, 0.25, dq({ w: 5, head: 18 }));
+WB.arrow(1140, 520, 1205, 520, ar + 0.4, 0.25, dq({ w: 5, head: 18 }));
+// "an architecture diagram"
+const ad = A('architecture');
+DG.k(WB.text('architecture diagram', 960, 340, ad - 0.1, { align: 'center', size: 56, cps: 26 }));
+WB.line(700, 420, 1220, 420, A('diagram.') + 0.5, 0.5, dq({ w: 7, color: 'var(--accent)' }));
+// the same picture, in a design document
+const en = A('Engineers'), dd = A('documents.');
+const DOC = F.group();
+WB.poly([[480, 180], [1220, 180], [1360, 320], [1360, 820], [480, 820], [480, 180]], en, 0.8, DOC.o({ w: 7 }));
+WB.poly([[1220, 180], [1220, 320], [1360, 320]], en + 0.7, 0.25, DOC.o({ w: 5 }));
+DOC.k(WB.text('design doc', 530, 200, A('design') - 0.1, { size: 48 }));
+[0, 1, 2].forEach((k) => WB.line(540, 660 + k * 44, k === 2 ? 1000 : 1300, 660 + k * 44, A('design') + 0.4 + k * 0.25, 0.4, DOC.o({ w: 5, color: mu })));
+[[24, -20], [48, -40]].forEach(([dx, dy], k) => WB.poly([[480 + dx, 180], [480 + dx, 180 + dy], [1360 + dx, 180 + dy], [1360 + dx, 820 + dy], [1360, 820 + dy]], dd + k * 0.3, 0.6, DOC.o({ w: 5 })));
+WB.fill(486, 186, 868, 628, dd + 0.6, 0.8, 'var(--tint)', { opacity: 0.12, parent: DOC.g });
+// soon, you draw your own
+const so = A('soon,'), dr = A('draw');
+const PX = 1770, PT = 820 - 198, q7 = { w: 7, amp: 0.6 };
+WB.circle(PX, PT + 29, 29, so - 0.2, 0.3, { w: 7 }); WB.line(PX, PT + 58, PX, PT + 150, so + 0.05, 0.25, q7);
+WB.poly([[PX - 35, 820], [PX, PT + 150], [PX + 35, 820]], so + 0.25, 0.25, q7);
+WB.poly([[PX + 40, PT + 130], [PX, PT + 84], [PX - 50, PT + 20], [PX - 80, PT - 50]], so + 0.4, 0.35, q7);
+WB.poly([[PX - 74, PT - 46], [PX - 104, PT - 112], [PX - 86, PT - 120], [PX - 60, PT - 56], [PX - 74, PT - 46]], so + 0.7, 0.3, { w: 5, amp: 0.4 });
+WB.rect(1440, 330, 200, 110, dr - 0.2, 0.7, { w: 7, color: 'var(--accent)' });
+WB.fill(1444, 334, 192, 102, dr + 0.4, 0.5, 'var(--tint)', { opacity: 0.25 });
+WB.text('yours', 1540, 356, A('own.') - 0.1, { align: 'center', size: 44 });
+WB.line(1500, 460, 1640, 456, A('own.') + 0.4, 0.4, { w: 5, color: mu });
+// pointer highlights on the spoken word
+L3.hl(300, 196, 300, 100, A('database'), { opacity: 0.4, parent: BR.g });
+L3.hl(300, 320, 1320, 480, A('and', 12), { opacity: 0.12, parent: BR.g });
+L3.hl(600, 450, 800, 140, A('arrows.') + 0.5, { opacity: 0.3 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); L3.marks(t); } });
+</script></body></html>

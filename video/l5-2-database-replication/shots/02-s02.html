@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: the other reason teams add replicas: reading. Left: failures (last module, dimmed); right: reading.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu, F = SC.fader();
+// left: the reason we already know (failures), dimmed on "other"
+const L = F.group(A('other') - 0.2, 0.3, 0.6);
+SC.warn(250, 250, 0.9, 0.2, L.o({ w: 6 }));
+L.text('failures', 340, 205, 0.5, { size: 56 });
+DRAW.db(470, 430, 240, 130, 0.7, L.o({ w: 7 }));
+WB.poly([[350, 450], [420, 500], [470, 460], [530, 540], [590, 490]], 1.4, 0.35, L.o({ w: 8, amp: 0.5, color: mu }));
+SC.dashLine(960, 120, 960, 860, 0.9, 0.8, { w: 4, color: mu });
+// right: the other reason
+const ot = A('other') - 0.2;
+const Q = F.group(A('Reading.') - 0.5, 0, 0.3);
+Q.text('?', 1440, 110, ot, { align: 'center', size: 120, dur: 0.2 });
+const ad = A('add') - 0.3;
+DRAW.db(1270, 430, 220, 120, ad, { w: 7 });
+DRAW.db(1290, 650, 180, 96, ad + 0.4, { w: 6 });
+WB.arrow(1270, 560, 1270, 640, ad + 0.6, 0.25, { w: 5, head: 16 });
+const rd = A('Reading.') - 0.2;
+WB.text('reading', 1440, 110, rd, { align: 'center', size: 80, cps: 18 });
+WB.line(1300, 220, 1580, 220, rd + 0.45, 0.35, { w: 7, color: 'var(--accent)' });
+const PY = [560, 830];
+PY.forEach((y, i) => { DRAW.person(1720, y, rd + 0.4 + i * 0.3, { s: 0.75, w: 6 });
+  WB.arrow(1400, i ? 700 : 490, 1640, y - 90, rd + 0.7 + i * 0.3, 0.35, { w: 5, head: 18 }); });
+const ds = [0, 1, 2, 3].map(() => SC.dot(null, 10));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  ds.forEach((d, i) => { const r = i % 2, t0 = rd + 1.2 + i * 0.4, p = ((t - t0) / 1.0) % 1, on = t > t0;
+    const [x1, y1, x2, y2] = r ? [1400, 700, 1640, PY[1] - 90] : [1400, 490, 1640, PY[0] - 90];
+    d.setAttribute('cx', x1 + (x2 - x1) * p); d.setAttribute('cy', y1 + (y2 - y1) * p); d.style.opacity = on && p < 0.92 ? 1 : 0; });
+}});
+</script></body></html>

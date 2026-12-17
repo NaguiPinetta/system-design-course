@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14 (cut from s13): checklist line two, every risk points somewhere. Three "at risk" rows: the first points
+// at a box, the second at an arrow, each with a quoted setting; the third points at nothing and is crossed out.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu, F = SC.fader();
+SC.clipboard(-3, 1, { skip: [1] });
+const LINE = SC.clipLine(1, 0.3, T - 1.2);
+const R = F.group(T - 0.8, 0, 0.6);
+const RY = [220, 460, 700], rk = A('risk') - 0.3;
+RY.forEach((y, i) => { SC.warn(940, y, 0.6, rk + i * 0.25, R.o({ w: 6 }));
+  WB.line(1000, y, 1260, y, rk + 0.2 + i * 0.25, 0.3, R.o({ w: 4, color: mu })); });
+// a box
+const bx = A('box') - 0.3;
+WB.rect(1560, RY[0] - 45, 200, 90, bx, 0.4, R.o({ w: 6 }));
+WB.arrow(1280, RY[0], 1545, RY[0], bx + 0.2, 0.35, R.o({ w: 5, head: 18 }));
+// or an arrow
+const ar = A('arrow,') - 0.3;
+WB.rect(1440, RY[1] - 35, 90, 70, ar - 0.2, 0.3, R.o({ w: 5 })); WB.rect(1740, RY[1] - 35, 90, 70, ar - 0.1, 0.3, R.o({ w: 5 }));
+WB.arrow(1535, RY[1], 1735, RY[1], ar + 0.1, 0.3, R.o({ w: 7, head: 18 }));
+SC.arc(1280, RY[1], 1635, RY[1] + 12, 90, ar + 0.3, 0.4, R.o({ w: 5, hl: 16 }));
+// with a quoted setting
+const qs = A('quoted') - 0.2;
+R.text('“setting”', 1660, RY[0] + 56, qs, { align: 'center', size: 42, color: mu });
+R.text('“setting”', 1700, RY[1] + 48, qs + 0.4, { align: 'center', size: 42, color: mu });
+// the one that points at nothing: crossed out
+SC.dashArrow(1280, RY[2], 1460, RY[2], A('ones') - 0.6, 0.4, R.o({ w: 5, color: mu }));
+R.text('?', 1500, RY[2] - 42, A('ones') - 0.2, { align: 'center', size: 60, dur: 0.15 });
+const co = A('Cross') - 0.2;
+WB.line(900, RY[2] + 4, 1550, RY[2] - 4, co, 0.5, R.o({ w: 8, color: 'var(--accent)' }));
+DRAW.cross(1620, RY[2], 30, A('don\'t.') - 0.2, R.o({ w: 8, color: 'var(--accent)' }));
+MARK.T = T; const H_ = MARK.hl;
+H_(1540, RY[0] - 60, 240, 120, A('point') - 0.1, { hold: 0.7, opacity: 0.3 });
+H_(890, RY[2] - 60, 700, 120, A('that') - 0.1, { hold: 0.8, opacity: 0.25 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); SC.lineOut(LINE, t, T); }});
+</script></body></html>

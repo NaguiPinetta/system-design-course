@@ -1,0 +1,104 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = S.mu, F = S.fader();
+// Scene s12: when a placement comes back, check it: a clipboard with eight rows, one per question, each written
+// and ticked as it is asked; the right half draws each question (and is cleared for the next one).
+const G = F.group(), PU = S.pulser();
+// a placement comes back from the assistant
+const I = F.group(A('Does') - 0.3);
+S.robot(1680, 170, 0.62, 0.2, { parent: I.g, speed: 1.6 });
+const pl = A('placement') - 0.3;
+DRAW.doc(1160, 260, 200, 250, pl, { parent: I.g, w: 6 });
+I.text('placement', 1260, 530, A('placement') + 0.1, { align: 'center', size: 44 });
+WB.arrow(1560, 380, 1390, 390, A('comes') - 0.2, 0.4, I.o({ w: 8, head: 24 }));
+// check it: the clipboard
+const ck = A('check') - 0.5;
+G.text('check it', 480, 46, A('check') - 0.1, { align: 'center', size: 56 });
+const C = S.checklist(G, ck, { d: 0.6 });
+WB.arrow(1140, 400, 920, 420, A('it.') - 0.1, 0.3, I.o({ w: 7, head: 22 }));
+// the eight questions: start word, end word
+const Q = [[A('Does'), A('store?')], [A('Do'), A('sheet?')], [A('Are'), A('guarantees?')], [A('Wherever'), A('copy?')],
+  [A('Is', 40), A('there?')], [A('Does', 40), A('cache?')], [A('Is', 50), A('re-embed?')], [A('And', 60), A('store?', 70)]];
+const box = (k) => C.ry(k);
+Q.forEach(([a, b], k) => {
+  G.text(S.CL[k], S.CK.rx, box(k) - 2, a - 0.1, { size: 40, cps: 26 });
+  PU.add(S.CK.bx - 16, box(k) - 12, S.CK.w - 32, 74, a - 0.1, Math.max(0.4, b - a + 0.2), 0.2, G.g);
+  S.tick(S.CK.bx + 4, box(k) + 26, b + 0.2, G.o({ w: 8, s: 0.9, color: k === 7 ? 'var(--accent)' : undefined }));
+});
+// one group per question on the right, cleared when the next question starts
+const RG = Q.map(([a], k) => F.group(k < 7 ? Q[k + 1][0] - 0.35 : Infinity, 0, 0.35));
+// 0 data before store
+{ const R = RG[0], t = A('describe') - 0.2;
+  ['access', 'consistency', 'size'].forEach((s, k) => R.k(S.chip(1000, 280 + k * 110, s, t + k * 0.3, R.o({ size: 44, w: 4 })).el));
+  WB.path('M1300 240 Q1330 240 1330 280 L1330 350 Q1330 390 1350 390 Q1330 390 1330 430 L1330 500 Q1330 540 1300 540', A('data', 10) - 0.2, 0.5, R.o({ w: 5 }));
+  WB.arrow(1370, 390, 1520, 390, A('before') - 0.1, 0.35, R.o({ w: 7, head: 22 }));
+  R.text('before', 1445, 318, A('before'), { align: 'center', size: 40, color: mu });
+  R.k(S.chip(1550, 390, 'store', A('naming') - 0.1, R.o({ size: 50, w: 6 })).el); }
+// 1 sizes match the estimation sheet
+{ const R = RG[1];
+  const tb = A('sizes') - 0.2;
+  WB.rect(1500, 230, 260, 330, tb, 0.5, R.o({ w: 5 }));
+  R.text('size', 1630, 240, tb + 0.3, { align: 'center', size: 42, color: mu });
+  WB.line(1500, 300, 1760, 300, tb + 0.4, 0.3, R.o({ w: 4 }));
+  [0, 1, 2].forEach((k) => R.text('#', 1630, 320 + k * 76, tb + 0.5 + k * 0.15, { align: 'center', size: 50, dur: 0.12 }));
+  R.text('=', 1330, 330, A('match') - 0.1, { align: 'center', size: 90, dur: 0.2 });
+  const es = A('estimation') - 0.3;
+  DRAW.doc(1030, 230, 190, 250, es, { parent: R.g, w: 6 });
+  R.text('estimation sheet', 1125, 500, A('sheet?') - 0.2, { align: 'center', size: 40, color: mu }); }
+// 2 permissions in a store with strong guarantees
+{ const R = RG[2];
+  R.k(S.store(1200, 250, 'rel', A('permissions') - 0.2, { parent: R.g, sw: 200, sh: 150, label: 'permissions' }));
+  S.lock(1360, 250, 1, A('permissions') + 0.4, R.o({ w: 6 }));
+  const sg = A('strong') - 0.3;
+  WB.path(`M1600 230 L1680 256 L1680 330 Q1672 400 1600 440 Q1528 400 1520 330 L1520 256 Z`, sg, 0.6, R.o({ w: 6 }));
+  S.tick(1578, 330, sg + 0.5, R.o({ w: 7 }));
+  R.text('strong', 1600, 470, A('guarantees?') - 0.2, { align: 'center', size: 46 }); }
+// 3 wherever data is copied, who updates the copy?
+{ const R = RG[3], wc = A('Wherever') - 0.1;
+  R.k(S.store(1080, 250, 'rel', wc, { parent: R.g }));
+  R.k(S.store(1680, 250, 'vec', A('copied,') - 0.4, { parent: R.g }));
+  S.dashLine(1180, 320, 1560, 320, A('copied,') - 0.1, 0.5, R.o({ w: 5 }));
+  WB.poly([[1540, 304], [1570, 320], [1540, 336]], A('copied,') + 0.4, 0.15, R.o({ w: 5, amp: 0.4 }));
+  R.text('copy', 1370, 250, A('copied,'), { align: 'center', size: 42, color: mu });
+  S.mini(1380, 640, 1.6, A('who') - 0.3, R.o({ w: 6 }));
+  R.text('?', 1470, 420, A('updates') - 0.1, { size: 80, dur: 0.15 }); }
+// 4 is keyword search still there?
+{ const R = RG[4], kw = A('keyword') - 0.3;
+  S.magnifier(1080, 330, 60, kw, R.o({ w: 7 }));
+  R.text('keyword', 1110, 470, kw + 0.3, { align: 'center', size: 46 });
+  R.text('+', 1340, 310, A('search') - 0.1, { align: 'center', size: 90, dur: 0.15 });
+  S.icon('vec', 1580, 340, 1.6, A('search') + 0.1, R.o({ w: 6 }));
+  R.text('vector', 1580, 470, A('still') - 0.2, { align: 'center', size: 46 }); }
+// 5 does the permission filter run in both indexes, and in the cache?
+{ const R = RG[5], pf = A('permission') - 0.3;
+  const BX = [[1000, 'vector index', A('both') - 0.2], [1300, 'keyword index', A('indexes,') - 0.1], [1600, 'cache', A('cache?') - 0.3]];
+  BX.forEach(([x, s, t], k) => { WB.rect(x, 460, 240, 120, t - 0.2, 0.4, R.o({ w: 5 }));
+    R.text(s, x + 120, 494, t, { align: 'center', size: 36 });
+    S.funnel(x + 120, 320, 0.9, t + 0.2, R.o({ w: 5 }));
+    WB.arrow(x + 120, 384, x + 120, 450, t + 0.5, 0.2, R.o({ w: 5, head: 14 })); });
+  R.k(S.gtag(1180, 200, 'filter: group', pf, { parent: R.g, tw: 300 })); }
+// 6 is there a plan to re-embed?
+{ const R = RG[6], pn = A('plan') - 0.4;
+  WB.rect(1000, 300, 280, 110, pn, 0.5, R.o({ w: 5 }));
+  R.text('new model', 1140, 326, pn + 0.3, { align: 'center', size: 44 });
+  R.k(S.store(1660, 260, 'vec', pn + 0.3, { parent: R.g }));
+  const re = A('re-embed?') - 0.3;
+  WB.path(`M1290 330 Q1440 220 1560 300`, re, 0.5, R.o({ w: 6 }));
+  WB.poly([[1532, 278], [1562, 302], [1526, 312]], re + 0.5, 0.15, R.o({ w: 6, amp: 0.3 }));
+  WB.path(`M1560 380 Q1440 470 1290 390`, re + 0.4, 0.5, R.o({ w: 6 }));
+  R.text('re-embed', 1430, 470, re + 0.3, { align: 'center', size: 46 }); }
+// 7 can you point to the row that needs each new store?
+{ const R = RG[7], pt = A('point') - 0.4;
+  WB.rect(1000, 240, 420, 300, pt, 0.5, R.o({ w: 5 }));
+  [0, 1, 2].forEach((k) => { const y = 240 + 75 * (k + 1); if (k < 3) WB.line(1000, y, 1420, y, pt + 0.3 + k * 0.1, 0.2, R.o({ w: 3, color: mu }));
+    WB.line(1030, y - 38, 1300 - k * 50, y - 38, pt + 0.4 + k * 0.1, 0.25, R.o({ w: 4, color: mu })); });
+  PU.add(1006, 320, 408, 68, A('row', 60) - 0.1, 2.0, 0.3, R.g);
+  WB.arrow(1430, 354, 1590, 354, A('needs') - 0.2, 0.35, R.o({ w: 7, head: 22 }));
+  R.k(S.store(1700, 270, null, A('new') - 0.3, { parent: R.g, label: 'new store' })); }
+PU.add(90, 160, 780, 710, A('store?', 70) + 0.8, 0.6, 0.14, G.g);
+MARK.T = T; const MK = WB.group();
+MARK.hl(1040, 180, 780, 200, A('copied,', 30) + 0.3, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(1280, 380, 300, 420, A('updates', 30) + 0.2, { hold: 0.6, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); PU.apply(t); F.apply(t); }});
+</script></body></html>

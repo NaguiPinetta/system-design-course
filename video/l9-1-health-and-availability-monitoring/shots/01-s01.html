@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the hotel board. A small hotel, the night porter walks the corridor; lights, lift, front door each
+// get a tick as he passes them.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu, F = SC.fader(), G = F.group();
+SC.hotel({ roof: 0.2, walls: 0.7, sign: A('hotel') - 0.3, door: A('with') - 0.2, lamps: A('with') + 0.2, lift: A('night') }, G);
+// the porter: a person in a group that walks (cap on his head)
+const PG = WB.group(), pq = { parent: PG };
+const np = A('night');
+DRAW.person(520, 830, np + 0.1, { s: 1, ...pq });
+WB.line(494, 652, 548, 652, np + 0.5, 0.15, { w: 7, ...pq }); WB.poly([[500, 652], [508, 636], [532, 636], [540, 652]], np + 0.55, 0.15, { w: 6, ...pq });
+// every hour: a clock in the roof, its hand going round
+const eh = A('Every'), CX = 700, CY = 222;
+WB.circle(CX, CY, 30, eh - 0.2, 0.4, { w: 5 });
+const HG = WB.group(); WB.line(CX, CY, CX, CY - 20, eh + 0.2, 0.15, { w: 5, parent: HG });
+// the corridor: a dashed walk line on the floor
+const wk = A('walks');
+SC.dashLine(470, 860, 1420, 860, wk - 0.1, 0.9, { w: 4, color: mu });
+// lights on
+const li = A('lights');
+SC.rays(li - 0.1, G);
+SC.tick(1350, 360, li + 0.4);
+// lift answers its button
+const lf = A('lift'), bt = A('button.');
+const btn = SC.glow(SC.H.lift[0] + SC.H.lift[2] + 6, SC.H.lift[1] + 122, 36, 36, null, 18);
+SC.rings(SC.H.lift[0] + SC.H.lift[2] + 24, SC.H.lift[1] + 140, 26, A('answers'), { w: 4 });
+SC.tick(1470, 452, bt);
+// the front door locks
+const fd = A('front'), lk = A('locks.');
+SC.padlock(SC.H.door[0] + SC.H.door[2] / 2, SC.H.door[1] + 130, 0.8, fd + 0.2, { w: 5 });
+SC.tick(300, 500, lk);
+MARK.T = T; const MK = WB.group();
+MARK.hl(200, 280, 1520, 540, lk + 0.5, { hold: 0.6, opacity: 0.12, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // the porter walks right to the lamps, on to the lift, then back to the front door
+  const x = keys(t, [[0, 0], [wk - 0.2, 0], [wk + 1.6, 380], [lf - 0.3, 380], [lf + 0.9, 780], [fd - 0.6, 780], [fd + 0.9, 0]]);
+  const bob = Math.abs(Math.sin(t * 7)) * 6 * (prog(t, wk - 0.2, 0.2) - prog(t, wk + 1.6, 0.2) + prog(t, lf - 0.3, 0.2) - prog(t, lf + 0.9, 0.2) + prog(t, fd - 0.6, 0.2) - prog(t, fd + 0.9, 0.2));
+  PG.setAttribute('transform', `translate(${x.toFixed(1)} ${(-bob).toFixed(1)})`);
+  HG.setAttribute('transform', `rotate(${(360 * prog(t, eh, 2.4, 'inOutCubic')).toFixed(1)} ${CX} ${CY})`);
+  btn.style.opacity = 0.6 * (prog(t, lf + 0.2, 0.3) - prog(t, bt + 0.8, 0.5));
+}});
+</script></body></html>

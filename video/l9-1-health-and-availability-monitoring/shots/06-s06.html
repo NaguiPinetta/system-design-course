@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: health endpoints. Three services on the right, each asked. Each gets a small door (/health); a
+// question goes in ("are you working?"), a tick comes back. The asker turns out to be the load balancer
+// (Lesson 4), which asks every few seconds.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, F = SC.fader();
+const BX = 1380, BW = 380, BH = 130, YS = [170, 380, 590];
+const G = F.group();
+YS.forEach((y, k) => SC.service(BX, y, BW, BH, 'service', 0.2 + k * 0.3, G));
+// ask each part: a "?" by each
+const QS = F.group(A('health') - 0.2);
+['ask', 'each', 'part.'].forEach((w, k) => QS.k(WB.text('?', 1815, YS[k] + 20, A(w) - 0.1, { align: 'center', size: 72, dur: 0.15 })));
+// the health endpoint: a small door on each service, the middle one named
+const he = A('health'), ad = A('address');
+YS.forEach((y, k) => WB.rect(BX - 26, y + BH / 2 - 34, 30, 68, he + 0.1 + k * 0.2, 0.3, G.o({ w: 6 })));
+const dg = SC.glow(BX - 40, YS[1] + BH / 2 - 46, 58, 92);
+WB.text('/health', 1240, YS[1] - 14, A('endpoint') - 0.1, { align: 'center', size: 44, cls: 'accent' });
+// one tiny question: asked from the left, answered with a tick
+const qn = A('question.'), aw = A('Are');
+const qy = YS[1] + BH / 2, B = F.group(A('asks') - 0.6);
+SC.dashArrow(500, qy, BX - 34, qy, A('answers') - 0.1, 0.9, { w: 5 });
+SC.bubble(640, qy - 190, 480, 100, qn - 0.1, B.o({ w: 6 }));
+B.text('are you working?', 880, qy - 176, aw - 0.1, { align: 'center', size: 48, cps: 20 });
+SC.dashArrow(BX - 34, qy + 50, 500, qy + 50, A('working?') + 0.4, 0.7, B.o({ w: 5, color: mu }));
+SC.tick(900, qy + 100, A('working?') + 0.9, B.o());
+// the asker: the load balancer, met in module four
+const me = A('met'), lb = A('load');
+WB.rect(160, qy - 100, 330, 200, me - 0.2, 0.6, { w: 7 });
+WB.text('load', 325, qy - 84, lb - 0.2, { align: 'center', size: 46 });
+WB.text('balancer', 325, qy - 30, lb + 0.1, { align: 'center', size: 46 });
+WB.text('module four', 325, qy + 116, A('module') - 0.1, { align: 'center', size: 40, color: mu });
+// every few seconds: arrows to the other two doors, a clock, pulses to all three
+const as = A('asks'), ev = A('every');
+[0, 2].forEach((k) => WB.arrow(490, qy, BX - 34, YS[k] + BH / 2, as - 0.1 + k * 0.1, 0.5, { w: 5, head: 18 }));
+DRAW.clock(325, qy - 210, 50, ev - 0.3, { w: 6 });
+const DOTS = [0, 1, 2].map(() => SC.dot(null, 12, 'var(--accent)'));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1167, 315, 693, 250, A('service') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  dg.style.opacity = 0.4 * (prog(t, ad - 0.2, 0.3) - prog(t, A('question.') + 0.3, 0.5));
+  // a pulse to each door every 1.5 s
+  DOTS.forEach((d, k) => { const t0 = ev + 0.2 + k * 0.12, ph = t < t0 ? -1 : ((t - t0) % 1.5) / 0.9;
+    const x2 = BX - 34, y2 = YS[k] + BH / 2, p = MG.ease ? ph : ph;
+    if (ph < 0 || ph > 1 || t > T - 0.5) { d.style.opacity = 0; return; }
+    d.setAttribute('cx', 500 + (x2 - 500) * ph); d.setAttribute('cy', qy + (y2 - qy) * ph); d.style.opacity = 1; });
+}});
+</script></body></html>

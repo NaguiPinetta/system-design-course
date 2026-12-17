@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: part one of the course is complete; next, module three: the trade-off at the heart of distributed
+// systems, availability and consistency (a seesaw).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = S.mu;
+const F = S.fader(), G = F.group();
+// the course as a path of modules (no numbers but the one said)
+const PY = 330, NX = [220, 420, 620, 900, 1150, 1400, 1650];
+const c0 = A('That') - 0.2;
+WB.line(160, PY, 1760, PY, c0, 1.0, G.o({ w: 5, color: mu }));
+NX.forEach((x, k) => { WB.circle(x, PY, 20, c0 + 0.3 + k * 0.1, 0.25, G.o({ w: 6 }));
+  if (k < 3) WB.circle(x, PY, 8, A('completes') + k * 0.2, 0.2, G.o({ w: 10 })); });
+// part one: a bracket and a flag
+const p1 = A('part') - 0.2;
+WB.poly([[200, 270], [200, 250], [640, 250], [640, 270]], p1, 0.5, G.o({ w: 5, amp: 0.6 }));
+G.text('part one', 420, 170, A('part') + 0.1, { align: 'center', size: 52 });
+G.tint(190, PY - 34, 460, 68, A('course.') - 0.2, 0.22, 0.6);
+S.tick(540, 196, A('course.') + 0.4, G.o({ w: 7, s: 0.9 }));
+// next: module three
+const nx = A('Next,') - 0.2;
+WB.arrow(650, PY + 50, 870, PY + 50, nx, 0.4, G.o({ w: 6, head: 20 }));
+G.text('next', 760, PY + 64, nx + 0.3, { align: 'center', size: 40, color: mu });
+WB.circle(900, PY, 46, A('module') - 0.2, 0.5, G.o({ w: 7, color: 'var(--accent)' }));
+G.text('module 3', 900, PY - 120, A('three,') - 0.2, { align: 'center', size: 48, cls: 'accent' });
+// the trade-off at the heart of distributed systems: a seesaw
+const tr = A('trade-off') - 0.3, FX = 960, FY = 790;
+G.text('trade-off', FX, 480, tr + 0.2, { align: 'center', size: 52 });
+WB.poly([[FX - 50, 870], [FX, FY + 4], [FX + 50, 870]], tr, 0.4, G.o({ w: 7, closed: true, amp: 0.5 }));
+const BEAM = WB.group(); G.g.appendChild(BEAM);
+WB.line(FX - 420, FY, FX + 420, FY, tr + 0.4, 0.5, { w: 8, parent: BEAM });
+// distributed systems: three small machines linked, over the pivot
+const ds = A('distributed') - 0.3, NP = [[FX - 90, 700], [FX + 90, 700], [FX, 610]];
+NP.forEach(([x, y], k) => WB.rect(x - 34, y - 24, 68, 48, ds + k * 0.15, 0.25, G.o({ w: 5 })));
+[[0, 1], [1, 2], [2, 0]].forEach(([a, b], k) => WB.line(NP[a][0] + (NP[b][0] - NP[a][0]) * 0.3, NP[a][1] + (NP[b][1] - NP[a][1]) * 0.3,
+  NP[a][0] + (NP[b][0] - NP[a][0]) * 0.7, NP[a][1] + (NP[b][1] - NP[a][1]) * 0.7, ds + 0.5 + k * 0.1, 0.15, G.o({ w: 4, color: mu })));
+// availability and consistency on the two ends
+const av = A('availability') - 0.2, cs = A('consistency.') - 0.2;
+WB.rect(FX - 420, FY - 90, 150, 86, av, 0.4, { w: 6, parent: BEAM });
+WB.rect(FX + 270, FY - 90, 150, 86, cs, 0.4, { w: 6, parent: BEAM });
+const la = G.text('availability', FX - 345, FY - 160, av + 0.1, { align: 'center', size: 46 });
+const lc = G.text('consistency', FX + 345, FY - 160, cs + 0.1, { align: 'center', size: 46 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-25 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(640, 160, 560, 300, A('module'), { opacity: 0.3 });   // next, module three
+H_(700, 540, 520, 340, A('heart'), { opacity: 0.29 });   // at the heart of distributed systems: the seesaw
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const a = keys(t, [[0, 0], [cs + 0.6, 0], [cs + 1.3, -5], [cs + 2.1, 5], [cs + 2.8, 0]]);
+  BEAM.setAttribute('transform', `rotate(${a.toFixed(2)} ${FX} ${FY})`);
+  const dy = Math.sin(a * Math.PI / 180) * 345;
+  la.style.translate = `0px ${(-dy).toFixed(1)}px`; lc.style.translate = `0px ${dy.toFixed(1)}px`;
+}});
+</script></body></html>

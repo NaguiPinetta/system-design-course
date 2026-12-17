@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s04: every contract has four parts: operations, inputs, outputs, errors (the card used for the rest of the lesson).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(404);
+const T = NARR.words('s04').duration, mu = 'var(--muted)';
+// caller, contract, other program
+S.program(60, 360, 340, 240, 'caller', A('Every') - 0.1);
+const X = 540, W = 840, RH = 150, Y0 = 110;
+const C = S.card(X, Y0, W, RH, A('contract') - 0.2, { title: 'contract', times: [A('operations:') - 0.1, A('inputs:') - 0.1, A('outputs:') - 0.1, A('errors:') - 0.1], errColor: 'var(--accent)' });
+S.program(1520, 360, 340, 240, 'program', A('contract') + 0.3);
+WB.line(1390, 480, 1515, 480, A('contract') + 0.8, 0.3, { w: 5, color: mu });
+// four parts: four bands light up one after another
+const fp = A('four');
+C.rows.forEach((r, k) => WB.fill(X + 14, r.y + 6, W - 28, RH - 12, fp - 0.1 + k * 0.18, 0.4, 'var(--tint)', { opacity: 0.12 }));
+// the question each part answers
+const Q = [['what can I ask for?', A('ask')], ['what must I send?', A('send?')], ['what comes back?', A('comes')], ['what can go wrong?', A('wrong,')]];
+Q.forEach(([str, t0], k) => WB.text(str, X + 430, C.rows[k].cy - 24, t0 - 0.3, { size: 38, color: mu, cps: 26 }));
+// the caller's side of each part
+const r = C.rows;
+S.bubble(140, 170, 140, 120, 200, 352, A('ask') - 0.2, { w: 5 });
+WB.text('?', 210, 190, A('ask'), { align: 'center', size: 60, dur: 0.15 });
+WB.arrow(405, 520, 530, r[1].cy, A('send?') - 0.2, 0.35, { w: 5, head: 18 });
+WB.arrow(530, r[2].cy, 405, 560, A('back?') - 0.4, 0.35, { w: 5, head: 18 });
+S.dashArrow(530, r[3].cy, 330, 610, A('wrong,') - 0.1, 0.5, { w: 5, head: 18, dash: 14, gap: 10 });
+const kn = A('know?');
+WB.text('?', 150, 640, kn - 0.2, { align: 'center', size: 72, dur: 0.15 });
+WB.text('?', 210, 680, kn, { align: 'center', size: 56, dur: 0.15 });
+// pointer tints on the things the voice names (keep the picture moving)
+MARK.T = T;
+MARK.hl(X + 14, r[0].y + 6, W - 28, RH - 12, A('for?'));          // operations: what can I ask for?
+MARK.hl(X + 14, r[1].y + 6, W - 28, RH - 12, A('send?'));         // inputs: what must I send?
+MARK.hl(X + 14, r[2].y + 6, W - 28, RH - 12, A('back?'));         // outputs: what comes back?
+MARK.hl(X + 14, r[3].y + 6, W - 28, RH - 12, A('wrong,'));        // errors: what can go wrong?
+MARK.hl(60, 360, 340, 240, A('know?') + 0.2);                      // the caller: how will I know?
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

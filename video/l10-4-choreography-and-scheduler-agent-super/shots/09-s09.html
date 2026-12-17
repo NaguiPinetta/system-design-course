@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: choreography's weakness. Nobody holds the whole picture; "where is this document?" has to be pieced
+// together from events; a lost event stops the run silently; a failure halfway has no place to decide the undo.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = 'var(--muted)', LN = L3.LN;
+S10.strip(0.1, 3, { hiAt: A('weakness') - 0.1 });
+const F = SC.fader();
+const BY = 200, BH = 110, BUSY = 450, BUSH = 64, cx = (i) => LN.cx(i);
+// the board, redrawn fast; embed and index dim when the run stops
+const DIM = F.group(A('stops') + 0.1, 0.3, 0.5).then(A('And if') - 0.3, 1, 0.5);
+LN.names.forEach((nm, i) => { const o = i >= 3 ? { parent: DIM.g } : {};
+  WB.rect(LN.bx(i), BY, LN.bw, BH, 0.2 + i * 0.1, 0.3, { w: 7, ...o });
+  const el = WB.text(nm, cx(i), BY + 26, 0.35 + i * 0.1, { align: 'center', size: 46, dur: 0.2 }); if (i >= 3) DIM.k(el);
+  WB.line(cx(i), BY + BH + 6, cx(i), BUSY - 6, 0.6 + i * 0.1, 0.15, { w: 4, color: mu, ...o }); });
+L4.bus(0.5, { y: BUSY, h: BUSH, d: 0.5 });
+// nobody holds the whole picture: a dashed frame with a question mark
+const WP = F.group(A('Ask') - 0.2);
+SC.dashRect(70, 165, 1780, 375, A('Nobody') - 0.2, 1.2, WP.o({ w: 4, color: mu }));
+WP.text('?', 1800, 120, A('picture') - 0.2, { align: 'center', size: 96, dur: 0.15 });
+// "where is this document right now?": a person asks; a magnifier searches along the bus
+const QA = F.group(A('If') - 0.4);
+DRAW.person(160, 860, A('Ask') - 0.3, { s: 1.1, w: 6, parent: QA.g });
+SC.bubble(250, 590, 520, 110, A('where') - 0.2, QA.o({ w: 6 }));
+QA.text('“where is it now?”', 510, 612, A('where'), { align: 'center', size: 46 });
+const MAG = S10.magnifier(A('document') - 0.3, { r: 44, parent: QA.g });
+// pieced together from events: three tickets drop into a row
+const EV = ['fetched', 'cleaned', 'chunked'], TG = WB.group(); QA.g.appendChild(TG);
+const TK = EV.map((s) => L3.tag(TG, s, { size: 36, h: 62 }));
+const pc = A('pieced');
+// a lost event: "chunked" travels on the bus and vanishes; the run stops, silently
+const LO = F.group(A('And if') - 0.3);
+const lost = L3.tag(LO.g, 'chunked', { size: 36, h: 62 });
+const ms = A('missing');
+SC.dashRect(LN.cx(2) + 140 - 105, BUSY + BUSH / 2 - 31, 210, 62, ms + 0.4, 0.5, LO.o({ w: 4, color: mu }));
+LO.text('?', LN.cx(2) + 140, BUSY + BUSH + 14, ms + 0.6, { align: 'center', size: 60, dur: 0.12 });
+const sl = A('Silently');
+L4.bell(1500, 740, 1.4, sl - 0.4, LO.o({ w: 6 }));
+DRAW.cross(1500, 750, 70, sl + 0.1, LO.o({ w: 8 }));
+// a step fails halfway: a bolt on embed; undo arrows back with question marks
+const fl = A('fails');
+L4.bolt(LN.bx(3) + LN.bw + 30, BY + 30, 1, fl - 0.15, { w: 7, color: 'var(--accent)' });
+const ud = A('undo');
+const nt = A('natural');
+SC.dashArrow(cx(3) - 20, 600, cx(0) - 40, 600, nt - 0.3, 1.0, { w: 5, color: mu, head: 20 });
+[2, 1, 0].forEach((j, k) => WB.text('?', cx(j), 618, nt + 0.2 + k * 0.3, { align: 'center', size: 64, dur: 0.12 }));
+WB.text('undo?', cx(3), 616, ud - 0.3, { align: 'center', size: 64 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1150, 170, 730, 160, A('stops') - 0.2, { hold: 0.7, opacity: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  // the magnifier sweeps along the bus
+  const m0 = A('document') - 0.3, sw = prog(t, m0, 3.6, 'inOutSine');
+  SC.place(MAG, 200 + 1450 * (0.5 - 0.5 * Math.cos(sw * Math.PI * 2)) , BUSY + 10, prog(t, m0, 0.2) * (1 - prog(t, pc + 1.6, 0.3)));
+  TK.forEach((g, k) => { const a = pc - 0.3 + k * 0.35, x0 = cx(k) + 140, x1 = 1000 + k * 230;
+    SC.track(g, [[a - 0.01, x0, BUSY + BUSH / 2, 0], [a, x0, BUSY + BUSH / 2, 1], [a + 0.8, x1, 760, 1]], t); });
+  SC.track(lost, [[ms - 1.2, cx(2) + 50, BUSY + BUSH / 2, 0], [ms - 1.0, cx(2) + 50, BUSY + BUSH / 2, 1], [ms - 0.2, cx(2) + 140, BUSY + BUSH / 2, 1], [ms + 0.4, cx(2) + 140, BUSY + BUSH / 2, 0]], t);
+}});
+</script></body></html>

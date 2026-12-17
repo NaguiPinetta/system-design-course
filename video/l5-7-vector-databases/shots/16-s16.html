@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: for the design document, write down five things: the embedding model and version, how many vectors,
+// where the permission filter runs, the recall we aim for, and how we'll re-embed when the model changes.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu, GG = WB.group(), MK = WB.group();
+// the design document
+DRAW.doc(110, 230, 300, 400, 0.3, { w: 7, lines: 4 });
+WB.text('design doc', 260, 650, A('design') - 0.2, { align: 'center', size: 48 });
+WB.arrow(440, 430, 520, 430, A('write') - 0.2, 0.3, { w: 6, head: 20 });
+// the five entries
+const X = 560, Y = [120, 270, 420, 570, 720];
+const row = (k, label, t0, tk) => {
+  WB.rect(X, Y[k] + 6, 56, 56, t0 - 0.3, 0.35, { w: 5 });
+  WB.text(label, X + 90, Y[k] - 6, t0, { size: 54, cps: 24 });
+  DRAW.tick(X + 8, Y[k] + 34, tk, { w: 8 });
+};
+const IX = 1560;
+// 1 the embedding model and version
+row(0, 'embedding model + version', A('embedding') - 0.1, A('version,') + 0.1);
+SC.tag(IX, Y[0], 220, 70, A('version,') - 0.2, { w: 5 });
+// 2 how many vectors we'll hold
+row(1, 'how many vectors', A('how') - 0.1, A('hold,') + 0.1);
+SC.vec(IX + 10, Y[1] - 10, SC.bars(5, 31), A('vectors') - 0.2, { cw: 36, h: 44, bw: 6, dur: 0.5 });
+SC.vec(IX + 10, Y[1] + 44, SC.bars(5, 32), A('vectors') + 0.1, { cw: 36, h: 44, bw: 6, dur: 0.5 });
+// 3 where the permission filter runs
+row(2, 'where the filter runs', A('permission') - 0.1, A('runs,') + 0.1);
+SC.funnel(IX + 100, Y[2] - 6, 0.5, A('filter') - 0.2, { w: 5 });
+SC.lock(IX + 160, Y[2] + 30, 0.5, A('filter') + 0.2, { w: 4 });
+// 4 the recall we're aiming for
+row(3, 'target recall', A('recall') - 0.1, A('for,', 20) + 0.1);
+WB.line(IX, Y[3] + 34, IX + 240, Y[3] + 34, A('aiming') - 0.3, 0.3, { w: 5 });
+WB.circle(IX + 170, Y[3] + 34, 18, A('aiming') - 0.05, 0.25, { w: 6, amp: 0.4 }).setAttribute('fill', 'var(--ground)');
+// 5 how we'll re-embed when the model changes
+row(4, 're-embed plan', A('re-embed') - 0.1, A('changes.') + 0.2);
+WB.arrow(IX, Y[4] + 14, IX + 220, Y[4] + 14, A('when') - 0.2, 0.35, { w: 5, head: 18 });
+WB.arrow(IX + 220, Y[4] + 60, IX, Y[4] + 60, A('model', 20) - 0.1, 0.35, { w: 5, head: 18 });
+MARK.T = T;
+MARK.hl(X - 20, 100, 1320, 760, A('changes.') + 0.7, { hold: 0.8, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

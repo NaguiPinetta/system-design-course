@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: two of the exercise items. Left: the document record (read on every answer: eyes; updated when the
+// document changes: pencil) -> write-through + cache-aside; reads outweigh writes (tilted balance); readers see the
+// new version at once (card tinted). Right: the question log (written once, read in a monthly report: calendar)
+// -> no cache (crossed cache box); it would only take space (box fills with log lines).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, SC.from('s20', f));
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu;
+MARK.T = T;
+WB.text('two of them', 960, 40, A("Let's") - 0.3, { align: 'center', size: 60, cps: 18 });
+WB.line(960, 170, 960, 860, A('two') - 0.2, 0.6, { w: 4, color: mu });
+// ---- left: the document record
+const rc = A('record');
+const RC = [110, 210, 300, 190];
+WB.rect(...RC, rc - 0.3, 0.5, { w: 6 });
+[0, 1, 2].forEach((k) => WB.line(140, 260 + k * 50, k === 2 ? 300 : 380, 260 + k * 50, rc + 0.2 + k * 0.1, 0.2, { w: 4, color: mu }));
+WB.text('document record', 260, 410, A('document,', 0) - 0.2, { align: 'center', size: 40 });
+const rd = A('read', 0);
+[[560, 240], [700, 240], [560, 340], [700, 340]].forEach(([x, y], k) => SC.eye(x, y, 0.75, rd - 0.2 + k * 0.25, { w: 5 }));
+WB.text('every answer', 630, 400, A('every', 0) - 0.1, { align: 'center', size: 40, color: mu });
+const up = A('updated');
+SC.pencil(800, 300, 0.6, up - 0.2, { w: 5 });
+WB.text('updated', 820, 170, up + 0.1, { align: 'center', size: 38, color: mu });
+const wt = A('write-through');
+WB.text('write-through', 440, 520, wt - 0.1, { align: 'center', size: 50, cls: 'accent' });
+WB.text('+ cache-aside', 440, 580, A('plus') - 0.1, { align: 'center', size: 44 });
+SC.tick(720, 560, A('cache-aside.') + 0.1, { w: 8 });
+// reads far outweigh writes: a tilted balance
+const fm = A('far');
+const BAL = WB.group();
+WB.poly([[420, 860], [450, 812], [480, 860]], fm - 0.4, 0.3, { w: 6, closed: true });
+WB.line(240, 800, 660, 800, fm - 0.2, 0.4, { w: 7, parent: BAL });
+[[280, 770], [340, 770]].forEach(([x, y], k) => SC.eye(x, y, 0.5, fm + k * 0.2, { w: 4, parent: BAL }));
+SC.pencil(605, 790, 0.4, A('written,', 0) - 0.2, { w: 4, parent: BAL });
+WB.text('reads', 230, 690, A('read', 29) - 0.1, { align: 'center', size: 40, color: mu });
+WB.text('writes', 760, 700, A('written,', 0) - 0.1, { align: 'center', size: 40, color: mu });
+// the new version at once
+const no = A('once.', 0);
+SC.tint(RC, A('new') - 0.1);
+WB.text('at once', 860, 430, no - 0.2, { align: 'center', size: 42 });
+// ---- right: the question log
+const lg = A('log');
+DRAW.doc(1040, 210, 220, 260, lg - 0.3, { w: 6, lines: 0 });
+[0, 1, 2, 3, 4, 5].forEach((k) => WB.line(1070, 270 + k * 30, k % 2 ? 1200 : 1230, 270 + k * 30, lg + 0.1 + k * 0.08, 0.15, { w: 4, color: mu }));
+WB.text('question log', 1150, 480, A('question,') - 0.1, { align: 'center', size: 40 });
+SC.pencil(1320, 300, 0.55, A('written', 49) - 0.2, { w: 5 });
+WB.text('once', 1400, 330, A('once', 50) - 0.1, { size: 40, color: mu });
+const mt = A('monthly');
+const cal = WB.group();
+WB.rect(1560, 230, 190, 170, A('report?') - 0.8, 0.4, { w: 6 });
+WB.line(1560, 280, 1750, 280, A('report?') - 0.5, 0.2, { w: 4 });
+for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) WB.circle(1588 + c * 45, 310 + r * 34, 4, A('report?') - 0.4 + (r * 4 + c) * 0.02, 0.08, { w: 4, color: mu });
+WB.text('monthly report', 1655, 420, mt - 0.1, { align: 'center', size: 40, color: mu });
+// don't cache it at all; it would only take space
+const dc = A("Don't");
+const CB = [1460, 580, 280, 200];
+WB.rect(...CB, dc - 0.2, 0.4, { w: 6 });
+WB.text('cache', 1600, 790, dc, { align: 'center', size: 40 });
+WB.text('no cache', 1180, 610, A('all.') - 0.3, { align: 'center', size: 50, cls: 'accent' });
+const sp = A('space.');
+[0, 1, 2, 3, 4].forEach((k) => WB.line(1490, 610 + k * 32, 1710, 610 + k * 32, A('take') - 0.3 + k * 0.12, 0.15, { w: 5, color: mu }));
+WB.text('only space', 1180, 690, sp - 0.1, { align: 'center', size: 42, color: mu });
+SC.cross(1600, 680, 90, A('cache', "Don't") + 0.5, { w: 9 });
+MARK.hl(100, 200, 820, 230, A('changes.') + 0.1, { hold: 0.8, opacity: 0.15 });
+MARK.hl(1450, 570, 300, 220, sp + 0.4, { hold: 0.8, opacity: 0.3 });
+MARK.hl(200, 680, 520, 190, A('far') + 0.3, { hold: 0.6, opacity: 0.3 });   // the balance
+MARK.hl(560, 680, 260, 190, A('written,', 0) - 0.1, { hold: 0.6, opacity: 0.35 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const a = -6 * prog(t, fm + 0.3, 0.8, 'outBack');
+  BAL.setAttribute('transform', `rotate(${a.toFixed(2)} 450 800)`);
+}});
+</script></body></html>

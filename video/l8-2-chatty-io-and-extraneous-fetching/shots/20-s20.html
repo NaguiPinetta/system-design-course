@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: the document path has the same trap. A document cut into chunk cards; they go to the embedding
+// service one per call along the top lane (tokens, one at a time); the service accepts a batch, so the bottom
+// lane carries one bundle of all the chunks.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(301);
+const T = NARR.words('s20').duration, mu = SC.mu;
+DRAW.title('the document path', 0.2, { size: 60, y: 40 });
+DRAW.doc(110, 300, 200, 260, 0.5, { w: 6, lines: 3 });
+WB.text('document', 210, 580, 1.0, { align: 'center', size: 42 });
+const sd = A('same'), sn = A('Sending'), em = A('embedding'), op = A('one'), bt = A('batch.');
+WB.text('same trap', 960, 170, sd - 0.1, { align: 'center', size: 46, color: mu });
+// chunks
+const CH = [...Array(8)].map((_, k) => ({ x: 380, y: 270 + k * 50 }));
+CH.forEach((c, k) => { WB.rect(c.x, c.y, 130, 36, A('trap.') - 0.3 + k * 0.08, 0.2, { w: 4, amp: 0.4 });
+  WB.line(c.x + 14, c.y + 18, c.x + 90, c.y + 18, A('trap.') + k * 0.08, 0.1, { w: 3, color: mu }); });
+WB.arrow(320, 430, 370, 430, A('trap.') - 0.4, 0.2, { w: 5, head: 14 });
+WB.text('chunks', 445, 680, sn + 0.2, { align: 'center', size: 42 });
+// the embedding service
+SC.srv(1400, 330, null, em - 0.4, { sw: 320, sh: 220, w: 7 });
+WB.text('embedding service', 1560, 570, em, { align: 'center', size: 44 });
+// top lane: one per call
+WB.arrow(540, 380, 1390, 380, op - 0.3, 0.5, { w: 4, head: 16 });
+WB.text('one per call', 960, 310, op - 0.1, { align: 'center', size: 42 });
+const TOK = SC.token(null, 0.9);
+// bottom lane: a batch
+WB.arrow(540, 520, 1390, 520, bt - 0.4, 0.5, { w: 10, head: 28, color: 'var(--accent)' });
+WB.text('accepts a batch', 960, 560, A('accepts') - 0.1, { align: 'center', size: 46, cls: 'accent' });
+const BUN = WB.group(); BUN.style.opacity = 0;
+for (let k = 0; k < 5; k++) { const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  Object.entries({ x: -60 + k * 6, y: -40 + k * 8, width: 110, height: 30, rx: 3, fill: 'var(--ground)', stroke: 'var(--ink)', 'stroke-width': 4 }).forEach(([a, v]) => r.setAttribute(a, v)); BUN.appendChild(r); }
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // one chunk at a time, from the top of the stack
+  const a0 = op - 0.1;
+  if (t < a0) TOK.style.opacity = 0; else { const q = ((t - a0) / 0.7) % 1; SC.place(TOK, 560 + 800 * q, 380, Math.min(1, q * 10, (1 - q) * 10)); }
+  // the bundle travels once, then waits at the service
+  const b = prog(t, bt - 0.1, 1.2, 'inOutSine');
+  BUN.setAttribute("transform", `translate(${(600 + 680 * b).toFixed(1)} 450) scale(1.5)`); BUN.style.opacity = t > bt - 0.15 ? 1 : 0;
+}});
+</script></body></html>

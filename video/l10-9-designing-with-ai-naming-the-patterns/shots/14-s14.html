@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14 (cut from s13): checklist lines two to four. Right: a suggestion card tied by a string to a problem
+// from your list (tick), then a cost coin; then three simpler things that might do the job: an index (a table with a
+// pointer), a cache (a box with a bolt), a scheduled job (a clock on a calendar).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = L.mu, F = S9.fader();
+S9.clipboard(-3, 1, { skip: [1, 2, 3], quick: true });
+const t2 = A('Does', 9) - 0.2, t3 = A('Could') - 0.2;
+const LS = [S9.clipLine(1, 0.3, A('list?') + 0.1), S9.clipLine(2, t2, A('cost?') + 0.1), S9.clipLine(3, t3, A('job?', 20) + 0.1)];
+const OFF = [t2, t3, T - 0.8];
+// the suggestion card and its problem
+const sg = A('suggestion') - 0.3;
+WB.rect(900, 180, 320, 130, sg, 0.4, { w: 6 });
+WB.text('suggestion', 1060, 214, sg + 0.2, { align: 'center', size: 42 });
+const pb = A('problem') - 0.3;
+WB.path('M1226 245 Q1290 210 1350 245', pb, 0.3, { w: 4, color: mu });
+WB.rect(1355, 200, 210, 90, pb + 0.2, 0.35, { w: 6 });
+WB.text('problem', 1460, 222, pb + 0.4, { align: 'center', size: 40 });
+DRAW.tick(1590, 240, A('list?') - 0.2, { w: 7 });
+const co = A('cost?') - 0.4;
+WB.path('M1226 280 Q1300 350 1680 260', co, 0.35, { w: 4, color: mu });
+SC.coin(1720, 245, 36, co + 0.3, { w: 6 });
+WB.text('cost', 1720, 296, co + 0.5, { align: 'center', size: 38, color: mu });
+// something simpler
+const sm = A('simpler') - 0.3;
+WB.text('simpler?', 1340, 400, sm, { align: 'center', size: 50 });
+const ix = A('index,') - 0.3, IX = [1000, 1340, 1680];
+WB.rect(IX[0] - 80, 540, 160, 150, ix, 0.35, { w: 6 });
+[0, 1, 2].forEach((k) => WB.line(IX[0] - 60, 580 + k * 40, IX[0] + 20, 580 + k * 40, ix + 0.3 + k * 0.06, 0.1, { w: 4, color: mu }));
+WB.arrow(IX[0] + 90, 620, IX[0] + 40, 620, ix + 0.5, 0.15, { w: 5, head: 14 });
+WB.text('index', IX[0], 710, ix + 0.2, { align: 'center', size: 42 });
+const ca = A('cache,') - 0.3;
+WB.rect(IX[1] - 80, 540, 160, 150, ca, 0.35, { w: 6 });
+S9.bolt(IX[1], 615, 0.9, ca + 0.3, { w: 6 });
+WB.text('cache', IX[1], 710, ca + 0.2, { align: 'center', size: 42 });
+const sj = A('scheduled') - 0.3;
+S9.calendar(IX[2] - 80, 550, 160, 140, sj, { w: 6 });
+DRAW.clock(IX[2] + 125, 560, 36, sj + 0.3, { w: 5 });
+WB.text('scheduled job', IX[2], 710, sj + 0.2, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(880, 520, 940, 250, A('job?', 20) + 0.2, { hold: 0.6, opacity: 0.12, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); LS.forEach((l, i) => S9.lineOut(l, t, OFF[i])); }});
+</script></body></html>

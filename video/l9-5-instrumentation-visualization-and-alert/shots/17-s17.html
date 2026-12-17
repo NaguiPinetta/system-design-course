@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: rule two: page a person only when action is needed now; otherwise a ticket for working hours.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration; MARK.T = T; const mu = S.mu;
+S.rules(1, A('Page') - 0.3);
+// the alert, forking two ways
+S.bell(260, 470, 1.3, A('action') - 0.4, { w: 7 });
+// page: a phone buzzes, a person comes
+const pg = A('Page');
+S.phone(980, 160, 130, 220, pg - 0.3, { w: 7 });
+WB.text('page', 1045, 400, pg + 0.1, { align: 'center', size: 60, cls: 'accent' });
+DRAW.person(1320, 400, A('person') - 0.2, { s: 1.1 });
+const nw = A('now.');
+WB.arrow(380, 420, 900, 270, A('needed') - 0.3, 0.5, { w: 6, head: 22 });
+WB.text('needed now?', 560, 230, A('needed') - 0.1, { align: 'center', size: 48 });
+DRAW.tick(800, 230, nw, { w: 8 });
+// ticket: it can wait, working hours
+const wt = A('wait,');
+WB.arrow(380, 540, 900, 680, wt - 0.3, 0.5, { w: 6, head: 22 });
+WB.text('can wait', 560, 660, wt - 0.1, { align: 'center', size: 48 });
+const tk = A('ticket');
+S.ticket(950, 610, 320, 150, tk - 0.2, { w: 7 });
+WB.text('ticket', 1150, 652, tk + 0.2, { align: 'center', size: 52 });
+const wh = A('working');
+WB.circle(1460, 690, 40, wh - 0.2, 0.3, { w: 6 });
+[...Array(8)].forEach((_, k) => { const a = k * Math.PI / 4; WB.line(1460 + 56 * Math.cos(a), 690 + 56 * Math.sin(a), 1460 + 76 * Math.cos(a), 690 + 76 * Math.sin(a), wh + 0.1 + k * 0.04, 0.1, { w: 5 }); });
+WB.text('working hours', 1560, 660, wh + 0.2, { size: 48 });
+const MK = WB.group();
+MARK.hl(1240, 180, 180, 240, A('person') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(160, 380, 200, 200, A('action'), { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(440, 640, 260, 90, A('wait,') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(940, 600, 340, 170, A('ticket') + 0.4, { hold: 0.3, opacity: 0.4, parent: MK });
+MARK.hl(940, 600, 340, 170, A('hours.') + 0.2, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(960, 150, 460, 300, nw + 0.3, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

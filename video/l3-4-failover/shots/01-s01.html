@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the clinic with one receptionist; she's ill, the phone rings out, nobody can book; a second person.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu;
+const F = SC.fader();
+// the clinic building: walls, roof, a cross sign
+const B = F.group();
+WB.poly([[240, 300], [960, 110], [1680, 300]], 0.15, 0.7, B.o({ w: 7, amp: 1.5 }));
+WB.poly([[300, 284], [300, 860], [1620, 860], [1620, 284]], 0.3, 0.8, B.o({ w: 7 }));
+const cr = A('clinic', 0) - 0.1;
+WB.rect(910, 170, 100, 100, cr - 0.2, 0.4, B.o({ w: 5 }));
+WB.line(960, 188, 960, 252, cr + 0.1, 0.2, B.o({ w: 9, color: 'var(--accent)' })); WB.line(928, 220, 992, 220, cr + 0.25, 0.2, B.o({ w: 9, color: 'var(--accent)' }));
+B.text('clinic', 440, 316, cr + 0.2, { align: 'center', size: 48 });
+// the receptionist behind the front desk (fades when she is ill)
+const R = F.group(A('rings') - 0.3, 0);
+const r0 = A('one') - 0.1;
+SC.person(640, 800, r0, R.o({ s: 1.2, w: 7 }));
+R.text('receptionist', 640, 510, A('receptionist.') + 0.1, { align: 'center', size: 42, color: mu });
+// ill: a thermometer and a red face
+const il = A('ill,') - 0.2;
+WB.line(664, 624, 734, 650, il, 0.25, R.o({ w: 6 })); WB.circle(742, 654, 9, il + 0.2, 0.15, R.o({ w: 5 }));
+const ill = R.text('ill', 470, 600, il + 0.2, { size: 44 });
+// the desk front panel hides her legs
+const D = F.group();
+const dk = WB.rect(780, 640, 640, 160, r0 - 0.4, 0.6, D.o({ w: 7 })); dk.setAttribute('fill', 'var(--ground)');
+D.text('front desk', 1100, 690, r0 + 0.3, { align: 'center', size: 40, color: mu });
+// phone on the desk, ringing out
+SC.phone(1310, 596, A('receptionist.') + 0.5, D.o());
+const rg = A('rings'); const ring1 = F.group(A('second') + 0.3, 0);
+SC.rings(1310, 596, rg - 0.1, ring1.o({ color: 'var(--accent)' }));
+const ring2 = F.group(A('nobody') + 0.2, 0); SC.rings(1310, 596, rg + 0.5, ring2.o({ color: 'var(--accent)' }));
+// nobody can book: the appointment book, crossed
+const bk = A('book');
+SC.book(960, 560, 150, 76, A('nobody') - 0.1, D.o({ lines: 2 }));
+const X = F.group(A('second') + 0.3, 0); DRAW.cross(1035, 598, 46, bk + 0.1, X.o({ w: 9 }));
+// an empty desk: dashed outline where she stood
+const E = F.group(A('trains') - 0.2, 0);
+WB.circle(640, 647, 31, A('out,') - 0.2, 0.3, E.o({ w: 4, color: mu }));
+SC.dashLine(640, 680, 640, 780, A('out,') - 0.1, 0.4, E.o({ w: 4, color: mu }));
+E.text('?', 700, 540, A('out,') + 0.2, { size: 60, color: mu, dur: 0.2 });
+// a caller outside the desk with a question bubble
+const C = F.group(A('trains') - 0.2, 0);
+SC.person(1530, 800, A('nobody') - 0.3, C.o({ s: 0.8 }));
+SC.bubble(1450, 420, 150, 100, A('can') - 0.1, C.o({ w: 5 }));
+C.text('?', 1525, 430, A('book') - 0.2, { align: 'center', size: 64, dur: 0.2 });
+// the second person, trained
+const s2 = A('second');
+SC.person(640, 800, A('trains') - 0.1, { s: 1.2, w: 7, parent: B.g });
+B.text('second person', 640, 510, s2 + 0.1, { align: 'center', size: 42 });
+SC.book(360, 640, 150, 76, A('trains') + 0.3, B.o({ lines: 2 }));
+WB.arrow(520, 680, 580, 680, A('trains') + 0.7, 0.4, B.o({ w: 5, head: 18 }));
+B.text('trained', 435, 730, A('trains') + 0.6, { align: 'center', size: 40, color: mu });
+// someone can book again: a tick by the book
+DRAW.tick(1130, 560, s2 + 0.9, B.o({ color: 'var(--ink)' }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-29 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(440, 480, 420, 400, A('ill,', 0) - 0.2, { opacity: 0.3, parent: MK });   // she's ill: the receptionist
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  ill.style.opacity = R.g.style.opacity;
+}});
+</script></body></html>

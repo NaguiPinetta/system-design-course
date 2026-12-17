@@ -1,0 +1,568 @@
+1
+00:00:00,600 --> 00:00:02,460
+Think about three ways news
+
+2
+00:00:02,260 --> 00:00:03,760
+can travel around an office.
+
+3
+00:00:05,367 --> 00:00:06,947
+The first is a rumour.
+
+4
+00:00:07,677 --> 00:00:09,037
+Someone mentions it at lunch.
+
+5
+00:00:09,974 --> 00:00:11,034
+Some people hear it,
+
+6
+00:00:11,114 --> 00:00:13,154
+some don't, and nobody checks.
+
+7
+00:00:14,108 --> 00:00:17,028
+That's fine for “there's cake in the kitchen”.
+
+8
+00:00:17,890 --> 00:00:19,630
+If you miss it, nothing breaks.
+
+9
+00:00:21,267 --> 00:00:22,807
+The second is a newsletter.
+
+10
+00:00:23,734 --> 00:00:25,534
+It goes out to everyone and
+
+11
+00:00:25,334 --> 00:00:26,714
+arrives over the next hour.
+
+12
+00:00:27,492 --> 00:00:30,372
+For a while, some people know and some don't.
+
+13
+00:00:31,090 --> 00:00:32,810
+But in the end, everyone knows.
+
+14
+00:00:34,333 --> 00:00:35,753
+The third is a meeting.
+
+15
+00:00:36,651 --> 00:00:38,471
+Nobody leaves until everyone
+
+16
+00:00:38,271 --> 00:00:39,651
+has heard and confirmed.
+
+17
+00:00:40,604 --> 00:00:41,324
+It's slow.
+
+18
+00:00:41,644 --> 00:00:43,624
+It's impossible if someone can't attend.
+
+19
+00:00:44,471 --> 00:00:45,351
+But when it ends,
+
+20
+00:00:45,451 --> 00:00:47,731
+everyone knows exactly the same thing.
+
+21
+00:00:49,133 --> 00:00:51,833
+Those are the three main consistency patterns.
+
+22
+00:00:52,819 --> 00:00:54,519
+Promises a system makes about
+
+23
+00:00:54,319 --> 00:00:56,279
+what you see after data changes.
+
+24
+00:00:57,900 --> 00:00:59,880
+The rumour is weak consistency.
+
+25
+00:01:00,933 --> 00:01:03,973
+After a change, a read may or may not see it.
+
+26
+00:01:04,800 --> 00:01:06,320
+The system makes no promise,
+
+27
+00:01:06,580 --> 00:01:08,800
+and doesn't try very hard to catch up.
+
+28
+00:01:09,582 --> 00:01:10,502
+That sounds useless,
+
+29
+00:01:10,862 --> 00:01:13,402
+but it fits data where only right now matters.
+
+30
+00:01:14,377 --> 00:01:15,517
+A live view counter.
+
+31
+00:01:15,857 --> 00:01:17,117
+The position of someone's
+
+32
+00:01:16,917 --> 00:01:18,557
+cursor in a shared document.
+
+33
+00:01:19,405 --> 00:01:20,265
+A video call,
+
+34
+00:01:20,565 --> 00:01:22,485
+where a dropped moment is simply skipped.
+
+35
+00:01:23,365 --> 00:01:25,245
+Old values are worthless anyway.
+
+36
+00:01:26,867 --> 00:01:29,067
+The newsletter is eventual consistency.
+
+37
+00:01:30,124 --> 00:01:31,024
+After a change,
+
+38
+00:01:31,224 --> 00:01:33,124
+reads may return old data for a while.
+
+39
+00:01:33,956 --> 00:01:35,576
+But if no new changes arrive,
+
+40
+00:01:35,876 --> 00:01:37,636
+all the copies will eventually agree.
+
+41
+00:01:38,450 --> 00:01:40,630
+The system copies changes in the background,
+
+42
+00:01:40,730 --> 00:01:41,870
+usually quickly.
+
+43
+00:01:42,763 --> 00:01:44,603
+This is how A P systems behave,
+
+44
+00:01:44,903 --> 00:01:46,363
+the ones from the last lesson.
+
+45
+00:01:47,129 --> 00:01:48,689
+They stay available during trouble,
+
+46
+00:01:48,489 --> 00:01:50,009
+and catch up afterwards.
+
+47
+00:01:51,036 --> 00:01:53,936
+Most search indexes and caches work this way.
+
+48
+00:01:55,333 --> 00:01:57,513
+Two cautions about the word “eventually”.
+
+49
+00:01:59,300 --> 00:02:01,080
+First, it doesn't say how long.
+
+50
+00:02:01,930 --> 00:02:03,670
+A few milliseconds and a few
+
+51
+00:02:03,470 --> 00:02:05,050
+hours are both eventual.
+
+52
+00:02:05,891 --> 00:02:08,571
+So a good requirement adds a number.
+
+53
+00:02:09,385 --> 00:02:10,185
+Something like:
+
+54
+00:02:09,985 --> 00:02:11,585
+within fifteen minutes,
+
+55
+00:02:11,385 --> 00:02:13,705
+for ninety-five changes out of a hundred.
+
+56
+00:02:15,167 --> 00:02:16,787
+Second, during the lag,
+
+57
+00:02:16,967 --> 00:02:18,187
+strange things can happen.
+
+58
+00:02:19,056 --> 00:02:20,756
+Two people asking at the same
+
+59
+00:02:20,556 --> 00:02:22,376
+moment can see different answers.
+
+60
+00:02:23,339 --> 00:02:25,099
+And one person refreshing the page
+
+61
+00:02:24,899 --> 00:02:26,959
+can see a change appear, disappear,
+
+62
+00:02:27,279 --> 00:02:28,119
+and appear again,
+
+63
+00:02:28,359 --> 00:02:30,459
+if their requests land on different copies.
+
+64
+00:02:32,067 --> 00:02:33,767
+The meeting is strong consistency.
+
+65
+00:02:34,822 --> 00:02:37,542
+Once a change is confirmed, every read sees it.
+
+66
+00:02:38,231 --> 00:02:40,631
+All copies behave as if there were only one.
+
+67
+00:02:41,466 --> 00:02:43,726
+To do that, the system only confirms
+
+68
+00:02:43,526 --> 00:02:45,686
+a change after enough copies have it,
+
+69
+00:02:46,026 --> 00:02:48,586
+or it sends every read to the one copy
+
+70
+00:02:48,386 --> 00:02:50,286
+that is guaranteed to be current.
+
+71
+00:02:51,800 --> 00:02:52,900
+The cost is real.
+
+72
+00:02:53,240 --> 00:02:54,540
+Changes take longer,
+
+73
+00:02:54,340 --> 00:02:56,380
+because they wait for confirmations.
+
+74
+00:02:57,275 --> 00:02:58,675
+And during a network partition,
+
+75
+00:02:58,915 --> 00:03:00,975
+some requests have to be refused.
+
+76
+00:03:01,972 --> 00:03:04,432
+That is the C P behaviour from the last lesson.
+
+77
+00:03:05,867 --> 00:03:07,867
+Now, there's a useful middle ground.
+
+78
+00:03:08,764 --> 00:03:11,164
+Often, what people actually need is
+
+79
+00:03:10,964 --> 00:03:12,544
+narrower than strong consistency.
+
+80
+00:03:13,439 --> 00:03:14,279
+They need this:
+
+81
+00:03:14,339 --> 00:03:16,859
+after I change something, I see my change.
+
+82
+00:03:17,730 --> 00:03:19,290
+Other people can see it a bit later.
+
+83
+00:03:19,970 --> 00:03:20,790
+That's fine.
+
+84
+00:03:22,333 --> 00:03:24,393
+This is called read your own writes.
+
+85
+00:03:25,334 --> 00:03:26,774
+It avoids the most confusing
+
+86
+00:03:26,574 --> 00:03:28,634
+moment of eventual consistency.
+
+87
+00:03:29,486 --> 00:03:32,186
+“I just saved it, and it's gone!” And it costs
+
+88
+00:03:31,986 --> 00:03:33,966
+much less than making everything strong.
+
+89
+00:03:34,866 --> 00:03:36,546
+One way to do it is to send a
+
+90
+00:03:36,346 --> 00:03:38,206
+person's reads to the same copy
+
+91
+00:03:38,006 --> 00:03:39,126
+their change went to,
+
+92
+00:03:38,926 --> 00:03:40,926
+for a short while after they make it.
+
+93
+00:03:42,267 --> 00:03:44,907
+So which patterns fit our pipeline?
+
+94
+00:03:47,133 --> 00:03:49,333
+First, notice that our pipeline is
+
+95
+00:03:49,133 --> 00:03:50,753
+eventually consistent by nature.
+
+96
+00:03:51,627 --> 00:03:53,827
+A change in a source has to be fetched,
+
+97
+00:03:53,787 --> 00:03:56,587
+cleaned, chunked, embedded and indexed.
+
+98
+00:03:57,273 --> 00:03:58,453
+Every step takes time.
+
+99
+00:03:58,793 --> 00:04:00,853
+So the question isn't whether there's a lag.
+
+100
+00:04:01,692 --> 00:04:03,112
+It's how long the lag is,
+
+101
+00:04:02,912 --> 00:04:04,992
+and where we need something stronger.
+
+102
+00:04:06,567 --> 00:04:08,627
+For content search, eventual is right,
+
+103
+00:04:08,747 --> 00:04:09,807
+with a number attached.
+
+104
+00:04:10,680 --> 00:04:13,180
+For example, a changed document is
+
+105
+00:04:12,980 --> 00:04:14,460
+searchable within thirty minutes,
+
+106
+00:04:14,260 --> 00:04:16,780
+for ninety-five changes out of a hundred.
+
+107
+00:04:17,606 --> 00:04:18,846
+Those are example values.
+
+108
+00:04:19,266 --> 00:04:20,786
+Agree yours with the team.
+
+109
+00:04:22,233 --> 00:04:24,213
+For someone who just uploaded a document,
+
+110
+00:04:24,733 --> 00:04:25,913
+read your own writes.
+
+111
+00:04:26,866 --> 00:04:28,426
+They'll search for it straight away,
+
+112
+00:04:28,226 --> 00:04:30,086
+and expect to find it.
+
+113
+00:04:30,816 --> 00:04:33,296
+At the very least, show it as “processing”,
+
+114
+00:04:33,576 --> 00:04:34,796
+with an expected time.
+
+115
+00:04:36,267 --> 00:04:39,607
+For permissions, strong, or very close to it.
+
+116
+00:04:40,281 --> 00:04:42,821
+The check “may this person read this document?”
+
+117
+00:04:43,021 --> 00:04:44,981
+should use current data at
+
+118
+00:04:44,781 --> 00:04:45,761
+the moment of answering.
+
+119
+00:04:46,674 --> 00:04:48,714
+A common design keeps content in
+
+120
+00:04:48,514 --> 00:04:50,294
+an eventually consistent index,
+
+121
+00:04:50,494 --> 00:04:52,634
+but checks permissions against an up-to-date
+
+122
+00:04:52,734 --> 00:04:54,994
+source before showing any result.
+
+123
+00:04:56,500 --> 00:04:58,340
+And for a live counter on a dashboard,
+
+124
+00:04:58,600 --> 00:05:00,560
+weak is perfectly fine.
+
+125
+00:05:02,067 --> 00:05:03,787
+One more case is worth noticing.
+
+126
+00:05:04,620 --> 00:05:07,120
+When an ingestion job is claimed by a worker,
+
+127
+00:05:07,500 --> 00:05:09,260
+two workers must never both
+
+128
+00:05:09,060 --> 00:05:10,360
+believe they claimed it.
+
+129
+00:05:11,162 --> 00:05:12,922
+Otherwise the same document
+
+130
+00:05:12,722 --> 00:05:13,982
+gets processed twice.
+
+131
+00:05:14,984 --> 00:05:16,824
+That needs strong consistency,
+
+132
+00:05:17,164 --> 00:05:19,244
+and we'll come back to it when we study queues.
+
+133
+00:05:20,933 --> 00:05:22,273
+Here's a question for your team.
+
+134
+00:05:23,112 --> 00:05:25,772
+What is our real lag today, from a change in
+
+135
+00:05:25,572 --> 00:05:27,872
+a source to that change being searchable?
+
+136
+00:05:28,652 --> 00:05:29,952
+Has anyone measured it?
+
+137
+00:05:30,172 --> 00:05:31,792
+If not, that's worth doing
+
+138
+00:05:31,592 --> 00:05:33,372
+before anyone promises a number.
+
+139
+00:05:34,833 --> 00:05:36,153
+Next, we look at what
+
+140
+00:05:35,953 --> 00:05:37,473
+happens when a server fails,
+
+141
+00:05:37,273 --> 00:05:39,433
+and how a system switches to a copy:
+
+142
+00:05:39,793 --> 00:05:40,353
+failover.
+

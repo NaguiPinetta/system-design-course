@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s15: writing the error list forces decisions: identity missing -> refuse, never search everything.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(1515);
+const T = NARR.words('s15').duration, mu = 'var(--muted)';
+// the error list: a page
+const wr = A('writing');
+WB.poly([[140, 160], [520, 160], [580, 220], [580, 700], [140, 700], [140, 160]], wr - 0.6, 0.9, { w: 6 });
+WB.poly([[520, 160], [520, 220], [580, 220]], wr + 0.3, 0.2, { w: 4 });
+S.warn(210, 250, 0.6, A('error') - 0.2, { w: 5, color: 'var(--accent)' });
+WB.text('errors', 260, 222, A('error'), { size: 48, cls: 'accent' });
+WB.line(170, 316, 550, 316, A('list') - 0.1, 0.3, { w: 3, color: mu });
+[440, 540, 640].forEach((y, k) => WB.line(180, y, k === 2 ? 420 : 520, y, A('list') + 0.1 + k * 0.15, 0.25, { w: 4, color: mu }));
+// forces real decisions: a fork
+const dc = A('decisions.');
+WB.arrow(600, 400, 760, 400, A('forces') - 0.1, 0.35, { w: 6, head: 22 });
+WB.poly([[880, 300], [980, 400], [880, 500], [780, 400]], dc - 0.3, 0.6, { w: 6, closed: true, amp: 0.8 });
+WB.text('?', 880, 362, A('example:'), { align: 'center', size: 56, dur: 0.15 });
+// the example, written on the list
+const im = A('identity');
+WB.fill(150, 336, 420, 74, A('user\'s') - 0.3, 0.6, 'var(--tint)', { opacity: 0.3 });
+WB.text('identity missing', 180, 344, A('user\'s') - 0.1, { size: 44, cps: 22 });
+WB.text('identity missing?', 880, 520, im + 0.2, { align: 'center', size: 40, color: mu });
+// refuse
+const rf = A('refuse.');
+WB.arrow(990, 380, 1180, 250, rf - 0.3, 0.35, { w: 6, head: 22 });
+WB.circle(1260, 230, 50, rf - 0.1, 0.4, { w: 6 }); WB.line(1226, 230, 1294, 230, rf + 0.2, 0.2, { w: 9 });
+WB.text('refuse', 1340, 190, rf, { size: 60 });
+DRAW.tick(1560, 206, rf + 0.5, { w: 8 });
+// don't search everything
+const se = A('search');
+WB.arrow(990, 420, 1180, 560, A('Don\'t') - 0.2, 0.35, { w: 6, head: 22 });
+DRAW.docs(1220, 560, 70, 86, 3, se - 0.4, { w: 4 });
+S.magnifier(1300, 590, 34, se - 0.1, { w: 6 });
+WB.text('search everything', 1380, 556, se + 0.1, { size: 52, cps: 22 });
+DRAW.cross(1300, 600, 70, A('everything.') + 0.1, { w: 10, color: 'var(--accent)' });
+// the value of thinking in contracts
+const vl = A('value');
+WB.text('the value of thinking in contracts', 960, 760, vl - 0.2, { align: 'center', size: 56, cps: 24 });
+WB.line(560, 840, 1360, 840, A('contracts.') + 0.2, 0.6, { w: 6, color: mu });
+// pointer tints on the things the voice names (keep the picture moving)
+MARK.T = T;
+MARK.hl(770, 290, 220, 220, A('decisions.') + 0.4);              // a real decision
+MARK.hl(1210, 520, 560, 140, A('everything.') + 0.5);           // don't search everything
+MARK.hl(1200, 170, 420, 120, A('That', 20));                         // refuse: that is the value
+MARK.hl(440, 750, 1040, 70, A('contracts.') + 0.4);              // thinking in contracts
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s22: in your design document, list every task that must happen exactly once, and what makes sure it does.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(122);
+const T = NARR.words('s22').duration, mu = 'var(--muted)';
+DRAW.doc(400, 100, 1120, 770, 0.3, { lines: 0, w: 7 });
+WB.text('design document', 940, 120, A('design') - 0.1, { align: 'center', size: 56, cps: 24 });
+// the table
+WB.text('task', 680, 236, A('list') - 0.1, { align: 'center', size: 50 });
+WB.text('exactly once', 680, 296, A('exactly') - 0.2, { align: 'center', size: 42, cls: 'accent' });
+WB.text('what makes sure', 1140, 240, A('what') - 0.2, { align: 'center', size: 46, cps: 26 });
+WB.line(500, 366, 1420, 366, A('every') - 0.1, 0.4, { w: 5 });
+WB.line(930, 230, 930, 820, A('every') + 0.1, 0.4, { w: 4, color: mu });
+const RY = [440, 580, 720];
+RY.forEach((y, i) => WB.line(540, y, 840 - i * 50, y, A('task') - 0.1 + i * 0.15, 0.3, { w: 6, color: mu }));
+// what makes sure: the torch, a lock per run, a queue
+const TO = L.torch(null, A('makes') - 0.2, { w: 6, beam: 120 }); L.tplace(TO, 1100, RY[0], 0, 0.9);
+SC.padlock(1100, RY[1] + 6, 0.8, A('sure') - 0.2, { w: 5 });
+SC.queueBox(1030, RY[2] - 34, 160, 68, A('it') - 0.15, { d: 0.6 });
+RY.forEach((y, i) => SC.tick(1300, y, A('does.') + 0.2 + i * 0.25, { w: 7 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(960, 380, 460, 420, A('does.') + 0.4, { hold: 0.4, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  TO.beam.style.opacity = (0.5 * prog(t, A('makes') + 0.3, 0.3)).toFixed(3);
+}});
+</script></body></html>

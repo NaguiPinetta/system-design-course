@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: the problem. Competing workers break order. Document 42: create, edit, delete arrive in order, go to
+// three workers; the delete finishes first and the create last, so the document is back in the index.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(315);
+const T = NARR.words('s15').duration, mu = SC.mu, ac = 'var(--accent)', F = SC.fader();
+S10.strip(0.1, 0);
+// queue, three workers, the index
+const QX = 400, QW = 600, QY = 440, QH = 100, QM = QY + QH / 2;
+SC.queueBox(0.4, { x: QX, y: QY, w: QW, h: QH, label: 'queue', size: 42 });
+const WX = 1170, WY = [270, 440, 610], WW = 190, WH = 90, cw = A('Competing');
+WY.forEach((y, k) => { S10.worker(WX, y, WW, WH, cw - 0.2 + k * 0.2, { w: 6 });
+  WB.arrow(QX + QW + 8, QM, WX - 10, y + WH / 2, cw + k * 0.2, 0.3, { w: 5, head: 16 }); });
+WB.text('competing workers', WX + WW / 2, 170, cw + 0.2, { align: 'center', size: 42 });
+WB.text('break order', 700, 330, A('break') - 0.1, { align: 'center', size: 46 });
+const BO = F.group(A('Picture') - 0.2, 0, 0.4); BO.k(document.querySelectorAll('.wb-text')[document.querySelectorAll('.wb-text').length - 1]);
+DRAW.db(1690, 400, 230, 110, cw + 0.9, { w: 6 });
+WB.text('index', 1690, 560, cw + 1.3, { align: 'center', size: 44 });
+// document 42
+const dd = A('document');
+DRAW.doc(110, 180, 100, 120, dd - 0.2, { w: 6 });
+WB.text('doc 42', 160, 316, A('forty-two.') - 0.1, { align: 'center', size: 44 });
+// three messages, in order, with their times
+const M = [['create', A('Created'), '9 o\'clock'], ['edit', A('Edited'), 'a minute later'], ['delete', A('Deleted'), 'a minute after']];
+const TL = [420, 680, 940], TLY = 232, TG = WB.group();
+const TT = F.group(A('Three') + 0.2, 0, 0.4);
+M.forEach(([w, t0, tm], k) => TT.text(tm, TL[k], TLY + 46, t0 + 0.4, { align: 'center', size: 38, color: mu }));
+const tags = M.map(([w], k) => L3.tag(TG, w, { size: 38, color: k === 2 ? 'var(--ink)' : undefined }));
+// timings: into the queue, to the workers, finishing (delete first, edit, create last)
+const tq = A('Three'), tw = A('three', 24), fD = A('delete') + 0.2, fE = A('and the create'), fC = A('create') + 0.3;
+const QP = [880, 700, 520], IX = 1690, IY = 455;
+const keys = (k) => { const [, t0] = M[k], wy = WY[k] + WH / 2, fin = [fC, fE, fD][k];
+  return [[t0 - 0.1, TL[k], TLY, 0], [t0 + 0.15, TL[k], TLY, 1], [tq + k * 0.15, TL[k], TLY, 1], [tq + 0.6 + k * 0.15, QP[k], QM, 1],
+    [tw - 0.2 + k * 0.2, QP[k], QM, 1], [tw + 0.4 + k * 0.2, WX + WW / 2, wy, 1], [fin - 0.5, WX + WW / 2, wy, 1], [fin + 0.3, IX, IY, 1], [fin + 0.6, IX, IY, 0]]; };
+const K = [0, 1, 2].map(keys);
+WB.text('first', WX + WW + 30, WY[2] + 20, fD - 0.2, { size: 42 });
+WB.text('last', WX + WW + 30, WY[0] + 20, fC - 0.4, { size: 42 });
+// the document is back in the index
+const bk = A('back');
+DRAW.doc(1650, 420, 80, 96, bk - 0.4, { w: 6, color: ac });
+WB.text('back again', 1690, 620, bk + 0.1, { align: 'center', size: 44, cls: 'accent' });
+WB.text('but it was deleted', 1610, 700, A('Even') - 0.1, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1560, 360, 260, 220, A('deleted it.') + 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  tags.forEach((g, k) => SC.track(g, K[k], t));
+} });
+</script></body></html>

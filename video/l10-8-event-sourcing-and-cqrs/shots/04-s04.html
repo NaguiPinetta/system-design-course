@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s04: continues s03 (cut). CQRS fades; the event log moves to the centre and grows.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(303);
+const T = NARR.words('s04').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// s03's end state, redrawn in the first 0.5 s
+const TI = F.group(0.6);
+TI.text('two patterns', 960, 60, 0, { align: 'center', size: 72, dur: 0.3 });
+WB.line(960 - 172, 146, 960 + 172, 146, 0.2, 0.3, TI.o({ w: 5, color: mu }));
+const R = F.group(0.6);
+SC.dashRect(110, 250, 800, 520, 0, 0.4, { w: 5, color: mu, parent: R.g });
+SC.dashRect(1010, 250, 800, 520, 0, 0.4, { w: 5, color: mu, parent: R.g });
+SC.miniCQRS(1120, 300, 0.05, { w: 6, d: 0.4, parent: R.g }).forEach(R.k);
+R.k(WB.text('CQRS', 1410, 640, 0.2, { align: 'center', size: 64, dur: 0.3 }));
+const L = F.group();
+SC.miniLog(170, 380, 0, { w: 6, d: 0.4, parent: L.g });
+const lab = L.k(WB.text('event sourcing', 510, 640, 0.1, { align: 'center', size: 64, dur: 0.4 }));
+// the log moves to the centre and grows; an underline under its name
+const mv = A('sourcing') - 0.3;
+WB.line(680, 760, 1160, 760, mv + 1.3, 0.5, { w: 8, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(560, 300, 800, 260, mv + 1.7, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const p = prog(t, mv, 1.2, 'inOutCubic'), s = 1 + 0.35 * p, cx = 510 + 450 * p, cy = 425 - 20 * p;
+  L.g.setAttribute('transform', `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${s.toFixed(3)}) translate(-510 -425)`);
+  lab.style.translate = `${(450 * p).toFixed(1)}px ${(20 * p).toFixed(1)}px`; lab.style.scale = (1 + 0.2 * p).toFixed(3);
+} });
+</script></body></html>

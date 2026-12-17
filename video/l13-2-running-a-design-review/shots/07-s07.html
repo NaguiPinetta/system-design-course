@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s07: the note-taker writes down every finding in the words agreed in the room; not the author (thinking, not typing).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(107);
+const T = NARR.words('s07').duration, mu = SC.mu, ac = SC.ac, F = SC.fader();
+// the seats: author and reviewers dimmed, note-taker in ink, decider grey
+const AUd = F.group(-1, 0.45, 0.01), DIM = F.group(0.3, 0.45, 0.6), SEATS = F.group(-1, 0.4, 0.01), PH = F.group(-1, 0.4, 0.01).then(A('note-taker') - 0.3, 0, 0.3);
+SC.seat(AUd, 0, -1.5, { d: 0.3 }); SC.seat(DIM, 1, -1.5, { d: 0.3 }); DIM.text('2 to 4', 735, 140, -1, { align: 'center', size: 50, dur: 0.3 });
+SC.seat(PH, 2, -1.5, { muted: true }); SC.seat(SEATS, 3, -1.5, { muted: true });
+WB.line(90, 470, 1830, 470, -1, 0.3, { w: 4, color: mu });
+const NT = F.group();
+SC.seat(NT, 2, A('note-taker') - 0.2, { tl: A('note-taker') + 0.2 });
+// every finding, written down
+const cx = 160, cy = 540, cw = 440, ch = 320;
+const ys = SC.clipboard(cx, cy, cw, ch, 4, A('writes') - 0.4, { w: 6, lines: false });
+const tf = A('finding,');
+ys.forEach((y, k) => WB.line(cx + 90, y, cx + cw - (k % 2 ? 90 : 40), y, tf - 0.5 + k * 0.3, 0.3, { w: 5 }));
+// in the words agreed in the room
+const tw = A('words');
+SC.bubble(720, 540, 200, 110, tw - 0.3, { w: 5 });
+SC.bubble(960, 540, 200, 110, tw - 0.1, { w: 5, right: true });
+[0, 1].forEach((k) => { WB.line(750 + k * 240, 580, 880 + k * 240, 580, tw + 0.1 + k * 0.15, 0.15, { w: 4 }); WB.line(750 + k * 240, 612, 840 + k * 240, 612, tw + 0.2 + k * 0.15, 0.15, { w: 4 }); });
+SC.tick(1000 - 60, 730, A('agreed') + 0.1, { w: 7 });
+WB.text('agreed', 1040, 700, A('agreed'), { size: 44 });
+SC.arc(820, 760, cx + cw + 20, ys[0] + 10, 60, A('room.') - 0.2, 0.5, { w: 5 });
+// not the author: thinking, not typing
+const tn = A('Not');
+SC.person(1450, 820, tn - 0.3, { s: 1.0 });
+WB.text('author', 1450, 828, A('author.') - 0.2, { align: 'center', size: 42, color: mu });
+SC.pencil(1290, 790, 0.7, tn, { w: 5 });
+SC.cross(1340, 754, 46, A('author.') + 0.1, { w: 8, color: ac });
+SC.thought(1640, 590, 120, 70, 1490, 640, A('thinking,') - 0.3, { w: 5 });
+WB.rect(1570, 568, 50, 40, A('thinking,'), 0.2, { w: 4 }); WB.rect(1670, 568, 50, 40, A('thinking,') + 0.15, 0.2, { w: 4 });
+WB.arrow(1624, 588, 1664, 588, A('thinking,') + 0.3, 0.15, { w: 4, head: 10 });
+const tt = A('typing.');
+const lp = DRAW.laptop(1600, 730, 140, 80, tt - 0.6, { w: 5 });
+SC.cross(1670, 780, 60, tt, { w: 8, color: ac });
+MARK.T = T; const MK = WB.group();
+SC.tint(700, 520, 500, 250, A('room.') + 0.4, MK);
+SC.tint(1250, 560, 320, 300, A('author.') + 0.6, MK);
+MARK.hl(cx - 10, cy - 30, cw + 20, ch + 40, tt + 0.8, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

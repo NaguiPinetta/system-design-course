@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(116);
+const T = NARR.words('s16').duration, mu = 'var(--muted)';
+const C = S.layer(); S.lessonCard(2, 70, 40, 1, 0.1, C, { mini: true });
+const dw = A('dwarfs');
+WB.text('the model dwarfs the rest', 1010, 50, A('language') - 0.1, { align: 'center', size: 64 });
+WB.line(680, 136, 1340, 136, dw + 0.3, 0.5, { w: 5, color: mu });
+// part 0: a question-answering system; the model in it grows until it dwarfs the rest
+const P0 = S.layer(), qa = A('question-answering');
+S.bubble(330, 330, 150, 110, A('important') - 0.1, P0.o({ tail: 'l' })); P0.text('?', 405, 330, A('important') + 0.3, { align: 'center', size: 84, dur: 0.15 });
+WB.arrow(500, 420, 620, 420, qa - 0.2, 0.3, P0.o({ w: 5, head: 18 }));
+S.magnifier(690, 410, 36, qa, P0.o());
+WB.arrow(790, 420, 980, 420, qa + 0.3, 0.3, P0.o({ w: 5, head: 18 }));
+const RG = WB.group(); P0.g.appendChild(RG); S.robot(1180, 420, 1.0, A('system,') - 0.3, { parent: RG });
+RG.querySelectorAll('path').forEach((p) => p.setAttribute('vector-effect', 'non-scaling-stroke'));
+WB.arrow(1300, 420, 1420, 420, A('system,') + 0.2, 0.3, P0.o({ w: 5, head: 18 }));
+S.bubble(1450, 330, 150, 110, A('system,') + 0.4, P0.o({ tail: 'r' })); P0.text('!', 1525, 330, A('system,') + 0.7, { align: 'center', size: 84, dur: 0.15 });
+// one time scale for the whole scene (bars to scale): X0 + PX per second
+const X0 = 420, PX = 284, ms = (v) => v / 1000 * PX;
+// part 1: a search and an answer, side by side
+const P1 = S.layer();
+const se = A('search'), an = A('answer');
+S.magnifier(150, 240, 26, se - 0.4, P1.o({ w: 5 })); P1.text('search', 290, 220, se - 0.2, { align: 'center', size: 44 });
+S.robot(150, 352, 0.5, an - 0.4, P1.o({ w: 5 })); P1.text('answer', 290, 330, an - 0.2, { align: 'center', size: 44 });
+const bS = S.liveBar(X0, 216, 60, { parent: P1.g }), bA = S.liveBar(X0, 326, 60, { parent: P1.g });
+const tS = P1.text('tens of milliseconds', X0 + 30, 220, A('tens') - 0.1, { size: 40, color: mu });
+P1.text('seconds', X0 + ms(3000) + 24, 330, A('seconds.') - 0.1, { size: 44, color: mu });
+// part 2: saving a little on search vs skipping a model call
+const sv = A('saving'), av = A('avoiding');
+const tSv = P1.text('a few ms saved', X0 + 30, 220, sv + 0.2, { size: 40 });
+WB.line(X0 - 10, 314, X0 + ms(3000) + 10, 398, av - 0.1, 0.4, P1.o({ w: 8, color: 'var(--accent)' }));
+WB.line(X0 - 10, 398, X0 + ms(3000) + 10, 314, av + 0.2, 0.4, P1.o({ w: 8, color: 'var(--accent)' }));
+// part 3: model 3 s; search 10 ms vs 30 ms, then 2 s
+const P3 = S.layer(), Y = [500, 610, 740], H = 64;
+const md = A('three'), s30 = A('thirty'), s10 = A('ten'), s2 = A('two');
+const rows = [[A('model', 40) - 0.2, 10, '10 ms'], [s30 - 0.1, 30, '30 ms'], [s2 - 0.2, 2000, '2 s']];
+const segs = rows.map(([t0, sMs], i) => ({ t0, sMs, s: S.liveBar(X0, Y[i], H, { parent: P3.g, op: 0.5 }), m: S.liveBar(X0, Y[i], H, { parent: P3.g, op: 0.25 }) }));
+rows.forEach(([t0, sMs, lab], i) => {
+  P3.text('search ' + lab, 230, Y[i] + 6, (i === 0 ? s10 : i === 1 ? s30 : s2) - 0.1, { align: 'center', size: 42 });
+});
+const mLab = [P3.text('model 3 s', X0 + ms(10) + ms(3000) / 2, Y[0] + 6, md - 0.1, { align: 'center', size: 42 }),
+  P3.text('model 3 s', X0 + ms(30) + ms(3000) / 2, Y[1] + 6, s30 + 0.3, { align: 'center', size: 42 }),
+  P3.text('model 3 s', X0 + ms(2000) + ms(3000) / 2, Y[2] + 6, s2 + 0.6, { align: 'center', size: 42 })];
+// no visible difference: the two ends line up
+const nv = A('visible');
+WB.line(X0 + ms(3010), Y[0] - 14, X0 + ms(3030), Y[1] + H + 14, nv - 0.3, 0.4, P3.o({ w: 4, color: mu }));
+P3.text('same', X0 + ms(3030) + 70, Y[0] + 54, nv, { align: 'center', size: 44, color: mu });
+// then it does: a bracket over the extra
+const dz = A('does.');
+WB.poly([[X0 + ms(3030), Y[2] - 6], [X0 + ms(3030), Y[2] - 22], [X0 + ms(5000), Y[2] - 22], [X0 + ms(5000), Y[2] - 6]], dz - 0.5, 0.5, P3.o({ w: 6, color: 'var(--accent)', amp: 0.8 }));
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(60, 30, 240, 130, A('Third,')); H_(320, 320, 170, 130, A('us:')); H_(110, 190, 260, 90, A('search')); H_(420, 196, 420, 70, A('milliseconds.'));
+H_(420, 196, 420, 70, A('saving')); H_(420, 310, 852, 90, A('matters')); H_(100, 300, 260, 100, A('calls')); H_(420, 500, 860, 64, A('a search', 45));
+H_(1180, 480, 300, 250, A('visible')); H_(100, 480, 300, 200, A('If', 60)); H_(1280, 720, 560, 90, A('does.'));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const g = 1 + 0.9 * prog(t, A('model') - 0.2, 1.6, 'inOutCubic');
+  RG.setAttribute('transform', `translate(1180 420) scale(${g.toFixed(3)}) translate(-1180 -420)`);
+  P0.set(1 - prog(t, A('search') - 0.8, 0.5, 'inOutCubic'));
+  bS.set(Math.max(6, ms(30)) * prog(t, A('tens') - 0.2, 0.3), t > A('tens') - 0.2);
+  bA.set(ms(3000) * prog(t, an - 0.1, 1.4, 'inOutCubic'), t > an - 0.1);
+  tS.style.opacity = 1 - prog(t, sv, 0.3); tSv.style.opacity = t > sv + 0.2 ? 1 - prog(t, A('If') - 0.6, 0.5) : 0;
+  P1.set(1 - 0.7 * prog(t, A('If') - 0.6, 0.6, 'inOutCubic'));
+  tS.style.opacity = (1 - prog(t, sv, 0.3)) * (1 - 0.7 * prog(t, A('If') - 0.6, 0.6, 'inOutCubic'));
+  segs.forEach(({ t0, sMs, s, m }, i) => {
+    const ws = Math.max(5, ms(sMs)), p = prog(t, i === 2 ? s2 : (i === 0 ? s10 - 0.2 : s30), i === 2 ? 1.0 : 0.3, 'outCubic');
+    s.set(ws * p, p > 0);
+    const q = prog(t, i === 0 ? md - 0.2 : i === 1 ? s30 + 0.2 : s2 + 0.5, 1.0, 'inOutCubic');
+    m.el.setAttribute('x', (X0 + ws * (i === 2 ? p : 1)).toFixed(1)); m.set(ms(3000) * q, q > 0);
+  });
+}});
+</script></body></html>

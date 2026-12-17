@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = S.mu, F = S.fader();
+// Scene s11 (cut from s10): flaw four: "revisit when requirements change" is always true and nobody notices.
+// A real trigger: an outage over thirty minutes, or measured lag over one minute.
+const rec = S.recFrame(F, [3], [0, 1, 2]);
+S.rowTint(rec, 3, A('Fourth,') - 0.1);
+const row = rec.R[3];
+S.underWord(row.G.els[0], 'revisit when', A('revisit') - 0.1, row.G.o({ w: 5 }));
+S.ringWord(row.el, 'requirements change', A('requirements') - 0.2, row.C.o({ w: 6, px: 26, py: 4 }));
+// always true, and nobody ever notices it
+const L1 = F.group(A('real') - 0.5);
+const at = A('always') - 0.2;
+S.tick(150, 190, at, L1.o({ w: 8, s: 1.1 }));
+L1.text('always true', 220, 150, at + 0.3, { size: 54 });
+const nb = A('nobody') - 0.3;
+WB.line(150, 640, 700, 640, nb - 0.2, 0.4, L1.o({ w: 6, color: mu }));
+DRAW.person(360, 640, nb, { parent: L1.g });
+S.bell(620, 480, 0.8, nb + 0.4, L1.o({ w: 6 }));
+['z', 'z', 'z'].forEach((z, k) => L1.text(z, 410 + k * 40, 420 - k * 50, A('notices') - 0.1 + k * 0.3, { size: 52 + k * 14, dur: 0.15 }));
+L1.text('silent', 620, 560, A('it.', 10) - 0.1, { align: 'center', size: 40, color: mu });
+// a real trigger
+const L2 = F.group(T - 0.8);
+const rt = A('trigger') - 0.4;
+L2.text('a real trigger', 450, 100, rt, { align: 'center', size: 56, cps: 22 });
+S.bell(200, 340, 0.75, A('outage') - 0.6, L2.o({ w: 6 }));
+S.seq(L2, 300, 300, [['outage', A('outage') - 0.1], ['> 30 min', A('thirty') - 0.3]], { size: 54, cps: 20 });
+S.rings(200, 340, 0.75, A('minutes,') + 0.2, L2.o({ w: 5 }));
+S.bell(200, 620, 0.75, A('measured') - 0.4, L2.o({ w: 6 }));
+S.seq(L2, 300, 580, [['measured lag', A('measured') - 0.1], ['> 1 min', A('one', 30) - 0.3]], { size: 54, cps: 20 });
+S.rings(200, 620, 0.75, A('minute.') + 0.2, L2.o({ w: 5 }));
+// someone notices
+DRAW.person(760, 840, A('minute.') - 0.2, { parent: L2.g, s: 0.8 });
+L2.text('!', 800, 590, A('minute.') + 0.6, { size: 80, dur: 0.15 });
+// fix the row
+const fx = A('real') - 0.2;
+S.strike(row.el, fx, row.C.o({ w: 6 }));
+row.C.then(fx + 0.5, 0, 0.5);
+const N = F.group();
+S.seq(N, S.RC.lx, row.ty, [['outage > 30 min,', A('outage') + 0.2], ['or lag > 1 min', A('or', 30) + 0.1]], { size: 42, cps: 16, gap: 12 });
+rec.flags[3].then(A('minute.') + 0.5, 0, 0.4);
+S.okMark(rec, 3, A('minute.') + 0.9, N);
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

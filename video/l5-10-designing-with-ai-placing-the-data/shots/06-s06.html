@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = S.mu, F = S.fader();
+// Scene s06 (cut from s05): the reply's first two lines. Embeddings in a vector database, each vector with its
+// permission group next to it, so search can filter (group A kept, group B dropped). Good. Metadata and
+// permissions in the relational database the team already runs. Good.
+const rec = S.replyFrame(F, [0, 1], [A('Embeddings,') - 0.1, A('Metadata') - 0.1], {}, { done: [] });
+const G = F.group(), PU = S.pulser();
+// ---- top: embeddings in a vector database, permission groups next to each vector
+const vd = A('vector') - 0.3;
+S.store(1040, 130, 'vec', vd, { parent: G.g, label: 'vector DB' });
+const VY = [170, 270, 370], GR = ['group A', 'group B', 'group A'];
+VY.forEach((y, k) => WB.arrow(1220, y + 24, 1300, y - 20, A('database,') + k * 0.2, 0.25, G.o({ w: 5, head: 16 })));
+const pg = A('permission') - 0.2;
+VY.forEach((y, k) => G.k(S.gtag(1340, y, GR[k], pg + k * 0.3, { parent: G.g })));
+PU.add(1200, 130, 380, 290, A('next') - 0.1, 1.0, 0.22, G.g);
+// so search can filter
+const se = A('search') - 0.3;
+S.magnifier(1690, 190, 40, se, G.o({ w: 6 }));
+G.text('search', 1700, 270, se + 0.3, { align: 'center', size: 40, color: mu });
+const fl = A('filter.') - 0.2;
+[0, 2].forEach((k, i) => S.tick(1570, VY[k] + 2, fl + i * 0.15, G.o({ w: 7, s: 0.8 })));
+DRAW.cross(1590, VY[1], 20, fl + 0.3, G.o({ w: 6, color: mu }));
+S.rtick(rec, 0, A('Good.') - 0.1);
+// ---- bottom: metadata and permissions in the relational database we already run
+const md = A('Metadata') - 0.1;
+const c1 = S.chip(1240, 596, 'metadata', md + 0.3, G.o({ size: 42, w: 4 })); G.k(c1.el);
+const c2 = S.chip(1240, 690, 'permissions', A('permissions') - 0.1, G.o({ size: 42, w: 4 })); G.k(c2.el);
+S.lock(1240 + c2.w + 44, 672, 0.6, A('permissions') + 0.3, G.o({ w: 5 }));
+const rl = A('relational') - 0.4;
+S.store(1040, 570, 'rel', rl, { parent: G.g, label: 'relational DB' });
+WB.arrow(1230, 610, 1140, 630, A('database', 20) - 0.1, 0.25, G.o({ w: 5, head: 16 }));
+WB.arrow(1230, 690, 1140, 670, A('database', 20) + 0.1, 0.25, G.o({ w: 5, head: 16 }));
+const ar = A('already') - 0.4;
+[1580, 1660, 1740].forEach((x, k) => S.mini(x, 866, 1.2, ar + k * 0.15, G.o({ w: 5 })));
+WB.arrow(1520, 812, 1190, 800, A('run.') - 0.2, 0.4, G.o({ w: 5, head: 18, color: mu }));
+S.rtick(rec, 1, A('Good.', 20) - 0.1);
+PU.add(940, 540, 900, 330, A('Good.', 20) + 0.4, 0.9, 0.18, G.g);
+MG.scene({ duration: T, render(t) { WB.render(t); PU.apply(t); F.apply(t); }});
+</script></body></html>

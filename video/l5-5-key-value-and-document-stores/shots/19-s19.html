@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: processed-document records fit a document store (fed from clean). Each record holds the cleaned text,
+// the common fields, and whatever extra fields its source provides.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const MK = WB.group();
+const S = SC.pipe(SC.pipeBefore(), { vec2: -3 });
+const J = F.group(0.2, 0.25, 0.6);
+SC.slots(-3, [['seen before?', -3], ['chunk text', -3], ['work locks', -3]], { G: J });
+J.text('jobs', 1500, 690, -3, { size: 40, color: mu });
+const keep = ['sources', 'collect', 'clean', 'chunk'];
+// the document store, fed from clean
+const pr = A('processed-document');
+WB.arrow(602, 306, 605, 600, pr - 0.2, 0.4, { w: 6, head: 22 });
+const ds = A('document', 4);
+DRAW.db(610, 620, 220, 110, ds - 0.4, { w: 7 });
+DRAW.doc(580, 650, 60, 76, ds + 0.1, { w: 4, lines: 2 });
+WB.text('document store', 610, 770, A('store.') - 0.2, { align: 'center', size: 42 });
+// one record per document
+const ea = A('Each');
+WB.rect(70, 420, 360, 440, ea - 0.2, 0.6, { w: 6 });
+WB.text('record', 250, 432, ea + 0.1, { align: 'center', size: 44 });
+WB.line(100, 500, 400, 500, A('one') - 0.1, 0.3, { w: 4, color: mu });
+WB.text('cleaned text', 100, 520, A('cleaned') - 0.1, { size: 40 });
+WB.text('common fields', 100, 600, A('common') - 0.1, { size: 40 });
+const xf = A('extra');
+SC.dashRect(88, 676, 324, 160, xf - 0.3, 0.6, { w: 4, color: mu, dash: 12, gap: 10 });
+WB.text('extra fields', 100, 690, xf, { size: 40 });
+WB.text('from its source', 100, 760, A('source') - 0.1, { size: 36, color: mu });
+MARK.hl(70, 420, 360, 440, A('provides.') + 0.3, { hold: 1.0, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); SC.focus(S, keep, prog(t, 0.2, 0.6), 0.25); } });
+</script></body></html>

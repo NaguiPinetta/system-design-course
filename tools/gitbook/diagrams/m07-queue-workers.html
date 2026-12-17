@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A job queue with competing workers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;   /* white-smoke */
+      --color-ink:     #2d3142;   /* jet-black */
+      --color-muted:   #4f5d75;   /* blue-slate */
+      --color-accent:  #eb6c36;   /* atomic-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Module 7</p>
+    <h1>A job queue with competing workers</h1>
+
+    <!-- Replace m07-queue-workers with a unique slug for this diagram before export. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="m07-queue-workers-title m07-queue-workers-desc">
+        <title id="m07-queue-workers-title">A job queue with competing workers</title>
+        <desc id="m07-queue-workers-desc">A change detector sends one message per changed document to a job queue; several embedding workers each take the next message, process it and write chunks to the index; a message that fails too many times moves to a dead-letter queue.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+
+          <!-- OPTIONAL: dot-pattern background. Uncomment the <pattern> and the second <rect> below if you want the dotted paper look. -->
+          <!--
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+          </pattern>
+          -->
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <!-- <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/> -->
+
+        <path d="M198,202 H270" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="219.0" y="180" width="30" height="12" rx="2" fill="#f5f5f5"/><text x="234.0" y="189" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SEND</text>
+<path d="M450,186 H487 Q495,186 495,178 V110.0 Q495,102.0 503,102.0 H540" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M700,102.0 H732 Q740,102.0 740,110.0 V178 Q740,186 748,186 H780" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M450,202 H540" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M700,202.0 H780" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M450,218 H487 Q495,218 495,226 V294.0 Q495,302.0 503,302.0 H540" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M700,302.0 H732 Q740,302.0 740,294.0 V226 Q740,218 748,218 H780" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="440.5" y="48" width="109" height="12" rx="2" fill="#f5f5f5"/><text x="495" y="57" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ONE FREE WORKER EACH</text>
+<rect x="705.0" y="82" width="70" height="12" rx="2" fill="#f5f5f5"/><text x="740" y="91" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">WRITE CHUNKS</text>
+<path d="M360.0,234 V318" fill="none" stroke="#eb6c36" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+<rect x="305.5" y="262" width="109" height="12" rx="2" fill="#f5f5f5"/><text x="360.0" y="271" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">AFTER TOO MANY TRIES</text>
+<rect x="28" y="170" width="170" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="28" y="170" width="170" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#8b93a7" stroke-width="1"/>
+<rect x="36" y="176" width="45" height="12" rx="2" fill="transparent" stroke="#8b93a7" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="58.5" y="185" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PRODUCER</text>
+<text x="113.0" y="206.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Change detector</text>
+<text x="113.0" y="221.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">one message per change</text>
+<rect x="270" y="170" width="180" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="270" y="170" width="180" height="64" rx="6" fill="rgba(235,108,54,0.10)" stroke="#eb6c36" stroke-width="1"/>
+<line x1="440" y1="180" x2="440" y2="224" stroke="#eb6c36" stroke-width="0.8" opacity="0.6"/>
+<line x1="432" y1="180" x2="432" y2="224" stroke="#eb6c36" stroke-width="0.8" opacity="0.6"/>
+<line x1="424" y1="180" x2="424" y2="224" stroke="#eb6c36" stroke-width="0.8" opacity="0.6"/>
+<rect x="278" y="176" width="32" height="12" rx="2" fill="transparent" stroke="#eb6c36" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="294.0" y="185" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">QUEUE</text>
+<text x="360.0" y="206.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Job queue</text>
+<text x="360.0" y="221.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">holds work until taken</text>
+<rect x="540" y="70" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="540" y="70" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="548" y="76" width="53" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="574.5" y="85" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CONSUMER 1</text>
+<text x="620.0" y="106.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Embedding worker</text>
+<text x="620.0" y="121.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">chunk, embed, write</text>
+<rect x="540" y="170" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="540" y="170" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="548" y="176" width="53" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="574.5" y="185" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CONSUMER 2</text>
+<text x="620.0" y="206.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Embedding worker</text>
+<text x="620.0" y="221.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">chunk, embed, write</text>
+<rect x="540" y="270" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="540" y="270" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="548" y="276" width="53" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="574.5" y="285" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CONSUMER 3</text>
+<text x="620.0" y="306.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Embedding worker</text>
+<text x="620.0" y="321.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">chunk, embed, write</text>
+<rect x="780" y="150" width="152" height="104" rx="6" fill="#f5f5f5"/>
+<path d="M780,158 A76.0,8 0 0,1 932,158 V246 A76.0,8 0 0,1 780,246 Z" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<path d="M780,158 A76.0,8 0 0,0 932,158" fill="none" stroke="#4f5d75" stroke-width="1"/>
+<rect x="788" y="168" width="32" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="804.0" y="177" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+<text x="856.0" y="208.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Index</text>
+<text x="856.0" y="223.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">vector + keyword</text>
+<rect x="270" y="318" width="180" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="270" y="318" width="180" height="56" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="278" y="324" width="58" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<text x="307.0" y="333" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DEAD-LETTER</text>
+<text x="360.0" y="350.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Dead-letter queue</text>
+<text x="360.0" y="365.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">kept for a person</text>
+<line x1="30" y1="408" x2="930" y2="408" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="30" y="424" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+<line x1="110" y1="421" x2="138" y2="421" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="146" y="424" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">message or write</text>
+<line x1="265.6" y1="421" x2="293.6" y2="421" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="301.6" y="424" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">failed message set aside</text>
+<rect x="472.0" y="416" width="16" height="10" rx="2" fill="rgba(235,108,54,0.10)" stroke="#eb6c36"/>
+<text x="502.0" y="424" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">the queue</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

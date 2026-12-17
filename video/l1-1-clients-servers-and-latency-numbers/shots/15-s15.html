@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(115);
+const T = NARR.words('s15').duration, mu = 'var(--muted)';
+const C = S.layer(); S.lessonCard(1, 70, 40, 1, 0.1, C, { mini: true });
+const di = A('distance');
+WB.text('distance matters', 960, 50, di - 0.1, { align: 'center', size: 64 });
+WB.line(700, 136, 1220, 136, di + 0.7, 0.5, { w: 5, color: mu });
+// two continents, an ocean, a cable on the sea floor
+const M = S.layer(), mo = M.o;
+WB.poly(S.LAND.map(([x, y]) => [x, y + 60]), 0.3, 0.9, mo({ closed: true, w: 6, amp: 3 }));
+WB.poly(S.LAND.map(([x, y]) => [1920 - x, y + 60]), 0.6, 0.9, mo({ closed: true, w: 6, amp: 3 }));
+[380, 460].forEach((y, r) => { const pts = [...Array(21)].map((_, k) => [600 + k * 36, y + (k % 2 ? -9 : 9)]); WB.path(WB.roughD(pts, 0.5), di + 0.2 + r * 0.3, 0.8, mo({ w: 4, color: mu })); });
+const CAB = [...Array(21)].map((_, k) => [500 + k * 46, 600 + 60 * Math.sin(Math.PI * k / 20)]);
+const lc = A('Light');
+WB.path(WB.roughD(CAB, 1), lc - 0.4, 0.9, mo({ w: 6 }));
+const CL = WB.text('cable', 960, 676, A('cable') - 0.1, { align: 'center', size: 42, color: mu });
+// no budget makes it faster: money, crossed out
+const B = S.layer(), bu = A('budget');
+WB.rect(860, 220, 200, 104, bu - 0.3, 0.4, B.o({ w: 6 })); B.text('$', 960, 226, bu, { align: 'center', size: 72, dur: 0.15 });
+WB.circle(960, 272, 30, bu + 0.1, 0.3, B.o({ w: 4 }));
+DRAW.cross(960, 272, 70, A('faster.') - 0.2, B.o({ w: 8, color: mu }));
+// a model on the other continent: every call crosses the ocean
+const R = S.layer(), md = A('model');
+DRAW.person(260, 560, md - 0.3, R.o({ s: 0.9 }));
+S.robot(1660, 470, 1.0, md - 0.1, R.o());
+const ad = A('adds');
+R.text('+ a tenth of a second or more', 960, 730, ad - 0.1, { align: 'center', size: 50, cls: 'accent' });
+// before it even starts thinking: an empty thought bubble
+const th = A('thinking.');
+S.bubble(1320, 200, 200, 110, A('before') - 0.2, R.o({ w: 5, tail: 'r' }));
+[1380, 1420, 1460].forEach((x, k) => WB.circle(x, 256, 7, A('starts') + k * 0.2, 0.15, R.o({ w: 6 })));
+// data near its users: copies of the documents next to people on both sides
+const N = S.layer(), pu = A('Putting'), us = A('users');
+DRAW.db(1660, 420, 140, 90, pu - 0.2, N.o({ w: 6 }));
+DRAW.person(220, 600, us - 0.4, N.o({ s: 0.8, w: 6 })); DRAW.person(1760, 640, us - 0.2, N.o({ s: 0.7, w: 6 }));
+DRAW.doc(300, 470, 70, 90, us + 0.4, N.o({ w: 5, lines: 2 }));
+WB.fill(296, 466, 78, 98, us + 0.8, 0.4, 'var(--tint)', { opacity: 0.4, parent: N.g });
+N.text('content delivery networks', 960, 724, A('content') - 0.1, { align: 'center', size: 50 });
+N.text('Module 4', 960, 796, A('Module') - 0.1, { align: 'center', size: 42, color: mu });
+const lp = S.dot(12), cd = S.dot(12);
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(500, 590, 920, 80, A('Light')); H_(600, 350, 720, 130, A('ocean,')); H_(1580, 390, 160, 170, A('model')); H_(1400, 300, 420, 380, A('continent'), { opacity: 0.25 });
+H_(500, 590, 920, 80, A('every')); H_(1320, 200, 200, 110, A('starts')); H_(1600, 400, 240, 160, A('idea')); H_(180, 440, 220, 240, A('networks,')); H_(700, 700, 520, 160, A('Module'));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // light crawls across the cable, again and again
+  const u = (t - lc) % 2.4;
+  lp.set(...S.along(CAB, u / 2.4), t > lc && t < md + 0.3);
+  B.set(1 - prog(t, md - 0.4, 0.5, 'inOutCubic'));
+  CL.style.opacity = 1 - prog(t, pu - 0.4, 0.5);
+  // calls to the model and back
+  const v = (t - (md + 0.6)) % 3.0, f = v < 1.5 ? v / 1.5 : 2 - v / 1.5;
+  if (t > md + 0.6 && t < pu - 0.2) lp.set(...S.along(CAB, f));
+  R.set(1 - prog(t, pu - 0.4, 0.5, 'inOutCubic'));
+  // copies travel once to the far side, then answers are close
+  const c = prog(t, us, 1.4, 'inOutSine');
+  cd.set(...S.along([...CAB].reverse(), c), t > us && c < 1);
+}});
+</script></body></html>

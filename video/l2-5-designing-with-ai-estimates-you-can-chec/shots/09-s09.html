@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s09: third thing: units. People and machines both mix them: bits and bytes, thousands and millions,
+// per day and per second. A unit on every line makes the slip easy to see.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = S.mu;
+const F = S.fader(), G = F.group();
+S.three(G, 0.1, 2);
+const out = A('A', 20) - 0.5;
+const PA = F.group(out);
+// the most common mistake, by people and by machines
+const mc = A('most') - 0.3;
+WB.poly([[330, 230], [420, 390], [240, 390]], mc, 0.6, PA.o({ w: 7, closed: true, amp: 1 }));
+PA.text('!', 330, 280, mc + 0.5, { align: 'center', size: 80, dur: 0.15 });
+PA.text('the most common mistake', 330, 410, A('mistake') - 0.2, { align: 'center', size: 40, color: mu });
+S.mini(230, 700, 1.7, A('people') - 0.2, PA.o({ w: 6 }));
+S.robot(430, 560, 0.55, A('machines,') - 0.4, { head: true, parent: PA.g });
+const mx = PA.text('mixing units', 330, 740, A('mixing') - 0.1, { align: 'center', size: 52 });
+S.under(mx, A('units.', 15) + 0.2, PA.o({ w: 6, color: mu }));
+// the three pairs
+const pairs = [['bits', 'bytes', A('Bits')], ['thousands', 'millions', A('Thousands')], ['per day', 'per second', A('Per', 0)]];
+pairs.forEach(([a, b, t0], i) => {
+  const y = 300 + i * 170;
+  PA.k(S.chip(960, y, a, t0 - 0.2, PA.o({ center: true, size: 48, w: 5 })).el);
+  PA.text('≠', 1230, y - 40, t0 + 0.3, { align: 'center', size: 64, dur: 0.2 });
+  PA.k(S.chip(1520, y, b, t0 + 0.4, PA.o({ center: true, size: 48, w: 5 })).el);
+});
+// a unit on every line: the slip stands out
+const PB = F.group();
+const sx = 460, sy = 220, sw = 1000, sh = 600;
+WB.rect(sx, sy, sw, sh, out + 0.4, 0.6, PB.o({ w: 6 }));
+PB.tint(sx + 4, sy + 4, sw - 8, sh - 8, out + 0.8, 0.07, 0.5);
+const units = ['pages', 'words', 'MB', 'GB'], LY = [300, 430, 560, 690], chips = [];
+LY.forEach((y, k) => {
+  const t = A('every') + k * 0.35;
+  WB.line(sx + 70, y, sx + 560, y, t - 0.3, 0.35, PB.o({ w: 5, color: mu }));
+  const c = S.chip(sx + 620, y, units[k], t, PB.o({ size: 44, w: 5 })); PB.k(c.el); chips.push(c);
+});
+const sl = A('slips') - 0.2;
+S.ring(chips[2].el, sl, PB.o({ w: 7, color: 'var(--accent)', px: 50, py: 30 }));
+PB.text('?', chips[2].x + chips[2].w + 80, LY[2] - 40, sl + 0.5, { size: 72, dur: 0.15 });
+[0, 1, 3].forEach((k, i) => S.tick(sx + 900, LY[k] - 4, A('see.') + 0.3 + i * 0.4, PB.o({ w: 7, s: 0.9 })));
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

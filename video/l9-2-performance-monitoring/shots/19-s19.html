@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: queue length said busy; age and throughput said stuck.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = 'var(--muted)';
+// left: queue length -> "busy"
+const ql = A('Queue'), bu = A('busy.');
+S.jobs(180, 520, 6, ql - 0.3, { bw: 60, bh: 76, dx: 76, step: 0.06 });
+WB.text('queue length', 400, 630, ql + 0.1, { align: 'center', size: 48 });
+S.bubble(250, 250, 300, 150, A('said') - 0.3, { w: 6, d: 0.5 });
+WB.text('busy', 400, 280, bu - 0.1, { align: 'center', size: 72 });
+WB.line(960, 220, 960, 820, A('said') - 0.2, 0.6, { w: 4, color: mu });
+// right: age and throughput -> "stuck"
+const ag = A('Age'), th = A('throughput'), st = A('stuck.');
+const hand = S.stopwatch(1260, 580, 70, ag - 0.3, { w: 6 });
+WB.text('age', 1260, 680, ag, { align: 'center', size: 48 });
+WB.line(1460, 580, 1700, 580, th - 0.3, 0.3, { w: 4 }); WB.poly([[1680, 564], [1704, 580], [1680, 596]], th, 0.15, { w: 4, amp: 0.4 });
+WB.text('throughput', 1580, 680, th - 0.1, { align: 'center', size: 48 });
+WB.text('+', 1380, 640, th - 0.2, { align: 'center', size: 48, color: mu });
+S.bubble(1340, 250, 340, 150, A('said', 7) - 0.3, { w: 7, d: 0.5, color: 'var(--accent)', tail: 'r' });
+WB.text('stuck', 1510, 280, st - 0.1, { align: 'center', size: 72, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(140, 500, 500, 120, ql - 0.1, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(1320, 230, 380, 190, st + 0.5, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - ag) * 160) % 360} 1260 580)`);
+}});
+</script></body></html>

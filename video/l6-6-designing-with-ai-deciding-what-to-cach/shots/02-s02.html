@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: the list again, each line ticked (sounds right). Two empty panels: what it leaves out. The key
+// (what goes into it: "?") and removal (the original changes, the cached copy is not removed: "?"). Without
+// those: the cache hands out wrong answers, fast.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu;
+const F = SC.fader();
+const off = A('Without') - 0.4;
+const PA = F.group(off, 0, 0.7);
+// the list from before
+SC.bot(170, 200, 0.85, 0.1, PA.o());
+SC.bubble(300, 110, 560, 640, 0.25, PA.o({ left: true, dur: 0.6 }));
+const L = ['embeddings', 'search results', 'answers', 'in-memory store', 'an hour'];
+L.forEach((s, k) => { PA.text(s, 400, 150 + k * 118, 0.5 + k * 0.12, { size: 42, dur: 0.3 }); WB.circle(372, 178 + k * 118, 8, 0.45 + k * 0.12, 0.12, PA.o({ w: 6 })); });
+const ri = A('right.') - 0.6;
+L.forEach((s, k) => DRAW.tick(770, 180 + k * 118, ri + k * 0.18, PA.o({ w: 6 })));
+// what it leaves out: two empty panels
+const lo = A('leaves') - 0.2;
+SC.dashRect(980, 120, 840, 320, lo, 0.7, PA.o({ w: 5, color: mu }));
+SC.dashRect(980, 500, 840, 320, lo + 0.3, 0.7, PA.o({ w: 5, color: mu }));
+PA.text('left out', 1400, 50, A('out') - 0.1, { align: 'center', size: 44, color: mu });
+const sf = A('safe.');
+const q1 = PA.text('?', 1640, 190, sf - 0.5, { align: 'center', size: 110, dur: 0.15 });
+const q2 = PA.text('?', 1740, 560, sf - 0.3, { align: 'center', size: 110, dur: 0.15 });
+// the key: what goes into it?
+const ky = A('key.') - 0.6;
+SC.keyIcon(1080, 280, 40, ky, PA.o({ L: 170 }));
+PA.text('key', 1200, 190, A('key.') - 0.2, { align: 'center', size: 42, color: mu });
+PA.text('=', 1500, 236, A('key.') + 0.2, { size: 64, dur: 0.2 });
+// removal: the original changes, the cached copy stays?
+const og = A('original') - 0.2;
+DRAW.doc(1030, 545, 120, 150, A('removes') - 0.3, PA.o({ w: 5 }));
+SC.pencil(1120, 650, 90, og, PA.o({ w: 5 }));
+PA.text('original', 1090, 715, og + 0.2, { align: 'center', size: 40, color: mu });
+WB.arrow(1200, 620, 1420, 620, A('changes.') - 0.2, 0.35, PA.o({ w: 5 }));
+const cb = SC.cacheBox(1460, 545, 180, 180, A('entry') - 0.3, PA.o({ w: 6 }));
+PA.text('cache', 1550, 735, A('entry'), { align: 'center', size: 40, color: mu });
+const old = SC.token(PA.g, 1.2);
+PA.text('removed', 1740, 700, A('changes.') + 0.3, { align: 'center', size: 40, color: mu });
+// without those: wrong answers, fast
+const PB = F.group();
+const wo = A('Without') + 0.1;
+SC.cacheBox(420, 380, 220, 300, wo, PB.o({ w: 7 }));
+PB.text('cache', 530, 700, wo + 0.3, { align: 'center', size: 44 });
+SC.person(1560, 760, A('those,'), { s: 1.0, parent: PB.g });
+WB.arrow(680, 530, 1440, 530, A('serving') - 0.1, 0.5, PB.o({ w: 7 }));
+SC.speed(760, 420, A('quickly.') - 0.2, PB.o({ w: 5 }));
+PB.text('wrong answers, fast', 1060, 300, A('wrong') - 0.1, { align: 'center', size: 56 });
+const TOK = [0, 1, 2].map(() => SC.token(PB.g, 1.4));
+const BAD = [0, 1, 2].map(() => { const g = WB.group(); PB.g.appendChild(g); return g; });
+const NSv = 'http://www.w3.org/2000/svg';
+BAD.forEach((g) => { [[-14, -14, 14, 14], [14, -14, -14, 14]].forEach(([a, b, c, d]) => { const l = document.createElementNS(NSv, 'line');
+  Object.entries({ x1: a, y1: b, x2: c, y2: d, stroke: 'var(--accent)', 'stroke-width': 6, 'stroke-linecap': 'round' }).forEach(([k, v]) => l.setAttribute(k, v)); g.appendChild(l); }); g.style.opacity = 0; });
+const goT = A('wrong') + 0.2;
+MARK.T = T; const H_ = MARK.hl;
+H_(990, 130, 820, 300, A('goes') - 0.1, { hold: 0.6, opacity: 0.2 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the old copy sits on the shelf, untouched
+  SC.place(old, cb[1][0], cb[1][1], prog(t, A('entry') + 0.2, 0.3) * (1 - prog(t, off, 0.7)));
+  // wrong answers stream out fast
+  TOK.forEach((g, k) => { const s = t - goT - k * 0.5; const p = s < 0 ? -1 : (s / 1.5) % 1; const x = 700 + 700 * p;
+    SC.place(g, x, 530, p < 0 ? 0 : Math.min(1, p * 8, (1 - p) * 8)); SC.place(BAD[k], x + 26, 500, p < 0 ? 0 : Math.min(1, p * 8, (1 - p) * 8)); });
+}});
+</script></body></html>

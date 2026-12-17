@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15 (cut from s14): checklist line five, the big ones need a written reason. Right: four heavy weights,
+// event sourcing, CQRS, choreography, sharding; below, a whole system (boxes in a frame) that shakes when one lands;
+// a page being written and signed: the strong, written reason.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = L.mu, F = S9.fader();
+S9.clipboard(-3, 4, { skip: [4], quick: true });
+const L5 = S9.clipLine(4, 0.3, A('reason.') + 0.1);
+WB.text('the big ones', 1340, 110, A('big') - 0.3, { align: 'center', size: 50 });
+const W = [['event sourcing', 900, 220, A('Event')], ['CQRS', 1360, 220, A('CQRS,')], ['choreography', 900, 400, A('choreography,')], ['sharding', 1360, 400, A('sharding.')]];
+W.forEach(([s, x, y, t0]) => { t0 -= 0.3;
+  WB.circle(x + 200, y - 6, 22, t0, 0.25, { w: 5 });
+  WB.poly([[x + 40, y + 16], [x + 360, y + 16], [x + 400, y + 120], [x, y + 120]], t0 + 0.15, 0.4, { w: 6, closed: true, amp: 0.8 });
+  WB.text(s, x + 200, y + 40, t0 + 0.3, { align: 'center', size: 40 }); });
+// the whole system
+const ws = A('whole') - 0.4, SYS = WB.group();
+WB.rect(890, 560, 560, 260, ws - 0.2, 0.5, { w: 6, parent: SYS });
+[[930, 600], [1100, 600], [1270, 600], [1010, 710], [1190, 710]].forEach(([x, y], k) => WB.rect(x, y, 130, 70, ws + k * 0.1, 0.25, { w: 5, parent: SYS }));
+[[1060, 635, 1100, 635], [1230, 635, 1270, 635], [1140, 745, 1190, 745]].forEach(([a, b, c, d], k) => WB.line(a, b, c, d, ws + 0.5 + k * 0.08, 0.12, { w: 4, parent: SYS }));
+WB.text('whole system', 1170, 830, ws + 0.3, { align: 'center', size: 38, color: mu });
+// a strong, written reason
+const wr = A('written') - 0.5;
+DRAW.doc(1540, 550, 220, 290, wr, { w: 6, lines: 0 });
+[0, 1, 2, 3].forEach((k) => WB.line(1570, 620 + k * 40, 1570 + (k === 3 ? 100 : 150), 620 + k * 40, wr + 0.3 + k * 0.2, 0.2, { w: 4, color: mu }));
+WB.path('M1580 800 Q1600 770 1620 800 T1660 795', A('reason.') - 0.1, 0.3, { w: 5 });
+WB.poly([[1720, 700], [1800, 620], [1820, 640], [1740, 720], [1715, 728], [1720, 700]], wr + 0.2, 0.4, { w: 5, amp: 0.4 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(880, 200, 900, 320, A('suspicious') - 0.1, { hold: 0.5, opacity: 0.1, parent: MK });
+MARK.hl(1530, 540, 240, 310, T - 1.9, { hold: 0.6, opacity: 0.45, parent: MK });
+const sh = A('change') - 0.1;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t); S9.lineOut(L5, t, T - 0.8);
+  const a = (1 - prog(t, sh + 1.2, 0.4)) * prog(t, sh, 0.2), j = Math.sin(t * 40) * 5 * a;
+  SYS.setAttribute('transform', `translate(${j.toFixed(1)} 0)`);
+}});
+</script></body></html>

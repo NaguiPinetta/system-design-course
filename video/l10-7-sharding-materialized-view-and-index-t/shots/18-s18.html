@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: the index table. A second table keyed by owner, whose entries point to the main keys (document ids).
+// Look up the owner, get the ids, fetch those documents from the shards. A copied title column lets a list screen
+// be filled with one read.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(718);
+const T = NARR.words('s18').duration, mu = SC.mu, ac = SC.ac;
+WB.text('the solution', 300, 60, 0.3, { align: 'center', size: 52, color: mu });
+// the index table, keyed by owner
+const st = A('second'), ky = A('keyed'), pt = A('pointing');
+const tb = SC.table(140, 300, [200, 250], 2, 84, st - 0.2, { w: 7 });
+SC.icoIndex(250, 200, 0.45, st - 0.1, { d: 0.6 });
+WB.text('index table', 520, 170, st + 0.2, { align: 'center', size: 48 });
+WB.text('owner', tb.cx(0), tb.cy(0) - 26, ky - 0.1, { align: 'center', size: 42, cls: 'accent' });
+WB.text('ids', tb.cx(1), tb.cy(0) - 26, pt - 0.2, { align: 'center', size: 42 });
+WB.text('team', tb.cx(0), tb.cy(1) - 26, ky + 0.3, { align: 'center', size: 42 });
+WB.text('# # #', tb.cx(1), tb.cy(1) - 26, pt, { align: 'center', size: 42 });
+WB.line(tb.x0(0) + 40, tb.cy(2), tb.x0(0) + 160, tb.cy(2), ky + 0.5, 0.15, { w: 4, color: mu });
+WB.text('# #', tb.cx(1), tb.cy(2) - 26, pt + 0.3, { align: 'center', size: 42, color: mu });
+// the main store: the shards (as in s17), records by id
+const SX = [1150, 1430, 1710], SY = 280;
+SX.forEach((x, k) => { SC.cyl(x, SY, 200, 150, pt - 0.6 + k * 0.12, { w: 6 });
+  [0, 1].forEach((r) => WB.text('#', x, SY + 30 + r * 50, pt - 0.3 + k * 0.12 + r * 0.05, { align: 'center', size: 40, color: mu, dur: 0.1 })); });
+WB.text('main store, by id', 1430, 540, A('main') - 0.2, { align: 'center', size: 44 });
+// look up the owner
+const lk = A('Look'), gl = A('list'), fe = A('fetch');
+SC.person(260, 860, lk - 0.5, { s: 0.85 });
+WB.arrow(260, 690, 260, 566, lk, 0.35, { w: 6, head: 20 });
+WB.fill(tb.x0(1) + 4, tb.y + 88, 242, 80, gl - 0.2, 0.4, 'var(--tint)', { opacity: 0.45 });
+SX.forEach((x, k) => SC.arc(tb.x0(1) + 125, tb.y - 6, x - 30, SY - 50, -50 - k * 20, fe - 0.2 + k * 0.15, 0.5, { w: 5 }));
+// the documents come back
+const TK = WB.group(), docs = SX.map(() => SC.ticket(TK, { w: 54, h: 68 }));
+// copied fields: a title column
+const cp = A('copied'), ti = A('title,');
+WB.rect(tb.x + tb.w, tb.y, 230, tb.h, cp - 0.3, 0.5, { w: 7 });
+WB.fill(tb.x + tb.w + 4, tb.y + 4, 222, 78, cp + 0.1, 0.3, 'var(--tint)', { opacity: 0.25 });
+WB.line(tb.x + tb.w, tb.y + 84, tb.x + tb.w + 230, tb.y + 84, cp + 0.1, 0.2, { w: 5 });
+WB.line(tb.x + tb.w, tb.y + 168, tb.x + tb.w + 230, tb.y + 168, cp + 0.2, 0.2, { w: 3, color: mu });
+WB.text('title', tb.x + tb.w + 115, tb.cy(0) - 26, ti - 0.1, { align: 'center', size: 42 });
+[1, 2].forEach((r) => WB.line(tb.x + tb.w + 40, tb.cy(r), tb.x + tb.w + 190, tb.cy(r), ti + r * 0.1, 0.15, { w: 4, color: mu }));
+// a list screen needs only one read
+const ls = A('screen'), on = A('one', 40);
+const sc = SC.screen(1000, 620, 380, 200, ls - 0.3, { w: 6 });
+[0, 1, 2].forEach((k) => WB.line(sc.x + 20, sc.y + 30 + k * 48, sc.x + 300, sc.y + 30 + k * 48, on + 0.3 + k * 0.12, 0.2, { w: 6, color: mu }));
+WB.text('list screen', 1470, 680, ls, { size: 44 });
+WB.arrow(tb.x + tb.w + 115, tb.y + tb.h + 10, 990, 700, on - 0.2, 0.45, { w: 7, color: ac, head: 22 });
+WB.text('one read', 760, 740, A('read.') - 0.2, { align: 'center', size: 50, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(tb.x, tb.y, tb.w + 230, tb.h, ti + 0.4, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  docs.forEach((g, k) => { const t0 = A('documents.') - 0.1 + k * 0.2;
+    SC.track(g, [[t0, SX[k], SY + 100, 0], [t0 + 0.15, SX[k], SY + 100, 1], [t0 + 1.0, 400 + k * 70, 700, 1], [cp - 0.6, 400 + k * 70, 700, 1], [cp - 0.2, 400 + k * 70, 700, 0]], t);
+    if (t < t0) g.style.opacity = 0; });
+}});
+</script></body></html>

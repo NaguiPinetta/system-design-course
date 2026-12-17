@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: fix two, reads that never go backwards. Keep each person on the same replica for the whole session:
+// slightly old data is possible, but never older than what they saw a moment ago.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu;
+// heading with the fix's icon from s12
+WB.arrow(130, 70, 290, 70, 0.2, 0.3, { w: 6, head: 18 });
+WB.arrow(250, 120, 150, 120, 0.5, 0.25, { w: 5, head: 16, color: mu });
+DRAW.cross(200, 120, 20, 0.8, { w: 6 });
+WB.text('reads never go backwards', 980, 40, A('reads') - 0.2, { align: 'center', size: 64, cps: 24 });
+// two people, each kept on one replica
+const kp = A('Keep') - 0.3, PY = [480, 860], RY = [240, 620], RX = 800;
+PY.forEach((y, i) => DRAW.person(180, y, kp + i * 0.3, { s: 0.8, w: 6 }));
+RY.forEach((y, i) => SC.dbL(RX, y, 230, 110, 'replica', kp + 0.5 + i * 0.3, { w: 6 }));
+const sm = A('same') - 0.3;
+const L = [[250, PY[0] - 90, RX - 130, RY[0] + 60], [250, PY[1] - 90, RX - 130, RY[1] + 60]];
+L.forEach(([x1, y1, x2, y2], i) => WB.arrow(x1, y1, x2, y2, sm + i * 0.2, 0.45, { w: 5, head: 18 }));
+WB.text('same replica', 470, 450, sm + 0.3, { align: 'center', size: 44 });
+WB.text('whole session', 470, 505, A('whole') - 0.2, { align: 'center', size: 40, color: mu });
+// slightly old data
+const so = A('slightly') - 0.3;
+const sw = SC.stopwatch(1010, 300, 36, so, { w: 5 });
+WB.text('slightly old', 1060, 250, A('old') - 0.2, { size: 42, color: mu });
+// what they saw, in order: never older than a moment ago
+const AY = 690, TX = [1240, 1440, 1640];
+const nv = A('never', 20) - 0.3;
+WB.arrow(1150, AY, 1800, AY, nv, 0.5, { w: 5, head: 18, color: mu });
+WB.text('what they saw', 1470, AY + 40, A('saw') - 0.2, { align: 'center', size: 42 });
+const tg = WB.group(), sT = TX.map((_, k) => SC.token(SC.KINDS[k], 20, tg));
+const ol = A('older') - 0.2;
+WB.path(`M${TX[2]} ${AY - 50} Q${TX[1]} ${AY - 170} ${TX[0] - 40} ${AY - 60}`, ol, 0.5, { w: 5 });
+WB.poly([[TX[0] - 48, AY - 88], [TX[0] - 40, AY - 60], [TX[0] - 14, AY - 72]], ol + 0.5, 0.12, { w: 5, amp: 0.3 });
+DRAW.cross(TX[1], AY - 138, 34, ol + 0.6, { w: 9, color: 'var(--accent)' });
+// read dots: each person's reads always go to their own replica
+const ds = [0, 1, 2, 3].map(() => SC.dot(null, 10));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1150, 560, 660, 200, A('moment') - 0.1, { hold: 1.0, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  sw.setAttribute('transform', `rotate(${(-60 + 90 * prog(t, so + 0.5, 1.2)).toFixed(1)} 1010 300)`);
+  ds.forEach((d, i) => { const [x1, y1, x2, y2] = L[i % 2], t0 = sm + 0.8 + i * 0.45, u = (t - t0) / 1.4, p = u - Math.floor(u);
+    d.setAttribute('cx', x1 + (x2 - x1) * p); d.setAttribute('cy', y1 + (y2 - y1) * p); d.style.opacity = t > t0 && p < 0.92 ? 1 : 0; });
+  // the person sees newer and newer things (a step each read)
+  TX.forEach((x, k) => SC.place(sT[k], t, x, AY, nv + 0.4 + [0, 1.0, 2.6][k]));
+}});
+</script></body></html>

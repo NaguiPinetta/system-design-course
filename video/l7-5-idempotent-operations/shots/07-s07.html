@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: duplicates come from many places, not only crashes. Five sources in a column (a producer that times
+// out, a webhook re-sent, two scans that overlap, "re-index" clicked twice, a batch re-run); each sends the same
+// message twice into the queue on the right. The queue fills with pairs: duplicates are normal.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu;
+// the queue
+const QX = 1180, QY = 560, QW = 640, N = 10;
+const slots = SC.queue(QX, QY, QW, 110, N, 0.2, { w: 6 });
+WB.text('queue', QX + QW / 2, QY + 70, 0.6, { align: 'center', size: 42, color: mu });
+// crashes: one source among many, dimmed after "only"
+const CR = WB.group(); const crT = [];
+const cr = A('crashes.');
+SC.bolt(1420, 330, 0.8, A('duplicates', 0) - 0.2, { w: 7, parent: CR });
+crT.push(WB.text('crashes', 1480, 300, cr - 0.3, { size: 48 }));
+WB.arrow(1420, 410, 1420, 480, cr + 0.1, 0.3, { w: 5, parent: CR });
+crT.push(WB.text('not only', 1480, 360, A('only') - 0.1, { size: 44, color: mu }));
+// five sources
+const RY = [140, 290, 440, 590, 740];
+const ST = [A('producer'), A('source'), A('Two'), A('Somebody', 0), A('Somebody', 25)];
+const o = (e = {}) => ({ w: 6, ...e });
+// 1 producer that times out
+SC.srv(110, RY[0] - 50, null, ST[0] - 0.2, o({ sw: 150, sh: 96 }));
+WB.text('producer', 300, RY[0] - 30, ST[0], { size: 44 });
+DRAW.clock(590, RY[0], 36, A('times') - 0.2, o({ w: 5 }));
+// 2 webhook re-sent
+WB.path(`M175 ${RY[1] - 50} L175 ${RY[1] + 10} Q175 ${RY[1] + 50} 145 ${RY[1] + 50} Q115 ${RY[1] + 50} 115 ${RY[1] + 20}`, ST[1] - 0.2, 0.45, o({ w: 7 }));
+WB.circle(175, RY[1] - 62, 14, ST[1] + 0.2, 0.2, o({ w: 6 }));
+WB.text('webhook', 300, RY[1] - 30, A('webhook.') - 0.3, { size: 44 });
+// 3 two scans overlap
+SC.magnifier(150, RY[2] - 12, 32, ST[2] - 0.1, o({ w: 5 }));
+SC.magnifier(225, RY[2] - 12, 32, ST[2] + 0.2, o({ w: 5 }));
+WB.text('scans overlap', 300, RY[2] - 30, A('overlap.') - 0.3, { size: 44 });
+// 4 re-index clicked twice
+WB.rect(100, RY[3] - 40, 180, 80, ST[3] - 0.1, 0.35, o({ w: 5 }));
+WB.text('re-index', 190, RY[3] - 27, A('clicks') - 0.2, { align: 'center', size: 38, dur: 0.3 });
+const RI = SC.glow(104, RY[3] - 36, 172, 72);
+WB.poly([[262, RY[3] + 10], [262, RY[3] + 62], [276, RY[3] + 48], [292, RY[3] + 72], [300, RY[3] + 66], [286, RY[3] + 44], [304, RY[3] + 42], [262, RY[3] + 10]], A('clicks') - 0.1, 0.35, o({ w: 4, amp: 0.3 }));
+WB.text('twice', 340, RY[3] - 30, A('twice.') - 0.1, { size: 44 });
+// 5 batch re-run
+DRAW.docs(110, RY[4] - 40, 64, 80, 3, ST[4] - 0.1, o({ w: 4 }));
+SC.again(240, RY[4], 30, A('re-runs') - 0.1, o({ w: 5 }));
+WB.text('re-run batch', 300, RY[4] - 30, A('batch,') - 0.3, { size: 44 });
+WB.text('just to be safe', 560, RY[4] + 30, A('safe.') - 0.6, { size: 36, color: mu });
+// paths to the queue
+const FROM = (r) => [720, RY[r]], TO = [QX - 20, QY];
+RY.forEach((y, r) => WB.arrow(FROM(r)[0], y, TO[0], TO[1] + (r - 2) * 14, ST[r] + 0.5, 0.5, o({ w: 4, color: mu, head: 14 })));
+const SEND = [A('sends'), A('re-sends'), A('overlap.'), A('twice.'), A('whole')];
+const ENV = RY.map(() => [SC.env(null, 0.8), SC.env(null, 0.8)]);
+// normal
+const nm = A('normal.');
+WB.text('normal', QX + QW / 2, 720, nm - 0.2, { align: 'center', size: 72, cls: 'accent' });
+WB.line(QX + QW / 2 - 130, 820, QX + QW / 2 + 130, 816, nm + 0.5, 0.4, { w: 6, color: 'var(--accent)' });
+const pairs = A('duplicates', 30);
+for (let k = 0; k < 5; k++) { const x1 = slots[N - 1 - 2 * k - 1][0] - 26, x2 = slots[N - 1 - 2 * k][0] + 26;
+  WB.path(`M${x1} ${QY - 70} Q${(x1 + x2) / 2} ${QY - 96} ${x2} ${QY - 70}`, pairs - 0.1 + k * 0.12, 0.25, o({ w: 4 })); }
+MARK.T = T;
+// hold fixes (real voice): short tints on what the voice names; MK is the last group so tints sit on top
+const MK = WB.group(); const H = (x, y, w, h, t) => MARK.hl(x, y, w, h, t, { hold: 0.6, parent: MK });
+H(1160, 480, 680, 180, A('duplicates', 0));   // duplicates in the queue
+H(1340, 250, 460, 250, A('only', 0) + 0.1);   // not only crashes
+H(90, 50, 640, 190, A('times', 0));   // producer times out
+H(1160, 480, 680, 180, A('again.', 0) - 0.1);   // sends again: the queue
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const dim = 1 - 0.65 * prog(t, A('producer') - 0.3, 0.6);
+  CR.style.opacity = dim; crT.forEach((el) => (el.style.opacity = dim));
+  RI.style.opacity = 0.5 * SC.flash(t, [A('clicks') + 0.1, A('clicks') + 0.55], 0.4);
+  ENV.forEach((pair, r) => pair.forEach((g, k) => { const t0 = SEND[r] + k * 0.45, s = slots[N - 1 - 2 * r - k];
+    if (t < t0) { g.style.opacity = 0; return; }
+    const p = prog(t, t0, 1.1, 'inOutCubic'), q = prog(t, t0 + 1.1, 0.4, 'inOutCubic');
+    const [x, y] = SC.arcAt(FROM(r)[0], FROM(r)[1], TO[0], TO[1], 0, p);
+    SC.place(g, x + (s[0] - x) * q, y + (s[1] - y) * q, 1); }));
+}});
+</script></body></html>

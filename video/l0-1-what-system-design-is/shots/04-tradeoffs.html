@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('tradeoffs', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('tradeoffs').duration;
+const svg = document.querySelector('svg');
+// the last question, called back, and why it matters
+const Q = WB.text('What do we give up?', 960, 60, -3, { align: 'center', size: 64, cps: 30 });
+WB.circle(960, 98, 365, A('question') - 0.2, 0.8, { ry: 64, w: 5, color: 'var(--muted)', amp: 5 });
+const hx = 1445, hy = 100, HK = 2.3;
+const NS = 'http://www.w3.org/2000/svg', hf = document.createElementNS(NS, 'path');
+WB.poly([[hx, hy + 30], [hx - 26, hy + 4], [hx - 26, hy - 12], [hx - 14, hy - 22], [hx, hy - 10], [hx + 14, hy - 22], [hx + 26, hy - 12], [hx + 26, hy + 4], [hx, hy + 30]].map(([x, y]) => [hx + (x - hx) * HK, hy + (y - hy) * HK]), A('heart') - 0.1, 0.6, { w: 6, amp: 0.8 });
+hf.setAttribute('d', 'M' + [[0, 30], [-26, 4], [-26, -12], [-14, -22], [0, -10], [14, -22], [26, -12], [26, 4]].map(([x, y]) => `${hx + x * HK} ${hy + y * HK}`).join(' L') + ' Z');
+hf.setAttribute('fill', 'var(--accent)'); svg.insertBefore(hf, svg.firstChild);
+WB.text('every design is a set of', 960, 172, A('Every'), { align: 'center', size: 56, cps: 24 });
+WB.text('trade-offs', 960, 226, A('tradeoffs'), { align: 'center', size: 96, cls: 'accent', cps: 18 });
+// the scale: post, base, beam (rotates), two pans (hang straight down from the beam ends)
+const PX = 620, PY = 420, L = 330;
+const scaleG = WB.group(), beam = WB.group(), panL = WB.group(), panR = WB.group();
+[beam, panL, panR].forEach((g) => scaleG.appendChild(g));
+const tri = A('trade-off'.replace('-', ''));
+WB.line(PX, PY, PX, 820, tri - 0.4, 0.6, { w: 8, parent: scaleG });
+WB.poly([[PX - 150, 840], [PX - 110, 820], [PX + 110, 820], [PX + 150, 840]], tri + 0.2, 0.5, { w: 8, amp: 1, parent: scaleG });
+WB.line(PX - L, PY, PX + L, PY, A('choice') - 0.3, 0.6, { w: 8, parent: beam });
+WB.circle(PX, PY, 9, A('choice'), 0.3, { w: 5, parent: beam });
+const pan = (g, t0) => {
+  WB.poly([[-90, 120], [0, 0], [90, 120]], t0, 0.4, { w: 3, color: 'var(--muted)', amp: 0.6, parent: g });
+  WB.poly([[-115, 120], [-80, 150], [80, 150], [115, 120], [-115, 120]], t0 + 0.35, 0.4, { w: 7, amp: 0.8, parent: g });
+};
+pan(panL, A('getting')); pan(panR, A('getting') + 0.4);
+// "more of one good thing": a weight lands in the left pan
+WB.rect(-45, 70, 90, 50, A('more'), 0.4, { w: 5, parent: panL });
+WB.fill(-41, 74, 82, 42, A('more') + 0.3, 0.3, 'var(--tint)', { opacity: 0.25, parent: panL });
+// "costs you some of another": a smaller weight on the right
+WB.rect(-30, 90, 60, 30, A('costs'), 0.35, { w: 5, parent: panR });
+// pan labels (HTML, follow their pan)
+const lab = (str, t0) => WB.text(str, 0, 0, t0, { align: 'center', size: 44, cps: 22 });
+const L1 = lab('faster answers', A('Faster')), R1 = lab('older data', A('older'));
+const L2 = lab('cheaper storage', A('Cheaper')), R2 = lab('slower search', A('slower'));
+// the beam tilts on each pairing (positive = left side down)
+const tilt = [[0, 0], [A('more') + 0.3, 0], [A('more') + 1.0, 7], [A('costs'), 7], [A('costs') + 0.8, 3],
+  [A('Faster'), 3], [A('Faster') + 0.7, 9], [A('older'), 9], [A('older') + 0.8, -7],
+  [A('Cheaper'), -7], [A('Cheaper') + 0.7, 8], [A('slower'), 8], [A('slower') + 0.8, -8],
+  [A('Engineers'), -8], [A('Engineers') + 1.2, 0], [A('when'), 0], [A('when') + 0.5, 5], [A('when') + 1.1, -4], [A('when') + 1.7, 2.5], [A('when') + 2.3, -1], [A('when') + 2.9, 0]];
+// names for the common trade-offs: tags on the right
+const tags = ['consistency or availability', 'speed or freshness', 'cost or performance'];
+const TX = 1240, TY = [380, 500, 620];
+const tg = [A('names'), A('common'), A('tradeoffs', 20)];
+tags.forEach((s, i) => { WB.rect(TX, TY[i], 600, 84, tg[i] - 0.2, 0.5, { w: 4 });
+  WB.text(s, TX + 300, TY[i] + 16, tg[i] + 0.1, { align: 'center', size: 40, cps: 30 }); });
+// learning those names: each tag fills in turn
+const ln = [A('learning'), A('those'), A('those') + 0.5];
+TY.forEach((y, i) => WB.fill(TX + 4, y + 4, 592, 76, ln[i] - 0.1, 0.5, 'var(--tint)', { opacity: 0.3 }));
+// most of this course: a bracket and a label
+const co = A('course');
+WB.poly([[TX - 30, TY[0]], [TX - 50, TY[0]], [TX - 50, TY[2] + 84], [TX - 30, TY[2] + 84]], A('most') - 0.1, 0.6, { w: 4, color: 'var(--muted)' });
+WB.text('this course', TX + 300, TY[2] + 120, co - 0.2, { align: 'center', size: 40, color: 'var(--muted)' });
+// and when each choice makes sense: ticks
+const ck = [A('when'), A('choice', 20), A('sense')];
+TY.forEach((y, i) => WB.poly([[TX + 560, y + 40], [TX + 572, y + 56], [TX + 594, y + 22]], ck[i] - 0.1, 0.3, { w: 5, amp: 0.5 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // the question rises from the middle of the board to the top as it is mentioned
+  const up = prog(t, A('That') - 0.1, 1.1, 'inOutCubic');
+  Q.style.top = (400 - 340 * up).toFixed(1) + 'px'; Q.style.transform = `translateX(-50%) scale(${(1.45 - 0.45 * up).toFixed(3)})`;
+  hf.style.opacity = 0.8 * prog(t, A('heart') + 0.5, 0.4);
+  const dimS = 1 - 0.6 * prog(t, A('most') - 0.1, 0.6, 'inOutCubic');
+  scaleG.style.opacity = dimS; [L1, R1, L2, R2].forEach((el) => (el.dataset.dim = dimS));
+  const a = keys(t, tilt) * Math.PI / 180;
+  beam.setAttribute('transform', `rotate(${(-a * 180 / Math.PI).toFixed(2)} ${PX} ${PY})`);
+  const lx = PX - L * Math.cos(a), ly = PY + L * Math.sin(a), rx = PX + L * Math.cos(a), ry = PY - L * Math.sin(a);
+  panL.setAttribute('transform', `translate(${lx.toFixed(1)} ${ly.toFixed(1)})`);
+  panR.setAttribute('transform', `translate(${rx.toFixed(1)} ${ry.toFixed(1)})`);
+  const out1 = 1 - prog(t, A('Cheaper') - 0.6, 0.5, 'inOutCubic');
+  [[L1, lx, ly, out1], [R1, rx, ry, out1], [L2, lx, ly, 1], [R2, rx, ry, 1]].forEach(([el, x, y, o]) => {
+    el.style.left = x.toFixed(1) + 'px'; el.style.top = (y + 168).toFixed(1) + 'px'; el.style.opacity = o * (+el.dataset.dim || 1); });
+}});
+</script></body></html>

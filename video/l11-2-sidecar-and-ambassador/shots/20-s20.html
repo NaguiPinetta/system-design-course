@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: next lesson. One front door: everything outside comes in through it, then reaches the parts inside.
+// What it should do (tick) and shouldn't (cross).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(2020);
+const T = NARR.words('s20').duration, mu = S11.mu, ac = 'var(--accent)';
+WB.text('next', 960, 70, 0.3, { align: 'center', size: 56, color: mu });
+const fd = A('front');
+WB.rect(860, 260, 200, 380, fd - 0.3, 0.6, { w: 8 });
+WB.circle(1024, 460, 10, fd + 0.3, 0.15, { w: 6 });
+WB.fill(864, 264, 192, 372, fd + 0.3, 0.5, 'var(--tint)', { opacity: 0.3 });
+WB.line(700, 640, 1220, 640, fd - 0.1, 0.5, { w: 6, color: mu });
+WB.text('front door', 960, 660, fd + 0.3, { align: 'center', size: 50, cls: 'accent' });
+// everything outside comes to it
+const ou = A('everything');
+DRAW.person(210, 420, ou - 0.4, { s: 0.8, w: 6 });
+DRAW.laptop(150, 500, 140, 90, ou - 0.2, { w: 5 });
+DRAW.cloud(230, 720, ou, { r: 1, w: 5 });
+[[290, 330], [330, 545], [300, 715]].forEach(([x, y], k) => WB.arrow(x, y, 840, 420 + k * 50, ou + 0.2 + k * 0.15, 0.4, { w: 5, head: 16 }));
+// inside: the parts behind the door
+[300, 450, 600].forEach((y, k) => { WB.arrow(1080, 450, 1480, y + 30, A('outside,') + k * 0.12, 0.35, { w: 4, head: 14, color: mu });
+  WB.rect(1500, y, 200, 70, A('outside,') + 0.2 + k * 0.12, 0.3, { w: 5 }); });
+// should and shouldn't
+WB.text('should', 1440, 760, A('should') - 0.2, { align: 'center', size: 46 });
+DRAW.tick(1540, 780, A('should') + 0.2, { w: 8 });
+WB.text("shouldn't", 1440, 830, A("shouldn't") - 0.2, { align: 'center', size: 46 });
+DRAW.cross(1570, 858, 18, A("shouldn't") + 0.2, { w: 7 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(840, 240, 880, 450, A('should') - 0.1, { hold: 0.6, opacity: 0.17, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+}});
+</script></body></html>

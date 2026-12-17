@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: a radio mast reads the weather warning once; farmers, ferry captains and school heads each hear it
+// on their own radio, and each does something different (barn shut, anchor down, school closed).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s01').duration, mu = SC.mu, ac = 'var(--accent)';
+const TX = 300, TY = 810;
+const mast = SC.tower(TX, TY, 560, 0.15);
+WB.text('radio station', TX, TY + 10, 0.9, { align: 'center', size: 44 });
+// the warning: a bubble with a storm cloud, said once
+const wr = A('weather');
+SC.bubble(400, 60, 300, 150, wr - 0.6, { w: 5 });
+SC.storm(550, 92, 1.0, wr - 0.2, { w: 6, bolt: ac });
+WB.text('once', 790, 100, A('once.') - 0.1, { align: 'center', size: 48, cls: 'accent' });
+// broadcast pulses: arcs that grow out of the mast top, from "reads" to the end
+const NS = 'http://www.w3.org/2000/svg', PG = WB.group(), pulses = [];
+for (let k = 0; k < 4; k++) { const el = document.createElementNS(NS, 'path');
+  const pts = [...Array(9)].map((_, i) => { const a = 0.36 - 0.34 + 0.68 * i / 8; return [Math.cos(a), Math.sin(a)]; });
+  el.setAttribute('d', 'M' + pts.map(([x, y]) => `${(x * 60).toFixed(1)} ${(y * 60).toFixed(1)}`).join(' L'));
+  el.setAttribute('fill', 'none'); el.setAttribute('stroke', 'var(--muted)'); el.setAttribute('stroke-width', 5); el.setAttribute('stroke-linecap', 'round');
+  el.style.opacity = 0; PG.appendChild(el); pulses.push(el); }
+const p0 = A('reads') - 0.1;
+// three listeners: icon on top, person, name, then their own reaction
+const CX = [960, 1310, 1660], names = ['farmers', 'ferry captains', 'school heads'];
+const at = [A('Farmers'), A('Ferry'), A('School')], hear = [A('hear'), A('hear', 12), A('hear', 16)];
+CX.forEach((x, i) => {
+  const t0 = at[i] - 0.4;
+  if (i === 0) SC.wheat(x, 330, 1, t0);
+  if (i === 1) SC.boat(x, 300, 0.9, t0);
+  if (i === 2) SC.school(x, 340, 0.8, t0);
+  SC.person(x - 30, 580, t0 + 0.2, { s: 0.9 });
+  WB.text(names[i], x, 596, at[i] + 0.1, { align: 'center', size: 42 });
+  SC.waves(x - 90, 446, hear[i] - 0.1, { a: Math.PI, n: 2, r0: 24, dr: 22, span: 0.6, w: 4, color: mu });
+});
+// each tuned in: a radio beside each person
+const tu = A('tuned');
+CX.forEach((x, i) => SC.radio(x + 30, 470, 0.8, tu - 0.2 + i * 0.25));
+// own reasons: a tint behind each icon in turn
+const rs = A('own');
+CX.forEach((x, i) => WB.fill(x - 120, 180, 240, 175, rs - 0.3 + i * 0.25, 0.4, 'var(--tint)', { opacity: 0.2 }));
+// each does something different
+const df = A('each', 27);
+// farmer: a barn, doors shut
+WB.poly([[CX[0] - 80, 830], [CX[0] - 80, 750], [CX[0], 690], [CX[0] + 80, 750], [CX[0] + 80, 830]], df - 0.1, 0.4, { closed: true, w: 6, amp: 0.8 });
+WB.rect(CX[0] - 36, 770, 72, 60, df + 0.2, 0.2, { w: 5 }); WB.line(CX[0] - 36, 770, CX[0] + 36, 830, df + 0.35, 0.12, { w: 4 }); WB.line(CX[0] + 36, 770, CX[0] - 36, 830, df + 0.42, 0.12, { w: 4 });
+// captain: an anchor
+const an = df + 0.45, ax = CX[1];
+WB.circle(ax, 700, 14, an, 0.2, { w: 6 }); WB.line(ax, 714, ax, 830, an + 0.15, 0.2, { w: 7 }); WB.line(ax - 34, 740, ax + 34, 740, an + 0.25, 0.15, { w: 6 });
+WB.path(WB.roughD([...Array(11)].map((_, k) => { const a = Math.PI * (0.1 + 0.8 * k / 10); return [ax + 50 * Math.cos(a), 790 + 40 * Math.sin(a)]; }), 0.5), an + 0.35, 0.3, { w: 7 });
+// school head: a "closed" sign on a hook
+const cl = df + 0.9, sx = CX[2];
+WB.line(sx - 50, 720, sx, 680, cl, 0.12, { w: 4 }); WB.line(sx + 50, 720, sx, 680, cl + 0.08, 0.12, { w: 4 });
+WB.rect(sx - 100, 720, 200, 90, cl + 0.15, 0.35, { w: 6 });
+WB.text('closed', sx, 734, cl + 0.4, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(CX[1] - 130, 170, 260, 480, A('hear', 12), { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(CX[0] - 120, 670, 960, 180, A('different.') + 0.4, { hold: 0.7, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  pulses.forEach((el, k) => { const ph = ((t - p0) / 2.4 + k / 4); if (t < p0) { el.style.opacity = 0; return; }
+    const f = ph - Math.floor(ph), s = 1 + f * 7;
+    el.setAttribute('transform', `translate(${mast[0] + 20} ${mast[1]}) scale(${s.toFixed(3)})`); el.setAttribute('stroke-width', (5 / s).toFixed(2));
+    el.style.opacity = (0.8 * (1 - f) * Math.min(1, (t - p0) / 0.5)).toFixed(3); });
+}});
+</script></body></html>

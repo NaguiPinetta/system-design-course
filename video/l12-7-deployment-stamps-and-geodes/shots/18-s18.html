@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: spotting them on a diagram: stamps = identical labelled groups under a router and catalog, no arrows between; geodes = identical regions under a global load balancer, two-way copying between stores.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration; MARK.T = T;
+const mu = 'var(--muted)', ac = 'var(--accent)';
+// a diagram page: the divider
+const DG = WB.group();
+DRAW.doc(880, 60, 160, 200, A('How') - 0.2, { w: 5, lines: 3, parent: DG });
+SC.magnifier(1000, 200, 34, A('spot') - 0.1, { w: 6, parent: DG });
+WB.line(960, 300, 960, 870, A('diagram') - 0.1, 0.6, { w: 5, color: mu });
+// stamps
+WB.text('stamps', 300, 40, A('Stamps') - 0.2, { align: 'center', size: 60 });
+const GX = [110, 520];
+GX.forEach((x, i) => { const t0 = A('identical') - 0.2 + i * 0.3;
+  WB.rect(x, 380, 330, 320, t0, 0.5, { w: 7 });
+  WB.rect(x + 30, 480, 120, 70, t0 + 0.3, 0.2, { w: 5 }); WB.rect(x + 180, 480, 120, 70, t0 + 0.4, 0.2, { w: 5 });
+  DRAW.db(x + 165, 590, 110, 50, t0 + 0.5, { w: 5 }); });
+WB.text('EU', GX[0] + 20, 392, A('region') - 0.1, { size: 48 });
+WB.text('tenants B', GX[1] + 20, 392, A('tenant') - 0.1, { size: 44 });
+DRAW.box(120, 150, 280, 100, 'router', A('router') - 0.2, { w: 7, size: 46 });
+S.catalog(500, 140, 360, [['tenant a', 'A']], A('catalog') - 0.3, { rh: 58 });
+WB.line(404, 200, 498, 200, A('catalog') + 0.1, 0.2, { w: 5 });
+GX.forEach((x, i) => WB.arrow(260, 256, x + 165, 372, A('above') + i * 0.15, 0.3, { w: 5, head: 16 }));
+SC.dashArrow(446, 640, 512, 640, A('no') - 0.1, 0.3, { w: 5, color: mu });
+SC.cross(480, 640, 40, A('arrows') - 0.1, { w: 8, color: ac });
+// geodes
+WB.text('geodes', 1440, 40, A('Geodes') - 0.2, { align: 'center', size: 60 });
+const RX = [1020, 1290, 1560], RC = (i) => RX[i] + 120;
+RX.forEach((x, i) => { const t0 = A('region boxes') - 0.3 + i * 0.25;
+  SC.dashRect(x, 380, 240, 320, t0, 0.6, { w: 4, color: mu });
+  WB.text('region', x + 14, 388, t0 + 0.3, { size: 36, color: mu });
+  DRAW.server(x + 50, 450, 140, 80, t0 + 0.3, { w: 5 });
+  DRAW.db(RC(i), 590, 100, 50, t0 + 0.5, { w: 5 }); });
+DRAW.box(1080, 130, 660, 130, '', A('global') - 0.2, { w: 7 });
+WB.text('global load balancer', 1410, 140, A('global'), { align: 'center', size: 44 });
+WB.text('nearest healthy', 1410, 196, A('nearest') - 0.1, { align: 'center', size: 40, color: mu });
+RX.forEach((x, i) => WB.arrow(1410 + (i - 1) * 200, 266, RC(i), 372, A('balancer') + 0.3 + i * 0.12, 0.3, { w: 5, head: 16 }));
+// two-way copying between all their stores
+[[0, 1], [1, 2]].forEach(([a, b], k) => { const t0 = A('two-way') - 0.1 + k * 0.3;
+  WB.arrow(RC(a) + 54, 605, RC(b) - 54, 605, t0, 0.3, { w: 4, head: 14 }); WB.arrow(RC(b) - 54, 630, RC(a) + 54, 630, t0 + 0.15, 0.3, { w: 4, head: 14 }); });
+SC.arc(RC(0), 668, RC(2), 668, 150, A('all') - 0.2, 0.6, { w: 4 });
+SC.arc(RC(2) - 10, 668, RC(0) + 10, 668, 170, A('data') - 0.2, 0.6, { w: 4, color: mu });
+const MK = WB.group();
+const TT = (t0, x, y, w, h, hold = 0.6) => MARK.hl(x, y, w, h, t0, { hold, opacity: Math.min(0.45, 66000 / (w * h)), parent: MK });
+TT(A('diagram') + 0.3, 860, 50, 200, 240);
+TT(A('boxes') + 0.2, 100, 370, 760, 340);
+TT(A('labelled') + 0.3, 110, 380, 740, 70);
+TT(A('catalog') + 0.3, 110, 130, 760, 150);
+TT(A('above') + 0.4, 100, 250, 760, 130);
+TT(A('Geodes') + 0.3, 1010, 370, 800, 340);
+TT(A('balancer') + 0.3, 1080, 130, 660, 130);
+TT(A('nearest') + 0.3, 1200, 190, 420, 70);
+TT(A('two-way') + 0.4, 1010, 580, 800, 90);
+TT(A('all') + 0.6, 1100, 660, 650, 100);
+MARK.hl(100, 370, 760, 340, A('groups.', 20) + 0.3, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(1010, 370, 800, 340, A('stores') + 0.3, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); S.render(t); DG.style.opacity = 1 - prog(t, A('router') - 0.6, 0.5); MARK.marks(t); } });
+</script></body></html>

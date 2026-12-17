@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s01: two ways of keeping records about the documents in a library: a ledger (left) or folders (right).
+const L = F.group();
+// the library: pediment, columns, base
+const lx = 760, ly = 170;
+WB.poly([[lx - 20, ly + 110], [lx + 200, ly], [lx + 420, ly + 110]], 0.2, 0.5, L.o({ w: 7, closed: true, amp: 1 }));
+[0, 1, 2, 3].forEach((k) => WB.line(lx + 40 + k * 107, ly + 130, lx + 40 + k * 107, ly + 330, 0.5 + k * 0.1, 0.25, L.o({ w: 7 })));
+WB.line(lx - 10, ly + 120, lx + 410, ly + 120, 0.4, 0.3, L.o({ w: 6 }));
+WB.line(lx - 30, ly + 345, lx + 430, ly + 345, 0.9, 0.3, L.o({ w: 7 }));
+WB.line(lx - 50, ly + 370, lx + 450, ly + 370, 1.0, 0.3, L.o({ w: 7 }));
+// two ways: arrows out to both sides
+const tw = A('two');
+WB.arrow(lx - 70, ly + 230, 560, ly + 230, tw, 0.4, L.o({ w: 6, head: 22 }));
+WB.arrow(lx + 470, ly + 230, 1360, ly + 230, tw + 0.3, 0.4, L.o({ w: 6, head: 22 }));
+L.text('?', 420, 300, A('ways') - 0.1, { align: 'center', size: 96, dur: 0.2 });
+L.text('?', 1540, 300, A('ways') + 0.2, { align: 'center', size: 96, dur: 0.2 });
+// keeping records: a ruled book on the left, a folder on the right
+const kr = A('records');
+SC.book(250, 470, 340, 230, A('keeping') - 0.1, L);
+[0, 1, 2].forEach((k) => WB.line(290, 530 + k * 50, 580, 530 + k * 50, kr + k * 0.12, 0.2, L.o({ w: 3, color: mu })));
+[0, 1].forEach((k) => WB.line(380 + k * 100, 480, 380 + k * 100, 690, kr + 0.35 + k * 0.1, 0.2, L.o({ w: 3, color: mu })));
+SC.folder(1360, 500, 340, 200, ['text', 'cover'], { folder: kr - 0.1, sheets: kr + 0.3, front: kr + 0.7 }, L);
+// about the documents
+const dc = A('documents');
+DRAW.docs(905, 700, 70, 88, 3, dc - 0.2, L.o({ w: 5 }));
+// in a library
+const lb = A('library.');
+L.text('library', lx + 200, ly + 385, lb - 0.2, { align: 'center', size: 52 });
+MARK.hl(lx - 40, ly - 10, 480, 450, lb + 0.4, { hold: 0.8, opacity: 0.3 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+
+</script></body></html>

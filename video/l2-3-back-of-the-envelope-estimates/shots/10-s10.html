@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s10: let's try it: a fresh envelope stamped "example", set apart from the real pipeline.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu;
+WB.text("let's try it", 960, 50, A('try') - 0.3, { align: 'center', size: 72 });
+// a fresh envelope back and a pen
+SC.sheet(220, 220, 820, 520, A("Let's") - 0.1);
+SC.pen(1060, 780, A('it.') - 0.2, { w: 6 });
+// every number here: placeholders on the sheet
+const ev = A('Every');
+['# docs', '# pages', '# words'].forEach((s, k) => WB.text(s, 300, 330 + k * 100, ev + k * 0.3, { size: 52, color: mu }));
+// stamped: example
+const ex = A('example,');
+const st = WB.group();
+WB.rect(600, 420, 380, 120, ex - 0.3, 0.5, { w: 8, color: 'var(--accent)', parent: st });
+const sx = WB.text('example', 790, 432, ex - 0.1, { align: 'center', size: 72, cls: 'accent', cps: 18 });
+// not our real pipeline: the pipeline sketch, kept apart
+const rp = A('real') - 0.4, RP = { w: 5, color: mu };
+DRAW.docs(1260, 380, 70, 90, 3, rp, RP);
+WB.arrow(1370, 420, 1430, 420, rp + 0.4, 0.2, { ...RP, head: 14 });
+WB.rect(1440, 380, 130, 80, rp + 0.5, 0.3, RP);
+WB.arrow(1580, 420, 1640, 420, rp + 0.7, 0.2, { ...RP, head: 14 });
+DRAW.db(1700, 385, 90, 50, rp + 0.8, RP);
+WB.text('our real pipeline', 1520, 520, A('pipeline.') - 0.3, { align: 'center', size: 46, color: mu });
+WB.text('≠', 1130, 400, A('not') - 0.1, { align: 'center', size: 110 });
+for (let k = 0; k < 18; k++) { const x = 1220 + k * 34; WB.line(x, 330, x + 18, 330, A('pipeline.') + 0.4 + k * 0.03, 0.05, { w: 4, color: mu }); WB.line(x, 590, x + 18, 590, A('pipeline.') + 0.5 + k * 0.03, 0.05, { w: 4, color: mu }); }
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const r = -6 * prog(t, ex - 0.3, 0.4, 'outBack');
+  st.setAttribute('transform', `rotate(${r} 790 480)`); sx.style.rotate = r + 'deg';
+}});
+</script></body></html>

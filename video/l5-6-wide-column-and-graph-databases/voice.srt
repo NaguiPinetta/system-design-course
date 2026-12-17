@@ -1,0 +1,528 @@
+1
+00:00:00,600 --> 00:00:02,920
+Picture a notebook with millions of pages.
+
+2
+00:00:03,889 --> 00:00:06,409
+The pages are kept in strict alphabetical order,
+
+3
+00:00:06,549 --> 00:00:08,569
+by the title at the top of each one.
+
+4
+00:00:09,377 --> 00:00:10,977
+And each page can hold a
+
+5
+00:00:10,777 --> 00:00:12,057
+different number of lines.
+
+6
+00:00:13,667 --> 00:00:15,667
+To find something, you go straight
+
+7
+00:00:15,467 --> 00:00:17,467
+to the right title, and read down.
+
+8
+00:00:18,281 --> 00:00:19,861
+And because the pages are sorted,
+
+9
+00:00:19,941 --> 00:00:21,781
+asking for every page from “Alice,
+
+10
+00:00:21,861 --> 00:00:23,461
+first of December” to “Alice,
+
+11
+00:00:23,581 --> 00:00:25,941
+seventh of December” is one quick read.
+
+12
+00:00:26,946 --> 00:00:28,966
+Those pages sit right next to each other.
+
+13
+00:00:30,400 --> 00:00:32,560
+That notebook is a wide-column store.
+
+14
+00:00:34,033 --> 00:00:36,713
+Each row has a row key, which is the page title.
+
+15
+00:00:37,516 --> 00:00:39,136
+A row can hold many columns,
+
+16
+00:00:39,536 --> 00:00:41,816
+and different rows can hold different columns.
+
+17
+00:00:42,789 --> 00:00:44,209
+That's where the name comes from.
+
+18
+00:00:45,043 --> 00:00:46,763
+The rows are kept sorted by key,
+
+19
+00:00:46,563 --> 00:00:49,323
+and spread over many machines in ranges of keys.
+
+20
+00:00:50,230 --> 00:00:52,490
+So the store can grow just by adding machines.
+
+21
+00:00:54,200 --> 00:00:55,240
+What is it good at?
+
+22
+00:00:55,974 --> 00:00:56,714
+Three things.
+
+23
+00:00:57,134 --> 00:00:58,754
+Writing a lot, very fast.
+
+24
+00:00:59,668 --> 00:01:01,728
+Millions of small events an hour.
+
+25
+00:01:02,519 --> 00:01:04,179
+Reading a range of rows by key,
+
+26
+00:01:04,399 --> 00:01:06,459
+like all events for one person this week.
+
+27
+00:01:07,269 --> 00:01:08,589
+And growing really big,
+
+28
+00:01:08,389 --> 00:01:10,429
+over many machines, with copies.
+
+29
+00:01:12,000 --> 00:01:13,100
+What does it give up?
+
+30
+00:01:13,859 --> 00:01:15,399
+Mostly, flexibility.
+
+31
+00:01:15,899 --> 00:01:17,599
+You can ask by row key,
+
+32
+00:01:17,399 --> 00:01:19,599
+or by a range of row keys.
+
+33
+00:01:20,572 --> 00:01:23,892
+Ask by anything else, like “every thumbs down,
+
+34
+00:01:23,692 --> 00:01:24,932
+from anyone”,
+
+35
+00:01:25,712 --> 00:01:27,372
+and the store has to read everything.
+
+36
+00:01:28,269 --> 00:01:30,029
+Many of these stores also let
+
+37
+00:01:29,829 --> 00:01:31,469
+you trade freshness for speed,
+
+38
+00:01:31,609 --> 00:01:33,049
+by choosing how many copies
+
+39
+00:01:32,849 --> 00:01:34,369
+must agree on each read.
+
+40
+00:01:35,800 --> 00:01:36,900
+Here's the habit change.
+
+41
+00:01:37,300 --> 00:01:38,660
+In a relational database,
+
+42
+00:01:38,860 --> 00:01:40,580
+you design tables from the data,
+
+43
+00:01:40,380 --> 00:01:42,660
+and then you can ask almost any question.
+
+44
+00:01:43,747 --> 00:01:45,227
+In a wide-column store,
+
+45
+00:01:45,027 --> 00:01:46,967
+you design tables from the questions.
+
+46
+00:01:48,567 --> 00:01:50,187
+You write down the questions first.
+
+47
+00:01:51,152 --> 00:01:53,992
+Then, for each one, you choose a row key
+
+48
+00:01:53,792 --> 00:01:56,292
+that makes the answer one sorted read.
+
+49
+00:01:57,088 --> 00:01:58,468
+And if two questions need
+
+50
+00:01:58,268 --> 00:01:59,548
+two different sort orders,
+
+51
+00:01:59,748 --> 00:02:01,788
+you keep two tables with the same data.
+
+52
+00:02:02,649 --> 00:02:04,569
+That duplication is on purpose.
+
+53
+00:02:05,511 --> 00:02:07,611
+It's the same idea as denormalization
+
+54
+00:02:07,411 --> 00:02:08,851
+from lesson five point four.
+
+55
+00:02:10,933 --> 00:02:12,353
+Now a different picture.
+
+56
+00:02:12,773 --> 00:02:14,873
+A wall map with pins and strings.
+
+57
+00:02:15,835 --> 00:02:18,275
+People, teams and documents are the pins.
+
+58
+00:02:19,222 --> 00:02:21,582
+“Is a member of”, “is shared with”,
+
+59
+00:02:21,582 --> 00:02:23,562
+“links to”, those are the strings.
+
+60
+00:02:25,700 --> 00:02:27,760
+Some questions are about the strings,
+
+61
+00:02:27,860 --> 00:02:28,820
+not the pins.
+
+62
+00:02:29,738 --> 00:02:32,118
+Start at this person, follow the strings,
+
+63
+00:02:32,178 --> 00:02:34,278
+and tell me every document you can reach.
+
+64
+00:02:36,400 --> 00:02:37,580
+That's a graph database.
+
+65
+00:02:37,940 --> 00:02:39,460
+The things are called nodes.
+
+66
+00:02:40,523 --> 00:02:42,643
+The links between them are called edges.
+
+67
+00:02:43,620 --> 00:02:45,260
+And its strength is following edges,
+
+68
+00:02:45,540 --> 00:02:47,180
+several steps deep, quickly,
+
+69
+00:02:47,560 --> 00:02:48,960
+without knowing ahead of time
+
+70
+00:02:48,760 --> 00:02:50,280
+how many steps there will be.
+
+71
+00:02:51,700 --> 00:02:53,800
+Could a relational database do the same?
+
+72
+00:02:54,669 --> 00:02:55,149
+Yes.
+
+73
+00:02:55,609 --> 00:02:58,389
+It joins a table to itself once for every step.
+
+74
+00:02:59,227 --> 00:03:01,207
+For one or two steps, that's fine.
+
+75
+00:03:02,121 --> 00:03:04,941
+For “as many steps as it takes”, it gets slow,
+
+76
+00:03:05,141 --> 00:03:06,781
+and the queries get hard to read.
+
+77
+00:03:08,200 --> 00:03:10,360
+What does a graph database give up?
+
+78
+00:03:11,201 --> 00:03:12,801
+Fewer people know how to run it.
+
+79
+00:03:13,497 --> 00:03:14,677
+Spreading one big graph
+
+80
+00:03:14,477 --> 00:03:16,237
+over many machines is hard,
+
+81
+00:03:16,397 --> 00:03:18,577
+because the links cross between machines.
+
+82
+00:03:19,605 --> 00:03:21,705
+And it's clumsy at plain everyday work,
+
+83
+00:03:21,765 --> 00:03:23,065
+like fetching one record,
+
+84
+00:03:22,865 --> 00:03:24,505
+or counting things per month.
+
+85
+00:03:26,000 --> 00:03:28,620
+So where could these show up in our pipeline?
+
+86
+00:03:30,167 --> 00:03:31,807
+The question and answer log
+
+87
+00:03:31,607 --> 00:03:33,487
+looks like a wide-column case.
+
+88
+00:03:34,416 --> 00:03:35,236
+Every question,
+
+89
+00:03:35,436 --> 00:03:37,496
+answer and rating is written once,
+
+90
+00:03:37,296 --> 00:03:40,136
+and read by person and time, or by day.
+
+91
+00:03:40,960 --> 00:03:42,840
+At large scale, that's textbook.
+
+92
+00:03:43,772 --> 00:03:45,252
+But check the size first.
+
+93
+00:03:46,143 --> 00:03:48,143
+With the example from the estimation sheet,
+
+94
+00:03:48,336 --> 00:03:50,103
+six thousand questions a day,
+
+95
+00:03:50,283 --> 00:03:52,283
+a whole year is about two million rows.
+
+96
+00:03:53,429 --> 00:03:56,209
+A normal relational table handles that easily.
+
+97
+00:03:57,091 --> 00:03:59,371
+A wide-column store earns its place
+
+98
+00:03:59,171 --> 00:04:00,871
+at hundreds of millions of rows.
+
+99
+00:04:02,433 --> 00:04:03,453
+And the graph case?
+
+100
+00:04:03,253 --> 00:04:04,233
+Permissions.
+
+101
+00:04:05,423 --> 00:04:07,063
+Ana is in the support team.
+
+102
+00:04:07,869 --> 00:04:10,129
+Support is part of customer operations.
+
+103
+00:04:11,126 --> 00:04:13,526
+A document is shared with customer operations.
+
+104
+00:04:14,478 --> 00:04:15,978
+So may Ana see it?
+
+105
+00:04:16,799 --> 00:04:19,139
+You follow the member-of links upward until
+
+106
+00:04:18,939 --> 00:04:20,859
+you hit a group the document is shared with.
+
+107
+00:04:21,139 --> 00:04:22,359
+That's a traversal.
+
+108
+00:04:23,700 --> 00:04:25,440
+Most teams don't buy a graph
+
+109
+00:04:25,240 --> 00:04:26,520
+database for this, though.
+
+110
+00:04:27,330 --> 00:04:29,450
+They flatten the groups ahead of time.
+
+111
+00:04:30,280 --> 00:04:31,480
+Whenever groups change,
+
+112
+00:04:31,660 --> 00:04:32,920
+they work out every group
+
+113
+00:04:32,720 --> 00:04:35,200
+each person belongs to and store that list.
+
+114
+00:04:36,065 --> 00:04:37,285
+Then the check at question
+
+115
+00:04:37,085 --> 00:04:38,645
+time is just a lookup.
+
+116
+00:04:40,100 --> 00:04:41,860
+And that's the lesson in one line.
+
+117
+00:04:42,727 --> 00:04:44,787
+These two stores solve real problems,
+
+118
+00:04:44,887 --> 00:04:45,827
+but narrow ones.
+
+119
+00:04:46,699 --> 00:04:48,199
+Every extra store is something
+
+120
+00:04:47,999 --> 00:04:49,199
+the team must learn,
+
+121
+00:04:49,319 --> 00:04:51,239
+run, back up and secure.
+
+122
+00:04:52,153 --> 00:04:54,333
+Add one when a clear question needs it.
+
+123
+00:04:55,700 --> 00:04:58,600
+For your design document, estimate how many log
+
+124
+00:04:58,400 --> 00:04:59,900
+rows we'll write per day
+
+125
+00:04:59,700 --> 00:05:01,320
+and how long we keep them.
+
+126
+00:05:02,061 --> 00:05:04,561
+Then describe how our permission groups nest,
+
+127
+00:05:04,821 --> 00:05:05,621
+and whether we
+
+128
+00:05:05,421 --> 00:05:07,101
+follow the links at question time
+
+129
+00:05:06,901 --> 00:05:08,461
+or flatten them ahead of time.
+
+130
+00:05:09,867 --> 00:05:12,647
+Next, the store that's newest to most teams,
+
+131
+00:05:12,807 --> 00:05:13,987
+and central to ours:
+
+132
+00:05:14,387 --> 00:05:15,507
+the vector database.
+

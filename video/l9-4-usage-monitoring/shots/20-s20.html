@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: the classic spike: a tool calling the pipeline in a loop overnight; a cost and a security signal.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = L94.mu;
+L94.badge('cost', 0.1);
+const t0 = Math.min(0.4, A('classic') - 0.3);
+WB.text('the classic spike', 900, 50, t0, { align: 'center', size: 64 });
+L94.series([[1180, 120], [1220, 118], [1250, 122], [1275, 60], [1300, 120], [1340, 118]], A('spike') - 0.1, 0.6, { w: 5 });
+// a tool that calls the pipeline in a loop
+const tl = A('tool'), pl = A('pipeline'), lp = A('loop.');
+L94.robot(280, 400, 1.2, tl - 0.2, { w: 6 });
+DRAW.box(700, 330, 260, 130, '', pl - 0.3, { w: 6 });
+WB.text('pipeline', 830, 366, pl - 0.1, { align: 'center', size: 46 });
+WB.path('M360 330 C420 220 620 220 690 330', lp - 0.6, 0.5, { w: 6 }); WB.poly([[664, 318], [692, 334], [690, 302]], lp - 0.1, 0.15, { w: 6, amp: 0.4 });
+WB.path('M690 470 C620 580 420 580 360 470', lp - 0.2, 0.5, { w: 6 }); WB.poly([[386, 486], [358, 466], [360, 498]], lp + 0.3, 0.15, { w: 6, amp: 0.4 });
+const LB = [['ask', 520, 156, A('Ask,')], ['read', 520, 556, A('read')], ['ask again', 210, 470, A('again,') - 0.3]];
+LB.forEach(([s, x, y, t]) => WB.text(s, x, y, t, { align: 'center', size: 44, color: mu }));
+const fe = A('forever.');
+WB.text('forever', 525, 366, fe - 0.1, { align: 'center', size: 48 });
+// a dot runs round the loop, faster and faster
+const NS = 'http://www.w3.org/2000/svg', loopP = document.createElementNS(NS, 'path');
+loopP.setAttribute('d', 'M360 330 C420 220 620 220 690 330 L690 470 C620 580 420 580 360 470 Z'); loopP.setAttribute('fill', 'none');
+document.querySelector('svg').appendChild(loopP); const L = loopP.getTotalLength();
+const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 13); dot.setAttribute('fill', 'var(--ink)'); document.querySelector('svg').appendChild(dot);
+// overnight: twenty thousand questions, about two hundred and sixty dollars
+const tw = A('Twenty'), ov = A('overnight'), dl = A('two');
+L94.moon(1240, 270, 54, ov - 0.4, { w: 6 });
+WB.text('overnight', 1240, 340, ov, { align: 'center', size: 44, color: mu });
+WB.text('20,000 questions', 1620, 200, tw - 0.1, { align: 'center', size: 52, cps: 18 });
+WB.text('≈ $260', 1620, 300, dl - 0.1, { align: 'center', size: 80, cls: 'accent', cps: 12 });
+WB.text('for nothing useful', 1620, 410, A('nothing') - 0.1, { align: 'center', size: 44, color: mu });
+// a cost signal and a security signal: the one most worth an alert
+const cs = A('cost'), sc = A('security'), al = A('alert.');
+WB.line(140, 620, 1780, 620, cs - 0.6, 0.6, { w: 4, color: mu });
+L94.coin(420, 720, 56, cs - 0.2, { w: 6 });
+WB.text('cost signal', 420, 790, cs + 0.1, { align: 'center', size: 44 });
+WB.text('+', 680, 690, sc - 0.4, { align: 'center', size: 72, dur: 0.2 });
+L94.lock(940, 700, 1, sc - 0.2, { w: 6 });
+WB.text('security signal', 940, 790, sc + 0.1, { align: 'center', size: 44 });
+WB.arrow(1130, 730, 1270, 730, A('most') - 0.3, 0.4, { w: 6, head: 22 });
+L94.bell(1370, 720, 1.0, A('worth') - 0.2, { w: 7, color: 'var(--accent)' });
+WB.text('worth an alert', 1450, 690, al - 0.3, { size: 48 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(300, 640, 800, 210, A('once,') + 0.2, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(340, 200, 380, 400, A('Ask,') + 0.2, { hold: 0.6, opacity: 0.18, parent: MK });
+MARK.hl(200, 290, 170, 180, A('again,') + 0.1, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(340, 650, 160, 150, cs + 0.4, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(860, 640, 160, 150, sc + 0.4, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(1300, 640, 460, 150, al + 0.2, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1440, 180, 360, 220, dl + 0.9, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  const s0 = A('Ask,') - 0.3, on = prog(t, s0, 0.3), sp = 0.45 + 1.4 * prog(t, fe, 3, 'inOutCubic');
+  // distance travelled: integrate a speed that ramps up, closed form via keys
+  const d = Math.max(0, t - s0) * 0.45 + 1.4 * Math.max(0, t - fe - 1.5);
+  const p = loopP.getPointAtLength(((d % 1) + 1) % 1 * L);
+  dot.setAttribute('cx', p.x.toFixed(1)); dot.setAttribute('cy', p.y.toFixed(1)); dot.style.opacity = on;
+}});
+</script></body></html>

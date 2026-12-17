@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s22: the design-document task. A design document on the left; the question path from the call map on
+// the right (person -> question service -> index, metadata store, model). Each arrow gets a tag with its calls
+// per question (#) and the data that comes back (?); the arrow to the metadata store, where calls grow with the
+// number of chunks, is ringed.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(321);
+const T = NARR.words('s22').duration, mu = SC.mu;
+DRAW.title('your design document', 0.2, { size: 60, y: 30 });
+const dd = A('design'), qp = A('question'), cm = A('call');
+DRAW.doc(90, 220, 240, 320, dd - 0.3, { w: 6, lines: 3 });
+WB.text('design doc', 210, 560, dd + 0.3, { align: 'center', size: 42 });
+// the question path from the call map
+WB.text('call map', 1000, 150, cm - 0.1, { align: 'center', size: 44, color: mu });
+DRAW.person(470, 560, qp - 0.3, { s: 0.8, w: 6 });
+WB.arrow(520, 490, 690, 490, qp, 0.3, { w: 5, head: 18 });
+WB.rect(700, 420, 260, 140, qp + 0.2, 0.45, { w: 7 });
+WB.text('question', 830, 432, qp + 0.4, { align: 'center', size: 40 });
+WB.text('service', 830, 482, qp + 0.5, { align: 'center', size: 40 });
+WB.rect(1380, 190, 240, 110, A('path') - 0.1, 0.4, { w: 6 });
+WB.text('index', 1500, 216, A('path') + 0.1, { align: 'center', size: 42 });
+SC.store(1500, 410, 200, 110, null, A('path') + 0.1, {});
+WB.text('metadata store', 1500, 570, A('path') + 0.3, { align: 'center', size: 40 });
+WB.rect(1380, 690, 240, 110, A('path') + 0.3, 0.4, { w: 6 });
+WB.text('model', 1500, 716, A('path') + 0.5, { align: 'center', size: 42 });
+const AR = [[900, 410, 1370, 250], [970, 490, 1390, 475], [900, 570, 1370, 740]];
+AR.forEach(([a, b, c, d], k) => WB.arrow(a, b, c, d, cm - 0.2 + k * 0.15, 0.35, { w: 5, head: 18 }));
+// tags: calls per question, data back
+const ea = A('arrow,'), hm = A('many'), dt = A('data');
+const TAGS = [[1640, 200], [1640, 380], [1640, 700]];
+TAGS.forEach(([x, y], k) => { WB.text('calls: #', x, y, hm - 0.2 + k * 0.25, { size: 36 }); WB.text('data: ?', x, y + 48, dt - 0.2 + k * 0.25, { size: 36, color: mu }); });
+MARK.T = T;
+AR.forEach(([a, b, c, d], k) => MARK.hl((a + c) / 2 - 80, (b + d) / 2 - 30, 160, 60, ea - 0.1 + k * 0.4, { hold: 0.4, opacity: 0.3 }));
+// writing it down: the doc's lines fill
+const wr = A('write');
+[300, 350, 400, 450].forEach((y, k) => WB.line(130, y, 290 - (k % 2) * 40, y, wr + k * 0.35, 0.25, { w: 5 }));
+// mark the arrow whose calls grow with the chunks
+const mk = A('Mark'), gr = A('grow');
+WB.circle(1180, 482, 220, mk - 0.1, 0.6, { w: 7, ry: 58, color: 'var(--accent)' });
+WB.text('grows with chunks', 1180, 548, gr - 0.1, { align: 'center', size: 40, cls: 'accent' });
+const TOK = [0, 1, 2].map(() => SC.dot(null, 10));
+const MK = WB.group();
+MARK.hl(1630, 190, 230, 620, A('question,', 22), { hold: 0.6, parent: MK });
+MARK.hl(90, 220, 240, 320, A('back.', 28), { hold: 0.5, parent: MK });
+MARK.hl(1400, 355, 200, 240, A('calls', 34), { hold: 0.4, parent: MK });
+MARK.hl(960, 420, 440, 130, A('with', 36), { hold: 0.4, parent: MK });
+MARK.hl(1630, 370, 220, 110, A('chunks.', 40), { hold: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // after the mark, calls stream on the ringed arrow, more and more
+  TOK.forEach((d, k) => { const on = t > gr + k * 0.5; const q = ((t - gr - k * 0.5) / 0.9) % 1; SC.setDot(d, 975 + 400 * q, 490 - 15 * q, on ? 1 : 0); });
+}});
+</script></body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: nobody did anything wrong; there are two copies, and for a while they disagree.
+// Continues s02 after a cut (its end state is drawn before t = 0; the calendar and the cross leave first).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = S.mu;
+const R0 = -3;
+const BD = S.boards(R0);
+const DK = S.layer();
+WB.line(1300, 800, 1620, 800, R0, 0.4, DK.o({ w: 7 }));
+WB.line(1330, 800, 1330, 870, R0, 0.15, DK.o({ w: 6 })); WB.line(1590, 800, 1590, 870, R0, 0.15, DK.o({ w: 6 }));
+DRAW.laptop(1400, 730, 110, 60, R0, DK.o({ w: 5 }));
+const sB = BD.B.sat, sF = BD.F.sat;
+const gB = S.glow(sB[0], sB[1], sB[2], sB[3], BD.L.g), gF = S.glow(sF[0], sF[1], sF[2], sF[3], BD.L.g);
+WB.path(WB.roughD([[1330, 500], [1370, 470], [1410, 500], [1450, 470], [1490, 500], [1530, 470]], 1), R0, 0.6, { w: 6, color: 'var(--accent)' });
+BD.B.clock.turn(0, 150, 90);
+const OUT = S.layer();   // leaves at the start
+WB.rect(930, 80, 160, 130, R0, 0.45, OUT.o({ w: 6 })); WB.line(930, 116, 1090, 116, R0, 0.2, OUT.o({ w: 6 }));
+OUT.text('Mon', 1010, 128, R0, { align: 'center', size: 48 });
+S.cross(1010, 600, 26, R0, OUT.o({ w: 8, color: 'var(--accent)' }));
+S.dashArrow(1170, 600, 850, 600, R0, 0.6, { w: 5, color: mu, head: 18 });
+S.person(165, 800, R0, { s: 0.9, w: 7 });
+WB.text('old', 560, 462, R0, { align: 'center', size: 48 });
+WB.text('new', 1440, 520, R0, { align: 'center', size: 40, color: mu });
+const Q = WB.text('?', 150, 480, R0, { align: 'center', size: 72, color: mu });
+// nobody did anything wrong: a tick for the customer, a tick for the manager's board
+S.tick(232, 700, A('Nobody') + 0.1, { w: 7 });
+S.tick(1754, 400, A('wrong.') - 0.2, { w: 7 });
+// two copies
+WB.text('copy', 570, 120, A('There') + 0.1, { align: 'center', size: 56 });
+WB.text('copy', 1450, 120, A('copies,') - 0.1, { align: 'center', size: 56 });
+// for a while: a clock in the gap; they disagree
+const ck = S.clock(1010, 330, 52, A('while') - 0.3, { w: 6 });
+S.neq(1010, 480, 1.1, A('disagree.') - 0.2, { w: 9, color: 'var(--accent)' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-26 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(70, 240, 270, 640, A('anything'), { opacity: 0.3 });   // nobody did anything wrong: the customer at the front door
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  OUT.set(1 - prog(t, 0.2, 0.6)); Q.style.opacity = 1 - prog(t, A('Nobody') - 0.2, 0.5);
+  const a = keys(t, [[A('while'), 0], [T, 540]]);
+  ck.turn(t, a);
+  const pulse = 0.3 + 0.12 * Math.sin(Math.max(0, t - A('disagree.')) * 5) * prog(t, A('disagree.'), 0.4);
+  gB.style.opacity = pulse; gF.style.opacity = pulse;
+}});
+</script></body></html>

@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: the ambassador's solution. The worker makes a plain local call to its ambassador (on its right, same
+// outline); the ambassador makes the real call to the provider. The key lives in the ambassador; the worker never
+// sees it. Under them: retries with growing, slightly random waits (three callers out of step), a timeout, a rate
+// limit, and a record of every call.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(1111);
+const T = NARR.words('s11').duration, mu = S11.mu, ac = 'var(--accent)';
+S10.strip(0.1, 1, { hiAt: 0.4 });
+const X = 140, Y = 230, W = 320, HW = 300, H = 190;
+WB.rect(X, Y, W, H, 0.4, 0.5, { w: 7 });
+WB.text('worker', X + W / 2, Y + 24, A('service') - 0.1, { align: 'center', size: 46 });
+const am = A('ambassador,');
+WB.rect(X + W, Y, HW, H, am - 0.4, 0.5, { w: 7, color: ac });
+WB.fill(X + W + 4, Y + 4, HW - 8, H - 8, am, 0.4, 'var(--tint)', { opacity: 0.25 });
+WB.text('ambassador', X + W + HW / 2, Y + 24, am - 0.1, { align: 'center', size: 44, cls: 'accent' });
+SC.dashRect(X - 24, Y - 24, W + HW + 48, H + 48, am + 0.2, 0.7, { w: 4, color: mu });
+WB.arrow(X + W - 120, Y + 120, X + W + 60, Y + 120, A('local') - 0.1, 0.4, { w: 6, head: 16 });
+WB.text('local', X + W - 60, Y + 140, A('local') + 0.2, { align: 'center', size: 38, color: mu });
+// the real call
+const rl = A('real');
+WB.arrow(X + W + HW + 30, Y + H / 2, 1380, Y + H / 2, rl - 0.3, 0.6, { w: 6, head: 20 });
+S11.provider(1600, Y + H / 2 - 16, rl - 0.6, { r: 2.8, size: 44 });
+// it holds the key; the worker never sees it
+const ky = A('key,');
+S11.key(X + W + 100, Y + 130, 1.2, ky - 0.3, { w: 7 });
+const nv = A('never');
+S11.eye(X + 110, Y + 130, 90, nv - 0.4, { w: 5 });
+WB.line(X + 50, Y + 170, X + 170, Y + 90, nv + 0.2, 0.25, { w: 7 });
+// retries with growing, slightly random waits: three callers out of step
+const rt = A('retries'), gr = A('grow,'), rn = A('random,'), cs = A('callers');
+WB.text('waits that grow', 420, 560, rt, { align: 'center', size: 42 });
+const ROWS = [[0, 70, 180, 350], [0, 86, 200, 330], [0, 60, 164, 372]], RYs = [660, 730, 800];
+ROWS.forEach((xs, r) => { const y = RYs[r], t0 = r === 0 ? gr - 0.6 : (r === 1 ? rn - 0.3 : cs - 0.3);
+  WB.line(160, y, 700, y, t0, 0.4, { w: 4, color: mu });
+  xs.forEach((dx, k) => WB.line(180 + dx * 1.4, y - 22, 180 + dx * 1.4, y + 22, t0 + 0.3 + k * 0.18, 0.12, { w: 7, color: r === 0 ? 'var(--ink)' : mu })); });
+// a timeout, a rate limit, a record of every call
+const to = A('timeout.'), rlim = A('rate'), rc = A('records');
+S11.stopwatch(930, 700, 56, to - 0.4, { w: 6 });
+WB.text('timeout', 930, 776, to - 0.1, { align: 'center', size: 42 });
+const ND = DRAW.gauge(1220, 744, 70, rlim - 0.5, { w: 6 });
+WB.text('rate limit', 1220, 776, rlim - 0.1, { align: 'center', size: 42 });
+DRAW.doc(1470, 610, 120, 150, rc - 0.4, { w: 6, lines: 0 });
+[0, 1, 2, 3].forEach((k) => WB.line(1490, 650 + k * 26, 1570, 650 + k * 26, rc + 0.1 + k * 0.3, 0.2, { w: 4, color: mu }));
+WB.text('every call', 1530, 776, rc + 0.2, { align: 'center', size: 42 });
+// a call token goes worker -> ambassador -> provider, over and over
+const TK = WB.group(), tok = S11.token(TK, { r: 13, color: 'var(--ink)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(116, 206, 668, 238, A('sees') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const t0 = rl + 0.4, per = 2.6;
+  if (t < A('local') + 0.3) SC.place(tok, 0, 0, 0);
+  else if (t < t0) { const p = prog(t, A('local') + 0.3, 0.6, 'inOutCubic'); SC.place(tok, X + W - 120 + 180 * p, Y + 120, Math.min(1, p * 5)); }
+  else { const p = ((t - t0) / per) % 1;
+    const x = p < 0.3 ? X + W - 120 + 180 * (p / 0.3) : X + W + 60 + (1380 - X - W - 60) * ((p - 0.3) / 0.7), y = p < 0.3 ? Y + 120 : Y + H / 2 - 22;
+    SC.place(tok, x, y, Math.min(1, p * 12, (1 - p) * 12)); }
+  ND.setAttribute('transform', `rotate(${(70 * prog(t, rlim, 0.8, 'outBack') - 6 * Math.sin(Math.max(0, t - rlim - 0.8) * 5)).toFixed(1)} 1220 744)`);
+}});
+</script></body></html>

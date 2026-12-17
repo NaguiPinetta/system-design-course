@@ -1,0 +1,576 @@
+1
+00:00:00,600 --> 00:00:02,760
+Picture a river below the mountains.
+
+2
+00:00:03,739 --> 00:00:05,359
+After every storm it floods.
+
+3
+00:00:06,327 --> 00:00:07,867
+In dry weeks it runs low.
+
+4
+00:00:08,666 --> 00:00:11,186
+Now build a dam, and a lake behind it.
+
+5
+00:00:11,848 --> 00:00:13,188
+The storms fill the lake,
+
+6
+00:00:12,988 --> 00:00:15,128
+and the river below flows steadily.
+
+7
+00:00:16,011 --> 00:00:18,051
+The town downstream only has to cope with
+
+8
+00:00:17,851 --> 00:00:20,151
+the steady flow, not the worst storm.
+
+9
+00:00:22,200 --> 00:00:23,300
+The rain didn't change.
+
+10
+00:00:23,600 --> 00:00:24,740
+Only where it waits.
+
+11
+00:00:26,333 --> 00:00:28,953
+This module is about design patterns.
+
+12
+00:00:29,966 --> 00:00:31,626
+A design pattern is a named,
+
+13
+00:00:31,706 --> 00:00:33,206
+tested answer to a problem
+
+14
+00:00:33,006 --> 00:00:34,186
+that keeps coming back.
+
+15
+00:00:35,014 --> 00:00:37,054
+It isn't a product, and it isn't code.
+
+16
+00:00:37,962 --> 00:00:39,002
+It's vocabulary.
+
+17
+00:00:39,482 --> 00:00:41,182
+Saying “put a queue in front
+
+18
+00:00:40,982 --> 00:00:42,802
+of it for load leveling” says
+
+19
+00:00:42,602 --> 00:00:43,882
+in a few words what would
+
+20
+00:00:43,682 --> 00:00:45,002
+otherwise take a whiteboard.
+
+21
+00:00:46,467 --> 00:00:48,527
+In module seven we built the tools.
+
+22
+00:00:49,886 --> 00:00:52,106
+Queues, task queues, back pressure,
+
+23
+00:00:52,206 --> 00:00:54,526
+background jobs, work that's safe to repeat.
+
+24
+00:00:55,287 --> 00:00:58,007
+Now we name the shapes those tools make.
+
+25
+00:00:58,842 --> 00:01:01,802
+For every pattern, we ask the same five things.
+
+26
+00:01:02,728 --> 00:01:03,588
+What's the problem?
+
+27
+00:01:03,888 --> 00:01:04,988
+What's the solution?
+
+28
+00:01:05,868 --> 00:01:07,028
+When should you use it?
+
+29
+00:01:07,716 --> 00:01:08,736
+When shouldn't you?
+
+30
+00:01:08,996 --> 00:01:10,956
+And how do you spot it on a diagram?
+
+31
+00:01:12,600 --> 00:01:13,960
+Today, two patterns.
+
+32
+00:01:14,740 --> 00:01:15,440
+The reservoir,
+
+33
+00:01:15,240 --> 00:01:17,460
+and the people who draw water from it.
+
+34
+00:01:18,800 --> 00:01:21,280
+The first is queue-based load leveling.
+
+35
+00:01:22,767 --> 00:01:23,427
+The problem:
+
+36
+00:01:23,987 --> 00:01:25,487
+work arrives in bursts,
+
+37
+00:01:25,727 --> 00:01:27,367
+but something downstream can
+
+38
+00:01:27,167 --> 00:01:28,807
+only handle a fixed amount.
+
+39
+00:01:29,725 --> 00:01:32,105
+An outside service with a limit per minute.
+
+40
+00:01:32,942 --> 00:01:34,802
+A database that slows down
+
+41
+00:01:34,602 --> 00:01:35,902
+badly when it's crowded.
+
+42
+00:01:36,798 --> 00:01:38,038
+Send the burst straight in,
+
+43
+00:01:38,218 --> 00:01:41,358
+and the receiver refuses calls, or times out.
+
+44
+00:01:42,167 --> 00:01:44,407
+And everyone else who shares it suffers too.
+
+45
+00:01:45,833 --> 00:01:46,493
+The solution:
+
+46
+00:01:46,693 --> 00:01:47,813
+put a queue in between.
+
+47
+00:01:48,748 --> 00:01:50,968
+The sender drops a message and moves on.
+
+48
+00:01:51,770 --> 00:01:53,670
+The workers take messages at a
+
+49
+00:01:53,470 --> 00:01:55,050
+pace the receiver can sustain.
+
+50
+00:01:55,966 --> 00:01:57,366
+The burst waits in the queue,
+
+51
+00:01:57,526 --> 00:01:58,506
+not on the receiver.
+
+52
+00:02:00,033 --> 00:02:01,633
+Here's what the pattern adds to
+
+53
+00:02:01,433 --> 00:02:02,993
+what we saw in module seven.
+
+54
+00:02:03,900 --> 00:02:05,760
+You size the receiver for the average,
+
+55
+00:02:06,040 --> 00:02:06,820
+not the peak.
+
+56
+00:02:07,658 --> 00:02:08,518
+That's cheaper.
+
+57
+00:02:08,858 --> 00:02:10,778
+But it turns a capacity question
+
+58
+00:02:10,578 --> 00:02:12,098
+into a waiting question.
+
+59
+00:02:12,910 --> 00:02:14,390
+Say the embedding service takes
+
+60
+00:02:14,383 --> 00:02:15,790
+six hundred calls a minute,
+
+61
+00:02:15,590 --> 00:02:17,870
+and twelve thousand changes arrive at once.
+
+62
+00:02:18,750 --> 00:02:20,990
+The last one waits about twenty minutes.
+
+63
+00:02:21,900 --> 00:02:23,080
+Is twenty minutes fine?
+
+64
+00:02:23,560 --> 00:02:24,980
+That's the real decision.
+
+65
+00:02:26,500 --> 00:02:27,600
+When not to use it?
+
+66
+00:02:28,306 --> 00:02:30,006
+When someone needs the answer now.
+
+67
+00:02:30,837 --> 00:02:32,637
+A person asking a question is waiting,
+
+68
+00:02:32,697 --> 00:02:34,517
+and a queue only adds delay.
+
+69
+00:02:35,385 --> 00:02:37,345
+And when work arrives faster than you can
+
+70
+00:02:37,145 --> 00:02:39,345
+do it on average, not just in bursts.
+
+71
+00:02:40,361 --> 00:02:41,661
+Then the queue grows forever.
+
+72
+00:02:42,605 --> 00:02:45,025
+That's back pressure, lesson seven point three.
+
+73
+00:02:47,000 --> 00:02:49,540
+On a diagram, look for a queue sitting right in
+
+74
+00:02:49,340 --> 00:02:51,220
+front of one box with a limit written on it.
+
+75
+00:02:51,680 --> 00:02:52,780
+That's load leveling.
+
+76
+00:02:54,333 --> 00:02:56,773
+The second pattern is competing consumers.
+
+77
+00:02:58,433 --> 00:02:59,073
+The problem:
+
+78
+00:02:59,473 --> 00:03:01,133
+one worker can't keep up.
+
+79
+00:03:01,978 --> 00:03:03,218
+Or you want the work to
+
+80
+00:03:03,018 --> 00:03:04,638
+survive when a worker crashes.
+
+81
+00:03:05,610 --> 00:03:06,930
+So you need many workers,
+
+82
+00:03:07,050 --> 00:03:08,750
+without two doing the same job,
+
+83
+00:03:08,950 --> 00:03:10,750
+and without a boss handing out tasks.
+
+84
+00:03:12,300 --> 00:03:13,000
+The solution:
+
+85
+00:03:13,220 --> 00:03:15,540
+several identical workers read the same queue.
+
+86
+00:03:16,389 --> 00:03:18,269
+Each takes the next free message.
+
+87
+00:03:19,144 --> 00:03:20,584
+The queue gives each message
+
+88
+00:03:20,384 --> 00:03:21,984
+to only one of them at a time.
+
+89
+00:03:22,806 --> 00:03:23,766
+Need more speed?
+
+90
+00:03:23,966 --> 00:03:24,806
+Add workers.
+
+91
+00:03:25,828 --> 00:03:26,888
+Want to save money?
+
+92
+00:03:27,248 --> 00:03:28,168
+Remove some.
+
+93
+00:03:29,633 --> 00:03:31,473
+But the pattern asks things of you.
+
+94
+00:03:32,231 --> 00:03:34,771
+Any worker must be able to handle any message,
+
+95
+00:03:34,891 --> 00:03:36,211
+so nothing important can
+
+96
+00:03:36,011 --> 00:03:37,491
+live only on one machine.
+
+97
+00:03:38,325 --> 00:03:39,945
+Every message might arrive twice,
+
+98
+00:03:40,225 --> 00:03:42,405
+so the work must be safe to repeat.
+
+99
+00:03:43,288 --> 00:03:45,188
+Order between messages is gone.
+
+100
+00:03:46,012 --> 00:03:47,292
+And a message that always
+
+101
+00:03:47,092 --> 00:03:48,832
+fails needs a retry limit
+
+102
+00:03:48,632 --> 00:03:52,432
+and a dead-letter queue, or it circles forever.
+
+103
+00:03:53,933 --> 00:03:55,033
+When not to use it?
+
+104
+00:03:55,739 --> 00:03:58,059
+When order matters across the whole queue.
+
+105
+00:03:58,974 --> 00:04:01,134
+When jobs have to be combined at the end.
+
+106
+00:04:01,964 --> 00:04:03,584
+And when the bottleneck is downstream.
+
+107
+00:04:04,799 --> 00:04:05,969
+Ten workers in front of a
+
+108
+00:04:05,769 --> 00:04:07,489
+service that accepts six
+
+109
+00:04:07,289 --> 00:04:10,429
+workers' worth of calls just collect refusals.
+
+110
+00:04:11,900 --> 00:04:12,720
+On a diagram:
+
+111
+00:04:12,960 --> 00:04:13,680
+one queue,
+
+112
+00:04:13,900 --> 00:04:15,820
+several identical boxes reading from it.
+
+113
+00:04:16,479 --> 00:04:19,039
+Often a stack, or a little “times four”.
+
+114
+00:04:20,533 --> 00:04:21,653
+The two go together,
+
+115
+00:04:21,453 --> 00:04:23,593
+and they answer different questions.
+
+116
+00:04:24,600 --> 00:04:26,980
+Load leveling decides where the burst waits.
+
+117
+00:04:27,889 --> 00:04:29,449
+Competing consumers decides
+
+118
+00:04:29,249 --> 00:04:30,869
+how fast the wait drains.
+
+119
+00:04:31,807 --> 00:04:33,467
+And the downstream limit decides
+
+120
+00:04:33,267 --> 00:04:35,227
+how fast it can possibly drain.
+
+121
+00:04:36,733 --> 00:04:39,073
+In our pipeline, the embedding service
+
+122
+00:04:38,873 --> 00:04:40,513
+is the reason for the reservoir.
+
+123
+00:04:41,419 --> 00:04:44,039
+It has a limit, and the question path shares it,
+
+124
+00:04:43,839 --> 00:04:46,079
+because every question is embedded too.
+
+125
+00:04:46,905 --> 00:04:48,205
+The job queue on the document
+
+126
+00:04:48,005 --> 00:04:49,825
+path is load leveling.
+
+127
+00:04:50,748 --> 00:04:53,248
+The embedding workers are competing consumers.
+
+128
+00:04:54,240 --> 00:04:55,752
+If each handles a hundred and
+
+129
+00:04:55,552 --> 00:04:57,360
+twenty chunks a minute and
+
+130
+00:04:57,160 --> 00:04:58,800
+the limit is six hundred,
+
+131
+00:04:58,600 --> 00:05:00,320
+five workers fill the limit.
+
+132
+00:05:01,280 --> 00:05:02,880
+A sixth only costs money.
+
+133
+00:05:03,673 --> 00:05:05,273
+And you'd keep fewer than five,
+
+134
+00:05:05,493 --> 00:05:06,893
+so questions keep their share.
+
+135
+00:05:08,367 --> 00:05:09,927
+The question path uses neither.
+
+136
+00:05:10,247 --> 00:05:11,247
+A person is waiting.
+
+137
+00:05:12,733 --> 00:05:14,073
+For your design document,
+
+138
+00:05:14,233 --> 00:05:16,613
+list every queue on the document path.
+
+139
+00:05:17,462 --> 00:05:19,942
+The burst it absorbs, the limit it protects,
+
+140
+00:05:20,262 --> 00:05:21,602
+how many workers read it,
+
+141
+00:05:21,662 --> 00:05:23,402
+and the longest wait you'll accept.
+
+142
+00:05:24,933 --> 00:05:25,513
+Next:
+
+143
+00:05:25,813 --> 00:05:28,153
+what to do when one event matters to many parts,
+
+144
+00:05:28,373 --> 00:05:30,313
+and when some work matters more than the rest.
+

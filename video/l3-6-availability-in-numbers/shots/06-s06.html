@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s06: one row of the downtime table (cut from the previous scene, which drew the rows above).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = S.mu;
+const cur = 1;
+const tb = S.table(cur, { label: A('Three') - 0.25, year: A('about') - 0.1, month: A('Around') - 0.1 }, { accentMonth: false });
+// at the end, underline this row's month
+const mx = S.TB.mx, my = S.TB.y[cur] + 112, tu = Math.max(A('Around') + 1.2, T - 1.9);
+WB.line(mx - 170, my, mx + 170, my, tu, 0.5, { w: 6, color: 'var(--muted)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  tb.glow.style.opacity = 0.22 * prog(t, A('Three') - 0.1, 0.5);
+  tb.rows.forEach((r, i) => { if (i < cur) r.L.set(1 - 0.5 * prog(t, A('Three'), 0.6, 'inOutCubic')); });
+}});
+</script></body></html>

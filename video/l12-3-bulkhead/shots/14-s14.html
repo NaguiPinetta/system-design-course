@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s14: example two, one worker pool per source. 5 sources, 20 workers. One shared pool: the slow wiki (30 s a
+// page) gradually holds all 20 workers and every source waits. With 4 workers per source (walls between rows)
+// the wiki holds only its own 4; its backlog grows in its own queue, the freshness dashboard shows it, the
+// other sources stay fresh.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(1414);
+const T = NARR.words('s14').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+const RY = [0, 1, 2, 3, 4].map((k) => 215 + k * 135), WX = [700, 790, 880, 970];
+// five sources
+RY.forEach((y, k) => DRAW.doc(90, y - 38, 60, 76, 0.2 + k * 0.12, { w: 4, lines: 2 }));
+const fs = A('five');
+WB.text('5 sources', 150, 96, fs - 0.1, { align: 'center', size: 42 });
+// the worker pool
+const wp = A('worker');
+const pool = WB.rect(640, 150, 400, 680, wp - 0.3, 0.6, { w: 8 }); pool.setAttribute('fill', 'none');
+RY.forEach((y, k) => WB.arrow(k === 2 ? 400 : 170, y, 628, y, wp + 0.2 + k * 0.08, 0.35, { w: 4, head: 14, color: mu }));
+const tw = A('twenty');
+const W = [];
+RY.forEach((y, r) => WX.forEach((x, c) => { SC.worker(x, y, 1, tw - 0.3 + (r * 4 + c) * 0.05, { w: 5 }); W.push([x, y]); }));
+const L20 = F.group(A('four') - 0.6, 0, 0.5);
+L20.text('20 workers', 840, 96, tw + 0.1, { align: 'center', size: 42 });
+DRAW.db(1250, 300, 170, 100, A('serve') - 0.3, { w: 6 });
+WB.text('index', 1250, 430, A('serve'), { align: 'center', size: 42 });
+WB.arrow(1050, 420, 1150, 380, A('serve') - 0.1, 0.3, { w: 5, head: 16 });
+// one wiki starts taking thirty seconds a page
+const wk = A('wiki');
+WB.text('wiki', 200, RY[2] - 26, wk - 0.1, { size: 40 });
+SC.snail(330, RY[2] - 6, 0.45, A('starts') - 0.1, { w: 4 });
+const S30 = F.group(A('four') - 0.6, 0, 0.5);
+S30.text('30 s a page', 500, RY[2] + 26, A('thirty') - 0.1, { align: 'center', size: 36, color: mu });
+// one shared pool: the wiki holds all twenty workers
+const ho = A('holds');
+const HD = WB.group(), held = SC.popDots(HD, W, 15, 'var(--accent)');
+const hin = W.map((_, k) => A('gradually') - 0.3 + k * 0.1);
+const hout = W.map((_, k) => (Math.floor(k / 4) === 2 ? null : A('four') + 0.4 + k * 0.02));
+WB.path(WB.roughD([[400, RY[2]], [620, RY[2]]], 0.5), A('slow') - 0.2, 0.3, { w: 8 });
+// every source waits
+const wt = A('wait.');
+const HGs = F.group(A('four') - 0.2, 0, 0.5);
+[0, 1, 3, 4].forEach((r, k) => SC.hourglass(560, RY[r], 22, A('changes') + k * 0.2, HGs.o({ w: 4 })));
+// four workers per source: walls between the rows
+const fo = A('four');
+[0, 1, 2, 3].forEach((k) => WB.line(630, RY[k] + 67, 1050, RY[k] + 67, fo - 0.1 + k * 0.15, 0.3, { w: 9, color: ac, amp: 0.5 }));
+WB.text('4 per source', 840, 96, fo + 0.3, { align: 'center', size: 42 });
+// its backlog grows in its own queue
+const bl = A('backlog');
+const QD = WB.group(), q = SC.popDots(QD, [0, 1, 2, 3, 4].map((k) => [600 - k * 40, RY[2]]), 13, 'var(--muted)');
+// the freshness dashboard
+const fr = A('freshness');
+SC.windowBox(1360, 560, 480, 280, fr - 0.4, { w: 6 });
+WB.text('freshness', 1600, 610, fr, { align: 'center', size: 40 });
+WB.text('wiki', 1420, 700, fr + 0.3, { size: 36 });
+WB.rect(1510, 704, 290, 44, fr + 0.4, 0.3, { w: 5 });
+const BAR = SC.glow(1514, 708, 282, 36);
+WB.text('others', 1400, 770, fr + 0.6, { size: 36 });
+WB.rect(1510, 774, 290, 44, fr + 0.7, 0.3, { w: 5 });
+const BAR2 = SC.glow(1514, 778, 282, 36);
+// the other sources stay fresh
+const of = A('other');
+[0, 1, 3, 4].forEach((r, k) => SC.tick(195, RY[r] - 36, of - 0.1 + k * 0.25, { w: 7, s: 0.8 }));
+const M = WB.group(), mv = [0, 1, 2, 3].map(() => SC.dot(M, 11));
+MARK.T = T; const MK = WB.group();
+MARK.hl(60, 150, 580, 680, A('stay') - 0.1, { hold: 0.6, opacity: 0.17, parent: MK });
+MARK.hl(180, RY[2] - 67, 860, 134, A('own', 30) - 0.2, { hold: 0.7, opacity: 0.44, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  held.show(t, hin, hout);
+  q.show(t, [0, 1, 2, 3, 4].map((k) => bl + k * 0.9));
+  BAR.setAttribute('width', 282 * (0.15 + 0.8 * prog(t, fr + 0.6, 3.5, 'inOutSine')));
+  BAR.style.opacity = 0.5 * prog(t, fr + 0.4, 0.3); BAR2.style.opacity = 0.35 * prog(t, fr + 0.7, 0.3);
+  BAR2.setAttribute('width', 282 * 0.12 * prog(t, fr + 0.8, 0.5));
+  mv.forEach((d, k) => { const r = [0, 1, 3, 4][k]; SC.along(d, [[170, RY[r]], [628, RY[r]]], prog(t, of - 1.2 + k * 0.35, 1.2, 'linear') % 1); });
+}});
+</script></body></html>

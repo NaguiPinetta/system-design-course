@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l02.js"></script><script>
+// Scene s08: step five, trade-offs and bottlenecks: what it gives up, where it breaks first; one checkout in a busy shop.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = 'var(--muted)';
+const S = L2.strip(-2, { done: [0, 1, 2, 3] }); [0, 1, 2, 3].forEach((i) => L2.hl(S[i], -2)); L2.hl(S[4], A('step') - 0.1); L2.tickBox(S[4], A('reach') + 1.0);
+// phase A: a balance (what it gives up) and a chain under growing load (where it breaks first)
+const PA = L2.layer(), o = PA.o;
+PA.text('trade-offs', 500, 240, A('trade-offs') - 0.1, { align: 'center', size: 56 });
+PA.text('bottlenecks', 1400, 270, A('bottlenecks.') - 0.1, { align: 'center', size: 56 });
+const gv = A('gives') - 0.4;
+WB.poly([[450, 680], [500, 600], [550, 680]], gv - 0.3, 0.4, o({ closed: true, w: 6 }));
+const beam = L2.layer(PA);
+WB.line(220, 596, 780, 596, gv, 0.5, beam.o({ w: 8 }));
+WB.rect(200, 520, 120, 70, gv + 0.3, 0.3, beam.o({ w: 5 })); WB.rect(680, 520, 120, 70, gv + 0.4, 0.3, beam.o({ w: 5 }));
+beam.text('fast', 260, 440, gv + 0.5, { align: 'center', size: 44 });
+beam.text('cheap', 740, 440, gv + 0.6, { align: 'center', size: 44 });
+PA.text('gives up', 500, 720, A('up,') - 0.1, { align: 'center', size: 40, color: mu });
+const wb = A('where') - 0.2, BX = [1000, 1300, 1600];
+BX.forEach((x, k) => WB.rect(x, 420, 200, 110, wb + k * 0.2, 0.4, o({ w: 6 })));
+[0, 1].forEach((k) => DRAW.arrow(BX[k] + 205, 475, BX[k + 1] - 8, 475, wb + 0.6 + k * 0.15, { parent: PA.g }));
+const gr = A('grows.') - 0.3;
+[0, 1, 2, 3, 4].forEach((k) => DRAW.arrow(880, 330 + k * 60 + 60 * (k > 1), 990, 420 + k * 25, (k < 2 ? wb + 0.8 : gr) + k * 0.12, { parent: PA.g, w: 5, head: 16 }));
+PA.text('load', 860, 260, wb + 0.8, { align: 'center', size: 40, color: mu });
+const bk = A('break') - 0.1;
+WB.poly([[1440, 420], [1410, 450], [1450, 475], [1405, 505], [1430, 530]], bk, 0.4, o({ w: 8, color: 'var(--accent)', amp: 0.5 }));
+PA.text('breaks first', 1400, 560, bk + 0.3, { align: 'center', size: 44 });
+// phase B: a bottleneck
+const PB = L2.layer(), q = PB.o, bn = A('bottleneck', 20) - 0.3;
+WB.poly([[200, 320], [560, 320], [650, 420], [820, 420], [820, 480], [650, 480], [560, 580], [200, 580]], bn, 0.9, q({ closed: true, w: 7, amp: 1.2 }));
+const DOTS = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) DOTS.push([250 + c * 55 + (r % 2) * 20, 370 + r * 55]);
+const dg = WB.group(); PB.g.appendChild(dg);
+DOTS.forEach(([x, y], k) => { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 13); c.setAttribute('fill', 'var(--ink)'); c.dataset.t = bn + 0.6 + k * 0.04; dg.appendChild(c); });
+const movers = [0, 1, 2, 3].map(() => L2.dot([[560, 450], [660, 450], [900, 450]], { parent: PB.g, r: 13, color: 'var(--ink)' }));
+PB.text('limits everything', 510, 640, A('limits') - 0.1, { align: 'center', size: 44 });
+// the single checkout in a busy shop
+const ch = A('checkout') - 0.4;
+WB.rect(1520, 640, 150, 120, ch, 0.5, q({ w: 6 })); WB.fill(1524, 644, 142, 112, ch + 0.4, 0.4, 'var(--tint)', { opacity: 0.3, parent: PB.g });
+L2.person(1770, 760, 0.8, ch + 0.2, { parent: PB.g });
+PB.text('checkout', 1595, 812, ch + 0.4, { align: 'center', size: 40, color: mu });
+const bs = A('busy') - 0.4;
+[1400, 1320, 1240, 1160, 1080, 1000].forEach((x, k) => L2.person(x, 760, 0.75, bs + k * 0.12, { parent: PB.g }));
+// name it
+const nm = A('Name') - 0.1;
+WB.circle(1595, 700, 108, nm, 0.6, q({ ry: 88, w: 6, amp: 3 }));
+PB.text('bottleneck', 1595, 545, nm + 0.3, { align: 'center', size: 48, cls: 'accent' });
+// what you would do: a second checkout
+const wd = A('do') - 0.3;
+[0, 1, 2, 3, 4, 5, 6, 7].forEach((k) => { const P = [[1560, 360], [1710, 360], [1710, 470], [1560, 470], [1560, 360]], per = 4;
+  const s = k / per, i = Math.floor(s); });
+const dash = (x1, y1, x2, y2, t0) => { const n = 5; for (let k = 0; k < n; k++) { const f0 = k / n, f1 = (k + 0.55) / n;
+  WB.line(x1 + (x2 - x1) * f0, y1 + (y2 - y1) * f0, x1 + (x2 - x1) * f1, y1 + (y2 - y1) * f1, t0 + k * 0.05, 0.08, q({ w: 5 })); } };
+dash(1520, 300, 1670, 300, wd); dash(1670, 300, 1670, 410, wd + 0.25); dash(1670, 410, 1520, 410, wd + 0.5); dash(1520, 410, 1520, 300, wd + 0.75);
+PB.text('+', 1595, 325, wd + 1.0, { align: 'center', size: 48 });
+DRAW.arrow(1200, 600, 1500, 370, A('reach') - 0.2, { parent: PB.g, w: 5 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  L2.focus(S, 4, t, A('step') - 0.1, [0.45, 0.45, 0.45, 1, 0.45]);
+  const tilt = 8 * prog(t, gv + 0.9, 0.8, 'outBack') - 14 * prog(t, A('up,') + 0.2, 0.9, 'inOutCubic');
+  beam.g.setAttribute('transform', `rotate(${tilt.toFixed(2)} 500 596)`);
+  beam.els.forEach((el, i) => { const dx = i ? 240 : -240, a = tilt * Math.PI / 180; el.style.translate = `${(dx * Math.cos(a) - dx).toFixed(1)}px ${(dx * Math.sin(a)).toFixed(1)}px`; });
+  PA.set(1 - prog(t, A('A') - 0.5, 0.6, 'inOutCubic'));
+  [...dg.children].forEach((c) => (c.style.opacity = prog(t, +c.dataset.t, 0.2)));
+  movers.forEach((m, k) => m(t, bn + 1.5 + k * 1.6, 1.4));
+  PB.set(1 - prog(t, T - 0.95, 0.5, 'inOutCubic'));
+}});
+</script></body></html>

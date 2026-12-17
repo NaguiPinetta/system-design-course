@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s12: a document's tokens cut into overlapping chunks; about 8 per document; 400,000 in all.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu;
+const W = SC.work('example: storage', -3);
+W.line(0, '2,600 tokens / doc', 0.1, { color: mu, dur: 0.4 });
+// one document's tokens: a long strip
+const ct = A('cut') - 0.2;
+WB.rect(100, 250, 720, 60, ct, 0.5, { w: 6 });
+for (let k = 1; k < 18; k++) WB.line(100 + k * 40, 256, 100 + k * 40, 304, ct + 0.3 + k * 0.02, 0.08, { w: 3, color: mu });
+WB.text('one document', 460, 170, ct + 0.2, { align: 'center', size: 44, color: mu });
+// chunks: overlapping windows on two lanes
+const CW = 260, ST = 228, X0 = 100, L = [380, 470];
+const ch = A('chunks') - 0.1;
+[0, 1, 2].forEach((k) => { const y = L[k % 2];
+  WB.rect(X0 + k * ST, y, CW, 70, ch + k * 0.3, 0.4, { w: 6 });
+  WB.line(X0 + k * ST, 316, X0 + k * ST, y - 4, ch + k * 0.3 + 0.3, 0.2, { w: 3, color: mu });
+  WB.line(X0 + k * ST + CW, 316, X0 + k * ST + CW, y - 4, ch + k * 0.3 + 0.35, 0.2, { w: 3, color: mu }); });
+WB.text('400 tokens', X0 + (CW - 36) / 2, L[0] + 16, A('four') - 0.1, { align: 'center', size: 36 });
+// the overlaps
+const ov = A('overlapping') - 0.1;
+[1, 2].forEach((k, i) => WB.fill(X0 + k * ST, 374, CW - ST, 170, ov + i * 0.3, 0.4, 'var(--accent)', { opacity: 0.35 }));
+WB.text('overlap 50', X0 + ST + 20, 556, A('fifty.') - 0.1, { align: 'center', size: 40, color: mu });
+WB.text('350 new', X0 + ST + CW / 2 + 18, L[1] + 12, A('three') - 0.1, { align: 'center', size: 40 });
+WB.fill(X0 + ST + (CW - ST) + 4, L[1] + 4, ST - (CW - ST) - 8, 62, A('new') - 0.1, 0.5, 'var(--tint)', { opacity: 0.2 });
+WB.arrow(620, 556, 620, 628, A('That') - 0.1, 0.3, { w: 5, head: 16, color: mu });
+// about eight chunks per document
+const P = SC.layer(), e8 = A('eight') - 0.4;
+SC.blocks(100, 640, 8, 90, 60, e8, 0.08, P.o({ w: 6 }));
+P.text('8 chunks / doc', 460, 716, A('chunks', 27) - 0.1, { align: 'center', size: 44, color: mu });
+// fifty thousand documents of eight chunks: a big pile
+const pl = A('Fifty', 30) - 0.1;
+for (let r = 0; r < 5; r++) for (let c = 0; c < 20; c++) WB.rect(100 + c * 36, 650 + r * 44, 28, 34, pl + 0.4 + (r * 20 + c) * 0.025, 0.12, { w: 3, color: mu });
+// the working
+W.line(1, 'chunk = 400 tokens', A('four') - 0.1);
+W.line(2, 'overlap 50', A('overlapping') - 0.1);
+W.line(3, '→ 350 new tokens / chunk', A('three') - 0.1);
+W.line(4, '2,600 ÷ 350 ≈ 8 chunks / doc', A('eight') - 0.1);
+const r5 = W.line(5, '50,000 × 8 = 400,000 chunks', A('Fifty', 30) - 0.1, { cls: 'accent' });
+SC.under(r5, A('chunks.', 39) + 0.3, { color: 'var(--accent)', w: 6 });
+MG.scene({ duration: T, render(t) { WB.render(t); P.set(1 - prog(t, pl - 0.2, 0.4, 'inOutCubic')); } });
+</script></body></html>

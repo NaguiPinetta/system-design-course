@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: what cache-aside does well. (1) Only asked-for things get cached: many possible questions (dashed
+// cards), people ask a few, only those go into a small cache; a crowd then reuses those few cards. (2) If the
+// cache breaks, nothing is wrong: on the board the cache is cracked, every request goes to the source, slower
+// (snail) and more expensive (coin), but still correct (tick).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f); const Ak = (p, k) => SC.nth('s06', p, k);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, BD = SC.BD, F = SC.fader();
+const hd = WB.text('what it does well', 110, 60, 0.2, { size: 64, cps: 22 });
+WB.line(110, 150, 610, 146, 0.9, 0.4, { w: 5, color: mu });
+// ---- part 1: only what people ask for
+const brk = A('And', 0) - 0.4;
+const P1 = F.group(brk);
+const GRID = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) GRID.push([140 + c * 120, 280 + r * 150]);
+const on = A('Only') - 0.2;
+GRID.forEach(([x, y], k) => SC.dashRect(x, y, 80, 104, on + k * 0.06, 0.3, P1.o({ w: 4, color: mu })));
+P1.text('every possible question', 320, 740, on + 0.6, { align: 'center', size: 40, color: mu });
+const PICK = [1, 6];   // the two questions people actually ask
+const pk = A('ask');
+PICK.forEach((k, i) => { const [x, y] = GRID[k]; SC.cardD(x, y, 80, 104, pk - 0.1 + i * 0.3, P1.o({ w: 6 })); });
+// the small cache, with only those two
+const sc = A('cached,') - 0.6;
+WB.rect(860, 330, 300, 200, sc, 0.5, P1.o({ w: 7 }));
+P1.text('small cache', 1010, 540, A('small') - 0.1, { align: 'center', size: 44 });
+const cardT = [SC.cardTok(P1.g, 80, 104), SC.cardTok(P1.g, 80, 104)];
+const CS = [[950, 430], [1070, 430]];
+// a crowd that reuses those few cards
+const lw = A('long');
+const RING = [[320, -45], [320, -15], [320, 15], [320, 45], [570, -24], [570, 6], [570, 36]];
+const CROWD = RING.map(([r, a]) => [1170 + r * Math.cos(a * Math.PI / 180), 430 + r * Math.sin(a * Math.PI / 180) + 92, a]);
+CROWD.forEach(([x, y], k) => SC.person(x, y, (k < 4 ? lw - 0.3 : A('few') - 0.2) + (k % 4) * 0.12, P1.o({ s: 0.6, w: 5 })));
+CROWD.forEach(([x, y], k) => { const t0 = (k < 4 ? lw + 0.2 : A('popular.') - 0.1) + (k % 4) * 0.12;
+  const a = CROWD[k][2] * Math.PI / 180; WB.line(x - 34 * Math.cos(a) - 6, y - 92 - 34 * Math.sin(a), 1178, 430 + Math.sin(a) * 70, t0, 0.3, P1.o({ w: 4, color: mu })); });
+// ---- part 2: the cache breaks
+const P2 = F.group();
+SC.board({ app: brk + 0.2, person: brk + 0.3, src: brk + 0.4, cache: brk + 0.5, pa: brk + 0.6, ac: brk + 0.7, as: brk + 0.8 }, P2.o()).forEach((e) => P2.k(e));
+const bk = A('breaks,');
+WB.poly([[1250, 110], [1290, 170], [1255, 210], [1315, 260], [1285, 310]], bk - 0.2, 0.4, P2.o({ w: 8, color: 'var(--accent)', amp: 0.5 }));
+DRAW.cross(1320, 210, 46, bk + 0.2, P2.o({ w: 8 }));
+const nw = A('nothing');
+P2.text('nothing is wrong', 790, 650, nw - 0.1, { align: 'center', size: 44 });
+const ev = A('Every');
+P2.text('every request: miss', 1230, 470, ev - 0.1, { align: 'center', size: 40, color: mu });
+SC.snail(1230, 760, 0.9, A('slower') - 0.2, P2.o({ w: 5 }));
+P2.k(SC.coin(1400, 720, 40, A('expensive,') - 0.2, P2.o({ w: 5 })));
+DRAW.tick(140, 440, A('correct.') - 0.3, P2.o({ w: 9 }));
+P2.text('correct', 210, 400, A('correct.') - 0.1, { size: 46, cls: 'accent' });
+const dots = [0, 1, 2].map(() => SC.dot(P2.g, 12));
+MARK.T = T; const MK = WB.group();
+MARK.hl(120, 260, 480, 440, on + 0.3, { hold: 1.2, parent: MK });
+MARK.hl(840, 310, 340, 280, A('small') - 0.1, { hold: 1.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the two asked questions are copied into the small cache
+  cardT.forEach((g, i) => { const [x0, y0] = GRID[PICK[i]], t0 = A('cached,') - 0.3 + i * 0.3, p = prog(t, t0, 0.8, 'inOutQuad');
+    SC.place(g, x0 + 40 + (CS[i][0] - x0 - 40) * p, y0 + 52 + (CS[i][1] - y0 - 52) * p, t > t0 ? 1 : 0); });
+  // the broken cache: every request goes to the source
+  const s0 = ev - 0.2;
+  dots.forEach((d, i) => { if (t < s0) { d.style.opacity = 0; return; } const p = ((t - s0) / 1.8 + i / 3) % 1;
+    const path = [[310, 600], [610, 540], [960, 555], [1500, 555]]; const [x, y] = SC.along(path, p); SC.placeDot(d, x, y, Math.min(1, p * 8, (1 - p) * 8)); });
+}});
+</script></body></html>

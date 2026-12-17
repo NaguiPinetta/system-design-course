@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: the four dials get their names; every question about the drive lands on them.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = 'var(--muted)';
+// the dashboard from s01, redrawn at once (cut)
+const D = S.dash({ outline: 0, d1: 0.05, d2: 0.1, d3: 0.15, d4: 0.2, red: 0.3, road: 0.25, light: 0.3 }, { d: 0.3 });
+const { DX, DY, R } = S.DASH;
+WB.text('dashboard', 960, 150, -1, { align: 'center', size: 56, color: mu });
+// names on the words
+const N = [['speed', A('Speed,')], ['distance', A('distance,')], ['faults', A('faults,')], ['strain', A('strain.')]];
+N.forEach(([s, t0], i) => WB.text(s, DX[i], DY + R + 8, t0 - 0.1, { align: 'center', size: 46 }));
+// every question about the drive: question marks above the dashboard
+const Q = S.layer(), q0 = A('every');
+const QP = [[330, 250], [560, 160], [760, 64], [1160, 64], [1360, 160], [1590, 250]];
+QP.forEach(([x, y], k) => Q.text('?', x, y, q0 - 0.1 + k * 0.22, { align: 'center', size: 64, dur: 0.15 }));
+// answered from those four: each question drops into a dial
+const an = A('answered');
+QP.forEach(([x, y], k) => { const j = [0, 0, 1, 2, 3, 3][k]; WB.arrow(x, y + 80, DX[j] + (x - DX[j]) * 0.25, DY - R - 18, an - 0.2 + k * 0.12, 0.3, Q.o({ w: 4, head: 14, color: mu })); });
+MARK.T = T; const MK = WB.group(), tf = A('those');
+MARK.hl(360, DY + R - 4, 1240, 92, tf - 0.1, { hold: 0.7, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  Q.set(1 - prog(t, tf + 0.5, 0.6, 'inOutCubic'));
+  D.d1.set(0.58 + 0.03 * Math.sin(t * 3) + 0.05 * Math.sin(Math.PI * prog(t, A('Speed,') - 0.1, 0.6)));
+  D.road.setAttribute('transform', `translate(0 ${((t * 60) % 50).toFixed(1)})`);
+  const on = 0.5 + 0.5 * Math.cos(t * 5);
+  D.lit.style.opacity = 0.35 * on; D.ex.style.opacity = 0.4 + 0.6 * on;
+  D.d4.set(0.68 + 0.01 * Math.sin(t * 9) + 0.05 * Math.sin(Math.PI * prog(t, A('strain.') - 0.1, 0.6)));
+}});
+</script></body></html>

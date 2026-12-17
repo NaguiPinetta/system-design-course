@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 13 · Find the antipattern</title>
+<style>
+  :root {
+    --paper: #f5f5f5; --panel: #ffffff; --ink: #2d3142; --muted: #4f5d75; --soft: #8b93a7;
+    --rule: rgba(45,49,66,0.14); --accent: #eb6c36; --accent-tint: rgba(235,108,54,0.10);
+    --ok: #3d7a5a; --ok-tint: rgba(61,122,90,0.10);
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); }
+  body { font-family: var(--sans); color: var(--ink); line-height: 1.45; }
+  header { padding: 20px 16px 12px; border-bottom: 1px solid var(--rule); }
+  header .in, main { max-width: 820px; margin: 0 auto; }
+  .eyebrow { font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  main { padding: 16px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--soft); background: var(--paper); }
+  .dot.done { background: var(--muted); border-color: var(--muted); }
+  .dot.here { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-tint); }
+  .card { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; }
+  h2 { font-size: 18px; font-weight: 600; }
+  .scenario { font-size: 14px; color: var(--ink); margin-top: 6px; }
+  .symptom { margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--accent-tint); border-radius: 0 6px 6px 0; font-size: 14px; }
+  .symptom b { font: 600 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 2px; }
+  .diagram { margin: 14px auto 4px; max-width: 520px; }
+  svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+  .part { cursor: pointer; }
+  .part:focus { outline: none; }
+  .part:focus-visible .shape { stroke-width: 2.5; }
+  .key { font-size: 13px; color: var(--muted); text-align: center; margin-top: 6px; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; border: 2px solid; }
+  .sw.g { border-color: var(--ok); background: var(--ok-tint); }
+  .sw.o { border-color: var(--accent); background: var(--accent-tint); }
+  .step { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  .picked { font-size: 14px; color: var(--muted); min-height: 1.4em; }
+  .picked strong { color: var(--ink); }
+  .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 6px; }
+  button { font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; text-align: left; }
+  button:hover:not(:disabled) { border-color: var(--muted); }
+  button:disabled { cursor: default; opacity: .55; }
+  button.on { border-color: var(--accent); background: var(--accent-tint); }
+  button.right { border-color: var(--ok); background: var(--ok-tint); opacity: 1; }
+  button.wrong { border-color: var(--accent); background: var(--accent-tint); text-decoration: line-through; opacity: 1; }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); text-align: center; }
+  .nav { display: flex; gap: 8px; justify-content: space-between; margin-top: 14px; flex-wrap: wrap; }
+  .nav .grow { flex: 1; }
+  #reveal { margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 12px; display: none; }
+  #reveal.show { display: block; }
+  #reveal h3 { font-size: 16px; margin-bottom: 4px; }
+  #reveal p { font-size: 14px; margin-top: 6px; }
+  #reveal .k { font: 600 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .score-line { font-size: 14px; }
+  .good { color: var(--ok); font-weight: 600; }
+  .bad { color: var(--accent); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  textarea { width: 100%; height: 200px; font: 12px var(--mono); padding: 8px; border: 1px solid var(--rule); border-radius: 6px; margin-top: 10px; background: var(--paper); color: var(--ink); }
+  .msg { font-size: 13px; color: var(--muted); margin-top: 6px; min-height: 1.2em; }
+  .big { font-size: 34px; font-weight: 600; }
+  @media (max-width: 480px) { .names { grid-template-columns: 1fr 1fr; } button { font-size: 13px; padding: 8px; } h1 { font-size: 20px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <div class="eyebrow">Lab 13 · Module 8 · Diagram exercise</div>
+    <h1>Find the antipattern</h1>
+    <p>Five small pipeline designs, each with one performance problem. Read the symptom, tap the part of the diagram where the problem lives, name the antipattern, then check. All numbers are examples.</p>
+  </div>
+</header>
+<main>
+  <div class="bar">
+    <div class="eyebrow" id="where">Design 1 of 5</div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+  </div>
+  <section class="card" id="screen">
+    <h2 id="title"></h2>
+    <p class="scenario" id="scenario"></p>
+    <div class="symptom"><b>Symptom</b><span id="symptom"></span></div>
+    <div class="diagram"><svg id="svg" viewBox="0 0 400 420" role="group" aria-label="Pipeline design diagram"></svg><p class="key" id="key" hidden></p></div>
+    <div class="step">1 · Tap the part where the problem is</div>
+    <div class="picked" id="picked">Nothing picked yet. Every box and every arrow can be tapped.</div>
+    <div class="step">2 · Name the antipattern</div>
+    <div class="names" id="names"></div>
+    <div id="reveal" aria-live="polite"></div>
+    <div class="nav">
+      <button id="back">Back</button>
+      <button id="check" class="primary grow" disabled>Check</button>
+      <button id="next">Next</button>
+    </div>
+  </section>
+  <section class="card" id="results" hidden>
+    <h2>Your results</h2>
+    <p class="big" id="total"></p>
+    <p class="score-line" id="verdict"></p>
+    <table><thead><tr><th>Design</th><th>Spot</th><th>Name</th></tr></thead><tbody id="rows"></tbody></table>
+    <div class="nav">
+      <button id="rback">Back to design 5</button>
+      <button id="copy" class="primary grow">Copy results as text</button>
+      <button id="again">Start again</button>
+    </div>
+    <p class="msg" id="msg"></p>
+    <textarea id="out" readonly aria-label="Results as text"></textarea>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var NAMES = ['Busy database', 'Busy front end', 'Chatty I/O', 'Extraneous fetching', 'Synchronous I/O',
+    'Improper instantiation', 'Monolithic persistence', 'Noisy neighbor', 'Retry storm', 'No caching'];
+
+  // n: [id, x, y, w, h, tag, name, detail lines]; e: [id, from point list, label, label x, label y]
+  var DESIGNS = [
+    {
+      title: 'Design 1 · The slow start',
+      scenario: 'A person asks a question. The question service searches the index, gets 20 chunk ids, collects the chunks\' text and source titles, and sends the best 8 chunks to the model.',
+      symptom: 'Search itself takes about 40 ms, yet answers wait almost a second before the model starts writing. The metadata store\'s log shows about twenty small requests for every question.',
+      h: 432,
+      nodes: [
+        ['chat', 115, 26, 170, 52, 'CLIENT', 'Chat app', ['sends the question']],
+        ['qs', 115, 124, 170, 60, 'QUESTION PATH', 'Question service', ['async calls · timeout 10 s']],
+        ['index', 8, 262, 160, 60, 'STORE', 'Index', ['returns 20 chunk ids']],
+        ['meta', 232, 262, 160, 60, 'STORE', 'Metadata store', ['chunk text, source titles']],
+        ['model', 115, 366, 170, 56, 'OUTSIDE', 'Model provider', ['writes the answer']]
+      ],
+      edges: [
+        ['e1', [[200, 78], [200, 124]], 'question', 200, 101],
+        ['e2', [[140, 184], [140, 202], [88, 202], [88, 262]], '1 search', 88, 234],
+        ['e3', [[260, 184], [260, 202], [312, 202], [312, 262]], 'text: one call per id', 312, 234],
+        ['e4', [[200, 184], [200, 366]], '8 chunks', 200, 344]
+      ],
+      spots: ['e3'], names: ['Chatty I/O'],
+      spotText: 'the arrow from the question service to the metadata store',
+      explain: 'The question service asks for each chunk\'s text in its own call, one after another: twenty round trips per question, each waiting for the last. Each call is quick; together they add hundreds of milliseconds and load the store with twenty requests where one would do.',
+      fix: 'Ask for all twenty chunks in one batched call, with the source titles stored alongside. Or keep the text in the index so the search result already carries it. (Lesson 8.2)'
+    },
+    {
+      title: 'Design 2 · The late start',
+      scenario: 'The question service searches the index, then hands the question and chunks to a model client, which calls the model provider and streams the answer back.',
+      symptom: 'Every answer starts about 300 ms late, even one-line answers. The provider\'s dashboard shows a new secure connection for nearly every request, and at the busy hour the question service runs out of network ports.',
+      h: 432,
+      nodes: [
+        ['chat', 115, 26, 170, 52, 'CLIENT', 'Chat app', ['streams the answer']],
+        ['qs', 115, 124, 170, 60, 'QUESTION PATH', 'Question service', ['async calls']],
+        ['index', 8, 262, 160, 60, 'STORE', 'Index', ['search about 40 ms']],
+        ['client', 232, 262, 160, 60, 'INSIDE THE SERVICE', 'Model client', ['set up for each answer']],
+        ['model', 232, 366, 160, 56, 'OUTSIDE', 'Model provider', ['limit 40 in progress']]
+      ],
+      edges: [
+        ['e1', [[200, 78], [200, 124]], 'question', 200, 101],
+        ['e2', [[140, 184], [140, 202], [88, 202], [88, 262]], 'search', 88, 234],
+        ['e3', [[260, 184], [260, 202], [312, 202], [312, 262]], 'question + chunks', 312, 234],
+        ['e4', [[312, 322], [312, 366]], 'connect, then ask', 312, 344]
+      ],
+      spots: ['client', 'e4'], names: ['Improper instantiation'],
+      spotText: 'the model client, set up again for each answer',
+      explain: 'Creating a new model client for every answer opens a new secure connection every time: a round trip or two plus encryption before the question is even sent. That fixed cost lands on every answer, and closed connections linger, so the service runs short of ports at the busy hour.',
+      fix: 'Create the model client once when the service starts and share it, or use a connection pool. Check that the client is safe to share between workers. (Lesson 8.3, first met in Lesson 1.4)'
+    },
+    {
+      title: 'Design 3 · The long outage',
+      scenario: 'The chat app sends each question to the question service, which searches the index and asks the model provider for an answer. Both the chat app and the question service handle errors by trying again.',
+      symptom: 'The model provider had a two-minute slowdown. During it, calls to the provider jumped to about nine times the normal number, and answers stayed broken for twenty minutes after the provider recovered.',
+      h: 344,
+      nodes: [
+        ['chat', 100, 26, 200, 60, 'CLIENT', 'Chat app', ['on error: try 3 times, at once']],
+        ['qs', 100, 134, 200, 60, 'QUESTION PATH', 'Question service', ['on error: try 3 times, at once']],
+        ['index', 8, 272, 160, 60, 'STORE', 'Index', ['timeout 2 s']],
+        ['model', 232, 272, 160, 60, 'OUTSIDE', 'Model provider', ['limit 20 in progress']]
+      ],
+      edges: [
+        ['e1', [[200, 86], [200, 134]], 'question', 200, 110],
+        ['e2', [[140, 194], [140, 212], [88, 212], [88, 272]], 'search', 88, 244],
+        ['e3', [[260, 194], [260, 212], [312, 212], [312, 272]], 'answer request', 312, 244]
+      ],
+      spots: ['chat', 'e1', 'qs', 'e3'], names: ['Retry storm'],
+      spotText: 'the retry rules in the chat app and the question service, aimed at the model provider',
+      explain: 'Two layers each retry three times, immediately, on any error. One question can become 3 × 3 = 9 calls, all arriving while the provider is already struggling. The extra calls fill its limit, more calls fail, more retries follow, and the provider cannot recover.',
+      fix: 'Retry in one layer only (the question service), at most three times, with growing random waits (backoff and jitter), only on errors that can succeed later, within a time budget. The chat app shows "answers are slow right now". Stop calling for a while when most calls fail (a circuit breaker). (Lesson 8.5, first met in Lesson 1.3)'
+    },
+    {
+      title: 'Design 4 · The expensive night',
+      scenario: 'Every night, a scheduler starts a full run of the document path: fetch documents, split them into chunks, embed the chunks and write the vectors to the index.',
+      symptom: 'The nightly run takes six hours, and the embedding bill is the same every night, though on a typical day only about 2% of documents change. The sources have no change feed, so documents must be fetched in full.',
+      h: 380,
+      nodes: [
+        ['sched', 8, 12, 160, 56, 'SCHEDULE', 'Scheduler', ['full run every night']],
+        ['ingest', 232, 12, 160, 56, 'DOCUMENT PATH', 'Ingestion workers', ['fetch every document']],
+        ['chunk', 232, 140, 160, 56, 'DOCUMENT PATH', 'Chunker', ['splits text into chunks']],
+        ['embw', 8, 140, 160, 56, 'DOCUMENT PATH', 'Embedding step', ['sends every chunk']],
+        ['emb', 8, 290, 160, 60, 'OUTSIDE', 'Embedding service', ['batches of 100']],
+        ['index', 232, 290, 160, 60, 'STORE', 'Index', ['vectors and keywords']]
+      ],
+      edges: [
+        ['e1', [[168, 40], [232, 40]], 'start', 200, 22],
+        ['e2', [[312, 68], [312, 140]], 'documents', 312, 104],
+        ['e3', [[232, 168], [168, 168]], 'chunks', 200, 150],
+        ['e4', [[88, 196], [88, 290]], 'all chunks', 88, 243],
+        ['e5', [[140, 196], [140, 236], [290, 236], [290, 290]], 'write vectors', 236, 236]
+      ],
+      spots: ['embw', 'e4'], names: ['No caching'],
+      spotText: 'the embedding step, which sends every chunk to be embedded every night',
+      explain: 'Fetching every document is forced by the sources, and chunking is cheap. The waste is sending every chunk to the embedding service every night, although about 98% of them are exactly the same as yesterday. The same expensive result is computed again and again.',
+      fix: 'Store a hash of each chunk\'s text with its embedding. Embed only chunks whose hash is new or changed, and reuse the stored vectors for the rest: roughly fifty times less work on a typical night. (Lesson 8.5, Module 6)'
+    },
+    {
+      title: 'Design 5 · Monday morning',
+      scenario: 'The question service and the ingestion workers both use the main database. Once a week, the ingestion workers import everything from the ticket system.',
+      symptom: 'Answers are slow every Monday from about 9 to 11, when the weekly import of the ticket system runs. The rest of the week they are fine. The question service\'s own machines are barely busy.',
+      h: 360,
+      nodes: [
+        ['chat', 8, 12, 160, 52, 'CLIENT', 'Chat app', ['about 6 questions a second']],
+        ['src', 232, 12, 160, 52, 'SOURCE', 'Ticket system', ['exported once a week']],
+        ['qs', 8, 128, 160, 60, 'QUESTION PATH', 'Question service', ['async calls · 3 copies']],
+        ['ingest', 232, 128, 160, 60, 'DOCUMENT PATH', 'Ingestion workers', ['weekly import, Monday 9:00']],
+        ['db', 40, 262, 320, 80, 'STORE', 'Main database', ['documents, chunks, vectors,', 'job queue, logs, permissions']]
+      ],
+      edges: [
+        ['e1', [[88, 64], [88, 128]], 'question', 88, 96],
+        ['e2', [[312, 64], [312, 128]], 'export', 312, 96],
+        ['e3', [[88, 188], [88, 262]], 'permissions, text', 88, 226],
+        ['e4', [[312, 188], [312, 262]], 'millions of rows', 312, 226]
+      ],
+      spots: ['db', 'e4'], names: ['Monolithic persistence', 'Noisy neighbor'],
+      spotText: 'the main database, which holds everything and is shared by both paths',
+      explain: 'One database holds every kind of data: records, vectors, the job queue and logs. On Monday morning the import writes millions of rows and polls the job queue constantly, while every question needs a quick permission lookup in the same store. Both names fit: one store for everything (monolithic persistence) is what lets the import be a noisy neighbor of the question path.',
+      fix: 'Short term: cap the import\'s rate and run it at a quiet hour, with lower priority than questions. Lasting fix: move the job queue to a queue, logs to a log store and vectors to the index, keeping the database for records and permissions (the data placement list). (Lesson 8.4)'
+    }
+  ];
+
+  var state = DESIGNS.map(function () { return { spot: null, name: null, checked: false }; });
+  var cur = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  var svg = $('svg');
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function partLabel(d, id) {
+    for (var i = 0; i < d.nodes.length; i++) if (d.nodes[i][0] === id) return d.nodes[i][6];
+    for (var j = 0; j < d.edges.length; j++) if (d.edges[j][0] === id) {
+      return 'the arrow "' + d.edges[j][2] + '"';
+    }
+    return id;
+  }
+
+  function onTap(target, fn) {
+    var sx = 0, sy = 0, down = false;
+    target.addEventListener('pointerdown', function (ev) { down = true; sx = ev.clientX; sy = ev.clientY; });
+    target.addEventListener('pointerup', function (ev) {
+      if (!down) return; down = false;
+      if (Math.abs(ev.clientX - sx) < 12 && Math.abs(ev.clientY - sy) < 12) fn();
+    });
+    target.addEventListener('pointercancel', function () { down = false; });
+    target.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fn(); }
+    });
+  }
+
+  function drawDiagram() {
+    var d = DESIGNS[cur], s = state[cur];
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.setAttribute('viewBox', '0 0 400 ' + d.h);
+    var defs = el('defs', {}, svg);
+    [['ar', '#4f5d75'], ['ara', '#eb6c36'], ['aro', '#3d7a5a']].forEach(function (m) {
+      var mk = el('marker', { id: m[0], viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' }, defs);
+      el('path', { d: 'M0,1 L9,5 L0,9 Z', fill: m[1] }, mk);
+    });
+    el('rect', { x: 0, y: 0, width: 400, height: d.h, fill: '#f5f5f5' }, svg);
+    var correct = function (id) { return d.spots.indexOf(id) >= 0; };
+
+    function colours(id) {
+      if (s.checked && correct(id)) return { stroke: '#3d7a5a', fill: 'rgba(61,122,90,0.12)', w: 2.5, mk: 'aro' };
+      if (s.spot === id) return { stroke: '#eb6c36', fill: 'rgba(235,108,54,0.12)', w: 2.5, mk: 'ara' };
+      return null;
+    }
+    // edges first
+    d.edges.forEach(function (e) {
+      var g = el('g', { 'class': 'part', 'data-id': e[0], tabindex: s.checked ? '-1' : '0', role: 'button', 'aria-label': 'Arrow: ' + e[2] }, svg);
+      var pts = e[1], dstr = 'M' + pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' L');
+      var c = colours(e[0]);
+      el('path', { d: dstr, fill: 'none', stroke: 'transparent', 'stroke-width': 20 }, g);
+      el('path', { 'class': 'shape', d: dstr, fill: 'none', stroke: c ? c.stroke : '#4f5d75', 'stroke-width': c ? c.w : 1.3, 'marker-end': 'url(#' + (c ? c.mk : 'ar') + ')', 'stroke-linejoin': 'round' }, g);
+      var bg = el('rect', { rx: 3, fill: '#f5f5f5', stroke: c ? c.stroke : 'none', 'stroke-width': c ? 1 : 0 }, g);
+      var t = el('text', { x: e[3], y: e[4] + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-family': 'ui-monospace, Menlo, monospace', fill: c ? c.stroke : '#4f5d75' }, g);
+      t.textContent = e[2];
+      var w = Math.min(t.getComputedTextLength ? t.getComputedTextLength() : e[2].length * 6.6, 190);
+      if (!w) w = e[2].length * 6.6;
+      bg.setAttribute('x', e[3] - w / 2 - 4); bg.setAttribute('y', e[4] - 8);
+      bg.setAttribute('width', w + 8); bg.setAttribute('height', 16);
+      if (!s.checked) onTap(g, function () { pickSpot(e[0]); });
+    });
+    d.nodes.forEach(function (n) {
+      var g = el('g', { 'class': 'part', 'data-id': n[0], tabindex: s.checked ? '-1' : '0', role: 'button', 'aria-label': n[6] + ': ' + n[7].join(' ') }, svg);
+      var c = colours(n[0]);
+      var store = n[5] === 'STORE', outside = n[5] === 'OUTSIDE' || n[5] === 'SOURCE';
+      el('rect', { 'class': 'shape', x: n[1], y: n[2], width: n[3], height: n[4], rx: 7,
+        fill: c ? c.fill : (store ? '#ececee' : (outside ? '#f0f0f2' : '#ffffff')),
+        stroke: c ? c.stroke : (outside ? '#9aa1b2' : '#2d3142'), 'stroke-width': c ? c.w : 1,
+        'stroke-dasharray': outside && !c ? '4,3' : 'none' }, g);
+      var tag = el('text', { x: n[1] + 8, y: n[2] + 13, 'font-size': 8.5, 'letter-spacing': '0.08em', 'font-family': 'ui-monospace, Menlo, monospace', fill: '#4f5d75' }, g);
+      tag.textContent = n[5];
+      var lines = n[7], cx = n[1] + n[3] / 2, top = n[2] + n[4] / 2 + (lines.length > 1 ? -4 : 2);
+      var nm = el('text', { x: cx, y: top, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 600, 'font-family': 'system-ui, -apple-system, Segoe UI, sans-serif', fill: '#2d3142' }, g);
+      nm.textContent = n[6];
+      lines.forEach(function (ln, i) {
+        var dt = el('text', { x: cx, y: top + 15 + i * 13, 'text-anchor': 'middle', 'font-size': 11.5, 'font-family': 'system-ui, -apple-system, Segoe UI, sans-serif', fill: '#4f5d75' }, g);
+        dt.textContent = ln;
+      });
+      if (!s.checked) onTap(g, function () { pickSpot(n[0]); });
+    });
+    $('key').hidden = !s.checked;
+    $('key').innerHTML = s.checked ? '<span class="sw g"></span>Green: where the problem is' +
+      (s.spot && d.spots.indexOf(s.spot) < 0 ? ' &nbsp; <span class="sw o"></span>Orange: your pick' : '') : '';
+  }
+
+  function pickSpot(id) {
+    if (state[cur].checked) return;
+    state[cur].spot = id; render();
+  }
+  function pickName(nm) {
+    if (state[cur].checked) return;
+    state[cur].name = nm; render();
+  }
+  function score(i) {
+    var d = DESIGNS[i], s = state[i];
+    return { spot: d.spots.indexOf(s.spot) >= 0, name: d.names.indexOf(s.name) >= 0 };
+  }
+
+  function render() {
+    var d = DESIGNS[cur], s = state[cur];
+    $('screen').hidden = false; $('results').hidden = true;
+    $('where').textContent = 'Design ' + (cur + 1) + ' of ' + DESIGNS.length;
+    var dots = $('dots'); dots.innerHTML = '';
+    DESIGNS.forEach(function (_, i) {
+      var dt = document.createElement('span');
+      dt.className = 'dot' + (state[i].checked ? ' done' : '') + (i === cur ? ' here' : '');
+      dots.appendChild(dt);
+    });
+    $('title').textContent = d.title;
+    $('scenario').textContent = d.scenario;
+    $('symptom').textContent = d.symptom;
+    drawDiagram();
+    $('picked').innerHTML = s.spot ? 'You picked: <strong></strong>' : 'Nothing picked yet. Every box and every arrow can be tapped.';
+    if (s.spot) $('picked').querySelector('strong').textContent = partLabel(d, s.spot);
+    var names = $('names'); names.innerHTML = '';
+    NAMES.forEach(function (nm) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = nm;
+      if (s.checked) {
+        b.disabled = true;
+        if (d.names.indexOf(nm) >= 0) b.className = 'right';
+        else if (s.name === nm) b.className = 'wrong';
+      } else {
+        if (s.name === nm) b.className = 'on';
+        b.setAttribute('aria-pressed', s.name === nm ? 'true' : 'false');
+        b.addEventListener('click', function () { pickName(nm); });
+      }
+      names.appendChild(b);
+    });
+    var chk = $('check');
+    chk.disabled = s.checked || !(s.spot && s.name);
+    chk.textContent = s.checked ? 'Checked' : (s.spot && s.name ? 'Check' : 'Pick a spot and a name to check');
+    $('back').disabled = cur === 0;
+    $('next').textContent = cur === DESIGNS.length - 1 ? 'See results' : 'Next';
+    var rv = $('reveal');
+    if (s.checked) {
+      var sc = score(cur);
+      rv.className = 'show';
+      rv.innerHTML = '';
+      var h = document.createElement('h3');
+      h.textContent = d.names.join(' / ') + ' · ' + ((sc.spot ? 1 : 0) + (sc.name ? 1 : 0)) + ' of 2 points';
+      rv.appendChild(h);
+      addP(rv, 'Spot: ', sc.spot ? 'right' : 'not quite', sc.spot, sc.spot ? 'You found ' + d.spotText + '.' : 'The problem is ' + d.spotText + ' (highlighted in green). You picked ' + partLabel(d, s.spot) + '.');
+      addP(rv, 'Name: ', sc.name ? 'right' : 'not quite', sc.name, sc.name ? 'You picked ' + s.name + '.' : 'You picked ' + s.name + '; the answer is ' + d.names.join(' or ') + '.');
+      var p1 = document.createElement('p'); p1.innerHTML = '<span class="k">Why</span><br>'; p1.appendChild(document.createTextNode(d.explain)); rv.appendChild(p1);
+      var p2 = document.createElement('p'); p2.innerHTML = '<span class="k">Usual fix</span><br>'; p2.appendChild(document.createTextNode(d.fix)); rv.appendChild(p2);
+    } else { rv.className = ''; rv.innerHTML = ''; }
+  }
+  function addP(parent, lead, word, ok, rest) {
+    var p = document.createElement('p');
+    p.appendChild(document.createTextNode(lead));
+    var b = document.createElement('span'); b.className = ok ? 'good' : 'bad'; b.textContent = word;
+    p.appendChild(b); p.appendChild(document.createTextNode('. ' + rest));
+    parent.appendChild(p);
+  }
+
+  function resultsText() {
+    var tot = 0, lines = [];
+    DESIGNS.forEach(function (d, i) {
+      var s = state[i], sc = score(i);
+      tot += (sc.spot ? 1 : 0) + (sc.name ? 1 : 0);
+      lines.push((i + 1) + '. ' + d.title.replace(/^Design \d+ · /, '') + ' (answer: ' + d.names.join(' / ') + ')');
+      lines.push('   Spot: ' + (s.checked ? (sc.spot ? 'right' : 'wrong, picked ' + partLabel(d, s.spot)) : 'not answered'));
+      lines.push('   Name: ' + (s.checked ? (sc.name ? 'right' : 'wrong, picked ' + s.name) : 'not answered'));
+    });
+    return { total: tot, text: 'Lab 13 · Find the antipattern\nScore: ' + tot + ' of 10\n\n' + lines.join('\n') +
+      '\n\nNote for each miss: what in the symptom should have led me to the answer?' };
+  }
+  function showResults() {
+    $('screen').hidden = true; $('results').hidden = false;
+    $('where').textContent = 'Results';
+    var r = resultsText();
+    $('total').textContent = r.total + ' of 10';
+    var unanswered = state.filter(function (s) { return !s.checked; }).length;
+    $('verdict').textContent = (unanswered ? unanswered + ' design' + (unanswered > 1 ? 's' : '') + ' not checked yet. ' : '') +
+      (r.total >= 8 ? 'Good. Read the explanations for any you missed.' : 'Go back over the ones you missed and read why: the explanations are the point.');
+    var rows = $('rows'); rows.innerHTML = '';
+    DESIGNS.forEach(function (d, i) {
+      var s = state[i], sc = score(i), tr = document.createElement('tr');
+      var cells = [(i + 1) + ' · ' + d.names.join(' / '),
+        s.checked ? (sc.spot ? 'right' : 'missed') : 'not checked',
+        s.checked ? (sc.name ? 'right' : 'missed (' + s.name + ')') : 'not checked'];
+      cells.forEach(function (c, k) {
+        var td = document.createElement('td'); td.textContent = c;
+        if (k > 0 && s.checked) td.className = c === 'right' ? 'good' : 'bad';
+        tr.appendChild(td);
+      });
+      rows.appendChild(tr);
+    });
+    $('out').value = r.text; $('msg').textContent = '';
+    var dots = $('dots'); Array.prototype.forEach.call(dots.children, function (dt) { dt.classList.remove('here'); });
+  }
+
+  $('check').addEventListener('click', function () {
+    var s = state[cur]; if (!s.spot || !s.name) return;
+    s.checked = true; render();
+    $('reveal').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('back').addEventListener('click', function () { if (cur > 0) { cur--; render(); window.scrollTo(0, 0); } });
+  $('next').addEventListener('click', function () {
+    if (cur < DESIGNS.length - 1) { cur++; render(); window.scrollTo(0, 0); } else { showResults(); window.scrollTo(0, 0); }
+  });
+  $('rback').addEventListener('click', function () { cur = DESIGNS.length - 1; render(); });
+  $('again').addEventListener('click', function () {
+    state = DESIGNS.map(function () { return { spot: null, name: null, checked: false }; });
+    cur = 0; render(); window.scrollTo(0, 0);
+  });
+  $('copy').addEventListener('click', function () {
+    var out = $('out'), say = function (m) { $('msg').textContent = m; };
+    var fallback = function () { out.focus(); out.select(); say('Select the text below and copy it.'); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(out.value).then(function () { say('Copied. Paste it into your notes.'); }, fallback);
+      } else fallback();
+    } catch (err) { fallback(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/scene10.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: spotting load leveling on a diagram. A small architecture diagram; a magnifier finds a queue right in
+// front of one box that has a limit written on it.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, ac = 'var(--accent)';
+const ST = S10.strip(0.1, 4);
+// the diagram
+SC.box(140, 250, 260, 120, 'web app', 0.3, { size: 42 });
+SC.box(140, 580, 260, 120, 'ingest', 0.5, { size: 42 });
+DRAW.db(1640, 270, 200, 80, 0.7, { w: 6 }); WB.text('store', 1640, 390, 0.9, { align: 'center', size: 40 });
+WB.arrow(410, 310, 1530, 310, 0.8, 0.5, { w: 5, head: 18 });
+WB.arrow(410, 640, 560, 640, 1.0, 0.25, { w: 5, head: 18 });
+SC.queueBox(1.1, { x: 570, y: 580, w: 360, h: 120, d: 0.6 });
+WB.arrow(940, 640, 1080, 640, 1.4, 0.25, { w: 5, head: 18 });
+WB.rect(1090, 580, 300, 120, 1.5, 0.4, { w: 7 });
+WB.text('service', 1240, 610, 1.7, { align: 'center', size: 42 });
+WB.arrow(1400, 620, 1600, 380, 1.8, 0.35, { w: 5, head: 18 });
+// the limit written on it
+const lm = A('limit');
+S10.limitTag(1240, 470, 'limit', lm - 0.3, { tw: 170, color: ac });
+// the magnifier looks around, then settles on the queue
+const lk = A('look'), qu = A('queue'), fr = A('front'), bx = A('box');
+const MGF = S10.magnifier(lk - 0.2, { r: 64 });
+const fq = WB.fill(574, 584, 352, 112, qu, 0.4, 'var(--tint)', { opacity: 0.35 });
+const fb = WB.fill(1094, 584, 292, 112, bx - 0.1, 0.4, 'var(--tint)', { opacity: 0.35 });
+WB.arrow(940, 740, 1080, 740, fr - 0.1, 0.3, { w: 6, head: 20 });
+WB.text('right in front', 1010, 760, fr + 0.1, { align: 'center', size: 38, color: mu });
+const ll = A('load');
+SC.dashRect(540, 450, 880, 400, ll - 0.4, 0.8, { w: 5 });
+WB.text('load leveling', 1650, 720, ll - 0.1, { align: 'center', size: 60 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(560, 440, 900, 420, A('leveling.') + 0.5, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(540, 540, 420, 400, A('sitting') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const x = keys(t, [[lk - 0.2, 270], [lk + 0.5, 270], [qu - 0.1, 750], [bx - 0.4, 750], [bx + 0.1, 1240], [lm, 1240], [lm + 0.4, 1240], [ll - 0.6, 1240], [ll, 1700]]);
+  const y = keys(t, [[lk - 0.2, 310], [lk + 0.5, 310], [qu - 0.1, 640], [bx - 0.4, 640], [bx + 0.1, 640], [lm, 640], [lm + 0.4, 500], [ll - 0.6, 500], [ll, 640]]);
+  SC.place(MGF, x, y, 1 - prog(t, ll - 0.4, 0.5));
+} });
+</script></body></html>

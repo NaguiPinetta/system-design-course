@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: spotting sharding on a diagram: a stack of identical store boxes with a router in front. A lens finds each.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(707);
+const T = NARR.words('s07').duration, mu = SC.mu, ac = SC.ac;
+// the diagram page
+WB.rect(260, 120, 1400, 720, 0.2, 0.7, { w: 5, color: mu });
+WB.text('on a diagram', 960, 50, 0.4, { align: 'center', size: 52, color: mu });
+// app -> router -> stack
+const sk = A('stack'), id = A('identical'), rt = A('router');
+DRAW.box(360, 410, 240, 130, 'service', A('look') - 0.2, { w: 6, size: 42 });
+const SY = [190, 380, 570], SX = 1350;
+SY.forEach((y, k) => SC.cyl(SX, y, 260, 110, sk - 0.3 + k * 0.2, { w: 7 }));
+SY.forEach((y, k) => WB.fill(SX - 125, y + 6, 250, 106, id - 0.1 + k * 0.15, 0.3, 'var(--tint)', { opacity: 0.3 }));
+WB.text('identical stores', SX, 760, id + 0.2, { align: 'center', size: 44 });
+SC.router(760, 400, 260, 150, rt - 0.3, { w: 7, label: 'router' });
+WB.text('in front', 890, 570, A('front.') - 0.1, { align: 'center', size: 42, cls: 'accent' });
+WB.arrow(610, 475, 750, 475, rt, 0.3, { w: 5, head: 18 });
+SY.forEach((y, k) => WB.arrow(1030, 475, SX - 140, y + 60, rt + 0.2 + k * 0.1, 0.3, { w: 5, head: 18 }));
+// the lens: to the stack on "stack", to the router on "router"
+const LG = SC.lensG(70, null, { color: ac });
+MARK.T = T; const MK = WB.group();
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.track(LG, [[sk - 0.5, 1500, 900, 0], [sk, SX - 40, 420, 1], [rt - 0.4, SX - 40, 420, 1], [rt + 0.3, 880, 470, 1], [T - 0.6, 880, 470, 1], [T - 0.2, 880, 470, 0]], t);
+}});
+</script></body></html>

@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: what a good reply looks like: one step per line, assumption labelled, unknown as a range,
+// sanity check at the end. The reply sheet is redrawn in s06.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = S.mu;
+const F = S.fader(), G = F.group();
+S.title(G, 'a good reply', A('Here') - 0.1, { size: 56, y: 36 });
+const R = S.reply(G, {
+  sheet: A('Here') - 0.1,
+  rows: [[A('Words', 0) - 0.1, A('four', 0) - 0.1, A('times') - 0.1], A('Tokens') - 0.1, A('Chunks', 0) - 0.1,
+    [A('Total') - 0.1, A('about', 0) - 0.1], [A('Vector') - 0.1, A('about', 40) - 0.1], [A('Text') - 0.1, A('bit') - 0.3],
+    [A('Overhead:') - 0.1, A('unknown,') - 0.1], [A('sanity') - 0.2, A('few') - 0.3]],
+  tag: A('labelled') - 0.2, range: A('range.') - 0.7, server: A('server.') - 0.4, tick: A('fits') - 0.1,
+});
+// the reply comes from the assistant
+WB.arrow(200, 270, 286, 330, A('reply') - 0.2, 0.3, G.o({ w: 5, head: 16 }));
+// step by step: a small staircase by the sheet
+const st = A('step', 0) - 0.3;
+WB.poly([[110, 640], [160, 640], [160, 590], [210, 590], [210, 540], [260, 540], [260, 490]], st, 0.8, G.o({ w: 6, amp: 0.6 }));
+G.text('step by step', 180, 660, A('step.', 11) + 0.1, { align: 'center', size: 36, color: mu });
+// the sanity check line lights up at the end
+G.tint(R.x + 10, R.rowY(7) - 8, R.w - 20, 68, A('server.') + 0.4, 0.22, 0.6);
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-25 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(R.x + 10, R.rowY(7) - 16, R.w - 20, 100, A('fits'), { opacity: 0.36 });   // a few gigabytes fits on one server: the sanity row
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: our pipeline board appears (document path and question path into the embedding service), and the two
+// problems as small icons above it (one store, the noisy-neighbor bar), ringed together as a pair.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu;
+SC.pipeline({ doc: 0.2, q: 0.6, svc: A('pipeline,') - 0.1 });
+const th = A('these');
+DRAW.db(760, 82, 120, 76, th - 0.2, { w: 5 });
+WB.text('one store', 760, 172, th + 0.2, { align: 'center', size: 40 });
+const tw = A('two');
+WB.rect(1100, 95, 300, 60, tw - 0.2, 0.4, { w: 5 });
+const big = SC.bar(WB.group(), { stroke: 'var(--ink)', sw: 3, rx: 2 });
+const sm = SC.bar(WB.group(), { stroke: 'var(--ink)', sw: 3, rx: 2 });
+WB.text('noisy neighbor', 1250, 172, tw + 0.2, { align: 'center', size: 40 });
+const pr = A('pair.');
+WB.circle(1005, 150, 530, pr - 0.3, 0.7, { w: 6, ry: 108, color: 'var(--accent)', amp: 3 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(880, 470, 330, 190, pr + 0.4, { hold: 0.9, parent: MK, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = prog(t, tw + 0.2, 0.5), g = prog(t, tw + 0.5, 1.0, 'inOutCubic');
+  SC.setBar(sm, 1106, 101, 40, 48, p); sm.style.fillOpacity = 0.25;
+  SC.setBar(big, 1146, 101, 60 + 188 * g, 48, p); big.style.fillOpacity = 0.55;
+}});
+</script></body></html>

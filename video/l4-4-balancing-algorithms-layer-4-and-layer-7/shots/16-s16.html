@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu; MARK.T = T;
+// Scene s16: a layer four load balancer reads only the outside (the address on the envelope), picks a copy per
+// connection and forwards the bytes unread. Fast, simple, any traffic; but no path, no cookies, no requests inside.
+const NS = 'http://www.w3.org/2000/svg';
+WB.text('layer 4 load balancer', 80, 50, 0.3, { size: 64 });
+// the envelope with an address
+const ou = A('outside'), ad = A('address');
+SC.envelope(120, 240, 320, 190, ou - 0.6, { w: 6 });
+[0, 1, 2].forEach((k) => WB.line(250, 360 + k * 22, k === 2 ? 360 : 410, 360 + k * 22, ad - 0.3 + k * 0.1, 0.2, { w: 4 }));
+SC.lens(330, 380, 46, ad - 0.1, { w: 6 });
+// the balancer and three copies
+WB.rect(680, 290, 200, 120, 0.6, 0.45, { w: 7 });
+WB.text('layer 4', 780, 422, 0.9, { align: 'center', size: 42 });
+const CY = [200, 350, 500];
+CY.forEach((y, i) => { WB.rect(1440, y, 230, 90, 1.0 + i * 0.15, 0.4, { w: 6 }); });
+WB.arrow(450, 340, 670, 350, ou - 0.2, 0.35, { w: 5, head: 18, color: mu });
+const cn = A('connection', 23);
+CY.forEach((y, i) => { WB.line(890, 350, 1430, y + 45, A('picks') - 0.2 + i * 0.12, 0.35, { w: 4, color: mu }); });
+// connections: closed envelopes travel through, unread
+const tok = [...Array(6)].map(() => { const g = document.createElementNS(NS, 'g'); g.style.opacity = 0;
+  g.innerHTML = '<rect x="-24" y="-16" width="48" height="32" rx="3" fill="var(--ground)" stroke="var(--ink)" stroke-width="4"/><path d="M-24 -16 L0 4 L24 -16" fill="none" stroke="var(--ink)" stroke-width="4"/>';
+  WB.group().appendChild(g); return g; });
+const tStart = A('picks') - 0.2;
+WB.text('bytes, unread', 1160, 560, A('bytes') - 0.2, { align: 'center', size: 40, color: mu });
+// pros
+const pros = [['fast', A('fast')], ['simple', A('simple')], ['any traffic', A('any')]];
+pros.forEach(([s, t0], k) => { DRAW.tick(120 + k * 380, 680, t0 - 0.2, { w: 7 }); WB.text(s, 180 + k * 380, 648, t0, { size: 48 }); });
+// cons
+const cons = [['by path', A('route')], ['cookies', A('cookies')], ['requests inside', A('separate')]];
+cons.forEach(([s, t0], k) => { DRAW.cross(140 + k * 380, 800, 20, t0 - 0.1, { w: 7 }); WB.text(s, 180 + k * 380, 770, t0 + 0.1, { size: 48 }); });
+// one long connection with several requests inside: the balancer cannot tell them apart
+const lc = A('long');
+WB.line(1340, 790, 1820, 790, lc - 0.6, 0.4, { w: 6 }); WB.line(1340, 840, 1820, 840, lc - 0.5, 0.4, { w: 6 });
+const ins = [0, 1, 2].map(() => SC.dot(WB.group(), 12));
+WB.text('?', 1580, 712, lc + 0.3, { align: 'center', size: 56, dur: 0.2 });
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['address',13,240,340,200,90],['traffic',null,860,640,360,90],['path',null,100,760,320,90],['layer',1,70,40,700,100],['load',null,670,280,220,140],['outside',null,110,220,340,220],['address',null,240,340,200,90],['envelope',null,110,220,340,220],['picks',null,670,280,220,140],['copy',null,1430,190,250,400],['connection',23,890,190,540,400],['forwards',null,890,190,540,400],['bytes',null,1040,550,260,60],['reading',28,1040,550,260,60],['fast',null,100,640,300,90],['simple',null,480,640,300,90],['any',null,860,640,360,90],['route',null,100,760,320,90],['cookies',null,480,760,320,90],['separate',null,860,760,420,90],['inside',null,1330,770,500,90],['long',null,1330,700,500,160]]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.marksRender(t, T);
+  tok.forEach((g, i) => { const t0 = tStart + i * 2.0, f = MG.prog(t, t0, 1.6, 'inOutSine'); const yE = CY[i % 3] + 45;
+    let x, y; if (f < 0.35) { const u = f / 0.35; x = 450 + 330 * u; y = 345; } else { const u = (f - 0.35) / 0.65; x = 780 + (1400 - 780) * u; y = 350 + (yE - 350) * u; }
+    g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); g.style.opacity = MG.life(t, t0, t0 + 1.7, 0.2, 0.25) * (t < A('fast') + 1 ? 1 : 0); });
+  ins.forEach((d, i) => { const x = 1360 + ((t * 120 + i * 150) % 440); d.setAttribute('cx', x); d.setAttribute('cy', 815); d.style.opacity = prog(t, lc - 0.2, 0.3); });
+}});
+
+</script></body></html>

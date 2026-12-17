@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu; MARK.T = T;
+// Scene s18: no caching in our pipeline. The nightly run (moon) sends every chunk (a grid of cards) to the
+// embedding service, though most have not changed. Each chunk gets a short fingerprint (#, its hash); then only
+// the chunks whose hash changed (accent) are embedded. Two percent change: about fifty times less work, money
+// and allowance (gear, coin, gauge).
+const SV = [1440, 250, 300, 200], COLS = 6, ROWS = 4, CW = 96, CH = 74, GX = 120, GY = 200;
+// the moon: nightly run
+WB.path('M200 70 A46 46 0 1 0 250 140 A36 36 0 1 1 200 70', 0.15, 0.5, { w: 5 });
+WB.text('nightly run', 360, 78, A('nightly') - 0.2, { size: 44 });
+const CHG = [9, 20], C = [];
+const ev = A('every');
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const k = r * COLS + c, x = GX + c * (CW + 16), y = GY + r * (CH + 20); C.push([x, y]);
+  SC.card(x, y, CW, CH, 1.0 + k * 0.06, { w: 4, lines: 1, color: CHG.includes(k) ? 'var(--accent)' : undefined }); }
+WB.text('chunks', GX + 3 * (CW + 16) - 8, GY + ROWS * (CH + 20) + 10, A('chunk') - 0.1, { align: 'center', size: 42 });
+const em = A('embedding');
+DRAW.server(...SV, em - 0.3, { w: 7 });
+WB.text('embedding service', SV[0] + SV[2] / 2, SV[1] + SV[3] + 14, em, { align: 'center', size: 42 });
+WB.arrow(GX + COLS * (CW + 16) + 10, 350, SV[0] - 20, 350, em - 0.2, 0.5, { w: 5, head: 20 });
+const mo = A('most', 14);
+WB.text('most unchanged', 410, 640, mo - 0.1, { align: 'center', size: 42, color: mu });
+// hashes
+const hs = A('hash.', 0);
+WB.text('hash', 960, 140, hs - 0.2, { align: 'center', size: 46 });
+C.forEach(([x, y], k) => WB.text('#', x + CW - 22, y + CH - 44, A('fingerprint') + 0.1 + k * 0.08, { align: 'center', size: 36, color: CHG.includes(k) ? 'var(--accent)' : mu, dur: 0.1 }));
+// only the changed ones
+const on = A('only');
+const dim = SC.glow(GX - 10, GY - 10, COLS * (CW + 16) + 4, ROWS * (CH + 20) + 4);
+WB.text('only changed', 960, 410, A('changed.', 30) - 0.3, { align: 'center', size: 44 });
+// the numbers said
+const tw = A('two');
+WB.text('2% change a day', 1040, 640, tw - 0.1, { size: 46 });
+const ff = A('fifty');
+WB.text('about 50× less', 1040, 710, ff - 0.3, { size: 52, cls: 'accent' });
+const wk = A('work,');
+SC.gear(1050, 830, 34, wk - 0.2, { w: 5 }); WB.text('work', 1100, 805, wk, { size: 40 });
+SC.coin(1290, 830, 32, A('money,') - 0.2, { w: 5 }); WB.text('money', 1335, 805, A('money,'), { size: 40 });
+const gz = DRAW.gauge(1560, 860, 44, A('allowance.') - 0.3, { w: 5 }); WB.text('allowance', 1620, 805, A('allowance.') - 0.1, { size: 40 });
+const G = WB.group(), D = C.map(() => SC.dot(G, 8));
+const MK = WB.group();   // real-voice hold fixes: short tints on the named thing
+MARK.hl(1440, 250, 300, 200, A('embed', 30) - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(110, 190, 680, 380, A('hash', 35) - 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // unchanged chunks fade back once only the changed ones are sent
+  dim.style.fill = 'var(--ground)'; dim.style.opacity = 0.0;
+  const only = t > on - 0.2;
+  D.forEach((d, k) => { const [x, y] = C[k]; const send = only ? CHG.includes(k) : true;
+    const p = ((t - em) / 2.0 + (k * 0.37) % 1) % 1; const x0 = x + CW / 2, y0 = y + CH / 2, x1 = SV[0] - 20, y1 = 350;
+    d.setAttribute('cx', x0 + (x1 - x0) * p); d.setAttribute('cy', y0 + (y1 - y0) * p);
+    d.setAttribute('fill', CHG.includes(k) ? 'var(--accent)' : 'var(--ink)');
+    d.style.opacity = t > em && send ? Math.min(1, (1 - p) * 5, p * 8) : 0; });
+}});
+</script></body></html>

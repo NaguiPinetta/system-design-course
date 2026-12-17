@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s06: gateway routing, the solution: one address (the door) for all outside traffic; the gateway reads each
+// request and forwards it: /ask to the question service, /upload to the upload service; behind the door services
+// move, split or get a new version and clients never notice; the same routing point serves a strangler fig.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(606);
+const T = NARR.words('s06').duration, mu = SC.mu, ac = SC.ac, B = SC.B;
+const F = SC.fader();
+SC.strip(0, 0.1, { d: 0.2 });
+const fig = A('also') - 0.4;
+// clients and services already known from s05
+SC.clients(0.2, null, [0, 1, 2], 0.6);
+const S = [0, 1, 2].map(() => F.group(fig, 0, 0.6));
+[0, 1, 2].forEach((k) => SC.service(k, 0.4 + k * 0.15, S[k], { dur: 0.35, tdur: 0.3 }));
+// one address for all outside traffic: the door with one tag
+const oa = A('one');
+SC.door(B.door[0], B.door[1], B.door[2], B.door[3], oa - 0.4, { cls: 'accent' });
+WB.poly([[830, 300], [854, 278], [990, 278], [990, 322], [854, 322]], A('address') - 0.1, 0.35, { w: 4, closed: true, amp: 0.6 });
+WB.text('#', 922, 274, A('address') + 0.1, { align: 'center', size: 38 });
+const CS = [[330, 260], [305, 470], [350, 685]], IN = [[790, 400], [790, 485], [790, 570]];
+const ot = A('outside');
+CS.forEach(([x, y], k) => WB.arrow(x, y, IN[k][0], IN[k][1], ot - 0.2 + k * 0.2, 0.4, { w: 5, head: 18 }));
+// reads each request (an eye in the door), forwards it
+const X = F.group(fig, 0, 0.6);
+SC.eye(930, 470, 0.9, A('reads') - 0.2, { w: 5 });
+const SE = [[1430, 250], [1430, 465], [1430, 680]], OUT = [1072, 485];
+const fw = A('forwards');
+SE.forEach(([x, y], k) => WB.arrow(OUT[0], OUT[1], x, y, fw - 0.2 + k * 0.15, 0.4, X.o({ w: 5, head: 18 })));
+X.text('/ask', 1235, 266, A('ask') - 0.2, { align: 'center', size: 44, cls: 'accent' });
+X.text('/upload', 1320, 402, A('upload') - 0.2, { align: 'center', size: 44 });
+// behind the door: services move, split, get a new version
+const bd = A('Behind');
+SC.dashRect(1400, 160, 420, 640, bd - 0.2, 1.0, X.o({ w: 3, color: mu, dash: 16, gap: 12 }));
+const sp = A('split,');
+const spl = WB.rect(1464, 429, 300, 120, sp - 0.2, 0.35, S[1].o({ w: 5, color: mu })); S[1].g.insertBefore(spl, S[1].g.firstChild);
+const nv = A('new');
+WB.poly([[1600, 600], [1624, 578], [1760, 578], [1760, 622], [1624, 622]], nv - 0.3, 0.35, S[2].o({ w: 4, closed: true, amp: 0.6 }));
+S[2].text('new', 1692, 574, nv, { align: 'center', size: 36 });
+// clients never notice
+const nn = A('notice.');
+CS.forEach(([x, y], k) => SC.tick(x + 20, y - 70, nn - 0.4 + k * 0.15, { w: 7 }));
+// strangler fig: the same routing point sends traffic to old and new
+const rp = A('routing');
+SC.sbox(1440, 230, 300, 130, 'old', rp - 0.5, { w: 7, size: 44 });
+SC.sbox(1440, 520, 300, 130, 'new', rp - 0.2, { w: 7, size: 44 });
+WB.arrow(OUT[0], OUT[1], 1430, 300, rp, 0.4, { w: 5, head: 18, color: mu });
+WB.arrow(OUT[0], OUT[1], 1430, 585, rp + 0.2, 0.4, { w: 5, head: 18 });
+const st = A('strangler');
+[222, 368].forEach((y, j) => WB.path(WB.roughD([...Array(21)].map((_, k) => [1430 + k * 16, y + 9 * Math.sin(k * 1.3 + j)]), 0.5), st - 0.2 + j * 0.3, 0.6, { w: 5, color: mu }));
+[[1470, 206], [1580, 236], [1690, 206], [1520, 384], [1650, 354]].forEach(([x, y], k) => WB.circle(x, y, 10, st + 0.4 + k * 0.1, 0.15, { w: 4, color: mu, ry: 6 }));
+WB.text('strangler fig', 1590, 690, A('fig') - 0.1, { align: 'center', size: 44 });
+// moving requests
+const D = WB.group(), d = [0, 1, 2].map(() => SC.dot(D, 13));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1410, 220, 360, 160, A('question') - 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(780, 240, 300, 500, A('lesson.') - 0.2, { hold: 0.6, opacity: 0.2, parent: MK });
+// hold fixes (build 1)
+MARK.hl(1400, 160, 420, 640, A('upload service.') - 0.4, { hold: 0.6, opacity: 0.24, parent: MK });
+MARK.hl(120, 190, 260, 600, A('clients') - 0.1, { hold: 0.6, opacity: 0.42, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  SC.shift(S[0], 40 * prog(t, A('move,') - 0.2, 0.5, 'inOutCubic'), 0);
+  SC.along(d[0], [CS[0], IN[0], [930, 470]], prog(t, A('gateway') - 0.4, 0.9, 'inOutSine'));
+  SC.along(d[1], [CS[0], IN[0], OUT, SE[0]], prog(t, A('ask') - 0.4, 1.6, 'inOutSine'));
+  SC.along(d[2], [CS[1], IN[1], OUT, SE[1]], prog(t, A('upload') - 0.4, 1.6, 'inOutSine'));
+}});
+</script></body></html>

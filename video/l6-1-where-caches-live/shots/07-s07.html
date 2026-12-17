@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: the second limit, time. The holiday card on the desk, the original policy by the shelves. The original
+// is updated, so the card is wrong: stale. Time to live: an hourglass on the card runs out, the card goes, the next
+// request fetches a fresh copy. Invalidation: the moment the original changes, the card goes; something (an eye)
+// has to notice the change.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+// ---- two limits (as in s06), now the time one
+WB.text('two limits', 960, 50, 0.05, { align: 'center', size: 56 });
+const L1 = F.group(); L1.then(0, 0.3, 0.01);
+WB.rect(700, 160, 120, 80, 0.1, 0.3, L1.o({ w: 6 }));
+WB.arrow(690, 200, 630, 200, 0.3, 0.15, L1.o({ w: 5, head: 14 })); WB.arrow(830, 200, 890, 200, 0.35, 0.15, L1.o({ w: 5, head: 14 }));
+L1.text('size', 760, 250, 0.4, { align: 'center', size: 40 });
+const topSand = SC.hourglass(1160, 200, 44, 0.3, { w: 6 });
+WB.text('time', 1160, 250, 0.5, { align: 'center', size: 40 });
+WB.circle(1160, 220, 110, A('Second,') - 0.1, 0.5, { w: 5, ry: 85, amp: 3 });
+// ---- the desk with the holiday card, the original by the shelves
+const D = [260, 560, 700, 200];
+const desk = WB.rect(...D, 0.4, 0.5, { w: 7 }); desk.setAttribute('fill', 'var(--ground)');
+WB.line(D[0] - 24, D[1], D[0] + D[2] + 24, D[1], 0.7, 0.25, { w: 9 });
+const CX = 500, CY = 450, CW = 220, CH = 110;
+const C1 = F.group();
+C1.k(SC.card(CX, CY, CW, CH, 'holiday', A('keep') - 0.3, C1.o({ size: 42 })));
+const ev = A('forever.');
+WB.seed(72); SC.shelves(1480, 330, 340, 490, A('anything') - 0.3, { w: 6, sp: 0.6, seed: 4 }); WB.seed(73);
+const DX = 1150, DY = 400, DW = 180, DH = 230;
+DRAW.doc(DX, DY, DW, DH, ev - 0.1, { w: 6, lines: 3 });
+WB.text('original', DX + DW / 2, DY + DH + 14, ev + 0.4, { align: 'center', size: 44 });
+// ---- phase A: the original changes; the card is now wrong: stale
+const PA = F.group(A('simple') - 0.4, 0);
+const oc = A('change.');
+const up = A('updated,');
+WB.line(DX + DW * 0.16, DY + DH * 0.53, DX + DW * 0.82, DY + DH * 0.53, up - 0.2, 0.3, { w: 6, color: 'var(--accent)' });
+WB.path(`M${DX + DW * 0.16} ${DY + DH * 0.86} q 20 -16 40 0 t 40 0 t 40 0`, up + 0.1, 0.4, { w: 6, color: 'var(--accent)' });
+PA.text('updated', DX + DW / 2, DY - 70, up, { align: 'center', size: 44 });
+const wr = A('wrong.');
+SC.cross(CX + CW + 50, CY + 20, 26, wr - 0.2, PA.o({ w: 8 }));
+const st = A('stale.');
+PA.text('stale', 610, 300, st - 0.1, { align: 'center', size: 64 });
+// ---- phase B: time to live
+const PB = F.group(A('more', 50) - 0.3, 0);
+const tl = A('time', 30);
+PB.text('time to live', 560, 300, tl - 0.2, { align: 'center', size: 56 });
+const sand = SC.hourglass(870, 500, 40, tl + 0.3, PB.o({ w: 6 }));
+const hr = A('hour,');
+PB.text('say, an hour', 870, 395, A('say,') - 0.1, { align: 'center', size: 40, color: mu });
+const out1 = A('thrown');
+C1.move(out1, -40, 260, 0.6).then(out1 + 0.1, 0, 0.5);
+// the next request fetches a fresh one
+const fr = A('fetches');
+const chip = SC.chip(WB.group(), 1.1);
+const C2 = F.group();
+C2.k(SC.card(CX, CY, CW, CH, 'holiday', fr + 1.0, C2.o({ size: 42 })));
+SC.tick(CX + CW + 30, CY + 30, A('fresh') + 0.6, PB.o({ w: 7 }));
+PB.text('fresh', CX + CW / 2, CY - 70, A('fresh'), { align: 'center', size: 40, color: mu });
+// ---- phase C: invalidation
+const iv = A('invalidation:');
+const PC = F.group();
+PC.text('invalidation', 560, 300, iv - 0.2, { align: 'center', size: 56 });
+const ch2 = A('changes.');
+WB.line(DX + DW * 0.16, DY + DH * 0.35, DX + DW * 0.82, DY + DH * 0.35, ch2 - 0.4, 0.3, PC.o({ w: 6 }));
+SC.arc(DX - 10, DY + 60, CX + CW + 20, CY + 10, -90, ch2 - 0.1, 0.4, PC.o({ w: 6, color: 'var(--accent)' }));
+C2.move(ch2 + 0.4, -40, 260, 0.6).then(ch2 + 0.5, 0, 0.5);
+// something has to notice the change: an eye on the original
+const nt = A('notice');
+const ex = DX + DW / 2, ey = DY - 60;
+WB.path(`M${ex - 60} ${ey} Q${ex} ${ey - 52} ${ex + 60} ${ey} Q${ex} ${ey + 52} ${ex - 60} ${ey}`, nt - 0.5, 0.4, PC.o({ w: 6 }));
+WB.circle(ex, ey, 15, nt - 0.1, 0.2, PC.o({ w: 6 }));
+const hd = A('harder,');
+PC.text('harder', 560, 380, hd - 0.1, { align: 'center', size: 44, color: mu });
+H_(DX - 20, ey - 50, DW + 40, 110, nt + 0.3, { hold: 1.0, parent: MK });
+// hold-fix: tints through quiet stretches of the real voice
+H_(720, 360, 300, 180, A('hour,', 39), { hold: 0.5, parent: MK });
+H_(CX, CY, CW, CH, A('next', 47), { hold: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  topSand(t, prog(t, 0.5, T, 'linear'));
+  sand(t, prog(t, tl + 0.8, out1 - tl - 0.8, 'linear'));
+  // the fresh copy travels from the original to the desk
+  const p = prog(t, fr - 0.2, 1.2, 'inOutCubic');
+  if (t > fr - 0.2 && t < fr + 1.0) { const [x, y] = SC.arcAt(DX + DW / 2, DY + 80, CX + CW / 2, CY + 50, -200, p); SC.place(chip, x, y); } else chip.style.opacity = 0;
+}});
+</script></body></html>

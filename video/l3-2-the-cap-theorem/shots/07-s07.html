@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = 'var(--muted)', F = SC.fader();
+// Option two: answer with the old version. A reply, but stale.
+const off6 = (NARR.words('s06').duration - NARR.at('s06', 'spinner.') + 0.3) * 300;
+const fk = SC.fork(SC.before(['rep', 'p1', 'p2', 'reader', 'rq', 'q2']));
+const G1 = F.group(0.4, 0.3, 0.6);
+const o1 = SC.opt1({ head: -5, refuse: -5, wait: -5, q1: -5, q2: -5, error: -5, spin: -5 }, G1);
+const G2 = F.group(), D = F.group();
+const ta = A('answer') - 0.2;
+SC.opt2({ head: A('Option') - 0.2, doc: ta, old: A('old') - 0.1, tick: A('reply,') - 0.1, stale: A('stale.') - 0.3, clock: A('stale.') + 0.2, ring: A('stale.') + 0.9 }, G2, D);
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-27 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(1490, 230, 350, 480, A('reply,'), { opacity: 0.3 });   // the reader gets a reply
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const f = 1 - prog(t, 0.4, 0.6); fk.op('q2', 1 - prog(t, 0.2, 0.4)); fk.op('p1', 1 - 0.7 * prog(t, 0.4, 0.6));
+  fk.op('rq', 1 - prog(t, A('reply,') - 0.4, 0.3));
+  o1.spin.setAttribute('transform', `rotate(${(t * 300 + off6).toFixed(1)} 1250 290)`);
+  const p = prog(t, ta + 0.4, A('has.') - ta, 'inOutCubic');
+  SC.shift(D, -370 * (1 - p), -300 * (1 - p));
+}});
+</script></body></html>

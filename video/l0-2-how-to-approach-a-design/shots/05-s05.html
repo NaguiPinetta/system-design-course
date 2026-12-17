@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l02.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: step two, estimates: rough numbers on an envelope; order of magnitude; one machine or many.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = 'var(--muted)';
+const S = L2.strip(-2, { done: [0] }); L2.hl(S[0], -2); L2.hl(S[1], A('Step') - 0.1); L2.tickBox(S[1], A('be.') + 0.3);
+// the back of an envelope, with the four questions
+const E = L2.layer(), o = E.o, ev = A('estimates.') - 0.4;
+WB.rect(140, 260, 780, 600, ev, 0.7, o({ w: 7 }));
+WB.poly([[140, 260], [530, 350], [920, 260]], ev + 0.6, 0.4, o({ w: 5, amp: 1 }));
+WB.fill(146, 266, 768, 588, A('envelope.') - 0.1, 0.6, 'var(--tint)', { opacity: 0.15, parent: E.g });
+WB.fill(180, 400, 700, 84, A('big?') - 0.2, 0.5, 'var(--tint)', { opacity: 0.45, parent: E.g });
+E.text('rough numbers', 530, 190, A('Rough') - 0.1, { align: 'center', size: 44, color: mu });
+const R = [[A('documents,'), 'docs: how many? how big?'], [A('questions'), 'questions a day?'], [A('busiest'), 'the busiest minute?'], [A('storage?'), 'storage?']];
+R.forEach(([t0, s], k) => { const y = 420 + k * 105;
+  E.text(s, 300, y, t0, { size: 44, cps: 26 }); });
+DRAW.doc(200, 412, 52, 66, R[0][0] - 0.3, { parent: E.g, lines: 2, w: 4 });
+E.text('?', 226, 508, R[1][0] - 0.2, { align: 'center', size: 56, dur: 0.15 });
+DRAW.clock(226, 660, 28, R[2][0] - 0.3, { parent: E.g, w: 4 });
+DRAW.db(226, 735, 54, 50, R[3][0] - 0.3, { parent: E.g, w: 4 });
+// not precision: order of magnitude
+const M = L2.layer(), q = M.o, pr = A('precision.');
+M.text('#,###,###.#', 1400, 205, A('looking') - 0.1, { align: 'center', size: 52, cps: 18 });
+WB.line(1230, 240, 1580, 236, pr, 0.3, q({ w: 7 }));
+const sc = A('order') - 0.3, X = [1060, 1300, 1540, 1780];
+WB.line(1010, 360, 1830, 360, sc, 0.6, q({ w: 6 }));
+['1k', '', '', '1M'].forEach((s, k) => { WB.line(X[k], 340, X[k], 380, sc + 0.4 + k * 0.12, 0.12, q({ w: 5 }));
+  if (s) M.text(s, X[k], 392, sc + 0.45 + k * 0.12, { align: 'center', size: 44 }); });
+WB.fill(1010, 334, 820, 54, A('thousand,') - 0.1, 1.4, 'var(--tint)', { opacity: 0.5, parent: M.g });
+const mk = WB.group(); WB.poly([[0, -22], [18, 6], [-18, 6], [0, -22]], A('thousand,') - 0.3, 0.3, { w: 6, color: 'var(--accent)', parent: mk, amp: 0.3 });
+M.g.appendChild(mk);
+// one machine, or many; where the pressure is
+const om = A('one machine') - 0.2;
+WB.fill(1040, 556, 240, 230, om + 0.3, 0.5, 'var(--tint)', { opacity: 0.3, parent: M.g });
+DRAW.server(1080, 580, 160, 130, om, { parent: M.g });
+M.text('one?', 1160, 730, om + 0.4, { align: 'center', size: 44 });
+const mn = A('many', 60) - 0.4;
+[0, 1, 2].forEach((c) => [0, 1].forEach((r) => DRAW.server(1430 + c * 140, 540 + r * 130, 110, 100, mn + (c * 2 + r) * 0.1, { parent: M.g, w: 5 })));
+M.text('many?', 1625, 810, mn + 0.5, { align: 'center', size: 44 });
+const pz = A('pressure') - 0.3;
+WB.fill(1415, 528, 440, 236, A('where') - 0.2, 0.5, 'var(--tint)', { opacity: 0.2, parent: M.g });
+M.keep(L2.warn(1765, 500, 0.7, pz, { parent: M.g, color: 'var(--accent)' }));
+WB.fill(1714, 544, 102, 92, pz + 0.3, 0.5, 'var(--tint)', { opacity: 0.35, parent: M.g });
+// motion mark: a light tint on the thing named, so the picture keeps moving through the pause (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1170, 180, 460, 100, A('looking'), { parent: M.g });  // "not looking for precision": the precise number
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  L2.focus(S, 1, t, A('Step') - 0.1, [1, 0.45, 0.45, 0.45, 0.45]);
+  E.set(1 - 0.65 * prog(t, A("You're") - 0.4, 0.6, 'inOutCubic'));
+  const mx = keys(t, [[0, X[0]], [A('million?') - 0.2, X[0]], [A('million?') + 0.5, X[3]]]);
+  mk.setAttribute('transform', `translate(${mx} 478)`);
+  mk.style.opacity = 1 - prog(t, A('That') , 0.5);
+  M.set(1 - prog(t, T - 0.95, 0.5, 'inOutCubic')); E.g.style.opacity *= 1;
+  if (t > T - 0.95) E.set((1 - 0.65) * (1 - prog(t, T - 0.95, 0.5, 'inOutCubic')));
+}});
+</script></body></html>

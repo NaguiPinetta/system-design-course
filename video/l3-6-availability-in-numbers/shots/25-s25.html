@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s25: lab six. Build the chains yourself and watch the downtime change as you add parts and copies.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s25', p, f);
+WB.init($('#stage')); WB.seed(251);
+const T = NARR.words('s25').duration, mu = S.mu;
+WB.text('lab six', 960, 40, 0.3, { align: 'center', size: 72, cps: 14 });
+DRAW.laptop(460, 170, 1000, 560, 0.1);
+const bd = A('build'), ch = A('chains'), pt = A('parts'), cp = A('copies.');
+const B = (x, y, t0) => { WB.rect(x, y, 170, 90, t0, 0.35, { w: 5 }); };
+B(560, 240, bd - 0.1); WB.arrow(740, 285, 800, 285, ch - 0.3, 0.2, { w: 4, head: 14 });
+B(810, 240, ch - 0.1); WB.arrow(990, 285, 1050, 285, pt - 0.3, 0.2, { w: 4, head: 14 });
+B(1060, 240, pt - 0.1);
+WB.text('+ part', 1145, 186, pt, { align: 'center', size: 36, color: mu });
+WB.line(1145, 336, 1145, 370, cp - 0.3, 0.15, { w: 4 });
+B(1060, 375, cp - 0.1);
+WB.text('+ copy', 1290, 395, cp + 0.1, { size: 36, color: mu });
+// the downtime bar
+const dt = A('downtime');
+WB.text('downtime', 560, 520, dt - 0.2, { size: 48 });
+const bar = document.createElementNS(S.NS, 'rect');
+Object.entries({ x: 800, y: 528, height: 52, rx: 6, fill: 'var(--accent)' }).forEach(([k, v]) => bar.setAttribute(k, v));
+document.querySelector('svg').appendChild(bar);
+WB.rect(800, 528, 560, 52, dt - 0.1, 0.4, { w: 4, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const w = keys(t, [[dt, 0], [dt + 0.5, 240], [A('change') + 0.2, 240], [A('change') + 0.6, 300], [pt, 300], [pt + 0.5, 420], [cp, 420], [cp + 0.6, 90]]);
+  bar.setAttribute('width', Math.max(0, w)); bar.style.opacity = w > 1 ? 0.8 : 0;
+}});
+</script></body></html>

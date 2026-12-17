@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s18: third honest thing. Planned downtime counts too: upgrades and maintenance are still time when people
+// cannot use the service. The year bar from s02-s03 comes back.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = S.mu;
+const st = S.strip(2, A('planned') - 0.2);
+const BX = 160, BW = 1600, BY = 300, BH = 70;
+WB.rect(BX, BY, BW, BH, 0.3, 0.8, { w: 6 });
+WB.fill(BX + 4, BY + 4, BW - 8, BH - 8, 0.8, 0.8, 'var(--tint)', { opacity: 0.2 });
+WB.text('a year', BX, BY - 70, 0.6, { size: 44, color: mu });
+// an unplanned failure, then the planned slice
+WB.fill(630, BY + 3, 34, BH - 6, 1.0, 0.3, 'var(--muted)', { opacity: 0.7 });
+WB.text('failure', 647, BY - 70, 1.1, { align: 'center', size: 40, color: mu });
+const pl = A('planned');
+WB.fill(1230, BY + 3, 140, BH - 6, pl + 0.2, 0.5, 'var(--accent)', { opacity: 0.8 });
+WB.text('planned', 1300, BY - 70, pl + 0.3, { align: 'center', size: 48 });
+// both count as downtime
+const ct = A('counts');
+WB.line(647, BY + BH + 6, 900, 470, ct - 0.3, 0.3, { w: 4, color: mu }); WB.line(1300, BY + BH + 6, 1020, 470, ct - 0.1, 0.3, { w: 4, color: mu });
+WB.text('downtime', 960, 470, ct + 0.1, { align: 'center', size: 56 });
+// upgrades and maintenance
+const ug = A('Upgrades'), mn = A('maintenance');
+WB.arrow(1180, 720, 1180, 600, ug - 0.2, 0.35, { w: 7, head: 22 }); WB.line(1140, 735, 1220, 735, ug, 0.2, { w: 7 });
+WB.text('upgrades', 1180, 770, ug + 0.1, { align: 'center', size: 44 });
+WB.circle(1500, 625, 26, mn - 0.3, 0.3, { w: 7, turns: 0.8 }); WB.line(1520, 645, 1590, 715, mn - 0.1, 0.25, { w: 9 });
+WB.text('maintenance', 1520, 770, mn + 0.1, { align: 'center', size: 44 });
+// people cannot use the service
+const pp = A('people');
+DRAW.person(330, 860, pp - 0.4, { s: 1 });
+WB.rect(450, 610, 340, 120, A("can't") - 0.3, 0.5, { w: 6 });
+WB.line(620, 730, 620, 800, A("can't") + 0.1, 0.2, { w: 6 });
+WB.text('closed', 620, 638, A("can't"), { align: 'center', size: 56 });
+WB.text('?', 380, 610, A('service.') - 0.1, { size: 72, dur: 0.2, color: mu });
+MG.scene({ duration: T, render(t) { WB.render(t); st.g.style.opacity = 0.3 * prog(t, pl, 0.5); } });
+</script></body></html>

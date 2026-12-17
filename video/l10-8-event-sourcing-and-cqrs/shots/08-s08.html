@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s08: most of the time it isn't worth it. A balance tips towards the costs, then six cost tiles, one per cost.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(808);
+const T = NARR.words('s08').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// ---- phase A: honest; the balance tips towards the costs
+const PA = F.group(A('Events') - 0.5, 0, 0.6);
+PA.text('honestly…', 960, 60, A('honest.') - 0.5, { align: 'center', size: 68 });
+const b = SC.balance(960, 330, 340, A('here') - 0.3, { parent: PA.g });
+// benefit side: a small log; cost side: three heavy blocks
+const lp = A('Most');
+[0, 1, 2].forEach((k) => WB.rect(560 + k * 60, 384, 48, 36, lp + k * 0.12, 0.2, { w: 4, parent: b.L }));
+const cp = A('costs');
+[[1220, 368, 80, 52], [1310, 368, 80, 52], [1262, 312, 84, 54]].forEach(([x, y, w, h], k) => {
+  WB.rect(x, y, w, h, cp - 0.2 + k * 0.15, 0.25, { w: 6, parent: b.R }); WB.fill(x + 3, y + 3, w - 6, h - 6, cp + k * 0.15, 0.3, 'var(--tint)', { opacity: 0.35, parent: b.R }); });
+PA.text('benefits', 620, 560, lp + 0.2, { align: 'center', size: 48 });
+PA.text('costs', 1300, 560, cp, { align: 'center', size: 56, cls: 'accent' });
+PA.text('usually not worth it', 960, 690, A('isn\'t') - 0.1, { align: 'center', size: 56 });
+const tip1 = A('isn\'t'), tip2 = A('heavy.') - 0.3;
+// ---- phase B: six cost tiles
+const TX = [90, 690, 1290], TY = [100, 490], TW = 540;
+const lab = (i, j, s, t0) => WB.text(s, TX[i] + TW / 2, TY[j] + 270, t0, { align: 'center', size: 46 });
+const cxT = (i) => TX[i] + TW / 2;
+// 1 events are forever: a locked card; its shape cannot change
+const f0 = A('Events');
+WB.rect(cxT(0) - 120, TY[0] + 60, 220, 150, f0 - 0.1, 0.4, { w: 6 });
+[0, 1].forEach((k) => WB.line(cxT(0) - 90, TY[0] + 110 + k * 46, cxT(0) + 60 - k * 60, TY[0] + 110 + k * 46, f0 + 0.3 + k * 0.1, 0.15, { w: 4, color: mu }));
+SC.padlock(cxT(0) + 110, TY[0] + 80, 0.75, A('forever,') - 0.2, { w: 5 });
+lab(0, 0, 'events are forever', A('forever,') + 0.1);
+const sh = A('shape');
+SC.dashRect(cxT(0) - 40, TY[0] + 30, 170, 210, sh - 0.2, 0.7, { w: 4, color: mu });
+SC.warn(cxT(0) + 200, TY[0] + 190, 0.55, A('painful.') - 0.2, { w: 5 });
+// 2 mistakes fixed with new events
+const m0 = A('Mistakes'), MX = TX[1] + 60;
+[0, 1, 2].forEach((k) => WB.rect(MX + k * 110, TY[0] + 100, 90, 76, m0 - 0.3 + k * 0.15, 0.3, { w: 5 }));
+DRAW.cross(MX + 155, TY[0] + 138, 20, m0 + 0.3, { w: 6 });
+const nf = A('new');
+WB.rect(MX + 330, TY[0] + 100, 90, 76, nf - 0.2, 0.3, { w: 6 });
+WB.fill(MX + 333, TY[0] + 103, 84, 70, nf + 0.1, 0.3, 'var(--tint)', { opacity: 0.35 });
+WB.text('fix', MX + 375, TY[0] + 112, nf + 0.1, { align: 'center', size: 38 });
+SC.arc(MX + 375, TY[0] + 92, MX + 155, TY[0] + 92, -70, A('events,', 30) + 0.1, 0.5, { w: 5 });
+lab(1, 0, 'fixed by new events', A('not') - 0.1);
+// 3 deleting is hard: sensitive content lives outside the log
+const d0 = A('Deleting'), DX = TX[2] + 90;
+[0, 1, 2].forEach((k) => WB.rect(DX + k * 125, TY[0] + 40, 105, 80, d0 - 0.3 + k * 0.12, 0.3, { w: 5 }));
+SC.noEntry(DX + 177, TY[0] + 80, 46, A('hard,') - 0.2, { w: 6 });
+WB.line(DX - 20, TY[0] + 30, DX - 20, TY[0] + 130, A('never') - 0.2, 0.2, { w: 6 }); WB.line(DX + 375, TY[0] + 30, DX + 375, TY[0] + 130, A('never') - 0.1, 0.2, { w: 6 });
+const sx = A('sensitive');
+WB.rect(DX + 95, TY[0] + 170, 170, 80, sx - 0.2, 0.4, { w: 6 });
+WB.text('private', DX + 180, TY[0] + 180, sx + 0.1, { align: 'center', size: 38 });
+SC.dashArrow(DX + 177, TY[0] + 124, DX + 177, TY[0] + 166, A('outside') - 0.1, 0.3, { w: 4 });
+const rm = A('removed.');
+DRAW.cross(DX + 180, TY[0] + 210, 34, rm - 0.3, { w: 7 });
+lab(2, 0, 'deleting is hard', A('Deleting') + 0.3);
+// 4 replays get slow as the log grows
+const r0 = A('Replays');
+for (let k = 0; k < 9; k++) WB.rect(TX[0] + 50 + k * 50, TY[1] + 150, 40, 56, r0 - 0.3 + k * 0.22, 0.15, { w: 4 });
+const sw = SC.stopwatch(cxT(0), TY[1] + 70, 50, r0, { w: 6 });
+lab(0, 1, 'slow replays', A('slow') - 0.1);
+// 5 views lag behind
+const v0 = A('Views');
+WB.rect(TX[1] + 50, TY[1] + 80, 150, 120, v0 - 0.4, 0.35, { w: 6 });
+WB.text('log', TX[1] + 125, TY[1] + 112, v0 - 0.1, { align: 'center', size: 40 });
+SC.dashArrow(TX[1] + 210, TY[1] + 140, TX[1] + 330, TY[1] + 140, v0, 0.4, { w: 5 });
+WB.rect(TX[1] + 340, TY[1] + 80, 150, 120, v0 + 0.3, 0.35, { w: 6 });
+WB.text('view', TX[1] + 415, TY[1] + 112, v0 + 0.5, { align: 'center', size: 40 });
+DRAW.clock(TX[1] + 270, TY[1] + 64, 30, A('lag') - 0.1, { w: 5 });
+lab(1, 1, 'views lag behind', A('behind.') - 0.2);
+// 6 the team thinks in events
+const p0 = A('team');
+[0, 1, 2].forEach((k) => SC.person(TX[2] + 150 + k * 90, TY[1] + 240, p0 - 0.4 + k * 0.2, { s: 0.6 }));
+SC.bubble(TX[2] + 330, TY[1] + 30, 170, 110, A('learn') - 0.1, { w: 5, left: true });
+WB.rect(TX[2] + 370, TY[1] + 55, 90, 60, A('think') - 0.1, 0.3, { w: 5 });
+WB.line(TX[2] + 385, TY[1] + 78, TX[2] + 445, TY[1] + 78, A('think') + 0.15, 0.12, { w: 4, color: mu });
+lab(2, 1, 'think in events', A('events.', 70) - 0.3);
+MARK.T = T; const MK = WB.group();
+const end = A('events.', 70);
+MARK.hl(TX[0], TY[0], 1740, 330, end + 0.5, { hold: 0.4, opacity: 0.15, parent: MK });
+MARK.hl(TX[0], TY[1], 1740, 330, end + 1.2, { hold: 0.4, opacity: 0.15, parent: MK });
+MARK.hl(TX[0] + 30, TY[0] + 20, 480, 260, A('shape'), { hold: 0.6, opacity: 0.42, parent: MK });  // hold fix: shape change is painful
+MARK.hl(TX[2] + 40, TY[0] + 20, 480, 260, A('sensitive') + 0.1, { hold: 0.6, opacity: 0.42, parent: MK });  // hold fix: sensitive content outside
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  SC.tilt(b, 6 * prog(t, tip1, 0.7, 'outBack') + 6 * prog(t, tip2, 0.8, 'inOutCubic'));
+  sw.setAttribute('transform', `rotate(${(300 * prog(t, r0 + 0.5, 2.6, 'linear')).toFixed(1)} ${cxT(0)} ${TY[1] + 70})`);
+} });
+</script></body></html>

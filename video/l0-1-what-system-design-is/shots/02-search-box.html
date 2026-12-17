@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('searchbox', p, f);
+WB.init($('#stage')); WB.seed(23);
+const T = NARR.words('searchbox').duration;
+// the search box
+let s = A('search');
+WB.rect(560, 110, 800, 96, s, 0.9, { w: 6 });
+WB.circle(618, 152, 20, s + 0.6, 0.35, { w: 5 }); WB.line(633, 167, 652, 186, s + 0.9, 0.15, { w: 5 });
+WB.text('how do I reset my password?', 680, 128, A('answers'), { size: 42, cps: 16 });
+// is a system too: the parts behind it
+s = A('system', 10) ; const st = A('too.') - 0.6;
+const X = [170, 610, 1050, 1490], names = ['documents', 'index', 'search', 'answer'];
+const sub = ['keeps the files', 'finds them fast', 'picks the best', 'writes a reply'];
+X.forEach((x, i) => { WB.rect(x, 380, 260, 120, st + i * 0.3, 0.6, { w: 5 }); WB.text(names[i], x + 130, 408, st + 0.4 + i * 0.3, { align: 'center', size: 44 }); });
+WB.line(1180, 208, 1180, 378, st + 1.3, 0.4, { w: 4, color: 'var(--muted)' });
+WB.text('a system too', 1380, 250, st + 1.5, { cls: 'accent', size: 52 });
+// what its parts are
+const parts = A('parts');
+X.forEach((x, i) => WB.fill(x + 6, 386, 248, 108, parts + i * 0.12, 0.4, 'var(--tint)', { opacity: 0.16 }));
+// responsible for
+const resp = A('responsible');
+X.forEach((x, i) => WB.text(sub[i], x + 130, 515, resp + i * 0.28, { cls: 'small', align: 'center', size: 34 }));
+// what each one is responsible for: an owner appears above each part, one after another
+const each = A('each');
+X.forEach((x, i) => { const t0 = each + i * 0.32, cx = x + 220, mu = { w: 4, color: 'var(--muted)', amp: 0.6 };
+  WB.circle(cx, 302, 12, t0, 0.3, { w: 4, color: 'var(--muted)' });
+  WB.poly([[cx, 314], [cx, 346]], t0 + 0.25, 0.2, mu);
+  WB.poly([[cx - 16, 328], [cx + 16, 328]], t0 + 0.4, 0.15, mu);
+  WB.poly([[cx - 13, 372], [cx, 346], [cx + 13, 372]], t0 + 0.5, 0.2, mu); });
+// how they talk
+const talk = A('talk');
+[0, 1, 2].forEach((i) => WB.arrow(X[i] + 262, 440, X[i + 1] - 4, 440, talk + i * 0.35, 0.35, { w: 4 }));
+// goes wrong: a crack in the index; gets busy: a queue piling up at search
+const wrong = A('wrong,');
+WB.poly([[838, 382], [820, 420], [846, 438], [826, 498]], wrong - 0.1, 0.35, { color: 'var(--accent)', w: 6, amp: 1 });
+const busy = A('busy.');
+const qdots = [0,1,2,3,4,5].map((k) => WB.circle(1018 - k * 26, 478, 8, busy - 0.4 + k * 0.08, 0.15, { color: 'var(--accent)', w: 4 }));
+// the four decisions, as spoken
+const tags = [['what the parts are', parts], ['who does what', resp], ['how they talk', talk], ['when it breaks or gets busy', wrong - 0.4]];
+let tx = [300, 740, 1180, 1620];
+tags.forEach(([str, t0], i) => WB.text(str, tx[i], 640, t0 + 0.2, { align: 'center', size: 40, color: 'var(--muted)' }));
+// before building, and alongside it
+const bb = A('before');
+WB.line(300, 790, 900, 790, bb - 0.2, 0.8, { color: 'var(--accent)', w: 8 });
+WB.text('design', 300, 728, bb - 0.1, { cls: 'accent', size: 40 });
+const al = A('alongside');
+WB.line(900, 790, 1620, 790, al - 0.4, 0.9, { color: 'var(--accent)', w: 8 });
+WB.line(780, 840, 1620, 840, A('building,') - 0.1, 1.2, { w: 8 });
+WB.text('build', 640, 812, A('building,'), { size: 40 });
+MG.scene({ duration: T, render(t) { WB.render(t); } });
+</script></body></html>

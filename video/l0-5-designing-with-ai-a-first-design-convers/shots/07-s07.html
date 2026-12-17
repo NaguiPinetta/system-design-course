@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/chat.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: the draft. The pipeline diagram appears with a sticky note "assumption: nightly refresh".
+// Good: it traces back to the person's instruction. Without it, the same choice would be silent.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(507);
+const T = NARR.words('s07').duration, mu = 'var(--muted)';
+const C = CHAT.layer(), Dg = CHAT.layer(), Tg = CHAT.layer(), X = CHAT.layer();
+const P = CHAT.panel(C, 70, 100, 800, 770, 0, { speed: 2 });
+const tt = { me: 0.2, ai: A('draft.') - 0.6, as1: A('“assumption:'), as2: A('nightly') };
+const B = CHAT.draftChat(C, P, tt);
+// the draft diagram
+CHAT.draft(Dg, A('draft.') - 0.3, { speed: 1.6 });
+// it states its assumption
+CHAT.tag(Tg, tt);
+// Good: a big tick
+const gd = A('Good.');
+WB.poly([[1010, 116], [1040, 152], [1100, 76]], gd - 0.2, 0.4, X.o({ w: 10, amp: 0.6, color: 'var(--accent)' }));
+// that's exactly what you asked for: the note traces back to the instruction
+const ex = A('exactly');
+WB.arrow(1176, 166, 880, 216, ex - 0.2, 0.6, X.o({ w: 6, head: 22 }));
+WB.fill(B.me.x + 8, B.me.y + 8, B.me.w - 16, B.me.h - 16, A('asked') - 0.1, 0.5, 'var(--tint)', { opacity: 0.22, parent: C.g });
+// without that instruction: it is struck out, the note fades, the choice is made silently
+const wo = A('Without');
+const S = CHAT.layer();
+WB.line(B.me.x + 20, B.me.y + 40, B.me.x + B.me.w - 40, B.me.y + 36, A('instruction,') - 0.1, 0.4, S.o({ w: 8 }));
+CHAT.op(X, [[wo - 0.3, 1], [wo + 0.2, 0]]);
+CHAT.op(Tg, [[A('same') - 0.2, 1], [A('same') + 0.4, 0], [T - 1.1, 0], [T - 0.6, 1]]);
+WB.line(B.ai.x + 20, B.ai.y + 14 + 3 * 52 + 26, B.ai.x + 380, B.ai.y + 14 + 3 * 52 + 22, A('same') - 0.1, 0.3, S.o({ w: 6 }));
+WB.line(B.ai.x + 20, B.ai.y + 14 + 4 * 52 + 26, B.ai.x + 380, B.ai.y + 14 + 4 * 52 + 22, A('same') + 0.1, 0.3, S.o({ w: 6 }));
+const si = A('silently.');
+S.text('made silently', 1500, 132, A('made') - 0.1, { align: 'center', size: 46, color: mu });
+WB.circle(1350, 320, 140, si - 0.1, 0.6, S.o({ ry: 80, w: 6, amp: 3 }));
+// back to the real draft before the next scene
+CHAT.op(S, [[T - 1.1, 1], [T - 0.6, 0]]);
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(990, 560, 860, 240, A('“assumption:') + 0.5); H_(990, 240, 860, 190, A('refresh')); H_(178, 320, 570, 290, A('acceptable”.'));
+H_(990, 230, 860, 500, A('Good.') + 0.2, { hold: 0.6 }); H_(80, 180, 780, 110, A("That's"));
+H_(178, 320, 570, 290, A('Without')); H_(80, 180, 780, 110, A('instruction,') + 0.4);
+H_(990, 240, 860, 190, A('would')); H_(990, 240, 860, 190, A('silently.') + 0.3);
+MG.scene({ duration: T, render(t) { WB.render(t); CHAT.render(t); MARK.marks(t); } });
+</script></body></html>

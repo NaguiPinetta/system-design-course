@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s18: a lock per run is simpler. At two o'clock every copy tries to create the record "run for 8 December"; only
+// the first succeeds; the others see it exists and skip. No renewing, no followers.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(118);
+const T = NARR.words('s18').duration, mu = 'var(--muted)', B = L.B;
+L.title('a lock per run', A('lock') - 0.3, { y: 36, size: 60 });
+SC.padlock(1250, 84, 0.8, A('run') - 0.1, { w: 5 });
+L.copies({ A: A('is') - 0.3, B: A('is') - 0.1, C: A('simpler.') });
+L.store(A('simpler.') + 0.3, { label: 'store' });
+// two o'clock
+SC.clock(1790, 190, 56, A('two') - 0.3, { w: 6, hour: 2 });
+WB.text('2:00', 1790, 254, A("o'clock,") - 0.1, { align: 'center', size: 44 });
+// every copy tries to create the record
+const w0 = A('tries') - 0.3;
+L.storeArrows({ A: w0, B: w0 + 0.12, C: w0 + 0.24 });
+SC.dashRect(B.kx, B.ky, B.kw, B.kh, A('record') - 0.2, 0.6, { w: 4, color: mu });
+WB.line(B.sx, B.sy + B.sh + 40, B.sx, B.ky - 4, A('record') - 0.2, 0.2, { w: 4, color: mu });
+WB.text('run: 8 December', B.kx + B.kw / 2, B.ky + 50, A('run', 16) - 0.1, { align: 'center', size: 50, cps: 22 });
+const TK = ['A', 'B', 'C'].map((n) => SC.ticket(null, { w: 56, h: 70, label: n, size: 36, ly: 12 }));
+// only the first succeeds
+const ok = A('first') - 0.2;
+WB.rect(B.kx, B.ky, B.kw, B.kh, ok, 0.5, { w: 7 });
+WB.fill(B.kx + 5, B.ky + 5, B.kw - 10, B.kh - 10, ok + 0.3, 0.4, 'var(--tint)', { opacity: 0.25 });
+SC.tick(B.x + B.w + 20, L.cy('A'), A('succeeds.') - 0.1, { w: 8 });
+// the others see it exists and skip
+WB.text('skip', B.x + B.w + 80, L.cy('B') - 30, A('skip.') - 0.2, { align: 'center', size: 46, color: mu });
+WB.text('skip', B.x + B.w + 80, L.cy('C') - 30, A('skip.') + 0.1, { align: 'center', size: 46, color: mu });
+// no renewing, no followers
+SC.again(1450, 640, 50, A('No') - 0.1, { w: 6 });
+SC.cross(1450, 640, 46, A('renewing,') + 0.3, { w: 8, color: 'var(--accent)' });
+WB.text('renewing', 1450, 710, A('renewing,') - 0.1, { align: 'center', size: 42 });
+SC.eye(1690, 640, 110, A('no', 34) - 0.1, { w: 6 });
+SC.cross(1690, 640, 46, A('followers.') + 0.2, { w: 8, color: 'var(--accent)' });
+WB.text('followers', 1690, 710, A('followers.') - 0.1, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(B.kx - 10, B.ky - 10, B.kw + 20, B.kh + 20, A('first') + 0.4, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(1360, 570, 440, 200, A('followers.') + 0.6, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(B.kx - 10, B.ky - 10, B.kw + 20, B.kh + 20, A('followers.') + 1.2, { hold: 0.2, opacity: 0.25, parent: MK });
+const along = (n, p) => { const [x1, y1, x2, y2] = L.toStore[n]; return [x1 - 40 + (x2 - x1 + 60) * p, y1 + (y2 - y1) * p]; };
+const sk = A('see') - 0.2;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  ['A', 'B', 'C'].forEach((n, i) => {
+    const s0 = w0 + 0.4 + i * 0.25;
+    let p = 0.7 * prog(t, s0, 1.2, 'inOutCubic');
+    let op = prog(t, s0 - 0.1, 0.15);
+    if (n === 'A') { p += 0.3 * prog(t, ok - 0.4, 0.4, 'inOutCubic'); op *= 1 - prog(t, ok, 0.2); }
+    else { p -= 0.6 * prog(t, A('skip.') - 0.3 + i * 0.15, 0.6, 'inOutCubic'); op *= 1 - prog(t, A('skip.') + 0.3 + i * 0.15, 0.3); }
+    const [x, y] = along(n, p); SC.place(TK[i], x, y, op);
+  });
+}});
+</script></body></html>

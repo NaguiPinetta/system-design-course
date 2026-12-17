@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: what starts a job: two answers, an event (lightning) or a schedule (clock with a moon), both arrows
+// feeding the job box (the gear from s02).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, SC.from('s04', f));
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu;
+MARK.T = T; const MK = WB.group();
+DRAW.title('what starts a job?', 0.25, { y: 60, size: 64, cps: 30 });
+const J = SC.jobBox(1420, 500, 0.6, { bw: 300, bh: 230, label: 'job', d: 0.8 });
+const tw = A('two');
+// two inputs
+WB.arrow(640, 330, 1250, 450, tw - 0.1, 0.5, { w: 6, head: 22 });
+WB.arrow(640, 690, 1250, 560, tw + 0.2, 0.5, { w: 6, head: 22 });
+const ev = A('event,');
+SC.bolt(460, 320, 1.15, ev - 0.3, { w: 7, color: 'var(--accent)' });
+WB.text('event', 460, 410, ev, { align: 'center', size: 50 });
+const sc = A('schedule.');
+const turn = SC.clock(460, 680, 70, sc - 0.4, { w: 7, h: 2, m: 0 });
+SC.moon(570, 600, 26, sc - 0.1, { w: 5 });
+WB.text('schedule', 460, 766, sc + 0.1, { align: 'center', size: 50 });
+WB.text('or', 460, 500, A('or') - 0.1, { align: 'center', size: 44, color: mu });
+const d1 = SC.dot(null, 14), d2 = SC.dot(null, 14);
+MARK.hl(360, 240, 200, 200, ev - 0.1, { hold: 0.8, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  J.spin(t * 60);
+  turn(t > sc ? (t - sc) * 150 : 0);
+  // signals flow in along both arrows
+  const go = (dt, t0, a, b) => { const p = ((t - t0) / 1.4) % 1; if (t < t0) { dt.style.opacity = 0; return; }
+    SC.placeDot(dt, a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p, Math.min(1, (1 - p) * 6)); };
+  go(d1, ev + 0.4, [650, 332], [1230, 446]); go(d2, sc + 0.5, [650, 688], [1230, 564]);
+}});
+</script></body></html>

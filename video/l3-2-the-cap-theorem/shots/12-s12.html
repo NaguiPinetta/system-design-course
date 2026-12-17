@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s12. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = 'var(--muted)', F = SC.fader();
+// P: the system keeps working when the network loses messages. A partition: machines up, some can't reach others.
+SC.letter('P', 150, 150, 66, A('P') - 0.2, { fill: 0.3 });
+WB.text('partition tolerance', 250, 104, A('partition', 0) - 0.2, { size: 64 });
+const tOut = A('A network') - 0.4;
+const U = F.group(tOut, 0, 0.5);
+DRAW.server(260, 330, 240, 130, A('system') - 0.4, U.o()); DRAW.server(1420, 330, 240, 130, A('system') - 0.1, U.o());
+WB.line(500, 395, 1420, 395, A('keeps') - 0.1, 0.5, U.o({ w: 5 }));
+DRAW.tick(360, 268, A('working') - 0.1, U.o()); DRAW.tick(1520, 268, A('working') + 0.2, U.o());
+// envelopes flowing along the network; after "loses", every other one falls off
+const env = [0, 1, 2].map(() => { const g = WB.group(); U.g.appendChild(g); WB.seed(41);
+  WB.rect(-28, -19, 56, 38, -1, 0.01, { w: 4, parent: g }); WB.poly([[-28, -19], [0, 2], [28, -19]], -1, 0.01, { w: 4, parent: g, amp: 0.4 }); return g; });
+const e0 = A('working') + 0.4, per = 2.4, lose = A('loses') - 0.4;
+U.k(WB.text('lost', 960, 470, A('messages.') - 0.1, { align: 'center', size: 40, color: mu }));
+// the partition we just saw, drawn small
+const MB = WB.group(); MB.setAttribute('transform', 'translate(960 560) scale(0.7) translate(-960 -525)');
+const t0 = A('A network'), d = 0.25;
+WB.fill(150, 236, 1620, 580, A('situation') - 0.2, 0.8, 'var(--tint)', { opacity: 0.12, parent: MB });
+const bd = SC.board({ bldA: t0, bldB: t0 + 0.3, repA: t0 + 0.6, repB: t0 + 0.8, link: t0 + 1.0, cut: A('exactly'), newA: A('saw.') - 0.6, stuck: A('saw.') - 0.2 }, { labels: false, parent: MB, d: 0.6 });
+SC.bolt(960, 490, 1.0, A('exactly') - 0.1, { parent: MB, color: 'var(--accent)' });
+DRAW.tick(440, 330, A('up,') - 0.3, { parent: MB }); DRAW.tick(1420, 330, A('up,'), { parent: MB });
+SC.dashArrow(560, 600, 890, 600, A('reach') - 0.5, 0.5, { parent: MB, w: 5, head: 16 });
+DRAW.cross(960, 600, 18, A('others.') - 0.2, { parent: MB, w: 7 });
+WB.text('partition', 960, 660, A('others.') + 0.4, { align: 'center', size: 44, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); bd.render(t);
+  env.forEach((g, k) => {
+    const u = (t - e0) / per - k / 3; const n = Math.floor(u), p = u - n;
+    if (u < 0 || t > tOut + 0.5) { g.style.opacity = 0; return; }
+    const cycleMid = e0 + (n + k / 3) * per + per * 0.5;
+    const lost = cycleMid >= lose && (n + k) % 2 === 0;
+    const q = lost ? prog(p, 0.5, 0.3, 'inQuad') : 0;
+    g.setAttribute('transform', `translate(${(540 + p * 840).toFixed(1)} ${(395 + 150 * q).toFixed(1)})`);
+    g.style.opacity = Math.min(prog(p, 0, 0.05), 1 - prog(p, 0.95, 0.05)) * (1 - q);
+  });
+}});
+</script></body></html>

@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s20: a live counter on a dashboard: weak is perfectly fine.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = S3.mu;
+const PARTS = ['docLabel', 'sources', 'collect', 'clean', 'chunk', 'embed', 'index', 'vec', 'qLabel', 'retrieve', 'ask', 'answer', 'ret'];
+const S = STRIP.make(STRIP.before(PARTS));
+// a dashboard with a live counter
+const d0 = A('And');
+WB.rect(420, 580, 760, 290, d0 - 0.2, 0.6, { w: 7 });
+WB.line(420, 652, 1180, 652, d0 + 0.3, 0.3, { w: 5 });
+WB.text('dashboard', 800, 594, A('dashboard,') - 0.2, { align: 'center', size: 42, color: mu });
+const c0 = A('live');
+WB.rect(470, 680, 330, 150, c0 - 0.2, 0.4, { w: 6 });
+const cnt = WB.text('###', 635, 708, A('counter') - 0.1, { align: 'center', size: 72 });
+const NS = 'http://www.w3.org/2000/svg', dot = document.createElementNS(NS, 'circle');
+dot.setAttribute('cx', 778); dot.setAttribute('cy', 700); dot.setAttribute('r', 10); dot.setAttribute('fill', 'var(--accent)'); WB.group().appendChild(dot);
+// a small chart beside it
+WB.poly([[860, 820], [930, 770], [1000, 790], [1070, 720], [1140, 740]], A('on') - 0.1, 0.6, { w: 6, amp: 1 });
+// weak is perfectly fine
+const w0 = A('weak');
+S3.ICON.rumour(1400, 690, w0 - 0.3, { s: 1.1 });
+WB.text('weak', 1400, 790, w0, { align: 'center', size: 48 });
+DRAW.tick(1560, 700, A('fine.') - 0.2, { w: 9 });
+WB.text('perfectly fine', 1700, 760, A('perfectly'), { align: 'center', size: 44, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  S.op(PARTS, 1 - 0.6 * prog(t, 0.2, 0.6, 'inOutCubic'));
+  // the live dot blinks, the counter bumps
+  dot.style.opacity = t < c0 ? 0 : (Math.floor((t - c0) * 2) % 2 ? 0.25 : 1);
+  cnt.style.marginTop = (-8 * Math.abs(Math.sin(Math.max(0, t - A('counter')) * 5))).toFixed(1) + 'px';
+}});
+</script></body></html>

@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: the error budget. A bar to 100% with the target near its end; the gap is the budget. The example
+// month (180,000 questions, half a percent = 900) fills a battery; a bad release burns 600 of it; fix, not ship.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+// the bar, the target, the gap
+WB.rect(200, 180, 1520, 80, 0.3, 0.8, { w: 7 });
+const hu = A('hundred', 0), tg = A('target'), eb = A('error');
+WB.text('100%', 1740, 96, hu - 0.1, { align: 'center', size: 50 });
+WB.line(1560, 160, 1560, 280, tg - 0.2, 0.3, { w: 7 });
+WB.text('target', 1465, 96, tg, { align: 'center', size: 50 });
+WB.fill(204, 184, 1352, 72, tg + 0.2, 0.6, 'var(--muted)', { opacity: 0.12 });
+WB.fill(1564, 184, 152, 72, A('gap') - 0.1, 0.5, 'var(--tint)', { opacity: 0.5 });
+WB.text('error budget', 1600, 290, eb - 0.1, { align: 'center', size: 50, cls: 'accent', cps: 20 });
+// say 180,000 questions a month; half a percent of that is 900
+const sy = A('Say'), ha = A('Half'), ni = A('nine');
+WB.text('say,', 200, 330, sy - 0.1, { align: 'center', size: 44, color: mu });
+WB.text('180,000 questions', 430, 390, A('hundred', 17) - 0.2, { align: 'center', size: 58, cps: 16 });
+WB.text('a month', 430, 462, A('month.') - 0.2, { align: 'center', size: 46, color: mu });
+WB.arrow(720, 440, 830, 440, ha - 0.3, 0.3, { w: 6, head: 20 });
+WB.text('half a percent', 1020, 410, ha - 0.1, { align: 'center', size: 50, cps: 20 });
+WB.arrow(1210, 440, 1320, 440, ni - 0.3, 0.3, { w: 6, head: 20 });
+WB.text('900', 1440, 382, ni - 0.1, { align: 'center', size: 104, cls: 'accent', cps: 8 });
+// that's how many failures you've agreed to accept: a full battery
+const fa = A('failures'), ac = A('accept.');
+WB.rect(760, 620, 520, 150, fa - 0.4, 0.6, { w: 7 }); WB.rect(1282, 660, 22, 70, fa, 0.2, { w: 6 });
+const BAT = document.createElementNS(NS, 'rect'); Object.entries({ x: 768, y: 628, height: 134, rx: 6, fill: 'var(--tint)' }).forEach(([k, v]) => BAT.setAttribute(k, v));
+WB.group().appendChild(BAT);
+WB.text('failures we accept', 1020, 790, A('agreed') - 0.2, { align: 'center', size: 44 });
+SC.dashArrow(1440, 500, 1240, 610, ac - 0.1, 0.4, { w: 4, color: mu });
+// one bad release burns 600 of them in an afternoon
+const re = A('release'), bu = A('burns'), sx = A('six');
+WB.rect(250, 640, 150, 130, re - 0.4, 0.45, { w: 7 }); WB.line(250, 680, 400, 680, re - 0.1, 0.2, { w: 5 }); WB.line(325, 640, 325, 680, re, 0.15, { w: 5 });
+WB.text('release', 325, 790, re, { align: 'center', size: 44 });
+WB.path('M300 630 C280 600 310 580 300 550 C330 570 345 590 335 560 C365 590 360 620 345 630', bu - 0.3, 0.5, { w: 6 });
+WB.arrow(420, 700, 744, 700, bu, 0.5, { w: 7, head: 24 });
+WB.text('600', 580, 610, sx - 0.1, { align: 'center', size: 64, cps: 10 });
+DRAW.clock(580, 820, 30, A('afternoon,') - 0.2, { w: 5 });
+// the team knows: fix things, not ship more
+const fx = A('fix'), sh = A('ship');
+WB.text('fix things', 1590, 610, fx - 0.2, { align: 'center', size: 54 });
+SC.tick(1420, 640, fx + 0.2, { w: 9 });
+WB.text('ship more', 1590, 730, sh - 0.2, { align: 'center', size: 54 });
+WB.line(1480, 768, 1700, 762, sh + 0.4, 0.3, { w: 8 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(200, 590, 1640, 270, A('more.') + 0.3, { hold: 0.6, opacity: 0.12, parent: MK });
+MARK.hl(1296, 106, 564, 307, A('budget.') + 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1076, 306, 728, 238, A('numbers,') - 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const full = prog(t, ac - 0.6, 0.8, 'outCubic'), burn = prog(t, bu + 0.3, 1.6, 'inOutCubic');
+  BAT.setAttribute('width', Math.max(0, 504 * full * (1 - (2 / 3) * burn)).toFixed(1)); BAT.style.opacity = 0.45;
+}});
+</script></body></html>

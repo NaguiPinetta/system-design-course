@@ -1,0 +1,91 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s01: the hospital. One main entrance; at the desk a visitor shows an ID, gets a badge, is pointed to a ward;
+// the desk phones three departments and hands back one sheet; a department moves floors while the letters keep
+// the same address.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = SC.mu, ac = SC.ac;
+// building: flat roof, three floors, a sign with a cross
+const b0 = 0.15;
+WB.line(560, 170, 1820, 170, b0, 0.5, { w: 7 });
+WB.line(560, 170, 560, 840, b0 + 0.2, 0.4, { w: 7 }); WB.line(1820, 170, 1820, 840, b0 + 0.3, 0.4, { w: 7 });
+WB.line(480, 840, 1860, 840, b0 + 0.5, 0.5, { w: 7 });
+WB.line(560, 380, 1820, 380, b0 + 0.7, 0.4, { w: 4, color: mu }); WB.line(560, 590, 1820, 590, b0 + 0.8, 0.4, { w: 4, color: mu });
+WB.rect(1140, 70, 100, 90, A('hospital') - 0.2, 0.4, { w: 6 });
+WB.line(1190, 88, 1190, 142, A('hospital') + 0.15, 0.15, { w: 10 }); WB.line(1163, 115, 1217, 115, A('hospital') + 0.3, 0.15, { w: 10 });
+// windows on the left of the upper floors
+[[640, 220], [860, 220], [640, 430], [860, 430]].forEach(([x, y], k) => WB.rect(x, y, 140, 110, A('has') + k * 0.12, 0.3, { w: 4, color: mu }));
+// one main entrance (accent)
+const en = A('entrance.');
+WB.poly([[600, 840], [600, 650], [740, 650], [740, 840]], A('main') - 0.2, 0.5, { w: 8, color: ac });
+WB.circle(716, 750, 8, en, 0.12, { w: 5, color: ac });
+// the visitor walks in to the desk
+const VG = WB.group();
+DRAW.person(380, 840, A('one') - 0.3, { s: 0.85, parent: VG });
+const walk = [A('desk,') - 0.2, A('visitors') + 0.4];
+// receptionist behind the desk
+const dk = A('desk,');
+DRAW.person(1010, 800, dk - 0.2, { s: 0.7 });
+SC.card(880, 735, 260, 105, dk + 0.1, { w: 7 });
+// shows who they are: an ID card; gets a badge
+const sh = A('show');
+const IG = WB.group(); VG.appendChild(IG);
+SC.idCard(440, 625, 120, 76, sh - 0.1, { parent: IG, w: 5 });
+const bg = A('badge,');
+WB.rect(394, 720, 34, 26, bg - 0.3, 0.25, { w: 5, parent: VG }); WB.fill(396, 722, 30, 22, bg - 0.05, 0.3, 'var(--tint)', { opacity: 0.6, parent: VG });
+// told which ward: a signpost by the desk
+const wd = A('ward');
+SC.signpost(1230, 700, 0.9, A('told') - 0.1, { w: 6 });
+WB.text('ward', 1340, 610, wd - 0.1, { size: 42 });
+// three departments upstairs
+const DP = [[1240, 210, 'lab'], [1540, 210, 'x-ray'], [1240, 420, 'records']];
+const dpG = DP.map(() => WB.group()), dpT = [];
+const dpt = A('departments.');
+DP.forEach(([x, y, s], k) => { const t = A('three') - 0.3 + k * 0.3;
+  SC.card(x, y, 250, 130, t, { w: 6, parent: dpG[k] });
+  dpT.push(WB.text(s, x + 125, y + 38, t + 0.3, { align: 'center', size: 44 })); });
+const SB = WB.group(); SC.bubble(150, 440, 300, 96, A('visitor') - 0.2, { right: true, w: 5, parent: SB });
+const sbT = WB.text('summary?', 300, 462, A('summary') - 0.1, { align: 'center', size: 42, color: mu });
+// the desk phones all three
+const ph = A('phones');
+WB.path(`M${990} ${712} q-6 -26 22 -30 l44 0 q28 4 22 30`, ph - 0.3, 0.35, { w: 7 });
+const deskTop = [1040, 690];
+const ends = [[1300, 340], [1600, 340], [1300, 550]], PL = WB.group();
+ends.forEach(([x, y], k) => SC.dashLine(deskTop[0] + 30, deskTop[1], x, y, ph + 0.1 + k * 0.25, 0.4, { w: 4, color: mu, parent: PL }));
+// ...and hands back one sheet
+const SG = WB.group(), shT = A('sheet.');
+DRAW.doc(1060, 610, 70, 88, A('hands') - 0.2, { parent: SG, w: 5, opaque: true });
+// departments can move floors: the lab goes down a floor, to the right
+const mv = A('move');
+WB.rect(1540, 420, 250, 130, mv - 0.6, 0.4, { w: 4, color: mu });
+// letters keep the same address
+const lt = A('letters.'), ad = A('address');
+const LG = WB.group();
+WB.rect(120, 190, 220, 140, A('without') - 0.1, 0.4, { w: 6, parent: LG });
+WB.poly([[120, 190], [230, 268], [340, 190]], A('without') + 0.25, 0.3, { w: 5, parent: LG });
+WB.line(170, 290, 290, 290, ad - 0.1, 0.2, { w: 4, color: mu, parent: LG });
+WB.line(170, 312, 260, 312, ad + 0.05, 0.2, { w: 4, color: mu, parent: LG });
+WB.arrow(350, 300, 590, 640, A('letters.') - 0.2, 0.45, { w: 5, head: 18, color: mu });
+SC.tick(410, 230, lt + 0.4, { w: 8 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(580, 630, 180, 220, en + 0.3, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(1220, 190, 600, 380, dpt + 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(100, 170, 380, 190, lt + 0.6, { hold: 0.6, opacity: 0.35, parent: MK });
+// hold fixes (build 1)
+MARK.hl(740, 590, 600, 250, A('which') - 0.1, { hold: 0.6, opacity: 0.43, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const vx = 420 * prog(t, walk[0], walk[1] - walk[0], 'inOutCubic');
+  VG.setAttribute('transform', `translate(${vx.toFixed(1)} 0)`);
+  // the sheet travels from the desk to the visitor
+  const sp = prog(t, A('back') - 0.1, 0.8, 'inOutCubic');
+  SG.setAttribute('transform', `translate(${(-200 * sp).toFixed(1)} ${(4 * sp).toFixed(1)})`);
+  IG.style.opacity = 1 - prog(t, A('hands') - 0.4, 0.4);
+  PL.style.opacity = 1 - prog(t, A('move') - 0.9, 0.5);
+  SB.style.opacity = sbT.style.opacity = 1 - prog(t, A('move') - 0.6, 0.5);
+  // the lab moves floors
+  const m = prog(t, mv, 0.9, 'inOutCubic'), dx = 300 * m, dy = 210 * m;
+  dpG[0].setAttribute('transform', `translate(${dx.toFixed(1)} ${dy.toFixed(1)})`);
+  dpT[0].style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
+}});
+</script></body></html>

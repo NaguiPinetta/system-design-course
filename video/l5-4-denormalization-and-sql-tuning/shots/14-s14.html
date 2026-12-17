@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: denormalized. The source name is copied into each document row: no join, faster reads. But a
+// rename must reach every copy; miss one and the data disagrees with itself.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu, F = SC.fader();
+const D = SC.table(120, 200, [340, 300], ['title', 'source name'], 4, 80, 0.2, { hh: 70, sp: 0.6 });
+WB.text('documents', 430, 110, 0.4, { align: 'center', size: 50 });
+const S = SC.table(1300, 200, [440], ['name'], 3, 80, 0.5, { hh: 70, sp: 0.6 });
+WB.text('sources', 1520, 110, 0.7, { align: 'center', size: 50 });
+const TI = ['refunds', 'holidays', 'pricing', 'onboarding'], SRC = ['wiki', 'chat', 'wiki', 'wiki'];
+SC.cells(D, TI.map((s) => [s]), 0.8, 0.12, { size: 40 });
+const sOld = WB.text('wiki', S.cellX(0), S.rowY(0) + 15, 0.9, { align: 'center', size: 44 });
+WB.text('chat', S.cellX(0), S.rowY(1) + 15, 1.0, { align: 'center', size: 44 });
+WB.text('drive', S.cellX(0), S.rowY(2) + 15, 1.1, { align: 'center', size: 44 });
+// copying a fact into more places, on purpose
+const cp = A('copying');
+const AR = F.group(A('Rename') - 0.3);
+const copies = SRC.map((s, i) => { const t0 = A('more') - 0.4 + i * 0.25;
+  WB.arrow(1290, S.rowY(s === 'chat' ? 1 : 0) + 40, D.xs[2] + 10, D.rowY(i) + 40, t0, 0.4, AR.o({ w: 4, head: 16, color: mu }));
+  return WB.text(s, D.cellX(1), D.rowY(i) + 15, t0 + 0.35, { align: 'center', size: 42 }); });
+// so a frequent question needs no join
+const jo = A('join.');
+WB.text('join', 300, 660, A('no') - 0.2, { align: 'center', size: 52 });
+DRAW.cross(300, 700, 50, jo, { w: 8 });
+// reads get simpler and faster
+const re = A('Reads');
+SC.stopwatch(640, 740, 46, re - 0.1, { w: 6 });
+WB.text('faster', 710, 690, A('faster.') - 0.2, { size: 50 });
+DRAW.tick(870, 720, A('simpler') - 0.1, { w: 8 });
+// every copy must be kept in step
+const wk = [0, 2, 3];
+const gC = wk.map((i) => SC.glow(D.xs[1] + 4, D.rowY(i) + 3, 292, 74, WB.group(), 4));
+// rename a source, and every one of its documents must change too
+const rn = A('Rename');
+const sNew = WB.text('team wiki', S.cellX(0), S.rowY(0) + 15, rn + 0.1, { align: 'center', size: 44 });
+const gS = SC.glow(1304, S.rowY(0) + 3, 432, 74, WB.group(), 4);
+const chT = [A('every', 33) - 0.1, A('documents') - 0.1];
+const news = [0, 2].map((i, k) => WB.text('team wiki', D.cellX(1), D.rowY(i) + 15, chT[k] + 0.3, { align: 'center', size: 42 }));
+// miss one: the data disagrees with itself
+const mi = A('Miss');
+WB.circle(D.cellX(1), D.rowY(3) + 40, 110, mi - 0.1, 0.5, { ry: 44, w: 7, color: 'var(--accent)' });
+const di = A('disagrees');
+const wx = 1120, wy = 720;
+WB.poly([[wx, wy - 52], [wx + 58, wy + 46], [wx - 58, wy + 46]], di - 0.5, 0.4, { w: 6, closed: true, amp: 1 });
+WB.line(wx, wy - 18, wx, wy + 14, di - 0.15, 0.15, { w: 7 }); WB.circle(wx, wy + 30, 3, di - 0.05, 0.1, { w: 7 });
+WB.text('disagrees', 1200, 690, di, { size: 50 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(580, 670, 340, 130, A('simpler') + 0.1, { hold: 0.8, opacity: 0.45, parent: MK });
+MARK.hl(D.xs[1], 270, 300, 320, A('purpose,') - 0.1, { hold: 0.8, opacity: 0.25, parent: MK });
+MARK.hl(1060, 640, 420, 140, A('itself.') + 0.3, { hold: 1.0, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const st = A('step.'), pulse = prog(t, A('copy') - 0.1, 0.3) * (1 - prog(t, rn - 0.2, 0.4));
+  gC.forEach((g) => (g.style.opacity = 0.4 * pulse * (0.7 + 0.3 * Math.sin((t - st) * 6))));
+  sOld.style.opacity = 1 - prog(t, rn - 0.2, 0.3);
+  gS.style.opacity = 0.4 * prog(t, rn, 0.3) * (1 - prog(t, mi - 0.2, 0.4));
+  [0, 1].forEach((k) => { copies[wk[k]].style.opacity = 1 - prog(t, chT[k], 0.3); });
+}});
+</script></body></html>

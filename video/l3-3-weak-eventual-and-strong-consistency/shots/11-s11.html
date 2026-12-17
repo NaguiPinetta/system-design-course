@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: strong consistency (the meeting). The replica board: once a change is confirmed every read sees it, the
+// copies behave as one. How: confirm only after enough copies have it, or read from the one current copy.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = S3.mu;
+DRAW.title('strong consistency', A('The', 0) - 0.1);
+S3.badge('meet', A('meeting') - 0.2);
+// ---- the replica board (cleared on "To do that")
+const R = S3.rep(A('meeting') + 0.2, { d: 0.8 }), L = R.L;
+const c0 = A('change', 0);
+[0, 1, 2].forEach((i) => { R.w(i, c0 - 0.4 + i * 0.15); R.set(i, c0 + i * 0.15, 'new'); });
+DRAW.tick(300, 360, A('confirmed,') - 0.1, L.o({ w: 9, color: 'var(--accent)' }));
+L.text('confirmed', 250, 664, A('confirmed,') + 0.1, { align: 'center', size: 42, color: mu });
+const r0 = A('every', 0);
+[0, 1, 2].forEach((i) => R.r(i, r0 - 0.2 + i * 0.15));
+S3.bubble(1560, 186, 220, 110, A('read', 0) - 0.1, L.o({ tail: 'l' }));
+const BUB = S3.swap(1670, 210, ['new'], A('sees') - 0.1, 'new', { size: 52 });
+// all copies behave as if there were only one
+const b0 = A('behave');
+S3.dashLine(830, 160, 1090, 160, b0 - 0.3, 0.3, L.o({ w: 5, color: mu })); S3.dashLine(1090, 160, 1090, 800, b0, 0.5, L.o({ w: 5, color: mu }));
+S3.dashLine(1090, 800, 830, 800, b0 + 0.5, 0.3, L.o({ w: 5, color: mu })); S3.dashLine(830, 800, 830, 160, b0 + 0.8, 0.5, L.o({ w: 5, color: mu }));
+L.text('as one', 960, 812, A('one.', 0) - 0.2, { align: 'center', size: 48 });
+const out = A('To', 0) - 0.4;
+// ---- how: (left) confirm after enough copies have it; (right) send reads to the one current copy
+const H = S3.layer(), TP = [250, 420, 590];
+
+DRAW.person(220, 640, A('that,', 0) - 0.2, H.o({ w: 7 }));
+TP.forEach((y, i) => DRAW.db(600, y, 140, 64, A('that,', 0) + 0.1 + i * 0.15, H.o()));
+TP.forEach((y, i) => WB.arrow(290, 520, 516, y + 36, A('confirms') - 0.2 + i * 0.15, 0.35, H.o({ w: 5, head: 16 })));
+const e0 = A('enough');
+DRAW.tick(690, TP[0] + 30, e0 - 0.2, H.o({ w: 7 })); DRAW.tick(690, TP[1] + 30, e0 + 0.15, H.o({ w: 7 }));
+H.text('enough copies', 420, 740, A('copies', 30) - 0.2, { align: 'center', size: 48 });
+DRAW.tick(260, 330, A('it,', 30) - 0.1, H.o({ w: 8 }));
+S3.dashLine(960, 220, 960, 820, A('or') - 0.3, 0.6, H.o({ w: 4, color: mu }));
+H.text('or', 960, 470, A('or') - 0.1, { align: 'center', size: 48, color: mu }).style.background = 'var(--ground)';
+// right: the one copy guaranteed to be current
+DRAW.person(1720, 640, A('sends') - 0.4, H.o({ w: 7 }));
+const RC = TP.map(() => WB.group()); RC.forEach((g) => H.g.appendChild(g));
+TP.forEach((y, i) => DRAW.db(1300, y, 140, 64, A('sends') - 0.1 + i * 0.15, { w: 6, parent: RC[i] }));
+const cu = A('one', 40);
+WB.arrow(1650, 520, 1386, TP[0] + 36, A('read', 30) - 0.1, 0.4, H.o({ w: 6, head: 18 }));
+WB.fill(1238, TP[0] + 22, 124, 50, cu - 0.1, 0.4, 'var(--tint)', { opacity: 0.4, parent: RC[0] });
+H.text('current', 1120, 262, A('current.') - 0.2, { align: 'center', size: 46 });
+H.text('one current copy', 1440, 740, A('guaranteed') - 0.1, { align: 'center', size: 48 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-28 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(1100, 200, 720, 580, A('guaranteed'), { opacity: 0.15 });   // the one copy guaranteed to be current
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const op = 1 - prog(t, out, 0.6, 'inOutCubic');
+  R.apply(t, op); BUB.apply(t, op);
+  const dim = 1 - 0.6 * prog(t, cu, 0.5, 'inOutCubic');
+  RC[1].style.opacity = dim; RC[2].style.opacity = dim;
+}});
+</script></body></html>

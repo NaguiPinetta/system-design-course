@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: push. The CDN group from s07. You upload the files yourself from a laptop, with every new version;
+// nobody waits for a first fetch; you decide what is on the edge and when. The cost is work: upload every change,
+// remove old files (crossed out), pay to store files nobody may ask for (a coin, a "?" on the unused shelf).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu;
+const F = SC.fader();
+DRAW.title('push', A('push.') - 0.4, { size: 72, y: 50 });
+// the CDN group, shelves empty
+const RY = [230, 440, 650], EX = 1060, EW = 170, EH = 110;
+SC.dashRect(980, 190, 820, 640, 0.1, 0.8, { w: 4, color: mu });
+WB.text('CDN', 1390, 122, 0.5, { align: 'center', size: 48 });
+RY.forEach((y, k) => { SC.srv(EX, y, null, 0.3 + k * 0.2, { sw: EW, sh: EH, w: 5 });
+  SC.dashRect(1290, y + 6, 420, EH - 12, 0.6 + k * 0.2, 0.4, { w: 3, color: mu }); });
+// you, with a laptop
+const yo = A('you', 0) - 0.2;
+SC.person(170, 790, yo, { s: 1.0 });
+DRAW.laptop(270, 600, 220, 140, yo + 0.3, { w: 6 });
+DRAW.docs(330, 625, 50, 64, 3, yo + 0.6, { w: 4 });
+const up = A('upload', 0) - 0.2;
+WB.arrow(510, 590, 960, 420, up, 0.6, { w: 8, head: 30, color: 'var(--accent)' });
+WB.text('upload', 700, 392, up + 0.3, { align: 'center', size: 46 });
+// the uploads land on the shelves (a first wave, then each new version, then every change)
+const SLOTS = [];
+RY.forEach((y, k) => [0, 1, 2].forEach((j) => SLOTS.push([1320 + j * 130, y + 14, k * 3 + j])));
+const fl = A('files', 0) - 0.1;
+SLOTS.forEach(([x, y, i]) => DRAW.doc(x, y, 64, 80, fl + 0.7 + i * 0.12, { w: 4, lines: 2 }));
+const waves = [fl, A('version.') - 0.3, A('change,') - 0.4];
+const TOK = waves.map(() => [0, 1, 2].map(() => SC.token(WB.group(), 1.2)));
+// a new version: a tag by the laptop
+const PV = F.group(A('cost') - 0.4, 0);
+const rl = A('release') - 0.2;
+WB.poly([[250, 440], [470, 440], [470, 520], [250, 520], [210, 480]], rl, 0.5, PV.o({ closed: true, w: 5, amp: 0.6 }));
+WB.circle(236, 480, 7, rl + 0.4, 0.15, PV.o({ w: 4 }));
+PV.text('new version', 360, 452, rl + 0.3, { align: 'center', size: 40 });
+// nobody waits for a first fetch: a clock, crossed
+const nb = A('Nobody', 0) - 0.2;
+DRAW.clock(640, 200, 48, nb, { w: 5, parent: PV.g });
+DRAW.cross(640, 200, 40, A('fetch.') - 0.3, { w: 8, parent: PV.g });
+PV.text('no first fetch', 640, 262, A('first') - 0.1, { align: 'center', size: 40, color: mu });
+// you decide what and when: a checklist and a calendar
+const dc = A('decide') - 0.2;
+[0, 1, 2].forEach((k) => { WB.rect(100, 190 + k * 66, 40, 40, dc + k * 0.2, 0.25, PV.o({ w: 4 }));
+  DRAW.tick(104, 196 + k * 66, dc + 0.5 + k * 0.25, PV.o({ w: 5 }));
+  WB.line(160, 210 + k * 66, 250, 210 + k * 66, dc + 0.3 + k * 0.2, 0.2, PV.o({ w: 4, color: mu })); });
+PV.text('what', 175, 110, A('what') - 0.1, { align: 'center', size: 42 });
+SC.calendar(310, 200, 140, 130, A('when') - 0.3, { w: 4, parent: PV.g, cols: 3, rows: 2 });
+PV.text('when', 380, 110, A('when'), { align: 'center', size: 42 });
+// the cost is work
+const co = A('cost');
+WB.text('cost: work', 640, 170, co - 0.1, { align: 'center', size: 52 });
+// remove old files: the first shelf's docs are crossed and fade
+const ro = A('remove') - 0.1;
+const OLD = F.group(A('old') + 0.8, 0, 0.8);
+[0, 1].forEach((j) => DRAW.cross(1352 + j * 130, 284, 36, ro + j * 0.2, { w: 7, parent: OLD.g }));
+const hide = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+Object.entries({ x: 1310, y: 240, width: 260, height: 90, fill: 'var(--ground)' }).forEach(([k, v]) => hide.setAttribute(k, v));
+document.querySelector('svg').appendChild(hide);
+WB.text('old', 1440, 340, ro + 0.2, { align: 'center', size: 40, color: mu });
+// pay to store files nobody may ask for
+const py = A('pay') - 0.2;
+[py, A('store') - 0.1, A('for.', 60) + 0.2].forEach((tc, k) => SC.coin(600 + k * 110, 700, 44, tc, { w: 6 }));
+const ut = SC.glow(1300, 656, 400, 98);
+const nq = A('nobody', 50) - 0.1;
+WB.text('?', 1760, 666, nq, { align: 'center', size: 64, dur: 0.15 });
+WB.text('nobody asks', 1390, 760, nq + 0.2, { align: 'center', size: 40, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  hide.style.opacity = prog(t, A('old') + 0.9, 0.6);
+  TOK.forEach((row, w) => row.forEach((g, j) => { const p = prog(t, waves[w] + j * 0.25, 0.8, 'inOutQuad');
+    const [x, y] = SC.arcAt(500, 590, 1320 + j * 130 + 30, RY[j] + 50, -120, p); SC.place(g, x, y, p > 0 && p < 1 ? 1 : 0); }));
+  ut.style.opacity = 0.25 * prog(t, nq - 0.3, 0.5);
+}});
+</script></body></html>

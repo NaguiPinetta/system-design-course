@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('notcode', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('notcode').duration;
+// opening: two people, surprised (cleared before the heading)
+const op = WB.group(), oo = (o = {}) => ({ w: 9, parent: op, ...o });
+const man = (x, t0) => { WB.circle(x, 400, 34, t0, 0.35, oo()); WB.line(x, 436, x, 560, t0 + 0.3, 0.3, oo());
+  WB.poly([[x - 60, 470], [x, 490], [x + 60, 470]], t0 + 0.5, 0.3, oo({ amp: 1 }));
+  WB.poly([[x - 40, 660], [x, 560], [x + 40, 660]], t0 + 0.7, 0.3, oo({ amp: 1 })); };
+man(820, -2.2); man(1100, -1.6);
+const bang = [WB.text('!', 820, 250, A('surprises'), { align: 'center', size: 110, dur: 0.2 }),
+  WB.text('!', 1100, 250, A('surprises') + 0.4, { align: 'center', size: 110, dur: 0.2 })];
+// heading: a design ≠ code
+WB.text('a design', 900, 70, A('design'), { size: 76, cps: 20, dur: 0.45 }).style.transform = 'translateX(-100%)';
+WB.line(940, 108, 1010, 108, A('not') - 0.1, 0.2, { w: 7 }); WB.line(940, 132, 1010, 132, A('not') + 0.05, 0.2, { w: 7 });
+WB.line(1000, 92, 952, 150, A('not') + 0.2, 0.2, { w: 7 });
+WB.text('code', 1050, 70, A('code'), { size: 76, color: 'var(--muted)', cps: 14 });
+// left: the design, a description: a short document and a few diagrams
+const L = WB.group(), lo = (o = {}) => ({ w: 6, parent: L, ...o }), fadeT = [];
+fadeT.push(WB.text('a description', 180, 194, A('description') - 0.2, { size: 46 }));
+const dc = A('document');
+WB.rect(180, 270, 320, 380, A("It's") - 0.1, 0.8, lo());
+fadeT.push(WB.text('design doc', 340, 290, A('short') - 0.3, { align: 'center', size: 44 }));
+[0, 1, 2, 3, 4].forEach((k) => WB.line(215, 380 + k * 52, 465 - (k % 3) * 40, 380 + k * 52, A('Usually') + k * 0.3, 0.35, lo({ w: 8 })));
+const dg = A('diagrams');
+const B = [[560, 290], [740, 420], [560, 550]];
+B.forEach(([x, y], i) => WB.rect(x, y, 130, 80, dg - 0.3 + i * 0.25, 0.4, lo({ w: 7 })));
+B.forEach(([x, y], i) => WB.fill(x + 4, y + 4, 122, 72, dg + 0.2 + i * 0.25, 0.4, 'var(--tint)', { opacity: 0.35, parent: L }));
+WB.arrow(690, 330, 740, 440, dg + 0.5, 0.3, lo({ w: 4, head: 16 })); WB.arrow(740, 480, 690, 580, dg + 0.7, 0.3, lo({ w: 4, head: 16 }));
+// people can read, question and agree
+const PG = WB.group(); L.appendChild(PG); const po = (o = {}) => ({ w: 6, parent: PG, ...o });
+const pp = (x, t0) => { WB.circle(x, 740, 22, t0, 0.3, po()); WB.line(x, 762, x, 822, t0 + 0.25, 0.2, po());
+  WB.poly([[x - 28, 866], [x, 822], [x + 28, 866]], t0 + 0.4, 0.25, po({ amp: 0.6 })); };
+pp(260, A('people', 10)); pp(470, A('read') - 0.1); pp(680, A('question'));
+fadeT.push(WB.text('?', 522, 690, A('question') + 0.1, { align: 'center', size: 72, dur: 0.2 }));
+WB.fill(186, 276, 308, 368, A('read') - 0.1, 0.6, 'var(--tint)', { opacity: 0.3, parent: L });
+WB.poly([[714, 722], [732, 744], [766, 696]], A('agree'), 0.3, lo({ w: 7, amp: 0.5 }));
+// the same design ...
+WB.rect(140, 186, 760, 694, A('same') - 0.1, 0.8, lo({ w: 4, color: 'var(--muted)', amp: 3 }));
+// ... built many ways: languages, clouds
+const R = WB.group(), ro = (o = {}) => ({ w: 6, parent: R, ...o });
+const YC = [290, 450, 610, 770], langs = ['Python', 'Java', 'Go', 'TypeScript'];
+const RG = YC.map(() => { const g = WB.group(); R.appendChild(g); return g; });
+YC.forEach((y, i) => { const t0 = A('built') + i * 0.28;
+  WB.arrow(910, 530, 1250, y, t0, 0.4, ro({ w: 4, parent: RG[i] })); WB.rect(1260, y - 55, 380, 110, t0 + 0.3, 0.5, ro({ parent: RG[i] }));
+  fadeT.push(WB.text(langs[i], 1450, y - 28, A('languages') - 0.2 + i * 0.25, { align: 'center', size: 48 })); });
+YC.forEach((y, i) => { const t0 = A('cloud') - 0.2 + i * 0.22, cx = 1745;
+  // one cloud outline: flat bottom, three bumps (drawn as a single stroke)
+  const c = (dx, dy) => `${cx + dx} ${y + dy}`;
+  WB.path(`M${c(-56, 28)} L${c(56, 28)} A20 20 0 0 0 ${c(48, -6)} A30 30 0 0 0 ${c(-6, -24)} A24 24 0 0 0 ${c(-44, -2)} A16 16 0 0 0 ${c(-56, 28)}`,
+    t0, 0.5, ro({ w: 5, parent: RG[i] })); });
+// code is just one way of building it
+fadeT.push(WB.text('code: one way of building it', 1290, 150, A('just') - 0.3, { size: 46 }));
+YC.forEach((y, i) => WB.fill(1266, y - 49, 368, 98, A('languages') + i * 0.25, 0.45, 'var(--tint)', { opacity: 0.3, parent: RG[i] }));
+WB.circle(1450, YC[0], 222, A('code is') - 0.1, 0.8, { ry: 70, w: 6, amp: 5, parent: R });
+// you don't need to write code to design: the builds step back, the document is what matters
+WB.rect(166, 262, 348, 398, A('write') - 0.3, 1.1, { w: 9, amp: 2, color: 'var(--accent)', parent: L });
+// the work: parts, numbers, trade-offs, not typing instructions
+const W = [['parts', 520, A('parts')], ['·', 715, A('parts') + 0.3], ['numbers', 960, A('numbers')], ['·', 1180, A('numbers') + 0.3], ['trade-offs', 1440, A('tradeoffs')]];
+W.forEach(([s, x, t0]) => WB.text(s, x, 380, t0, { align: 'center', size: 84, cls: 'accent', cps: 16 }));
+WB.text('typing instructions', 960, 580, A('typing') - 0.1, { align: 'center', size: 68, color: 'var(--muted)', cps: 22 });
+WB.line(640, 628, 1280, 618, A('instructions') + 0.5, 0.5, { w: 8 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  op.style.opacity = 1 - prog(t, A('A') - 0.6, 0.5, 'inOutCubic');
+  const jump = Math.sin(Math.PI * prog(t, A('surprises'), 0.45, 'linear')) * 46 + Math.sin(Math.PI * prog(t, A('people') - 0.4, 0.45, 'linear')) * 40;
+  op.setAttribute('transform', `translate(0 ${(-jump).toFixed(1)})`); bang.forEach((b) => (b.style.marginTop = (-jump).toFixed(1) + 'px')); bang.forEach((b) => (b.style.opacity = op.style.opacity));
+  const back = 1 - 0.7 * prog(t, A('So') - 0.1, 0.6, 'inOutCubic');
+  const clear = 1 - prog(t, A('The', 30) - 0.2, 0.6, 'inOutCubic');
+  R.style.opacity = back * clear; L.style.opacity = clear;
+  const hop = Math.sin(Math.PI * prog(t, A('agree') + 0.4, 0.4, 'linear')) * 26 + Math.sin(Math.PI * prog(t, A('agree') + 0.9, 0.4, 'linear')) * 18;
+  PG.setAttribute('transform', `translate(0 ${(-hop).toFixed(1)})`);
+  const one = 1 - 0.6 * prog(t, A('just') - 0.1, 0.5, 'inOutCubic'); RG.slice(1).forEach((g) => (g.style.opacity = one));
+  fadeT.forEach((el) => { const x = parseFloat(el.style.left), top = parseFloat(el.style.top);
+    const row = x > 1400 && top > 300 ? YC.findIndex((y) => Math.abs(y - 28 - top) < 5) : -1;
+    el.style.opacity = (x > 1100 ? back * (row > 0 ? one : 1) : 1) * clear; });
+}});
+</script></body></html>

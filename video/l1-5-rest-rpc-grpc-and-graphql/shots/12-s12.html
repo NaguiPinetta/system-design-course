@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s12: what you usually find: REST-like public APIs with a few action-shaped addresses, some gRPC for speed,
+// and rate limits and error formats on a page of their own. Always read that page.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = S.mu, L = S.layer();
+L.text('what you usually find', 960, 50, A('usually', 0) - 0.3, { align: 'center', size: 60 });
+WB.line(700, 136, 1220, 136, A('find') + 0.4, 0.4, L.o({ w: 5, color: mu }));
+// a docs site: window, sidebar of addresses
+const pa = A('public');
+const inner = S.win(100, 180, 900, 690, pa - 0.5, L.o({ w: 6 }));
+WB.line(470, 222, 470, 866, pa, 0.4, L.o({ w: 4, color: mu }));
+const rl = A('REST-like,');
+L.text('REST-like', 735, 236, rl - 0.1, { align: 'center', size: 48 });
+WB.seed(125); DRAW.doc(665, 310, 140, 160, rl + 0.2, L.o({ w: 5 }));
+const NAV = [['/documents', rl], ['/sources', rl + 0.3], ['/chunks', rl + 0.6], ['/search', A('action-shaped') - 0.1], ['/reindex', A('addresses') - 0.1]];
+NAV.forEach(([s, t0], k) => { const y = 240 + k * 64;
+  L.text(s, 140, y, t0, { size: 42, dur: 0.4 });
+  if (k >= 3) { S.gear(420, y + 28, 15, t0 + 0.3, L.o({ w: 4 })); } });
+WB.fill(126, 240 + 3 * 64 - 2, 330, 124, A('mixed') - 0.2, 0.5, 'var(--tint)', { opacity: 0.35, parent: L.g });
+L.text('a few actions', 735, 490, A('mixed') - 0.1, { align: 'center', size: 42, color: mu });
+WB.arrow(610, 515, 470, 450, A('mixed') + 0.4, 0.3, L.o({ w: 4, head: 14, color: mu }));
+// some also offer gRPC
+const gr = A('gRPC');
+WB.seed(126); WB.rect(560, 660, 360, 110, gr - 0.3, 0.4, L.o({ w: 5 }));
+S.icon(2, 650, 715, 0.8, gr - 0.1, L);
+L.text('gRPC', 810, 686, gr + 0.1, { align: 'center', size: 46 });
+L.text('for speed', 740, 786, A('speed.') - 0.1, { align: 'center', size: 40, color: mu });
+// rate limits and error formats: a page of their own
+const rt = A('rate');
+L.text('limits & errors', 140, 240 + 5 * 64 + 20, rt - 0.1, { size: 42, dur: 0.6 });
+const pg = A('page', 0);
+WB.seed(127); DRAW.doc(1220, 260, 480, 540, A('formats') - 0.3, L.o({ w: 7, lines: 0 }));
+WB.arrow(450, 610, 1200, 540, pg - 0.3, 0.5, L.o({ w: 5, head: 18 }));
+L.text('rate limits', 1270, 310, rt + 0.1, { size: 48 });
+const gd = DRAW.gauge(1600, 420, 60, rt + 0.3, L.o({ w: 6 }));
+L.text('errors', 1270, 520, A('error') - 0.1, { size: 48 });
+S.warn(1600, 560, 0.7, A('error') + 0.1, L.o({ w: 6 }));
+[0, 1, 2].forEach((k) => WB.line(1270, 670 + k * 44, 1640 - k * 80, 670 + k * 44, A('formats') + 0.3 + k * 0.15, 0.25, L.o({ w: 4, color: mu })));
+// always read that page
+const al = A('Always');
+WB.circle(1460, 540, 400, al - 0.2, 0.8, L.o({ ry: 340, w: 7, amp: 5, color: 'var(--accent)' }));
+L.text('read this page', 1460, 136, A('read') - 0.2, { align: 'center', size: 50, cls: 'accent' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(560, 660, 360, 110, A('for speed'));   // gRPC for speed
+H_(1220, 260, 480, 540, A('page', 0));   // a page of their own
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  gd.setAttribute('transform', `rotate(${(100 * prog(t, rt + 0.8, 1.0, 'inOutCubic')).toFixed(1)} 1600 420)`);
+}});
+</script></body></html>

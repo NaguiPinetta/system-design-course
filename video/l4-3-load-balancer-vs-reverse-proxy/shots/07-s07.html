@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s07: job 1, ending encryption. Locked (HTTPS) traffic reaches the proxy, which opens it once at the
+// door; the services behind it need no certificates of their own. TLS termination.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu;
+const F = SC.fader();
+const gl = SC.jobStrip(0, 0.1);
+const PX = 640, PY = 400, PW = 280, PH = 240, SX = 1400, SY = [250, 460, 670], SW = 220, SH = 110;
+SC.person(200, 720, 0.2, { s: 1 });
+SC.proxy(PX, PY, PW, PH, 'proxy', 0.5, { w: 8 });
+// encrypted traffic: a closed lock on the incoming arrow
+const en = A('end');
+WB.arrow(270, 620, PX - 12, 560, en - 0.3, 0.4, { w: 6, head: 22 });
+SC.lock(450, 520, 0.7, A('encryption.') - 0.2, { w: 5 });
+WB.text('HTTPS', 450, 390, A('HTTPS') - 0.1, { align: 'center', size: 46 });
+// decrypted somewhere?
+const Q = F.group(A('once,') - 0.3, 0); const sw = A('somewhere.');
+Q.text('?', PX + PW / 2, PY + 80, sw - 0.4, { align: 'center', size: 90, color: mu });
+SY.forEach((y, k) => Q.text('?', SX + SW + 70, y + 4, sw - 0.2 + k * 0.15, { align: 'center', size: 70, color: mu }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(PX - 20, PY - 20, PW + 40, PH + 40, A('The proxy') - 0.1, { opacity: 0.25, parent: MK, hold: 0.9 });
+// once, at the door: an open lock inside the proxy
+const on = A('once,');
+SC.lockOpen(PX + PW / 2, PY + 160, 0.8, on - 0.2, { w: 6 });
+WB.circle(PX + PW / 2, PY + 150, 70, A('door,') - 0.2, 0.6, { w: 7, color: 'var(--accent)', amp: 3 });
+// the services behind it: plain traffic, no certificates of their own
+const bh = A('services');
+SY.forEach((y, k) => DRAW.server(SX, y, SW, SH, bh - 0.4 + k * 0.15, { w: 7 }));
+SY.forEach((y, k) => WB.arrow(PX + PW + 10, PY + PH / 2 + (k - 1) * 40, SX - 14, y + SH / 2, A('behind') - 0.1 + k * 0.12, 0.4, { w: 5, head: 18 }));
+const ow = A('own');
+SY.forEach((y, k) => SC.cert(SX + SW + 40, y + 14, 0.9, ow - 0.5 + k * 0.2, { w: 5, color: mu }));
+SY.forEach((y, k) => DRAW.cross(SX + SW + 76, y + SH / 2, 42, A('certificates.') + 0.1 + k * 0.15, { w: 8 }));
+// TLS termination
+const tl = A('TLS');
+WB.text('TLS termination', PX + PW / 2, PY + PH + 24, tl - 0.3, { align: 'center', size: 48, cps: 18 });
+WB.line(PX + PW / 2 - 170, PY + PH + 88, PX + PW / 2 + 170, PY + PH + 88, A('termination.') + 0.5, 0.5, { w: 7, color: 'var(--accent)' });
+// traffic: locked dots before the proxy, plain dots after
+const lockD = [0, 1, 2].map(() => SC.dot(WB.group(), 12, 'var(--muted)')), plain = [0, 1, 2].map(() => SC.dot(WB.group(), 12));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  gl.style.opacity = 0.3 * prog(t, A('encryption.') - 0.3, 0.5);
+  lockD.forEach((d, i) => { const ph = (t - en - i * 0.6) / 1.8; SC.along(d, [[270, 620], [PX - 12, 560]], ph < 0 ? -1 : ph % 1); });
+  plain.forEach((d, i) => { const ph = (t - A('behind') - 0.3 - i * 0.6) / 1.8, k = i;
+    SC.along(d, [[PX + PW + 10, PY + PH / 2 + (k - 1) * 40], [SX - 14, SY[k] + SH / 2]], ph < 0 ? -1 : ph % 1); });
+}});
+</script></body></html>

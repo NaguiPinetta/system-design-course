@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the store never looks inside the value (a word, a page, a list: just a parcel). Finding by key only
+// makes it fast (well under a millisecond), and the key decides which machine holds the item (hashing).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const MK = WB.group();
+const o2 = A('And') - 0.3, o3 = A('It', 46) - 0.3;
+// P1: the cabinet, the value as a parcel, the store's eye shut
+const P1 = F.group(o2, 0, 0.5);
+SC.cabinet(120, 420, 240, 150, 0.2, P1.o({ w: 6 }));
+P1.text('store', 240, 590, 0.6, { align: 'center', size: 44 });
+WB.arrow(385, 495, 555, 495, A('never') - 0.3, 0.35, P1.o({ w: 6, head: 22 }));
+SC.parcel(580, 400, 280, 200, A('looks') - 0.6, P1.o({ w: 6 }));
+P1.text('value', 720, 620, A('value.') - 0.2, { align: 'center', size: 48 });
+SC.eyeShut(720, 300, 70, A('inside') - 0.1, P1.o({ w: 7 }));
+// what could be inside
+const wd = A('word,');
+WB.rect(1000, 430, 230, 90, wd - 0.3, 0.4, P1.o({ w: 5 }));
+P1.text('hello', 1115, 446, wd, { align: 'center', size: 46 });
+P1.text('a word', 1115, 560, wd + 0.2, { align: 'center', size: 40, color: mu });
+const pg = A('page');
+DRAW.doc(1320, 400, 120, 150, pg - 0.2, { w: 5, parent: P1.g });
+P1.text('a page', 1380, 560, pg + 0.2, { align: 'center', size: 40, color: mu });
+const ls = A('list');
+P1.text('[ #, #, # ]', 1660, 446, ls - 0.1, { align: 'center', size: 50 });
+P1.text('a list', 1660, 560, ls + 0.3, { align: 'center', size: 40, color: mu });
+const sto = A('To');
+WB.path('M1660 640 Q1300 760 900 560', sto - 0.1, 0.6, P1.o({ w: 6 }));
+WB.poly([[915, 596], [900, 560], [938, 556]], sto + 0.5, 0.15, P1.o({ w: 6, amp: 0.4 }));
+const pa = A('parcel.');
+const pt = WB.fill(586, 406, 268, 188, pa - 0.3, 0.5, 'var(--tint)', { opacity: 0.4, parent: P1.g });
+P1.text('just a parcel', 720, 690, pa - 0.1, { align: 'center', size: 46 });
+// P2: found by key only, so it is fast
+const P2 = F.group(o3, 0, 0.5);
+const on = A('only');
+SC.tag(140, 400, 260, 90, on - 0.4, P2.o({ w: 6, label: 'key', size: 46, G: P2 }));
+WB.arrow(420, 445, 545, 445, A('finds') - 0.2, 0.35, P2.o({ w: 6, head: 22 }));
+SC.cabinet(560, 370, 270, 160, o2 + 0.3, P2.o({ w: 6 }));
+WB.fill(564 + 90, 374, 82, 72, A('key,', 0) - 0.2, 0.3, 'var(--tint)', { opacity: 0.5, parent: P2.g });
+WB.arrow(845, 445, 960, 445, A('key,', 0) + 0.2, 0.35, P2.o({ w: 6, head: 22 }));
+SC.parcel(980, 370, 210, 150, A('key,', 0) + 0.4, P2.o({ w: 6 }));
+const fa = A('fast,');
+SC.bolt(1360, 450, 1.1, A('extremely') - 0.1, P2.o({ w: 7, color: 'var(--accent)' }));
+P2.text('fast', 1360, 560, fa, { align: 'center', size: 52 });
+const ms = A('millisecond.');
+SC.stopwatch(1640, 450, 78, A('often') - 0.1, P2.o({ w: 7 }));
+P2.text('well under', 1640, 560, A('well') - 0.1, { align: 'center', size: 44 });
+P2.text('a millisecond', 1640, 616, ms - 0.1, { align: 'center', size: 44 });
+// P3: the key decides which machine holds the item
+const SY = [150, 330, 510, 690];
+const sp = A('spreads');
+SY.forEach((y, k) => DRAW.server(1420, y, 240, 120, sp - 0.2 + k * 0.3, { w: 6 }));
+const sg = SY.map((y) => SC.glow(1424, y + 4, 232, 112, WB.group()));
+WB.text('many machines', 1540, 820, A('machines,') - 0.2, { align: 'center', size: 40, color: mu });
+const be = A('because', 50);
+SC.tag(100, 290, 260, 90, A('key', 50) - 0.4, { w: 6, label: 'key', size: 46 });
+WB.rect(690, 360, 290, 150, A('itself') - 0.3, 0.5, { w: 6 });
+const dc = A('decides');
+WB.arrow(380, 335, 680, 410, dc - 0.3, 0.4, { w: 6, head: 20 });
+WB.arrow(990, 410, 1405, 395, dc + 0.2, 0.45, { w: 6, head: 20 });
+const wm = A('which', 50);
+SC.tag(100, 540, 260, 90, wm - 0.4, { w: 6, label: 'key', size: 46 });
+WB.arrow(380, 585, 680, 470, wm, 0.4, { w: 6, head: 20 });
+WB.arrow(990, 470, 1405, 750, A('holds') - 0.1, 0.45, { w: 6, head: 20 });
+const ha = A('hashing');
+WB.text('hashing', 835, 400, ha - 0.1, { align: 'center', size: 52 });
+WB.text('lesson before last', 835, 540, A('last') - 0.1, { align: 'center', size: 40, color: mu });
+MARK.hl(690, 360, 290, 150, A('one.') + 0.1, { hold: 1.2, opacity: 0.35, parent: MK });
+// hold-fix marks
+MARK.hl(700, 370, 270, 90, ha, { hold: 0.8, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  pt.style.opacity = 0.4 * (t > pa - 0.3 ? 1 : 0);
+  sg[1].style.opacity = 0.35 * prog(t, dc + 0.6, 0.4); sg[3].style.opacity = 0.35 * prog(t, A('holds') + 0.3, 0.4);
+} });
+</script></body></html>

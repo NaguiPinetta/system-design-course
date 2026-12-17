@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: three fixes for a hot key. 1 a key with many more values (spreads evenly). 2 a second part in the key
+// (one team's records spread out). 3 the hot key gets a shard of its own.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu;
+SC.title(null, 'the fixes', 0.2, { size: 64, y: 46 });
+const C = [330, 960, 1590], SY = 520, DW = 120, DH = 84;
+SC.dashLine(645, 200, 645, 840, A('or') - 0.4, 0.5, { w: 4, color: mu });
+SC.dashLine(1275, 200, 1275, 840, A('or', 24) - 0.4, 0.5, { w: 4, color: mu });
+const mini = (c, t0, o = {}) => [-150, 0, 150].map((dx, k) => { const lv = SC.level(c + dx, SY, null, { dw: DW, dh: DH, opacity: 0.4 });
+  DRAW.db(c + dx, SY, DW, DH, t0 + k * 0.15, { w: 5 }); return lv; });
+// 1 many more different values
+const c1 = A('choose');
+const L1 = mini(C[0], c1 - 0.1);
+const vals = [...Array(12)].map((_, i) => SC.dot(null, 9));
+WB.text('many more values', C[0], 660, A('values,') - 0.2, { align: 'center', size: 40 });
+// 2 a second part to the key
+const c2 = A('add');
+WB.rect(C[1] - 170, 210, 340, 84, c2 - 0.2, 0.5, { w: 6 });
+WB.line(C[1] + 10, 210, C[1] + 10, 294, A('second') - 0.1, 0.2, { w: 5 });
+WB.text('team', C[1] - 80, 226, c2 + 0.2, { align: 'center', size: 42 });
+SC.key(C[1] + 60, 252, 0.7, A('part') - 0.2, { w: 5 });
+const L2 = mini(C[1], A('key', 17) - 0.4);
+const rec = [...Array(6)].map(() => SC.dot(null, 10));
+WB.text('team + second part', C[1], 660, A('spread') - 0.3, { align: 'center', size: 40 });
+// 3 the hot key gets a shard of its own
+const c3 = A('give');
+const L3 = [C[2] - 130, C[2] + 110].map((x, k) => { const lv = SC.level(x, SY, null, { dw: DW, dh: DH, opacity: 0.4 }); DRAW.db(x, SY, DW, DH, c3 - 0.1 + k * 0.2, { w: 5 }); return lv; });
+SC.flame(C[2] - 130, SY - 40, 0.8, A('hot') - 0.2, { w: 5, color: 'var(--accent)' });
+SC.dashRect(C[2] - 215, SY - 140, 170, 280, A('shard') - 0.2, 0.6, { w: 4 });
+[[C[2] + 80, SY + 60], [C[2] + 110, SY + 40], [C[2] + 140, SY + 62]].forEach(([x, y], k) => WB.circle(x, y, 9, A('shard') + 0.3 + k * 0.1, 0.15, { w: 6 }));
+WB.text('a shard of its own', C[2], 660, A('own.') - 0.3, { align: 'center', size: 40 });
+// a tick under each fix at the end
+C.forEach((c, k) => SC.tick(c - 20, 770, A('own.') + 0.5 + k * 0.35, { w: 8 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  [[L1, c1], [L2, A('key', 17) - 0.3], [L3, c3]].forEach(([L, t0]) => L.forEach((r, k) => (r.style.opacity = 0.4 * prog(t, t0 + 0.2 + k * 0.15, 0.3))));
+  // many values fall evenly into the three shards
+  const v0 = A('many');
+  vals.forEach((d, i) => { const k = i % 3, p = prog(t, v0 + i * 0.13, 0.6, 'inOutCubic'), x0 = C[0] - 220 + (i * 41) % 440, y0 = 250 + (i * 37) % 120;
+    const x1 = C[0] + (k - 1) * 150 + ((i / 3 | 0) - 1.5) * 18, y1 = SY + 40;
+    d.setAttribute('cx', (x0 + (x1 - x0) * p).toFixed(1)); d.setAttribute('cy', (y0 + (y1 - y0) * p).toFixed(1));
+    d.style.opacity = prog(t, v0 - 0.4 + i * 0.05, 0.2) * (1 - prog(t, v0 + i * 0.13 + 0.6, 0.15)); });
+  L1.forEach((r, k) => SC.lvl(r, 0.1 + 0.4 * prog(t, v0 + 0.6, 1.4)));
+  // one team's records spread out over the three shards
+  const r0 = A('records');
+  rec.forEach((d, i) => { const k = i % 3, p = prog(t, r0 + i * 0.15, 0.6, 'inOutCubic'), x0 = C[1] - 80, y0 = 300, x1 = C[1] + (k - 1) * 150, y1 = SY + 40;
+    d.setAttribute('cx', (x0 + (x1 - x0) * p).toFixed(1)); d.setAttribute('cy', (y0 + (y1 - y0) * p).toFixed(1));
+    d.style.opacity = prog(t, r0 + i * 0.15, 0.1) * (1 - prog(t, r0 + i * 0.15 + 0.6, 0.15)); });
+  L2.forEach((r, k) => SC.lvl(r, 0.1 + 0.35 * prog(t, r0 + 0.6, 1.2)));
+  SC.lvl(L3[0], 0.1 + 0.8 * prog(t, A('hot') - 0.2, 0.8)); SC.lvl(L3[1], 0.1 + 0.3 * prog(t, A('shard') + 0.3, 0.6));
+}});
+</script></body></html>

@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13 (cut from s12): checklist line two, the "done" mark. The work, then the done flag (a tick);
+// the done flag before the work is crossed out.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu, F = SC.fader();
+SC.clipboard(-3, 1, { skip: [1] });
+WB.text('checklist', 792, 64, -3, { size: 44, color: mu, dur: 0.1 });
+const LINE = SC.clipLine(1, 0.3, T - 1.2);
+const R = F.group(T - 0.8, 0, 0.6);
+// a flag: pole and pennant at (x, y) base
+const flag = (x, y, t0) => { WB.line(x, y, x, y - 150, t0, 0.25, R.o({ w: 6 }));
+  WB.poly([[x, y - 150], [x + 90, y - 120], [x, y - 90]], t0 + 0.2, 0.3, R.o({ w: 6, closed: true, amp: 0.5 })); };
+// after the work
+const wk = A('work,') - 0.3, dn = A('done') - 0.2, af = A('after') - 0.2;
+WB.rect(920, 230, 340, 120, Math.min(dn, 0.4), 0.45, R.o());
+R.text('work', 1090, 260, Math.min(dn, 0.4) + 0.3, { align: 'center', size: 48 });
+WB.arrow(1280, 290, 1440, 290, af, 0.3, R.o({ w: 5, head: 18 }));
+flag(1480, 360, dn);
+R.text('done', 1530, 380, dn + 0.4, { align: 'center', size: 44 });
+WB.fill(924, 234, 332, 112, wk, 0.4, 'var(--tint)', { opacity: 0.3, parent: R.g });
+R.text('after', 1360, 210, af + 0.1, { align: 'center', size: 42, color: mu });
+DRAW.tick(1640, 270, af + 0.5, R.o({ w: 9 }));
+// never before
+const nv = A('never') - 0.2, bf = A('before?') - 0.2;
+flag(960, 690, nv);
+R.text('done', 1010, 710, nv + 0.3, { align: 'center', size: 44 });
+WB.arrow(1080, 620, 1240, 620, nv + 0.4, 0.3, R.o({ w: 5, head: 18 }));
+WB.rect(1260, 560, 340, 120, nv + 0.5, 0.45, R.o());
+R.text('work', 1430, 590, nv + 0.8, { align: 'center', size: 48 });
+R.text('before', 1160, 540, bf, { align: 'center', size: 42, color: mu });
+WB.line(920, 500, 1680, 790, bf + 0.2, 0.3, R.o({ w: 9, color: 'var(--accent)' }));
+WB.line(1680, 500, 920, 790, bf + 0.4, 0.3, R.o({ w: 9, color: 'var(--accent)' }));
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); SC.lineOut(LINE, t, T); }});
+</script></body></html>

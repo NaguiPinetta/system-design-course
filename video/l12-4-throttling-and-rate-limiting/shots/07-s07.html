@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s07: graceful degradation. The whole service is busy (gauge high): refusing (429) is one branch, reducing is the
+// other: search results without the written answer; people first, batch tools second.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(1407);
+const T = NARR.words('s07').duration, mu = SC.mu, ac = SC.ac;
+// the busy service
+SC.card(120, 220, 400, 270, 0.2, { w: 8 });
+WB.text('our service', 320, 146, 0.4, { align: 'center', size: 46 });
+const NEED = DRAW.gauge(320, 450, 120, 0.3, { w: 7 });
+const bu = A('busy,');
+WB.text('busy', 320, 506, bu - 0.1, { align: 'center', size: 42, color: mu });
+const FG = WB.group(); WB.fill(126, 226, 388, 258, bu - 0.2, 0.8, 'var(--tint)', { opacity: 0.25, parent: FG });
+// refusal: one branch
+const rf = A('refusal');
+const R1 = WB.group(), R1e = [];
+WB.arrow(540, 300, 680, 300, rf - 0.3, 0.35, { w: 5, head: 18, parent: R1 });
+const C = TR.chip(R1, '429', { size: 48, w: 150 });
+R1e.push(WB.text('refuse', 760, 360, rf + 0.2, { align: 'center', size: 40, color: mu }));
+// the other option: reduce
+const on = A('only');
+WB.arrow(540, 420, 680, 560, on - 0.1, 0.4, { w: 5, head: 18 });
+const q = WB.text('?', 760, 518, A('option.') - 0.1, { align: 'center', size: 70 });
+const rd = A('reduce');
+WB.text('reduce', 790, 530, rd - 0.1, { align: 'center', size: 52 });
+// search results without a written answer
+const se = A('Search');
+SC.card(1000, 170, 780, 360, se - 0.4, { w: 6 });
+WB.circle(1060, 226, 22, se - 0.2, 0.3, { w: 5 }); WB.line(1076, 242, 1094, 260, se, 0.12, { w: 6 });
+WB.text('search results', 1130, 196, se, { align: 'left', size: 44 });
+[0, 1, 2].forEach((k) => { const y = 296 + k * 44;
+  WB.circle(1050, y, 6, A('results') - 0.1 + k * 0.15, 0.1, { w: 5 });
+  WB.line(1074, y, 1074 + [520, 440, 480][k], y, A('results') + k * 0.15, 0.3, { w: 4, color: mu }); });
+const wo = A('without');
+SC.dashRect(1030, 430, 720, 76, wo - 0.1, 0.7, { w: 4, color: mu });
+WB.text('written answer', 1390, 440, A('written') - 0.1, { align: 'center', size: 40, color: mu });
+WB.line(1060, 494, 1720, 442, A('answer.') + 0.3, 0.35, { w: 7 });
+// people first, batch tools second
+const pf = A('people');
+WB.arrow(1720, 600, 1020, 600, pf - 0.4, 0.5, { w: 5, head: 20, color: mu });
+DRAW.person(1150, 790, pf - 0.1, { s: 0.75, w: 6 });
+WB.text('first', 1150, 800, A('first,') - 0.1, { align: 'center', size: 42 });
+SC.gear(1500, 700, 1.0, A('batch') - 0.2, { w: 6 });
+WB.text('second', 1500, 800, A('second.') - 0.1, { align: 'center', size: 42, color: mu });
+// graceful degradation
+const gd = A('graceful');
+WB.text('graceful degradation', 470, 690, gd - 0.1, { align: 'center', size: 62, cls: 'accent', dur: 1.3 });
+WB.line(170, 780, 770, 780, gd + 1.3, 0.4, { w: 6, color: ac });
+MARK.T = T; const MK = WB.group();
+// hold tints (inspector: area x opacity >= 65 000)
+MARK.hl(530, 250, 400, 360, 3.6, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(530, 250, 400, 360, 5.6, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(1000, 580, 780, 260, 11.5, { hold: 0.6, opacity: 0.33, parent: MK });
+MARK.hl(1000, 580, 780, 260, 13.4, { hold: 0.6, opacity: 0.33, parent: MK });
+MARK.hl(110, 130, 430, 400, 14.6, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(990, 160, 800, 380, A('written') + 0.2, { hold: 0.5, opacity: 0.18, parent: MK });
+MARK.hl(100, 650, 740, 200, gd + 1.8, { hold: 0.6, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const a = prog(t, rf - 0.1, 0.4, 'outBack'), dim = 1 - 0.6 * prog(t, rd - 0.3, 0.6, 'inOutCubic');
+  TR.place(C, 760, 300, prog(t, rf - 0.1, 0.2), 0.6 + 0.4 * a); R1.style.opacity = dim; R1e.forEach((e) => (e.style.opacity = dim));
+  q.style.opacity = 1 - prog(t, rd - 0.35, 0.25);
+  NEED.setAttribute('transform', `rotate(${(115 * prog(t, 0.6, 1.0, 'inOutCubic') + 4 * Math.sin(t * 6)).toFixed(1)} 320 450)`);
+}});
+</script></body></html>

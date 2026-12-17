@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: approximate has a price. The true nearest chunk sits in a district the search didn't open (B, across
+// the border from the question); the search opened only A and returns a near chunk, not the nearest.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu, M = SC.M, GG = WB.group(), MK = WB.group();
+const MP = SC.map(M.x, M.y, M.s, { frame: 0.1, dots: 0.3, stagger: 0.03 });
+// approximate has a price
+const ap = A('approximate');
+SC.tag(100, 110, 150, 80, ap - 0.2, { w: 6 });
+WB.text('approximate', 280, 96, ap, { size: 56 });
+WB.text('has a price', 280, 166, A('price.') - 0.3, { size: 56, color: mu });
+// the districts and the question
+const so = A('Sometimes');
+[0, 1, 2, 3].forEach((k) => MP.circle(k, so - 0.3 + k * 0.2, { w: 5, amp: 1 }));
+const [qx, qy] = MP.q;
+SC.qpt(qx, qy, so + 0.3);
+// the true nearest chunk sits in a district the search didn't open
+const tn = A('true');
+const [nx, ny] = MP.dot(9);
+WB.circle(nx, ny, 28, tn - 0.1, 0.4, { w: 7, amp: 0.6, color: 'var(--accent)' });
+WB.text('true nearest', nx + 20, ny - 205, A('nearest') - 0.1, { align: 'center', size: 40 });
+WB.arrow(nx + 14, ny - 150, nx + 2, ny - 38, A('nearest') + 0.4, 0.25, { w: 5, head: 16 });
+const se = A('search');
+const gA = SC.glowC(...MP.centre(0), MP.rad(0), GG);
+[0, 1, 2, 3, 4].forEach((i, k) => WB.line(qx, qy, ...MP.dot(i), se + k * 0.1, 0.25, { w: 3, amp: 0.5 }));
+WB.text('opened', MP.centre(0)[0], MP.centre(0)[1] + MP.rad(0) + 14, se - 0.1, { align: 'center', size: 40 });
+const [bx, by] = MP.centre(1);
+WB.text('not opened', bx + 20, by + MP.rad(1) + 14, A("didn't") - 0.1, { align: 'center', size: 40, color: mu });
+// you get a near chunk, but not the nearest
+const nr = A('near');
+const [ax, ay] = MP.dot(4);
+WB.circle(ax, ay, 26, nr - 0.1, 0.35, { w: 6, amp: 0.6 });
+WB.circle(130, 470, 26, nr - 0.1, 0.35, { w: 6, amp: 0.6 }); SC.pt(130, 470, nr - 0.2);
+WB.text('you get a near chunk', 190, 440, nr, { size: 48, cps: 22 });
+DRAW.tick(640, 470, A('chunk,', 20) + 0.3, { w: 7 });
+const nt = A('not');
+WB.circle(130, 600, 26, nt - 0.2, 0.35, { w: 6, amp: 0.6 }); SC.pt(130, 600, nt - 0.3);
+WB.text('not the nearest', 190, 570, nt, { size: 48, cps: 22 });
+DRAW.cross(560, 600, 20, A('nearest.', 24) + 0.1, { w: 7 });
+MARK.T = T;
+MARK.hl(nx - 70, ny - 70, 140, 140, A('nearest.', 24) + 0.4, { hold: 0.8, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  gA.style.opacity = 0.3 * prog(t, se - 0.2, 0.5);
+}});
+</script></body></html>

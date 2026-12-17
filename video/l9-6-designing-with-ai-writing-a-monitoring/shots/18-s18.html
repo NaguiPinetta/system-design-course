@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: the design kit (a case of cards from earlier modules) gets one new card, the monitoring plan. The card
+// opens into a table: one row per signal, grouped in the seven sections, health at the top to cost at the bottom.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu;
+// the design kit: a case with cards standing in it
+const kt = 0.2;
+WB.rect(90, 470, 460, 330, kt, 0.6, { w: 7 });
+WB.path('M250 470 L250 420 Q250 400 270 400 L370 400 Q390 400 390 420 L390 470', kt + 0.4, 0.4, { w: 6 });
+[0, 1, 2, 3, 4].forEach((k) => WB.rect(120 + k * 62, 520 - (k % 2) * 16, 50, 80, kt + 0.6 + k * 0.12, 0.25, { w: 4, color: mu }));
+WB.text('design kit', 320, 812, A('kit,') - 0.3, { align: 'center', size: 46 });
+// one new piece: the monitoring plan card
+const np = A('piece') - 0.3;
+WB.rect(420, 250, 110, 150, np, 0.4, { w: 6, color: 'var(--accent)' });
+for (let k = 0; k < 4; k++) WB.line(440, 285 + k * 28, 510, 285 + k * 28, np + 0.3 + k * 0.06, 0.12, { w: 4, color: mu });
+WB.arrow(475, 410, 475, 515, np + 0.5, 0.3, { w: 5, head: 18 });
+WB.text('monitoring plan', 300, 160, A('monitoring') - 0.2, { align: 'center', size: 50, cls: 'accent' });
+// the table: one row per signal, seven sections
+const X0 = 680, X1 = 1800, Y0 = 130, RH = 92, LW = 290;
+const or = A('One', 10) - 0.3, sg = A('signal,') - 0.2;
+WB.rect(X0, Y0, X1 - X0, 7 * RH, or, 0.6, { w: 6 });
+WB.arrow(560, 330, 670, 330, or - 0.1, 0.3, { w: 5, head: 18 });
+WB.line(X0 + LW, Y0, X0 + LW, Y0 + 7 * RH, or + 0.4, 0.3, { w: 4, color: mu });
+for (let r = 0; r < 7; r++) { const y = Y0 + r * RH;
+  if (r) WB.line(X0, y, X1, y, or + 0.3 + r * 0.05, 0.25, { w: 4, color: mu });
+  [0, 1, 2].forEach((c) => WB.line(X0 + LW + 30 + c * 270, y + RH / 2, X0 + LW + 30 + c * 270 + 200 - ((r + c) % 3) * 40, y + RH / 2, sg + r * 0.08 + c * 0.04, 0.15, { w: 4, color: mu })); }
+const ss = A('seven') - 0.3, hc = A('health') - 0.2, cs = A('cost.') - 0.2;
+SC.SECT.forEach((s, r) => WB.text(s, X0 + LW / 2, Y0 + r * RH + RH / 2 - 24, ss + r * (cs - ss) / 7, { align: 'center', size: 38, dur: 0.25 }));
+WB.text('one row per signal', (X0 + LW + X1) / 2, Y0 + 7 * RH + 20, sg - 0.2, { align: 'center', size: 40, color: mu });
+WB.arrow(X0 - 50, Y0 + RH / 2, X0 - 50, Y0 + 6.5 * RH, hc, cs - hc + 0.2, { w: 5, head: 18, color: mu });
+MARK.T = T; const MK = WB.group(), H_ = MARK.hl;
+H_(X0 + 4, Y0 + 4, X1 - X0 - 8, RH - 8, hc - 0.1, { hold: 0.4, opacity: 0.3, parent: MK });
+H_(X0 + 4, Y0 + 6 * RH + 4, X1 - X0 - 8, RH - 8, cs, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

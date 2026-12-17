@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: the scheduler runs the workflow (it knows the steps and their order) and writes every step's state
+// into the state store: one row per run, with step, status, attempts and deadline columns.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = 'var(--muted)', SB = L4.SB;
+S10.strip(0.1, 1, { hiAt: 0.4 });
+// the scheduler
+L4.scheduler(A('scheduler') - 0.3);
+// it runs the workflow: a mini line of five steps inside it; the order: arrows between them
+const ru = A('runs'), od = A('order');
+const mx = (k) => SB.sx + 48 + k * 66;
+[0, 1, 2, 3, 4].forEach((k) => WB.rect(mx(k), 264, 40, 30, ru - 0.1 + k * 0.1, 0.2, { w: 4 }));
+[0, 1, 2, 3].forEach((k) => WB.arrow(mx(k) + 44, 279, mx(k + 1) - 4, 279, od - 0.3 + k * 0.12, 0.12, { w: 3, head: 9 }));
+// writes the state of every step into a state store
+const S = L4.store(A('every') - 0.1, { heads: [A('which'), A('status'), A('attempts'), A('deadline')].map((x) => x - 0.1) });
+const G = S.G;
+// one row per run: the first row is tinted
+WB.fill(SB.tx + 4, G.y(1) + 4, G.W - 8, SB.rh - 8, A('row') - 0.1, 0.5, 'var(--tint)', { opacity: 0.3 });
+// cell pictures: a step box, a status dot, a retry loop, a clock
+const cy = G.cy(1);
+WB.rect(G.cx(0) - 30, cy - 20, 60, 40, A('which') + 0.3, 0.3, { w: 5 });
+WB.circle(G.cx(1), cy, 16, A('status') + 0.3, 0.25, { w: 5 });
+SC.again(G.cx(2), cy, 22, A('attempts') + 0.3, { w: 5, hl: 12 });
+const CK = SC.clock(G.cx(3), cy, 28, A('deadline') + 0.2, { w: 5 });
+// a few more rows: more runs (lines only)
+[2, 3].forEach((j) => [0, 1, 2, 3].forEach((i) => WB.line(G.cx(i) - 40, G.cy(j), G.cx(i) + 40, G.cy(j), A('run') + 0.2 + j * 0.15 + i * 0.05, 0.15, { w: 4, color: mu })));
+MARK.T = T; const MK = WB.group();
+MARK.hl(80, 150, 470, 200, A('order') - 0.3, { hold: 0.7, opacity: 0.6, parent: MK });
+WB.circle(SB.sx + SB.sw / 2, 279, 200, A('knows') - 0.1, 0.6, { ry: 24, w: 5, color: 'var(--accent)', amp: 3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.spin(CK, G.cx(3), cy, 360 * prog(t, A('deadline') + 0.5, T - A('deadline') - 0.8, 'inOutSine'));
+}});
+</script></body></html>

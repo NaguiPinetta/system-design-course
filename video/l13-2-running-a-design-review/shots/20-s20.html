@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s20: reviewing someone else's design: read it twice. Once as a future user (what it does, for whom, in two
+// sentences); then with the checklist, following one document and one question through the diagrams; every guess is
+// a finding. Start your notes with what's good.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(120);
+const T = NARR.words('s20').duration, mu = SC.mu, ac = SC.ac, F = SC.fader();
+const tB = A('Then') - 0.3, tC = A('start') - 0.6;
+// phase A: read it twice; once as a future user
+const PA = F.group(tB, 0, 0.5);
+SC.docPage(150, 240, 280, 380, A('reviewing') - 0.3, { w: 6, parent: PA.g });
+PA.text("someone else's design", 290, 640, A('else\'s') - 0.1, { align: 'center', size: 42 });
+PA.text('read it twice', 960, 70, A('twice.') - 0.4, { align: 'center', size: 64 });
+const t1 = A('Once');
+SC.person(700, 700, t1 - 0.2, { s: 1.3, parent: PA.g });
+PA.text('as a future user', 700, 720, A('user.') - 0.3, { align: 'center', size: 46 });
+SC.arc(450, 420, 610, 420, -30, A('future') - 0.1, 0.4, PA.o({ w: 6 }));
+SC.bubble(820, 220, 620, 260, A('Can') - 0.2, PA.o({ w: 6 }));
+PA.text('what it does?', 870, 250, A('what') - 0.1, { size: 50 });
+PA.text('for whom?', 870, 340, A('whom,') - 0.2, { size: 50 });
+const ts2 = A('sentences?');
+WB.line(1500, 280, 1760, 280, A('two') - 0.2, 0.3, PA.o({ w: 6 })); WB.line(1500, 340, 1700, 340, A('two') + 0.1, 0.3, PA.o({ w: 6 }));
+PA.text('2 sentences', 1630, 380, ts2, { align: 'center', size: 44 });
+// phase B: again with the checklist, one document and one question through the diagrams
+const PB = F.group(tC, 0, 0.5);
+const tch = A('checklist,');
+SC.clipboard(90, 90, 120, 150, 3, tch - 0.4, { w: 5, lines: false, parent: PB.g });
+PB.text('again, with the checklist', 250, 120, tch - 0.2, { size: 56 });
+const BW = 190, BH = 90, Y1 = 330, Y2 = 640, ts = A('following');
+const R1 = [['collect', 330], ['clean', 570], ['chunk', 810], ['embed', 1050]];
+DRAW.docs(100, Y1 - 40, 80, 100, 2, ts - 0.6, PB.o({ w: 5 }));
+R1.forEach(([l, x], k) => { SC.sbox(x, Y1 - BH / 2 + 20, BW, BH, l, ts - 0.4 + k * 0.15, { w: 6, size: 40, parent: PB.g }); });
+
+const IX = 1320, IW = 200;
+SC.sbox(IX, Y1 - 60, IW, 160, 'index', ts + 0.2, { w: 7, size: 44, parent: PB.g });
+SC.sbox(1420, Y2 - BH / 2, BW, BH, 'retrieve', ts + 0.3, { w: 6, size: 40, parent: PB.g });
+SC.sbox(1080, Y2 - BH / 2, BW, BH, 'answer', ts + 0.4, { w: 6, size: 40, parent: PB.g });
+SC.person(1760, Y2 + 120, ts + 0.3, { s: 0.9, parent: PB.g });
+// the labels from sbox are HTML: collect them into PB so they fade
+[...document.querySelectorAll('.wb-text')].forEach((el) => { if (!PA.els.includes(el) && !PB.els.includes(el)) PB.els.push(el); });
+const AR = (x1, y1, x2, y2, t) => WB.arrow(x1, y1, x2, y2, t, 0.25, PB.o({ w: 5, head: 14 }));
+AR(200, Y1 + 20, 324, Y1 + 20, ts - 0.3); AR(522, Y1 + 20, 564, Y1 + 20, ts - 0.2); AR(762, Y1 + 20, 804, Y1 + 20, ts - 0.1); AR(1002, Y1 + 20, 1044, Y1 + 20, ts);
+AR(1242, Y1 + 20, 1314, Y1 + 20, ts + 0.1); AR(1700, Y2, 1616, Y2, ts + 0.4); AR(1500, Y2 - 46, 1460, Y1 + 106, ts + 0.5); AR(1414, Y2, 1276, Y2, ts + 0.6);
+const DG = WB.group(); PB.g.appendChild(DG);
+const dd = SC.dot(DG, 15, 'var(--accent)'), qd = SC.dot(DG, 15, 'var(--accent)');
+const tdoc = A('document'), tq = A('question');
+const PD = [[140, Y1 + 20], [425, Y1 + 20], [665, Y1 + 20], [905, Y1 + 20], [1145, Y1 + 20], [1420, Y1 + 20]];
+const PQ = [[1730, Y2], [1515, Y2], [1470, Y1 + 90], [1515, Y2], [1175, Y2]];
+// wherever you have to guess, that's a finding
+const tg = A('guess,');
+PB.text('?', 905, Y1 - 175, tg - 0.2, { align: 'center', size: 120, color: ac });
+WB.circle(905, Y1 + 20, 130, tg, 0.5, PB.o({ ry: 70, w: 7, color: ac, amp: 4 }));
+SC.sticky(1000, Y1 - 210, 1.2, A('finding.') - 0.3, PB.o({ w: 5 }));
+PB.text('finding', 1180, Y1 - 180, A('finding.'), { size: 46 });
+// phase C: notes start with what's good
+const tgood = A('good,');
+DRAW.doc(560, 120, 520, 700, tC + 0.4, { w: 6, lines: 0 });
+WB.text('notes', 700, 150, A('notes') - 0.2, { size: 52 });
+const g = SC.glow(600, 270, 440, 90);
+WB.text("+ what's good", 620, 285, tgood - 0.4, { size: 50 });
+[0, 1, 2, 3].forEach((k) => WB.line(620, 440 + k * 80, 1000 - (k % 2) * 120, 440 + k * 80, A('so') - 0.1 + k * 0.15, 0.25, { w: 5, color: mu }));
+const tk = A('change.');
+SC.person(1400, 760, A('author') - 0.3, { s: 1.1 });
+WB.text('author', 1400, 770, A('author'), { align: 'center', size: 42, color: mu });
+SC.lock(1110, 312, 0.7, A('not') - 0.2, { w: 5 });
+SC.arc(1300, 520, 1170, 340, -30, A('knows') - 0.1, 0.4, { w: 5 });
+MARK.T = T; const MK = WB.group();
+SC.tint(90, 270, 1200, 140, A('following') + 0.6, MK);
+SC.tint(760, 280, 300, 180, A('guess,') + 0.4, MK);
+SC.tint(130, 220, 320, 440, A('twice.') + 0.3, MK);
+SC.tint(820, 220, 620, 260, A('does,') + 0.3, MK);
+SC.tint(1480, 260, 320, 170, A('sentences?') + 0.4, MK);
+SC.tint(90, 270, 1200, 140, A('diagrams.') + 0.3, MK);
+SC.tint(980, 110, 420, 180, A('finding.') + 0.3, MK);
+SC.tint(1280, 560, 260, 320, A('change.') + 0.3, MK);
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  SC.along(dd, PD, prog(t, tdoc - 0.2, 1.4, 'inOutCubic'));
+  SC.along(qd, PQ, prog(t, tq - 0.2, 1.6, 'inOutCubic'));
+  g.style.opacity = 0.35 * prog(t, tgood - 0.2, 0.4) * (1 - 0.5 * prog(t, tk + 0.6, 0.5)); } });
+</script></body></html>

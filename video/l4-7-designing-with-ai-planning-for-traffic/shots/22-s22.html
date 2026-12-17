@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(221);
+const T = NARR.words('s22').duration, mu = S.mu, F = S.fader();
+// Scene s22: lab seven: on a laptop, a load balancer you run sends requests to three copies; you stop one; health
+// checks (hearts) and a sticky session (a person tied to one copy) are there to watch.
+const G = F.group();
+DRAW.laptop(520, 190, 880, 500, 0.2, { parent: G.g });
+G.text('lab 7', 960, 40, A('lab') - 0.2, { align: 'center', size: 72 });
+// you, running it
+S.mini(300, 820, 2.0, A('yourself,') - 0.6, G.o({ w: 7 }));
+G.text('you', 300, 830, A('yourself,') - 0.1, { align: 'center', size: 44, color: mu });
+// the load balancer and three copies on the screen
+const lb = A('see') - 0.5;
+S.srv(700, 390, lb, { sw: 160, sh: 100, w: 5, parent: G.g });
+G.text('balancer', 700, 500, A('balancer') - 0.1, { align: 'center', size: 38, color: mu });
+const CY = [270, 440, 610];
+CY.forEach((y, k) => { S.srv(1170, y - 40, lb + 0.4 + k * 0.15, { sw: 140, sh: 80, w: 5, parent: G.g });
+  WB.arrow(790, 440, 1090, y, lb + 0.6 + k * 0.12, 0.3, G.o({ w: 4, head: 14 })); });
+// see it move: requests flowing
+const mv = A('move.') - 0.6, dots = [];
+for (let k = 0; k < 30; k++) { const c = document.createElementNS(S.NS, 'circle'); c.setAttribute('r', 9); c.setAttribute('fill', 'var(--ink)'); c.style.opacity = 0; G.g.appendChild(c); dots.push([c, mv + k * 0.42, k % 3]); }
+// stop a copy
+const st = A('stop') - 0.1;
+DRAW.cross(1170, 610, 50, st, G.o({ w: 9, color: 'var(--accent)' }));
+// health checks: hearts by the copies
+const heart = (s) => `M0 ${26 * s} C${-40 * s} ${-2 * s} ${-34 * s} ${-34 * s} ${-14 * s} ${-30 * s} C${-6 * s} ${-28 * s} 0 ${-20 * s} 0 ${-14 * s} C0 ${-20 * s} ${6 * s} ${-28 * s} ${14 * s} ${-30 * s} C${34 * s} ${-34 * s} ${40 * s} ${-2 * s} 0 ${26 * s}`;
+const hc = A('health') - 0.3, H = [];
+CY.forEach((y, k) => { const g = WB.group(); G.g.appendChild(g); WB.path(heart(0.8), hc + k * 0.15, 0.35, { w: 4, parent: g }); H.push(g); });
+// sticky sessions: a person tied to one copy
+const sk = A('sticky') - 0.4;
+S.mini(1640, 760, 1.6, sk, G.o({ w: 6 }));
+WB.path(`M1610 560 C1520 520 1400 490 1245 470`, sk + 0.3, 0.5, G.o({ w: 6, color: 'var(--accent)' }));
+G.text('sticky', 1640, 780, A('sessions') - 0.1, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+// hold fixes (real voice): short tints on what is being said
+MARK.hl(160, 560, 300, 380, A('yourself,') - 0.2, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(1060, 520, 320, 360, A('copy,') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  dots.forEach(([c, t0, k]) => { const p = prog(t, t0, 0.9, 'linear'); const dead = k === 2 && t0 > st + 0.4;
+    c.style.opacity = p > 0 && p < 1 && !dead ? 1 : 0;
+    c.setAttribute('cx', (800 + (1080 - 800) * p).toFixed(1)); c.setAttribute('cy', (440 + (CY[k] - 440) * p).toFixed(1)); });
+  H.forEach((g, k) => { const b = k === 2 ? 1 : 1 + 0.15 * Math.max(0, Math.sin((t - hc) * 6 + k));
+    g.setAttribute('transform', `translate(1290 ${CY[k]}) scale(${b.toFixed(3)})`); g.style.opacity = k === 2 ? 1 - 0.7 * prog(t, hc + 0.6, 0.4) : 1; });
+}});
+</script></body></html>

@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s12: two catches of aggregation: the answer waits for the slowest call (three bars, the answer at the end of the
+// longest); one failing service must not break the page: decide in advance (after two seconds, show the two
+// counts and mark usage as unavailable).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(1212);
+const T = NARR.words('s12').duration, mu = SC.mu, ac = SC.ac;
+SC.strip(2, 0.05, { d: 0.2 });
+WB.text('two catches', 960, 150, A('catches.') - 0.3, { align: 'center', size: 52 });
+WB.line(960, 236, 960, 860, A('catches.') + 0.3, 0.5, { w: 4, color: mu });
+// catch one: the slowest call
+const RY = [290, 400, 510], L = ['documents', 'jobs', 'usage'], LEN = [230, 400, 160], X0 = 330;
+const an = A('answer');
+RY.forEach((y, k) => { WB.text(L[k], 110, y, an - 0.4 + k * 0.12, { size: 38, color: mu, dur: 0.3 });
+  WB.line(X0, y + 24, X0, y + 66, an - 0.3 + k * 0.12, 0.15, { w: 4 }); });
+const bars = RY.map((y, k) => { const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  Object.entries({ x: X0, y: y + 28, height: 34, width: 0, rx: 4, fill: 'var(--tint)' }).forEach(([a, v]) => r.setAttribute(a, v));
+  r.style.opacity = k === 1 ? 0.8 : 0.35; WB.group().appendChild(r); return r; });
+const sw = A('slowest');
+SC.dashLine(X0 + LEN[1] + 10, 270, X0 + LEN[1] + 10, 600, sw + 0.2, 0.4, { w: 4 });
+WB.text('answer', X0 + LEN[1] + 10, 610, A('call.') - 0.1, { align: 'center', size: 42 });
+// catch two: one failing service, the page survives
+const fs = A('failing');
+const SY = [280, 400, 520], SL = ['documents', 'jobs', 'usage'];
+SY.forEach((y, k) => SC.sbox(1020, y, 250, 90, SL[k], A('one') - 0.2 + k * 0.15, { w: 6, size: 38, dur: 0.35 }));
+SC.bolt(1300, 565, 0.8, fs - 0.1, { w: 7 });
+const pg = A('page.');
+const inner = SC.windowBox(1400, 250, 420, 420, A('whole') - 0.4);
+const PY = [320, 430, 540];
+PY.forEach((y, k) => WB.rect(1416, y, 388, 96, A('whole') + k * 0.12, 0.3, { w: 4, color: mu }));
+SY.forEach((y, k) => WB.arrow(1280, y + 45, 1396, PY[k] + 48, pg + k * 0.12, 0.3, { w: 4, head: 14, color: mu }));
+// decide in advance: a time limit
+const dc = A('decide');
+SC.stopwatch(220, 760, 0.9, dc - 0.3, { w: 6 });
+WB.text('decide in advance', 330, 690, dc, { size: 42 });
+WB.text('after 2 seconds', 330, 770, A('after') - 0.1, { size: 42, cls: 'accent' });
+// show the two counts, mark usage unavailable
+const sh = A('show');
+[0, 1].forEach((k) => { WB.text('#', 1480, PY[k] + 16, A('counts') - 0.2 + k * 0.15, { size: 48 }); SC.tick(1720, PY[k] + 50, A('counts') + k * 0.15, { w: 6 }); });
+WB.text('unavailable', 1610, PY[2] + 22, A('unavailable.') - 0.2, { align: 'center', size: 38, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1406, 316, 400, 104, A('two counts') + 0.3, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(1400, 250, 420, 420, A('unavailable.') + 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+// hold fixes (build 1)
+MARK.hl(80, 660, 760, 200, A('seconds,') - 0.1, { hold: 0.6, opacity: 0.43, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = prog(t, an + 0.1, 1.8, 'linear') * LEN[1];
+  bars.forEach((b, k) => b.setAttribute('width', Math.min(LEN[k], p).toFixed(1)));
+}});
+</script></body></html>

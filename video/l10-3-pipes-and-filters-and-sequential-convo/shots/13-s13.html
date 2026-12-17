@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: the price. Four queues to watch (a ring on each pipe), a store for the text between steps, and a
+// document id carried all the way through (a tag rides the line), so someone can answer "where's my edit?".
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(313);
+const T = NARR.words('s13').duration, mu = SC.mu, ac = 'var(--accent)', LN = L3.LN, F = SC.fader();
+L3.ingest(0.05, F, { iconsOut: -1, head: 'the price' });
+// four queues to watch
+const fq = A('four');
+[0, 1, 2, 3].forEach((i) => WB.circle(LN.qx(i) + LN.qw / 2, LN.my, 72, fq - 0.2 + i * 0.25, 0.4, { ry: 56, w: 6, amp: 3 }));
+WB.text('4 queues to watch', 960, 190, fq + 0.1, { align: 'center', size: 48 });
+// somewhere to keep the text between steps
+const kp = A('keep');
+DRAW.db(780, 560, 220, 100, A('somewhere') - 0.2, { w: 6 });
+WB.text('text between steps', 780, 720, kp + 0.1, { align: 'center', size: 44 });
+[1, 2, 3].forEach((i) => SC.dashLine(780 + (i - 2) * 60, 520, LN.cx(i), LN.y + LN.h + 8, kp + 0.4 + i * 0.15, 0.35, { w: 4, color: mu }));
+// a document id carried all the way through
+const TG = WB.group(), tag = L3.tag(TG, 'doc id', { w: 150, h: 64, size: 38 });
+const ca = A('carried'), cw = A('through,');
+SC.dashLine(LN.cx(0), 262, LN.cx(4), 262, ca, cw - ca + 0.4, { w: 4, color: mu });
+// someone asks: where's my edit?
+const wm = A('answer');
+DRAW.person(1700, 840, A('someone') - 0.2, { s: 0.9 });
+SC.bubble(1150, 560, 460, 100, wm - 0.2, { right: true });
+WB.text('where\'s my edit?', 1380, 576, A('edit?”') - 0.6, { align: 'center', size: 46 });
+WB.arrow(1600, 520, LN.cx(4), LN.y + LN.h + 30, A('edit?”') + 0.3, 0.4, { w: 5, head: 18, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1140, 550, 480, 120, A('edit?”') + 0.8, { hold: 0.5, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const p = prog(t, A('document') - 0.2, cw - A('document') + 0.6, 'inOutSine');
+  SC.place(tag, LN.cx(0) + (LN.cx(4) - LN.cx(0)) * p, 236, prog(t, A('document') - 0.2, 0.3));
+} });
+</script></body></html>

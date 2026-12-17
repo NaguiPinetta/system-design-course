@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s05: the request card, four parts; the method: GET reads, POST sends or asks for work; others exist.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = H.mu;
+const F = H.fader();
+// the card: frame on "request", one row per part on "four parts"
+const c0 = A('request') - 0.3, fp = A('four') - c0;
+WB.seed(950);
+const C = H.card(H.RC.x, H.RC.y, H.RC.w, H.REQ, c0, { rowAt: [fp - 0.1, fp + 0.25, fp + 0.6, fp + 0.95] });
+WB.text('request', H.RC.x + H.RC.w / 2, 96, c0, { align: 'center', size: 56 });
+WB.seed(52);
+const R0 = C.rows[0];
+WB.fill(H.RC.x + 6, R0.y + 6, H.RC.w - 12, R0.h - 10, A('method:') - 0.2, 0.5, 'var(--tint)', { opacity: 0.35 });
+// value in the method slot: "?" then GET then POST
+const V1 = F.group(A('Get') - 0.2), V2 = F.group(A('Post') - 0.2), V3 = F.group(T - 0.6, 0);
+V1.k(WB.text('?', C.vx + 20, R0.cy - 40, A('action') - 0.1, { size: 64, dur: 0.2 }));
+V2.k(WB.text('GET', C.vx, R0.cy - 30, A('Get') - 0.1, { size: 48 }));
+WB.text('POST', C.vx, R0.cy - 30, A('Post') + 0.1, { size: 48 });
+WB.arrow(950, R0.cy, 1030, R0.cy, A('kind') - 0.1, 0.3, { w: 5, color: mu, head: 16, parent: F.group(A('Get') - 0.3).g });
+// right side: what each method means
+const RG = F.group(T - 0.7);
+const g0 = A('Get') - 0.2;
+RG.k(WB.text('GET', 1060, 200, g0, { size: 72 }));
+DRAW.doc(1330, 200, 100, 124, g0 + 0.5, RG.o({ w: 5 }));
+H.magnifier(1420, 300, 46, A('read') - 0.1, RG.o({ w: 6 }));
+RG.k(WB.text('read', 1590, 222, A('read'), { size: 52, color: mu }));
+const p0 = A('Post') - 0.2;
+RG.k(WB.text('POST', 1060, 410, p0, { size: 72 }));
+DRAW.doc(1290, 420, 76, 94, A('send') - 0.2, RG.o({ w: 5 }));
+WB.arrow(1380, 468, 1480, 468, A('send') + 0.2, 0.3, RG.o({ w: 6 }));
+WB.rect(1494, 418, 110, 100, A('new,') - 0.2, 0.4, RG.o());
+RG.k(WB.text('new', 1550, 528, A('new,'), { align: 'center', size: 40, color: mu }));
+// or ask for work: a cog
+const wk = A('work') - 0.2, GX = 1730, GY = 468;
+WB.circle(GX, GY, 34, wk, 0.4, RG.o({ w: 6 }));
+for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; WB.line(GX + 34 * Math.cos(a), GY + 34 * Math.sin(a), GX + 52 * Math.cos(a), GY + 52 * Math.sin(a), wk + 0.3 + k * 0.04, 0.1, RG.o({ w: 7 })); }
+WB.circle(GX, GY, 10, wk + 0.6, 0.15, RG.o({ w: 5 }));
+RG.k(WB.text('work', GX, 528, A('done.') - 0.2, { align: 'center', size: 40, color: mu }));
+// others
+const o0 = A('others,') - 0.2;
+WB.line(1040, 600, 1820, 600, o0 - 0.2, 0.5, RG.o({ w: 4, color: mu }));
+RG.k(WB.text('others', 1060, 612, o0, { size: 44, color: mu }));
+const OT = [['PUT', 'replace', A('replacing,')], ['PATCH', 'change', A('changing')], ['DELETE', 'delete', A('deleting')]];
+OT.forEach(([m, w, t0], i) => { const x = 1130 + i * 250;
+  RG.k(WB.text(m, x, 706, t0 - 0.2, { align: 'center', size: 46 }));
+  RG.k(WB.text(w, x, 774, t0 + 0.1, { align: 'center', size: 38, color: mu })); });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1040, 600, 780, 210, A('replacing,'));   // the other methods
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

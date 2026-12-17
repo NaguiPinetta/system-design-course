@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('pipeline', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('pipeline').duration, W = NARR.words('pipeline').words;
+const from = (sec) => W.findIndex((w) => w.start >= sec);
+const idx = (p) => { const n = (s) => s.toLowerCase().replace(/[^a-z']/g, ''), ps = p.split(/\s+/); return W.findIndex((w, i) => ps.every((x, j) => W[i + j] && n(W[i + j].w) === n(x))); };   // word index of a phrase (TASK-15: no fixed seconds)
+const mu = 'var(--muted)';
+// fade groups: svg group + html labels, faded out together
+const phases = [];
+function phase(tOut) { const g = WB.group(), els = []; const P = { g, els, tOut, o: (o = {}) => ({ w: 5, parent: g, ...o }), k: (el) => (els.push(el), el) }; phases.push(P); return P; }
+function person(P, x, top, s, t0, o = {}) {
+  const r = 22 * s, c = { ...P.o({ amp: 0.6, w: 5 }), ...o };
+  WB.circle(x, top + r, r, t0, 0.3, c); WB.poly([[x, top + 2 * r], [x, top + 2 * r + 60 * s]], t0 + 0.2, 0.2, c);
+  WB.poly([[x - 30 * s, top + 2 * r + 24 * s], [x + 30 * s, top + 2 * r + 24 * s]], t0 + 0.3, 0.15, c);
+  WB.poly([[x - 24 * s, top + 2 * r + 104 * s], [x, top + 2 * r + 60 * s], [x + 24 * s, top + 2 * r + 104 * s]], t0 + 0.4, 0.2, c);
+}
+WB.text('our knowledge pipeline', 960, 66, A('knowledge') - 0.25, { align: 'center', size: 64, cps: 16 });
+WB.line(700, 152, 1220, 152, A('system') - 0.1, 0.6, { w: 8, color: mu });
+
+// phase 1: what the company knows, scattered, made findable and answerable for people and tools
+const P1 = phase(A('questions') - 0.2);
+WB.circle(960, 108, 380, A('exactly') - 0.1, 0.9, P1.o({ ry: 72, w: 7, amp: 4 }));
+WB.circle(240, 480, 215, A('job') - 0.1, 0.9, P1.o({ ry: 300, w: 7, amp: 5 }));
+P1.k(WB.text('what the company knows', 300, 800, A('company'), { align: 'center', size: 44 }));
+[[56, 300], [420, 330], [48, 470], [430, 520], [60, 650], [418, 690], [140, 214], [350, 226]].forEach(([x, y], k) => WB.circle(x, y, 9, A('scattered') - 0.1 + k * 0.07, 0.15, P1.o({ w: 7 })));
+const SY = [255, 375, 495, 615], SN = ['docs sites', 'wikis', 'tickets', 'files'];
+const ST = [A('documentation'), A('wikis'), A('tickets'), A('files')];
+SY.forEach((y, i) => { WB.rect(90, y, 300, 90, ST[i] - 0.2, 0.45, P1.o({ w: 6 })); P1.k(WB.text(SN[i], 240, y + 18, ST[i] + 0.05, { align: 'center', size: 46 })); });
+const mk = A('make');
+SY.forEach((y, i) => WB.arrow(394, y + 45, 644, 430, mk - 0.4 + i * 0.12, 0.35, P1.o({ w: 4 })));
+WB.rect(650, 300, 560, 260, mk, 0.7, P1.o({ w: 6 }));
+P1.k(WB.text('findable', 930, 352, A('findable'), { align: 'center', size: 56 }));
+P1.k(WB.text('answerable', 930, 440, A('answerable'), { align: 'center', size: 56 }));
+const pe = A('people'), px = 1600;
+WB.arrow(1214, 390, 1500, 330, pe - 0.35, 0.35, P1.o({ w: 4 }));
+person(P1, px, 226, 1.25, pe);
+P1.k(WB.text('people', px, 412, pe + 0.3, { align: 'center', size: 48 }));
+const to = A('tools');
+WB.arrow(1214, 480, 1500, 560, to - 0.35, 0.35, P1.o({ w: 4 }));
+WB.rect(1500, 510, 200, 110, to, 0.5, P1.o({ w: 8 })); P1.k(WB.text('tools', 1600, 536, to + 0.2, { align: 'center', size: 50 }));
+WB.fill(656, 306, 548, 248, A('before'), 0.9, 'var(--tint)', { opacity: 0.16, parent: P1.g });
+P1.k(WB.text('?', 905, 572, A('details'), { size: 120, color: mu }));
+// phase 2, card A: what must it answer well, and for whom
+const cA = A('whom') + 0.0, PA = phase(A('much') - 0.6);
+PA.k(WB.text('What must it answer well?', 960, 210, A('must') - 0.35, { align: 'center', size: 64, cps: 20 }));
+PA.k(WB.text('For whom?', 960, 300, A('for whom') - 0.1, { align: 'center', size: 64 }));
+person(PA, 760, 440, 1.5, cA - 0.2);
+PA.k(WB.text('people', 760, 690, cA + 0.3, { align: 'center', size: 44 }));
+WB.rect(1060, 500, 240, 130, cA + 0.2, 0.5, PA.o({ w: 6 }));
+PA.k(WB.text('tools', 1180, 538, cA + 0.5, { align: 'center', size: 44 }));
+// card B: how much
+const PB = phase(A('are the parts') - 0.6);
+PB.k(WB.text('How much?', 960, 210, A('much') - 0.3, { align: 'center', size: 64 }));
+const dt = A('today');
+[0, 1].forEach((k) => WB.rect(330 + k * 16, 400 - k * 16, 120, 150, A('documents') - 0.1 + k * 0.2, 0.4, PB.o({ w: 5 })));
+PB.k(WB.text('documents today', 410, 590, dt, { align: 'center', size: 44 }));
+const yr = A('year');
+[0, 1, 2, 3, 4, 5].forEach((k) => WB.rect(800 + k * 14, 420 - k * 14, 120, 150, yr - 0.6 + k * 0.12, 0.3, PB.o({ w: 5 })));
+PB.k(WB.text('in a year', 900, 590, yr, { align: 'center', size: 44 }));
+const qd = A('questions a day');
+[0, 1, 2].forEach((k) => PB.k(WB.text('?', 1290 + k * 90, 360, qd - 0.1 + k * 0.18, { size: 140 })));
+PB.k(WB.text('questions a day', 1420, 590, qd + 0.4, { align: 'center', size: 44 }));
+// card C: what are the parts
+const PC = phase(A('give up') - 0.9);
+PC.k(WB.text('What are the parts?', 960, 210, A('are the parts') - 0.2, { align: 'center', size: 64 }));
+const parts = [['collect', A('collect')], ['clean', A('clean')], ['split', A('split')], ['index', A('index')], ['search', A('search and')], ['answer', A('search and answer') + 0.4]];
+parts.forEach(([n, t0], i) => { const x = 90 + i * 300;
+  WB.rect(x, 400, 240, 120, t0 - 0.2, 0.4, PC.o({ w: 6 })); PC.k(WB.text(n, x + 120, 432, t0, { align: 'center', size: 46 }));
+  if (i) WB.arrow(x - 56, 460, x - 6, 460, t0 - 0.25, 0.2, PC.o({ w: 4 })); });
+const pm = A('probably');
+WB.rect(760, 600, 400, 100, pm - 0.1, 0.6, PC.o({ w: 4, color: mu }));
+PC.k(WB.text('and probably more', 960, 624, pm + 0.2, { align: 'center', size: 42, color: mu }));
+// card D: what do we give up: how out of date may an answer be?
+WB.text('What do we give up?', 960, 210, A('give up') - 0.7, { align: 'center', size: 64 });
+const ex = A('example');
+WB.text('for example:', 150, 340, ex - 0.1, { size: 52 });
+WB.poly([[150, 450], [228, 450], [256, 478], [256, 590], [150, 590]], ex, 0.5, { w: 7, closed: true });
+[490, 522, 554].forEach((y, k) => WB.line(170, y, 236, y, ex + 0.4 + k * 0.1, 0.15, { w: 5 }));
+WB.rect(1540, 460, 260, 120, ex + 0.3, 0.5, { w: 7 }); WB.text('answer', 1670, 494, ex + 0.6, { align: 'center', size: 50 });
+const od = A('out of date');
+WB.arrow(300, 520, 1520, 520, od - 0.2, 1.3, { w: 8, color: mu });
+const ab = A('answer be');
+WB.circle(1670, 520, 175, ab - 0.1, 0.8, { ry: 105, w: 8, amp: 4 });
+WB.text('how old?', 1670, 330, ab + 0.2, { align: 'center', size: 58 });
+const dc = A('document changes');
+WB.fill(180, 478, 98, 132, dc + 0.1, 0.5, 'var(--tint)', { opacity: 0.35 });
+WB.poly([[176, 474], [254, 474], [282, 502], [282, 614], [176, 614]], dc - 0.3, 0.5, { w: 8, closed: true });
+[514, 546, 578].forEach((y, k) => WB.line(196, y, 262, y, dc + 0.2 + k * 0.1, 0.15, { w: 5 }));
+WB.text('changed', 229, 628, dc + 0.4, { align: 'center', size: 54 });
+const fr = [['a minute?', 600, A('minute')], ['an hour?', 960, A('hour')], ['a day?', 1310, A('a day', idx('an hour'))]];
+fr.forEach(([s, x, t0]) => { WB.line(x, 480, x, 560, t0 - 0.25, 0.2, { w: 9, color: 'var(--accent)' }); WB.text(s, x, 578, t0, { align: 'center', size: 68, cls: 'accent' }); });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  for (const P of phases) { const f = 1 - prog(t, P.tOut, 0.6, 'inOutCubic'); P.g.style.opacity = f; P.els.forEach((el) => (el.style.opacity = f)); }
+}});
+</script></body></html>

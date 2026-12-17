@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s02: the two names. Left: the sign on the door is throttling (callers -> us, limited at our door).
+// Right: the careful ordering is rate limiting (us -> someone else, limited by us). Same counter, opposite arrows.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(1402);
+const T = NARR.words('s02').duration, mu = SC.mu, ac = SC.ac;
+SC.dashLine(960, 140, 960, 500, 0.3, 0.6, { w: 4, color: mu });
+SC.dashLine(960, 620, 960, 860, 0.6, 0.4, { w: 4, color: mu });
+// ---- left: the sign on the door
+TR.shop(300, 400, 0.4, { s: 1.0, w: 6 });
+const sg = A('sign');
+WB.rect(285, 350, 30, 18, sg - 0.1, 0.2, { w: 3 });
+SC.dashLine(318, 356, 440, 300, sg + 0.1, 0.2, { w: 3, color: mu });
+SC.card(440, 240, 340, 150, sg + 0.2, { w: 5, fill: 0.14 });
+WB.text('two loaves', 610, 252, A('door') - 0.1, { align: 'center', size: 44 });
+WB.text('per customer', 610, 314, A('door') + 0.3, { align: 'center', size: 38, color: mu });
+const th = A('throttling.');
+WB.text('throttling', 480, 418, th - 0.2, { align: 'center', size: 64 });
+WB.line(340, 500, 620, 500, th + 0.3, 0.4, { w: 5, color: mu });
+// callers -> us
+const li = A('Limiting');
+SC.sbox(110, 610, 240, 200, 'us', A('us.') - 0.3, { w: 7, size: 52 });
+[660, 760, 860].forEach((y, k) => DRAW.person(840, y, li - 0.2 + k * 0.15, { s: 0.5, w: 5 }));
+[630, 710, 790].forEach((y, k) => WB.arrow(780, y, 400, y, A('ask') - 0.3 + k * 0.12, 0.4, { w: 5, head: 18 }));
+WB.line(375, 590, 375, 830, A('us.') + 0.1, 0.3, { w: 11, amp: 0.4 });
+// ---- right: the careful ordering
+const co = A('careful');
+const ML = TR.mill(1700, 400, 0.7, co - 0.3, { w: 6 });
+[0, 1, 2, 3, 4].forEach((k) => { const x = 1050 + k * 92;
+  WB.rect(x, 270, 80, 80, co - 0.2 + k * 0.08, 0.3, { w: 4, color: mu });
+  WB.rect(x + 18, 296, 44, 28, A('ordering') + k * 0.12, 0.15, { w: 4 }); });
+const rl = A('rate');
+WB.text('rate limiting', 1440, 418, rl - 0.2, { align: 'center', size: 64 });
+WB.line(1260, 500, 1620, 500, rl + 0.5, 0.4, { w: 5, color: mu });
+// us -> someone else
+const l2 = A('Limiting', 20);
+SC.sbox(1080, 610, 240, 200, 'us', l2 - 0.2, { w: 7, size: 52 });
+WB.line(1345, 590, 1345, 830, A('we') - 0.1, 0.3, { w: 11, amp: 0.4 });
+[650, 710, 770].forEach((y, k) => WB.arrow(1370, y, 1590, y, A('ask', 20) - 0.1 + k * 0.12, 0.35, { w: 5, head: 18 }));
+DRAW.cloud(1730, 700, A('someone') - 0.2, { r: 1.3, w: 6 });
+WB.text('someone else', 1730, 750, A('else.') - 0.1, { align: 'center', size: 38 });
+// same arithmetic: the same counter on both doors
+const sa = A('Same');
+TR.bucket(230, 540, 90, 56, sa - 0.2, { w: 5, dur: 0.4 });
+TR.bucket(1200, 540, 90, 56, sa + 0.1, { w: 5, dur: 0.4 });
+WB.line(940, 552, 980, 552, A('arithmetic.') + 0.1, 0.15, { w: 6 }); WB.line(940, 572, 980, 572, A('arithmetic.') + 0.25, 0.15, { w: 6 });
+// opposite direction: towards us, away from us
+const op = A('Opposite');
+WB.arrow(780, 560, 420, 560, op - 0.2, 0.5, { w: 9, head: 28, color: ac });
+WB.arrow(1380, 560, 1760, 560, A('direction.') - 0.2, 0.5, { w: 9, head: 28, color: ac });
+MARK.T = T; const MK = WB.group();
+// hold tints (inspector: area x opacity >= 65 000)
+MARK.hl(170, 180, 640, 240, A('throttling.') + 0.2, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(90, 590, 280, 240, A('direction.') + 0.6, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1060, 590, 280, 240, A('direction.') + 1.2, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  ML.g.setAttribute('transform', `rotate(${(Math.max(0, t - co) * 22).toFixed(1)} ${ML.hub[0]} ${ML.hub[1]})`);
+}});
+</script></body></html>

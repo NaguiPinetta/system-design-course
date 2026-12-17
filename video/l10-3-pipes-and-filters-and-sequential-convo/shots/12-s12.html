@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: the embedding service has a slow afternoon. Fetch and clean keep going; the queue in front of embed
+// grows (a column under it) and drains later; upstream does not notice. Spreadsheets get their own fetch and clean
+// steps and join the same line at the pipe before chunk.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(312);
+const T = NARR.words('s12').duration, mu = SC.mu, ac = 'var(--accent)', LN = L3.LN, F = SC.fader();
+L3.ingest(0.05, F, { iconsOut: -1, headOut: A('embedding') - 0.4 });
+// the embedding service, slow this afternoon
+const es = A('embedding'), sl = A('slow');
+DRAW.cloud(LN.cx(3), 205, es - 0.2, { r: 1.3, w: 6 });
+SC.dashLine(LN.cx(3), 248, LN.cx(3), LN.y - 6, es + 0.3, 0.3, { w: 4, color: mu });
+WB.text('embedding service', LN.cx(3) + 110, 150, es + 0.1, { size: 44 });
+S10.hourglass(LN.cx(3) - 150, 205, 0.6, sl - 0.2, { w: 6, color: ac });
+WB.text('slow', LN.cx(3) - 150, 250, A('afternoon,') - 0.1, { align: 'center', size: 42, cls: 'accent' });
+// fetch and clean keep going
+const kg = A('keep');
+[0, 1].forEach((i) => DRAW.tick(LN.cx(i) - 20, 236, kg + i * 0.25, { w: 7 }));
+WB.text('keep going', LN.cx(0) + 180, 150, kg - 0.2, { align: 'center', size: 44 });
+// the queue in front of embed grows, then drains: a column under pipe two
+const gr = A('grows,'), dr = A('drains'), QX = LN.qx(2), CW = LN.qw - 20;
+SC.dashRect(QX + 10, LN.qy + LN.qh + 20, CW, 330, A('queue') - 0.1, 0.6, { w: 4, color: mu });
+const NS = 'http://www.w3.org/2000/svg', col = document.createElementNS(NS, 'rect');
+col.setAttribute('x', QX + 14); col.setAttribute('width', CW - 8); col.setAttribute('fill', 'var(--tint)'); col.setAttribute('rx', 4); WB.group().appendChild(col);
+WB.text('grows', QX + LN.qw + 16, 520, gr - 0.1, { size: 44 });
+WB.text('drains later', QX + LN.qw + 16, 590, dr - 0.1, { size: 44, color: mu });
+const level = (t) => keys(t, [[0, 0.05], [A('queue') + 0.2, 0.08], [gr + 0.6, 0.95], [dr, 0.95], [A('later.') + 0.6, 0.12], [T, 0.1]], 'inOutCubic');
+// nothing upstream notices
+const nu = A('Nothing');
+WB.text('upstream: no change', LN.cx(0) + 180, 470, nu - 0.1, { align: 'center', size: 44 });
+WB.fill(LN.bx(0) - 10, LN.y - 10, LN.bx(1) + LN.bw - LN.bx(0) + 20, LN.h + 20, nu - 0.2, 0.6, 'var(--tint)', { opacity: 0.18 });
+// a new kind of source: spreadsheets, with their own fetch and clean, joining the same line
+const ss = A('spreadsheets,'), ow = A('own'), jn = A('joins');
+L3.sheet(110, 650, 120, 90, ss - 0.3, { w: 5 });
+WB.text('spreadsheets', 170, 760, ss + 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(236, 695, 276, 695, ow - 0.1, 0.2, { w: 5, head: 14 });
+WB.rect(282, 645, 180, 100, ow - 0.1, 0.4, { w: 7 }); WB.text('fetch', 372, 668, ow + 0.1, { align: 'center', size: 44 });
+WB.arrow(466, 695, 506, 695, A('clean', 30) - 0.2, 0.2, { w: 5, head: 14 });
+WB.rect(512, 645, 180, 100, A('clean', 30) - 0.2, 0.4, { w: 7 }); WB.text('clean', 602, 668, A('clean', 30), { align: 'center', size: 44 });
+WB.arrow(660, 640, LN.qx(1) + LN.qw / 2, LN.qy + LN.qh + 10, jn - 0.3, 0.5, { w: 7, head: 22, color: ac });
+WB.text('same line', 830, 560, jn + 0.3, { size: 44 });
+// messages: steady through pipes 0, 1 and 3; pipe 2 fills while embed is slow
+const TG = WB.group(), FL = [];
+[0, 1, 2, 3].forEach((i) => [0, 1].forEach((k) => (i === 2 || k === 0) && FL.push({ i, k, g: SC.ticket(TG, { w: 26, h: 34 }) })));
+MARK.T = T; const MK = WB.group();
+MARK.hl(LN.qx(1) - 30, LN.y - 20, LN.qw + 60, LN.h + 40, A('line.') + 0.1, { hold: 0.5, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const lv = level(t), h = 322 * lv, y0 = LN.qy + LN.qh + 24;
+  col.setAttribute('y', y0 + 322 - h); col.setAttribute('height', h); col.style.opacity = 0.5 * prog(t, A('queue') - 0.1, 0.4);
+  FL.forEach(({ i, k, g }) => { const slow = i === 3 ? (t > sl && t < dr ? 0.35 : 1) : 1, per = 1.6 / slow;
+    const ph = ((t + 10) / per + k / 2 + i * 0.3) % 1, x = LN.qx(i) + 18 + ph * (LN.qw - 36);
+    let op = Math.min(1, ph / 0.15, (1 - ph) / 0.15);
+    if (i === 2) { const full = prog(t, gr - 0.4, 0.4) * (1 - prog(t, A('later.'), 0.4)); SC.place(g, full ? LN.qx(2) + 28 + k * 40 : x, LN.my, full ? 1 : op); return; }
+    SC.place(g, x, LN.my, op); });
+} });
+</script></body></html>

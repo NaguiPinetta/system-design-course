@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s02: not precision (a fine ruler, crossed) but the order of magnitude (10, 1,000, 1,000,000; GB or TB).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu;
+// a ruler with very fine marks, under a magnifier: precision
+const R = SC.layer(), g0 = A('goal') - 0.3;
+WB.rect(460, 400, 1000, 130, g0, 0.6, R.o({ w: 7 }));
+for (let k = 1; k < 50; k++) WB.line(460 + k * 20, 400, 460 + k * 20, 400 + (k % 10 === 0 ? 70 : k % 5 === 0 ? 50 : 30), g0 + 0.4 + k * 0.016, 0.1, R.o({ w: k % 5 === 0 ? 4 : 3 }));
+WB.circle(1240, 420, 90, A('precision.') - 0.6, 0.45, R.o({ w: 7 }));
+WB.line(1304, 484, 1380, 560, A('precision.') - 0.2, 0.2, R.o({ w: 11 }));
+R.text('precision', 960, 600, A('precision.') - 0.2, { align: 'center', size: 52 });
+DRAW.cross(960, 465, 150, A('precision.') + 0.6, R.o({ w: 10 }));
+// the order of magnitude
+const om = A('order');
+const H = WB.text('order of magnitude', 960, 70, om - 0.1, { align: 'center', size: 80, cps: 20 });
+SC.ring(H, A('magnitude.') + 0.5, { color: 'var(--accent)', dur: 0.7 });
+// three squares, each much bigger than the last
+const S = SC.layer(), B = 840;
+const sq = [[A('ten,'), 360, 60, 'about 10'], [A('thousand,'), 860, 190, 'about 1,000'], [A('million?'), 1460, 420, 'about 1,000,000']];
+sq.forEach(([t0, cx, s, lab], i) => {
+  WB.rect(cx - s / 2, B - s, s, s, t0 - 0.3, 0.5, S.o({ w: 6 }));
+  WB.fill(cx - s / 2 + 4, B - s + 4, s - 8, s - 8, t0 + 0.1, 0.5, 'var(--tint)', { opacity: 0.12 + i * 0.08, parent: S.g });
+  S.text(lab, cx, i === 2 ? B - s - 70 : 330, t0 - 0.1, { align: 'center', size: 50 });
+});
+// grid inside the big square hints at "many small ones"
+for (let k = 1; k < 7; k++) { WB.line(1250 + k * 60, 424, 1250 + k * 60, 836, A('million?') + 0.4 + k * 0.05, 0.2, S.o({ w: 3, color: mu })); WB.line(1254, 420 + k * 60, 1666, 420 + k * 60, A('million?') + 0.4 + k * 0.05, 0.2, S.o({ w: 3, color: mu })); }
+// a few gigabytes, or a few terabytes?
+const G = SC.layer(), gb = A('gigabytes,'), tb = A('terabytes?');
+DRAW.db(560, 640, 130, 90, A('storage') - 0.1, G.o({ w: 6 }));
+G.text('a few GB', 560, 780, gb - 0.1, { align: 'center', size: 52 });
+DRAW.db(1300, 310, 420, 390, A('few', 29) - 0.3, G.o({ w: 7 }));
+G.text('a few TB', 1300, 760, tb - 0.1, { align: 'center', size: 52 });
+G.text('or', 900, 600, A('or', 28) - 0.1, { align: 'center', size: 60, color: mu });
+G.text('?', 1580, 220, tb + 0.7, { size: 120, dur: 0.2 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  R.set(1 - prog(t, om - 0.5, 0.5, 'inOutCubic'));
+  S.set(1 - prog(t, A('Is', 23) - 0.4, 0.5, 'inOutCubic'));
+}});
+</script></body></html>

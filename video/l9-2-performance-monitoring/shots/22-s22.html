@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s22: what goes into the design document: steps to time, targets, and what "too old" means.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(221);
+const T = NARR.words('s22').duration, mu = 'var(--muted)';
+// the design document
+const X = 360, Y = 110, W = 1200, H = 760, C = 80, d0 = A('design');
+WB.poly([[X, Y], [X + W - C, Y], [X + W, Y + C], [X + W, Y + H], [X, Y + H], [X, Y]], 0.3, 0.8, { w: 7, amp: 1.5 });
+WB.poly([[X + W - C, Y], [X + W - C, Y + C], [X + W, Y + C]], 0.9, 0.25, { w: 5 });
+WB.text('design document', 960, Y + 40, d0 - 0.2, { align: 'center', size: 60 });
+WB.line(720, Y + 124, 1200, Y + 124, A('document,') + 0.2, 0.5, { w: 5, color: mu });
+const R = [300, 480, 660], BX = 450, TX = 540;
+const row = (i, t0) => WB.rect(BX, R[i] + 6, 52, 52, t0 - 0.3, 0.35, { w: 5 });
+// 1. the steps you'll time
+const st = A('steps');
+row(0, st); WB.text('steps you\'ll time', TX, R[0], st, { size: 52 });
+const hand = S.stopwatch(952, R[0] + 34, 34, A('time,') - 0.3, { w: 5 });
+const SXs = [1000, 1120, 1226, 1336, 1428]; ['access', 'embed', 'search', 'fetch', 'model'].forEach((n, k) => WB.text(n, SXs[k], R[0] + 12, A('time,') + k * 0.12, { size: 36, color: mu }));
+// 2. proposed targets: the whole answer and the first words
+const pt = A('proposed');
+row(1, pt); WB.text('targets', TX, R[1], pt, { size: 52 });
+WB.text('whole answer: ?', 760, R[1] + 4, A('whole') - 0.1, { size: 46 });
+WB.text('first words: ?', 1120, R[1] + 4, A('first') - 0.1, { size: 46, cls: 'accent' });
+// 3. what "too old" means for the oldest job
+const to = A('too');
+row(2, to); WB.text('too old = ?', TX, R[2], to - 0.1, { size: 52 });
+WB.text('for the oldest job', 850, R[2] + 6, A('oldest') - 0.2, { size: 44, color: mu });
+// ticks as each lands
+[[0, A('time,') + 0.6], [1, A('words,') + 0.4], [2, A('job.') + 0.4]].forEach(([i, t0]) => DRAW.tick(BX + 6, R[i] + 26, t0, { w: 7 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(BX - 20, R[2] - 40, 1020, 160, A('means') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(BX - 20, R[0] - 10, 1020, 90, st - 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(BX - 20, R[2] - 10, 1020, 90, A('job.') + 0.5, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - A('time,')) * 120) % 360} 952 ${R[0] + 34})`);
+}});
+</script></body></html>

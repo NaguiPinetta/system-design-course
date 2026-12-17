@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s16 (continues s15): our pipeline is eventually consistent by nature. A change travels fetched, cleaned,
+// chunked, embedded, indexed; every step takes time; the question is how long the lag is, and where we need more.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s16').duration, mu = S3.mu;
+const PARTS = ['docLabel', 'sources', 'collect', 'clean', 'chunk', 'embed', 'index', 'vec', 'qLabel', 'retrieve', 'ask', 'answer', 'ret'];
+const S = STRIP.make(STRIP.before(PARTS));
+// end state of s15: the three patterns and a question mark (weak, strong and "?" leave)
+const XS = [560, 960, 1360], kinds = ['rumour', 'news', 'meet'], names = ['weak', 'eventual', 'strong'];
+const PG = XS.map(() => S3.layer());
+XS.forEach((x, i) => { S3.ICON[kinds[i]](x, 680, -3, { s: 1, parent: PG[i].g });
+  PG[i].text(names[i], x, 770, -3, { align: 'center', size: 44 }); });
+const QM = WB.text('?', 1600, 660, -3, { align: 'center', size: 120 });
+const lv = A('First,') - 0.2;
+// eventually consistent, by nature
+const ev = A('eventually');
+WB.circle(960, 715, 205, ev - 0.2, 0.7, { ry: 142, w: 7, amp: 4 });
+WB.text('by nature', 1190, 700, A('nature.') - 0.2, { size: 44, color: mu });
+// a change travels down the document path; each step tints as it passes
+const NS = 'http://www.w3.org/2000/svg', dot = document.createElementNS(NS, 'circle');
+dot.setAttribute('r', 16); dot.setAttribute('fill', 'var(--accent)'); WB.group().appendChild(dot);
+const stops = [['sources', 150, 176, A('change') - 0.1], ['collect', 376, 176, A('fetched,') - 0.2], ['clean', 602, 176, A('cleaned,') - 0.2],
+  ['chunk', 828, 176, A('chunked,') - 0.2], ['embed', 1054, 176, A('embedded') - 0.2], ['index', 1300, 280, A('indexed.') - 0.2]];
+stops.slice(1).forEach(([n, , , t]) => S.tint(n, t + 0.2, { opacity: 0.22 }));
+WB.text('change', 150, 110, A('change') + 0.1, { align: 'center', size: 40, cls: 'accent' });
+// every step takes time: a small clock under each step
+const cks = [];
+[376, 602, 828, 1054, 1300].forEach((x, k) => { const t0 = A('Every') - 0.2 + k * 0.25;
+  WB.circle(x, 392, 26, t0, 0.3, { w: 5 }); const g = WB.group(); WB.line(x, 392, x, 374, t0 + 0.25, 0.12, { w: 5, parent: g }); cks.push([g, x, t0]); });
+// the lag: a bracket under the whole document path; how long?
+const lg = A('lag.', 0);
+WB.path('M90 440 L90 462 L1400 462 L1400 440', A('isn\'t') - 0.2, 0.7, { w: 6 });
+const LAG = S3.swap(745, 478, ['lag', 'how long?'], lg - 0.1, 'lag', { size: 50 });
+LAG.at(A('how') - 0.1, 'how long?');
+// where we need something stronger
+const wh = A('where');
+S3.ICON.meet(1640, 680, wh - 0.2, { s: 1 });
+WB.text('stronger?', 1640, 770, A('stronger.') - 0.3, { align: 'center', size: 44 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-28 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(1420, 520, 440, 380, A('need'), { opacity: 0.3 });   // where we need something stronger
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const f = 1 - prog(t, lv, 0.5, 'inOutCubic');
+  PG[0].set(f); PG[2].set(f); QM.style.opacity = f;
+  // the dot: appears at the source, then hops from step to step
+  let x = stops[0][1], y = stops[0][2];
+  for (let k = 1; k < stops.length; k++) { const p = prog(t, stops[k][3], 0.4, 'inOutCubic');
+    x += (stops[k][1] - x) * p; y += (stops[k][2] - y) * p; }
+  dot.setAttribute('cx', x.toFixed(1)); dot.setAttribute('cy', y.toFixed(1));
+  dot.style.opacity = prog(t, stops[0][3], 0.3);
+  cks.forEach(([g, cx, t0]) => g.setAttribute('transform', `rotate(${(200 * prog(t, t0 + 0.4, 3, 'linear')).toFixed(1)} ${cx} 392)`));
+  LAG.apply(t);
+}});
+</script></body></html>

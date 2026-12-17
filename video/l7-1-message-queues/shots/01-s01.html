@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the order rail in a busy kitchen. The rail sits where the queue box will sit later. Two tickets
+// already hang there; a waiter clips a third and walks back to the tables; each cook takes the next ticket.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = SC.mu, K = SC.K;
+const F = SC.fader();
+const kb = SC.kitchen(F, { rail: 0.2, railLabel: A('rail') - 0.1, room: A('busy') - 0.1, stove: A('restaurant') - 0.1, cooks: A('kitchen.') - 0.2, waiter: A('Waiters') - 0.3 });
+// tickets: two hang already (busy), the waiter clips a third
+const TK = WB.group();
+const tk = [0, 1, 2].map(() => SC.ticket(TK));
+const cl = A('clip'), arr2 = cl + 0.9;
+const msgs = [{ arr: A('busy') + 0.1, leave: A('take') }, { arr: A('busy') + 0.5, leave: A('free') - 0.2 }, { arr: arr2, leave: Infinity }];
+const qs = SC.qsim(msgs, { cy: SC.railY, entry: 560 });
+const [wx, wy] = K.waiter, hand = [wx + 90, wy - 130];
+const walk0 = A('walk'), walk1 = A('tables.') + 0.2;
+const COOK = K.cooks.map(([x, y]) => [x - 80, y - 130]), POT = [1745, 590];
+// a light tint on the thing the voice names (keeps the board moving)
+MARK.T = T; const MK = WB.group();
+MARK.hl(K.cooks[0][0] - 110, 600, 400, 230, A('Cooks') - 0.2, { hold: 0.8, parent: MK });
+MARK.hl(K.cooks[1][0] - 90, 600, 200, 230, A('free') - 0.1, { hold: 1.0, parent: MK });
+MARK.hl(560, 340, 800, 200, A('rail', 14) - 0.1, { hold: 0.7, parent: MK });
+// steam rises from the pot while the cooks work
+const steam = WB.group();
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  SC.shift(kb.W, -110 * prog(t, walk0, walk1 - walk0, 'inOutCubic'), 0);
+  tk.forEach((g, i) => {
+    const m = msgs[i], q = qs(i, t);
+    if (i === 2 && t < arr2) {   // in the waiter's hand, then up onto the rail
+      if (t < cl - 0.4) return SC.place(g, 0, 0, 0);
+      const p = prog(t, cl, arr2 - cl, 'inOutCubic'), [x, y] = SC.arcAt(hand[0], hand[1], 560, SC.railY, -260, p);
+      return SC.place(g, x, y, Math.min(1, (t - cl + 0.4) / 0.3), 0.8 + 0.2 * p);
+    }
+    if (!q.out) return SC.place(g, q.x, q.y, q.op);
+    const c = COOK[i], p = prog(t, m.leave, 0.8, 'inOutCubic'), p2 = prog(t, m.leave + 1.6, 0.7, 'inOutCubic');
+    const x = q.x + (c[0] - q.x) * p + (POT[0] - c[0]) * p2, y = q.y + (c[1] - q.y) * p + (POT[1] - c[1]) * p2;
+    SC.place(g, x, y, 1 - p2, 1 - 0.3 * p - 0.4 * p2);
+  });
+}});
+</script></body></html>

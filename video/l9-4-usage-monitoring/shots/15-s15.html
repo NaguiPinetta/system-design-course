@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: embedding is much cheaper (example price): re-embedding everything costs about four hours of questions.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = L94.mu;
+L94.badge('cost', 0.1);
+WB.text('made-up prices', 1640, 70, 0.3, { align: 'center', size: 40, color: mu });
+WB.rect(1490, 64, 300, 70, 0.5, 0.4, { w: 4, color: mu });
+// embedding is much cheaper than the model
+const em = Math.min(0.4, A('Embedding') - 0.2), ch = A('cheaper.');
+L94.axes(180, 200, 500, 420, em, { w: 5, color: mu });
+L94.bar(240, 620, 130, 380, em + 0.3, { w: 6, op: 0.3 });
+WB.text('model', 305, 640, em + 0.5, { align: 'center', size: 44, color: mu });
+L94.bar(470, 620, 130, 26, ch - 0.3, { w: 6, op: 0.6, fillColor: 'var(--accent)' });
+WB.text('embedding', 535, 640, A('Embedding') + 0.1, { align: 'center', size: 44 });
+WB.text('example: 10¢ per million tokens', 430, 740, A('example') - 0.1, { align: 'center', size: 42, color: mu, cps: 26 });
+// re-embedding all fifty thousand documents: about thirteen dollars
+const re = A('re-embedding'), fi = A('fifty'), ct = A('costs');
+DRAW.docs(820, 270, 100, 124, 3, re - 0.2, { w: 5 });
+WB.text('50,000 documents', 900, 430, fi - 0.1, { align: 'center', size: 44 });
+WB.arrow(980, 320, 1100, 320, A('documents') + 0.1, 0.35, { w: 6, head: 20 });
+DRAW.box(1120, 270, 220, 100, '', A('documents') + 0.3, { w: 6 });
+WB.text('embed', 1230, 292, A('documents') + 0.5, { align: 'center', size: 44 });
+WB.arrow(1360, 320, 1480, 320, ct - 0.2, 0.35, { w: 6, head: 20 });
+WB.text('≈ $13', 1640, 270, A('thirteen') - 0.1, { align: 'center', size: 80, cps: 12 });
+// about what four hours of questions cost
+const fh = A('four'), qs = A('questions');
+WB.text('≈', 1640, 400, A('About', 20) - 0.1, { align: 'center', size: 72, dur: 0.2 });
+DRAW.clock(1640, 640, 90, fh - 0.3, { w: 6 });
+WB.path(WB.roughD([...Array(13)].map((_, k) => { const a = -Math.PI / 2 + k * (Math.PI * 2 / 3) / 12; return [1640 + 90 * Math.cos(a) * 0.98, 640 + 90 * Math.sin(a) * 0.98]; }), 0.6), fh + 0.2, 0.6, { w: 9, color: 'var(--accent)' });
+WB.text('four hours', 1250, 570, fh - 0.1, { align: 'center', size: 52 });
+WB.text('of questions', 1250, 650, qs - 0.1, { align: 'center', size: 44, color: mu });
+L94.bubble(1160, 740, 90, 56, qs, { w: 4, text: '?', size: 36 }); L94.bubble(1270, 750, 90, 56, qs + 0.15, { w: 4, text: '?', size: 36 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(460, 560, 150, 80, ch + 0.3, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(150, 730, 560, 70, A('example') + 1.0, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(1540, 540, 200, 200, qs + 0.5, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(1500, 250, 280, 130, A('dollars.') + 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

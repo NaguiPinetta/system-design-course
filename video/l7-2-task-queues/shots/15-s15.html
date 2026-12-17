@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: the task that takes hours. A worker runs "rebuild this whole source": a long bar grows for hours; a crash
+// near the end (lightning) loses everything (the bar is crossed out), and the worker was stuck the whole time. The
+// better design: one short task lists the documents, then drops one small task per document into the bulk lane.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+MARK.T = T;
+const F = SC.fader();
+const outA = A('better') - 0.4;
+const PA = F.group(outA, 0);
+PA.text('watch out', 160, 66, A('watch') - 0.1, { size: 60 });
+SC.warn(470, 110, 0.6, A('kind') - 0.2, PA.o({ w: 5 }));
+const sl = SC.worker(150, 360, 300, 130, 1, A('one', 4) - 0.2, PA.o({ w: 6 }));
+PA.text('worker', 300, 508, A('one', 4), { align: 'center', size: 44 });
+const WC = SC.chip(PA.g, 1.8);
+const hr = A('hours.');
+const hand = SC.clock(1000, 230, 56, hr - 0.4, { w: 6, h: 120, m: 0, parent: PA.g });
+PA.text('hours', 1090, 200, hr, { size: 52 });
+PA.text('rebuild this whole source', 520, 316, A('“rebuild') - 0.1, { size: 44 });
+const bar = document.createElementNS(NS, 'rect'); bar.setAttribute('x', 520); bar.setAttribute('y', 395); bar.setAttribute('height', 60); bar.setAttribute('rx', 6);
+bar.setAttribute('fill', 'var(--tint)'); bar.setAttribute('stroke', 'var(--ink)'); bar.setAttribute('stroke-width', 5); bar.style.fillOpacity = 0.3; PA.g.appendChild(bar);
+const bs = A('takes') - 0.2, cr = A('crash');
+WB.poly([[1600, 340], [1570, 410], [1610, 420], [1575, 500]], cr - 0.2, 0.3, PA.o({ w: 8, color: 'var(--accent)', amp: 0.3 }));
+PA.text('crash', 1650, 330, cr, { size: 48, cls: 'accent' });
+const lo = A('loses');
+WB.line(530, 425, 1560, 425, lo - 0.1, 0.6, PA.o({ w: 8 }));
+PA.text('everything lost', 1040, 480, A('everything,') - 0.1, { align: 'center', size: 44 });
+const stk = A('stuck');
+const gl = SC.glow(142, 352, 316, 146, PA.g);
+PA.text('stuck', 300, 600, stk - 0.1, { align: 'center', size: 48 });
+// ---- the better design
+const bt = A('better');
+WB.text('the better design', 160, 66, bt, { size: 60 });
+const sp = A('splits');
+const ls = A('design') - 0.1;
+SC.ticket(150, 260, 470, 170, ls, { w: 6, gear: true });
+WB.text('list documents', 230, 300, A('lists') - 0.1, { size: 46 });
+WB.text('one short task', 385, 460, A('short') - 0.1, { align: 'center', size: 42, color: mu });
+const LX = 760, LY = 560, LW = 1000, LH = 100;
+SC.queue(LX, LY, LW, LH, 1, sp - 0.2, { w: 6 });
+WB.text('bulk lane', LX + LW / 2, LY + LH + 14, A('bulk') - 0.1, { align: 'center', size: 46 });
+const dr = A('drops');
+WB.text('one per document', 1260, 400, A('per') - 0.2, { align: 'center', size: 46 });
+const N = 17, DC = [...Array(N)].map(() => SC.chip(WB.group(), 1.0));
+SC.arc(630, 340, LX + 60, LY - 10, -60, dr - 0.3, 0.6, { w: 4, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  SC.place(WC, sl[0][0], sl[0][1], prog(t, A('one', 4), 0.3) * (1 - prog(t, outA, 0.6)));
+  const w = 1080 * prog(t, bs, cr - bs, 'linear');
+  bar.setAttribute('width', Math.max(1, w)); bar.style.opacity = t > bs ? 1 : 0;
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - hr) * 200).toFixed(1)} 1000 230)`);
+  gl.style.opacity = 0.35 * prog(t, stk - 0.2, 0.4) * (0.8 + 0.2 * Math.sin(t * 4));
+  DC.forEach((g, k) => { const s = dr + k * 0.2, p = prog(t, s, 0.7, 'inOutQuad');
+    const [x, y] = SC.arcAt(630, 340, LX + LW - 30 - k * 56, LY + LH / 2, -90, p); SC.place(g, x, y, t > s ? 1 : 0); });
+}});
+</script></body></html>

@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(119);
+const T = NARR.words('s19').duration, mu = 'var(--muted)';
+const wh = A('waits');
+WB.text('who waits for whom', 960, 50, A('who') - 0.1, { align: 'center', size: 64 });
+WB.line(680, 136, 1240, 136, A('whom') + 0.2, 0.5, { w: 5, color: mu });
+// part 1: write down who is the client of whom (the pipeline again)
+const P = S.layer();
+S.pipeParts({ chat: 0.3, ret: 0.7, idx: 1.1, mdl: 1.4 }, P);
+const H = S.HOPS, cw = A('client');
+[0, 1, 3].forEach((k, i) => WB.arrow(...H[k][0], ...H[k][1], A('Writing') + 0.6 + i * 0.3, 0.4, P.o({ w: 5, head: 18 })));
+P.text('client of', 560, 340, cw - 0.1, { align: 'center', size: 40, color: mu });
+P.text('client of', 1250, 210, cw + 0.3, { align: 'center', size: 40, color: mu });
+P.text('client of', 1270, 590, cw + 0.6, { align: 'center', size: 40, color: mu });
+// ... also shows who waits for whom: an hourglass on each one that asks
+S.hourglass(230, 270, 0.6, wh - 0.2, P.o({ w: 5 }));
+S.hourglass(920, 296, 0.6, wh + 0.2, P.o({ w: 5 }));
+// part 2: a part that waits on many others is only as fast as the slowest
+const Q = S.layer(), pt = A('part'), mn = A('many');
+DRAW.box(180, 400, 300, 130, 'waits', pt - 0.2, Q.o());
+S.hourglass(330, 330, 0.6, pt + 0.2, Q.o({ w: 5 }));
+const BY = [190, 410, 630], BL = [140, 300, 520];
+BY.forEach((y, i) => { WB.rect(960, y, 240, 100, mn - 0.3 + i * 0.25, 0.4, Q.o());
+  WB.arrow(486, 465, 950, y + 50, mn - 0.2 + i * 0.25, 0.35, Q.o({ w: 5, head: 18 })); });
+const bars = BY.map((y) => S.liveBar(1240, y + 22, 56, { parent: Q.g }));
+const bt = [A('others') - 0.3, A('others'), A('is', 20)];
+const sl = A('slowest');
+WB.rect(1236, BY[2] + 14, BL[2] + 8, 72, sl - 0.2, 0.5, Q.o({ w: 7, color: 'var(--accent)' }));
+Q.text('slowest', 1240 + BL[2] / 2 - 60, BY[2] + 94, sl, { align: 'center', size: 46, cls: 'accent' });
+// the waiting part's own time: as long as the slowest bar
+const own = S.liveBar(1240, 806, 56, { parent: Q.g, op: 0.25 });
+S.hourglass(1190, 834, 0.5, A('only') - 0.3, Q.o({ w: 5 }));
+WB.line(1240 + BL[2], 716, 1240 + BL[2], 872, A('fast', 20) - 0.2, 0.3, Q.o({ w: 4, color: mu }));
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(70, 240, 320, 340, A('shows')); H_(740, 780, 1120, 100, A('them.'));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  P.set(1 - prog(t, pt - 0.6, 0.5, 'inOutCubic'));
+  bars.forEach((b, i) => b.set(BL[i] * prog(t, bt[i], 0.6, 'outCubic'), t > bt[i]));
+  own.set(BL[2] * prog(t, A('only') - 0.1, 1.6, 'inOutCubic'), t > A('only') - 0.1);
+}});
+</script></body></html>

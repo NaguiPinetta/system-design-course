@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: the cleaning becomes a background job: a job box with a spinning gear. Nobody waits beside it.
+// Something starts it (left), it finishes later (tick), the result goes back to you (right).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, SC.from('s02', f));
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu, F = SC.fader(), B = SC.JB;
+MARK.T = T; const MK = WB.group();
+const BG = F.group();
+const at = { box: A('background') - 0.3, trig: A('Something') - 0.2, res: A('result') - 0.2, person: A('way') - 0.2 };
+const J = SC.jobBoard(at, { parent: BG.g }); J.els.forEach((e) => BG.k(e));
+// the cleaning (small washer) becomes the job
+const W = F.group(A('background') + 0.9, 0.0);
+const wspin = SC.washer(870, 350, 180, 200, 0.2, W.o({ w: 6 }));
+W.text('cleaning', 960, 566, 0.6, { align: 'center', size: 44 });
+const TI = F.group();
+DRAW.title('background job', A('background') - 0.1, { y: 60, size: 64 });
+// nobody waiting beside it
+const NW = F.group();
+const an = A('anyone');
+SC.person(1270, 830, an - 0.3, NW.o({ s: 0.8 }));
+SC.cross(1270, 750, 70, A('waiting') - 0.1, NW.o({ w: 8, color: 'var(--accent)' }));
+// finishes later
+const fi = A('finishes');
+SC.tick(1060, 300, fi, BG.o({ w: 8 }));
+BG.text('later', 1140, 270, A('later,') - 0.1, { size: 44, color: mu });
+// moving tokens: a start signal, then the result
+const sDot = SC.dot(BG.g, 14), rTok = SC.token(BG.g, 1.4, 'var(--ink)', true);
+const sd = A('starts', 14) + 0.1, rd = A('get') - 0.1;
+MARK.hl(B.px - 120, B.py - 230, 240, 260, A('you.') + 0.2, { hold: 1.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  J.spin(t > A('Work') ? (t - A('Work')) * 70 : 0);
+  wspin(t * 200);
+  // a start signal travels in, then a result travels out
+  if (t > sd && t < sd + 1.0) SC.placeDot(sDot, B.a1[0] + (B.a1[1] - 40 - B.a1[0]) * prog(t, sd, 0.9, 'inOutCubic'), B.by, 1); else sDot.style.opacity = 0;
+  SC.travel(rTok, t, rd, rd + 1.4, [B.a2[0] + 20, B.by - 60], [B.px - 110, B.py - 150]);
+}});
+</script></body></html>

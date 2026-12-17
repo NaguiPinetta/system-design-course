@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: by hash. key -> calculation -> a number that looks random (always the same for the same value) ->
+// picks the shard. Hashing the document id spreads records evenly; the price: one source's documents are scattered.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu, F = SC.fader();
+WB.text('by hash', 960, 46, 0.1, { align: 'center', size: 60, cps: 18 });
+// key -> calculation -> number
+SC.key(130, 290, 1.3, A('run') - 0.2, { w: 7 });
+const KL = F.group(A('Hashing') - 0.1, 0, 0.4);
+KL.text('key', 195, 340, A('key') - 0.1, { align: 'center', size: 42 });
+WB.arrow(300, 290, 520, 290, A('through') - 0.1, 0.35, { w: 6, head: 20 });
+SC.gear(620, 290, 66, A('calculation') - 0.3, { w: 7 });
+WB.text('calculation', 620, 390, A('calculation') + 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(720, 290, 880, 290, A('turns') - 0.1, 0.35, { w: 6, head: 20 });
+WB.rect(900, 230, 180, 120, A('number') - 0.3, 0.4, { w: 6 });
+const hs = WB.text('#', 990, 236, A('number') - 0.1, { align: 'center', size: 84, dur: 0.15 });
+WB.text('looks random', 990, 380, A('random,') - 0.2, { align: 'center', size: 40, color: mu });
+// always the same for the same value: a tick when the same key comes back
+const SM = F.group(A('price:') - 0.3, 0, 0.5);
+SM.text('same in, same out', 1450, 260, A('same', 23) - 0.3, { align: 'center', size: 44 });
+SC.tick(1700, 286, A('value.', 27) - 0.1, SM.o({ w: 8 }));
+// that number picks the shard
+const SX = [360, 760, 1160, 1560], SY = 560, DW = 220, DH = 140;
+const lv = SX.map((x) => SC.level(x, SY, null, { dw: DW, dh: DH, opacity: 0.4 }));
+SX.forEach((x, k) => DRAW.db(x, SY, DW, DH, A('That', 28) - 0.4 + k * 0.2, { w: 7 }));
+const PK = F.group(A('Hashing') - 0.2, 0, 0.4);
+WB.arrow(1090, 300, 1170, SY - 44, A('picks') - 0.1, 0.35, PK.o({ w: 6, head: 20 }));
+const gp = SC.glow(1052, SY - 10, 216, 170, PK.g, 10);
+// hashing the document id: records spread evenly
+const ha = A('Hashing');
+const DL = F.group();
+DL.text('document id', 195, 340, A('document') - 0.2, { align: 'center', size: 40 });
+SC.dashLine(250, SY + DH / 2 + 10, 1670, SY + DH / 2 + 10, A('evenly.') - 0.1, 0.9, { w: 4, color: mu });
+WB.text('even', 1760, SY + 40, A('evenly.') + 0.4, { align: 'center', size: 44 });
+// the price: one source's documents scattered on every shard
+const pr = A('price:');
+DRAW.docs(1600, 130, 60, 74, 3, A('documents', 44) - 0.4, { w: 5, color: 'var(--accent)' });
+const sl = WB.text('one source', 1650, 214, A('source') - 0.2, { align: 'center', size: 40 });
+const sdots = SX.map(() => SC.dot(null, 13, 'var(--accent)'));
+const rec = [...Array(8)].map(() => SC.dot(null, 10));
+// highlights on what the voice names (keep the frame moving)
+MARK.T = T;
+MARK.hl(890, 220, 200, 190, A('random,') - 0.1, { hold: 0.8 });
+MARK.hl(1230, 220, 500, 110, A('same', 23) - 0.1, { hold: 1.0 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // a value runs through: twice the same key gives the same number
+  hs.style.transform = `translateX(-50%) scale(${(1 + 0.25 * (Math.sin(Math.PI * prog(t, A('same', 23) - 0.1, 0.5, 'linear')) + Math.sin(Math.PI * prog(t, A('same', 26) - 0.1, 0.5, 'linear')))).toFixed(3)})`;
+  gp.style.opacity = 0.35 * prog(t, A('shard.') - 0.1, 0.4);
+  // records flow from the number into every shard in turn; levels rise evenly
+  rec.forEach((d, i) => { const p = ((t - ha) / 1.0 + i / 8) % 1, k = (Math.floor((t - ha) / 1.0 + i / 8) * 3 + i) % 4;
+    d.setAttribute('cx', 990 + (SX[k] - 990) * p); d.setAttribute('cy', 440 + (SY - 30 - 440) * p);
+    d.style.opacity = t > ha && t < pr - 0.2 ? 1 : 0; });
+  lv.forEach((r, k) => { r.style.opacity = 0.4 * prog(t, A('That', 28) + k * 0.2, 0.4); SC.lvl(r, 0.1 + 0.4 * prog(t, ha + 0.3, 3.2)); });
+  sdots.forEach((d, k) => { const t0 = A('of', 45) + k * 0.35, p = prog(t, t0, 0.8, 'inOutCubic'), x1 = SX[k] + 50 - k * 6, y1 = SY + 100;
+    d.setAttribute('cx', (1650 + (x1 - 1650) * p).toFixed(1)); d.setAttribute('cy', (210 + (y1 - 210) * p).toFixed(1)); d.style.opacity = t > t0 ? 1 : 0;
+    d.setAttribute('r', (13 * (1 + 0.35 * Math.sin(Math.PI * prog(t, A('everywhere.') + 0.6 + k * 0.3, 0.5, 'linear')))).toFixed(1)); });
+}});
+</script></body></html>

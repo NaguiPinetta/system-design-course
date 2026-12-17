@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: the fix. Each kind of data (left) gets a store that fits (right, empty dashed slots first), as the data
+// placement list says: logs to a log store, files to file storage, work to a queue, search data to the index. The
+// database stays for the records that need its guarantees (padlock).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu;
+const Y = [130, 300, 470, 640];
+const KINDS = [['logs', 'logs'], ['files', 'files'], ['queue', 'work'], ['search', 'search data']];
+KINDS.forEach(([k, lab], i) => { SC.kind(k, 250, Y[i], 0.2 + i * 0.25, { w: 5 }); WB.text(lab, 250, Y[i] + 100, 0.5 + i * 0.25, { align: 'center', size: 38, color: mu }); });
+// a store that fits: empty slots
+const fi = A('fits');
+Y.forEach((y, i) => SC.dashRect(960, y - 10, 190, 120, fi - 0.6 + i * 0.15, 0.6, { w: 3, color: mu, dash: 14, gap: 12 }));
+// the data placement list (module five)
+const pl = A('placement');
+WB.rect(1590, 140, 200, 240, A("That's") - 0.1, 0.5, { w: 6 });
+WB.rect(1650, 122, 80, 34, A("That's") + 0.3, 0.25, { w: 5 });
+[0, 1, 2, 3].forEach((k) => { DRAW.tick(1612, 190 + k * 46, pl + 0.2 + k * 0.12, { w: 4 }); WB.line(1665, 205 + k * 46, 1760, 205 + k * 46, pl + 0.25 + k * 0.12, 0.15, { w: 4, color: mu }); });
+WB.text('placement list', 1690, 395, A('list') - 0.1, { align: 'center', size: 40 });
+WB.text('module 5', 1690, 450, A('five') - 0.1, { align: 'center', size: 38, color: mu });
+// pairings
+const at = [A('Logs'), A('Files'), A('Work'), A('Search')];
+const STORE = ['log store', 'file storage', 'queue', 'index'];
+at.forEach((t0, i) => { const y = Y[i] + 48;
+  WB.arrow(390, y, 940, y, t0 - 0.1, 0.5, { w: 5, head: 20 });
+  WB.text(STORE[i], 1180, y - 30, t0 + 0.6, { size: 44 }); });
+// log store: a cylinder with lines
+DRAW.db(1055, Y[0] + 10, 120, 62, at[0] + 0.3, { w: 5 });
+// file storage: a cabinet with drawers
+WB.rect(1000, Y[1] + 5, 110, 100, at[1] + 0.3, 0.35, { w: 5 });
+[0, 1].forEach((k) => { WB.line(1000, Y[1] + 38 + k * 33, 1110, Y[1] + 38 + k * 33, at[1] + 0.55 + k * 0.08, 0.1, { w: 4 });
+  WB.line(1045, Y[1] + 22 + k * 33, 1065, Y[1] + 22 + k * 33, at[1] + 0.6 + k * 0.08, 0.08, { w: 4 }); });
+WB.line(1045, Y[1] + 88, 1065, Y[1] + 88, at[1] + 0.75, 0.08, { w: 4 });
+// queue
+SC.queue(985, Y[2] + 25, 140, 54, 4, at[2] + 0.3, { w: 5 });
+// index: the small tree from s07
+const N = [[990, Y[3] + 50], [1050, Y[3] + 20], [1050, Y[3] + 80], [1110, Y[3] + 5], [1110, Y[3] + 40], [1110, Y[3] + 95]];
+[[0, 1], [0, 2], [1, 3], [1, 4], [2, 5]].forEach(([a, b], k) => WB.line(...N[a], ...N[b], at[3] + 0.3 + k * 0.06, 0.12, { w: 4 }));
+N.forEach(([x, y], k) => WB.circle(x, y, 9, at[3] + 0.35 + k * 0.06, 0.1, { w: 4 }));
+// keep the database for the records
+const kp = A('Keep');
+DRAW.db(1690, 595, 200, 140, kp - 0.1, { w: 7 });
+WB.text('records', 1690, 790, A('records') - 0.1, { align: 'center', size: 44 });
+SC.padlock(1690, 685, 0.75, A('guarantees.') - 0.3, { w: 5, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1570, 550, 240, 300, A('guarantees.') + 0.3, { hold: 1.2, parent: MK, opacity: 0.3 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

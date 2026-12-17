@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: traffic, how much is asked of the system, each in its own unit.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = 'var(--muted)';
+const ST = S.strip(0.3), K = 1;
+WB.fill(S.SIG.x[K] - 54, 66, 300, 96, 0.6, 0.4, 'var(--tint)', { opacity: 0.3 });
+// the system, with requests streaming in
+const as = A('asked'), sy = A('system,');
+WB.rect(1100, 280, 300, 180, A('How') - 0.2, 0.5, { w: 7 });
+WB.text('system', 1250, 340, A('How') + 0.2, { align: 'center', size: 48 });
+WB.line(240, 370, 1080, 370, as - 0.3, 0.6, { w: 4, color: mu });
+WB.poly([[1060, 352], [1084, 370], [1060, 388]], as + 0.3, 0.15, { w: 4, color: mu, amp: 0.4 });
+const DOTS = [...Array(9)].map(() => S.dot(0, 370, 13, null));
+WB.text('how much?', 660, 270, A('much') - 0.1, { align: 'center', size: 48 });
+DRAW.person(160, 450, A('asked') - 0.6, { s: 0.7, w: 6 });
+// its own unit: three meters
+const ou = A('own');
+WB.line(300, 560, 1620, 560, ou - 0.2, 0.6, { w: 4, color: mu });
+const qm = A('Questions'), dm = A('Documents'), tm = A('Tokens');
+S.bubble(330, 600, 140, 90, qm - 0.3, { w: 6, d: 0.5 });
+WB.text('?', 400, 610, qm, { align: 'center', size: 56, dur: 0.15 });
+WB.text('questions', 400, 740, qm - 0.05, { align: 'center', size: 44 });
+WB.text('per minute', 400, 794, A('minute.') - 0.2, { align: 'center', size: 40, color: mu });
+DRAW.doc(905, 596, 110, 130, dm - 0.3, { w: 6 });
+WB.text('documents', 960, 740, dm - 0.05, { align: 'center', size: 44 });
+WB.text('per hour', 960, 794, A('hour.') - 0.2, { align: 'center', size: 40, color: mu });
+WB.rect(1440, 610, 160, 100, tm - 0.4, 0.4, { w: 6 });
+WB.text('model', 1520, 630, tm - 0.1, { align: 'center', size: 40 });
+WB.text('tokens', 1520, 740, tm - 0.05, { align: 'center', size: 44 });
+WB.text('per minute', 1520, 794, A('minute', 20) - 0.2, { align: 'center', size: 40, color: mu });
+// tokens streaming into the model
+const TOK = [...Array(5)].map(() => S.dot(0, 660, 8, null));
+MARK.T = T; const MK = WB.group();
+MARK.hl(300, 590, 200, 260, qm - 0.1, { hold: 0.7, opacity: 0.35, parent: MK });
+MARK.hl(860, 590, 200, 260, dm - 0.1, { hold: 0.7, opacity: 0.35, parent: MK });
+MARK.hl(1420, 590, 200, 260, tm - 0.1, { hold: 0.7, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  ST.items.forEach((L, i) => L.set(i === K ? 1 : 1 - 0.65 * prog(t, 0.9, 0.5)));
+  ST.dials[K].set(0.5 + 0.1 * Math.sin(t * 3));
+  const on = prog(t, as, 0.4);
+  DOTS.forEach((d, k) => { const x = 240 + ((t * 260 + k * 95) % 840); d.setAttribute('cx', x.toFixed(1)); d.style.opacity = on * Math.min(1, (1060 - x) / 60); });
+  const on2 = prog(t, tm + 0.3, 0.3);
+  TOK.forEach((d, k) => { const x = 1300 + ((t * 120 + k * 28) % 140); d.setAttribute('cx', x.toFixed(1)); d.style.opacity = on2 * Math.min(1, (1436 - x) / 30); });
+}});
+</script></body></html>

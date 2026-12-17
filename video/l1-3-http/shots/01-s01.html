@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><style>#stage svg, #stage .wb-text { translate: 0 90px; }</style><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s01: chat window -> pipeline -> model, both conversations in the same language: HTTP.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = H.mu;
+const F = H.fader();
+// chat window
+const c0 = A('chat') - 0.2;
+const cw = H.chat(110, 330, 400, 280, c0);
+H.bubble(cw.x + 10, cw.y + 14, 230, 70, cw.x + 40, cw.y + 120, c0 + 0.6, { w: 5, dur: 0.4 });
+WB.line(cw.x + 34, cw.y + 50, cw.x + 200, cw.y + 50, c0 + 0.9, 0.3, { w: 4, color: mu });
+WB.text('chat window', 310, 630, c0 + 0.3, { align: 'center', size: 44 });
+// pipeline
+const p0 = A('pipeline', 6) - 0.2;
+DRAW.box(770, 380, 380, 160, 'pipeline', p0, { size: 50 });
+WB.fill(774, 384, 372, 152, A('or') - 0.1, 0.6, 'var(--tint)', { opacity: 0.3 });
+// question
+const q0 = A('question,') - 0.4;
+WB.arrow(520, 420, 760, 420, q0, 0.4, { w: 6, head: 20 });
+WB.text('?', 640, 434, q0 + 0.3, { align: 'center', size: 60, dur: 0.2 });
+// model
+const m0 = A('model') - 0.2;
+DRAW.cloud(1620, 450, m0, { r: 2.4, w: 7 });
+WB.text('model', 1620, 540, m0 + 0.4, { align: 'center', size: 48 });
+WB.arrow(1160, 420, 1470, 420, A('asks', 5) - 0.1, 0.4, { w: 6, head: 20 });
+WB.text('?', 1310, 434, A('asks', 5) + 0.2, { align: 'center', size: 60, dur: 0.2 });
+// answer back
+const a0 = A('answer,') - 0.2;
+WB.arrow(1470, 510, 1160, 510, a0, 0.4, { w: 6, head: 20 });
+DRAW.doc(1280, 540, 64, 80, a0 + 0.3, { w: 5, lines: 2 });
+// same language: two speech bubbles with the same scribble, then the name
+const s0 = A('speak') - 0.2;
+const B1 = F.group(A('HTTP.') - 0.3), B2 = F.group(A('HTTP.') - 0.3);
+H.bubble(520, 160, 240, 120, 640, 400, s0, { w: 6 });
+H.bubble(1190, 160, 240, 120, 1310, 400, s0 + 0.3, { w: 6 });
+const wave = (x, y, t, g) => WB.path(WB.roughD([...Array(9)].map((_, k) => [x + k * 20, y + 14 * Math.sin(k * 1.6)]), 0.6), t, 0.5, { w: 5, color: mu, parent: g });
+wave(560, 220, A('same') - 0.1, B1.g); wave(1230, 220, A('same') + 0.1, B2.g);
+const L1 = A('language.') - 0.1;
+WB.line(560, 254, 720, 254, L1, 0.3, { w: 4, color: mu, parent: B1.g }); WB.line(1230, 254, 1390, 254, L1 + 0.15, 0.3, { w: 4, color: mu, parent: B2.g });
+H.dashLine(770, 220, 1180, 220, A("It's") - 0.2, 0.6, { w: 4, color: mu, parent: B2.g });
+const h0 = A('HTTP.') - 0.1;
+WB.text('HTTP', 640, 176, h0, { align: 'center', size: 72, cls: 'accent', cps: 10 });
+WB.text('HTTP', 1310, 176, h0 + 0.3, { align: 'center', size: 72, cls: 'accent', cps: 10 });
+WB.poly([[600, 650], [600, 690], [1340, 690], [1340, 650]], h0 + 0.2, 0.6, { w: 5, color: mu, amp: 1 }); WB.line(970, 690, 970, 715, h0 + 0.7, 0.2, { w: 5, color: mu });
+WB.text('one language for both', 970, 722, h0 + 0.5, { align: 'center', size: 44, color: mu });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); } });
+</script></body></html>

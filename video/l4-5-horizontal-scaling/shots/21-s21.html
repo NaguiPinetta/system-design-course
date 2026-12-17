@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s21: next lesson. The application divided into parts, and the parts finding each other.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = SC.mu;
+WB.text('next', 960, 50, 0.1, { align: 'center', size: 72, cps: 12 });
+WB.arrow(1060, 100, 1160, 100, 0.5, 0.3, { w: 6, head: 20 });
+// the application, divided
+const ap = A('application');
+DRAW.box(160, 300, 560, 300, null, A('how') - 0.3, { w: 7 });
+WB.text('application', 440, 620, ap - 0.1, { align: 'center', size: 48 });
+const di = A('divide');
+SC.dashLine(350, 300, 350, 600, di - 0.2, 0.4, { w: 5, color: 'var(--accent)' });
+SC.dashLine(350, 440, 720, 440, di + 0.2, 0.4, { w: 5, color: 'var(--accent)' });
+WB.arrow(760, 450, 940, 450, A('into') - 0.3, 0.4, { w: 7, head: 24 });
+// the parts
+const pa = A('parts,');
+const P = [[1000, 200], [1480, 380], [1040, 600]];
+P.forEach(([x, y], k) => DRAW.box(x, y, 260, 110, 'part', pa - 0.3 + k * 0.25, { w: 6, size: 44 }));
+// find each other
+const fi = A('find');
+SC.dashLine(1260, 260, 1480, 420, fi - 0.3, 0.4, { w: 4 });
+SC.dashLine(1480, 470, 1300, 640, fi - 0.1, 0.4, { w: 4 });
+SC.dashLine(1130, 310, 1150, 600, fi + 0.1, 0.4, { w: 4 });
+WB.circle(1330, 450, 40, A('each') - 0.2, 0.4, { w: 6 });
+WB.line(1358, 478, 1400, 520, A('each') + 0.1, 0.2, { w: 8 });
+WB.text('?', 1330, 418, A('other.') - 0.2, { align: 'center', size: 48 });
+const gs = P.map(([x, y]) => SC.glow(x + 4, y + 4, 252, 102, WB.group()));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  gs.forEach((g, k) => (g.style.opacity = 0.3 * prog(t, A('other.') + 0.4 + k * 0.25, 0.4)));
+}});
+</script></body></html>

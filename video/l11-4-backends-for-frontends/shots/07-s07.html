@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s07: business rules stay out of a BFF (permission checks, how chunks are chosen, how answers are worded).
+// Copied into three backends they drift. A BFF reshapes, combines and trims; the core decides.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(707);
+const T = NARR.words('s07').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// small rule icons: 0 padlock, 1 chunks (one picked), 2 answer bubble
+function ruleIcon(k, x, y, s, t0, o) {
+  if (k === 0) SC.padlock(x, y + 8 * s, 0.8 * s, t0, o);
+  if (k === 1) { [-1, 0, 1].forEach((j) => WB.rect(x - 16 * s + j * 30 * s, y - 20 * s, 24 * s, 40 * s, t0 + (j + 1) * 0.1, 0.2, { ...o, w: 4 }));
+    SC.tick(x + 4 * s, y + 30 * s, t0 + 0.4, { ...o, w: 5, s: 0.6 * s }); }
+  if (k === 2) { SC.bubble(x - 38 * s, y - 26 * s, 76 * s, 44 * s, t0, { ...o, w: 5, dur: 0.35 });
+    WB.line(x - 24 * s, y - 4 * s, x + 24 * s, y - 4 * s, t0 + 0.3, 0.12, { ...o, w: 4, color: mu }); }
+}
+// ---- phase A: business rules live in the core, not in a BFF
+const PA = F.group(A('Put') - 0.5);
+WB.rect(140, 330, 440, 260, 0.2, 0.6, PA.o({ w: 7 }));
+PA.text('BFF', 360, 422, 0.6, { align: 'center', size: 56 });
+WB.rect(1120, 220, 660, 560, 0.5, 0.7, PA.o({ w: 7 }));
+PA.text('core', 1450, 234, 1.0, { align: 'center', size: 50 });
+PA.text('the rule', 360, 120, A('rule') - 0.1, { align: 'center', size: 64 });
+WB.line(240, 204, 480, 204, A('healthy.') - 0.3, 0.4, PA.o({ w: 5, color: mu }));
+PA.text('business rules', 1450, 300, A('Business') - 0.1, { align: 'center', size: 44, color: mu });
+SC.dashArrow(1100, 470, 600, 470, A('go') - 0.3, 0.6, PA.o({ w: 5, color: mu }));
+SC.cross(850, 470, 40, A('B') + 0.1, PA.o({ w: 9, color: 'var(--accent)' }));
+const RL = ['permission checks', 'chunk choice', 'answer wording'], RT = [A('Permission'), A('chunks'), A('answers')];
+RL.forEach((s, k) => { ruleIcon(k, 1220, 410 + k * 130, 1.2, RT[k] - 0.3, PA.o({ w: 6 })); PA.text(s, 1300, 386 + k * 130, RT[k], { size: 46 }); });
+// ---- phase B: written three times, they drift
+const PB = F.group(A('A', 40) - 0.5);
+const BX = [400, 960, 1520], DG = BX.map(() => { const g = WB.group(); PB.g.appendChild(g); return g; });
+const b0 = A('Put') - 0.1;
+BX.forEach((x, i) => { WB.rect(x - 210, 300, 420, 340, b0 + i * 0.25, 0.5, PB.o({ w: 7 })); PB.text('BFF', x, 316, b0 + 0.3 + i * 0.25, { align: 'center', size: 48 }); });
+const cp = [A('three') - 0.1, A('written'), A('three', 33)];
+BX.forEach((x, i) => [0, 1, 2].forEach((k) => ruleIcon(k, x - 110 + k * 110, 470, 1.1, cp[i] + k * 0.15, { w: 6, parent: DG[i] })));
+const dr = A('drift.') - 0.2;
+PB.text('≠', 680, 420, dr + 0.2, { align: 'center', size: 96 }); PB.text('≠', 1240, 420, dr + 0.4, { align: 'center', size: 96 });
+// ---- phase C: a BFF reshapes, combines, trims; the core decides
+const c0 = A('A', 40) - 0.2;
+WB.rect(120, 200, 760, 560, c0, 0.6, { w: 7 });
+WB.text('BFF', 500, 216, c0 + 0.3, { align: 'center', size: 56 });
+const rs = A('reshapes,') - 0.2, cb = A('combines') - 0.2, tr = A('trims.') - 0.2;
+WB.rect(180, 340, 60, 60, rs, 0.3, { w: 6 }); WB.arrow(260, 370, 340, 370, rs + 0.25, 0.25, { w: 5, head: 16 }); WB.circle(385, 370, 32, rs + 0.45, 0.3, { w: 6, amp: 0.8 });
+WB.text('reshape', 460, 336, rs + 0.1, { size: 48 });
+WB.arrow(180, 480, 300, 520, cb, 0.3, { w: 5, head: 16 }); WB.arrow(180, 560, 300, 524, cb + 0.1, 0.3, { w: 5, head: 16 }); WB.line(306, 522, 400, 522, cb + 0.35, 0.2, { w: 6 });
+WB.text('combine', 460, 488, cb + 0.1, { size: 48 });
+WB.line(180, 670, 290, 670, tr - 0.1, 0.25, { w: 8 }); SC.dashLine(306, 670, 410, 670, tr + 0.1, 0.25, { w: 5, color: mu, dash: 14, gap: 12 }); WB.line(298, 634, 298, 706, tr + 0.3, 0.15, { w: 5, color: mu });
+WB.text('trim', 460, 636, tr + 0.1, { size: 48 });
+const cd = A('core') - 0.2;
+WB.rect(1040, 200, 760, 560, cd, 0.6, { w: 7 });
+WB.text('core', 1420, 216, cd + 0.3, { align: 'center', size: 56 });
+WB.text('decides', 1420, 330, A('decides.') - 0.1, { align: 'center', size: 64 });
+SC.tick(1330, 480, A('decides.') + 0.3, { w: 10, s: 2.2, color: 'var(--accent)' });
+[0, 1, 2].forEach((k) => ruleIcon(k, 1240 + k * 180, 650, 1.2, A('decides.') + 0.7 + k * 0.25, { w: 6 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1130, 230, 640, 540, A('Business') - 0.4, { hold: 0.3, opacity: 0.15, parent: MK });
+MARK.hl(1050, 210, 740, 540, A('decides.') + 1.4, { hold: 0.5, opacity: 0.15, parent: MK });
+// holds
+[[A('B') + 0.4, 140, 330, 440, 260, 0.3], [A('Permission') + 0.3, 1130, 360, 640, 110, 0.3], [A('chunks') + 0.3, 1130, 490, 640, 110, 0.3],
+ [A('answers') + 0.3, 1130, 620, 640, 110, 0.3]].forEach(([t0, x, y, w, h, op]) => MARK.hl(x, y, w, h, t0, { hold: 0.3, opacity: op, parent: MK }));
+MARK.hl(130, 210, 740, 540, 17.5, { hold: 0.5, opacity: 0.16, parent: MK });   // build hold fix
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const p = prog(t, dr, 0.9, 'inOutCubic');
+  [[-9, -16, 20], [0, 0, 26], [11, 22, -12]].forEach(([a, dx, dy], i) => DG[i].setAttribute('transform', `translate(${(dx * p).toFixed(1)} ${(dy * p).toFixed(1)}) rotate(${(a * p).toFixed(2)} ${BX[i]} 470)`));
+} });
+</script></body></html>

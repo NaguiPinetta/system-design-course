@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: the design-document checklist. A sheet fills line by line (events and their subscribers, priority
+// levels, their targets, the rule against starving bulk work), each with a small sketch on the right and a tick.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(220);
+const T = NARR.words('s20').duration, mu = SC.mu, ac = 'var(--accent)';
+const dd = A('design');
+WB.poly([[200, 110], [1200, 110], [1260, 170], [1260, 870], [200, 870]], dd - 0.6, 0.7, { w: 7, closed: true });
+WB.poly([[1200, 110], [1200, 170], [1260, 170]], dd + 0.1, 0.2, { w: 5 });
+WB.text('your design document', 690, 140, dd - 0.1, { align: 'center', size: 56 });
+WB.line(440, 222, 940, 222, A('document,') + 0.2, 0.4, { w: 5, color: mu });
+const rows = [320, 460, 600, 740];
+const items = [['events + subscribers', A('events')], ['priority levels', A('priority')], ['their targets', A('targets,')], ['bulk never starves', A('rule')]];
+items.forEach(([s, t0], k) => { WB.text(s, 330, rows[k] - 30, t0 - 0.1, { size: 48 });
+  WB.rect(260, rows[k] - 22, 44, 44, t0 - 0.3, 0.25, { w: 5 }); });
+const tk = [A('subscribers,') + 0.2, A('levels,') + 0.2, A('targets,') + 0.4, A('starving.') + 0.3];
+tk.forEach((t0, k) => DRAW.tick(262, rows[k] - 6, t0, { w: 7 }));
+// sketches
+const ev = A('events'), sb = A('subscribers,');
+SC.topic(ev, { x: 1380, y: rows[0] - 40, w: 150, h: 80, label: false, d: 0.6 });
+[-40, 0, 40].forEach((dy, k) => { WB.arrow(1540, rows[0], 1650, rows[0] + dy, sb - 0.2 + 0.1 * k, 0.2, { w: 5, head: 14 });
+  WB.rect(1665, rows[0] + dy - 15, 60, 30, sb + 0.1 * k, 0.2, { w: 4 }); });
+const pl = A('priority');
+[-40, 0, 40].forEach((dy, k) => WB.rect(1380, rows[1] + dy - 15, 340, 30, pl + 0.15 * k, 0.3, { w: 4 }));
+const tg = A('targets,'), hc = SC.clock(1450, rows[2], 42, tg - 0.3, { w: 6 });
+WB.text('target', 1620, rows[2] - 28, tg + 0.1, { align: 'center', size: 42, color: mu });
+const rl = A('rule');
+WB.rect(1380, rows[3] - 25, 340, 50, rl, 0.35, { w: 5 });
+WB.line(1380 + 340 * 0.7, rows[3] - 25, 1380 + 340 * 0.7, rows[3] + 25, rl + 0.3, 0.12, { w: 5 });
+WB.fill(1384, rows[3] - 21, 340 * 0.7 - 8, 42, rl + 0.4, 0.3, 'var(--muted)', { opacity: 0.3 });
+WB.text('bulk', 1380 + 340 * 0.85, rows[3] + 34, A('bulk') - 0.1, { align: 'center', size: 40 });
+// a pen underline at the end
+MARK.T = T; const MK = WB.group();
+MARK.hl(250, rows[3] - 46, 760, 92, A('starving.') - 0.1, { hold: 0.7, opacity: 0.3, parent: MK });
+WB.line(330, rows[3] + 34, 760, rows[3] + 34, T - 1.6, 0.6, { w: 6, color: ac });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.spin(hc, 1450, rows[2], 90 * Math.max(0, t - tg));
+}});
+</script></body></html>

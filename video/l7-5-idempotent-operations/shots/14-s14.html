@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: the shield from s08 (idempotency) in the middle; four recovery tools around it (redelivery,
+// retries, re-run batch, nightly scan), each with an "again" arrow: they all repeat work. Then the team says
+// "just run it again" while the shield moves aside.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu;
+const F = SC.fader();
+// the shield (moves later)
+const SH = F.group(); const SX = 960, SY = 450;
+WB.path(`M${SX} ${SY - 130} L${SX + 110} ${SY - 95} L${SX + 110} ${SY + 10} Q${SX + 110} ${SY + 110} ${SX} ${SY + 150} Q${SX - 110} ${SY + 110} ${SX - 110} ${SY + 10} L${SX - 110} ${SY - 95} Z`, 0.2, 0.8, SH.o({ w: 8, color: 'var(--accent)' }));
+const sf = A('safe.');
+DRAW.tick(SX - 40, SY + 6, sf - 0.1, SH.o({ w: 10 }));
+SH.text('idempotency', SX, SY + 170, A('idempotency', 0) - 0.2, { align: 'center', size: 48 });
+// four recovery tools
+const fadeA = A('Idempotency', 10) - 0.4;
+const TA = F.group(fadeA, 0);
+const SPOKE = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+SPOKE.forEach(([dx, dy], k) => SC.dashLine(SX + dx * 150, SY + dy * 120, SX + dx * 330, SY + dy * 220, A('recovery') - 0.2 + k * 0.12, 0.4, TA.o({ w: 4, color: mu })));
+const P = (x, y) => [x, y];
+const pos = [P(420, 250), P(1500, 250), P(420, 680), P(1500, 680)];
+// redelivery: an envelope that comes back
+const rd = A('Redelivery,');
+SC.envD(360, 200, 130, 86, rd - 0.3, TA.o({ w: 6 }));
+SC.arc(520, 210, 340, 210, -90, rd, 0.5, TA.o({ w: 5 }));
+TA.text('redelivery', 425, 310, rd - 0.1, { align: 'center', size: 44 });
+// retries
+const rt = A('retries,');
+SC.again(1500, 240, 50, rt - 0.3, TA.o({ w: 7 }));
+TA.text('retries', 1500, 310, rt, { align: 'center', size: 44 });
+// re-run batch
+const rb = A('re-running');
+DRAW.docs(360, 600, 80, 100, 3, rb - 0.3, TA.o({ w: 5 }));
+TA.text('re-run batch', 425, 740, A('batch,') - 0.3, { align: 'center', size: 44 });
+// nightly scan
+const ns = A('nightly');
+WB.path('M1500 604 A50 50 0 1 0 1500 696 A62 62 0 0 1 1500 604 Z', ns - 0.2, 0.5, TA.o({ w: 6 }));
+SC.magnifier(1590, 660, 28, A('scan.') - 0.3, TA.o({ w: 5 }));
+TA.text('nightly scan', 1510, 740, A('scan.') - 0.1, { align: 'center', size: 44 });
+// they all repeat work
+const rpt = A('repeat');
+[[600, 200], [1640, 200], [600, 620], [1680, 600]].forEach(([x, y], k) => SC.again(x, y, 30, A('They') + k * 0.25, TA.o({ w: 5, color: mu })));
+TA.text('repeat work', SX, 80, rpt - 0.1, { align: 'center', size: 56 });
+// the team says it
+const tm = A('team');
+[340, 470, 600].forEach((x, k) => SC.person(x, 840, A('lets') - 0.2 + k * 0.2, { s: 1.1, w: 7 }));
+SC.bubble(640, 250, 720, 190, A('say:') - 0.3, { w: 6 });
+WB.text('just run it again', 1000, 300, A('just') - 0.1, { align: 'center', size: 64, cps: 18 });
+SC.again(1290, 610, 44, A('again.') - 0.2, { w: 6 });
+MARK.T = T;
+MARK.hl(650, 260, 700, 170, A('again.') + 0.4, { hold: 1.0 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the shield moves to the right as the team appears
+  const m = prog(t, fadeA + 0.2, 0.9, 'inOutCubic');
+  SC.shift(SH, m * (1560 - SX), m * (560 - SY));
+}});
+</script></body></html>

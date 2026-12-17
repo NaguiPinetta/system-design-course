@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: three common ways of service discovery, one column each. DNS: a caller asks DNS for a name and
+// gets addresses, but keeps a cached old address until the time to live runs out. A service registry: copies
+// sign in, the registry checks their health, callers ask it for a healthy copy. The platform: call by name,
+// the platform finds a healthy copy; for most teams the answer, and the work is picking good names.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T;
+const H = F.group();
+H.text('three common ways', 960, 30, 0.2, { align: 'center', size: 72, cps: 22 });
+WB.line(690, 130, 1230, 126, A('ways.') - 0.2, 0.5, H.o({ w: 6, color: mu }));
+[655, 1265].forEach((x, k) => SC.dashLine(x, 180, x, 870, 0.8 + k * 0.3, 0.7, H.o({ w: 4, color: mu })));
+const mt = A('most');
+const box = (G, x, y, w, h, s, t0, size = 38) => { WB.rect(x, y, w, h, t0, 0.4, G.o({ w: 6 })); G.text(s, x + w / 2, y + h / 2 - size * 0.62, t0 + 0.2, { align: 'center', size }); };
+const srv = (G, x, y, t0, w = 130, h = 90) => DRAW.server(x, y, w, h, t0, { w: 5, parent: G.g });
+// ---- 1: DNS
+const C1 = F.group(); C1.then(mt - 0.3, 0.3, 0.8);
+const dn = A('DNS,', 0);
+C1.text('DNS', 350, 160, dn - 0.2, { align: 'center', size: 56 });
+const sv = A('service', 5);
+[110, 285, 460].forEach((x, k) => srv(C1, x, 470, sv - 0.2 + k * 0.15));
+const nm = A('name,', 0);
+C1.k(SC.tag(230, 590, 240, 56, A('internal') - 0.2, { w: 4, parent: C1.g, label: 'retrieval', size: 36 }));
+const dr = A('DNS', 10), rt = A('returns');
+box(C1, 80, 260, 170, 90, 'caller', dr - 0.6);
+box(C1, 450, 260, 170, 90, 'DNS', dr - 0.2, 44);
+WB.arrow(256, 285, 444, 285, dr + 0.2, 0.3, C1.o({ w: 5, head: 14 }));
+WB.arrow(444, 328, 256, 328, rt, 0.3, C1.o({ w: 5, head: 14 }));
+// caching: a note keeps the old address
+const ca = A('caching.'), ol = A('old'), tl = A('time'), ro = A('runs');
+WB.rect(330, 365, 130, 74, ca - 0.3, 0.35, C1.o({ w: 5 }));
+C1.text('cache', 395, 376, ca, { align: 'center', size: 36 });
+const OLD = F.group(ro + 0.2, 0, 0.4);
+WB.arrow(150, 356, 175, 462, A('caller', 20) - 0.1, 0.4, OLD.o({ w: 5, head: 16 }));
+DRAW.cross(175, 515, 50, ol - 0.1, { w: 8, parent: C1.g });
+SC.stopwatch(130, 770, 34, tl - 0.3, C1.o({ w: 5 }));
+C1.text('time to live', 360, 742, tl, { align: 'center', size: 38 });
+const TL = WB.group(); C1.g.appendChild(TL); WB.line(130, 770, 130, 744, tl + 0.2, 0.15, { w: 5, parent: TL });
+WB.arrow(170, 356, 340, 462, ro, 0.4, C1.o({ w: 5, head: 16 }));
+// ---- 2: a service registry
+const C2 = F.group(); C2.then(mt - 0.3, 0.3, 0.8);
+const sr = A('registry,', 0);
+C2.text('service registry', 960, 160, A('service', 38) - 0.2, { align: 'center', size: 56 });
+WB.rect(880, 260, 200, 190, sr - 0.3, 0.45, C2.o({ w: 7 }));
+WB.rect(940, 244, 80, 30, sr, 0.2, C2.o({ w: 5 }));
+[0, 1, 2].forEach((k) => WB.line(940, 320 + k * 44, 1050, 320 + k * 44, sr + 0.2 + k * 0.1, 0.2, C2.o({ w: 4, color: mu })));
+const si = A('signs'), stt = A('starts,');
+const RX = [720, 895, 1070];
+RX.forEach((x, k) => { srv(C2, x, 640, si - 0.6 + k * 0.3);
+  SC.dashArrow(x + 65, 630, 900 + k * 50, 460, si + k * 0.3, 0.4, C2.o({ w: 4, color: mu }));
+  DRAW.tick(894, 300 + k * 44, stt - 0.2 + k * 0.25, { w: 5, parent: C2.g }); });
+const ch = A('checks');
+RX.forEach((x, k) => SC.heart(x + 65, 785, 0.6, ch - 0.2 + k * 0.2, C2.o({ w: 4 })));
+DRAW.cross(1135, 685, 40, A('health,') + 0.2, { w: 7, parent: C2.g });
+DRAW.cross(1050, 408, 22, A('health,') + 0.4, { w: 6, parent: C2.g });
+const ak = A('callers');
+box(C2, 690, 280, 150, 80, 'caller', ak - 0.4, 36);
+WB.arrow(846, 305, 874, 305, A('ask') - 0.1, 0.2, C2.o({ w: 5, head: 12 }));
+WB.arrow(874, 340, 846, 340, A('registry', 55), 0.2, C2.o({ w: 5, head: 12 }));
+WB.arrow(760, 366, 780, 632, A('healthy', 0) - 0.1, 0.4, C2.o({ w: 5, head: 16 }));
+// ---- 3: built into the platform
+const C3 = F.group();
+const pf = A('platform,', 0), ds = A('discovery');
+C3.text('platform', 1570, 160, ds - 0.1, { align: 'center', size: 56 });
+WB.rect(1320, 720, 500, 90, ds + 0.2, 0.5, C3.o({ w: 7 }));
+C3.text('platform', 1570, 740, pf - 0.1, { align: 'center', size: 42 });
+[1350, 1505, 1660].forEach((x, k) => srv(C3, x, 590, pf + 0.2 + k * 0.15, 120, 90));
+const cl = A('call'), bn = A('name', 70), fi = A('finds');
+box(C3, 1310, 270, 160, 80, 'caller', cl - 0.4, 36);
+const TG = SC.tag(1540, 282, 270, 56, bn - 0.3, { w: 5, parent: C3.g, label: 'retrieval', size: 38 }); C3.k(TG);
+WB.arrow(1476, 310, 1532, 310, cl + 0.1, 0.25, C3.o({ w: 5, head: 14 }));
+WB.arrow(1800, 346, 1800, 712, A('platform', 75) - 0.2, 0.5, C3.o({ w: 5, head: 16 }));
+SC.dashArrow(1600, 718, 1570, 690, fi, 0.3, C3.o({ w: 4 }));
+DRAW.tick(1545, 540, A('healthy', 80), { w: 7, parent: C3.g });
+// for most teams, the answer; the work is picking good names
+WB.circle(1570, 690, 300, A('answer,') - 0.3, 0.8, { ry: 175, w: 8, amp: 5, color: 'var(--accent)', parent: C3.g });
+WB.line(1560, 346, 1800, 346, A('names.') - 0.3, 0.4, { w: 8, color: 'var(--accent)', parent: C3.g });
+MARK.hl(1542, 276, 272, 68, A('picking') - 0.1, { hold: 1.2, opacity: 0.4 });
+MARK.hl(70, 140, 570, 740, dn - 0.1, { hold: 0.8, opacity: 0.08 });
+MARK.hl(680, 140, 570, 740, A('service', 38) - 0.1, { hold: 0.8, opacity: 0.08 });
+MARK.hl(1290, 140, 560, 740, ds - 0.1, { hold: 0.8, opacity: 0.08 });
+MARK.hl(315, 360, 160, 90, ca - 0.1, { hold: 0.8, opacity: 0.35 });
+const MK = WB.group();
+MARK.hl(680, 270, 170, 100, A('callers') - 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(870, 250, 220, 210, A('registry', 55) - 0.1, { hold: 0.4, opacity: 0.35, parent: MK });
+MARK.hl(710, 630, 150, 110, A('healthy', 0) - 0.1, { hold: 0.5, opacity: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  TL.setAttribute('transform', `rotate(${(360 * prog(t, tl + 0.4, ro - tl - 0.4, 'linear')).toFixed(1)} 130 770)`);
+}});
+</script></body></html>

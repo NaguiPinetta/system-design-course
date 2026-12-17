@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: why care. The index holds one passage twice (two circles). A search returns three results; the copy
+// comes back twice and pushes a useful passage (square) below the cut. The model gets circle, circle, triangle:
+// less variety.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu;
+WB.text('why care?', 960, 50, 0.3, { align: 'center', size: 80, cps: 16 });
+// the index with a duplicated passage
+const du = A('duplicate');
+DRAW.db(300, 330, 300, 380, 1.0, { w: 6 });
+WB.text('index', 300, 770, 1.4, { align: 'center', size: 44, color: mu });
+const IDX = [['circle', 420], ['circle', 500], ['tri', 580], ['square', 660]].map(([m, y]) => [SC.chunk(null, 1.4, { mark: m }), y]);
+const GI = SC.glow(170, 385, 260, 150);
+// search
+const se = A('search');
+WB.rect(700, 170, 520, 84, se - 0.3, 0.45, { w: 6 });
+SC.magnifier(750, 205, 20, se - 0.1, { w: 5 });
+WB.text('search', 960, 182, se, { align: 'center', size: 48 });
+// results with a cut line
+const rs = A('comes');
+WB.rect(1330, 300, 460, 330, A('back') - 0.6, 0.5, { w: 6 });
+WB.text('results', 1560, 220, rs - 0.3, { align: 'center', size: 48 });
+WB.arrow(470, 470, 1310, 460, rs - 0.5, 0.5, { w: 4, color: mu });
+WB.arrow(1220, 212, 1420, 290, se + 0.3, 0.35, { w: 4, color: mu });
+SC.dashLine(1300, 650, 1820, 650, A('pushes') - 0.3, 0.4, { w: 5, color: mu });
+const SL = [355, 465, 575, 720];
+const RES = { c1: SC.chunk(null, 1.6, { mark: 'circle' }), c2: SC.chunk(null, 1.6, { mark: 'circle' }), tri: SC.chunk(null, 1.6, { mark: 'tri' }), sq: SC.chunk(null, 1.6, { mark: 'square' }) };
+const in1 = rs, dup = A('twice,', 15) - 0.1;
+WB.circle(1560, 410, 140, A('twice,', 15) + 0.3, 0.5, { w: 6, ry: 120, color: 'var(--accent)' });
+const out = A('out');
+DRAW.cross(1560, 720, 50, out - 0.1, { w: 8 });
+WB.text('useful', 1700, 690, A('useful') - 0.1, { size: 40, color: mu });
+// the model sees less variety
+const md = A('model');
+WB.rect(860, 600, 220, 140, md - 0.3, 0.45, { w: 6 });
+[0, 1, 2, 3].forEach((k) => { WB.line(890 + k * 50, 600, 890 + k * 50, 575, md + k * 0.06, 0.12, { w: 5 }); WB.line(890 + k * 50, 740, 890 + k * 50, 765, md + 0.1 + k * 0.06, 0.12, { w: 5 }); });
+WB.text('model', 970, 642, md, { align: 'center', size: 44 });
+WB.arrow(1320, 560, 1100, 650, md - 0.2, 0.4, { w: 4, color: mu });
+const SEEN = ['circle', 'circle', 'tri'].map((m) => SC.chunk(null, 1.1, { mark: m }));
+WB.text('less variety', 970, 790, A('less') - 0.1, { align: 'center', size: 48 });
+MARK.T = T;
+MARK.hl(820, 490, 300, 80, A('variety.') + 0.5, { hold: 1.0 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  IDX.forEach(([g, y], k) => SC.place(g, 300, y, prog(t, du - 0.3 + k * 0.15, 0.3), 1 + 0.15 * SC.flash(t, k < 2 ? [du + 0.1, A('index') + 0.1] : [], 0.6)));
+  GI.style.opacity = 0.45 * SC.flash(t, [A('index') - 0.2], 1.6);
+  // results: circle, triangle, square; then the copy pushes in at slot two
+  const push = prog(t, dup, 0.8, 'inOutCubic'), pushOut = prog(t, A('pushes') - 0.1, 1.2, 'inOutCubic');
+  SC.place(RES.c1, 1560, SL[0], prog(t, in1, 0.3));
+  SC.place(RES.tri, 1560, SL[1] + (SL[2] - SL[1]) * push, prog(t, in1 + 0.2, 0.3));
+  SC.place(RES.sq, 1560, SL[2] + (SL[3] - SL[2]) * push, prog(t, in1 + 0.4, 0.3) * (1 - 0.55 * prog(t, out, 0.4)));
+  SC.fly(RES.c2, t, dup, 0.8, [520, 460], [1560, SL[1]], { bend: -60 });
+  SEEN.forEach((g, k) => SC.fly(g, t, A('sees') - 0.2 + k * 0.25, 0.6, [1450, 520], [880 + k * 90, 528], { bend: -40 }));
+}});
+</script></body></html>

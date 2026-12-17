@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the prompt goes to the assistant, a reply comes back (the mini reply page, top left: one line per
+// finding). Below, the design excerpt it reviewed is drawn: chat app -> question service -> model provider, the
+// metadata store, the embedding allowance shared with the weekly import. The board stays through s11 (cuts).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu, F = SC.fader();
+const TOP = F.group(T - 0.7, 0, 0.6);
+// the assistant and the prompt
+SC.bot(1740, 175, 1.0, 0.15, TOP.o({ w: 6 }));
+const pr = A('prompt,') - 0.4;
+DRAW.doc(1430, 110, 90, 116, A('kind') - 0.3, TOP.o({ w: 5 }));
+TOP.text('prompt', 1475, 240, pr, { align: 'center', size: 40, color: mu });
+WB.arrow(1535, 170, 1665, 170, pr + 0.3, 0.25, TOP.o({ w: 5, head: 16 }));
+// the reply
+const rp = A('reply') - 0.3;
+SC.miniReply(-1, rp, TOP.o());
+TOP.text('reply', SC.MR.hx, SC.MR.hy + 10, rp + 0.3, { size: 60 });
+SC.dashArrow(1400, 168, 420, 140, rp + 0.4, 0.8, TOP.o({ w: 5, color: mu }));
+// the design excerpt
+const ex = A('design') - 0.4, d = 0.7;
+const B = F.group();
+const brd = SC.board({ chat: ex, qs: ex + 0.3, prov: ex + 0.6, meta: ex + 0.9, allow: ex + 1.2, imp: ex + 1.5 }, { parent: B.g, d });
+brd.els.forEach((el) => B.k(el));
+TOP.text('design excerpt', 960, 300, A('excerpt.') - 0.1, { align: 'center', size: 46, color: mu });
+MARK.T = T; const H_ = MARK.hl;
+H_(70, 400, 1780, 460, A('excerpt.') + 0.7, { hold: 0.5, opacity: 0.12 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

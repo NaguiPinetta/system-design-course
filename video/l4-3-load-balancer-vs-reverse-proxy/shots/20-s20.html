@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s20: the design note. A design document page listing the front door's jobs (with the job icons), each
+// marked as decided (tick) or still open (empty circle).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu;
+DRAW.doc(300, 80, 860, 790, 0.1, { w: 7, lines: 0 });
+WB.text('design document', 690, 110, A('design') - 0.3, { align: 'center', size: 52, cps: 24 });
+WB.line(480, 180, 900, 180, A('document,'), 0.4, { w: 5, color: mu });
+WB.text('front door jobs', 690, 200, A('every') - 0.3, { align: 'center', size: 44, color: mu, cps: 26 });
+const ITEMS = [['ends encryption', SC.lock], ['routes /app and /ask', SC.signpost], ['checks sign-in', SC.shield],
+  ['rate limit per person', SC.stopwatch], ['spreads over copies', SC.spread], ['blocks admin from outside', SC.barrier]];
+const YS = [300, 390, 480, 570, 660, 750], ls = A('list') - 0.2;
+ITEMS.forEach(([s, fn], k) => { const t0 = ls + k * 0.32;
+  WB.seed(2000 + k * 11); fn(390, YS[k], 0.5, t0, { w: 5 });
+  WB.text(s, 450, YS[k] - 26, t0 + 0.1, { size: 42, cps: 34 }); });
+WB.seed(209);
+// marks: decided (tick) or open (circle)
+const mk = A('mark'), MX = 1060, OPEN = [3, 5];
+ITEMS.forEach((_, k) => { const t0 = mk - 0.1 + k * 0.28;
+  if (OPEN.includes(k)) WB.circle(MX + 20, YS[k], 20, t0, 0.3, { w: 6 }); else DRAW.tick(MX, YS[k], t0, { w: 8 }); });
+// legend
+const dc = A('decided');
+DRAW.tick(1320, 420, dc - 0.3, { w: 9 });
+WB.text('decided', 1390, 388, dc - 0.1, { size: 52 });
+WB.circle(1340, 540, 22, A('open.') - 0.4, 0.3, { w: 7 });
+WB.text('still open', 1390, 508, A('still') - 0.1, { size: 52 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1290, 360, 420, 230, A('open.') + 0.3, { opacity: 0.25, parent: MK, hold: 1.0 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

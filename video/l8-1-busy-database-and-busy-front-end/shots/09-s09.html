@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: why it hurts. Services copy easily (copies appear, a clock: minutes). The database does not: a dashed
+// copy with "?", then it grows into a bigger machine, or a redesign (pencil). Then every heavy job (kettlebells)
+// and everyone's lookups (dots) squeeze into the same database and clash at the door (bolt).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu;
+const F = SC.fader();
+WB.text('?', 960, 80, 0.4, { align: 'center', size: 96, dur: 0.2 });
+const ev = A('Every') - 0.4;
+// ---- the database, right
+const DBG = WB.group();
+SC.db(1380, 300, 300, 330, 0.5, { w: 8, parent: DBG });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1220, 230, 320, 420, A('database', 0) - 0.1, { hold: 1.0, opacity: 0.3, parent: MK });
+const DL = F.group(ev, 0);
+const sc = A('scale');
+const GH = F.group(A('Adding') - 0.3, 0);
+SC.dashRect(1630, 340, 210, 260, sc - 0.2, 0.8, GH.o({ w: 4, color: mu }));
+GH.text('?', 1735, 400, sc + 0.4, { align: 'center', size: 80, dur: 0.2, cls: 'accent' });
+const DT = F.group(ev, 0);
+DT.text('hardest to scale out', 1380, 92, A('hardest') - 0.1, { align: 'center', size: 44 });
+const bg = A('bigger');
+DL.text('bigger machine', 1380, 760, bg - 0.1, { align: 'center', size: 42 });
+const rd = A('redesign.');
+SC.pencil(1640, 520, 0.9, rd - 0.3, DL.o({ w: 5 }));
+DL.text('redesign', 1730, 560, rd, { align: 'center', size: 42 });
+// ---- services, left: copies in minutes
+const SG = F.group(ev, 0);
+DRAW.server(220, 260, 230, 130, 0.9, SG.o({ w: 6 }));
+SG.text('service', 335, 190, 1.1, { align: 'center', size: 42 });
+const cp = A('copies');
+[[220, 440], [220, 620]].forEach(([x, y], k) => DRAW.server(x, y, 230, 130, cp - 0.3 + k * 0.35, SG.o({ w: 6 })));
+const mn = A('minutes.');
+const cspin = SC.clock(620, 530, 60, mn - 0.4, SG.o({ w: 6 }));
+SG.text('minutes', 620, 610, mn - 0.1, { align: 'center', size: 42 });
+// ---- jobs and lookups compete
+const JG = F.group();
+WB.arrow(260, 330, 1180, 470, ev + 0.4, 0.6, JG.o({ w: 5, head: 20, color: mu }));
+WB.arrow(260, 650, 1180, 500, ev + 0.6, 0.6, JG.o({ w: 5, head: 20, color: mu }));
+JG.text('jobs', 180, 270, A('job') - 0.1, { align: 'center', size: 44 });
+const le = A('lookups');
+JG.text('lookups', 200, 560, le - 0.1, { align: 'center', size: 44 });
+[90, 190, 290].forEach((x, k) => SC.person(x, 860, A('everyone') - 0.3 + k * 0.15, JG.o({ s: 0.6 })));
+SC.bolt(1100, 485, 0.8, A('competes') - 0.1, JG.o({ w: 6, color: 'var(--accent)' }));
+const KT = [0, 1, 2].map(() => SC.kbToken(JG.g, 0.8)), DT2 = [0, 1, 2, 3].map(() => SC.dot(JG.g, 13));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); SC.kbs(t); MARK.marks(t);
+  // the database grows into a bigger machine
+  const s = 1 + 0.22 * prog(t, bg - 0.4, 0.9, 'inOutCubic');
+  DBG.setAttribute('transform', `translate(1380 640) scale(${s.toFixed(4)}) translate(-1380 -640)`);
+  cspin(360 * prog(t, mn, 1.6, 'inOutQuad'));
+  // heavy jobs and lookups stream toward the same door
+  KT.forEach((g, k) => { const p = ((t - ev - 1 - k * 1.1) / 3.3) % 1, on = t > ev + 1 + k * 1.1;
+    SC.place(g, 300 + 760 * p, 336 + 128 * p, on ? Math.min(1, p * 6, (1 - p) * 6) : 0, 0.8); });
+  DT2.forEach((d, k) => { const l0 = A('competes') - 0.6, p = ((t - l0 - k * 0.6) / 2.4) % 1, on = t > l0 + k * 0.6;
+    SC.placeDot(d, 300 + 760 * p, 645 - 145 * p, on ? Math.min(1, p * 6, (1 - p) * 6) : 0); });
+}});
+</script></body></html>

@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: a cache's hit rate; when it drops, the work behind it rises, then latency and cost.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = 'var(--muted)';
+// one last signal
+const ol = A('One');
+const topD = S.dial(760, 130, 44, ol - 0.2, { w: 5, ticks: 5, d: 0.5 });
+WB.text('one last signal', 830, 92, ol + 0.1, { size: 52 });
+// a cache in front of search or embedding
+const ca = A('cache'), se = A('search');
+DRAW.person(150, 470, ca - 0.6, { s: 0.85, w: 6 });
+WB.line(200, 370, 600, 370, ca - 0.2, 0.4, { w: 4, color: mu });
+WB.rect(610, 300, 230, 140, ca - 0.1, 0.5, { w: 7 });
+WB.text('cache', 725, 340, ca + 0.2, { align: 'center', size: 46 });
+WB.line(850, 370, 1230, 370, se - 0.4, 0.4, { w: 4, color: mu });
+WB.poly([[1212, 354], [1234, 370], [1212, 386]], se, 0.15, { w: 4, color: mu, amp: 0.4 });
+WB.rect(1240, 290, 300, 160, se - 0.2, 0.5, { w: 7 });
+WB.text('search', 1390, 312, se, { align: 'center', size: 44 });
+WB.text('or embedding', 1390, 370, A('embedding,') - 0.1, { align: 'center', size: 40 });
+// hits come straight back from the cache
+WB.path(WB.roughD(S.arcPts(400, 300, 220, 200, 340, 14), 0.8), A('front') - 0.2, 0.6, { w: 4, color: mu });
+WB.poly([[199, 202], [193, 226], [216, 217]], A('front') + 0.4, 0.15, { w: 4, color: mu, amp: 0.3 });
+WB.text('hit', 400, 176, A('front') + 0.2, { align: 'center', size: 40, color: mu });
+const IN = [...Array(8)].map(() => S.dot(0, 370, 11, null)), THRU = [...Array(8)].map(() => S.dot(0, 370, 11, null));
+// its hit rate belongs on the list
+const hr = A('hit');
+const hd = S.dial(725, 640, 90, hr - 0.3, { w: 6, ticks: 5, d: 0.6 });
+WB.text('hit rate', 725, 750, hr, { align: 'center', size: 46 });
+WB.line(725, 450, 725, 535, hr - 0.2, 0.3, { w: 4, color: mu });
+// when it drops, the work behind it rises
+const dr = A('drops,'), wr = A('rises,');
+WB.rect(1290, 540, 200, 220, A('work') - 0.3, 0.4, { w: 5 });
+const load = WB.fill(1294, 544, 192, 212, A('work') - 0.3, 0.01, 'var(--tint)', { opacity: 0.55 });
+WB.text('work', 1390, 770, A('work'), { align: 'center', size: 44 });
+WB.line(1390, 460, 1390, 535, A('work') - 0.4, 0.3, { w: 4, color: mu });
+// latency and cost follow
+const la = A('latency'), co = A('cost');
+const lh = S.stopwatch(1680, 330, 52, la - 0.3, { w: 6 });
+WB.arrow(1760, 370, 1760, 270, la + 0.2, 0.3, { w: 6, head: 18, color: 'var(--accent)' });
+WB.text('latency', 1690, 400, la, { align: 'center', size: 42 });
+WB.circle(1680, 610, 52, co - 0.3, 0.4, { w: 6 });
+WB.text('$', 1680, 576, co - 0.1, { align: 'center', size: 56, dur: 0.15 });
+WB.arrow(1760, 650, 1760, 550, co + 0.2, 0.3, { w: 6, head: 18, color: 'var(--accent)' });
+WB.text('cost', 1690, 680, co, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(620, 540, 210, 260, dr - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(1600, 240, 220, 500, A('follow.') + 0.2, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  topD.set(0.4 + 0.05 * Math.sin(t * 2));
+  const hit = 0.8 - 0.6 * prog(t, dr - 0.2, 1.0, 'inOutCubic');
+  hd.set(hit * 0.9 + 0.02 * Math.sin(t * 3));
+  const on = prog(t, ca + 0.4, 0.4);
+  IN.forEach((d, k) => { const x = 210 + ((t * 220 + k * 50) % 390); d.setAttribute('cx', x.toFixed(1)); d.style.opacity = on * Math.min(1, (600 - x) / 40); });
+  THRU.forEach((d, k) => { const x = 860 + ((t * 220 + k * 47) % 370); d.setAttribute('cx', x.toFixed(1));
+    d.style.opacity = on * prog(t, se, 0.3) * (k / 8 < 1 - hit ? 1 : 0) * Math.min(1, (1225 - x) / 40, (x - 855) / 30); });
+  const lv = 0.2 + 0.65 * prog(t, wr - 0.4, 1.2, 'inOutCubic');
+  load.setAttribute('y', (544 + 212 * (1 - lv)).toFixed(1)); load.setAttribute('height', (212 * lv).toFixed(1));
+  lh.setAttribute('transform', `rotate(${(Math.max(0, t - la) * 200) % 360} 1680 330)`);
+}});
+</script></body></html>

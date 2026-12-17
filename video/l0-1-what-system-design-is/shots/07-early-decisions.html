@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('early', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('early').duration;
+WB.text('decisions made early', 960, 64, A('decisions'), { align: 'center', size: 64, cps: 22 });
+// expensive to change later: a cost sketch, cleared before the pile arrives
+const cg = WB.group(), co = (o = {}) => ({ w: 5, parent: cg, ...o });
+const ex = A('expensive');
+WB.poly([[1400, 190], [1400, 400], [1800, 400]], ex - 0.2, 0.6, co({ amp: 1 }));
+WB.poly([[1412, 388], [1520, 380], [1620, 352], [1700, 292], [1780, 200]], A('change') - 0.1, 1.0, co({ w: 6, amp: 1.5 }));
+WB.fill(1404, 200, 392, 196, A('later.') - 0.3, 0.6, 'var(--tint)', { opacity: 0.10, parent: cg });
+const ctx = [WB.text('cost to change', 1420, 140, ex + 0.3, { cls: 'small', size: 36 }),
+  WB.text('early', 1404, 410, A('change'), { cls: 'small', size: 34 }),
+  WB.text('later', 1724, 410, A('later.') - 0.1, { cls: 'small', size: 34 })];
+// three early choices, pinned as cards
+const CX = [120, 710, 1300], CY = 600, CW = 500, CH = 140;
+const cards = [['where documents are stored', A('Where'), A('stored.')], ['how they are split up', A('How'), A('split')], ['how often they are refreshed', A('How', 12), A('often') + 0.1]];
+const cfill = [];
+cards.forEach(([str, t0, tf], i) => {
+  WB.rect(CX[i], CY, CW, CH, t0 - 0.2, 0.6, { w: 5 });
+  cfill.push(WB.fill(CX[i] + 6, CY + 6, CW - 12, CH - 12, tf - 0.1, 0.5, 'var(--tint)', { opacity: 0.16 }));
+  WB.text(str, CX[i] + CW / 2, CY + 46, t0, { align: 'center', size: 38, cps: 26 });
+});
+// a sketch above each card on its words (cleared with the cost chart before the pile)
+const st = A('stored.') - 0.6;
+WB.circle(370, 410, 84, st, 0.4, co({ ry: 24, turns: 1.02, amp: 1.5 }));
+WB.line(286, 410, 286, 530, st + 0.3, 0.25, co()); WB.line(454, 410, 454, 530, st + 0.3, 0.25, co());
+WB.poly([[286, 530], [320, 548], [370, 553], [420, 548], [454, 530]], st + 0.5, 0.3, co({ amp: 1 }));
+WB.poly([[286, 470], [320, 488], [370, 493], [420, 488], [454, 470]], st + 0.7, 0.3, co({ amp: 1 }));
+const sp = A('split');
+WB.rect(905, 396, 110, 142, sp - 0.6, 0.45, co());
+[438, 476, 514].forEach((y, i) => WB.line(925, y - 18, 995, y - 18, sp - 0.3 + i * 0.08, 0.15, co({ w: 3, color: 'var(--muted)' })));
+WB.line(870, 444, 1050, 444, sp, 0.3, co({ w: 4, color: 'var(--muted)' })); WB.line(870, 492, 1050, 492, sp + 0.15, 0.3, co({ w: 4, color: 'var(--muted)' }));
+const of = A('often');
+WB.circle(1550, 500, 60, of, 0.8, co({ w: 6, turns: 0.84, amp: 1.5 }));
+WB.poly([[1592, 446], [1606, 482], [1570, 486]], of + 0.8, 0.2, co({ w: 6, amp: 0.5 }));
+WB.circle(1550, 500, 30, A('refreshed.'), 0.5, co({ w: 4, turns: 0.84, amp: 1, color: 'var(--muted)' }));
+// once thousands of documents pile on top
+const th = A('thousands'); let k = 0;
+for (let row = 0; row < 3; row++) for (let i = 0; i < 3; i++) for (let c = 0; c < 6; c++) {
+  const x = CX[i] + 22 + c * 80 + (row % 2) * 10, y = 500 - row * 78;
+  WB.rect(x, y, 54, 70, th + k * 0.026, 0.22, { w: 3, color: 'var(--muted)', amp: 1 });
+  WB.line(x + 10, y + 22, x + 42, y + 22, th + k * 0.026 + 0.2, 0.1, { w: 2.5, color: 'var(--muted)' });
+  k++;
+}
+// and many tools, which depend on those choices
+const tl = A('many tools'), TX = [300, 820, 1340], names = ['chat', 'search', 'reports'];
+TX.forEach((x, i) => { WB.rect(x, 180, 260, 84, tl + i * 0.25, 0.45, { w: 5 }); WB.text(names[i], x + 130, 196, tl + 0.3 + i * 0.25, { align: 'center', size: 42 }); });
+const dp = A('depend');
+TX.forEach((x, i) => WB.arrow(x + 130, 270, x + 130, 334, dp + i * 0.2, 0.3, { w: 5 }));
+// the choices are now held down: pins on each card
+const ch = A('choices');
+CX.forEach((x, i) => WB.circle(x + CW / 2, CY - 4, 12, ch + i * 0.15, 0.3, { w: 6 }));
+// changing them is a project of its own
+WB.text('changing them', 470, 780, A('changing'), { size: 50 });
+WB.text('= a project of its own', 820, 780, A('a project') - 0.1, { cls: 'accent', size: 50, cps: 24 });
+WB.fill(812, 778, 470, 72, A('project') - 0.1, 0.6, 'var(--accent)', { opacity: 0.16 });
+WB.line(820, 846, 1276, 846, A('own.') + 0.1, 0.6, { color: 'var(--accent)', w: 6 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const f = 1 - prog(t, th - 0.9, 0.7, 'inOutCubic');
+  cg.style.opacity = f; ctx.forEach((el) => (el.style.opacity = f));
+  const lock = prog(t, ch - 0.2, 0.7, 'inOutCubic');
+  cfill.forEach((el) => (el.style.opacity = 0.16 + 0.18 * lock));
+} });
+</script></body></html>

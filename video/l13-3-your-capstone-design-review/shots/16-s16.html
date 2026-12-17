@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s16: the rubric has nine areas: nine tiles pop on "nine", then each area's icon and name on its word.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(116);
+const T = NARR.words('s16').duration, mu = SC.mu, ac = SC.ac;
+// shared by s16 and s20: the rubric board, nine tiles (area icon + name) in a 3 x 3 grid.
+const RB = { X: [120, 700, 1280], Y: [170, 410, 650], W: 520, H: 210,
+  names: ['requirements', 'estimates', 'design', 'trade-offs', 'data', 'reliability', 'monitoring', 'security and access', 'clarity'] };
+RB.pos = (k) => [RB.X[k % 3], RB.Y[Math.floor(k / 3)]];
+function rbIcon(k, t0, d = 1) {
+  const [x, y] = RB.pos(k), cx = x + 95, cy = y + RB.H / 2, q = (e = {}) => ({ w: 5, ...e });
+  if (k === 0) L.checklist(cx - 50, cy - 40, 110, 3, t0, { gap: 40, ticks: d === 1 });
+  else if (k === 1) L.icon('estimate', cx, cy, 0.8, t0, q, d);
+  else if (k === 2) L.icon('callmap', cx, cy, 0.8, t0, q, d);
+  else if (k === 3) L.balance(cx, cy, 0.8, t0, { w: 5 });
+  else if (k === 4) DRAW.db(cx, cy - 40, 90, 70, t0, { w: 5 });
+  else if (k === 5) SC.pulse(cx - 60, cy, 120, t0, { w: 6 });
+  else if (k === 6) L.icon('monitor', cx, cy, 0.8, t0, q, d);
+  else if (k === 7) SC.lock(cx, cy - 10, 1.0, t0, { w: 6 });
+  else SC.eye(cx, cy, 0.9, t0, { w: 6 });
+}
+function rbTile(k, tBox, tIn, o = {}) {
+  const [x, y] = RB.pos(k);
+  SC.card(x, y, RB.W, RB.H, tBox, { w: 6, dur: o.dur || 0.4 });
+  if (tIn == null) return null;
+  rbIcon(k, tIn, o.d || 1);
+  return WB.text(RB.names[k], x + (k === 7 ? 160 : 175), y + RB.H / 2 - 28, tIn + 0.1, { size: k === 7 ? 40 : 48, dur: o.tdur });
+}
+
+DRAW.title('the rubric: nine areas', 0.3, { size: 60, y: 50 });
+const nn = A('nine');
+const W = ['Requirements.', 'Estimates.', 'Design.', 'Trade-offs.', 'Data.', 'Reliability.', 'Monitoring.', 'Security', 'clarity.'];
+W.forEach((w, k) => { const SC_ = 0; rbTile(k, nn - 0.2 + k * 0.15, A(w) - 0.25); });
+MARK.T = T; const MK = WB.group();
+MARK.hl(110, 160, 1700, 710, A('areas.') + 0.4, { hold: 0.4, opacity: 0.12, parent: MK });
+W.forEach((w, k) => { const [x, y] = RB.pos(k); MARK.hl(x, y, RB.W, RB.H, A(w) + 0.35, { hold: 0.3, opacity: 0.45, parent: MK }); });
+MARK.hl(110, 160, 1700, 710, A('clarity.') + 1.0, { hold: 0.5, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

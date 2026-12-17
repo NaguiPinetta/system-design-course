@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s20: for the real pipeline, the team supplies the inputs (blanks on the envelope); Lab 3 is a calculator for the chain.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu;
+const W = SC.work('our real pipeline', A('real') - 0.3, { gap: 100 });
+// the team
+const tm = A('team') - 0.3;
+[0, 1, 2].forEach((k) => DRAW.person(260 + k * 170, 480, tm + k * 0.2, { s: 1 }));
+WB.text('the team', 430, 500, tm + 0.6, { align: 'center', size: 48 });
+WB.arrow(720, 380, 860, 380, A('supply') - 0.1, 0.4, { w: 6, head: 22 });
+WB.text('inputs', 790, 300, A('inputs:') - 0.2, { align: 'center', size: 44, color: mu });
+// the inputs, each still a blank
+const rows = [['documents per source', A('document')], ['typical length', A('typical')], ['chunk size', A('chunk')],
+  ['embedding size', A('embedding')], ['how many people', A('how')], ['busy hours', A('busy')]];
+rows.forEach(([s, t0], i) => {
+  const el = W.line(i, s, t0 - 0.1, { size: 46 });
+  WB.text('?', 1760, W.row(i) - 14, t0 + 0.4, { align: 'center', size: 56, dur: 0.12 });
+  WB.line(1640, W.row(i) + 44, 1800, W.row(i) + 44, t0 + 0.3, 0.3, { w: 4, color: mu });
+});
+// Lab 3: a calculator for exactly this chain
+const lb = A('Lab') - 0.3;
+SC.calc(160, 600, 170, 240, lb, { w: 6 });
+const L3 = WB.text('Lab 3', 380, 610, A('three') - 0.1, { size: 64, cls: 'accent' });
+WB.text('a calculator', 380, 690, A('calculator') - 0.1, { size: 46, color: mu });
+WB.arrow(880, 800, 650, 800, A('chain.') - 0.5, 0.5, { w: 6, head: 22, color: mu });
+WB.text('this chain', 765, 726, A('chain.') - 0.1, { align: 'center', size: 40, color: mu });
+WB.fill(904, 154, 932, 712, A('exactly') - 0.2, 0.7, 'var(--tint)', { opacity: 0.08 });
+SC.under(L3, A('chain.') + 0.5, { w: 6 });
+MG.scene({ duration: T, render(t) { WB.render(t); } });
+</script></body></html>

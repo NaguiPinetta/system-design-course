@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the solution. The lane app -> service; a small box of logic appears in front of the call; inside it,
+// a switch. Three states appear in a row at the bottom (closed, open, half-open), and the switch shows each one.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(404);
+const T = NARR.words('s04').duration, mu = S12.mu, ac = 'var(--accent)';
+S10.strip(0.1, 1, { hiAt: A('solution') - 0.1 });
+const L = S12.lane(0.3, 1.2, { boxAt: A('small') - 0.2, swAt: A('switch') - 0.3, lbAt: A('logic') });
+const ST = S12.states(A('three') - 0.2, 0.7);
+// "in front of the call": a ring on the breaker box
+WB.circle(S12.LN.bx + S12.LN.bw / 2, S12.LN.y + 12, 196, A('front') - 0.2, 0.6, { ry: 104, w: 6, color: ac, amp: 3 });
+// a call dot walks up to the box
+const TK = WB.group(), call = S11.token(TK, { r: 14 });
+const t3 = A('states.');
+MARK.T = T; const MK = WB.group();
+MARK.hl(400, 235, 640, 225, A('front') - 0.1, { hold: 0.6, opacity: 0.44, parent: MK });
+MARK.hl(S12.LN.bx, S12.LN.by, S12.LN.bw, S12.LN.bh, A('switch') - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = ((t - 1.6) / 1.6) % 1;
+  SC.place(call, 420 + (S12.LN.bx - 30 - 420) * p, S12.LN.y, t < 1.6 || t > A('works') ? 0 : Math.min(1, p * 6, (1 - p) * 6));
+  // the switch shows each state as it is named
+  const k = [[t3 - 0.1, 0], [t3 + 0.5, 1], [t3 + 1.1, 2]];
+  const cur = t < k[0][0] ? -1 : t < k[1][0] ? 0 : t < k[2][0] ? 1 : 2;
+  ST.glows.forEach((g, i) => (g.style.opacity = 0.35 * prog(t, k[i][0], 0.25) * (1 - prog(t, (k[i + 1] || [T - 0.6])[0], 0.25))));
+  S12.lever(L.S, [[0, 0], [k[1][0], -34], [k[2][0], -16], [T - 0.6, 0]], t, 0.3);
+}});
+</script></body></html>

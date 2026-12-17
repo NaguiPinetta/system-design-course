@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s10: the meeting is about an hour: 5 goal, 10 requirements and diagrams, 30 questions, 10 severities and owners,
+// 5 the decider's outcome: go ahead / go ahead once blockers are fixed / review again.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(110);
+const T = NARR.words('s10').duration, mu = SC.mu, ac = SC.ac;
+const CX = 460, CY = 450, R = 300;
+const SG = WB.group();
+WB.circle(CX, CY, R, A('meeting') - 0.1, 0.8, { w: 7, amp: 2 });
+for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6;
+  WB.line(CX + Math.sin(a) * (R - 22), CY - Math.cos(a) * (R - 22), CX + Math.sin(a) * (R - 6), CY - Math.cos(a) * (R - 6), A('itself') + k * 0.04, 0.08, { w: 4, color: mu }); }
+WB.text('about an hour', CX, CY + R + 20, A('about') - 0.1, { align: 'center', size: 48 });
+// the five parts: sector grows, boundary line, row on the right
+const PARTS = [[0, 5, A('Five'), '5', 'goal'], [5, 15, A('Ten'), '10', 'requirements, diagrams'], [15, 45, A('Thirty'), '30', 'questions, by section'],
+  [45, 55, A('Ten', 31), '10', 'severities, owners'], [55, 60, A('five', 38), '5', 'outcome']];
+const RY = (i) => 110 + i * 92, LX = 900;
+const secs = PARTS.map(([m0, m1, t0, n, lab], i) => {
+  const el = SC.sector(SG); el.style.opacity = 0;
+  const a = (m1 / 60) * 2 * Math.PI;
+  if (m1 < 60) WB.line(CX, CY, CX + Math.sin(a) * R, CY - Math.cos(a) * R, t0 + 0.5, 0.3, { w: 5 });
+  WB.text(n, LX + 40, RY(i), t0, { align: 'center', size: 56 });
+  WB.text(lab, LX + 110, RY(i) + 8, t0 + 0.4, { size: 46 });
+  return { el, m0, m1, t0, op: i % 2 ? 0.5 : 0.28 };
+});
+WB.line(CX, CY, CX, CY - R, A('Five') - 0.2, 0.3, { w: 5 });
+// the outcome: three possible answers
+const OY = 640, OX = [990, 1350, 1720];
+WB.line(LX, 590, 1830, 590, A('Go') - 0.4, 0.5, { w: 4, color: mu });
+const g1 = A('Go'), g2 = A('Go', 45), g3 = A('review');
+SC.tick(OX[0] - 30, OY + 40, g1 - 0.1, { w: 9, s: 1.4 });
+WB.text('go ahead', OX[0], OY + 120, g1, { align: 'center', size: 44 });
+SC.tick(OX[1] - 60, OY + 40, g2 - 0.1, { w: 9, s: 1.4 });
+SC.wrench(OX[1] + 60, OY + 20, 0.8, A('blockers') - 0.1, { w: 5 });
+WB.text('once blockers fixed', OX[1], OY + 120, A('blockers'), { align: 'center', size: 44 });
+const lp = WB.path(`M${OX[2] + 50} ${OY - 10} A 56 56 0 1 0 ${OX[2] + 56} ${OY + 50}`, g3 - 0.1, 0.5, { w: 7 });
+WB.poly([[OX[2] + 30, OY - 16], [OX[2] + 52, OY - 10], [OX[2] + 48, OY + 14]], g3 + 0.35, 0.15, { w: 7, amp: 0.3 });
+WB.text('review again', OX[2], OY + 120, A('again.') - 0.1, { align: 'center', size: 44 });
+const hand = WB.group(); WB.line(CX, CY, CX, CY - R * 0.72, A('itself') - 0.1, 0.3, { w: 8, color: ac, parent: hand });
+MARK.T = T; const MK = WB.group();
+SC.tint(CX, CY - R, R, R, A('requirements') + 0.3, MK);
+SC.tint(160, 150, 600, 600, A('hour.') + 0.3, MK);
+SC.tint(LX, RY(0) - 6, 900, 84, A('goal.') + 0.3, MK);
+SC.tint(LX, RY(1) - 6, 900, 84, A('path.') + 0.2, MK);
+SC.tint(LX, RY(2) - 6, 900, 84, A('section.', 29) + 0.2, MK);
+SC.tint(LX, RY(3) - 6, 900, 84, A('owners.') + 0.3, MK);
+SC.tint(LX, RY(4) - 6, 900, 84, A('outcome.') + 0.3, MK);
+SC.tint(OX[1] - 180, 600, 360, 260, A('fixed.') + 0.2, MK);
+MARK.hl(LX - 10, 600, 940, 270, A('again.') + 0.6, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  let m = 0;
+  for (const s of secs) { const p = prog(t, s.t0 - 0.1, 0.8, 'inOutCubic'); if (p <= 0) continue;
+    const m1 = s.m0 + (s.m1 - s.m0) * p; m = m1;
+    s.el.setAttribute('d', SC.sectorD(CX, CY, R - 4, s.m0, Math.min(m1, 59.99))); s.el.style.opacity = s.op; }
+  hand.setAttribute('transform', `rotate(${(m * 6).toFixed(1)} ${CX} ${CY})`); } });
+</script></body></html>

@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: how the valet key looks on a diagram. A client with two arrows: a short one to the service ("may I
+// have this file?") and a direct one to storage ("signed link, read only, five minutes"). No file passes through
+// the service (crossed); the file travels along the direct arrow.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(2010);
+const T = NARR.words('s10').duration, mu = SC.mu, ac = 'var(--accent)';
+WB.text('on a diagram', 260, 60, 0.3, { align: 'center', size: 56, color: mu });
+WB.line(110, 132, 410, 132, 0.9, 0.4, { w: 5, color: mu });
+SC.magnifier(480, 96, 26, 1.0, { w: 5 });
+// client, service, storage
+DRAW.box(140, 600, 300, 140, 'client', A('client') - 0.3, { w: 7 });
+DRAW.box(560, 240, 320, 190, null, A('short') - 0.6, { w: 7 });
+WB.text('service', 720, 250, A('short') - 0.3, { align: 'center', size: 44 });
+DRAW.box(1460, 600, 300, 140, 'storage', A('direct') - 0.6, { w: 7 });
+// the short arrow: may I have this file?
+WB.arrow(380, 590, 620, 440, A('short') - 0.1, 0.4, { w: 6, head: 22 });
+WB.text('short', 430, 470, A('short') + 0.2, { align: 'center', size: 40, color: mu });
+WB.text('“may I have this file?”', 910, 300, A('may') - 0.1, { size: 44 });
+// the direct arrow, with its label
+const dr = A('direct') - 0.1;
+WB.arrow(450, 670, 1450, 670, dr, 0.7, { w: 7, head: 26, color: ac });
+WB.text('“signed link,', 1000, 510, A('signed') - 0.1, { align: 'center', size: 46 });
+WB.text('read only, five minutes”', 1000, 570, A('read') - 0.1, { align: 'center', size: 46 });
+// no file passes through the service
+const nf = A('No') - 0.2;
+DRAW.doc(690, 318, 60, 84, nf, { w: 5, lines: 2 });
+DRAW.cross(720, 360, 46, A('passes') - 0.2, { w: 9 });
+const file = SC.fileTok(WB.group(), { w: 80, h: 100 });
+const go = A('through') - 0.2;
+MARK.T = T; const MK = WB.group();
+MARK.hl(120, 580, 340, 180, A('two') - 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(740, 490, 520, 150, A('service.', 36) + 0.5, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.track(file, [[go, 1400, 760, 0], [go + 0.15, 1400, 760, 1], [go + 1.6, 520, 760, 1]], t);
+}});
+</script></body></html>

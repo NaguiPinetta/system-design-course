@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21: next lesson. Top: ingestion as a line of separate steps (boxes joined by arrows, a ticket walking
+// through). Bottom: edits to the same document arrive and are applied in order.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(221);
+const T = NARR.words('s21').duration, mu = SC.mu, ac = 'var(--accent)';
+WB.text('next', 960, 40, 0.2, { align: 'center', size: 64 });
+WB.line(880, 128, 1040, 128, 0.6, 0.3, { w: 5, color: mu });
+// a line of separate steps
+const ig = A('ingestion'), ln = A('line'), sp = A('separate');
+WB.text('ingestion', 960, 190, ig - 0.1, { align: 'center', size: 48, color: mu });
+const BX = [170, 590, 1010, 1430], BY = 290, BW = 300, BH = 120;
+BX.forEach((x, k) => { DRAW.box(x, BY, BW, BH, null, ln - 0.3 + 0.3 * k, { w: 6 });
+  if (k < 3) WB.arrow(x + BW + 10, BY + BH / 2, BX[k + 1] - 12, BY + BH / 2, ln + 0.3 * k, 0.2, { w: 5, head: 18 }); });
+WB.text('separate steps', 960, 430, sp + 0.1, { align: 'center', size: 44 });
+// edits to the same document, kept in order
+const ed = A('edits'), dc = A('document'), od = A('order.');
+const DX = 1520, DY = 560;
+DRAW.doc(DX, DY, 170, 220, dc - 0.4, { w: 6, lines: 3 });
+WB.text('same document', DX + 85, DY + 234, A('same') - 0.1, { align: 'center', size: 40 });
+WB.text('edits', 330, 640, ed - 0.1, { align: 'center', size: 44 });
+WB.arrow(500, 860, 1300, 860, od - 0.3, 0.5, { w: 5, head: 20, color: mu });
+WB.text('in order', 900, 790, od - 0.1, { align: 'center', size: 48 });
+DRAW.tick(DX + 205, DY + 20, T - 0.9, { w: 8 });
+const G = WB.group();
+const step = SC.ticket(G, { w: 60, h: 78, color: ac, fill: 0.25 });
+const edits = [0, 1, 2].map(() => SC.ticket(G, { w: 66, h: 84 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(DX - 10, DY - 10, 190, 240, A('same') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the ticket walks the steps, pausing inside each box
+  const s0 = sp - 0.2, legs = BX.map((x) => x + BW / 2);
+  let x = legs[0]; for (let k = 0; k < 3; k++) x += (legs[k + 1] - legs[k]) * prog(t, s0 + 0.9 * k + 0.4, 0.5, 'inOutCubic');
+  SC.place(step, x, BY + BH / 2, Math.min(prog(t, s0, 0.2), 1 - prog(t, T - 0.6, 0.4)));
+  // three edits line up, then enter the document one after another
+  edits.forEach((g, k) => { const a = ed + 0.2 * k, ex = 760 - k * 120, e = od + 0.25 + 0.55 * (2 - k) - 0.0 + k * 0 ;
+    const enter = od + 0.2 + 0.6 * k;   // the first in the line (rightmost) goes first
+    const idx = k, gx = 1100 - idx * 120, p = prog(t, a, 0.5, 'inOutCubic'), q = prog(t, enter, 0.5, 'inOutCubic');
+    const xx = 500 + (gx - 500) * p + (DX + 85 - gx) * q;
+    SC.place(g, xx, 700 + (DY + 110 - 700) * q, t < a ? 0 : Math.min(prog(t, a, 0.2), 1 - prog(t, enter + 0.4, 0.2))); });
+}});
+</script></body></html>

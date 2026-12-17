@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: why it happens. A service on the left, the database on the right, the network between. Logic put
+// next to the data (a gear inside the database) feels efficient (tick), and less data crosses the network (the
+// stream of documents thins to one). One team owns the database (people inside a dashed boundary) and adds one
+// more calculation, and one more (gears pile up inside).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu;
+const DX = 1110;
+DRAW.server(170, 400, 250, 150, 0.3, { w: 7 });
+WB.text('service', 295, 570, 0.6, { align: 'center', size: 44 });
+SC.db(DX, 300, 300, 330, 0.6, { w: 8 });
+WB.text('database', DX, 680, 1.0, { align: 'center', size: 44 });
+WB.line(440, 475, 950, 475, 1.2, 0.5, { w: 6, color: mu });
+WB.text('?', 960, 120, 0.5, { align: 'center', size: 96, dur: 0.2, cls: 'accent' });
+// logic next to the data
+const lg = A('logic');
+const g1 = SC.gear(DX, 440, 46, lg - 0.2, { d: 0.6 });
+const ef = A('efficient,');
+SC.tick(DX + 190, 330, ef, { w: 8 });
+// the network carries a stream of documents; it thins to one
+const ls = A('Less');
+WB.text('network', 695, 495, A('network.') - 0.3, { align: 'center', size: 42, color: mu });
+const TOK = [0, 1, 2, 3].map(() => SC.token(WB.group(), 1.1));
+// one team owns it
+const tm = A('team');
+[1480, 1590, 1700].forEach((x, k) => SC.person(x, 640, tm - 0.4 + k * 0.15, { s: 0.75 }));
+WB.text('one team', 1590, 660, tm + 0.2, { align: 'center', size: 42 });
+SC.dashRect(920, 240, 900, 510, A('owns') - 0.1, 1.0, { w: 4, color: mu });
+// one more calculation
+const g2 = SC.gear(DX - 70, 560, 30, A('add') - 0.2, { d: 0.4 });
+const g3 = SC.gear(DX + 70, 560, 30, A('more', 34) - 0.2, { d: 0.4, color: 'var(--accent)' });
+const fg = SC.glow(DX - 80, 370, 160, 140), fs = A('first');
+MARK.T = T; const MK = WB.group();
+MARK.hl(430, 380, 540, 220, A('Less') - 0.1, { hold: 0.5, parent: MK });
+MARK.hl(430, 380, 540, 220, A('network.') - 0.1, { hold: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  fg.style.opacity = (0.4 * Math.sin(Math.PI * prog(t, fs - 0.2, 1.4, 'linear'))).toFixed(3);
+  g1(prog(t, lg + 0.4, T, 'linear') * T * 80);
+  g2(-prog(t, A('add'), T, 'linear') * T * 140); g3(prog(t, A('more', 34), T, 'linear') * T * 140);
+  // before "Less": four documents in a row; after: just one, now and then
+  TOK.forEach((g, k) => { const per = 2.2, on = t > 1.6 && (k === 0 || t < ls);
+    const p = ((t - 1.6 - k * (t < ls ? 0.55 : 0)) / per) % 1;
+    SC.place(g, 930 - p * 470, 440, on ? Math.min(1, p * 8, (1 - p) * 8) * (k === 0 ? 1 : 1 - prog(t, ls - 0.4, 0.4)) : 0); });
+}});
+</script></body></html>

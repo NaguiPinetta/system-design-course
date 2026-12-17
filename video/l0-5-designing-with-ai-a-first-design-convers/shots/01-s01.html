@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/chat.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: a person and the assistant (robot) work together on this module's two outputs:
+// requirements (a document with ticks) and a first diagram (boxes and arrows).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(501);
+const T = NARR.words('s01').duration;
+const L = CHAT.layer(), mu = 'var(--muted)';
+// heading
+L.text('designing with AI', 960, 60, A("Let's") - 0.2, { align: 'center', size: 72, cps: 20 });
+WB.line(660, 156, 1260, 156, A('AI') + 0.2, 0.5, L.o({ w: 6, color: mu }));
+// a person and the assistant
+const pe = A('use');
+DRAW.person(330, 806, pe - 0.1, { parent: L.g, s: 1.5, w: 7 });
+L.text('you', 330, 818, pe + 0.4, { align: 'center', size: 44 });
+const ai = A('AI');
+CHAT.robot(L, 700, 390, 0.95, ai - 0.2);
+L.text('assistant', 700, 818, A('assistant'), { align: 'center', size: 44 });
+// they talk: two small bubbles
+const b1 = A('for'), b2 = A('what');
+WB.poly([[200, 280], [460, 280], [460, 370], [380, 370], [350, 410], [350, 370], [200, 370]], b1 - 0.2, 0.5, L.o({ w: 5, closed: true, amp: 1.2 }));
+L.tint(205, 285, 250, 80, b1 + 0.1, 0.18);
+[0, 1].forEach((k) => WB.line(230, 312 + k * 30, k ? 360 : 430, 312 + k * 30, b1 + 0.3 + k * 0.12, 0.2, L.o({ w: 4, color: mu })));
+WB.poly([[560, 260], [880, 260], [880, 350], [740, 350], [710, 382], [710, 350], [560, 350]], b2 - 0.1, 0.5, L.o({ w: 5, closed: true, amp: 1.2 }));
+[0, 1].forEach((k) => WB.line(590, 292 + k * 30, k ? 760 : 850, 292 + k * 30, b2 + 0.3 + k * 0.12, 0.2, L.o({ w: 4, color: mu })));
+// this module's two outputs, framed on the right
+const mo = A('module');
+WB.rect(1020, 280, 820, 500, mo - 0.3, 0.7, L.o({ w: 4, color: mu, amp: 2 }));
+L.text('this module', 1430, 296, mo, { align: 'center', size: 40, color: mu });
+// requirements: a document with ticks
+const rq = A('requirements,');
+DRAW.doc(1110, 380, 210, 260, rq - 0.3, { parent: L.g, lines: 0 });
+[0, 1, 2].forEach((k) => {
+  DRAW.tick(1140, 460 + k * 60, rq + 0.2 + k * 0.2, { parent: L.g, w: 5 });
+  WB.line(1195, 464 + k * 60, k === 2 ? 1250 : 1290, 464 + k * 60, rq + 0.3 + k * 0.2, 0.2, L.o({ w: 4, color: mu }));
+});
+L.text('requirements', 1215, 670, rq + 0.1, { align: 'center', size: 44 });
+// a first diagram: boxes and arrows
+const dg = A('first');
+WB.rect(1440, 390, 140, 80, dg - 0.3, 0.4, L.o());
+WB.arrow(1590, 430, 1660, 430, dg - 0.0, 0.3, L.o({ w: 5, head: 18 }));
+WB.rect(1670, 390, 140, 80, dg + 0.15, 0.4, L.o());
+WB.arrow(1740, 480, 1740, 530, dg + 0.4, 0.25, L.o({ w: 5, head: 18 }));
+DRAW.db(1740, 550, 110, 50, dg + 0.55, { parent: L.g, w: 5 });
+WB.arrow(1510, 480, 1660, 575, dg + 0.7, 0.35, L.o({ w: 5, head: 18 }));
+L.text('first diagram', 1625, 670, A('diagram.'), { align: 'center', size: 44 });
+// the two of them make both: arrow from the pair to the frame, outputs tinted
+const mk = A('diagram.') + 0.7;
+WB.arrow(880, 540, 1000, 540, mk, 0.4, L.o({ w: 8, color: 'var(--accent)', head: 24 }));
+L.tint(1090, 660, 250, 66, mk + 0.4, 0.22);
+L.tint(1500, 660, 250, 66, mk + 0.7, 0.22);
+MG.scene({ duration: T, render(t) { WB.render(t); CHAT.render(t); MARK.marks(t); } });
+</script></body></html>

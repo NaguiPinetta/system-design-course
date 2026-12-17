@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s03 (cut from s02): the menu becomes the API, a contract between two programs; the kitchen becomes a program.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(303);
+const T = NARR.words('s03').duration, mu = 'var(--muted)', F = S.fader();
+const out = A('API') - 0.3, z = -2;   // redraw s02's end state at once, then change it
+// end state of s02
+const OLD = F.group(out);
+const MT = S.menu(760, 230, 360, 440, z, { d: 0.01, dishes: 3, times: [z, z, z] });
+WB.circle(940, 362, 190, z, 0.01, OLD.o({ ry: 52, w: 5, amp: 3, color: mu }));
+WB.fill(764, 234, 352, 432, z, 0.01, 'var(--tint)', { opacity: 0.25 });
+DRAW.tick(1060, 196, z, { color: 'var(--accent)', parent: OLD.g, dur: 0.01 });
+const DIN = F.group(out);
+DRAW.person(380, 690, z, { s: 1.2, parent: DIN.g });
+DIN.k(WB.text('you', 380, 710, z, { align: 'center', size: 44, dur: 0.01 }));
+WB.arrow(470, 460, 740, 420, z, 0.01, DIN.o({ w: 5, head: 18, color: mu }));
+WB.circle(590, 600, 70, z, 0.01, DIN.o({ ry: 16, w: 5 }));
+[560, 590, 620].forEach((x) => WB.poly([[x, 570], [x - 8, 548], [x + 4, 526]], z, 0.01, DIN.o({ w: 4, color: mu })));
+WB.rect(1260, 230, 560, 470, z, 0.01, { w: 7 });
+const KIT = F.group(out);
+KIT.k(WB.text('kitchen', 1540, 140, z, { align: 'center', size: 48, dur: 0.01 }));
+S.refresh(1820, 140, 40, z, KIT.o({ w: 5 }));
+DRAW.person(1370, 660, z, { s: 1.0, parent: KIT.g, w: 6 });
+WB.poly([[1346, 484], [1340, 430], [1370, 418], [1400, 430], [1394, 484]], z, 0.01, KIT.o({ w: 5, amp: 0.8 }));
+WB.rect(1490, 470, 170, 190, z, 0.01, KIT.o({ w: 6 })); WB.circle(1575, 580, 46, z, 0.01, KIT.o({ w: 5 }));
+[1530, 1575, 1620].forEach((x) => WB.circle(x, 500, 9, z, 0.01, KIT.o({ w: 4 })));
+[[1700, 610], [1760, 610]].forEach(([x, y]) => WB.poly([[x - 26, y + 48], [x - 30, y], [x - 12, y - 30], [x + 12, y - 30], [x + 30, y], [x + 26, y + 48]], z, 0.01, KIT.o({ w: 5, closed: true, amp: 1 })));
+// the menu's name changes to API
+const ap = A('API');
+MT.els[0].dataset.fade = 1;
+WB.text('API', 940, 238, ap, { align: 'center', size: 56, cls: 'accent', dur: 0.3 });
+// a contract: a signature line at the foot of the page
+const ct = A('contract');
+WB.line(800, 648, 1080, 648, ct - 0.2, 0.4, { w: 4, color: mu });
+WB.path(WB.roughD([[810, 640], [830, 612], [845, 640], [865, 606], [880, 638], [900, 620], [930, 636]], 1), ct + 0.1, 0.5, { w: 5 });
+WB.text('contract', 940, 700, ct, { align: 'center', size: 48 });
+// two programs: the diner's place and the kitchen become program windows
+const tw = A('two'), pr = A('programs.');
+S.program(160, 330, 420, 300, 'program', tw - 0.1);
+WB.line(1260, 290, 1820, 290, pr - 0.2, 0.3, { w: 5 });
+[0, 1, 2].forEach((k) => WB.circle(1294 + k * 34, 260, 9, pr + k * 0.06, 0.15, { w: 4 }));
+WB.text('program', 1540, 440, pr, { align: 'center', size: 44 });
+WB.arrow(590, 450, 740, 450, pr + 0.3, 0.3, { w: 5, head: 18 });
+WB.arrow(1250, 450, 1130, 450, pr + 0.45, 0.3, { w: 5, head: 18 });
+// pointer tints on the things the voice names (keep the picture moving)
+MARK.T = T;
+MARK.hl(764, 300, 352, 366, A('programs.') + 0.5, { opacity: 0.3 });   // the contract between the two programs
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  MT.els[0].style.opacity = 1 - prog(t, ap - 0.3, 0.3);
+} });
+</script></body></html>

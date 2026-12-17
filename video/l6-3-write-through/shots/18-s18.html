@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: the embedding cache. A worker (gear) embeds a chunk (page) into a vector (row of cells); it writes the
+// result to the index and to the cache together (two vectors travel at once). Next time the same text shows up,
+// the lookup in the cache is a hit (tick).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, SC.from('s18', f));
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu;
+MARK.T = T;
+WB.text('the embedding cache', 960, 40, A('And', 0) - 0.3, { align: 'center', size: 64, cps: 22 });
+// the cache and the index
+WB.rect(1180, 560, 360, 200, A('embedding') - 0.2, 0.5, { w: 7 });
+WB.text('cache', 1360, 780, A('cache.', 0) - 0.2, { align: 'center', size: 44 });
+// a worker embeds a chunk
+const wk = A('worker');
+SC.gear(200, 420, 60, wk - 0.5, { w: 6 });
+WB.text('worker', 200, 520, wk, { align: 'center', size: 42 });
+const ch = A('chunk,');
+DRAW.doc(310, 360, 100, 124, ch - 0.4, { w: 5 });
+WB.text('chunk', 360, 500, ch, { align: 'center', size: 40, color: mu });
+const em = A('embeds');
+WB.arrow(420, 420, 520, 420, em - 0.1, 0.3, { w: 5, head: 16 });
+const vec = (x, y, t0, o = {}) => { for (let k = 0; k < 5; k++) { WB.rect(x + k * 44, y, 40, 40, t0 + k * 0.08, 0.15, { w: 4, amp: 0.4, parent: o.parent });
+  WB.fill(x + k * 44 + 3, y + 3, 34, 34, t0 + 0.1 + k * 0.08, 0.2, 'var(--tint)', { opacity: 0.2 + 0.1 * ((k * 3) % 4), parent: o.parent }); } };
+vec(536, 400, em + 0.1);
+// it writes the result to the index and to the cache together
+const ix = A('index');
+DRAW.db(1360, 220, 260, 110, ix - 0.4, { w: 7 });
+WB.text('index', 1360, 400, ix, { align: 'center', size: 44 });
+WB.arrow(770, 400, 1220, 300, ix - 0.1, 0.5, { w: 6, head: 20 });
+WB.arrow(770, 440, 1170, 620, A('cache', 'index') - 0.2, 0.5, { w: 6, head: 20 });
+const tg = A('together.');
+WB.text('together', 980, 430, tg - 0.1, { align: 'center', size: 44, cls: 'accent' });
+const g1 = WB.group(), g2 = WB.group();
+vec(1250, 610, tg + 0.5, { parent: g2 });
+vec(1250, 270, tg + 0.5, { parent: g1 });
+// next time the same text shows up: a hit
+const sm = A('same');
+DRAW.doc(310, 640, 100, 124, sm - 0.3, { w: 5 });
+WB.text('same text', 360, 780, A('text') - 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(430, 700, 1160, 690, A('shows') - 0.1, 0.6, { w: 6, head: 20 });
+const ht = A('hit.');
+WB.text('hit', 1620, 600, ht - 0.1, { size: 56, cls: 'accent' });
+SC.tick(1630, 690, ht + 0.1, { w: 8 });
+MARK.hl(1180, 560, 360, 200, ht + 0.4, { hold: 0.9, opacity: 0.3 });
+MARK.hl(526, 340, 240, 160, A('result') - 0.1, { hold: 0.8, opacity: 0.2 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/scene10.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: when not to use competing consumers. Three small panels (order matters across the queue; jobs combined
+// at the end; the bottleneck is downstream), then the example: ten workers in front of a service that accepts six
+// workers' worth of calls; the other four only collect refusals.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(116);
+const T = NARR.words('s16').duration, mu = SC.mu, ac = 'var(--accent)';
+const ST = S10.strip(0.1, 3);
+// P1: order across the whole queue
+const od = A('order'), wq = A('whole');
+WB.text('order matters', 360, 170, od - 0.1, { align: 'center', size: 42 });
+SC.queueBox(0.5, { x: 120, y: 280, w: 300, h: 100, d: 0.6 });
+const P1 = WB.group(), L1 = ['A', 'B', 'C'].map((s) => SC.ticket(P1, { w: 52, h: 66, label: s, size: 36, ly: 12 }));
+WB.arrow(430, 330, 490, 330, wq - 0.2, 0.25, { w: 5, head: 16 });
+WB.text('whole queue', 270, 400, wq, { align: 'center', size: 38, color: mu });
+DRAW.cross(580, 330, 50, A('queue.') + 0.2, { w: 7 });
+// P2: jobs combined at the end
+const jb = A('jobs'), cb = A('combined');
+WB.text('combined at the end', 960, 170, jb - 0.1, { align: 'center', size: 42 });
+[0, 1, 2].forEach((k) => { S10.worker(720, 250 + k * 85, 110, 60, jb + k * 0.15, { w: 5 }); WB.arrow(840, 280 + k * 85, 990, 365, cb - 0.2 + k * 0.1, 0.3, { w: 4, head: 14, color: mu }); });
+WB.rect(1000, 320, 180, 90, cb + 0.1, 0.4, { w: 6 });
+WB.text('?', 1090, 320, A('end.') - 0.1, { align: 'center', size: 64, dur: 0.15 });
+// P3: the bottleneck is downstream
+const bn = A('bottleneck'), ds = A('downstream.');
+WB.text('bottleneck downstream', 1570, 170, bn - 0.2, { align: 'center', size: 42 });
+[0, 1].forEach((k) => S10.worker(1310, 270 + k * 100, 120, 64, bn + k * 0.15, { w: 5 }));
+WB.line(1450, 270, 1600, 330, ds - 0.4, 0.3, { w: 6 }); WB.line(1450, 434, 1600, 374, ds - 0.3, 0.3, { w: 6 });
+WB.rect(1610, 310, 200, 84, ds - 0.1, 0.4, { w: 7 });
+WB.text('service', 1710, 322, ds + 0.1, { align: 'center', size: 40 });
+// the example: ten workers, a service that accepts six workers' worth
+const tn = A('Ten'), sx = A('six'), cr = A('collect');
+WB.line(100, 540, 1820, 540, tn - 0.5, 0.6, { w: 4, color: mu });
+const WP = [...Array(10)].map((_, k) => [140 + (k % 5) * 130, 610 + Math.floor(k / 5) * 90]);
+WP.forEach(([x, y], k) => S10.worker(x, y, 110, 64, tn - 0.2 + k * 0.08, { w: 5 }));
+WB.text('ten workers', 455, 790, tn + 0.4, { align: 'center', size: 44 });
+WB.arrow(800, 680, 1230, 680, A('front') - 0.2, 0.4, { w: 6, head: 22 });
+const SX = 1250, SY = 600, CW = 66;
+WB.rect(SX, SY, CW * 6 + 20, 160, A('service') - 0.3, 0.5, { w: 7 });
+[...Array(5)].forEach((_, k) => WB.line(SX + 10 + CW * (k + 1), SY + 70, SX + 10 + CW * (k + 1), SY + 150, sx - 0.2 + k * 0.06, 0.15, { w: 4, color: mu }));
+WB.text('service', SX + CW * 3 + 10, SY + 10, A('service') + 0.1, { align: 'center', size: 42 });
+WB.text("accepts six workers' worth", SX + CW * 3 + 10, 790, sx - 0.3, { align: 'center', size: 42 });
+const cells = [...Array(6)].map((_, k) => WB.fill(SX + 14 + CW * k, SY + 74, CW - 8, 72, sx + 0.3 + k * 0.12, 0.3, 'var(--tint)', { opacity: 0.45 }));
+// refusals: four calls bounce off with crosses
+[0, 1, 2, 3].forEach((k) => DRAW.cross(1215, 590 + k * 50, 18, cr - 0.1 + k * 0.1, { w: 7, color: ac }));
+WB.text('refusals', 1110, 840, A('refusals.') - 0.1, { align: 'center', size: 44, cls: 'accent' });
+const RG = WB.group(), refs = [...Array(4)].map(() => SC.ticket(RG, { w: 40, h: 50 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(100, 570, 720, 260, tn + 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(100, 200, 560, 320, A('use') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(680, 220, 540, 330, A('combined') + 0.5, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(960, 250, 420, 420, A('end.') + 0.4, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // P1: A B C go in order and come out mixed
+  const ord = [2, 0, 1];
+  L1.forEach((g, k) => { const x0 = 370 - k * 90, p = prog(t, A('queue.') - 0.3 + k * 0.1, 0.6, 'inOutCubic'), x1 = 520 + ord[k] * 60;
+    SC.place(g, x0 + (x1 - x0) * p, 330, prog(t, od + k * 0.12, 0.3) * (1 - 0.5 * prog(t, A('queue.') + 0.2, 0.4))); });
+  // refusals: repeated bounces from the workers to the full service
+  refs.forEach((g, k) => { const s = cr - 0.6 + k * 0.18; if (t < s) { g.style.opacity = 0; return; }
+    const u = ((t - s) % 1.6) / 1.6, y = 600 + k * 50;
+    if (u < 0.5) SC.place(g, 800 + 400 * (u / 0.5), y, 1);
+    else { const v = (u - 0.5) / 0.5; SC.place(g, 1200 - 200 * v, y + 60 * v * v, 1 - v); } });
+} });
+</script></body></html>

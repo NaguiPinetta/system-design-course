@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s09: option C, one hard change. A new embedding model with zero downtime (old and new index side by side, the
+// questions' arrow swings from old to new, the pulse never stops); or a source with heavy permissions (an HR
+// system behind a big lock, access that changes often, a serious leak). Then smallest scope, deepest risk.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(109);
+const T = NARR.words('s09').duration, mu = SC.mu, ac = SC.ac, F = SC.fader();
+SC.card(70, 50, 100, 100, 0.2, { w: 6 });
+WB.text('C', 120, 52, 0.4, { align: 'center', size: 80, dur: 0.2 });
+WB.text('one hard change', 190, 70, A('hard') - 0.3, { size: 48 });
+SC.wrench(640, 100, 0.6, A('change.') - 0.3, { w: 6 });
+const out = A('Smallest') - 0.4;
+// a new embedding model, zero downtime
+const LG = F.group(out, 0, 0.6);
+const sw = A('Switching');
+DRAW.db(260, 260, 140, 100, sw - 0.3, LG.o({ w: 6 }));
+LG.text('old index', 260, 400, sw, { align: 'center', size: 42 });
+const nw = A('new');
+DRAW.db(640, 260, 140, 100, nw - 0.3, LG.o({ w: 6, color: ac }));
+LG.text('new model', 640, 400, nw + 0.1, { align: 'center', size: 42 });
+const LV = WB.group(); LG.g.appendChild(LV);
+WB.circle(450, 620, 12, A('embedding') - 0.2, 0.15, LG.o({ w: 6 }));
+WB.arrow(450, 620, 450, 480, A('embedding'), 0.3, { w: 7, head: 20, parent: LV });
+LG.text('questions', 330, 596, A('model') - 0.1, { align: 'center', size: 40, color: mu });
+const zd = A('zero');
+SC.pulse(200, 790, 340, zd - 0.4, LG.o({ w: 6 }));
+LG.text('zero downtime', 570, 760, zd + 0.1, { size: 44 });
+// a source with heavy permissions
+const RG = F.group(out, 0, 0.6);
+const hr = A('adding');
+DRAW.docs(1100, 270, 110, 140, 3, hr - 0.3, RG.o({ w: 5 }));
+SC.lock(1330, 350, 1.4, A('heavy') - 0.2, RG.o({ w: 7 }));
+RG.text('HR system', 1200, 470, A('HR') - 0.1, { align: 'center', size: 44 });
+const of = A('often');
+SC.arc(1480, 270, 1580, 400, -60, A('changes') - 0.2, 0.4, RG.o({ w: 5 }));
+SC.arc(1600, 440, 1490, 310, 60, A('changes') + 0.2, 0.4, RG.o({ w: 5 }));
+RG.text('access changes', 1580, 470, of - 0.2, { align: 'center', size: 40, color: mu });
+const lk = A('leak');
+WB.path('M1330 560 Q1290 640 1330 660 Q1370 640 1330 560', lk - 0.2, 0.3, RG.o({ w: 7, color: ac }));
+SC.warn(1460, 630, 0.6, A('serious.') - 0.2, RG.o({ w: 6 }));
+RG.text('a leak', 1330, 690, lk + 0.1, { align: 'center', size: 42 });
+// smallest scope, deepest risk
+const ss = A('Smallest');
+WB.circle(600, 480, 50, ss - 0.1, 0.4, { w: 8 });
+WB.text('smallest scope', 600, 560, ss + 0.1, { align: 'center', size: 52 });
+const dr = A('Deepest');
+WB.line(1200, 280, 1200, 840, dr - 0.3, 0.3, { w: 7 }); WB.line(1380, 280, 1380, 840, dr - 0.2, 0.3, { w: 7 });
+WB.arrow(1290, 300, 1290, 820, dr, 0.7, { w: 8, head: 26, color: mu });
+WB.text('deepest risk', 1420, 500, dr + 0.2, { size: 52 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(170, 220, 570, 230, nw + 1.2, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1080, 230, 580, 300, A('system,') + 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1250, 550, 320, 200, A('serious.') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(400, 400, 400, 230, ss + 0.6, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(1180, 270, 600, 580, A('risk.') + 0.5, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(60, 40, 760, 180, 0.8, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(120, 200, 700, 500, 2.8, { hold: 0.4, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const a = -40 + 80 * prog(t, A('downtime.') - 0.3, 0.6, 'outBack');
+  LV.setAttribute('transform', `rotate(${a.toFixed(1)} 450 620)`);
+}});
+</script></body></html>

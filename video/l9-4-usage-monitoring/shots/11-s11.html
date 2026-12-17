@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: citation presence: the share of answers citing a source; a drop means retrieval found nothing useful.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = L94.mu;
+const t0 = Math.min(0.3, A('Citation') - 0.4);
+L94.badge('helps', t0);
+WB.text('citation presence', 960, 50, A('Citation') - 0.2, { align: 'center', size: 64 });
+WB.line(720, 134, 1200, 134, A('presence.') + 0.3, 0.4, { w: 5, color: mu });
+// answers, most with a cited source
+const ans = A('answers'), ci = A('cite'), ws = A('without');
+const DX = [170, 330, 490, 650, 810], HAS = [true, true, false, true, true];
+DX.forEach((x, k) => { WB.seed(1110 + k); DRAW.doc(x, 200, 100, 130, ans - 0.3 + k * 0.12, { w: 5, lines: 2 });
+  if (!HAS[k]) return;
+  WB.line(x + 50, 340, x + 50, 400, ci + k * 0.1, 0.2, { w: 4, color: mu });
+  DRAW.doc(x + 20, 404, 60, 76, ci + 0.15 + k * 0.1, { w: 4, lines: 1 });
+  WB.fill(x + 4, 226, 92, 100, A('source.') + k * 0.06, 0.3, 'var(--tint)', { opacity: 0.35 }); });
+WB.text('source', 912, 420, ci + 0.6, { size: 40, color: mu });
+const qm = WB.text('?', 540, 380, ws + 0.3, { align: 'center', size: 90, cls: 'accent', dur: 0.2 });
+WB.text("can't check", 540, 500, A('checked.') - 0.3, { align: 'center', size: 40 });
+// the share drops
+const dr = A('drop');
+L94.axes(1180, 190, 600, 300, A('share') - 0.2, { w: 5, color: mu });
+WB.text('share with a source', 1480, 500, A('share'), { align: 'center', size: 40, color: mu });
+L94.series([[1200, 260], [1300, 250], [1400, 262], [1500, 255]], A('share') + 0.3, 0.8, { w: 7 });
+L94.series([[1500, 255], [1580, 300], [1660, 400], [1760, 430]], dr - 0.1, 0.7, { w: 7, color: 'var(--accent)' });
+// retrieval found nothing useful; the model answered from general knowledge
+const rt = A('retrieval'), nt = A('nothing'), md = A('model'), gk = A('general');
+DRAW.box(160, 640, 280, 110, '', rt - 0.3, { w: 6 });
+WB.text('retrieve', 300, 666, rt - 0.1, { align: 'center', size: 44 });
+WB.arrow(460, 695, 560, 695, nt - 0.3, 0.3, { w: 5, head: 16 });
+L94.lens(620, 690, 40, nt - 0.1, { w: 6 });
+WB.text('nothing useful', 660, 790, nt + 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(710, 695, 800, 695, md - 0.5, 0.3, { w: 5, head: 16 });
+DRAW.box(820, 640, 240, 110, '', md - 0.3, { w: 6 });
+WB.text('model', 940, 666, md - 0.1, { align: 'center', size: 44 });
+DRAW.cloud(1220, 636, gk - 0.4, { r: 1.3, w: 5 });
+WB.line(1072, 664, 1140, 656, gk - 0.4, 0.2, { w: 4, color: mu });
+WB.text('general knowledge', 1236, 700, gk + 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(1412, 695, 1512, 695, A('knowledge.') + 0.1, 0.3, { w: 5, head: 16 });
+DRAW.doc(1540, 625, 100, 130, A('knowledge.') + 0.3, { w: 5, lines: 2 });
+WB.text('?', 1700, 640, A('knowledge.') + 0.7, { align: 'center', size: 70, dur: 0.2 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(420, 370, 240, 190, A('checked.') + 0.2, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(470, 190, 140, 300, ws + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1180, 190, 600, 300, dr + 0.7, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(810, 630, 260, 130, md + 0.3, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(150, 190, 780, 310, A('share') - 0.1, { hold: 0.6, opacity: 0.12, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  qm.style.marginTop = (-Math.sin(Math.PI * prog(t, ws + 0.4, 0.5, 'linear')) * 20).toFixed(1) + 'px'; }});
+</script></body></html>

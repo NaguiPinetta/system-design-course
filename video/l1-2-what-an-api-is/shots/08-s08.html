@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s08: a requirement stated as a principle becomes concrete in the API: identity is a required input, results are filtered by it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(808);
+const T = NARR.words('s08').duration, mu = 'var(--muted)';
+// the requirement: a principle, a cloud
+const rq = A('requirements');
+DRAW.cloud(470, 440, rq - 0.2, { r: 5.2, w: 6 });
+WB.text('requirement', 470, 70, rq, { align: 'center', size: 44, color: mu });
+WB.text('people only see documents', 470, 452, A('“People') - 0.1, { align: 'center', size: 42, cps: 22 });
+WB.text('they\'re allowed to see', 470, 512, A('they\'re') - 0.1, { align: 'center', size: 42, cps: 22 });
+WB.text('principle', 470, 620, A('principle.') - 0.1, { align: 'center', size: 48 });
+WB.line(370, 690, 570, 690, A('principle.') + 0.4, 0.4, { w: 5, color: mu });
+// concrete: the search API card, identity required, results filtered by it
+const ap = A('In');
+WB.arrow(820, 400, 935, 400, ap - 0.1, 0.4, { w: 7, head: 24 });
+// the API itself, drawn first: the place where the requirement will land
+S.socket(980, 400, 'l', A('APIs') - 0.1, { label: false });
+WB.text('API', 895, 430, A('APIs') + 0.2, { align: 'center', size: 36 });
+WB.text('concrete', 890, 310, A('concrete.') - 0.1, { align: 'center', size: 40, color: mu });
+const C = S.card(980, 100, 860, 110, A('becomes:') - 0.2, { title: 'search API', d: 0.6 });
+const r = C.rows, cx = 1340;
+S.chip(cx, r[1].cy, 'question', A('search') - 0.1, { size: 38, fill: 0.2 });
+S.chip(cx + 210, r[1].cy, 'user identity', A('user\'s') - 0.2, { size: 38, fill: 0.45, stroke: 'var(--accent)' });
+WB.text('required', cx + 250, r[0].cy - 26, A('requires') + 0.1, { size: 38, cls: 'accent' });
+WB.arrow(cx + 320, r[0].cy + 20, cx + 320, r[1].cy - 36, A('requires') + 0.4, 0.2, { w: 4, head: 12, color: 'var(--accent)' });
+const fi = A('filters'), oy = r[2].cy;
+[0, 1, 2].forEach((k) => WB.rect(cx + k * 10, oy - 30 - k * 8, 44, 56, fi - 0.6 + k * 0.1, 0.25, { w: 4 }));
+WB.arrow(cx + 80, oy, cx + 130, oy, fi - 0.2, 0.25, { w: 5, head: 14 });
+WB.poly([[cx + 140, oy - 36], [cx + 240, oy - 36], [cx + 200, oy + 4], [cx + 200, oy + 36], [cx + 180, oy + 36], [cx + 180, oy + 4], [cx + 140, oy - 36]], fi - 0.1, 0.5, { w: 5, amp: 0.6 });
+S.dashArrow(cx + 300, r[1].cy + 36, cx + 216, oy - 40, fi + 0.1, 0.4, { w: 4, head: 12, dash: 10, gap: 8, color: mu });
+WB.arrow(cx + 250, oy, cx + 300, oy, fi + 0.4, 0.25, { w: 5, head: 14 });
+WB.rect(cx + 316, oy - 28, 44, 56, fi + 0.6, 0.25, { w: 4 });
+DRAW.tick(cx + 372, oy - 6, A('by') - 0.1, { w: 6 });
+WB.rect(cx + 430, oy - 28, 44, 56, A('it.', 30) - 0.3, 0.25, { w: 4, color: mu });
+S.lock(cx + 452, oy - 4, 0.45, A('it.', 30) - 0.1, { w: 4 });
+// pointer tints on the things the voice names (keep the picture moving)
+MARK.T = T;
+MARK.hl(930, 320, 110, 160, A('APIs') + 0.5);                         // the API
+MARK.hl(270, 300, 400, 280, A('become'));                       // the requirement
+MARK.hl(250, 440, 440, 70, A('documents'));                     // "people only see documents"
+MARK.hl(340, 610, 260, 90, A('principle.') + 0.3);              // a principle
+MARK.hl(cx - 10, oy - 60, 520, 120, A('it.', 30));                // results filtered by identity
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

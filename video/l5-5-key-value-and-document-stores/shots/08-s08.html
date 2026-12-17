@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: a good key is built from what you already know when you need the value, is unique, and spreads
+// well (no single key gets all the traffic).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu;
+MARK.T = T; const MK = WB.group();
+DRAW.title('a good key', 0.2, { size: 72, y: 40 });
+const RY = [270, 490, 710];
+const label = (s, k, t) => WB.text(s, 170, RY[k] - 36, t, { size: 52, cps: 26 });
+// 1 built from what you know at the moment you need the value
+const bu = A('built');
+label('built from what you know', 0, bu - 0.1);
+DRAW.person(1130, 370, A('already') - 0.4, { s: 0.75, w: 6 });
+DRAW.cloud(1255, 225, A('know') - 0.2, { r: 1.1, w: 5 });
+DRAW.doc(1236, 200, 36, 46, A('know') + 0.2, { w: 4, lines: 1 });
+WB.arrow(1330, 280, 1410, 280, A('at') - 0.1, 0.3, { w: 6, head: 20 });
+SC.tag(1425, 240, 240, 80, bu + 0.2, { w: 6, label: 'key', size: 44 });
+DRAW.clock(1765, 280, 48, A('moment') - 0.2, { w: 6 });
+DRAW.tick(90, RY[0] - 10, A('value.') - 0.1, { w: 8 });
+// 2 unique: each thing its own key
+const un = A('unique.');
+label('unique', 1, un - 0.3);
+[[1100, 470], [1490, 470]].forEach(([x, y], k) => { const t = un - 0.2 + k * 0.35;
+  SC.tag(x, y, 170, 58, t, { w: 5, label: 'key', size: 38 });
+  WB.arrow(x + 182, y + 29, x + 245, y + 29, t + 0.3, 0.25, { w: 5, head: 18 });
+  SC.parcel(x + 258, y - 4, 100, 66, t + 0.4, { w: 5, sp: 0.6 }); });
+DRAW.tick(90, RY[1] - 10, un + 0.4, { w: 8 });
+// 3 spreads well: equal load on each machine, not all on one
+const sp = A('spreads');
+label('spreads well', 2, sp - 0.1);
+const SX = [1130, 1290, 1450, 1610];
+SX.forEach((x, k) => { DRAW.server(x, 770, 130, 86, sp - 0.3 + k * 0.12, { w: 5 });
+  WB.fill(x + 35, 700, 60, 60, sp + 0.3 + k * 0.12, 0.3, 'var(--tint)', { opacity: 0.55 });
+  WB.rect(x + 35, 700, 60, 60, sp + 0.3 + k * 0.12, 0.3, { w: 4 }); });
+DRAW.tick(90, RY[2] - 10, A('well,') + 0.2, { w: 8 });
+const si = A('single');
+SC.dashRect(1165, 610, 60, 150, si - 0.1, 0.6, { w: 4, color: mu });
+WB.text('one hot key', 1400, 610, A('key', 25) - 0.1, { align: 'center', size: 40, color: mu });
+DRAW.cross(1195, 680, 56, A('traffic.') - 0.1, { w: 9, color: 'var(--accent)' });
+MARK.hl(70, 620, 1790, 250, A('traffic.') + 0.5, { hold: 1.0, opacity: 0.12, parent: MK });
+// hold-fix marks
+MARK.hl(1680, 200, 170, 160, A('moment'), { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

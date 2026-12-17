@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s19: for the design document, draw the front door: each route, the jobs at the gateway, any combined request
+// with its time limit, how many copies run (a page with a small door sketch and a four-item checklist).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(1919);
+const T = NARR.words('s19').duration, mu = SC.mu, ac = SC.ac;
+// the design document
+const dd = A('design');
+WB.poly([[160, 120], [600, 120], [680, 200], [680, 850], [160, 850], [160, 120]], dd - 0.4, 0.7, { w: 7 });
+WB.poly([[600, 120], [600, 200], [680, 200]], dd + 0.2, 0.25, { w: 5 });
+WB.text('design doc', 380, 140, A('document,') - 0.1, { align: 'center', size: 44, color: mu });
+// the front door sketch on it
+const fd = A('front');
+SC.door(300, 300, 140, 250, fd - 0.3, { label: false, dur: 0.4, w: 6 });
+WB.text('front door', 370, 570, A('door.') - 0.1, { align: 'center', size: 38 });
+// checklist
+const RY = [190, 360, 530, 700], X = 880;
+const items = [['each route', A('Each')], ['jobs at the gateway', A('jobs')], ['combined request + time limit', A('combined')], ['how many copies', A('how')]];
+items.forEach(([s, t0], k) => { WB.rect(X - 90, RY[k] + 10, 50, 50, t0 - 0.35, 0.3, { w: 5 });
+  WB.text(s, X, RY[k], t0 - 0.1, { size: 50, cps: 30 }); });
+// small drawings on the page for each item
+const er = A('Each');
+[[460, 350, 600, 300], [460, 425, 600, 425], [460, 500, 600, 550]].forEach(([a, b, c, d], k) => WB.arrow(a, b, c, d, er + 0.2 + k * 0.12, 0.3, { w: 4, head: 14 }));
+SC.lock(345, 360, 0.42, A('jobs') + 0.2, { w: 4 }); SC.token(400, 362, 0.5, A('jobs') + 0.4, { w: 4 });
+SC.stopwatch(370, 470, 0.45, A('time') - 0.2, { w: 4 });
+SC.door(470, 640, 90, 150, A('copies') - 0.3, { label: false, dur: 0.3, w: 5 }); SC.door(300, 640, 90, 150, A('copies') - 0.1, { label: false, dur: 0.3, w: 5 });
+// ticks
+items.forEach(([, t0], k) => SC.tick(X - 82, RY[k] + 30, (k < 3 ? items[k + 1][1] : A('run.')) - 0.4, { w: 7 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(170, 130, 500, 710, A('run.') + 0.4, { hold: 0.5, opacity: 0.2, parent: MK });
+// hold fixes (build 1)
+MARK.hl(770, 500, 1060, 150, A('its') - 0.1, { hold: 0.6, opacity: 0.41, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

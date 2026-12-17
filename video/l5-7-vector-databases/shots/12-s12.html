@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: where the filter runs. Top row: search first, filter after: the fifty nearest, then drop every one the
+// person can't see; for someone who sees very little, no sources at all. Bottom row: the index filters during the
+// search and keeps looking until it has enough allowed chunks. Then the rule from module zero: index, permission
+// filter, model, every time. A missing filter is not a quality problem: it's a leak.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, GG = WB.group(), MK = WB.group(), F = SC.fader();
+const ei = A('Either');
+// where the filter runs really matters
+const H = F.group(ei - 0.4, 0, 0.5);
+SC.funnel(660, 30, 0.42, 0.3, H.o({ w: 5 }));
+H.text('where the filter runs', 980, 40, A('where') - 0.1, { align: 'center', size: 56 });
+WB.line(720, 120, 1240, 120, A('matters.') - 0.2, 0.4, H.o({ w: 5, color: mu }));
+// ---- row 1: search first, filter afterwards
+const R1 = F.group(ei - 0.4, 0, 0.5);
+const sf = A('search');
+R1.text('search first, filter after', 100, 150, sf - 0.2, { size: 44, color: mu });
+DRAW.db(180, 260, 140, 80, sf, R1.o({ w: 5 }));
+const fd = A('find');
+WB.arrow(268, 300, 330, 300, fd - 0.3, 0.25, R1.o({ w: 5, head: 16 }));
+const DX = [350, 440, 530, 620, 710, 800];
+DX.forEach((x, k) => SC.doc(x, 256, fd + k * 0.1, { dw: 66, dh: 84, lines: 2, parent: R1.g }));
+R1.text('50 nearest', 610, 356, A('fifty') - 0.1, { align: 'center', size: 44 });
+const dr = A('drop');
+WB.arrow(890, 300, 950, 300, dr - 0.6, 0.25, R1.o({ w: 5, head: 16 }));
+SC.funnel(1040, 236, 0.7, dr - 0.5, R1.o({ w: 6 }));
+// drop every one the person can't see (most of them), then, for someone who sees very little, all of them
+const cs = A("can't");
+[0, 2, 3, 5].forEach((k, i) => DRAW.cross(DX[k] + 33, 298, 28, dr + 0.1 + i * 0.35, R1.o({ w: 6 })));
+const sm = A('someone');
+SC.person(1560, 440, sm - 0.2, R1.o({ s: 0.65 }));
+R1.text('sees very little', 1560, 450, A('little,') - 0.2, { align: 'center', size: 40, color: mu });
+[1, 4].forEach((k, i) => DRAW.cross(DX[k] + 33, 298, 28, A('leave') - 0.2 + i * 0.3, R1.o({ w: 6 })));
+WB.arrow(1110, 300, 1190, 300, A('that', 34) - 0.1, 0.25, R1.o({ w: 5, head: 16 }));
+SC.dashRect(1200, 250, 220, 110, A('leave'), 0.6, R1.o({ w: 4, color: mu }));
+R1.text('no sources', 1310, 370, A('sources') - 0.2, { align: 'center', size: 44 });
+// ---- row 2: the index filters during the search
+const R2 = F.group(ei - 0.4, 0, 0.5);
+const fi = A('filters');
+R2.text('filter during the search', 100, 500, A('If', 40) - 0.1, { size: 44, color: mu });
+DRAW.db(180, 650, 140, 80, A('index') - 0.2, R2.o({ w: 5 }));
+SC.lock(180, 680, 0.55, fi, R2.o({ w: 4 }));
+const kl = A('keeps');
+WB.circle(300, 600, 32, kl - 0.2, 0.6, R2.o({ w: 5, amp: 0.5, turns: 0.8 }));
+WB.arrow(330, 590, 334, 604, kl + 0.35, 0.02, R2.o({ w: 5, head: 16 }));
+R2.text('keeps looking', 350, 568, A('looking') - 0.2, { size: 40 });
+const en = A('enough');
+WB.arrow(268, 700, 330, 700, en - 0.4, 0.25, R2.o({ w: 5, head: 16 }));
+[350, 440, 530].forEach((x, k) => { SC.doc(x, 656, en - 0.2 + k * 0.15, { dw: 66, dh: 84, lines: 2, parent: R2.g });
+  DRAW.tick(x + 14, 780, A('allowed') + k * 0.2, R2.o({ w: 6 })); });
+R2.text('enough allowed', 650, 670, A('allowed') + 0.1, { size: 44 });
+// ---- the rule from module zero: the permission filter runs before anything reaches the model, every time
+const R3 = F.group();
+R3.text('the rule from module 0', 960, 90, A('rule') - 0.2, { align: 'center', size: 48, color: mu });
+const pf = A('permission');
+DRAW.db(300, 300, 200, 120, ei + 0.4, R3.o({ w: 6 }));
+R3.text('index', 300, 470, ei + 0.8, { align: 'center', size: 44 });
+WB.arrow(420, 380, 650, 380, A('holds.') - 0.4, 0.4, R3.o({ w: 6, head: 22 }));
+const FG = F.group();
+SC.funnel(760, 280, 1, pf - 0.3, FG.o({ w: 7, color: 'var(--accent)' }));
+SC.lock(760, 320, 0.6, pf + 0.3, FG.o({ w: 5 }));
+R3.text('permission filter', 760, 196, pf, { align: 'center', size: 44 });
+const bf = A('before');
+WB.arrow(870, 380, 1120, 380, bf - 0.2, 0.4, R3.o({ w: 6, head: 22 }));
+R3.text('before', 995, 316, bf, { align: 'center', size: 44, color: mu });
+SC.robot(1250, 390, 1.1, A('reaches') - 0.3, R3.o({ w: 6 }));
+R3.text('model', 1250, 470, A('model.') - 0.1, { align: 'center', size: 44 });
+const et = A('Every', SC.idx('s12', 'Every time.'));
+WB.path('M 1460 330 A 50 50 0 1 1 1440 380', et - 0.3, 0.5, R3.o({ w: 6 }));
+WB.arrow(1452, 396, 1440, 380, et + 0.18, 0.02, R3.o({ w: 6, head: 18 }));
+R3.text('every time', 1570, 340, et, { size: 52 });
+// a missing filter isn't a quality problem: it's a leak
+const ms = A('missing');
+const gap = SC.dashRect(680, 270, 160, 190, ms + 0.2, 0.6, R3.o({ w: 4, color: mu }));
+const qp = A('quality');
+R3.text('a quality problem', 1150, 620, qp - 0.2, { align: 'center', size: 48, color: mu });
+WB.line(940, 652, 1360, 652, A('problem.') + 0.1, 0.4, R3.o({ w: 7 }));
+const lk = A('leak.');
+R3.text('a leak', 760, 720, lk - 0.2, { align: 'center', size: 72, color: 'var(--accent)' });
+const drops = [0, 1, 2].map(() => { const g = WB.group(); WB.path('M0 -22 Q 15 2 0 14 Q -15 2 0 -22', 0, 0.01, { w: 5, parent: g }); g.style.opacity = 0; return g; });
+MARK.T = T;
+MARK.hl(700, 30, 560, 100, A('runs', 0), { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(700, 30, 560, 100, A('matters.') + 0.1, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(90, 140, 520, 70, sf, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(100, 220, 160, 140, A('afterwards,'), { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(340, 250, 540, 100, dr + 0.2, { hold: 0.7, opacity: 0.35, parent: MK });
+MARK.hl(990, 226, 120, 140, cs, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(700, 80, 520, 70, A('module'), { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(190, 230, 220, 200, A('holds.') + 0.2, { hold: 0.6, opacity: 0.35, parent: MK });
+const g1 = SC.glow(1196, 246, 228, 118, R1.g), g2 = SC.glow(336, 646, 280, 170, R2.g);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  g1.style.opacity = 0.3 * prog(t, A('all.') - 0.2, 0.5);
+  g2.style.opacity = 0.3 * prog(t, A('chunks.', 50) - 0.4, 0.5);
+  FG.g.style.opacity = 1 - 0.85 * prog(t, ms - 0.1, 0.6);
+  drops.forEach((g, i) => { const u = ((t - ms - 0.4) / 1.3 + i / 3) % 1;
+    g.setAttribute('transform', `translate(${760 + (i - 1) * 30} ${480 + u * 170})`);
+    g.style.opacity = t > ms + 0.4 ? (1 - u) : 0; });
+}});
+</script></body></html>

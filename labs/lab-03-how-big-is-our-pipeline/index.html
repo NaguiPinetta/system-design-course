@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3 · How big is our pipeline?</title>
+<style>
+  :root {
+    --paper: #f5f5f5; --panel: #ffffff; --ink: #2d3142; --muted: #4f5d75; --soft: #8b93a7;
+    --rule: rgba(45,49,66,0.14); --accent: #eb6c36; --accent-tint: rgba(235,108,54,0.10);
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); background: var(--paper); color: var(--ink); }
+  header { padding: 20px 24px 12px; border-bottom: 1px solid var(--rule); }
+  .eyebrow { font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 900px; line-height: 1.45; }
+  .app { display: grid; grid-template-columns: 340px 1fr; min-height: calc(100vh - 110px); }
+  aside { border-right: 1px solid var(--rule); padding: 16px; background: var(--panel); display: flex; flex-direction: column; gap: 16px; }
+  h2 { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  button { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.on { border-color: var(--accent); background: var(--accent-tint); }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  fieldset { border: 0; display: grid; gap: 6px; }
+  .field { display: grid; grid-template-columns: 1fr 110px; gap: 8px; align-items: center; }
+  .field label { font-size: 13px; line-height: 1.3; }
+  .field input { font: 13px var(--mono); padding: 6px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink); width: 100%; text-align: right; }
+  .field input:focus { outline: 2px solid var(--accent-tint); border-color: var(--accent); }
+  main { padding: 16px 24px 32px; display: grid; gap: 18px; align-content: start; }
+  .group { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
+  .res { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--rule); }
+  .res:first-of-type { border-top: 0; }
+  .res .name { font-size: 14px; }
+  .res .val { font: 600 15px var(--mono); text-align: right; }
+  .res .work { grid-column: 1 / -1; font: 12px var(--mono); color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+  .res.key .val { color: var(--accent); }
+  .warn { color: var(--accent); font-size: 13px; margin-top: 6px; }
+  .tag { display: inline-block; font: 500 11px var(--mono); color: var(--muted); border: 1px solid var(--rule); border-radius: 4px; padding: 1px 6px; margin-left: 6px; }
+  textarea { width: 100%; height: 180px; font: 12px var(--mono); padding: 8px; border: 1px solid var(--rule); border-radius: 6px; margin-top: 8px; display: none; background: var(--panel); color: var(--ink); }
+  textarea.show { display: block; }
+  #status { min-height: 18px; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; }
+    aside { border-right: 0; border-bottom: 1px solid var(--rule); }
+    main { padding: 16px; }
+    .field { grid-template-columns: 1fr 96px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Lab 3 · Module 2 · Calculator</div>
+  <h1>How big is our pipeline?</h1>
+  <p>The back-of-the-envelope chain from Lesson 2.3: documents to storage, and questions to busy-hour load and model tokens. Change any input and every result updates with its line of working. Presets are examples, not our real pipeline.</p>
+</header>
+<div class="app">
+  <aside>
+    <div>
+      <h2>Example presets</h2>
+      <div class="row">
+        <button id="pSmall" data-preset="small">Small team wiki (example)</button>
+        <button id="pCompany" data-preset="company">Whole company (example)</button>
+      </div>
+      <p class="hint" style="margin-top:6px">"Whole company" reproduces the worked estimate in Lesson 2.3.</p>
+    </div>
+    <div>
+      <h2>Documents</h2>
+      <fieldset id="fDocs"></fieldset>
+    </div>
+    <div>
+      <h2>Questions</h2>
+      <fieldset id="fQs"></fieldset>
+    </div>
+    <div>
+      <h2>Export</h2>
+      <div class="row"><button class="primary" id="bCopy">Copy as text</button></div>
+      <p class="hint" id="status"></p>
+      <textarea id="out" readonly aria-label="Estimate as text"></textarea>
+    </div>
+  </aside>
+  <main>
+    <section class="group">
+      <h2>Storage</h2>
+      <div id="rStorage"></div>
+    </section>
+    <section class="group">
+      <h2>Load</h2>
+      <div id="rLoad"></div>
+    </section>
+    <section class="group">
+      <h2>Model usage</h2>
+      <div id="rModel"></div>
+    </section>
+    <p class="hint">Rules of thumb used: a token is about 0.75 words (words × 1.3), text takes about 4 bytes per token, indexes and metadata double the raw storage, and a day is about 100,000 seconds for rough work (exactly 86,400). 1 KB = 1,000 bytes, 1 MB = 1,000 KB, 1 GB = 1,000 MB. Good to within a factor of two, which is all an estimate needs.</p>
+  </main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var FIELDS = [
+    { id: 'docs', group: 'fDocs', label: 'Documents', min: 1 },
+    { id: 'pages', group: 'fDocs', label: 'Pages per document', min: 0.1, step: 0.5 },
+    { id: 'wpp', group: 'fDocs', label: 'Words per page', min: 1 },
+    { id: 'chunk', group: 'fDocs', label: 'Chunk size (tokens)', min: 1 },
+    { id: 'overlap', group: 'fDocs', label: 'Chunk overlap (tokens)', min: 0 },
+    { id: 'dims', group: 'fDocs', label: 'Embedding dimensions', min: 1 },
+    { id: 'bytes', group: 'fDocs', label: 'Bytes per number', min: 1 },
+    { id: 'people', group: 'fQs', label: 'People asking', min: 0 },
+    { id: 'qpp', group: 'fQs', label: 'Questions per person per day', min: 0, step: 0.5 },
+    { id: 'peak', group: 'fQs', label: 'Busy-hour factor', min: 1, step: 0.5 },
+    { id: 'cpq', group: 'fQs', label: 'Chunks sent per question', min: 0 },
+    { id: 'qtok', group: 'fQs', label: 'Question + instructions (tokens)', min: 0 },
+    { id: 'atok', group: 'fQs', label: 'Answer length (tokens)', min: 0 },
+    { id: 'atime', group: 'fQs', label: 'Typical answer time (seconds)', min: 0, step: 0.5 }
+  ];
+  var PRESETS = {
+    company: { docs: 50000, pages: 4, wpp: 500, chunk: 400, overlap: 50, dims: 1024, bytes: 4,
+               people: 2000, qpp: 3, peak: 10, cpq: 5, qtok: 300, atok: 300, atime: 6 },
+    small:   { docs: 2000, pages: 2, wpp: 500, chunk: 400, overlap: 50, dims: 768, bytes: 4,
+               people: 50, qpp: 4, peak: 5, cpq: 4, qtok: 300, atok: 250, atime: 4 }
+  };
+  var SECONDS_PER_DAY = 100000;
+  var inputs = {};
+
+  FIELDS.forEach(function (f) {
+    var wrap = document.createElement('div');
+    wrap.className = 'field';
+    var lab = document.createElement('label');
+    lab.htmlFor = 'in-' + f.id; lab.textContent = f.label;
+    var inp = document.createElement('input');
+    inp.type = 'number'; inp.id = 'in-' + f.id; inp.min = f.min; inp.step = f.step || 1; inp.inputMode = 'decimal';
+    inp.addEventListener('input', update);
+    wrap.appendChild(lab); wrap.appendChild(inp);
+    document.getElementById(f.group).appendChild(wrap);
+    inputs[f.id] = inp;
+  });
+
+  function num(id) {
+    var v = parseFloat(inputs[id].value);
+    return isFinite(v) && v >= 0 ? v : 0;
+  }
+  // Round to two significant figures for display.
+  function sig(x) {
+    if (x === 0) return 0;
+    var p = Math.pow(10, Math.floor(Math.log10(Math.abs(x))) - 1);
+    return Math.round(x / p) * p;
+  }
+  function fmt(x) {
+    var r = sig(x);
+    if (Math.abs(r) >= 1) return r.toLocaleString('en-US', { maximumFractionDigits: 1 });
+    return String(parseFloat(r.toPrecision(2)));
+  }
+  function plain(x) { return x.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function bytes(b) {
+    var units = [['TB', 1e12], ['GB', 1e9], ['MB', 1e6], ['KB', 1e3]];
+    for (var i = 0; i < units.length; i++) if (b >= units[i][1]) return fmt(b / units[i][1]) + ' ' + units[i][0];
+    return fmt(b) + ' bytes';
+  }
+  function big(x) {
+    if (x >= 1e9) return fmt(x / 1e9) + ' billion';
+    if (x >= 1e6) return fmt(x / 1e6) + ' million';
+    return fmt(x);
+  }
+
+  var last = null;
+  function compute() {
+    var v = {}; FIELDS.forEach(function (f) { v[f.id] = num(f.id); });
+    var r = { v: v, warn: [] };
+    r.words = v.pages * v.wpp;
+    r.tokDoc = r.words * 1.3;
+    r.newTok = v.chunk - v.overlap;
+    if (r.newTok <= 0) { r.warn.push('Overlap must be smaller than the chunk size. Using 1 new token per chunk.'); r.newTok = 1; }
+    r.cpd = Math.max(1, Math.ceil(r.tokDoc / r.newTok));
+    r.chunks = v.docs * r.cpd;
+    r.vecB = v.dims * v.bytes;
+    r.vec = r.chunks * r.vecB;
+    r.txtB = v.chunk * 4;
+    r.txt = r.chunks * r.txtB;
+    r.total = (r.vec + r.txt) * 2;
+    r.qpd = v.people * v.qpp;
+    r.avg = r.qpd / SECONDS_PER_DAY;
+    r.busy = r.avg * v.peak;
+    r.inflight = r.busy * v.atime;
+    r.sent = v.cpq * v.chunk + v.qtok;
+    r.perQ = r.sent + v.atok;
+    r.perDay = r.qpd * r.perQ;
+    return r;
+  }
+
+  function rows(el, list) {
+    el.textContent = '';
+    list.forEach(function (it) {
+      var d = document.createElement('div'); d.className = 'res' + (it.key ? ' key' : '');
+      var n = document.createElement('div'); n.className = 'name'; n.textContent = it.name;
+      var val = document.createElement('div'); val.className = 'val'; val.textContent = it.val;
+      var w = document.createElement('div'); w.className = 'work'; w.textContent = it.work;
+      d.appendChild(n); d.appendChild(val); d.appendChild(w); el.appendChild(d);
+    });
+  }
+
+  function update() {
+    var r = compute(), v = r.v; last = r;
+    var storage = [
+      { name: 'Words per document', val: fmt(r.words), work: plain(v.pages) + ' pages × ' + plain(v.wpp) + ' words' },
+      { name: 'Tokens per document', val: fmt(r.tokDoc), work: fmt(r.words) + ' words × 1.3' },
+      { name: 'Chunks per document', val: plain(r.cpd), work: fmt(r.tokDoc) + ' ÷ (' + plain(v.chunk) + ' − ' + plain(v.overlap) + ' overlap = ' + plain(r.newTok) + ' new tokens per chunk), rounded up' },
+      { name: 'Chunks in total', val: big(r.chunks), work: plain(v.docs) + ' documents × ' + plain(r.cpd) },
+      { name: 'Vector storage', val: bytes(r.vec), work: plain(v.dims) + ' dimensions × ' + plain(v.bytes) + ' bytes = ' + bytes(r.vecB) + ' per vector; × ' + big(r.chunks) + ' chunks', key: true },
+      { name: 'Text storage', val: bytes(r.txt), work: plain(v.chunk) + ' tokens × 4 bytes = ' + bytes(r.txtB) + ' per chunk; × ' + big(r.chunks) + ' chunks' },
+      { name: 'Total with index overhead', val: bytes(r.total), work: '(' + bytes(r.vec) + ' + ' + bytes(r.txt) + ') × 2', key: true }
+    ];
+    var load = [
+      { name: 'Questions per day', val: fmt(r.qpd), work: plain(v.people) + ' people × ' + plain(v.qpp) },
+      { name: 'Average per second', val: fmt(r.avg), work: fmt(r.qpd) + ' ÷ 100,000 seconds' },
+      { name: 'Busy-hour rate (per second)', val: fmt(r.busy), work: fmt(r.avg) + ' × busy-hour factor ' + plain(v.peak) + (r.busy > 0 ? '; about one question every ' + fmt(1 / r.busy) + ' seconds' : ''), key: true },
+      { name: 'Answers in progress at the busy hour', val: fmt(r.inflight), work: fmt(r.busy) + ' a second × ' + plain(v.atime) + ' seconds (Little\'s law)' }
+    ];
+    var model = [
+      { name: 'Tokens sent per question', val: fmt(r.sent), work: plain(v.cpq) + ' chunks × ' + plain(v.chunk) + ' tokens + ' + plain(v.qtok) },
+      { name: 'Tokens per question', val: fmt(r.perQ), work: fmt(r.sent) + ' sent + ' + plain(v.atok) + ' written back' },
+      { name: 'Tokens per day', val: big(r.perDay), work: fmt(r.qpd) + ' questions × ' + fmt(r.perQ) + ' tokens', key: true }
+    ];
+    rows(document.getElementById('rStorage'), storage);
+    rows(document.getElementById('rLoad'), load);
+    rows(document.getElementById('rModel'), model);
+    if (r.warn.length) {
+      var w = document.createElement('p'); w.className = 'warn'; w.textContent = r.warn.join(' ');
+      document.getElementById('rStorage').appendChild(w);
+    }
+    last.lines = { storage: storage, load: load, model: model };
+    document.getElementById('out').classList.remove('show');
+    say('');
+  }
+
+  function setPreset(name) {
+    var p = PRESETS[name];
+    Object.keys(p).forEach(function (k) { inputs[k].value = p[k]; });
+    document.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.toggle('on', b.dataset.preset === name); });
+    update();
+  }
+  document.querySelectorAll('[data-preset]').forEach(function (b) {
+    b.addEventListener('click', function () { setPreset(b.dataset.preset); });
+  });
+  FIELDS.forEach(function (f) {
+    inputs[f.id].addEventListener('input', function () {
+      document.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.remove('on'); });
+    });
+  });
+
+  function say(t) { document.getElementById('status').textContent = t; }
+
+  function asText() {
+    var r = last, out = ['Estimate (Lab 3). Mark each input as known or guess.', '', 'Inputs:'];
+    FIELDS.forEach(function (f) { out.push('- ' + f.label + ': ' + plain(r.v[f.id])); });
+    [['Storage', r.lines.storage], ['Load', r.lines.load], ['Model usage', r.lines.model]].forEach(function (g) {
+      out.push('', g[0] + ':');
+      g[1].forEach(function (it) { out.push('- ' + it.name + ': ' + it.val + '  (' + it.work + ')'); });
+    });
+    return out.join('\n');
+  }
+  document.getElementById('bCopy').addEventListener('click', function () {
+    var ta = document.getElementById('out');
+    ta.value = asText();
+    ta.classList.add('show');
+    var done = function () { say('Copied. Paste it into section 4 of your design document.'); };
+    var fallback = function () { ta.focus(); ta.select(); say('Select the text below and copy it.'); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, fallback);
+      else fallback();
+    } catch (e) { fallback(); }
+  });
+
+  setPreset('company');
+})();
+</script>
+</body>
+</html>

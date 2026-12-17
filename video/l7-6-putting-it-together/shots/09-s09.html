@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: exponential backoff on a time line (hops 30 s, 1 min, 2 min, 4 min, 8 min, each twice as long);
+// then jitter: a hundred jobs that failed together come back as one spike without it, spread out with it;
+// last, the service says how long to wait (a stopwatch in its bubble) and the worker listens.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu;
+const F = SC.fader();
+// ---- phase 1: the hops
+const P1 = F.group(A('And', 20) - 0.4, 0);
+const AY = 640, X0 = 140, U = 100;
+WB.arrow(100, AY, 1820, AY, 0.3, 0.8, P1.o({ w: 5, head: 20 }));
+P1.text('time', 1760, AY + 16, 0.9, { align: 'center', size: 40, color: mu });
+SC.cross(X0, AY, 16, 0.6, P1.o({ w: 7 }));
+P1.text('fail', X0, AY + 30, 0.8, { align: 'center', size: 38, color: mu });
+const W = [0.5, 1, 2, 4, 8], LBL = ['30 s', '1 min', '2 min', '4 min', '8 min'];
+const KEY = [A('Thirty'), A('minute,'), A('two,'), A('four,'), A('eight.')];
+const RISE = [60, 100, 150, 210, 270];
+let x = X0; const HOPS = [];
+W.forEach((w, k) => { const x2 = x + w * U, t0 = KEY[k] - 0.3;
+  SC.arc(x, AY - 8, x2, AY - 8, -RISE[k] * 2, t0, 0.5, P1.o({ w: 5, hl: 16 }));
+  WB.line(x2, AY - 14, x2, AY + 14, t0 + 0.5, 0.1, P1.o({ w: 6 }));
+  const lx = k === 0 ? X0 + 10 : k === 1 ? X0 + 110 : (x + x2) / 2, ly = k === 0 ? AY - 150 : k === 1 ? AY - 196 : AY - RISE[k] - 64;
+  P1.text(LBL[k], lx, ly, t0 + 0.1, { align: 'center', size: 42 });
+  HOPS.push([x, x2]); x = x2; });
+// "each retry waits longer": the first hops are hinted before the times are said
+P1.text('each wait: longer', 960, 760, A('waits') - 0.2, { align: 'center', size: 44, color: mu });
+const eb = A('exponential') - 0.3;
+const H1 = P1.text('exponential backoff', 960, 70, eb, { align: 'center', size: 72, cps: 24 });
+WB.line(640, 160, 1280, 160, eb + 0.8, 0.5, P1.o({ w: 6, color: 'var(--accent)' }));
+P1.text('doubling', 1500, 236, A('doubling') - 0.2, { align: 'center', size: 46, color: mu });
+// ---- phase 2: jitter
+const P2 = F.group(A('If') - 0.4, 0);
+const jt = A('randomness') - 0.4;
+// a die: randomness
+WB.rect(130, 120, 130, 130, jt, 0.4, P2.o({ w: 6 }));
+[[160, 150], [195, 185], [230, 220]].forEach(([px, py], k) => WB.circle(px, py, 8, jt + 0.4 + k * 0.08, 0.1, P2.o({ w: 7 })));
+P2.text('jitter', 340, 140, A('jitter,') - 0.2, { size: 72, cps: 18 });
+// each wait gets a little random extra: one hop, two dashed alternatives that land a bit later or sooner
+const ew = A('each', 25) - 0.3;
+SC.arc(640, 330, 940, 330, -220, ew, 0.5, P2.o({ w: 5, hl: 16 }));
+WB.line(620, 336, 1080, 336, ew - 0.2, 0.4, P2.o({ w: 4, color: mu }));
+const DA = P2.o({ w: 4, color: mu });
+[[900, -200], [990, -240]].forEach(([x2, b], k) => { const tt = A('wait,', 25) - 0.2 + k * 0.3;
+  for (let i = 0; i < 8; i++) { const a = i / 8, c = (i + 0.55) / 8; const [xa, ya] = SC.arcAt(640, 330, x2, 330, b, a), [xb, yb] = SC.arcAt(640, 330, x2, 330, b, c);
+    WB.line(xa, ya, xb, yb, tt + i * 0.05, 0.05, DA); } });
+// a hundred jobs that failed together
+const hu = A('hundred') - 0.3;
+P2.text('100 jobs', 300, 330, hu, { align: 'center', size: 48 });
+P2.text('failed together', 300, 395, A('failed') - 0.2, { align: 'center', size: 40, color: mu });
+SC.bolt(150, 630, 1.1, A('failed') - 0.1, P2.o({ w: 6 }));
+// two time lines: without jitter (one spike) and with jitter (spread)
+const RA = 500, RB = 800, LX0 = 700, LX1 = 1800;
+WB.arrow(LX0, RA, LX1, RA, A('together', 30) - 0.2, 0.5, P2.o({ w: 5, head: 18 }));
+WB.arrow(LX0, RB, LX1, RB, A('come') - 0.3, 0.5, P2.o({ w: 5, head: 18 }));
+P2.text('no jitter', LX0 + 10, RA - 80, A('don\'t') - 0.2, { size: 42, color: mu });
+P2.text('jitter', LX0 + 10, RB - 230, A('come') - 0.1, { size: 42, color: mu });
+const DOTS = [...Array(16)].map(() => SC.dot(P2.g, 11));
+const R = MG.rng(9), JX = DOTS.map((_, k) => 860 + (k >> 1) * 118 + R() * 50);
+// ---- phase 3: the service says how long
+const sv = A('service') - 0.3;
+SC.srv(260, 380, 'worker', sv, { sw: 240, sh: 150, w: 7 });
+DRAW.cloud(1460, 470, sv + 0.3, { r: 2.6, w: 7 });
+WB.text('service', 1460, 560, sv + 0.6, { align: 'center', size: 42 });
+const sa = A('says') - 0.3;
+SC.bubble(1260, 180, 400, 130, sa, { w: 6 });
+SC.stopwatch(1330, 250, 36, sa + 0.3, { w: 5 });
+WB.text('wait', 1470, 210, A('wait,', 40) - 0.3, { size: 52 });
+WB.arrow(1300, 460, 520, 455, A('listen') - 0.3, 0.6, { w: 6, head: 20 });
+SC.stopwatch(380, 680, 50, A('listen') + 0.2, { w: 6 });
+WB.text('listen', 960, 380, A('listen') - 0.1, { align: 'center', size: 60, color: 'var(--accent)', cls: 'accent' });
+MARK.T = T;
+MARK.hl(HOPS[4][0], AY - 300, HOPS[4][1] - HOPS[4][0], 290, A('eight.') - 0.1, { hold: 0.7, opacity: 0.3 });
+MARK.hl(1240, 160, 440, 170, A('listen') + 0.7, { hold: 1.0, opacity: 0.35 });
+const MK = WB.group();
+// hold fix: the failure, then 'each wait: longer'; then the first hops as the times are said
+MARK.hl(90, 560, 300, 160, A('So', 0) + 0.3, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(720, 735, 480, 90, A('than') - 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(100, 380, 230, 270, A('Thirty') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(280, 400, 220, 250, A('two,') + 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // dots: they appear in a column (failed together), then come back: one spike on the top line, spread on the bottom
+  const s0 = A('hundred'), sBack = A('come') - 0.2;
+  DOTS.forEach((d, k) => {
+    const half = k % 2, row = k >> 1;
+    const cx0 = 270 + half * 60, cy0 = 470 - row * 0, colY = 640 + (row - 4) * 22;
+    const pA = prog(t, sBack + row * 0.05, 1.0, 'inOutCubic');
+    let px, py;
+    if (half === 0) { px = cx0 + (1250 - cx0) * pA; py = colY + (RA - 20 - row * 26 - colY) * pA; }
+    else { px = cx0 + (JX[k] - cx0) * pA; py = colY + (RB - 20 - colY) * pA; }
+    d.setAttribute('cx', px.toFixed(1)); d.setAttribute('cy', py.toFixed(1));
+    d.style.opacity = prog(t, s0 + row * 0.06, 0.2);
+  });
+}});
+</script></body></html>

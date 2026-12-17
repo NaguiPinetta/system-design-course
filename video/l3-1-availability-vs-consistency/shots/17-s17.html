@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: our pipeline keeps several copies of the same knowledge: the source, the chunks and embeddings, the
+// vector and keyword indexes, the metadata store, and maybe replicas of the index. Each copy is tinted as it is named.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = S.mu;
+const k0 = 0.2;
+const ST = STRIP.make({ sources: k0, collect: k0 + 0.2, clean: k0 + 0.4, chunk: k0 + 0.6, embed: k0 + 0.8, index: k0 + 1.0, vec: k0 + 1.2,
+  retrieve: k0 + 1.4, ask: k0 + 1.5, answer: k0 + 1.7, ret: k0 + 1.9, meta: A('metadata') - 0.3 }, { sub: false, vec2: k0 + 1.3 });
+// several copies of the same knowledge
+WB.text('copies', 960, 450, A('several') - 0.2, { align: 'center', size: 64 });
+WB.line(860, 530, 1060, 530, A('same') - 0.1, 0.4, { w: 6, color: mu });
+// each copy, tinted as it is named
+const tS = ST.tint('sources', A('source') - 0.1, { opacity: 0.35 });
+WB.text('wiki page · ticket', 170, 392, A('wiki') - 0.1, { align: 'center', size: 34, color: mu });
+ST.tint('chunk', A('chunks') - 0.1, { opacity: 0.35 }); ST.tint('embed', A('embeddings') - 0.1, { opacity: 0.35 });
+WB.fill(1225, 245, 56, 56, A('vector') - 0.1, 0.4, 'var(--tint)', { opacity: 0.45 });
+WB.fill(1319, 245, 56, 56, A('keyword') - 0.1, 0.4, 'var(--tint)', { opacity: 0.45 });
+WB.text('vector · keyword', 1300, 348, A('vector') + 0.3, { align: 'center', size: 34, color: mu });
+// the metadata store: titles, owners and who may read what
+WB.fill(200, 610, 140, 120, A('metadata') + 0.2, 0.4, 'var(--tint)', { opacity: 0.3 });
+WB.text('titles · owners', 270, 808, A('titles,') - 0.1, { align: 'center', size: 36, color: mu });
+S.lock(470, 680, 1, A('who') - 0.2, { w: 6 });
+// maybe replicas of the index, for capacity or safety
+const rp = A('replicas');
+[0, 1].forEach((k) => { const x0 = 1100 + k * 190, t0 = rp - 0.2 + k * 0.4;
+  S.dashLine(x0, 610, x0 + 160, 610, t0, 0.2, { w: 5 }); S.dashLine(x0 + 160, 610, x0 + 160, 720, t0 + 0.2, 0.15, { w: 5 });
+  S.dashLine(x0 + 160, 720, x0, 720, t0 + 0.35, 0.2, { w: 5 }); S.dashLine(x0, 720, x0, 610, t0 + 0.55, 0.15, { w: 5 });
+  DRAW.db(x0 + 50, 646, 44, 36, t0 + 0.3, { w: 4 }); DRAW.db(x0 + 110, 646, 44, 36, t0 + 0.4, { w: 4 }); });
+WB.text('index replicas', 1270, 752, rp + 0.2, { align: 'center', size: 42 });
+WB.text('capacity · safety', 1270, 808, A('capacity') - 0.1, { align: 'center', size: 36, color: mu });
+// at the end, a mark on each copy
+const MK = [[230, 190], [918, 210], [1144, 210], [1400, 170], [345, 615], [1450, 610]];
+const dots = MK.map(([x, y]) => S.dot(x, y, 13));
+const e0 = A('safety.') + 0.2;
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-26 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(700, 420, 520, 150, A('copies'), { opacity: 0.35 });   // several copies of the same knowledge
+H_(700, 170, 500, 170, A('made'), { opacity: 0.35 });   // the chunks and embeddings made from it
+H_(1180, 150, 240, 220, A('keyword'), { opacity: 0.35 });   // the vector index and the keyword index
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  dots.forEach((d, i) => (d.style.opacity = prog(t, e0 + i * 0.3, 0.25)));
+}});
+</script></body></html>

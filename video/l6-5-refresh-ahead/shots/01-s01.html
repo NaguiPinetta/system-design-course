@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the librarian's desk again. Her cards carry a life bar that runs out after an hour; a policy changes on
+// the shelves, the card runs out and a fresh copy comes back, so it is never wrong for long.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = SC.mu, L = SC.LB;
+const F = SC.fader();
+const B = SC.libBoard(F, { desk: 0.15, lib: 0.25, shelves: A('librarian\'s') - 0.2, clock: A('desk.') - 0.1 });
+// the queue
+L.q.forEach((x, k) => SC.person(x, L.qy, A('desk.') + 0.3 + k * 0.25));
+// her cards: two behind, the main one in front
+const cd = A('cards') - 0.25, [cx, cy, cw, ch] = L.card;
+SC.card(cx + 44, cy - 40, cw, ch, cd, { opaque: true, lines: 0, w: 5 });
+SC.card(cx + 22, cy - 20, cw, ch, cd + 0.15, { opaque: true, lines: 0, w: 5 });
+const C = SC.libBoard(F, { card: cd + 0.3 });
+// an hour
+WB.text('an hour', L.cx + L.cr + 30, L.cy - 30, A('an') - 0.05, { size: 46 });
+const ex = A('expire'), empty = A('changed') + 0.9, back = A('wrong') - 0.1;
+// the changed policy: a page above the shelves gets a fresh line
+const ch0 = A('changed') - 0.2;
+DRAW.doc(1590, 84, 110, 140, ch0, { w: 5, lines: 2 });
+WB.path('M1612 196 q12 -12 24 0 t24 0 t24 0', A('policy') - 0.1, 0.4, { w: 6, color: 'var(--accent)' });
+WB.text('changed', 1645, 232, A('policy'), { align: 'center', size: 38, color: mu });
+// fresh copy travels from the shelves to the card, then the card is right again
+const tok = SC.cardTok(null, 1.3);
+const fly = [1600, 420, 800, 400, -160], flyAt = A('never') - 0.1;
+DRAW.tick(970, 380, A('long.') - 0.1, { color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(cx - 10, cy - 10, cw + 20, ch + 20, A('expire') - 0.1, { hold: 0.9, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  B.hand(Math.max(0, t - ex) / 2.2);
+  // life bar: full on "expire", runs out by the changed policy, refilled by the fresh copy
+  let f = 0;
+  if (t >= ex && t < back + 0.8) f = 1 - prog(t, ex + 0.2, empty - ex - 0.2, 'linear');
+  if (t >= back + 0.8) f = 1 - 0.25 * prog(t, back + 0.8, T - back, 'linear');
+  C.bar(f, f < 0.2 ? 0.75 : 0.5);
+  const p = prog(t, flyAt, 1.1, 'inOutCubic');
+  const [x, y] = SC.arcAt(...fly, p);
+  SC.place(tok, x, y, t > flyAt && t < flyAt + 1.2 ? 1 : 0);
+}});
+</script></body></html>

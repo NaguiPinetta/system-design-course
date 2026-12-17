@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: one detail. The pipe carries a small reference (document number and version); the text itself
+// waits in shared storage that both filters reach. A big document does not go through the queue. Lesson 10.5 names it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(307);
+const T = NARR.words('s07').duration, mu = SC.mu, ac = 'var(--accent)';
+S10.strip(0.1, 1);
+// two filters joined by one long pipe
+const FY = 345, FH = 120, MY = FY + FH / 2, PX0 = 480, PX1 = 1440, PY = MY - 45, PH = 90;
+WB.rect(160, FY, 240, FH, 0.3, 0.45, { w: 8 }); WB.circle(280, MY, 34, 0.6, 0.3, { w: 6 });
+WB.rect(1520, FY, 240, FH, A('detail.') - 0.2, 0.45, { w: 8 }); WB.rect(1606, MY - 34, 68, 68, A('detail.') + 0.1, 0.3, { w: 6 });
+WB.arrow(402, MY, PX0 - 6, MY, A('pipe') - 0.2, 0.2, { w: 6, head: 16 });
+L3.pipe(PX0, PY, PX1 - PX0, PH, A('pipe') - 0.1, { n: 0, fill: 0.12 });
+WB.arrow(PX1 + 4, MY, 1514, MY, A('pipe') + 0.3, 0.2, { w: 6, head: 16 });
+// the reference: a small tag that rides the pipe
+const TG = WB.group(), ref = L3.tag(TG, 'doc #  v#', { w: 230, h: 74, size: 40 });
+const rf = A('reference,');
+WB.text('a reference', 960, PY + PH + 16, rf, { align: 'center', size: 44 });
+WB.fill(960 - 170, PY + PH + 16, 340, 60, A('document') - 0.1, 0.5, 'var(--tint)', { opacity: 0.25 });
+WB.text('document number', 780, PY - 70, A('document') - 0.1, { align: 'center', size: 40, color: mu });
+WB.text('version', 1150, PY - 70, A('version.') - 0.1, { align: 'center', size: 40, color: mu });
+// the text itself waits in shared storage, reached by both filters
+const ss = A('shared');
+DRAW.db(960, 600, 320, 140, A('text') - 0.3, {});
+DRAW.doc(915, 648, 90, 110, A('text') + 0.1, { w: 5 });
+WB.text('shared storage', 960, 800, ss, { align: 'center', size: 46 });
+SC.dashArrow(300, FY + FH + 10, 790, 660, ss - 0.4, 0.5, { w: 5, color: mu });
+SC.dashArrow(1130, 660, 1620, FY + FH + 10, ss + 0.2, 0.5, { w: 5, color: mu });
+// queues are bad at carrying big things: a big document stopped at the pipe's mouth
+const bg = A('big');
+DRAW.doc(200, 135, 130, 160, A('Queues') - 0.1, { w: 6 });
+WB.arrow(345, 250, 470, 315, A('bad') - 0.1, 0.3, { w: 6, head: 18 });
+DRAW.cross(408, 282, 34, bg - 0.1, { w: 9, color: ac });
+WB.text('too big', 470, 160, bg + 0.2, { align: 'center', size: 46, cls: 'accent' });
+// its own name, later: lesson 10.5
+const ls = A('lesson');
+L3.note(1470, 130, 330, 150, 'lesson 10.5', A('name') - 0.3, { size: 46, fill: 0.25 });
+MARK.T = T; const MK = WB.group();
+// freeze fixes
+MARK.hl(480, 320, 960, 180, A('bad') - 0.05, { hold: 0.7, opacity: 0.4, parent: MK });
+WB.line(1500, 300, 1770, 300, A('five.') + 0.1, 0.5, { w: 7 });
+MARK.hl(760, 560, 400, 300, A('five.') + 0.8, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = prog(t, A('carries') - 0.3, 2.6, 'inOutCubic');
+  SC.place(ref, PX0 + 130 + (960 - PX0 - 130) * p, MY, prog(t, A('carries') - 0.3, 0.3));
+} });
+</script></body></html>

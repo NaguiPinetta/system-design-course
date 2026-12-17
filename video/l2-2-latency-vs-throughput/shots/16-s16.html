@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16 (continues s15 after a cut): the numbers as distances from home. Each row's value gives way to a picture:
+// next door, down the street, across town, a flight away, and the model far beyond.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage'));
+const T = NARR.words('s16').duration, mu = S.mu, R = S.NR;
+const z = -3;   // the s15 table, already drawn (same calls and seed, so the cut is seamless)
+const N = S.numRows({ title: z, rows: [{ icon: z, name: z, val: z }, { icon: z, name: z, val: z }, { icon: z, rt: z, name: z, val: z },
+  { icon: z, rt: z, name: z, val: z }, { icon: z, name: z, val: z }] });
+WB.seed(161);
+// new heading
+const dt = A('distances.') - 0.3;
+const h2 = WB.text('as distances', 960, 40, dt + 0.3, { align: 'center', size: 60 });
+// pictures, each starting from a house ("home") at the same x
+const HX = 1040, at = [A('next'), A('down'), A('across'), A('flight'), A('slowest')];
+const by = (i) => R.Y[i] + 38;
+at.forEach((t0, i) => S.house(HX, by(i), 0.7, t0 - 0.3, { w: 5 }));
+S.house(HX + 110, by(0), 0.7, at[0] + 0.1, { w: 5 });
+WB.line(HX + 50, by(1), 1480, by(1), at[1] + 0.1, 0.5, { w: 5 }); S.house(1540, by(1), 0.7, at[1] + 0.5, { w: 5 });
+S.dashLine(HX + 50, by(2), 1420, by(2), at[2] + 0.1, 0.5, { w: 5, color: mu }); [[0, 50, 60], [60, 44, 90], [114, 56, 50], [180, 40, 76]].forEach(([dx, w, h], k) => WB.rect(1450 + dx, by(2) - h, w, h, at[2] + 0.5 + k * 0.12, 0.3, { w: 5 }));
+const arc = [...Array(17)].map((_, k) => [HX + 60 + (k / 16) * 700, by(3) - 10 - 46 * Math.sin(Math.PI * k / 16)]);
+WB.path(WB.roughD(arc, 0.8), at[3] + 0.1, 0.8, { w: 4, color: mu });
+S.plane(1430, by(3) - 74, 0.55, at[3] + 0.3, { w: 5 });
+WB.arrow(HX + 60, by(4) - 20, 1820, by(4) - 20, at[4], 1.4, { w: 8, head: 26, color: 'var(--accent)' });
+WB.text('by far', 1560, R.Y[4] - 90, A('far.') - 0.3, { align: 'center', size: 52, cls: 'accent' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1080, 640, 760, 150, A('list,'));   // the model: slowest thing on the list, by far
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const ho = prog(t, dt, 0.4); N.title.el.style.opacity = 1 - ho; N.title.g.style.opacity = 1;
+  N.rows.forEach((r, i) => { const v = 1 - prog(t, at[i] - 0.6, 0.4); r.val.style.opacity = v; r.rt.style.opacity = v; });
+}});
+</script></body></html>

@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: job one, spread the work. The board: each request goes to one copy, picked by a rule (lesson 4.4);
+// load bars stay even; a small crossed-out picture of one copy drowning while the others sit idle.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu, B = SC.B;
+const F = SC.fader();
+const hi = SC.jobStrip(0, 0.05);
+SC.board(F, { people: 0.3, lb: 0.5, copies: 0.7, links: 1.2, label: 1.6 });
+const TR = SC.traffic(WB.group(), { t0: A('spreads') - 0.2, t1: T - 0.9, period: 0.38, route: (i) => i % 4 });
+// picked by a rule
+const ru = A('rule.');
+const RU = F.group();
+DRAW.doc(B.lc - 36, 640, 72, 88, A('picked') - 0.2, RU.o({ w: 5, lines: 3 }));
+RU.text('rule', B.lc + 90, 660, ru - 0.1, { align: 'center', size: 44 });
+WB.arrow(B.lc, 636, B.lc, 600, ru + 0.2, 0.25, RU.o({ w: 5, head: 14 }));
+RU.text('lesson 4.4', B.lc, 760, A('lesson') - 0.1, { align: 'center', size: 40, color: mu });
+// even load: a bar beside each copy
+const bt = A('point', 25);
+const bars = B.cy.map((y, k) => SC.bar(B.cx + B.cw + 30, y + 6, 44, B.ch - 12, bt - 0.2 + k * 0.12, { parent: F.group().g }));
+// not this: one copy drowns while the others sit idle
+const dr = A('drowns');
+const IN = F.group();
+const mini = [0, 1, 2, 3].map((k) => SC.bar(150 + k * 64, 744, 44, 116, dr - 0.6 + k * 0.1, { parent: IN.g }));
+const spill = SC.glow(154, 704, 36, 40, IN.g, 3, 'var(--accent)');
+DRAW.cross(275, 802, 76, A('idle.') - 0.1, IN.o({ w: 8 }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses
+MARK.T = T; const MK = WB.group();
+MARK.hl(620, 180, 720, 670, A('request', 0) - 0.1, { opacity: 0.25, parent: MK, hold: 1.6 });   // each request to one copy
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t); TR.render(t);
+  hi.style.opacity = 0.4 * prog(t, 0.4, 0.5);
+  bars.forEach((b, k) => b.set(prog(t, bt + 0.3, 1.2) * (0.5 + 0.04 * Math.sin(t * 2.1 + k * 1.7))));
+  mini.forEach((b, k) => b.set(k === 0 ? prog(t, dr - 0.2, 0.5) : 0.06 * prog(t, dr, 0.3)));
+  spill.style.opacity = 0.8 * prog(t, dr + 0.3, 0.3);
+} });
+</script></body></html>

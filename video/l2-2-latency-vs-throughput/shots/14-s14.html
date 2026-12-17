@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: approximate numbers. A staircase of five steps (memory, disk, data centre, continent, model: the icons of
+// s15), each much bigger than the one before; exact values blur with hardware ("≈"); the jumps are what matter ("× ?").
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = S.mu;
+DRAW.title('numbers to know', A('few') - 0.3, { size: 64 });
+WB.text('≈', 1290, 30, A('approximate') - 0.1, { size: 96, dur: 0.15 });
+// the staircase
+const BASE = 840, XS = [620, 860, 1100, 1340, 1580], BW = 150, HS = [60, 210, 260, 430, 560];
+WB.line(560, BASE, 1800, BASE, A('numbers') - 0.4, 0.5, { w: 6 });
+const s0 = A('numbers') - 0.1;
+const bars = XS.map((x, i) => S.liveBar(x, BASE - HS[i], HS[i], { kind: 'work' }));
+const st = (i) => s0 + i * 0.45;
+XS.forEach((x, i) => S.ICONS5[i](x + BW / 2, BASE - HS[i] - 70, st(i) + 0.2, { w: 5 }));
+// exact values change with hardware: a chip whose number is blurred
+const ex = A('Exact') - 0.3;
+S.chip(300, 420, 1.5, ex, { w: 7 });
+WB.text('≈ ?', 300, 560, A('hardware.') - 0.3, { align: 'center', size: 72 });
+// how many times bigger each step is than the one before
+const tb = A('times') - 0.3;
+const xl = [1, 2, 3, 4].map((i) => WB.text('× ?', XS[i] - 45, BASE - HS[i] + 20, tb + (i - 1) * 0.35, { align: 'center', size: 44, cls: i === 4 ? 'accent' : '', dur: 0.2 }));
+const sp = A('step') - 0.2;
+WB.circle(XS[4] - 46, BASE - HS[4] + 46, 52, sp, 0.5, { ry: 40, w: 6, amp: 2, color: 'var(--accent)' });
+const bf = A('before.') - 0.3;
+WB.path(`M${XS[3] + BW / 2} ${BASE - HS[3] - 130} Q${XS[3] + BW + 20} ${BASE - HS[4] - 150} ${XS[4] + 10} ${BASE - HS[4] - 70}`, bf, 0.5, { w: 5, color: mu });
+WB.poly([[XS[4] - 12, BASE - HS[4] - 92], [XS[4] + 10, BASE - HS[4] - 70], [XS[4] - 18, BASE - HS[4] - 62]], bf + 0.5, 0.15, { w: 5, color: mu, amp: 0.4 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(170, 300, 260, 340, A('change'));   // exact values change with hardware (the chip)
+H_(1340, 280, 390, 560, A('than'));   // each step bigger than the one before
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  bars.forEach((b, i) => { const p = prog(t, st(i), 0.5, 'outCubic'); b.el.setAttribute('y', (BASE - HS[i] * p).toFixed(1)); b.el.setAttribute('height', (HS[i] * p).toFixed(1));
+    b.set(BW, t > st(i)); });
+}});
+</script></body></html>

@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s24: a question for the team: what does each outside service promise, in writing? The question path can't
+// honestly promise more than its weakest link, unless there is a fallback.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s24', p, f);
+WB.init($('#stage')); WB.seed(241);
+const T = NARR.words('s24').duration, mu = S.mu;
+[150, 250, 350].forEach((x, k) => DRAW.person(x, 410, 0.1 + k * 0.2, { s: 0.85 }));
+const qn = A('question', 0);
+S.bubble(420, 110, 200, 150, qn - 0.3);
+WB.text('?', 520, 120, qn + 0.2, { align: 'center', size: 100, dur: 0.2 });
+WB.text('your team', 250, 430, A('team:') - 0.2, { align: 'center', size: 44, color: mu });
+// outside services, each with a written promise
+const os = A('outside');
+WB.text('outside services', 1260, 60, os - 0.3, { align: 'center', size: 52 });
+const CX = [920, 1260, 1600];
+CX.forEach((x, k) => DRAW.cloud(x, 210, os + k * 0.25, { r: 1.5, w: 6 }));
+const pr = A('promise,', 0);
+CX.forEach((x, k) => { DRAW.doc(x - 50, 290, 100, 130, pr - 0.4 + k * 0.2, { w: 5, lines: 2 });
+  WB.text('?%', x + 70, 320, A('writing?') - 0.2 + k * 0.2, { size: 56, dur: 0.25 }); });
+WB.text('in writing', 1260, 450, A('writing?') + 0.4, { align: 'center', size: 44, color: mu });
+// the chain: no stronger than its weakest link
+const qp = A('question', 19), LX = (k) => 330 + k * 170, LY = 680;
+WB.text('question path', 330, 560, qp - 0.2, { size: 48 });
+const WK = 4;
+for (let k = 0; k < 8; k++) {
+  if (k === WK) S.dashLine(LX(k) - 80, LY, LX(k) + 80, LY, A('weakest') - 0.2, 0.4, { w: 4, color: 'var(--accent)' });
+  WB.circle(LX(k), LY, 92, k === WK ? A('weakest') - 0.3 : qp + k * 0.15, 0.35, { ry: 40, w: k === WK ? 3 : 7, color: k === WK ? 'var(--accent)' : 'var(--ink)' });
+}
+WB.text('weakest link', LX(WK), LY + 56, A('weakest') + 0.1, { align: 'center', size: 48, cls: 'accent' });
+// unless you have a fallback: a dashed bypass above the weak link
+const fb = A('fallback.');
+const arc = [...Array(9)].map((_, i) => { const a = Math.PI * (1 - i / 8); return [LX(WK) + 230 * Math.cos(a), LY - 50 - 110 * Math.sin(a)]; });
+arc.slice(1).forEach((p, i) => S.dashLine(arc[i][0], arc[i][1], p[0], p[1], fb - 0.6 + i * 0.07, 0.07, { w: 5 }));
+WB.text('fallback', LX(WK), LY - 230, fb - 0.1, { align: 'center', size: 48 });
+MG.scene({ duration: T, render(t) { WB.render(t); } });
+</script></body></html>

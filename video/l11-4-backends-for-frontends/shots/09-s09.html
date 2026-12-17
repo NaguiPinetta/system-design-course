@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s09: the chat web app: answers streamed word by word, numbered citations, links to sources, the conversation so far.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(909);
+const T = NARR.words('s09').duration, mu = 'var(--muted)';
+const W0 = 0.2;
+WB.rect(252, 108, 1056, 704, W0, 0.8, { w: 7 }); WB.line(252, 168, 1308, 168, W0 + 0.6, 0.3, { w: 5 });
+[0, 1, 2].forEach((k) => WB.circle(290 + k * 32, 138, 9, W0 + 0.8 + k * 0.06, 0.12, { w: 4, amp: 0.4 }));
+WB.text('chat web app', 1590, 70, A('web') - 0.1, { align: 'center', size: 56 });
+// the question just asked (right)
+SC.bubble(880, 330, 380, 70, A('shows') - 0.4, { right: true, w: 5 });
+WB.line(910, 365, 1210, 365, A('shows') - 0.1, 0.25, { w: 4, color: mu });
+// the answer, written word by word
+const ws = A('written,') - 0.4, we = A('citations,') - 0.3, segs = [];
+[[300, 470], [300, 530], [300, 590]].forEach(([x, y], r) => { let cx = x; const n = r === 2 ? 3 : 5;
+  for (let k = 0; k < n; k++) { const len = 70 + ((k * 37 + r * 23) % 60); segs.push([cx, y, len]); cx += len + 26; } });
+segs.forEach(([x, y, len], i) => WB.line(x, y, x + len, y, ws + (i * (we - ws)) / segs.length, 0.14, { w: 6 }));
+// numbered citations
+const ct = A('numbered') - 0.1;
+[[segs[4][0] + segs[4][2] + 14, 446], [segs[12][0] + segs[12][2] + 14, 566]].forEach(([x, y], k) => {
+  WB.rect(x, y, 46, 46, ct + k * 0.3, 0.25, { w: 4 }); WB.text('#', x + 23, y - 2, ct + 0.15 + k * 0.3, { align: 'center', size: 36 }); });
+// links to sources
+const lk = A('links') - 0.2;
+WB.line(300, 660, 1260, 660, lk - 0.2, 0.4, { w: 4, color: mu });
+[0, 1].forEach((k) => { SC.link(340, 712 + k * 50, 0.9, lk + k * 0.3, { w: 4 }); WB.line(380, 724 + k * 50, 700 - k * 80, 724 + k * 50, lk + 0.25 + k * 0.3, 0.25, { w: 5, color: 'var(--accent)' }); });
+// the conversation so far (above)
+const cv = A('conversation') - 0.3;
+SC.bubble(1000, 188, 260, 50, cv, { right: true, w: 4, color: mu }); WB.line(1024, 213, 1220, 213, cv + 0.3, 0.2, { w: 4, color: mu });
+SC.bubble(330, 250, 480, 66, cv + 0.3, { left: true, w: 4, color: mu });
+[0, 1].forEach((k) => WB.line(356, 270 + k * 26, 760 - k * 120, 270 + k * 26, cv + 0.6 + k * 0.12, 0.2, { w: 4, color: mu }));
+// labels on the right
+const LB = [['word by word', 470, A('word')], ['citations', 560, ct], ['source links', 700, lk], ['conversation', 260, cv]];
+LB.forEach(([s, y, t0]) => { WB.text(s, 1600, y - 30, t0 + 0.1, { align: 'center', size: 46 }); WB.arrow(1440, y, 1330, y, t0 + 0.2, 0.25, { w: 5, head: 16 }); });
+MARK.T = T; const MK = WB.group();
+MARK.hl(270, 430, 1020, 200, A('word') + 0.1, { hold: 0.4, opacity: 0.2, parent: MK });
+MARK.hl(270, 178, 1020, 150, A('far.') + 0.4, { hold: 0.6, opacity: 0.25, parent: MK });
+// holds
+MARK.hl(870, 320, 410, 90, A('answers') + 0.1, { hold: 0.3, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

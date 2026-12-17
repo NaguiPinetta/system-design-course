@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16 (cut from s15): traffic bunches into weekday mornings; a busy-hour factor of 10 gives about 0.6 a second.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s16').duration, mu = SC.mu;
+// ---- end state of s15 (same strokes), then the new working
+const W = SC.work('example: questions', -3, { sd: 0.2 });
+// people
+const pp = -3;
+const CR = WB.group();
+for (let r = 0; r < 2; r++) for (let c = 0; c < 9; c++) SC.mini(150 + c * 74 + (r % 2) * 30, 360 + r * 120, 1, pp + (r * 9 + c) * 0.04, { w: 5, parent: CR });
+// one of them asks three questions a day
+const qs = [], q3 = -3, HX = 150 + 4 * 74, HY = 360;
+WB.fill(HX - 34, HY - 128, 68, 132, q3 - 0.3, 0.4, 'var(--tint)', { opacity: 0.4, parent: CR });
+[[-66, -150], [0, -172], [66, -150]].forEach(([dx, dy], k) => { const x = HX + dx, y = HY + dy;
+  WB.poly([[x - 26, y - 22], [x + 26, y - 22], [x + 26, y + 14], [x + 6, y + 14], [x - 4, y + 30], [x - 6, y + 14], [x - 26, y + 14]], q3 + k * 0.2, 0.3, { w: 4, closed: true, amp: 0.6, parent: CR });
+  qs.push(WB.text('?', x, y - 24, q3 + 0.2 + k * 0.2, { align: 'center', size: 36, dur: 0.1 })); });
+// a day of questions: dots along the day
+const D = WB.group(), dd = SC.dayDots(D), dy = -3 - 0.3;
+WB.line(110, 800, 810, 800, dy - 0.2, 0.5, { w: 5, color: mu });
+WB.text('one day', 460, 812, dy + 0.2, { align: 'center', size: 40, color: mu });
+// seconds: many small ticks along the axis
+const dv = -3;
+for (let k = 0; k <= 34; k++) WB.line(120 + k * 20, 800, 120 + k * 20, 812, dv + k * 0.03, 0.06, { w: 2, color: mu });
+WB.text('100,000 s', 720, 812, -3, { align: 'center', size: 40, color: mu });
+// on average: a flat line over the dots
+const av = -3, AY = 780 - 3.5 * 24 - 10;
+WB.line(110, AY, 810, AY, av, 0.5, { w: 5, color: 'var(--accent)' });
+const avL = WB.text('average', 120, AY - 54, av + 0.3, { size: 40, color: mu });
+// the working
+const R0 = W.line(0, '2,000 people', -3 - 0.1);
+const R1 = W.line(1, '× 3 questions / day each', -3 - 0.1);
+const R2 = W.line(2, '= 6,000 questions / day', -3 - 0.1);
+const R3 = W.line(3, '÷ 100,000 s / day', -3 - 0.1);
+const R4 = W.line(4, '≈ 0.06 questions / s', -3 - 0.1, { cls: 'accent' });
+const R5 = W.line(5, 'on average', -3 - 0.1, { color: mu });
+// ---- s16
+WB.seed(161);
+const ev = A('even.') - 0.4;
+// weekday mornings: a sun over the peak; three in the morning: a moon over the empty night
+const SN = WB.group();
+SC.sun(420, 410, 30, A('weekday') - 0.2, { w: 5, parent: SN });
+const snL = WB.text('weekday mornings', 420, 290, A('mornings,') - 0.2, { align: 'center', size: 40, color: mu });
+SC.moon(196, 742, 26, A('three') - 0.3, { w: 5 });
+WB.text('3 am', 196, 624, A('morning.') - 0.2, { align: 'center', size: 40, color: mu });
+const avR = WB.text('average', 760, 616, A('busy-hour') - 0.2, { align: 'center', size: 40, color: mu });
+// the busy-hour factor: from the average up to the peak
+const bf = A('busy-hour') + 0.2, PK = 780 - 11 * 24 - 12, AY2 = 780 - 3.5 * 24 - 10;
+WB.line(350, PK, 350, AY2, bf, 0.4, { w: 6 }); WB.line(336, PK, 364, PK, bf + 0.3, 0.15, { w: 6 }); WB.line(336, AY2, 364, AY2, bf + 0.35, 0.15, { w: 6 });
+const f1 = WB.text('× 3 to 10', 230, 520, A('between') - 0.1, { align: 'center', size: 44 });
+const f2 = WB.text('× 10', 270, 516, A('Take') - 0.1, { align: 'center', size: 52 });
+// one question every two seconds
+const rg = A('Roughly') - 0.1;
+const CK = WB.group();
+WB.circle(300, 280, 80, rg, 0.5, { w: 6, parent: CK });
+WB.path(`M300 280 L300 200 A80 80 0 0 1 369 240 Z`, rg + 0.4, 0.5, { w: 4, parent: CK });
+WB.text('2 s', 300, 380, A('two') - 0.1, { align: 'center', size: 48 });
+WB.poly([[480, 220], [620, 220], [620, 310], [540, 310], [510, 350], [512, 310], [480, 310]], A('question', 55) - 0.2, 0.5, { w: 6, closed: true, amp: 0.8, parent: CK });
+WB.text('?', 550, 222, A('question', 55) + 0.1, { align: 'center', size: 64, dur: 0.15 });
+// the working: the average moves to the top, then the busy hour
+const n1 = W.line(1, 'busy-hour factor', A('busy-hour') - 0.1);
+W.line(2, 'internal tools: × 3 to × 10', A('internal') - 0.1);
+const tk = W.line(3, 'take × 10', A('Take') - 0.1);
+SC.ring(tk, A('ten.', 40) + 0.3, { color: 'var(--accent)', px: 26, py: 12 });
+W.line(4, '0.06 × 10 ≈ 0.6 questions / s', A('six', 44) - 0.1);
+const r5 = W.line(5, '≈ 1 question every 2 s', A('Roughly') - 0.1, { size: 52 });
+SC.under(r5, A('seconds.', 58) + 0.3, { w: 6 });
+const out = [R0, R1, R2, R3, R5], mv = 0.4;
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(930, 400, 820, 96, A('somewhere'));   // internal tools, somewhere between 3 and 10: that row
+H_(170, 495, 380, 200, A('average', 30));   // ten times the average: the busy-hour factor bracket
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const f = 1 - prog(t, mv, 0.5, 'inOutCubic'); out.forEach((el) => (el.style.opacity = f));
+  const p = prog(t, mv + 0.3, 0.7, 'inOutCubic');
+  R4.style.top = (W.row(4) - 8 + (W.row(0) - W.row(4)) * p).toFixed(1) + 'px';
+  R4.style.color = p > 0.5 ? 'var(--ink)' : '';
+  dd.place(prog(t, ev, 1.6, 'linear'), 1);
+  avL.style.opacity = 1 - prog(t, A('busy-hour') - 0.6, 0.4);
+  const cr = 1 - prog(t, A('weekday') - 0.8, 0.5, 'inOutCubic'); CR.style.opacity = cr; qs.forEach((q) => (q.style.opacity = cr));
+  const sn = 1 - prog(t, rg - 0.7, 0.5, 'inOutCubic'); SN.style.opacity = sn; snL.style.opacity = sn;
+  f1.style.opacity = 1 - prog(t, A('Take') - 0.5, 0.4);
+  f2.style.color = 'var(--ink)';
+}});
+</script></body></html>

@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/chat.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: a one-line prompt gets a confident, generic answer: tools picked for you, requirements nobody
+// agreed to. Then: the assistant designs from what it is told, so tell it what a designer would ask for.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(502);
+const T = NARR.words('s02').duration, mu = 'var(--muted)';
+// heading with a warning sign
+const H = CHAT.layer(), wa = A('warning.');
+WB.poly([[640, 140], [690, 56], [740, 140]], A('Start') - 0.1, 0.5, H.o({ closed: true, w: 7, color: 'var(--accent)', amp: 1 }));
+H.text('!', 690, 70, wa - 0.2, { align: 'center', size: 60, cls: 'accent', dur: 0.2 });
+H.text('a warning', 780, 52, wa - 0.3, { size: 72, cps: 18 });
+// the chat: one line in, a confident generic answer out
+const C = CHAT.layer();
+const P = CHAT.panel(C, 70, 190, 800, 670, A('If') - 0.4);
+const ty = A('type');
+CHAT.say(C, P, 'me', 300, 76, ['design a knowledge pipeline'], ty, { at: [A('design') - 0.1] });
+const an = A('confident,');
+const B = CHAT.say(C, P, 'ai', 430, 380, ["here's your design!"], an - 0.5, { at: [an - 0.1] });
+// generic contents: three boxes and some lines inside the answer bubble
+[0, 1, 2].forEach((k) => {
+  WB.rect(B.x + 30 + k * 170, B.y + 90, 120, 70, A('generic') - 0.2 + k * 0.15, 0.3, C.o({ w: 4 }));
+  if (k < 2) WB.arrow(B.x + 154 + k * 170, B.y + 125, B.x + 196 + k * 170, B.y + 125, A('generic') + k * 0.15, 0.2, C.o({ w: 4, head: 14 }));
+});
+[0, 1, 2, 3].forEach((k) => WB.line(B.x + 30, B.y + 210 + k * 38, B.x + (k === 3 ? 300 : 500), B.y + 210 + k * 38, A('answer.') - 0.2 + k * 0.12, 0.25, C.o({ w: 4, color: mu })));
+C.text('generic', B.x + 440, B.y + 296, A('generic') + 0.2, { size: 40, color: mu, align: 'center' });
+// right, part 1: tools picked for you, requirements you never agreed to
+const R1 = CHAT.layer(), tl = A('Tools');
+['tool A', 'tool B', 'tool C'].forEach((s, k) => {
+  WB.rect(1000 + k * 290, 250, 220, 100, tl - 0.2 + k * 0.25, 0.4, R1.o());
+  R1.text(s, 1110 + k * 290, 270, tl + 0.05 + k * 0.25, { align: 'center', size: 44 });
+  if (k < 2) WB.arrow(1228 + k * 290, 300, 1282 + k * 290, 300, tl + 0.3 + k * 0.25, 0.2, R1.o({ w: 5, head: 16 }));
+});
+R1.text('picked for you', 1400, 372, A('picked'), { align: 'center', size: 44, color: mu });
+const rq = A('Requirements');
+DRAW.doc(1000, 480, 250, 330, rq - 0.2, { parent: R1.g, lines: 0 });
+[0, 1, 2].forEach((k) => {
+  WB.line(1040, 580 + k * 70, 1200, 580 + k * 70, rq + 0.2 + k * 0.15, 0.25, R1.o({ w: 5, color: mu }));
+  R1.text('?', 1275, 548 + k * 70, A('agreed') - 0.1 + k * 0.2, { size: 56, dur: 0.2 });
+});
+R1.text('requirements', 1360, 560, rq + 0.1, { size: 46 });
+R1.text('nobody agreed to', 1360, 630, A('never'), { size: 44, color: mu });
+CHAT.op(R1, [[A('The') - 0.5, 1], [A('The') - 0.0, 0]]);
+// the chat steps back
+CHAT.op(C, [[A('The') - 0.4, 1], [A('The') + 0.2, 0.35]]);
+// right, part 2: it designs from what it is told
+const R2 = CHAT.layer(), ds = A('designs');
+WB.rect(1000, 250, 230, 130, A('from') - 0.3, 0.4, R2.o({ w: 5 }));
+R2.tint(1005, 255, 220, 120, A('from'), 0.16);
+[0, 1].forEach((k) => WB.line(1030, 294 + k * 40, k ? 1140 : 1200, 294 + k * 40, A('what') + k * 0.15, 0.2, R2.o({ w: 4, color: mu })));
+R2.text("what it's told", 1115, 186, A("it's") - 0.2, { align: 'center', size: 42 });
+WB.arrow(1244, 315, 1330, 315, A('told,') - 0.1, 0.3, R2.o({ w: 6, head: 20 }));
+CHAT.robot(R2, 1440, 200, 0.5, ds - 0.3);
+WB.arrow(1560, 315, 1640, 315, ds + 0.3, 0.3, R2.o({ w: 6, head: 20 }));
+DRAW.doc(1660, 240, 150, 170, ds + 0.5, { parent: R2.g });
+R2.text('design', 1735, 424, ds + 0.7, { align: 'center', size: 42 });
+// so tell it what a designer asks for
+const te = A('tell'), hu = A('human');
+DRAW.person(1090, 850, hu - 0.2, { parent: R2.g, s: 1.2, w: 7 });
+R2.text('designer', 1090, 562, A('designer'), { align: 'center', size: 42 });
+WB.rect(1250, 560, 520, 290, A('ask') - 0.5, 0.5, R2.o({ w: 5 }));
+['the job?', 'the users?', 'the limits?'].forEach((s, k) => R2.text(s, 1290, 584 + k * 84, A('ask') - 0.2 + k * 0.35, { size: 46 }));
+WB.arrow(1380, 548, 1200, 396, A('ask') + 0.7, 0.6, R2.o({ w: 7, color: 'var(--accent)', head: 24 }));
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(990, 170, 340, 330, A("it's")); H_(1310, 180, 280, 380, A('tell')); H_(990, 540, 250, 340, A('designer'));
+H_(1250, 560, 520, 290, A('ask') + 0.9);
+MG.scene({ duration: T, render(t) { WB.render(t); CHAT.render(t); MARK.marks(t); } });
+</script></body></html>

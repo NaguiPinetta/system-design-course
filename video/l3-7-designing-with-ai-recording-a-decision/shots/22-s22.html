@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(221);
+const T = NARR.words('s22').duration, mu = S.mu, F = S.fader();
+// Scene s22: the decision log joins your design kit: one short record per choice, with its fields; every
+// later module adds records to it.
+const G = F.group();
+// the design kit, with the new decision log in it
+const dl = A('decision') - 0.3;
+WB.rect(470, 450, 240, 330, dl, 0.5, G.o({ w: 7 })); WB.line(510, 450, 510, 780, dl + 0.4, 0.2, G.o({ w: 5 }));
+G.tint(514, 454, 192, 322, dl + 0.5, 0.3, 0.5);
+G.text('decision', 610, 540, dl + 0.4, { align: 'center', size: 40 });
+G.text('log', 610, 590, dl + 0.6, { align: 'center', size: 40 });
+const kt = A('module') - 0.5;
+WB.rect(100, 400, 650, 440, kt, 0.6, G.o({ w: 6 }));
+WB.poly([[330, 400], [330, 350], [520, 350], [520, 400]], kt + 0.4, 0.3, G.o({ w: 6 }));
+G.text('design kit', 280, 740, A('kit.') - 0.2, { align: 'center', size: 50 });
+DRAW.doc(140, 470, 130, 170, kt + 0.5, { parent: G.g, w: 5 }); DRAW.doc(300, 500, 130, 170, kt + 0.7, { parent: G.g, w: 5 });
+// one short record per choice, and its fields
+const rc = A('One') - 0.2;
+DRAW.doc(880, 110, 880, 770, rc, { parent: G.g, lines: 0 });
+G.text('one record per choice', 1250, 128, A('choice.') - 0.4, { align: 'center', size: 46, cps: 24 });
+const FL = [['context', A('Context,')], ['options', A('options,')], ['decision', A('decision,', 10)], ['trade-off accepted', A('trade-off')],
+  ['consequences', A('consequences,')], ['status and date', A('status')], ['when to look again', A('when')]];
+FL.forEach(([s, t], i) => { const y = 220 + i * 88;
+  WB.rect(940, y + 8, 40, 40, t - 0.3, 0.25, G.o({ w: 5 }));
+  G.text(s, 1010, y - 4, t - 0.1, { size: 46, cps: 26 }); S.tick(944, y + 30, t + 0.4, G.o({ w: 6, s: 0.8 })); });
+WB.arrow(860, 600, 730, 600, A('records') - 0.6, 0.35, G.o({ w: 6, head: 20 }));
+// every later module adds records: the log grows
+const ev = A('Every') - 0.1;
+[0, 1, 2, 3, 4, 5].forEach((k) => WB.line(714, 470 + k * 50, 714 + 4, 490 + k * 50, ev + 0.6 * k, 0.1, G.o({ w: 3 })));
+[0, 1, 2, 3, 4].forEach((k) => DRAW.doc(560 + k * 14, 190 - k * 16, 120, 150, ev + 0.5 + k * 0.6, { parent: G.g, w: 4, lines: 0, opaque: true }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-32 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(930, 200, 780, 200, A('options,') + 0.5, { hold: 1.4, opacity: 0.32, parent: MK });   // the ticked fields
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

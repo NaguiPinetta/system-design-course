@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l02.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: the numbers changed the design: 20 an hour keeps the chain simple; 20 a second would need a cache and several servers.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = 'var(--muted)';
+const S = L2.strip(-2, { done: [0, 1, 2, 3, 4] }); S.forEach((b) => L2.hl(b, -2));
+WB.text('example · made-up numbers', 1500, 188, -2, { align: 'center', size: 36, color: mu });
+const N = L2.chainRest(-3);
+// numbers (step 2) changed the design (step 3)
+const nm = A('numbers') - 0.2;
+WB.path(`M ${S[1].cx} 172 C ${S[1].cx + 60} 236 ${S[2].cx - 60} 236 ${S[2].cx - 10} 176`, A('changed') - 0.1, 0.6, { w: 6, color: 'var(--accent)' });
+WB.poly([[S[2].cx - 36, 186], [S[2].cx - 10, 174], [S[2].cx - 8, 202]], A('changed') + 0.5, 0.15, { w: 6, color: 'var(--accent)', amp: 0.3 });
+// the design: every part of the chain lights up, then clears
+const DT = L2.layer(), dz = A('design.') - 0.3;
+[[110, 262, 200, 230], [454, 324, 292, 112], [900, 300, 220, 150], [1294, 324, 312, 112], [1274, 644, 352, 112], [834, 624, 212, 132]]
+  .forEach(([x, y, w, h], k) => WB.fill(x, y, w, h, dz + k * 0.1, 0.4, 'var(--tint)', { opacity: 0.35, parent: DT.g }));
+// 20 an hour: nothing elaborate
+const C = L2.layer(), o = C.o, h1 = A('twenty') - 0.2;
+DRAW.clock(185, 640, 34, h1, { parent: C.g, w: 5 });
+C.text('20 questions an hour', 240, 606, h1 + 0.2, { size: 52, cps: 26 });
+DRAW.tick(250, 700, A('elaborate.') - 0.4, { parent: C.g, w: 7 });
+C.text('the simple chain is fine', 310, 684, A('anything') - 0.1, { size: 40, color: mu, cps: 28 });
+// 20 a second: a cache and several servers
+const h2 = A('twenty', 18) - 0.2;
+WB.text('20 questions a second', 240, 770, h2 + 0.2, { size: 52, cps: 26, cls: 'accent' });
+DRAW.clock(185, 804, 34, h2, { w: 5 });
+const ca = A('caching') - 0.3;
+DRAW.db(1745, 500, 120, 72, ca, { label: 'cache' });
+DRAW.arrow(1615, 420, 1695, 490, ca + 0.3, {});
+const sv = A('several') - 0.2;
+WB.fill(1676, 470, 140, 150, ca + 0.6, 0.4, 'var(--tint)', { opacity: 0.45 });
+WB.fill(1300, 290, 344, 140, A('servers.') - 0.1, 0.5, 'var(--tint)', { opacity: 0.3 });
+WB.poly([[1308, 320], [1308, 302], [1630, 302], [1630, 424], [1612, 424]], sv, 0.4, { w: 5 });
+WB.poly([[1326, 302], [1326, 284], [1650, 284], [1650, 406], [1630, 406]], sv + 0.3, 0.4, { w: 5 });
+// motion mark: a light tint on the thing named, so the picture keeps moving through the pause (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(170, 590, 800, 160, A('anything'), { parent: C.g });  // "no need for anything elaborate": 20 an hour
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const f = [0, 1, 2, 3, 4].map((i) => (i === 1 || i === 2 ? 1 : 0.45));
+  const f0 = [0.45, 0.45, 0.45, 0.45, 1]; S.forEach((b, i) => b.L.set(f0[i] + (f[i] - f0[i]) * prog(t, nm, 0.6)));
+  C.set(1 - 0.6 * prog(t, h2 - 0.3, 0.5));
+  DT.set(1 - prog(t, A('At') - 0.2, 0.5));
+}});
+</script></body></html>

@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: a reply to that kind of prompt. The prompt page (with the catalog clipped to it) goes to the assistant;
+// a reply page comes back with its two parts, "already present" and "suggested" (the page s06-s09 read row by row).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = L.mu;
+// the prompt
+DRAW.doc(140, 270, 260, 340, 0.1, { w: 6, lines: 0 });
+for (let k = 0; k < 6; k++) WB.line(175, 350 + k * 38, 175 + (k % 2 ? 150 : 190), 350 + k * 38, 0.4 + k * 0.06, 0.12, { w: 4, color: mu });
+L.catalog(415, 230, 90, 120, 0.5, { w: 4, d: 0.6 });
+WB.text('prompt', 270, 630, A('prompt.') - 0.3, { align: 'center', size: 46 });
+WB.arrow(540, 440, 780, 440, 0.7, 0.35, { w: 6, head: 20 });
+// the assistant
+S9.bot(960, 440, 1.6, 0.6, { w: 6 });
+// the reply
+const rp = A('reply') - 0.3;
+WB.arrow(1110, 440, 1340, 440, rp, 0.3, { w: 6, head: 20 });
+const x = 1380, y = 170, w = 400, h = 560, c = 40;
+WB.poly([[x, y], [x + w - c, y], [x + w, y + c], [x + w, y + h], [x, y + h], [x, y]], rp + 0.2, 0.5, { w: 6 });
+WB.poly([[x + w - c, y], [x + w - c, y + c], [x + w, y + c]], rp + 0.6, 0.15, { w: 4 });
+[[220, 'already present'], [470, 'suggested']].forEach(([yy, s], k) => {
+  WB.text(s, x + 30, yy, rp + 0.6 + k * 0.7, { size: 40, color: mu, dur: 0.5 });
+  [0, 1, 2].forEach((r) => WB.line(x + 50, yy + 80 + r * 44, x + 50 + (r % 2 ? 190 : 250), yy + 80 + r * 44, rp + 1.0 + k * 0.7 + r * 0.1, 0.15, { w: 4 }));
+});
+WB.text('reply', x + w / 2, y + h + 14, rp + 0.5, { align: 'center', size: 46 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(x + 6, 206 - 6, w - 12, 250, A('kind') - 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(x + 6, 456 - 6, w - 12, 250, T - 1.8, { hold: 0.5, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

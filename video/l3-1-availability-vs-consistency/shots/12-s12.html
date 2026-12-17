@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s12: prefer consistency. Refuse to answer, or wait, until the answer is sure to be current. Correct, but less
+// available. The two copies (S.pair) from s10-s11 stay at the top; s13 mirrors this scene.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = S.mu;
+const PR = S.pair(0.1, { d: 0.5 });
+WB.text('prefer consistency', 960, 50, A('prefer') - 0.2, { align: 'center', size: 68, cps: 22 });
+// someone asks the copy that is behind
+S.person(960, 860, 0.5, { s: 0.8, w: 6 });
+WB.arrow(1010, 720, 1290, 470, A('consistency.') + 0.2, 0.4, { w: 6, head: 20 });
+// refuse to answer
+S.noEntry(1250, 640, 52, A('Refuse') - 0.1, { w: 8, color: 'var(--accent)' });
+// or wait
+const ck = S.clock(690, 640, 62, A('wait,') - 0.2, { w: 7 });
+// until it is sure the answer is current: the link is repaired, the change arrives
+const un = A('until');
+const FIX = WB.group();
+WB.line(925, 364, 1000, 364, un, 0.3, { w: 6, parent: FIX });
+const sure = A('answer', 10);
+// then it answers
+S.dashArrow(1230, 470, 1060, 600, A('current.') - 0.2, 0.4, { w: 5, color: mu, head: 16 });
+S.bubble(850, 590, 150, 84, A('current.'), { w: 6 });
+S.tick(898, 630, A('current.') + 0.4, { w: 7 });
+// correct, but less available
+WB.text('correct', 300, 760, A('correct,') - 0.1, { align: 'center', size: 56 });
+S.tick(410, 790, A('correct,') + 0.4, { w: 8 });
+WB.text('less available', 1580, 760, A('less') - 0.1, { align: 'center', size: 56 });
+WB.arrow(1800, 740, 1800, 850, A('available.') + 0.4, 0.35, { w: 8, head: 22 });
+
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  S.ver(PR.cL, 1); S.ver(PR.cR, prog(t, sure + 0.5, 0.4));
+  PR.brk.style.opacity = 1 - prog(t, un, 0.4);
+  const px = keys(t, [[sure - 0.2, 912], [sure + 0.5, 1290]]);
+  PR.dot.setAttribute('cx', px.toFixed(1)); PR.dot.style.opacity = prog(t, 0.6, 0.3) * (1 - prog(t, sure + 0.5, 0.2));
+  ck.turn(t, keys(t, [[A('wait,'), 0], [A('current.'), 720, 'linear']]));
+}});
+</script></body></html>

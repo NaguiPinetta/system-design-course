@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s19. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = 'var(--muted)', F = SC.fader();
+// Three misreadings to watch out for: three warning signs and an eye.
+WB.text('three misreadings', 960, 90, A('Three') - 0.1, { align: 'center', size: 72, cps: 26 });
+WB.line(680, 186, 1240, 186, A('misreadings') + 0.6, 0.4, { w: 5, color: mu });
+const X = [560, 960, 1360], gs = X.map(() => WB.group());
+X.forEach((x, i) => SC.errorSign(x, 440, 1.6, A('Three') + 0.4 + i * 0.3, { parent: gs[i], w: 7 }));
+// an eye: watch out
+const e0 = A('watch') - 0.2;
+WB.path(WB.roughD([...Array(13)].map((_, k) => [860 + k * 200 / 12, 720 - 60 * Math.sin(Math.PI * k / 12)]), 1), e0, 0.4, { w: 7 });
+WB.path(WB.roughD([...Array(13)].map((_, k) => [860 + k * 200 / 12, 720 + 60 * Math.sin(Math.PI * k / 12)]), 1), e0 + 0.2, 0.4, { w: 7 });
+WB.circle(960, 720, 28, e0 + 0.5, 0.3, { w: 7 });
+WB.fill(940, 700, 40, 40, e0 + 0.7, 0.3, 'var(--tint)', { opacity: 0.6, rx: 20 });
+const p0 = A('for.') + 0.3;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  gs.forEach((g, i) => { const s = 1 + 0.08 * Math.sin(Math.PI * prog(t, p0 + i * 0.5, 0.45, 'linear'));
+    g.setAttribute('transform', `translate(${X[i]} 440) scale(${s.toFixed(3)}) translate(${-X[i]} -440)`); });
+}});
+</script></body></html>

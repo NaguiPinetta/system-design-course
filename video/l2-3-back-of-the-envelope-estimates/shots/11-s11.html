@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s11: documents to pages to words to tokens; the working on the envelope's back.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu;
+const W = SC.work('example: storage', 0.1);
+// left: a stack of documents
+const dc = A('documents,') - 0.6;
+DRAW.docs(90, 270, 140, 180, 3, dc, { w: 6 });
+WB.text('documents', 190, 480, dc + 0.6, { align: 'center', size: 44, color: mu });
+// one document opens into four pages
+const pg = A('four') - 0.2;
+WB.arrow(268, 350, 318, 350, pg - 0.2, 0.3, { w: 5, head: 18 });
+[0, 1, 2, 3].forEach((k) => WB.rect(334 + k * 122, 260, 104, 170, pg + k * 0.15, 0.3, { w: 6 }));
+WB.text('4 pages', 576, 450, A('pages.') - 0.1, { align: 'center', size: 44, color: mu });
+// words on each page
+const wd = A('words') - 0.4;
+[0, 1, 2, 3].forEach((k) => [0, 1, 2, 3, 4].forEach((r) => WB.line(350 + k * 122, 296 + r * 26, 422 + k * 122 - (r === 4 ? 30 : 0), 296 + r * 26, wd + k * 0.18 + r * 0.04, 0.12, { w: 4, color: mu })));
+WB.fill(336, 262, 466, 166, A('two') - 0.2, 0.5, 'var(--tint)', { opacity: 0.25 });
+// words become tokens
+const tk = A('tokens') - 0.9;
+WB.arrow(576, 520, 576, 600, tk, 0.3, { w: 5, head: 18 });
+SC.blocks(120, 620, 9, 74, 64, tk + 0.3, 0.06, { w: 5 });
+WB.text('tokens', 450, 700, tk + 0.6, { align: 'center', size: 44, color: mu });
+// the working
+W.line(0, '50,000 documents', A('fifty') - 0.1);
+W.line(1, '× 4 pages', A('four') - 0.1);
+W.line(2, '× 500 words / page', A('five') - 0.1);
+W.line(3, '= 2,000 words / doc', A('two') - 0.1);
+const r4 = W.line(4, '≈ 2,600 tokens / doc', A('two', 21) - 0.1, { cls: 'accent' });
+SC.under(r4, A('document.') + 0.2, { color: 'var(--accent)', w: 6 });
+MG.scene({ duration: T, render(t) { WB.render(t); } });
+</script></body></html>

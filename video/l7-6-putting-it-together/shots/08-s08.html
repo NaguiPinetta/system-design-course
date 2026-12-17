@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: temporary failures. The worker calls the embedding service (cloud), which says "too many requests";
+// the source page blinks. The job goes back to the queue, waiting at a stopwatch first. Retrying at once hammers
+// the cloud (it shakes); when every worker does it, envelopes pile up in front of it.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu;
+WB.text('temporary failures', 70, 62, 0.3, { size: 58, cps: 26 });
+// the worker (middle) and the queue
+const WX = 640, WY = [180, 360, 540], WW = 220, WH = 130;
+SC.srv(WX, WY[1], null, 0.7, { sw: WW, sh: WH, w: 7 });
+WB.text('worker', WX + WW / 2, 110, 1.0, { align: 'center', size: 40, color: mu });
+SC.queue(100, 700, 520, 110, 5, 1.1, { w: 7 });
+WB.text('job queue', 360, 816, 1.4, { align: 'center', size: 40, color: mu });
+// the embedding service
+const em = A('embedding') - 0.3, CX = 1480, CY = 430;
+const CL = WB.group();
+DRAW.cloud(CX, CY, em, { r: 2.6, w: 7, parent: CL });
+WB.text('embedding service', CX, 520, em + 0.4, { align: 'center', size: 42 });
+WB.arrow(WX + WW + 12, WY[1] + 65, 1318, 440, em + 0.2, 0.4, { w: 5, head: 18 });
+const tm = A('too') - 0.3;
+SC.bubble(1290, 160, 470, 100, tm, { w: 6 });
+WB.text('too many requests', 1525, 176, tm + 0.2, { align: 'center', size: 46 });
+// the source blinks
+const so = A('source') - 0.3;
+const SRC = WB.group();
+DRAW.doc(110, 250, 120, 150, so, { w: 6, parent: SRC });
+WB.text('source', 170, 410, so + 0.2, { align: 'center', size: 40, color: mu });
+WB.arrow(244, 330, WX - 12, WY[1] + 50, so + 0.3, 0.35, { w: 5, head: 16 });
+// back to be tried again: a curve from the worker down to the queue, a stopwatch on it
+const P0 = [WX - 10, WY[1] + 90], PC = [400, 470], P1 = [520, 690];
+const qa = (p) => { const q = 1 - p; return [q * q * P0[0] + 2 * q * p * PC[0] + p * p * P1[0], q * q * P0[1] + 2 * q * p * PC[1] + p * p * P1[1]]; };
+const ga = A('goes') - 0.3;
+WB.path(`M${P0[0]} ${P0[1]} Q${PC[0]} ${PC[1]} ${P1[0]} ${P1[1]}`, ga, 0.6, { w: 5 });
+WB.poly([[P1[0] - 16, P1[1] - 22], [P1[0], P1[1]], [P1[0] + 8, P1[1] - 26]], ga + 0.6, 0.15, { w: 5, amp: 0.4 });
+WB.text('try again', 370, 466, A('tried') - 0.2, { align: 'center', size: 40 });
+const sw = A('not') - 0.3;
+SC.stopwatch(250, 560, 40, sw, { w: 5 });
+WB.text('wait', 250, 612, A('away.') - 0.3, { align: 'center', size: 40, color: 'var(--accent)', cls: 'accent' });
+// every worker
+const ev = A('every') - 0.3;
+[0, 2].forEach((k, i) => SC.srv(WX, WY[k], null, ev + i * 0.25, { sw: WW, sh: WH, w: 7 }));
+[0, 2].forEach((k, i) => WB.arrow(WX + WW + 12, WY[k] + 65, 1318, k ? 470 : 410, ev + 0.4 + i * 0.2, 0.35, { w: 5, head: 18 }));
+WB.text('a pile-up', CX, 790, A('pile-up.') - 0.3, { align: 'center', size: 50, color: 'var(--accent)', cls: 'accent' });
+// moving envelopes
+const back = SC.msg(null, 1.1);
+const HAM = [...Array(9)].map(() => SC.msg(null, 1.0));
+const PILE = [...Array(8)].map(() => SC.msg(null, 1.0));
+const ov = A('retrying') - 0.2, wb = A('wobble') - 0.2;
+MARK.T = T;
+MARK.hl(1260, 330, 440, 240, A('overloaded,') - 0.1, { hold: 0.9, opacity: 0.35 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the source blinks
+  const bl = t > A('blinks.') - 0.2 && t < A('blinks.') + 1.0 ? (Math.floor((t - A('blinks.')) * 6) % 2 ? 0.15 : 1) : 1;
+  SRC.style.opacity = bl;
+  // the cloud shakes while it is overloaded
+  const shake = prog(t, A('overloaded,') - 0.2, 0.3) * (6 + 6 * prog(t, ev, 1.0));
+  CL.setAttribute('transform', `translate(${(Math.sin(t * 37) * shake).toFixed(1)} ${(Math.cos(t * 29) * shake * 0.5).toFixed(1)})`);
+  // the job goes back: along the curve, a pause at the stopwatch, then into the queue
+  const s0 = ga + 0.2, sMid = s0 + 0.8, sGo = A('away.') + 0.2;
+  let p = 0;
+  if (t < sMid) p = 0.45 * prog(t, s0, sMid - s0, 'inOutSine'); else p = 0.45 + 0.55 * prog(t, sGo, 1.0, 'inOutSine');
+  const [bx, by] = qa(p);
+  SC.place(back, bx, by, prog(t, s0 - 0.1, 0.2) * (1 - prog(t, sGo + 1.1, 0.3)));
+  // retrying at once: envelopes fly from the worker(s) into the cloud, again and again
+  HAM.forEach((m, k) => { const lane = k % 3, from = lane === 1 ? ov : ev + 0.6;
+    if (t < from + (k / 3 | 0) * 0.25) { m.style.opacity = 0; return; }
+    const f = ((t - from - (k / 3 | 0) * 0.25) / 0.8) % 1;
+    const x0 = WX + WW + 30, y0 = WY[lane] + 65, x1 = 1300, y1 = lane === 1 ? 440 : lane ? 470 : 410;
+    SC.place(m, x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, Math.min(1, f * 8, (1 - f) * 8)); });
+  // the pile-up in front of the cloud
+  PILE.forEach((m, k) => { const tk = wb + k * 0.28;
+    SC.place(m, 1200 + (k % 3) * 70 + (k / 3 | 0) * 22, 740 - (k / 3 | 0) * 50 - 30 * (1 - prog(t, tk, 0.3, 'outCubic')), prog(t, tk, 0.2)); });
+}});
+</script></body></html>

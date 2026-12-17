@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: fix three, the most important: route each read by what it needs. Permission checks and anything a
+// decision depends on go to the primary; dashboards and listings go to replicas.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu;
+// heading with the fix's icon from s12 (a line that forks)
+WB.line(110, 90, 170, 90, 0.2, 0.2, { w: 6 });
+WB.arrow(170, 90, 250, 50, 0.4, 0.2, { w: 6, head: 16 }); WB.arrow(170, 90, 250, 130, 0.55, 0.2, { w: 6, head: 16 });
+WB.text('most important', 300, 66, A('most') - 0.2, { size: 44, color: mu });
+WB.text('route each read by what it needs', 1180, 40, A('Route') - 0.2, { align: 'center', size: 56, cps: 26 });
+// the router
+const RX = 920, RY = 500, rt = A('Route') + 0.3;
+WB.poly([[RX - 70, RY], [RX, RY - 70], [RX + 70, RY], [RX, RY + 70]], rt, 0.5, { w: 7, closed: true, amp: 0.6 });
+WB.text('?', RX, RY - 36, rt + 0.4, { align: 'center', size: 56, dur: 0.15 });
+// the reads, one per row on the left
+const IY = [230, 400, 600, 780], IX = 160;
+const inA = (y, t0) => WB.arrow(IX + 420, y, RX - 80, RY, t0, 0.4, { w: 4, head: 14, color: mu });
+const pc = A('Permission') - 0.3;
+SC.lock(IX, IY[0] - 34, 0.9, pc, { w: 6 });
+WB.text('permission checks', IX + 70, IY[0] - 30, pc + 0.2, { size: 42 });
+const dc = A('decision') - 0.3;
+WB.rect(IX - 36, IY[1] - 36, 72, 72, dc, 0.35, { w: 6 }); DRAW.tick(IX - 20, IY[1], dc + 0.3, { w: 6 });
+WB.text('decisions', IX + 70, IY[1] - 30, dc + 0.2, { size: 42 });
+inA(IY[0], A('depends') - 0.2); inA(IY[1], A('on,') - 0.1);
+const db = A('Dashboards') - 0.3;
+SC.bars(IX - 50, IY[2] - 50, 100, 90, db, { hs: [0.5, 0.9, 0.7] });
+WB.text('dashboards', IX + 70, IY[2] - 30, db + 0.2, { size: 42 });
+const ls = A('listings') - 0.3;
+SC.list(IX - 50, IY[3] - 30, 100, 3, ls, { gap: 30 });
+WB.text('listings', IX + 70, IY[3] - 30, ls + 0.2, { size: 42 });
+inA(IY[2], A('listings') + 0.2); inA(IY[3], A('go', 27) - 0.1);
+// to the primary
+const tp = A('primary.') - 0.8, PX = 1540, PY = 210;
+WB.arrow(RX + 60, RY - 30, PX - 160, PY + 90, tp, 0.45, { w: 7, head: 22, color: 'var(--accent)' });
+SC.dbL(PX, PY, 290, 140, 'primary', tp + 0.3, { w: 7 });
+// to the replicas
+const tr = A('replicas.') - 0.7, JX = 1540, JY = 520;
+WB.line(RX + 60, RY + 30, JX, JY, tr, 0.4, { w: 6 });
+WB.arrow(JX, JY, 1420, 590, tr + 0.4, 0.25, { w: 6, head: 18 }); WB.arrow(JX, JY, 1660, 590, tr + 0.5, 0.25, { w: 6, head: 18 });
+SC.dbL(1370, 620, 220, 110, 'replica', tr + 0.5, { w: 6 });
+SC.dbL(1710, 620, 220, 110, 'replica', tr + 0.7, { w: 6 });
+// dots: reads flow through the router to their destination
+const ds = [...Array(6)].map(() => SC.dot(null, 11));
+const route = (k, p) => { const y = IY[k], a = [IX + 420, y], b = [RX - 80, RY];
+  const up = k < 2, c = up ? [RX + 60, RY - 30] : [RX + 60, RY + 30], d = up ? [PX - 160, PY + 90] : [JX, JY];
+  const lerp = (P, Q, f) => [P[0] + (Q[0] - P[0]) * f, P[1] + (Q[1] - P[1]) * f];
+  return p < 0.45 ? lerp(a, b, p / 0.45) : p < 0.55 ? [RX, RY] : lerp(c, d, (p - 0.55) / 0.45); };
+MARK.T = T; const MK = WB.group();
+MARK.hl(80, 20, 200, 150, A('third') - 0.1, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(280, 40, 340, 110, A('important.') - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(RX - 130, RY - 130, 260, 260, A('what') - 0.1, { hold: 0.9, opacity: 0.3, parent: MK });
+MARK.hl(80, 160, 520, 300, A('primary.') - 0.2, { hold: 0.8, opacity: 0.25, parent: MK });
+MARK.hl(80, 540, 520, 300, A('replicas.') + 0.4, { hold: 0.8, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  ds.forEach((d, i) => { const t0 = (i < 3 ? A('primary.') - 0.2 : tr + 0.9) + (i % 3) * 0.5, u = (t - t0) / 1.6, p = u - Math.floor(u);
+    const k = i < 3 ? i % 2 : 2 + (i % 2), [x, y] = route(k, p);
+    d.setAttribute('cx', x); d.setAttribute('cy', y); d.style.opacity = t > t0 && Math.abs(p - 0.5) > 0.05 && p < 0.95 ? 1 : 0; });
+}});
+</script></body></html>

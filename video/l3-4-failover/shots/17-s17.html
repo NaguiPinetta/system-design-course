@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: risk two, the time to switch. A status line: up, then down while the failure is noticed and the
+// standby takes over, then up again. The down stretch is downtime; how long you can afford is the recovery time.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu;
+const hi = SC.riskStrip(1, 0.1);
+WB.text('time to switch', 960, 160, A('time', 0) - 0.3, { align: 'center', size: 60, cps: 20 });
+SC.srv(300, 290, 'active', 0.6, { sw: 240, sh: 160, w: 7, size: 44 });
+SC.srv(1380, 290, 'standby', 1.0, { sw: 240, sh: 160, w: 7, size: 44 });
+// the status line: up ... failure ... down ... back up
+const UP = 600, DN = 720, xF = 560, xN = 900, xB = 1300;
+const no = A('Noticing'), tk = A('taking'), dw = A('downtime.');
+WB.text('up', 150, UP - 30, 1.0, { size: 40, color: mu });
+WB.text('down', 130, DN - 30, 1.3, { size: 40, color: mu });
+WB.poly([[240, UP], [xF, UP]], 1.2, no - 1.4, { w: 7, amp: 1, ease: 'linear' });
+DRAW.cross(420, 370, 60, no - 0.4, { w: 9 });
+WB.poly([[xF, UP], [xF, DN], [xN, DN]], no - 0.2, 1.0, { w: 7, amp: 1, ease: 'linear' });
+WB.text('noticing', (xF + xN) / 2, DN + 16, no + 0.2, { align: 'center', size: 42 });
+WB.poly([[xN, DN], [xB, DN], [xB, UP], [1700, UP]], tk - 0.1, 1.4, { w: 7, amp: 1, ease: 'linear' });
+WB.text('taking over', (xN + xB) / 2, DN + 16, tk + 0.1, { align: 'center', size: 42 });
+WB.line(xN, DN - 30, xN, DN + 10, tk - 0.1, 0.15, { w: 4, color: mu });
+// taking over: a curved arrow from the active to the standby
+WB.path('M556 370 Q960 320 1360 370', tk, 0.6, { w: 5, color: mu });
+WB.poly([[1334, 354], [1362, 370], [1332, 382]], tk + 0.55, 0.15, { w: 5, color: mu, amp: 0.3 });
+// downtime
+const down = SC.glow(xF + 4, UP + 4, xB - xF - 8, DN - UP - 8, WB.group(), 4);
+WB.text('downtime', (xF + xB) / 2, UP + 26, dw, { align: 'center', size: 48 });
+// recovery time bracket and the example
+const rt = A('recovery');
+WB.poly([[xF, DN + 76], [xF, DN + 96], [xB, DN + 96], [xB, DN + 76]], rt - 0.3, 0.5, { w: 5, amp: 0.4 });
+WB.text('recovery time', (xF + xB) / 2 - 220, DN + 104, rt, { size: 48, cls: 'accent' });
+WB.text('example: back within 5 min', 1330, UP + 30, A('example,') - 0.1, { size: 42, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-29 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(1260, 560, 600, 280, A('back', 0), { opacity: 0.3, parent: MK });   // back within five minutes
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  hi.style.opacity = 0.3 * prog(t, 0.6, 0.5);
+  down.style.opacity = 0.3 * prog(t, dw - 0.2, 0.6);
+}});
+</script></body></html>

@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s08: around both paths, the parts that keep things healthy (support band under the strip).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration;
+const pre = ['docLabel', 'qLabel', 'sources', 'collect', 'clean', 'chunk', 'embed', 'index', 'vec', 'retrieve', 'ask', 'answer', 'ret'];
+const at = { ...STRIP.before(pre), meta: A('metadata') - 0.3, queue: A('job') - 0.3, monitor: A('Monitoring:') - 0.3, acl: A('access') - 0.3 };
+const S = STRIP.make(at, { subAt: {
+  meta: [A('processed,') - 0.1, A('where.') + 0.3 - A('processed,')],
+  queue: [A('waiting') - 0.1, 0.7],
+  monitor: [A('up,') - 0.1, A('cost?') + 0.3 - A('up,')],
+  acl: [A('who') - 0.1, A('what.', 50) + 0.3 - A('who')] } });
+// around both paths: a frame round the whole strip
+WB.rect(44, 40, 1832, 512, A('Around') - 0.1, A('healthy.') + 0.4 - A('Around'), { w: 5, color: 'var(--accent)', amp: 3 });
+// a record of what's been processed: three ticks on the store
+const mt = [A('processed,'), A('when,'), A('where.')];
+mt.forEach((t0, k) => DRAW.tick(372, 600 + k * 34, t0, { w: 5, parent: S.parts.meta.g }));
+const tm = [A('up,'), A('fast,'), A('good,'), A('cost?')];
+STRIP.hl(64, 150, 1350, 250, A('processed,') - 0.1, { hold: 0.9, opacity: 0.18 });
+STRIP.hlPart('meta', A('where.') - 0.2, { hold: 0.8, opacity: 0.3 });
+STRIP.hlPart('queue', A('holding'), { hold: 0.9, opacity: 0.3 });
+STRIP.hlPart('monitor', A('up,') - 0.1, { hold: 0.9, opacity: 0.3 });
+STRIP.hlPart('monitor', A('good,'), { hold: 0.5, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); STRIP.marks(t);
+  // the gauge needle checks each question in turn
+  if (S.parts.monitor.needle) {
+    const ang = keys(t, [[0, 0], [tm[0], 0], [tm[0] + 0.3, 50], [tm[1], 50], [tm[1] + 0.3, 95], [tm[2], 95], [tm[2] + 0.3, 130], [tm[3], 130], [tm[3] + 0.3, 70]]);
+    S.parts.monitor.needle.setAttribute('transform', `rotate(${ang} 1170 728)`);
+  }
+}});
+</script></body></html>

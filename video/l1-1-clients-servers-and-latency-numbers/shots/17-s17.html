@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(117);
+const T = NARR.words('s17').duration, mu = 'var(--muted)';
+const L = { p: S.layer(), h: S.layer(), c: S.layer(), s: S.layer() };
+const tm = { head: A('hops.') - 0.2, chat: A('one', 7) - 0.4, ret: A('another.') - 0.6, idx: A('index,') - 0.7, mdl: A('model,') - 0.7,
+  hop: [A('another.') - 0.1, A('index,') - 0.3, A('retrieval,', 25) - 0.3, A('model,') - 0.3, A('back', 30) - 0.1, A('again,') + 0.2],
+  clock: A('every') - 0.1, slow: A('slow.') - 0.6 };
+const B = S.hopsBoard(tm, L);
+const d2 = S.dot(13);
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(840, 30, 240, 120, A('hops.')); H_(70, 320, 320, 260, A('question')); H_(730, 350, 380, 160, A('retrieval,')); H_(1470, 150, 240, 180, A('index,'));
+H_(140, 770, 300, 100, A('hops', 30)); H_(1500, 620, 180, 160, A('chance')); H_(1110, 200, 370, 200, A('slow.'));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  B.walk(t);
+  // the question's journey again, from the chat window, as the sentence walks it
+  const w0 = A('chat') - 0.2;
+  if (t > w0 && t < A('retrieval,') - 0.3) d2.set(...S.along(S.HOPS[0], prog(t, w0, A('retrieval,') - 0.3 - w0)), true); else d2.set(0, 0, false);
+}});
+</script></body></html>

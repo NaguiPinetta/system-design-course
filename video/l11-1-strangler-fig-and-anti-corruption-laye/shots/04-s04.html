@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the strangler fig. An old tree; a fig grows around it (vines climbing the trunk, a crown over
+// the old crown), until it stands on its own; the old tree inside fades away, leaving the fig's hollow lattice.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(104);
+const T = NARR.words('s04').duration, mu = SC.mu, ac = 'var(--accent)';
+WB.text('the strangler fig', 960, 64, A('strangler') - 0.2, { align: 'center', size: 80, cps: 18 });
+WB.line(720, 170, 1200, 166, A('fig.') + 0.3, 0.5, { w: 8, color: ac });
+const crown = (cx, cy, rx, ry, n, seed) => { const pts = []; for (let k = 0; k <= 48; k++) { const a = Math.PI * 2 * k / 48, r = 1 + 0.13 * Math.abs(Math.sin(n * a / 2 + seed)); pts.push([cx + rx * r * Math.cos(a), cy + ry * r * Math.sin(a)]); } return pts; };
+// ground
+WB.line(560, 860, 1360, 860, 0.3, 0.5, { w: 6 });
+// the old tree
+const OLD = WB.group(), t0 = 0.5;
+WB.line(910, 858, 916, 500, t0 + 0.2, 0.5, { w: 7, parent: OLD }); WB.line(1010, 858, 1002, 500, t0 + 0.3, 0.5, { w: 7, parent: OLD });
+WB.path(WB.roughD(crown(958, 400, 190, 110, 7, 0.4), 1.2), t0 + 0.7, 0.9, { w: 7, parent: OLD });
+const oldTxt = WB.text('old tree', 640, 560, A('older') - 0.1, { align: 'center', size: 46, color: mu });
+const oa = WB.arrow(720, 620, 890, 680, A('older') + 0.2, 0.3, { w: 5, head: 16, parent: OLD });
+// the fig: vines climbing around the trunk
+const FIG = WB.group(), gr = A('grows');
+const vine = (ph, x0, x1) => { const pts = []; for (let y = 858; y >= 470; y -= 18) pts.push([x0 + (x1 - x0) * (0.5 + 0.5 * Math.sin((858 - y) / 62 + ph)), y]); return pts; };
+[[0, 880, 1040], [2.1, 875, 1045], [4.2, 885, 1035], [1.0, 870, 1050]].forEach(([ph, a, b], k) =>
+  WB.path(WB.roughD(vine(ph, a, b), 0.8), gr - 0.2 + k * 0.45, 1.6, { w: 6, parent: FIG, color: 'var(--ink)' }));
+const figTxt = WB.text('fig', 1300, 560, gr + 0.1, { align: 'center', size: 52 });
+WB.arrow(1260, 620, 1060, 680, gr + 0.4, 0.3, { w: 5, head: 16 });
+// its crown grows over the old crown
+const fc = A('around') + 0.2;
+WB.path(WB.roughD(crown(958, 360, 330, 160, 9, 1.3), 1.4), fc, 1.4, { w: 7, parent: FIG });
+// stands on its own: the fig's own trunk outline and roots
+const st = A('stands');
+WB.path(WB.roughD([[850, 860], [868, 740], [862, 600], [880, 500]], 1), st - 0.2, 0.6, { w: 8, parent: FIG });
+WB.path(WB.roughD([[1072, 860], [1052, 740], [1058, 600], [1040, 500]], 1), st, 0.6, { w: 8, parent: FIG });
+[[850, 860, 800, 878], [1072, 860, 1124, 878]].forEach(([a, b, c, d], k) => WB.line(a, b, c, d, st + 0.5 + k * 0.1, 0.2, { w: 7, parent: FIG }));
+const tf = SC.glow(860, 210, 200, 0, FIG);
+// the old tree is gone
+const gone = A('gone.');
+MARK.T = T; const MK = WB.group();
+MARK.hl(620, 190, 680, 340, fc + 0.6, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(840, 480, 240, 380, gone + 0.6, { hold: 0.7, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const g = prog(t, gone - 0.3, 1.0, 'inOutCubic');
+  OLD.style.opacity = 1 - g; oldTxt.style.opacity = 1 - g;
+} });
+</script></body></html>

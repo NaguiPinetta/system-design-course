@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: the three flaws (cards 2, 3, 4) have the same root: three curves join in one knot. From it, an arrow
+// to what the reply answered: a bigger, generic system (a dashed frame full of boxes). A dashed arrow to the team
+// card in the prompt page is crossed: not the two-person team.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = M.mu;
+const CX = [160, 700, 1240], CW = 520;
+[1, 2, 3].forEach((n, k) => { const x = CX[k], t0 = 0.2 + k * 0.25;
+  WB.rect(x, 100, CW, 100, t0, 0.4, { w: 6 });
+  WB.circle(x + 54, 150, 30, t0 + 0.2, 0.3, { w: 5 });
+  WB.text(String(n + 1), x + 54, 122, t0 + 0.3, { align: 'center', size: 48, dur: 0.1 });
+  WB.text(M.SUG[n], x + 100, 120, t0 + 0.35, { size: 44, cps: 30 }); });
+const rt = A('same') - 0.4;
+CX.forEach((x, k) => S9.arc(x + CW / 2, 204, 960, 380, k === 1 ? 0 : 60, rt + k * 0.12, 0.45, { w: 6, head: false }));
+WB.circle(960, 392, 14, rt + 0.6, 0.2, { w: 8 });
+WB.text('same root', 1000, 364, A('root.') - 0.1, { size: 46 });
+// a bigger, generic system
+const bg = A('reply') - 0.2;
+S9.arc(948, 404, 700, 530, 40, bg, 0.4, { w: 6, hl: 20 });
+const gs = A('bigger,') - 0.3;
+S9.dashRect(110, 520, 760, 300, gs, 0.7, { w: 5, color: mu });
+for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) WB.rect(150 + c * 118, 550 + r * 86, 90, 60, A('generic') - 0.2 + (r * 6 + c) * 0.04, 0.15, { w: 4 });
+WB.text('bigger, generic system', 490, 828, A('system.') - 0.2, { align: 'center', size: 42 });
+// not the two-person team in the prompt
+const nt = A('Not') - 0.2;
+S9.dashArrow(975, 405, 1150, 560, nt, 0.4, { w: 5, color: mu, dash: 14, gap: 10 });
+DRAW.cross(1062, 482, 26, nt + 0.4, { w: 8, color: 'var(--accent)' });
+const up = M.team(1220, 560, [A('two-person') - 0.4, A('two-person'), A('team') - 0.1], { s: 1.0 });
+const pp = A('prompt.') - 0.4, c = 46;
+WB.poly([[1170, 510], [1790 - c, 510], [1790, 510 + c], [1790, 860], [1170, 860], [1170, 510]], pp, 0.5, { w: 6 });
+WB.poly([[1790 - c, 510], [1790 - c, 510 + c], [1790, 510 + c]], pp + 0.4, 0.15, { w: 4 });
+WB.text('prompt', 1480, 444, A('prompt.') - 0.1, { align: 'center', size: 46 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1180, 520, 600, 330, A('prompt.') + 0.4, { hold: 0.6, opacity: 0.2, parent: MK });
+// pacing tints (short marks where only thin strokes move)
+MARK.hl(150, 90, 1620, 320, 2.6, { hold: 0.5, opacity: 0.1, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); up(t); }});
+</script></body></html>

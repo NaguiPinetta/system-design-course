@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = S.mu, F = S.fader();
+// Scene s21: the design kit gets one new piece, the traffic checklist: questions for every layer (a stack, one band
+// per layer named). Paste it into the assistant's instructions and ask it to answer each question with your numbers.
+const G = F.group();
+// the design kit: a case with earlier cards in it
+WB.rect(90, 330, 470, 400, 0.2, 0.6, G.o({ w: 7 }));
+WB.path(`M255 330 L255 290 Q255 270 275 270 L375 270 Q395 270 395 290 L395 330`, 0.6, 0.35, G.o({ w: 7 }));
+G.text('design kit', 325, 750, A('design') - 0.2, { align: 'center', size: 48 });
+[[120, 0], [220, 0.15], [320, 0.3]].forEach(([x, d]) => DRAW.doc(x, 400, 80, 110, 0.8 + d, { parent: G.g, w: 4, lines: 2, color: mu }));
+// one piece: the traffic checklist
+const tc = A('traffic') - 0.3;
+WB.rect(130, 560, 390, 130, tc, 0.4, G.o({ w: 6, color: 'var(--accent)' }));
+WB.fill(134, 564, 382, 122, tc + 0.3, 0.4, 'var(--tint)', { opacity: 0.3, parent: G.g });
+G.text('traffic checklist', 325, 594, A('checklist.') - 0.2, { align: 'center', size: 44 });
+// questions for every layer
+const LAY = [['busy-hour numbers', A('busy-hour')], ['edge', A('edge,')], ['front door', A('front')], ['balancing rule', A('balancing')],
+  ['health checks', A('health')], ['shared limits', A('limits')]];
+const BX = 700, BW = 600, BY = (k) => 140 + k * 100;
+WB.arrow(540, 620, 680, 520, A('Questions') - 0.3, 0.4, G.o({ w: 6, head: 20 }));
+G.text('every layer', BX + BW / 2, 60, A('layer,') - 0.3, { align: 'center', size: 48, color: mu });
+LAY.forEach(([s, t], k) => { WB.rect(BX, BY(k), BW, 84, t - 0.3, 0.4, G.o({ w: 5 }));
+  G.text(s, BX + 40, BY(k) + 16, t - 0.1, { size: 44 }); WB.rect(BX + BW - 70, BY(k) + 22, 40, 40, t, 0.2, G.o({ w: 4 })); });
+// paste it into an assistant's instructions
+const pa = A('Paste') - 0.3;
+S.robot(1650, 130, 0.62, pa - 0.3, { parent: G.g, speed: 1.4 });
+DRAW.doc(1560, 520, 180, 230, pa + 0.4, { parent: G.g, w: 5 });
+G.text('instructions', 1650, 770, A('instructions,') - 0.2, { align: 'center', size: 42, color: mu });
+WB.arrow(1320, 420, 1540, 600, pa + 0.2, 0.5, G.o({ w: 7, head: 24 }));
+// answer each question with your numbers
+const an = A('answer') - 0.2;
+LAY.forEach((_, k) => G.text('#', BX + BW - 50, BY(k) + 6, an + 0.3 + k * 0.35, { align: 'center', size: 56, dur: 0.12 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(BX - 10, BY(0) - 10, BW + 20, 610, A('numbers.', 50) + 0.5, { hold: 0.9, opacity: 0.2, parent: MK });
+// hold fixes (real voice): short tints on what is being said
+MARK.hl(90, 270, 470, 460, 0.9, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(90, 330, 470, 260, A('design') - 0.4, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(BX - 10, BY(4) - 10, BW + 20, 204, A('limits') + 0.3, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(90, 520, 480, 240, A('share.') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

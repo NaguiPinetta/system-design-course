@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/chat.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: next, the first lab. A lab clipboard, then our pipeline sketched by a pencil, as it is today.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(512);
+const T = NARR.words('s12').duration, mu = 'var(--muted)';
+const L = CHAT.layer();
+L.text('next: lab 1', 960, 52, A('Next:') - 0.2, { align: 'center', size: 72, cps: 20 });
+WB.line(740, 150, 1180, 150, A('first') - 0.1, 0.5, L.o({ w: 6, color: mu }));
+// a lab clipboard
+const lb = A('lab.');
+WB.rect(130, 250, 300, 400, A('first') - 0.2, 0.6, L.o({ w: 7 }));
+WB.rect(220, 226, 120, 50, lb - 0.3, 0.3, L.o({ w: 6 }));
+L.tint(136, 256, 288, 388, lb, 0.18);
+L.text('lab 1', 280, 300, lb + 0.1, { align: 'center', size: 56, dur: 0.4 });
+[0, 1, 2].forEach((k) => { WB.rect(170, 410 + k * 70, 30, 30, lb + 0.3 + k * 0.1, 0.2, L.o({ w: 4 }));
+  WB.line(220, 425 + k * 70, k === 2 ? 330 : 390, 425 + k * 70, lb + 0.35 + k * 0.1, 0.2, L.o({ w: 4, color: mu })); });
+// draw our pipeline
+const dr = A('Draw'), pl = A('pipeline,');
+DRAW.docs(560, 420, 100, 120, 3, dr - 0.1, { parent: L.g, w: 5 });
+L.text('sources', 630, 570, dr + 0.3, { align: 'center', size: 40 });
+WB.arrow(690, 470, 770, 470, dr + 0.4, 0.3, L.o({ w: 5, head: 18 }));
+WB.rect(780, 420, 200, 100, A('our') - 0.1, 0.4, L.o()); L.text('ingest', 880, 442, A('our') + 0.2, { align: 'center', size: 40 });
+WB.arrow(990, 470, 1070, 470, pl - 0.2, 0.3, L.o({ w: 5, head: 18 }));
+DRAW.db(1160, 425, 150, 90, pl, { parent: L.g, w: 6 }); L.text('index', 1160, 570, pl + 0.4, { align: 'center', size: 40 });
+WB.arrow(1330, 470, 1250, 470, pl + 0.6, 0.3, L.o({ w: 5, head: 18 }));
+WB.rect(1340, 420, 200, 100, pl + 0.7, 0.4, L.o()); L.text('chat', 1440, 442, pl + 0.9, { align: 'center', size: 40 });
+WB.arrow(1640, 470, 1550, 470, A('as') - 0.1, 0.3, L.o({ w: 5, head: 18 }));
+DRAW.person(1700, 560, A('as'), { parent: L.g, s: 0.9, w: 6 });
+L.text('user', 1700, 572, A('as') + 0.4, { align: 'center', size: 40 });
+// a pencil, drawing
+const pg = WB.group();
+WB.poly([[0, 0], [6, -36], [100, -130], [130, -100], [36, -6], [0, 0]], dr - 0.4, 0.5, { w: 6, parent: pg, amp: 0.5 });
+WB.line(6, -36, 36, -6, dr - 0.1, 0.15, { w: 5, parent: pg });
+// as it is today: a calendar page
+const td = A('today.');
+WB.rect(820, 690, 120, 130, A('is') - 0.2, 0.4, L.o({ w: 6 }));
+WB.line(820, 726, 940, 726, A('is'), 0.2, L.o({ w: 6 }));
+L.tint(824, 694, 112, 30, A('is') + 0.1, 0.6);
+DRAW.tick(856, 770, td, { parent: L.g, w: 7 });
+L.text('as it is today', 980, 720, td - 0.1, { size: 60, cls: 'accent' });
+const path = [[640, 540], [880, 524], [1160, 530], [1440, 524], [1700, 420]];
+MG.scene({ duration: T, render(t) {
+  WB.render(t); CHAT.render(t); MARK.marks(t);
+  // the pencil follows the drawing from Draw to as
+  const f = prog(t, dr, A('as') + 0.4 - dr, 'inOutQuad'), n = path.length - 1, i = Math.min(n - 1, Math.floor(f * n)), u = f * n - i;
+  const x = path[i][0] + (path[i + 1][0] - path[i][0]) * u, y = path[i][1] + (path[i + 1][1] - path[i][1]) * u;
+  const away = prog(t, A('as') + 0.5, 0.6, 'inOutCubic');
+  pg.setAttribute('transform', `translate(${x + 160 * away} ${y - 160 * away})`);
+  pg.style.opacity = 1 - away;
+}});
+</script></body></html>

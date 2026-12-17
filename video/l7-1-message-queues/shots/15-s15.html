@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: separates parts. The producer only sees the queue: how many workers, and where they run, is a "?"
+// (workers behind a dashed boundary, in a cloud). Either side changes (a new producer; a worker added) and the
+// other side does not notice; the queue stays the same.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(115);
+const T = NARR.words('s15').duration, mu = SC.mu, Q = SC.Q, B = SC.B, ac = 'var(--accent)';
+const F = SC.fader();
+WB.text('parts', 960, 90, 0.3, { align: 'center', size: 64 });
+SC.queueBox(0.1, { d: 0.7 });
+const ch = A('change');
+const GP = F.group(ch - 0.5, 0, 0.4);
+GP.k(SC.producer(0.3, { d: 0.7, parent: GP.g }));
+WB.arrow(B.px + B.pw + 8, 465, Q.x - 14, 465, 0.8, 0.3, { w: 5, head: 18 });
+WB.arrow(Q.x + Q.w + 14, 465, 1500, 465, 1.0, 0.3, { w: 5, head: 18 });
+// the producer does not know
+const kn = A('know');
+SC.bubble(90, 170, 220, 130, kn - 0.5, { w: 5 });
+WB.text('?', 200, 180, kn, { align: 'center', size: 96, dur: 0.2 });
+// how many workers, where they run
+const hm = A('many');
+const WX = 1600, WY = [330, 430, 530, 630];
+[0, 1, 2].forEach((k) => SC.srv(WX, WY[k], null, hm - 0.3 + k * 0.2, { sw: 170, sh: 76, w: 6 }));
+WB.text('?', 1830, 380, hm + 0.4, { align: 'center', size: 96, dur: 0.2, cls: 'accent' });
+const wr = A('where');
+SC.dashRect(1540, 290, 330, 460, wr - 0.3, 0.8, { w: 5, color: mu });
+DRAW.cloud(1705, 220, wr + 0.3, { r: 1.2, w: 5 });
+WB.text('somewhere', 1705, 770, wr + 0.4, { align: 'center', size: 40, color: mu });
+// either side changes
+SC.producer(ch - 0.1, { label: 'new producer', size: 40, fill: 0.35 });
+SC.srv(WX, WY[3], null, ch + 0.4, { sw: 170, sh: 76, w: 6, fill: 0.35 });
+const nt = A('noticing.');
+DRAW.tick(950, 290, nt - 0.3, { w: 9 });
+// tickets keep flowing through the same queue
+const TK = WB.group(), tk = [0, 1, 2, 3, 4, 5, 6].map(() => SC.ticket(TK));
+MARK.T = T; const MK = WB.group();
+MARK.hl(Q.x - 10, Q.y - 10, Q.w + 20, Q.h + 20, A('without') - 0.1, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // a steady conveyor: each ticket enters, crosses the queue, and leaves to the workers
+  tk.forEach((g, i) => {
+    const per = 7 * 0.9, ph = ((t - 1.0 - i * 0.9) % per + per) % per, on = t > 1.0 + i * 0.9;
+    const x = B.px + B.pw + 40 + ph / per * (1560 - B.px - B.pw - 40);
+    const op = on ? Math.min(1, ph * 3, (per - ph) * 3) : 0;
+    SC.place(g, x, Q.cy, op);
+  });
+}});
+</script></body></html>

@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s03: the lesson's trade-off as a balance: separate stations on one pan, the three warnings on the other.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu;
+const t0 = 0.15, tr = A('trade-off');
+// the stand
+WB.poly([[900, 820], [960, 560], [1020, 820]], t0, 0.5, { w: 8, closed: true, amp: 1 });
+WB.line(800, 830, 1120, 830, t0 + 0.4, 0.3, { w: 8 });
+// the beam and pans (they tilt together)
+const BM = WB.group(), L = WB.group(), R = WB.group();
+WB.line(520, 560, 1400, 560, t0 + 0.3, 0.5, { w: 8, parent: BM });
+WB.circle(960, 560, 12, t0 + 0.6, 0.15, { w: 6 });
+const pan = (g, cx, t) => { WB.line(cx, 0, cx - 170, 150, t, 0.25, { w: 5, parent: g }); WB.line(cx, 0, cx + 170, 150, t + 0.05, 0.25, { w: 5, parent: g });
+  WB.path(`M${cx - 170} 150 Q${cx} 230 ${cx + 170} 150 Z`, t + 0.25, 0.4, { w: 7, parent: g }); };
+pan(L, 520, t0 + 0.7); pan(R, 1400, t0 + 0.8);
+// left: three separate stations (small boxes); right: three warnings
+[-70, 0, 70].forEach((dx, k) => WB.rect(520 + dx - 28, 94, 56, 54, A('trade-off') - 0.6 + k * 0.15, 0.3, { w: 6, parent: L }));
+[-70, 0, 70].forEach((dx, k) => SC.warn(1400 + dx, 124, 0.42, tr - 0.1 + k * 0.15, { w: 6, parent: R }));
+// heading
+WB.text('the trade-off', 960, 110, tr - 0.2, { align: 'center', size: 96, cps: 16 });
+WB.line(700, 250, 1220, 246, tr + 0.7, 0.5, { w: 8, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const a = 4 * Math.sin((t - tr) * 2.2) * prog(t, tr, 0.6) * (1 - 0.6 * prog(t, T - 1.6, 1.2));
+  BM.setAttribute('transform', `rotate(${a.toFixed(2)} 960 560)`);
+  const r = (a * Math.PI) / 180, dy = 440 * Math.sin(r);
+  L.setAttribute('transform', `translate(0 ${(560 - dy).toFixed(1)})`); R.setAttribute('transform', `translate(0 ${(560 + dy).toFixed(1)})`);
+}});
+</script></body></html>

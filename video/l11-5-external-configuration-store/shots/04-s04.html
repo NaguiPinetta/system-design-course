@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s04: what a setting is (a choice the software reads), four examples, settings change more often than code,
+// a test copy needs different values from the live one.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(404);
+const T = NARR.words('s04').duration, mu = 'var(--muted)';
+const F = SC.fader();
+const outB = A('Settings', 30) - 0.4;
+// heading
+const H = F.group(outB);
+H.text('a setting', 960, 40, A('First,') - 0.1, { align: 'center', size: 72, cps: 14 });
+WB.line(800, 136, 1120, 136, A('word.') - 0.1, 0.4, H.o({ w: 6, color: mu }));
+// the software, with its rules inside
+const B = F.group(outB);
+const sw = A('software');
+WB.rect(1100, 300, 460, 340, sw - 0.3, 0.6, B.o({ w: 7 }));
+SC.gear(1330, 420, 62, sw, B.o({ w: 6 }));
+B.text('software', 1330, 660, sw + 0.1, { align: 'center', size: 44 });
+const ru = A('rule');
+[540, 580, 615].forEach((y, k) => WB.line(1160, y, 1500 - k * 60, y, ru - 0.2 + k * 0.12, 0.2, B.o({ w: 4, color: mu })));
+B.text('rules', 1140, 456, A('contains.') - 0.1, { size: 38, color: mu });
+// a setting: a choice outside, read in
+const GA = F.group(A('How') - 0.3);
+const cy = A('choice');
+WB.rect(300, 380, 360, 150, cy - 0.3, 0.45, GA.o());
+WB.circle(380, 455, 40, cy - 0.1, 0.3, GA.o({ w: 6 })); WB.line(380, 455, 405, 425, cy + 0.15, 0.15, GA.o({ w: 6 }));
+GA.text('choice', 450, 425, cy + 0.1, { size: 46 });
+WB.arrow(680, 455, 1080, 455, A('reads,') - 0.2, 0.5, GA.o({ w: 6, head: 22 }));
+GA.text('reads', 880, 380, A('reads,'), { align: 'center', size: 44, color: mu });
+// four examples, each read by the software
+const CY = [180, 330, 480, 630], ex = [
+  ['chunk length', A('chunk') - 0.4], ['embedding model', A('embedding') - 0.4], ['results per question', A('results') - 0.4], ['visit schedule', A('visit') - 0.4]];
+ex.forEach(([s, t0], i) => { const y = CY[i];
+  WB.rect(140, y, 640, 120, t0, 0.4, B.o({ w: 6 }));
+  B.text(s, 270, y + 32, t0 + 0.4, { size: 44, cps: 26 });
+  WB.arrow(800, y + 60, 1090, 360 + i * 80, t0 + 0.6, 0.35, B.o({ w: 4, color: mu, head: 16 })); });
+// icons for the four
+const i0 = ex[0][1] + 0.2, i1 = ex[1][1] + 0.2, i2 = ex[2][1] + 0.2, i3 = ex[3][1] + 0.2;
+WB.arrow(205, 240, 165, 240, i0, 0.15, B.o({ w: 5, head: 12 })); WB.arrow(205, 240, 245, 240, i0 + 0.1, 0.15, B.o({ w: 5, head: 12 }));
+SC.gear(205, 390, 30, i1, B.o({ w: 5 }));
+B.text('?', 205, 498, i2, { align: 'center', size: 64, dur: 0.2 });
+SC.calendar(172, 660, 66, 60, i3, B.o({ w: 5, grid: false }));
+const fe = A('fetch');
+[0, 1, 2].forEach((k) => WB.rect(664 + k * 20, 508 - k * 8, 40, 56, fe - 0.2 + k * 0.2, 0.25, B.o({ w: 4 })));
+WB.fill(144, 484, 632, 112, A('question.') - 0.1, 0.5, 'var(--tint)', { opacity: 0.2, parent: B.g });
+// settings change far more often than code
+const C = F.group();
+const st = A('Settings', 30);
+C.text('settings', 160, 210, st - 0.1, { size: 48 });
+WB.line(420, 250, 1760, 250, st + 0.2, 0.5, C.o({ w: 5, color: mu }));
+[...Array(14)].forEach((_, k) => WB.line(470 + k * 92 + (k % 3) * 14, 222, 470 + k * 92 + (k % 3) * 14, 278, A('change', 40) + k * 0.1, 0.1, C.o({ w: 6 })));
+C.text('code', 160, 340, A('than', 40) - 0.2, { size: 48 });
+WB.line(420, 380, 1760, 380, A('than', 40), 0.5, C.o({ w: 5, color: mu }));
+[700, 1450].forEach((x, k) => WB.line(x, 352, x, 408, A('code.') + k * 0.2, 0.12, C.o({ w: 6 })));
+WB.fill(440, 210, 1310, 84, A('often') - 0.1, 0.6, 'var(--tint)', { opacity: 0.2, parent: C.g });
+// a test copy needs different values from the live one
+const ts = A('test');
+SC.store(260, 520, 520, 260, ts - 0.2, { rows: 3, parent: C.g });
+C.text('test copy', 520, 790, A('copy') - 0.1, { align: 'center', size: 46 });
+SC.store(1140, 520, 520, 260, A('system') - 0.2, { rows: 3, parent: C.g, vw: [0.12, 0.28, 0.24] });
+C.text('live', 1400, 790, A('live') - 0.1, { align: 'center', size: 46 });
+const dv = A('different');
+[[260, 520], [1140, 520]].forEach(([x, y], k) => WB.fill(x + 340, y + 50, 150, 170, dv - 0.1 + k * 0.25, 0.4, 'var(--tint)', { opacity: 0.35, parent: C.g }));
+WB.line(930, 625, 990, 625, A('values') - 0.1, 0.15, C.o({ w: 7, color: 'var(--accent)' }));
+WB.line(930, 665, 990, 665, A('values') + 0.05, 0.15, C.o({ w: 7, color: 'var(--accent)' }));
+WB.line(990, 595, 930, 695, A('values') + 0.2, 0.15, C.o({ w: 7, color: 'var(--accent)' }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1140, 520, 520, 330, A('live') + 0.6, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

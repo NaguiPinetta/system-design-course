@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s10: reading API documentation: the style tells you how to read it. Four clues, four styles.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = S.mu, F = S.fader(), L = F.group();
+L.text('reading API docs', 960, 50, A('documentation,') - 0.3, { align: 'center', size: 60 });
+WB.line(760, 136, 1160, 136, A('documentation,') + 0.6, 0.4, L.o({ w: 5, color: mu }));
+const CX = [270, 730, 1190, 1650];
+const lt = A('you\'ll') + 0.3;
+CX.forEach((cx, i) => { WB.seed(110 + i); DRAW.doc(cx - 180, 190, 360, 380, lt - 0.4 + i * 0.25, L.o({ w: 6, lines: 0 })); });
+// the clue on each page, then the style it gives away
+const clue = [
+  [A('Resources'), [['GET /documents', 34], ['PUT /documents/#', 34], ['DELETE …', 34]], 'resources + methods', A('REST.')],
+  [A('list'), [['search( )', 40], ['reindex( )', 40], ['getDocument( )', 40]], 'a list of operations', A('RPC.')],
+  [A('Files'), [['service { }', 40], ['message { }', 40], ['message { }', 40]], 'services + messages', A('gRPC.')],
+  [A('schema'), [['type Document', 40], ['query { }', 40]], 'a schema + queries', A('GraphQL.')],
+];
+const qs = [], tl = A('tells');
+clue.forEach(([t0, lines, lab, tn], i) => { const cx = CX[i];
+  lines.forEach(([s, size], k) => L.text(s, cx - 150, 270 + k * 80, t0 + k * 0.3, { size, dur: 0.4 }));
+  L.text(lab, cx, 590, t0 + 0.5, { align: 'center', size: 38, color: mu, dur: 0.6 });
+  const Q = F.group(tn - 0.3); Q.text('?', cx, 690, tl + i * 0.25, { align: 'center', size: 100, dur: 0.2 }); qs.push(Q);
+  S.badge(i, cx - 175, 680, 350, 120, tn - 0.25, L, { size: i === 3 ? 46 : 52, cls: '' });
+});
+// a magnifier that slides to the page being read
+const mg = S.layer(L); S.magnifier(0, 0, 46, A('lot') + 0.6, mg.o({ w: 7, color: 'var(--accent)' }));
+const stops = [[A('lot'), 960, 380], [A('Resources') - 0.4, CX[0] + 110, 500], [A('list') - 0.4, CX[1] + 110, 500], [A('Files') - 0.4, CX[2] + 110, 500], [A('schema') - 0.4, CX[3] + 110, 500]];
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1010, 190, 360, 380, A('services'));   // the gRPC page: services and messages
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  let x = stops[0][1], y = stops[0][2];
+  for (let k = 1; k < stops.length; k++) { const p = prog(t, stops[k][0], 0.6, 'inOutCubic'); x += (stops[k][1] - x) * p; y += (stops[k][2] - y) * p; }
+  mg.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  mg.g.style.opacity = 1 - prog(t, A('GraphQL.') + 0.4, 0.5);
+}});
+</script></body></html>

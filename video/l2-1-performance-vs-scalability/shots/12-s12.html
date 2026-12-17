@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s12: some work does not split. A strictly ordered step takes one item after another; more machines do not
+// help. Designs that scale keep those steps small and rare.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+// ---- phase A: a block of work that will not split
+const PA = F.group(A('If') - 0.4, 0, 0.4);
+WB.rect(760, 300, 400, 240, A('work') - 0.3, 0.5, PA.o({ w: 7 }));
+PA.text('work', 860, 316, A('work'), { align: 'center', size: 56 });
+for (let i = 0; i < 6; i++) WB.line(960, 250 + i * 60, 960, 280 + i * 60, A('split') - 0.2 + i * 0.05, 0.08, PA.o({ w: 6, color: mu }));
+DRAW.cross(960, 450, 55, A('all.') - 0.2, PA.o({ w: 10 }));
+// ---- phase B: one step, in strict order
+const PB = F.group(A('Designs') - 0.5, 0, 0.5);
+const s0 = A('step') - 0.3;
+WB.rect(800, 420, 200, 160, s0, 0.5, PB.o({ w: 7 }));
+PB.text('step', 900, 426, s0 + 0.3, { align: 'center', size: 44 });
+WB.arrow(1010, 530, 1100, 530, s0 + 0.4, 0.2, PB.o({ w: 5, head: 16 }));
+PB.text('strict order', 900, 320, A('strict') - 0.1, { align: 'center', size: 52 });
+const N = 8, toks = [...Array(N)].map((_, j) => SC.token(0, 0, 50, A('order,') - 0.4, { parent: PB.g }));
+const q0 = A('one', 12) - 0.2;
+// adding machines will not speed it up
+[260, 640].forEach((y, k) => { WB.rect(800, y - 80 + (k ? 60 : 0) - (k ? 0 : 0), 200, 120, A('machines') - 0.3 + k * 0.2, 0.4, PB.o({ w: 5, color: mu })); });
+PB.text('z z', 1060, 190, A('not', 20) - 0.2, { size: 48, color: mu });
+PB.text('z z', 1060, 640, A('not', 20) + 0.1, { size: 48, color: mu });
+// ---- phase C: wide parallel lanes, one small ordered step
+const c0 = A('Designs') - 0.1, LY = [330, 410, 490, 570, 650];
+LY.forEach((y, k) => { WB.line(150, y, 700, y, c0 + k * 0.08, 0.5, { w: 5, color: mu });
+  WB.line(700, y, 890, 490, c0 + 0.4 + k * 0.08, 0.3, { w: 5, color: mu });
+  WB.line(1030, 490, 1220, y, c0 + 0.6 + k * 0.08, 0.3, { w: 5, color: mu });
+  WB.line(1220, y, 1770, y, c0 + 0.8 + k * 0.08, 0.5, { w: 5, color: mu }); });
+WB.rect(890, 460, 140, 60, A('those') - 0.2, 0.4, { w: 7, color: ac });
+WB.text('ordered step', 960, 200, A('ordered') - 0.2, { align: 'center', size: 48 });
+WB.arrow(960, 270, 960, 440, A('ordered') + 0.3, 0.3, { w: 5, head: 18 });
+WB.text('small and rare', 960, 720, A('small') - 0.1, { align: 'center', size: 56 });
+const lanes = [...Array(10)].map((_, j) => SC.token(0, 0, 30, c0 + 1.2, {}));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  // items go through the one step one after another
+  const p = Math.max(0, (t - q0) / 1.0);
+  toks.forEach((g, j) => {
+    const u = p - j; let x;
+    if (u < 0) x = 690 + u * 80; else if (u < 0.3) x = 690 + (u / 0.3) * 210; else if (u < 0.8) x = 900; else if (u < 1) x = 900 + ((u - 0.8) / 0.2) * 260; else x = 1160 + (u - 1) * 80;
+    SC.move(g, x, 530); g.style.opacity = x > 1500 || x < 120 ? 0 : 1;
+  });
+  // the lanes flow freely; they squeeze only through the small step
+  lanes.forEach((g, j) => {
+    const lane = j % 5, f = ((t - c0 - 1.2) * 0.25 + j * 0.37) % 1;
+    const x = 150 + f * 1620; let y = LY[lane];
+    if (x > 700 && x < 890) y = LY[lane] + (490 - LY[lane]) * (x - 700) / 190;
+    else if (x >= 890 && x <= 1030) y = 490;
+    else if (x > 1030 && x < 1220) y = 490 + (LY[lane] - 490) * (x - 1030) / 190;
+    SC.move(g, x, y); g.style.opacity = t > c0 + 1.2 ? 1 : 0;
+  });
+}});
+</script></body></html>

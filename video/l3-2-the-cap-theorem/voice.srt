@@ -1,0 +1,592 @@
+1
+00:00:00,600 --> 00:00:02,760
+Let's take the two replicas from the last
+
+2
+00:00:02,560 --> 00:00:04,780
+lesson and put them in two different buildings.
+
+3
+00:00:07,067 --> 00:00:09,667
+A writer in building A updates a document.
+
+4
+00:00:10,526 --> 00:00:12,806
+Replica A now has the new version.
+
+5
+00:00:13,623 --> 00:00:15,563
+The change is on its way to replica B,
+
+6
+00:00:16,043 --> 00:00:18,023
+through the network link between the buildings.
+
+7
+00:00:20,233 --> 00:00:21,473
+And then the link breaks.
+
+8
+00:00:22,519 --> 00:00:23,959
+Maybe someone cuts a cable.
+
+9
+00:00:24,784 --> 00:00:25,904
+Maybe a router fails.
+
+10
+00:00:26,324 --> 00:00:28,304
+Maybe a configuration change goes wrong.
+
+11
+00:00:29,128 --> 00:00:30,648
+Both buildings are fine.
+
+12
+00:00:30,948 --> 00:00:32,188
+Both replicas are running.
+
+13
+00:00:33,025 --> 00:00:34,665
+They just can't talk to each other.
+
+14
+00:00:36,733 --> 00:00:39,613
+Now a reader in building B asks a
+
+15
+00:00:39,413 --> 00:00:40,853
+question that needs that document.
+
+16
+00:00:42,333 --> 00:00:44,313
+Replica B has exactly two options.
+
+17
+00:00:46,500 --> 00:00:47,600
+Option one:
+
+18
+00:00:47,400 --> 00:00:48,140
+refuse.
+
+19
+00:00:48,280 --> 00:00:48,860
+Or wait.
+
+20
+00:00:49,693 --> 00:00:51,593
+“I can't confirm I have the latest version,
+
+21
+00:00:51,593 --> 00:00:53,553
+so I won't answer.” The reader
+
+22
+00:00:53,353 --> 00:00:54,893
+gets an error, or a spinner.
+
+23
+00:00:56,967 --> 00:00:58,167
+Option two:
+
+24
+00:00:57,967 --> 00:00:59,227
+answer with what it has.
+
+25
+00:01:00,096 --> 00:01:00,916
+The old version.
+
+26
+00:01:01,316 --> 00:01:03,416
+The reader gets a reply, but it's stale.
+
+27
+00:01:05,400 --> 00:01:07,500
+There is no third option.
+
+28
+00:01:08,382 --> 00:01:10,242
+Replica B can't know about
+
+29
+00:01:10,042 --> 00:01:11,522
+a change it never received.
+
+30
+00:01:12,396 --> 00:01:14,316
+And that is the whole of the CAP theorem,
+
+31
+00:01:14,116 --> 00:01:15,236
+in one scene.
+
+32
+00:01:16,733 --> 00:01:19,133
+The theorem talks about three properties of a
+
+33
+00:01:18,933 --> 00:01:21,453
+system that keeps data on several machines.
+
+34
+00:01:23,067 --> 00:01:24,467
+C is consistency.
+
+35
+00:01:25,107 --> 00:01:26,547
+Every read returns the most
+
+36
+00:01:26,347 --> 00:01:28,087
+recent write, or an error.
+
+37
+00:01:28,876 --> 00:01:31,536
+All the copies behave as if there were only one.
+
+38
+00:01:32,335 --> 00:01:33,575
+This is a strict meaning,
+
+39
+00:01:34,095 --> 00:01:35,595
+stricter than how we use the
+
+40
+00:01:35,395 --> 00:01:36,555
+word in everyday speech.
+
+41
+00:01:38,100 --> 00:01:39,440
+A is availability.
+
+42
+00:01:39,720 --> 00:01:41,740
+Every request that reaches a working machine
+
+43
+00:01:41,540 --> 00:01:43,980
+gets a proper reply, in reasonable time.
+
+44
+00:01:44,738 --> 00:01:45,938
+Not most requests.
+
+45
+00:01:45,838 --> 00:01:46,238
+Every one.
+
+46
+00:01:48,867 --> 00:01:50,727
+P is partition tolerance.
+
+47
+00:01:51,167 --> 00:01:53,147
+The system keeps working even when the
+
+48
+00:01:52,947 --> 00:01:55,007
+network between machines loses messages.
+
+49
+00:01:55,953 --> 00:01:58,093
+A network partition is exactly
+
+50
+00:01:57,893 --> 00:01:59,393
+the situation we just saw.
+
+51
+00:02:00,180 --> 00:02:01,200
+The machines are up,
+
+52
+00:02:01,400 --> 00:02:02,740
+but some can't reach others.
+
+53
+00:02:04,300 --> 00:02:06,220
+You will often hear CAP described
+
+54
+00:02:06,020 --> 00:02:08,480
+as “pick any two of three”.
+
+55
+00:02:09,306 --> 00:02:10,186
+That is misleading.
+
+56
+00:02:10,526 --> 00:02:12,546
+In any system spread over a network,
+
+57
+00:02:12,686 --> 00:02:14,586
+partitions will happen sooner or later.
+
+58
+00:02:15,456 --> 00:02:16,896
+You don't get to decline them.
+
+59
+00:02:17,667 --> 00:02:19,447
+So the accurate version is this.
+
+60
+00:02:21,067 --> 00:02:22,747
+When a network partition happens,
+
+61
+00:02:22,967 --> 00:02:24,467
+a system must choose between
+
+62
+00:02:24,267 --> 00:02:26,147
+consistency and availability.
+
+63
+00:02:28,433 --> 00:02:29,973
+And when there is no partition,
+
+64
+00:02:30,153 --> 00:02:31,953
+nothing forces that choice.
+
+65
+00:02:32,874 --> 00:02:34,574
+A well-built system can be
+
+66
+00:02:34,374 --> 00:02:36,094
+both consistent and available.
+
+67
+00:02:37,600 --> 00:02:39,200
+Systems get labelled by what
+
+68
+00:02:39,000 --> 00:02:40,360
+they keep during a partition.
+
+69
+00:02:42,033 --> 00:02:43,973
+A C P system keeps consistency.
+
+70
+00:02:44,959 --> 00:02:47,159
+On the side that can't confirm it is current,
+
+71
+00:02:47,339 --> 00:02:48,279
+usually the smaller
+
+72
+00:02:48,079 --> 00:02:50,899
+group of machines, it refuses reads and writes,
+
+73
+00:02:51,639 --> 00:02:52,999
+or makes them wait.
+
+74
+00:02:54,040 --> 00:02:55,760
+It never returns stale data.
+
+75
+00:02:56,646 --> 00:02:59,306
+But some people get errors until the link heals.
+
+76
+00:03:00,297 --> 00:03:02,237
+You choose C P when a wrong
+
+77
+00:03:02,037 --> 00:03:03,637
+answer is worse than no answer.
+
+78
+00:03:05,133 --> 00:03:07,173
+An A P system keeps availability.
+
+79
+00:03:08,230 --> 00:03:10,610
+Every machine it can reach keeps answering.
+
+80
+00:03:11,476 --> 00:03:12,976
+Some answers may be stale.
+
+81
+00:03:13,740 --> 00:03:15,660
+Both sides might even accept changes,
+
+82
+00:03:15,960 --> 00:03:17,680
+which then have to be merged back
+
+83
+00:03:17,480 --> 00:03:19,420
+together once the link heals.
+
+84
+00:03:20,338 --> 00:03:22,238
+You choose A P when no answer is
+
+85
+00:03:22,038 --> 00:03:23,598
+worse than a slightly old one.
+
+86
+00:03:25,067 --> 00:03:26,947
+Three misreadings to watch out for.
+
+87
+00:03:28,400 --> 00:03:28,860
+First:
+
+88
+00:03:29,160 --> 00:03:30,980
+“We'll just choose C A.”
+
+89
+00:03:30,780 --> 00:03:32,180
+That only works if your data
+
+90
+00:03:31,980 --> 00:03:33,180
+lives on one machine,
+
+91
+00:03:33,360 --> 00:03:34,800
+or your network never fails.
+
+92
+00:03:35,934 --> 00:03:38,114
+Neither is true once you have replicas.
+
+93
+00:03:39,700 --> 00:03:40,200
+Second:
+
+94
+00:03:40,460 --> 00:03:42,680
+“A system is either C P or A P,
+
+95
+00:03:42,760 --> 00:03:45,160
+full stop.” In practice,
+
+96
+00:03:45,360 --> 00:03:47,240
+systems make the choice per operation,
+
+97
+00:03:47,040 --> 00:03:48,780
+and often let you tune it.
+
+98
+00:03:49,655 --> 00:03:51,175
+The same database can do a
+
+99
+00:03:50,975 --> 00:03:52,475
+careful read for one request,
+
+100
+00:03:52,695 --> 00:03:55,235
+and a fast, maybe stale read for another.
+
+101
+00:03:56,733 --> 00:03:57,153
+Third:
+
+102
+00:03:57,573 --> 00:04:00,673
+“A P means inconsistent forever.” No.
+
+103
+00:04:01,454 --> 00:04:03,034
+A P systems normally catch
+
+104
+00:04:02,834 --> 00:04:04,434
+up once the link heals.
+
+105
+00:04:05,361 --> 00:04:07,901
+That idea is called eventual consistency,
+
+106
+00:04:08,201 --> 00:04:09,641
+and it is the next lesson.
+
+107
+00:04:11,100 --> 00:04:12,420
+One more name, briefly.
+
+108
+00:04:12,370 --> 00:04:12,720
+PACELC.
+
+109
+00:04:13,983 --> 00:04:14,563
+It says:
+
+110
+00:04:14,823 --> 00:04:16,363
+if there is a partition,
+
+111
+00:04:16,523 --> 00:04:18,283
+choose availability or consistency.
+
+112
+00:04:19,387 --> 00:04:22,047
+Else, choose latency or consistency.
+
+113
+00:04:23,091 --> 00:04:25,831
+Even on a healthy network, waiting for every
+
+114
+00:04:25,631 --> 00:04:28,091
+copy to confirm a change makes things slower.
+
+115
+00:04:28,887 --> 00:04:31,087
+So the trade-off never fully disappears.
+
+116
+00:04:32,037 --> 00:04:34,237
+It just turns into a question of speed.
+
+117
+00:04:35,867 --> 00:04:37,687
+So what does this mean for our pipeline?
+
+118
+00:04:38,633 --> 00:04:40,773
+Suppose our index runs as two copies,
+
+119
+00:04:40,573 --> 00:04:42,333
+in two separate zones,
+
+120
+00:04:42,453 --> 00:04:44,593
+and the link between them fails for ten minutes.
+
+121
+00:04:46,733 --> 00:04:49,693
+For content search, A P is the natural choice.
+
+122
+00:04:50,608 --> 00:04:52,488
+A reader on the cut-off side might
+
+123
+00:04:52,288 --> 00:04:54,208
+miss the last ten minutes of changes.
+
+124
+00:04:55,166 --> 00:04:56,866
+Most people will never notice.
+
+125
+00:04:57,783 --> 00:04:58,823
+When the link heals,
+
+126
+00:04:59,183 --> 00:05:00,863
+the missing changes are applied.
+
+127
+00:05:02,400 --> 00:05:04,160
+For permissions, who may read what,
+
+128
+00:05:04,220 --> 00:05:06,040
+C P is the safer choice.
+
+129
+00:05:06,971 --> 00:05:09,571
+If the cut-off side can't confirm it has
+
+130
+00:05:09,371 --> 00:05:11,891
+the latest access rules, it should refuse,
+
+131
+00:05:12,291 --> 00:05:13,911
+rather than risk showing someone a
+
+132
+00:05:13,711 --> 00:05:16,091
+document they just lost access to.
+
+133
+00:05:17,567 --> 00:05:19,647
+Same pipeline, same partition,
+
+134
+00:05:19,927 --> 00:05:20,947
+two different choices.
+
+135
+00:05:21,914 --> 00:05:22,674
+That is normal.
+
+136
+00:05:23,174 --> 00:05:24,934
+The mistake is not choosing at all,
+
+137
+00:05:25,074 --> 00:05:26,254
+and finding out what
+
+138
+00:05:26,054 --> 00:05:27,554
+your system does on the day
+
+139
+00:05:27,354 --> 00:05:28,914
+the link actually breaks.
+
+140
+00:05:30,467 --> 00:05:32,107
+Here is a question for your team.
+
+141
+00:05:32,913 --> 00:05:34,333
+If the link between our copies
+
+142
+00:05:34,133 --> 00:05:35,433
+failed for ten minutes,
+
+143
+00:05:35,893 --> 00:05:37,093
+what would the chat do?
+
+144
+00:05:37,972 --> 00:05:38,952
+If nobody knows,
+
+145
+00:05:39,232 --> 00:05:41,012
+that is your first open question.
+
+146
+00:05:42,533 --> 00:05:44,693
+Next, we look at the space between strong
+
+147
+00:05:44,493 --> 00:05:46,833
+consistency and no promises at all:
+
+148
+00:05:47,073 --> 00:05:49,673
+weak, eventual and strong consistency.
+

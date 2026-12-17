@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: instrumentation = code added to a system so it reports; without it no signals; three kinds of record.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration; MARK.T = T; const mu = S.mu; const F = S.fader();
+const P1 = F.group(A('three') - 0.4, 0.3, 0.6);
+P1.k(WB.text('instrumentation', 960, 50, A('Instrumentation') - 0.3, { align: 'center', size: 72, cps: 22 }));
+WB.line(700, 148, 1220, 148, A('means'), 0.5, P1.o({ w: 5, color: mu }));
+// the system, and code added to it
+const sy = A('means') + 0.3;
+WB.rect(220, 220, 460, 300, sy - 0.4, 0.6, P1.o({ w: 7 }));
+P1.k(WB.text('system', 450, 236, sy - 0.1, { align: 'center', size: 46 }));
+const cd = A('code');
+const codeG = F.group(A('Without') + 0.2, 0.25, 0.5);
+codeG.k(WB.text('</>', 330, 330, cd + 0.1, { size: 72, dur: 0.3 }));
+[0, 1, 2].forEach((k) => WB.line(460, 360 + k * 44, 460 + [170, 120, 150][k], 360 + k * 44, cd + 0.3 + k * 0.15, 0.25, codeG.o({ w: 5, color: mu })));
+// it reports what it's doing: arrows out to the signals
+const rp = A('reports');
+[290, 370, 450].forEach((y, k) => WB.arrow(700, y, 960, y, rp - 0.1 + k * 0.15, 0.35, P1.o({ w: 6, head: 20 })));
+DRAW.gauge(1280, 460, 140, A('doing.') - 0.6, P1.o({ w: 7 }));
+P1.k(WB.text('signals', 1280, 490, A('doing.') + 0.1, { align: 'center', size: 46 }));
+// without it: no signals
+const wo = A('none');
+WB.line(760, 250, 920, 490, wo - 0.1, 0.25, P1.o({ w: 9, color: 'var(--accent)' }));
+WB.line(920, 250, 760, 490, wo + 0.1, 0.25, P1.o({ w: 9, color: 'var(--accent)' }));
+P1.k(WB.text('?', 1460, 250, A('exist.') - 0.2, { size: 110, dur: 0.2 }));
+P1.k(WB.text('?', 1110, 250, A('exist.') + 0.1, { size: 90, dur: 0.2 }));
+// three kinds of record, like the ward
+const th = A('three');
+S.monitor(290, 600, 340, 190, th - 0.1, { beats: 2, stand: 0, w: 6 });
+WB.text('monitor', 460, 815, th + 0.3, { align: 'center', size: 44 });
+S.clipboard(855, 610, 210, 190, A('kinds') - 0.1, { lines: 3, w: 6 });
+WB.text('chart', 960, 815, A('kinds') + 0.3, { align: 'center', size: 44 });
+S.traceIcon(1290, 615, 340, 180, A('record,') - 0.1, {});
+WB.text('one event', 1460, 815, A('record,') + 0.3, { align: 'center', size: 44 });
+const MK = WB.group();
+MARK.hl(690, 260, 290, 220, A('reports') + 0.4, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(1120, 300, 320, 260, A('doing.') + 0.3, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(210, 210, 480, 320, A('Without'), { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1120, 300, 320, 260, A('signals') - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1080, 230, 500, 140, A('exist.') + 0.4, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(270, 580, 1380, 300, A('ward.') - 0.1, { hold: 0.7, opacity: 0.2, parent: MK });
+MARK.hl(210, 210, 480, 320, A('adding') + 0.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

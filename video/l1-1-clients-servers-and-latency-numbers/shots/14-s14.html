@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(114);
+const T = NARR.words('s14').duration, mu = 'var(--muted)';
+const C = S.layer(); S.lessonCard(0, 70, 40, 1, 0.1, C, { mini: true });
+const kp = A('Keeping');
+WB.text('keep things close', 960, 50, kp - 0.1, { align: 'center', size: 64 });
+WB.line(700, 136, 1220, 136, kp + 0.7, 0.5, { w: 5, color: mu });
+// the program, and what it reads from: memory near, disk further, network far away
+const P = S.layer();
+P.k(S.program(110, 390, 190, 120, A('First:') + 0.1, P.o()));
+P.text('program', 205, 520, A('First:') + 0.4, { align: 'center', size: 40, color: mu });
+const me = A('memory'), dk = A('disks'), nw = A('networks');
+P.text('memory', 560, 200, me - 0.1, { align: 'center', size: 44 }); S.chip(560, 310, 0.8, me - 0.2, P.o());
+P.text('fast', 560, 372, A('fast,') - 0.1, { align: 'center', size: 40, color: mu });
+P.text('disk', 930, 376, dk - 0.1, { align: 'center', size: 44 }); S.disk(930, 482, 0.9, dk - 0.2, P.o());
+P.text('slower', 930, 540, A('slower,') - 0.1, { align: 'center', size: 40, color: mu });
+P.text('network', 1580, 556, nw - 0.1, { align: 'center', size: 44 }); DRAW.cloud(1580, 670, nw - 0.2, P.o({ r: 1.5, w: 6 }));
+P.text('slower still', 1580, 730, A('still.') - 0.3, { align: 'center', size: 40, color: mu });
+const PM = [[304, 430], [500, 320]], PD = [[304, 455], [866, 482]], PN = [[304, 505], [1490, 690]];
+WB.arrow(...PM[0], ...PM[1], me + 0.1, 0.3, P.o({ w: 4, color: mu, head: 16 }));
+WB.arrow(...PD[0], ...PD[1], dk + 0.1, 0.4, P.o({ w: 4, color: mu, head: 16 }));
+WB.arrow(...PN[0], ...PN[1], nw + 0.1, 0.6, P.o({ w: 4, color: mu, head: 16 }));
+// keeping a copy close: caching
+const cp = A('close'), ca = A('caching,');
+const D = WB.group(); DRAW.doc(-36, -48, 72, 96, cp - 0.3, { w: 5, parent: D, lines: 2 });
+const CT = WB.text('caching', 430, 600, ca - 0.1, { align: 'center', size: 56, cls: 'accent' });
+WB.text('Module 6', 430, 672, A('Module') - 0.1, { align: 'center', size: 44, color: mu });
+const dm = S.dot(10), dd = S.dot(10), dn = S.dot(10);
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(60, 370, 260, 430, A('idea')); H_(60, 370, 260, 430, A('which')); H_(130, 672, 600, 190, A('Module'));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // each read: out and back; the further away, the longer it takes
+  const go = (d, path, s0, per, t0) => { const u = (t - t0) % per, f = u < per / 2 ? u / (per / 2) : 2 - u / (per / 2); d.set(...S.along(path, f), t > t0 && t < cp + 0.3); };
+  go(dm, PM, 0, 0.6, me + 0.4); go(dd, PD, 0, 1.6, dk + 0.5); go(dn, PN, 0, 3.6, nw + 0.7);
+  // the copy travels from far away to sit next to the program
+  const p = prog(t, cp, 1.4, 'inOutCubic');
+  const [x, y] = [1580 + (210 - 1580) * p, 640 + (650 - 640) * p - 160 * Math.sin(Math.PI * p)];
+  D.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  D.style.opacity = t > cp - 0.3 ? 1 : 0;
+}});
+</script></body></html>

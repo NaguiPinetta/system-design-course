@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s22. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(221);
+const T = NARR.words('s22').duration, mu = 'var(--muted)', F = SC.fader();
+SC.errorSign(110, 112, 0.8, A('Third:') - 0.2, { w: 6 });
+WB.text('third', 180, 76, A('Third:') - 0.1, { size: 56 });
+
+SC.person(470, 400, A('means') - 0.6, { s: 0.6 });
+SC.bubble(560, 80, 860, 140, 520, 300, A('“A', 0) - 0.3, { w: 5 });
+WB.text('A P means inconsistent forever', 990, 112, A('“A', 0) + 0.1, { align: 'center', size: 52, cps: 20 });
+WB.text('No.', 1620, 96, A('No.') - 0.1, { size: 84, cls: 'accent', dur: 0.3 });
+// catch up once the link heals
+DRAW.db(620, 430, 180, 110, A('systems') - 0.2); DRAW.db(1300, 430, 180, 110, A('systems') + 0.1);
+SC.doc(680, 336, A('systems') + 0.2, { fresh: true });
+const D = WB.group(); SC.doc(1360, 336, A('systems') + 0.4, { parent: D });
+const DN = WB.group(); SC.doc(1360, 336, -1, { fresh: true, parent: DN });
+WB.line(712, 490, 1208, 490, A('normally') - 0.3, 0.5, { w: 5 });
+const J = WB.group(), gp = SC.gapMark(925, 995, 490, A('normally'), { parent: J });
+const th = A('link') - 0.1;
+WB.line(915, 490, 1005, 490, th, 0.3, { w: 5 });
+const M = WB.group(); SC.doc(680, 336, -1, { fresh: true, parent: M });
+const m0 = A('heals.') + 0.1;
+// eventual consistency, the next lesson
+WB.text('eventual consistency', 900, 650, A('eventual') - 0.1, { align: 'center', size: 68, cps: 20 });
+WB.line(600, 748, 1200, 748, A('consistency,') + 0.4, 0.5, { w: 7, color: mu });
+WB.arrow(1250, 700, 1420, 700, A('next') - 0.3, 0.4, { w: 6, head: 22 });
+WB.text('next lesson', 1600, 674, A('next') - 0.1, { align: 'center', size: 48 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-27 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(540, 60, 900, 180, A('forever.”'), { opacity: 0.31 });   // "A P means inconsistent forever"
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  gp.style.opacity = t >= A('normally') && t < th + 0.25 ? 1 : 0; J.style.opacity = t < th + 0.25 ? 1 : 0;
+  const p = prog(t, m0, 1.0, 'inOutCubic');
+  M.setAttribute('transform', `translate(${(680 * p).toFixed(1)} 0)`); M.style.opacity = t >= m0 && p < 1 ? 1 : 0;
+  DN.style.opacity = p >= 1 ? 1 : 0; D.style.opacity = p >= 1 ? 0 : 1;
+}});
+</script></body></html>

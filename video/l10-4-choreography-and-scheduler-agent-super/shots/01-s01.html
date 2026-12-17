@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the folk dance. Three couples dance with nobody giving orders; the fiddle changes, partners swap,
+// a turn passes along the row, and the whole dance circles.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// the dancers: three couples, each dancer in its own group
+const CX = [[540, 700], [920, 1080], [1300, 1460]], FY = 820, S = 1.4;
+const t0 = 0.3, DN = [];
+CX.forEach(([a, b], i) => { DN.push({ x: a, g: L4.dancer(a, FY, S, t0 + i * 0.35, { skirt: true }) }); DN.push({ x: b, g: L4.dancer(b, FY, S, t0 + 0.15 + i * 0.35) }); });
+// nobody gives orders: an order bubble, crossed
+const OB = F.group(A('Each') + 0.4);
+SC.bubble(840, 120, 260, 150, A('nobody') - 0.2, OB.o({ w: 6 }));
+OB.text('!', 970, 112, A('gives'), { align: 'center', size: 110, dur: 0.15 });
+DRAW.cross(970, 195, 95, A('orders') - 0.05, OB.o({ w: 9, color: 'var(--accent)' }));
+// knows the music: notes above the row
+const NT = F.group(A('When the fiddle') - 0.1, 0, 0.5);
+[[620, 390], [1000, 350], [1380, 390]].forEach(([x, y], k) => L4.mnote(x, y, 1, A('music') - 0.2 + k * 0.2, NT.o({ color: mu })));
+// their cue: a small spark over each dancer, left to right
+DN.forEach((d, k) => { const x = d.x, y = FY - 180 * S - 28, c = A('cue') - 0.1 + k * 0.1;
+  [[-18, -10], [0, -22], [18, -10]].forEach(([dx, dy], j) => WB.line(x + dx * 0.6, y, x + dx, y + dy, c + j * 0.03, 0.12, { w: 4, parent: NT.g })); });
+// the fiddle (left)
+const FD = L4.fiddle(250, 470, 0.95, A('fiddle') - 0.4);
+// the music changes: new notes (on the other side of the stem)
+const NT2 = F.group(Infinity);
+[[580, 380], [960, 330], [1400, 380], [790, 290]].forEach(([x, y], k) => L4.mnote(x, y, 0.9, A('changes') + k * 0.15, NT2.o({ color: k === 3 ? 'var(--accent)' : mu })));
+// partners swap: each couple trades places (arc over each couple)
+const sw = A('swap') - 0.2;
+const SW = F.group(A('couple') - 0.5, 0, 0.4);
+CX.forEach(([a, b], i) => SC.arc(a, 500, b, 500, -60, sw - 0.3 + i * 0.1, 0.4, SW.o({ w: 5, color: mu })));
+// the couple beside you turns: a turn passes along the row
+const tu = [A('couple'), A('turns') + 0.1, A('you turn') + 0.1];
+CX.forEach(([a, b], i) => SC.again((a + b) / 2, 478, 40, tu[i] - 0.1, { w: 5, hl: 14 }));
+// the dance emerges: a big loop around everyone
+const em = A('emerges');
+SC.arc(1580, 330, 440, 330, -110, A('The dance') - 0.1, 0.9, { w: 6 });
+SC.arc(440, 852, 1580, 852, 24, A('The dance') + 0.6, 0.9, { w: 6 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(450, 520, 1100, 320, A('dancer') - 0.1, { hold: 0.6, opacity: 0.18, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // bow saws while music plays
+  const saw = Math.sin(t * 7) * 18 * prog(t, A('fiddle'), 0.3);
+  FD.bow.setAttribute('transform', `translate(${saw.toFixed(1)} ${(-saw * 0.32).toFixed(1)})`);
+  DN.forEach((d, k) => {
+    const pair = Math.floor(k / 2), left = k % 2 === 0, [a, b] = CX[pair];
+    const dx = (left ? b - a : a - b) * prog(t, sw + pair * 0.1, 0.8, 'inOutCubic');
+    const turn = Math.cos(Math.PI * 2 * prog(t, tu[pair], 0.7, 'inOutSine'));
+    const bob = -Math.abs(Math.sin((t - em) * 4 + k * 0.7)) * 22 * prog(t, em - 0.4, 0.4) - Math.abs(Math.sin(t * 3 + k)) * 6;
+    const x = d.x;
+    d.g.setAttribute('transform', `translate(${(x + dx).toFixed(1)} ${bob.toFixed(1)}) scale(${turn.toFixed(3)} 1) translate(${-x} 0)`);
+  });
+}});
+</script></body></html>

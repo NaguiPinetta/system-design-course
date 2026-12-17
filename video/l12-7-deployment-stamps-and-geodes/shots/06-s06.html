@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: grow by adding a stamp; release safely: update one stamp, watch it, then the next.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration; MARK.T = T;
+const mu = 'var(--muted)', ac = 'var(--accent)';
+const XS = [300, 740, 1180, 1620], SY = 520, SC8 = 0.85;
+XS.forEach((x, i) => { const g = WB.group(); g.setAttribute('transform', `translate(${x} ${SY}) scale(${SC8})`);
+  S.stamp(g, i < 3 ? 0.05 + i * 0.15 : A('add') - 0.2, { w: 340, h: 280, label: 'stamp ' + 'ABCD'[i], d: i < 3 ? 0.45 : 1 }); });
+WB.text('grow', XS[3], 230, A('grow') - 0.2, { align: 'center', size: 56 });
+WB.text('+', XS[3] + 110, 210, A('stamp') - 0.1, { size: 84, cls: 'accent' });
+// release safely: a new release card goes into one stamp, is watched, then the next
+WB.text('release', 230, 120, A('release') - 0.2, { align: 'center', size: 52 });
+const R1 = SC.ticket(WB.group(), { label: 'new', size: 36, w: 96, h: 76 }), R2 = SC.ticket(WB.group(), { label: 'new', size: 36, w: 96, h: 76 });
+const gA = SC.glow(XS[0] - 140, SY - 116, 280, 232, null, 6), gB = SC.glow(XS[1] - 140, SY - 116, 280, 232, null, 6);
+SC.eye(XS[0] + 150, 250, 110, A('watch') - 0.2, { w: 6 });
+SC.tick(XS[0] - 60, 330, A('it,') + 0.1, { s: 1.1, w: 8 });
+SC.arc(XS[0] + 120, 330, XS[1] - 40, 330, -90, A('then') - 0.2, 0.5, { w: 5 });
+const MK = WB.group();
+const TT = (t0, x, y, w, h, hold = 0.6) => MARK.hl(x, y, w, h, t0, { hold, opacity: Math.min(0.45, 66000 / (w * h)), parent: MK });
+TT(A('add') + 0.3, 1480, 400, 280, 240);
+TT(A('safely') + 0.1, 100, 80, 400, 200);
+MARK.hl(XS[2] - 140, SY - 116, 720, 232, A('next') + 0.4, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); S.render(t);
+  const a = A('update') - 0.2, b = A('then') - 0.1;
+  SC.track(R1, [[A('release'), 300, 210, 0], [A('release') + 0.3, 300, 210, 1], [a, 300, 210, 1], [a + 0.7, XS[0], SY - 20, 1], [a + 1.0, XS[0], SY - 20, 0]], t);
+  SC.track(R2, [[b - 0.3, 300, 210, 0], [b, 300, 210, 1], [b + 0.8, XS[1], SY - 20, 1], [b + 1.1, XS[1], SY - 20, 0]], t);
+  gA.style.opacity = 0.3 * prog(t, a + 0.7, 0.3); gB.style.opacity = 0.3 * prog(t, b + 0.8, 0.3);
+  MARK.marks(t);
+}});
+</script></body></html>

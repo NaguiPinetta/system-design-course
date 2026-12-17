@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu; MARK.T = T;
+// Scene s01: the shop board. Right: the shop's phone and switchboard. Left: callers with handsets. The line goes
+// down (accent cross, a minute), everyone redials (loop arrows, calls flying at the cross), the line comes back,
+// a thousand calls hit in the same second, the switchboard fails again, and the redialling starts over.
+const SB = [1380, 360, 400, 260], LY = 490, JX = 900, F = SC.fader();
+// the shop
+SC.phone(1690, 230, 1, 0.15, { w: 6 });
+WB.text("shop", 1690, 80, A("shop's") - 0.1, { align: 'center', size: 48 });
+const jacks = SC.switchboard(...SB, 0.6);
+WB.text('switchboard', SB[0] + SB[2] / 2, SB[1] + SB[3] + 16, A('switchboard') - 0.2, { align: 'center', size: 42 });
+// the line
+const ln = A('line', 0) - 0.2;
+WB.line(JX, LY, SB[0] - 6, LY, ln, 0.5, { w: 6 });
+const dn = A('down');
+DRAW.cross(1140, LY, 30, dn - 0.1, { w: 9, color: 'var(--accent)' });
+const crossEls = [...document.querySelectorAll('svg > path')].slice(-2);
+DRAW.clock(1140, 330, 46, A('minute.') - 0.4, { w: 5 });
+const minT = WB.text('a minute', 1140, 385, A('minute.') - 0.1, { align: 'center', size: 40, color: mu });
+// callers
+const PPL = [];
+for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) PPL.push([170 + c * 190, 420 + r * 340]);
+const ev = A('Everyone');
+PPL.forEach(([x, y], k) => { const t0 = ev - 0.2 + k * 0.12; SC.person(x, y, t0, { s: 0.7 }); SC.handset(x - 30, y - 108, 0.7, t0 + 0.4, { w: 5 }); });
+WB.line(JX - 30, 200, JX - 30, 780, ev + 0.6, 0.4, { w: 5, color: mu });
+WB.line(JX - 30, LY, JX, LY, ev + 0.9, 0.2, { w: 5 });
+const bz = A('busy');
+WB.text('busy tone', 450, 70, bz - 0.1, { align: 'center', size: 46, color: mu });
+const rd = A('redial.');
+PPL.forEach(([x, y], k) => SC.loop(x + 40, y - 150, 24, rd - 0.2 + k * 0.08, { w: 4, head: 12, dur: 0.3 }));
+// the line comes back: the cross fades, a thousand calls in the same second
+const back = A('comes back');
+const th = A('thousand');
+WB.text('a thousand calls', 1140, 600, th - 0.1, { align: 'center', size: 48, cls: 'accent' });
+WB.text('same second', 1140, 670, A('same') - 0.1, { align: 'center', size: 40, color: mu });
+// the switchboard fails again
+const fl = A('fails');
+SC.warn(1450, 250, 0.9, fl - 0.1, { w: 6 });
+const ov = A('starts');
+MARK.hl(80, 150, 760, 680, ov - 0.2, { hold: 1.2, opacity: 0.2 });
+// moving calls
+const G = WB.group(), DOTS = [...Array(48)].map(() => SC.dot(G, 9));
+const R = MG.rng(5), OFF = DOTS.map(() => R());
+MARK.hl(SB[0] - 10, SB[1] - 10, SB[2] + 20, SB[3] + 20, fl - 0.2, { hold: 1.2 });
+MARK.hl(80, 150, 760, 680, A('pressing.') - 0.3, { hold: 0.9, opacity: 0.2 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const cOp = 1 - prog(t, back - 0.1, 0.5); crossEls.forEach((e) => (e.style.opacity = cOp));
+  DOTS.forEach((d, k) => {
+    const src = PPL[k % 8], sx = src[0] + 30, sy = src[1] - 110;
+    let op = 0, x = 0, y = 0;
+    // redialling: calls fly to the cross and die there, staggered
+    const inRedial = (t > rd && t < back) || t > ov;
+    if (inRedial && k < 24) { const p = ((t - rd) / 1.4 + OFF[k]) % 1;
+      const ex = t > ov ? SB[0] : 1110, ey = LY;
+      if (p < 0.4) { const q = p / 0.4; x = sx + (JX - 30 - sx) * q; y = sy + (LY - sy) * q; } else { const q = (p - 0.4) / 0.6; x = JX - 30 + (ex - JX + 30) * q; y = LY; }
+      op = Math.min(1, (1 - p) * 5); }
+    // the burst: every call at once, arriving together
+    if (t >= th - 0.6 && t < fl + 0.4) { const q = prog(t, th - 0.6, 1.6, 'inQuad');
+      const ty = SB[1] + 40 + (k % 6) * 36, tx = SB[0] + 20 + Math.floor(k / 6) * 44;
+      x = sx + (tx - sx) * q; y = sy + (ty - sy) * q + Math.sin(q * Math.PI) * (k % 2 ? 30 : -30); op = q < 1 ? 1 : 1 - prog(t, th + 1.0, 0.5); }
+    d.setAttribute('cx', x); d.setAttribute('cy', y); d.style.opacity = op;
+  });
+  // the switchboard shakes when it fails
+  const sh = t > fl && t < fl + 1.2 ? Math.sin(t * 60) * 6 * (1 - (t - fl) / 1.2) : 0;
+  G.setAttribute('transform', `translate(${sh.toFixed(1)} 0)`);
+}});
+</script></body></html>
