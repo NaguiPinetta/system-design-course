@@ -125,6 +125,8 @@ npm run build      # static files in build/, host anywhere</pre>
 	.items a.fin{color:var(--mut)}
 	.items .mono{font-size:12px}
 	.strip{border-block:1px solid var(--line);padding-block:14px;font-size:13px;color:var(--mut);display:flex;gap:28px;overflow-x:auto;white-space:nowrap}
+	.strip span{flex:none}
+	@media(min-width:900px){.strip{flex-wrap:wrap;row-gap:8px;column-gap:24px;overflow-x:visible}}
 	.sec{padding-block:48px 0}
 	h2{font:600 24px/1.2 var(--sans);letter-spacing:-.01em;margin:0 0 6px}
 	.lede{color:var(--mut);margin:0 0 22px;max-width:65ch}
