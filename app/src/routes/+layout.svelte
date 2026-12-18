@@ -34,7 +34,7 @@
 
 <nav class="top">
 	<div class="in bar">
-		<a class="logo" href="{base}/"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" transform="rotate(45 7 7)" fill="currentColor" /></svg>System Design</a>
+		<a class="logo" href="{base}/"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" transform="rotate(45 7 7)" fill="currentColor" /></svg><span class="lt">System Design</span></a>
 		<span class="crumb">/ {crumb}</span>
 		<div class="links"><a href="{base}/">Course</a><a href="{base}/#kit">Design kit</a><a href="{base}/#run">Run locally</a></div>
 		<div class="seg" role="group" aria-label="Theme">
@@ -61,12 +61,14 @@
 <style>
 	nav.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 	.bar{display:flex;align-items:center;gap:16px;height:52px}
-	.logo{font:700 14px var(--mono);text-decoration:none;display:flex;gap:8px;align-items:center;white-space:nowrap}
+	.logo{font:700 14px var(--mono);text-decoration:none;display:flex;gap:8px;align-items:center;white-space:nowrap;min-width:0}
+	.logo svg{flex:none}
+	.lt{min-width:0;overflow:hidden;text-overflow:ellipsis}
 	.crumb{color:var(--mut);font:13px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 	.links{margin-left:auto;display:flex;gap:18px;font:13px var(--mono);color:var(--mut)}
 	.links a{text-decoration:none}
 	.links a:hover{color:var(--ink)}
-	.seg{display:flex;border:1px solid var(--line)}
+	.seg{display:flex;flex:none;border:1px solid var(--line)}
 	.seg button{background:none;border:0;width:32px;height:30px;cursor:pointer;color:var(--mut);display:grid;place-items:center}
 	.seg button[aria-pressed=true]{background:var(--soft);color:var(--ink)}
 	footer{border-top:1px solid var(--line);color:var(--mut);font:13px var(--mono);padding-block:20px;margin-top:40px}
