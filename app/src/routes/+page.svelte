@@ -1,6 +1,6 @@
 <script>
 	import { base } from '$app/paths';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import Pixel from '$lib/components/Pixel.svelte';
 	import { store } from '$lib/store.js';
 
@@ -15,6 +15,16 @@
 		for (const m of data.mods) for (const s of m.items) if (store.get('p:' + s.slug, {}).done) d[s.slug] = true;
 		done = d;
 		last = store.get('last');
+		const fromHash = async () => {
+			const m = /^#m(\d+)$/.exec(location.hash);
+			if (!m) return;
+			open = +m[1];
+			await tick();
+			document.getElementById('m' + m[1])?.scrollIntoView({ block: 'start' });
+		};
+		fromHash();
+		addEventListener('hashchange', fromHash);
+		return () => removeEventListener('hashchange', fromHash);
 	});
 	const all = $derived(data.mods.flatMap((m) => m.items));
 	const resume = $derived(all.find((x) => x.slug === last) || all[0]);
@@ -42,7 +52,7 @@
 		<div class="mods">
 			<div class="h mono"><span>#</span><span>Modules</span><span>Done</span></div>
 			{#each data.mods as m}
-				<button class="mod" aria-expanded={open === m.n} onclick={() => (open = open === m.n ? null : m.n)}>
+				<button class="mod" id="m{m.n}" aria-expanded={open === m.n} onclick={() => (open = open === m.n ? null : m.n)}>
 					<span class="n">{String(m.n).padStart(2, '0')}</span>
 					<span><b>{m.name}</b><small>{m.lessons.length} lessons{m.items.length > m.lessons.length ? ` · ${m.items.length - m.lessons.length} lab${m.items.length - m.lessons.length > 1 ? 's' : ''}` : ''}</small></span>
 					<span class="bar" title="{pct(m)}% done"><i style="width:{pct(m)}%"></i></span>
@@ -102,7 +112,7 @@ npm run build      # static files in build/, host anywhere</pre>
 	.acts{display:flex;gap:10px;flex-wrap:wrap}
 	.mods{border-top:1px solid var(--line)}
 	.h{display:grid;grid-template-columns:44px 1fr 92px;font-size:13px;color:var(--mut);padding:10px 0;border-bottom:1px solid var(--line)}
-	.mod{display:grid;grid-template-columns:44px minmax(0,1fr) 92px;gap:0 8px;align-items:center;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer}
+	.mod{scroll-margin-top:64px;display:grid;grid-template-columns:44px minmax(0,1fr) 92px;gap:0 8px;align-items:center;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer}
 	.mod:hover,.mod[aria-expanded=true]{background:var(--soft)}
 	.mod b{font:600 15px var(--mono)}
 	.n{font:13px var(--mono);color:var(--mut)}

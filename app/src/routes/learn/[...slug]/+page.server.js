@@ -14,6 +14,7 @@ export function load({ params }) {
 	return {
 		...p,
 		crumb: [mod ? `Module ${mod.mod.n}` : here?.part, p.title.replace(/^Lesson /, '')].filter(Boolean).join(' / '),
+		back: mod ? { n: mod.mod.n, name: mod.mod.name } : null,
 		next: list[i + 1] ? { slug: list[i + 1].slug, title: list[i + 1].title } : null
 	};
 }
