@@ -74,7 +74,7 @@
 		{/each}
 	</aside>
 	<div>
-		<a class="back mono" href="{base}/{data.back ? `#m${data.back.n}` : ''}"><span aria-hidden="true">←</span> {data.back ? `Module ${data.back.n} · ${data.back.name}` : 'Course'}</a>
+		<a class="back mono" href="{base}/{data.back ? `#m${data.back.n}` : ''}"><span aria-hidden="true">←</span><span class="bt">{data.back ? `Module ${data.back.n} · ${data.back.name}` : 'Course'}</span></a>
 		<div class="head"><h1>{data.title}</h1><div class="hr"><span class="mono">Card {idx + 1} of {cards.length}</span>{#if data.text?.length}<button class="btn" onclick={() => openText(cards[idx].block)}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-4a2 2 0 0 0-2 2M20 4v14h-6" /></svg>Read the lesson text</button>{/if}</div></div>
 		<div class="prog">{#each cards as _, i}<i class:on={i <= idx}></i>{/each}</div>
 		<div class="deck" bind:this={deck} onscroll={onScroll}>
@@ -156,7 +156,8 @@
 <style>
 	.lesson{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;padding-block:28px 24px}
 	.rail{position:sticky;top:76px;align-self:start;border-top:1px solid var(--line);max-height:calc(100vh - 100px);overflow-y:auto}
-	.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:13px;color:var(--mut);text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+	.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:13px;color:var(--mut);text-decoration:none;max-width:100%}
+	.bt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 	.back:hover{color:var(--ink)}
 	.rail button{display:grid;grid-template-columns:28px 1fr 14px;align-items:center;gap:4px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;cursor:pointer;font-size:14px;line-height:1.3}
 	.rail button[aria-current=true]{font-weight:600}
