@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: callbacks. Starting the job, the caller leaves an address ("call me here"); when the job is done it
+// calls back: a webhook. No wasted calls, no delay. But the caller must be reachable, check the call is genuine,
+// and cope with it arriving twice or never. Polling stays as a backup (dashed).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, SC.from('s12', f));
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, F = SC.fader(), R = SC.RB;
+MARK.T = T; const MK = WB.group();
+const B = SC.resBoard({ caller: 0.2, job: 0.5 });
+DRAW.title('callbacks', A('callbacks.') - 0.2, { y: 60, size: 64 });
+// start the job, leaving an address
+const st = A('start'), lv = A('leave');
+WB.arrow(R.a, R.ask, R.b, R.ask, st - 0.3, 0.5, { w: 5, head: 18 });
+WB.text('start', 980, R.ask - 62, st, { align: 'center', size: 40, color: mu });
+SC.tag(1640, 610, 230, 80, A('address.') - 0.2, { w: 5 });
+WB.text('address', 1656, 586, A('address.') + 0.1, { align: 'center', size: 40 });
+const tagTok = SC.token(null, 1.2);
+SC.bubble(180, 150, 380, 90, A('“Call', 0) - 0.4, { w: 5 });
+WB.text('call me here', 370, 164, A('“Call', 0) - 0.2, { align: 'center', size: 44 });
+// done: the job calls back
+const dn = A('done.”');
+SC.tick(1760, 260, dn - 0.1, { w: 8 });
+WB.arrow(R.b, R.ans, R.a, R.ans, dn + 0.1, 0.5, { w: 6, head: 20 });
+const cb = SC.msg(null, 1.2);
+WB.text('webhook', 980, R.ans + 14, A('webhook.') - 0.1, { align: 'center', size: 52, cls: 'accent' });
+// no wasted calls, no delay
+const GD = F.group(A('But') - 0.2, 0, 0.6);
+const nw = A('No', 0);
+SC.tick(700, 560, nw, GD.o({ w: 7 })); GD.text('no wasted calls', 900, 548, nw + 0.1, { align: 'center', size: 44 });
+const nd = A('no', 25);
+SC.tick(1110, 560, nd, GD.o({ w: 7 })); GD.text('no delay', 1250, 548, nd + 0.1, { align: 'center', size: 44 });
+// but: reachable, genuine, twice or never
+const Y = 700;
+const rc = A('reachable,');
+[0, 1, 2].forEach((k) => WB.path(`M${270 - k * 16} ${650 - k * 16} A${30 + k * 22} ${30 + k * 22} 0 0 1 ${330 + k * 16} ${650 - k * 16}`, rc - 0.3 + k * 0.12, 0.2, { w: 5 }));
+WB.circle(300, 670, 8, rc - 0.3, 0.15, { w: 6 });
+WB.text('reachable', 300, Y + 30, rc - 0.1, { align: 'center', size: 42 });
+const gn = A('genuine,');
+SC.padlock(650, 650, 0.9, A('check') - 0.2, { w: 5 });
+WB.text('genuine?', 650, Y + 30, gn - 0.1, { align: 'center', size: 42 });
+const tw = A('twice,');
+const m1 = SC.msg(null, 1.3), m2 = SC.msg(null, 1.3);
+WB.text('twice', 1000, Y + 30, tw - 0.1, { align: 'center', size: 48, cls: 'accent' });
+const nv = A('never.');
+SC.dashArrow(1260, 650, 1400, 650, nv - 0.3, 0.4, { w: 5, color: mu });
+SC.cross(1440, 650, 22, nv + 0.1, { w: 6 });
+WB.text('never', 1350, Y + 30, nv, { align: 'center', size: 42 });
+// polling as a backup (dashed, above the arrows)
+const pb = A('polling');
+SC.dashArrow(R.a, 255, R.b, 255, pb - 0.2, 0.8, { w: 4, color: mu });
+WB.text('polling backup', 980, 190, A('backup.') - 0.4, { align: 'center', size: 40, color: mu });
+MARK.hl(1520, 570, 260, 150, A('address.') + 0.3, { hold: 0.9, parent: MK });
+MARK.hl(R.a, R.ans - 40, R.b - R.a, 120, A('No', 0) - 0.1, { hold: 1.2, parent: MK });
+MARK.hl(R.a, 215, R.b - R.a, 80, A('backup.') + 0.1, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  B.spin(t < dn ? t * 60 : dn * 60);
+  SC.travel(tagTok, t, lv, lv + 1.1, [R.a + 40, R.ask], [R.b - 60, R.ask], lv + 1.2);
+  SC.travel(cb, t, dn + 0.5, dn + 1.7, [R.b - 60, R.ans], [R.a + 60, R.ans], dn + 2.6);
+  // twice: two copies of the same message arrive
+  SC.travel(m1, t, tw - 0.8, tw - 0.2, [1000, 560], [970, 650]);
+  SC.travel(m2, t, tw - 0.4, tw + 0.2, [1000, 560], [1030, 650]);
+}});
+</script></body></html>

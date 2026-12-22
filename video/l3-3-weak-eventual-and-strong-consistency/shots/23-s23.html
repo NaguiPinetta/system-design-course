@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s23: next, we look at what happens when a server fails, and how a system switches to a copy: failover.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(231);
+const T = NARR.words('s23').duration, mu = S3.mu;
+DRAW.title('next', A('Next,') - 0.3);
+// a person using the main server
+DRAW.person(300, 660, A('look') - 0.4, { s: 0.9, w: 6 });
+const M = S3.layer();
+DRAW.server(760, 230, 260, 160, A('what') - 0.5, M.o({ w: 7 }));
+M.text('server', 890, 400, A('what') - 0.1, { align: 'center', size: 42, color: mu });
+WB.arrow(390, 470, 740, 330, A('happens') - 0.1, 0.4, M.o({ w: 6, head: 22 }));
+// the copy waits below
+const C = S3.layer();
+DRAW.server(760, 560, 260, 160, A('when') - 0.1, C.o({ w: 6 }));
+C.text('copy', 890, 730, A('copy:') - 0.2, { align: 'center', size: 42, color: mu });
+// the server fails
+const f0 = A('fails,');
+DRAW.cross(890, 310, 90, f0 - 0.15, { w: 10, color: 'var(--accent)' });
+// the system switches to the copy
+const s0 = A('switches');
+S3.dashArrow(390, 560, 740, 640, s0 - 0.2, 0.6, { w: 6, head: 22 });
+DRAW.tick(1060, 640, A('copy:') + 0.1, { w: 7 });
+// the name of the move
+const v0 = A('failover.');
+WB.text('failover', 1480, 400, v0 - 0.2, { align: 'center', size: 96 });
+WB.line(1290, 545, 1670, 539, v0 + 0.3, 0.5, { w: 7, color: 'var(--accent)' });
+// mini recap: failed server -> copy
+WB.rect(1300, 620, 110, 70, v0 + 0.8, 0.3, { w: 5, color: mu }); DRAW.cross(1355, 655, 26, v0 + 1.1, { w: 5, color: mu });
+S3.dashArrow(1430, 655, 1540, 655, v0 + 1.3, 0.4, { w: 5, head: 18, color: mu });
+WB.rect(1560, 620, 110, 70, v0 + 1.7, 0.3, { w: 5 }); DRAW.tick(1700, 650, v0 + 2.0, { w: 5 });
+// copy lights blink while it takes over (keeps the end moving)
+const lights = [0, 1].map((k) => { const d = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  d.setAttribute('cx', 760 + 260 * 0.8); d.setAttribute('cy', 560 + 160 * (0.3 + k * 0.4)); d.setAttribute('r', 9);
+  d.setAttribute('fill', 'var(--ink)'); d.style.opacity = 0; C.g.appendChild(d); return d; });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  M.set(1 - 0.6 * prog(t, f0 + 0.4, 0.6, 'inOutCubic'));
+  lights.forEach((d, k) => { d.style.opacity = t < s0 + 0.4 ? 0 : (Math.sin((t - s0) * 6 + k * 2) > 0 ? 1 : 0.15); });
+} });
+</script></body></html>

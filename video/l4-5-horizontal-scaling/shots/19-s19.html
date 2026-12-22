@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s19: a quick check. Six questions a second at the busiest minute, five seconds per answer: thirty in
+// progress. Five copies under seventy percent are plenty, but a provider allowing twenty in progress leaves a third
+// of the answers waiting. The copies were never the problem.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu;
+WB.text('check your numbers', 960, 40, 0.1, { align: 'center', size: 64, cps: 18 });
+WB.line(700, 130, 1220, 130, A('numbers.') - 0.2, 0.5, { w: 6, color: mu });
+// the calculation, left
+WB.rect(90, 180, 640, 330, A('Say') - 0.4, 0.6, { w: 5, color: mu });
+WB.text('6 questions / second', 120, 200, A('six') - 0.1, { size: 48 });
+WB.text('busiest minute', 140, 262, A('busiest') - 0.1, { size: 38, color: mu });
+WB.text('× 5 s per answer', 120, 320, A('five') - 0.1, { size: 48 });
+WB.line(120, 400, 700, 400, A("That's") - 0.2, 0.4, { w: 5 });
+WB.text('= 30 in progress', 120, 420, A('thirty') - 0.1, { size: 52 });
+const g30 = SC.glow(110, 416, 420, 76, WB.group());
+// copies, each under seventy percent
+const XS = [880, 1070, 1260, 1450, 1640];
+const ke = A('Keep');
+const NS = 'http://www.w3.org/2000/svg', bars = [];
+XS.forEach((x, k) => {
+  const t0 = k === 0 ? ke - 0.2 : A('copies', 39) - 0.4 + (k - 1) * 0.2;
+  DRAW.server(x, 200, 150, 90, t0, { w: 5 });
+  WB.rect(x, 320, 150, 26, t0 + 0.4, 0.3, { w: 4 });
+  const r = document.createElementNS(NS, 'rect'); Object.entries({ x: x + 3, y: 323, height: 20, fill: 'var(--tint)' }).forEach(([a, v]) => r.setAttribute(a, v));
+  WB.group().appendChild(r); bars.push([r, t0 + 0.6]);
+  WB.line(x + 105, 312, x + 105, 354, Math.max(t0 + 0.6, A('seventy') - 0.2 + k * 0.05), 0.15, { w: 4, color: mu });
+});
+WB.text('under 70%', 1200, 372, A('seventy') - 0.1, { align: 'center', size: 44 });
+WB.text('plenty', 1560, 372, A('plenty.') - 0.2, { align: 'center', size: 46 });
+DRAW.tick(1660, 400, A('plenty.') + 0.2, { w: 8 });
+// the provider allows twenty in progress
+const pr = A('provider');
+WB.rect(880, 600, 940, 200, pr - 0.3, 0.6, { w: 7 });
+WB.text('provider allows 20 in progress', 1350, 505, A('twenty') - 0.3, { align: 'center', size: 44 });
+const slots = [];
+for (let r = 0; r < 2; r++) for (let c = 0; c < 10; c++) slots.push([940 + c * 92, 655 + r * 90]);
+slots.forEach(([x, y], k) => WB.circle(x, y, 22, A('twenty') + k * 0.03, 0.12, { w: 4 }));
+const fills = slots.map(([x, y]) => { const d = SC.dot(WB.group(), 17, 'var(--ink)'); d.setAttribute('cx', x); d.setAttribute('cy', y); return d; });
+const wait = [...Array(10)].map((_, k) => { const d = SC.dot(WB.group(), 17, 'var(--accent)'); d.setAttribute('cx', 830 - k * 56); d.setAttribute('cy', 700); return d; });
+const th = A('third');
+WB.text('a third wait', 580, 760, th - 0.1, { align: 'center', size: 48 });
+// the copies were never the problem
+const ne = A('never');
+const gc = XS.map((x) => SC.glow(x + 4, 204, 142, 82, WB.group()));
+WB.rect(864, 584, 972, 232, A('problem.') - 0.3, 0.7, { w: 7, color: 'var(--accent)' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(680, 30, 560, 110, A('quick') - 0.1, { hold: 0.4, opacity: 0.3, parent: MK });
+H_(90, 180, 640, 330, A('numbers.') - 0.1, { hold: 0.4, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  g30.style.opacity = 0.3 * prog(t, A('progress.') - 0.2, 0.4);
+  bars.forEach(([r, t0]) => r.setAttribute('width', (144 * 0.6 * prog(t, t0, 0.6)).toFixed(1)));
+  fills.forEach((d, k) => (d.style.opacity = prog(t, A('progress,', 49) - 0.4 + k * 0.03, 0.15)));
+  wait.forEach((d, k) => (d.style.opacity = prog(t, th - 0.5 + k * 0.05, 0.15)));
+  gc.forEach((g, k) => (g.style.opacity = 0.3 * prog(t, A('copies', 57) - 0.1 + k * 0.1, 0.3)));
+}});
+</script></body></html>

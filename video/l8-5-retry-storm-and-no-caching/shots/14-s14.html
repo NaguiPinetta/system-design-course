@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu; MARK.T = T;
+// Scene s14: why caching gets skipped. The cache box at the top; decisions hang under it: how long to keep
+// (hourglass), how to remove stale copies (a page going into a bin), and a risk: something outdated (an old
+// page, warning) or something a person may not see (padlock). Then a plain arrow that skips the cache: simpler.
+const F = SC.fader(), PA = F.group(A('Skipping') - 0.2, 0.25);
+WB.rect(760, 110, 400, 150, 0.15, 0.6, PA.o({ w: 7 }));
+PA.text('cache', 960, 150, 0.4, { align: 'center', size: 52 });
+MARK.hl(740, 90, 440, 190, A('caching') - 0.1, { hold: 0.8, opacity: 0.3 });
+const dc = A('decisions.');
+PA.text('decisions', 1360, 150, dc - 0.1, { align: 'center', size: 46, color: mu });
+const X = [330, 750, 1170, 1590], YI = 460;
+X.forEach((x, k) => SC.dashLine(960, 270, x, YI - 110, dc + k * 0.12, 0.4, PA.o({ w: 4, color: mu })));
+const hl = A('How long');
+const sand = SC.hourglass(X[0], YI, 70, hl - 0.2, PA.o({ w: 6 }));
+PA.text('how long to keep', X[0], 570, hl + 0.2, { align: 'center', size: 40 });
+MARK.hl(X[0] - 120, YI - 100, 240, 230, A('things.') - 0.2, { hold: 0.9, opacity: 0.3 });
+const rm = A('remove');
+DRAW.doc(X[1] - 120, YI - 70, 90, 115, rm - 0.3, PA.o({ w: 5 }));
+WB.poly([[X[1] + 20, YI - 40], [X[1] + 40, YI + 70], [X[1] + 110, YI + 70], [X[1] + 130, YI - 40]], rm, 0.4, PA.o({ w: 6, amp: 0.6 }));
+WB.line(X[1] + 10, YI - 40, X[1] + 140, YI - 40, rm + 0.3, 0.2, PA.o({ w: 6 }));
+WB.arrow(X[1] - 20, YI - 60, X[1] + 60, YI - 60, rm + 0.4, 0.3, PA.o({ w: 4, head: 14 }));
+PA.text('remove stale ones', X[1], 570, A('stale') - 0.1, { align: 'center', size: 40 });
+const rk = A('risk,');
+PA.text('risk', 1380, 420, rk - 0.1, { align: 'center', size: 48, cls: 'accent' });
+const od = A('outdated,');
+DRAW.doc(X[2] - 50, YI - 70, 100, 125, od - 0.5, PA.o({ w: 5, color: mu }));
+SC.warn(X[2] + 70, YI + 20, 0.5, od - 0.1, PA.o({ w: 5 }));
+PA.text('outdated', X[2], 570, od, { align: 'center', size: 40 });
+const ps = A('person');
+SC.padlock(X[3], YI, 1.1, ps - 0.3, PA.o({ w: 6 }));
+PA.text('not for this person', X[3], 570, ps + 0.1, { align: 'center', size: 40 });
+// skipping it: a straight line past it all
+const sk = A('Skipping');
+SC.person(170, 820, sk - 0.4, { s: 0.7 });
+WB.arrow(260, 760, 1640, 760, sk, 0.7, { w: 7, head: 24 });
+SC.gear(1730, 760, 60, sk + 0.5, { w: 5 });
+WB.text('simpler', 960, 670, A('simpler.') - 0.2, { align: 'center', size: 56, cls: 'accent' });
+const MK = WB.group();   // real-voice hold fixes: short tints on the named thing
+MARK.hl(1100, 370, 220, 240, A('something', 24), { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(1490, 370, 200, 230, A('see.', 29) - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); sand(t, prog(t, hl, 6, 'linear')); } });
+</script></body></html>

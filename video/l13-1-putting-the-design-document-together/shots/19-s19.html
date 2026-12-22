@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: failure three: patterns without the problem they solve. Circuit breakers and pub/sub hang like
+// ornaments (decoration). Fixed: a pattern table with the problem each solves and its cost, plus a list of patterns
+// deliberately not used, with the reason.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(1919);
+const T = NARR.words('s19').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+WB.text('3', 200, 60, A('Three.') - 0.2, { align: 'center', size: 80, cls: 'accent' });
+WB.text('patterns without problems', 960, 70, A('Patterns') - 0.2, { align: 'center', size: 58, cps: 30 });
+WB.line(600, 152, 1320, 152, A('solve.') - 0.1, 0.5, { w: 5, color: mu });
+// P1: ornaments on a garland
+const P1 = F.group(A('unless') - 0.3);
+const gt = A('We') - 0.3;
+WB.path('M200 230 Q960 330 1720 230', gt, 0.6, P1.o({ w: 4, color: mu }));
+const orn = (cx, t0) => { const g = WB.group(); P1.g.appendChild(g); WB.line(cx, 282, cx, 360, t0, 0.2, { w: 4, parent: g }); return g; };
+const g1 = orn(700, A('circuit') - 0.3), g2 = orn(1220, A('pub') - 0.3);
+// breaker ornament
+WB.rect(600, 360, 200, 150, A('circuit') - 0.1, 0.4, { w: 6, parent: g1 });
+WB.circle(650, 450, 9, A('circuit') + 0.2, 0.12, { w: 5, parent: g1 }); WB.circle(750, 450, 9, A('circuit') + 0.25, 0.12, { w: 5, parent: g1 });
+WB.line(656, 446, 740, 410, A('breakers') + 0.1, 0.2, { w: 7, parent: g1 });
+L.stext(g1, 'breaker', 700, 560, { size: 40, anchor: 'middle' });
+// pub/sub ornament: one box fanning out
+WB.rect(1150, 360, 140, 90, A('pub') - 0.1, 0.35, { w: 6, parent: g2 });
+[-60, 0, 60].forEach((dx, k) => WB.arrow(1220, 450, 1220 + dx, 510, A('sub.') - 0.1 + k * 0.08, 0.2, { w: 4, head: 12, parent: g2 }));
+L.stext(g2, 'pub/sub', 1220, 560, { size: 40, anchor: 'middle' });
+const lbl = [g1.lastChild, g2.lastChild];
+// decoration: stars on the garland
+[[420, 262], [960, 290], [1500, 262]].forEach(([x, y], k) => { const t0 = A('decoration,') - 0.2 + k * 0.12;
+  WB.line(x - 18, y, x + 18, y, t0, 0.1, P1.o({ w: 4 })); WB.line(x, y - 18, x, y + 18, t0 + 0.05, 0.1, P1.o({ w: 4 }));
+  WB.line(x - 12, y - 12, x + 12, y + 12, t0 + 0.1, 0.1, P1.o({ w: 3 })); WB.line(x + 12, y - 12, x - 12, y + 12, t0 + 0.12, 0.1, P1.o({ w: 3 })); });
+P1.text('decoration', 960, 680, A('decoration,') - 0.1, { align: 'center', size: 56, cls: 'accent' });
+// P2: the pattern table
+const tb = A('unless') - 0.1;
+const G = L.grid(190, 200, [420, 640, 480], 96, 2, tb, { w: 6, d: 0.7 });
+[['pattern', tb + 0.3], ['problem it fixes', A('problem', 15) - 0.2], ['cost', A('costs.') - 0.3]].forEach(([s, t0], i) => WB.text(s, G.cx(i), 214, t0, { align: 'center', size: 42 }));
+['breaker', 'pub/sub'].forEach((s, j) => WB.text(s, G.cx(0), G.y(j + 1) + 22, tb + 0.6 + j * 0.15, { align: 'center', size: 42, dur: 0.3 }));
+[1, 2].forEach((j) => { L.scribble(G.x(1) + 80, G.cy(j), 460, A('fixes') - 0.2 + j * 0.15, { w: 4 }); L.scribble(G.x(2) + 80, G.cy(j), 320, A('costs.') + j * 0.15, { w: 4 }); });
+// patterns not used, and why
+const nu = A('list') - 0.4;
+WB.text('not used', 190, 540, nu, { size: 46 });
+const NY = [660, 750];
+NY.forEach((y, k) => { L.scribble(210, y, 300, nu + 0.3 + k * 0.15, { w: 4, color: 'var(--ink)' });
+  WB.line(200, y, 530, y, A('not') - 0.1 + k * 0.15, 0.25, { w: 6 }); });
+WB.text('why', 960, 540, A('why.') - 0.3, { size: 46 });
+NY.forEach((y, k) => L.scribble(960, y, 420 - k * 60, A('why.') - 0.1 + k * 0.15, { w: 4 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(G.x(1) + 4, 204, 632, 280, A('problem', 15) + 0.2, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(170, 610, 1300, 180, A('decided') + 0.2, { hold: 0.5, opacity: 0.28, parent: MK });
+MARK.hl(G.x(2) + 4, 204, 476, 280, A('costs.') + 0.8, { hold: 0.5, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  [[g1, 700, 0], [g2, 1220, 1.3]].forEach(([g, cx, ph], i) => { const a = 6 * Math.sin(t * 2.2 + ph) * prog(t, A('circuit') + i, 1);
+    g.setAttribute('transform', `rotate(${a.toFixed(2)} ${cx} 282)`); });
+  lbl.forEach((e, i) => (e.style.opacity = prog(t, [A('breakers'), A('sub.')][i], 0.3)));
+}});
+</script></body></html>

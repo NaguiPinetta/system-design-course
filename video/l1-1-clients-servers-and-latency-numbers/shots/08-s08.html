@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s08. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(107);
+const T = NARR.words('s08').duration, mu = 'var(--muted)';
+const Hd = S.layer(); S.ladderHead(-2, Hd, 0.25);
+const dk = A('disk');
+const LD = S.ladder(2, { rows: [-2, A('fast') - 0.1], timeAt: [-2, A('about') - 0.1], grow: [0.2, 1.4], fast: [true] });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // the disk bar fills the board; memory shrinks to a sliver next to it
+  LD.update(t, S.logLerp(S.LADDER.rows[0].sec, S.LADDER.rows[1].sec, prog(t, LD.rows[1].t0 + 0.1, 1.4, 'inOutCubic')));
+}});
+</script></body></html>

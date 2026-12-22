@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s15. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = 'var(--muted)', F = SC.fader();
+WB.seed(1400);
+// No partition: nothing forces the choice; a well-built system is both consistent and available.
+const G = F.group();
+DRAW.server(700, 150, 140, 80, -5, G.o()); DRAW.server(1080, 150, 140, 80, -5, G.o());
+WB.line(840, 190, 1080, 190, -5, 0.4, G.o({ w: 5 }));
+const J = F.group(A('no') + 0.1, 0, 0.2);
+const gp = SC.gapMark(935, 985, 190, -5, J.o());
+const B = F.group(0.2, 0, 0.5);
+SC.bolt(960, 190, 0.7, -5, B.o({ color: 'var(--accent)' }));
+const L1 = F.group(A('partition,') - 0.2, 0, 0.4);
+L1.k(WB.text('network partition', 960, 256, -5, { align: 'center', size: 42 }));
+const SS = F.group();
+const ss = SC.seesaw({ pivot: -5, beam: -5, C: -5, A: -5, wc: -5, wa: -5 }, SS);
+const CH = F.group(A('choice.') - 0.1, 0, 0.5);
+CH.k(WB.text('choose', 960, 400, -5, { align: 'center', size: 64 }));
+// heal the link
+const th = A('no') - 0.2;
+WB.line(925, 190, 995, 190, th, 0.3, { w: 5 });
+WB.text('no partition', 960, 256, A('partition,') + 0.1, { align: 'center', size: 42 });
+WB.line(820, 446, 1100, 438, A('forces') - 0.1, 0.4, CH.o({ w: 7 }));
+// both: C and A side by side, ticked
+const tb = A('both') - 0.3;
+WB.fill(560, 470, 800, 300, A('well-built') - 0.1, 0.8, 'var(--tint)', { opacity: 0.18 });
+WB.text('+', 960, 500, A('and', 16) - 0.1, { align: 'center', size: 90, dur: 0.2 });
+DRAW.tick(842, 530, A('consistent') + 0.1, { w: 8 }); DRAW.tick(1244, 530, A('available.') + 0.1, { w: 8 });
+const fb = A('nothing') + 0.2, mv = A('well-built') - 0.2;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  gp.style.opacity = 1;
+  const f = 1 - prog(t, fb + 0.6, 0.6);
+  ss.beam.style.opacity = f; ss.pivot.style.opacity = f;
+  const p = prog(t, mv, 0.9, 'inOutCubic');
+  ss.set(0, { L: [200 * p, -40 * p], R: [-200 * p, -40 * p] });
+}});
+</script></body></html>

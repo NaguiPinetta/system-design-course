@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s04. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = 'var(--muted)', F = SC.fader();
+// A reader in building B asks for the document; it never reached replica B.
+const pre = SC.before(['bldA', 'bldB', 'link', 'repA', 'repB', 'writer', 'newA', 'newLab', 'oldB', 'cut', 'stuck']);
+const bd = SC.board({ ...pre, reader: A('reader') - 0.3 });
+const gB = SC.glow(1226, 236, 548, 578, null, 4);
+const tq = A('asks') - 0.1;
+SC.bubble(1570, 390, 200, 120, 1652, 578, tq, { w: 5 });
+const q = WB.text('?', 1612, 400, A('question') - 0.1, { align: 'center', size: 76, dur: 0.2 });
+SC.doc(1676, 420, A('needs') - 0.1, { fresh: true, dw: 46, dh: 60 });
+const gS = SC.glow(830, 396, 84, 94, null, 10), gO = SC.glow(1480, 304, 76, 94, null, 10);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); bd.render(t);
+  gB.style.opacity = 0.1 * prog(t, 0.4, 0.6);
+  gS.style.opacity = 0.5 * (0.5 - 0.5 * Math.cos(Math.PI * 2 * Math.max(0, t - A('document.') + 0.2) / 1.4)) * prog(t, A('document.') - 0.2, 0.3);
+  gO.style.opacity = 0.35 * prog(t, A('document.') + 0.6, 0.5);
+}});
+</script></body></html>

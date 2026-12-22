@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s04: each extra nine cuts the allowed downtime by ten. Four downtime bars, each a tenth of the one above.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = S.mu;
+WB.text('allowed downtime', 960, 60, A('allowed') - 0.4, { align: 'center', size: 64, cps: 26 });
+const X = 330, W = [1450, 145, 14.5, 1.45], Y = [210, 380, 550, 720], H = 80;
+const at = [0.2, A('extra') - 0.1, A('cuts') - 0.1, A('downtime') - 0.1];
+W.forEach((w, i) => {
+  if (w > 10) { WB.rect(X, Y[i], w, H, at[i], i ? 0.35 : 0.8, { w: 6 }); WB.fill(X + 3, Y[i] + 3, w - 6, H - 6, at[i] + 0.3, 0.4, 'var(--tint)', { opacity: 0.45 }); }
+  else WB.line(X + 2, Y[i] + 6, X + 2, Y[i] + H - 6, at[i], 0.2, { w: 6 });
+});
+// "÷ 10" steps down the left side
+const tn = A('ten.');
+[0, 1, 2].forEach((k) => {
+  WB.arrow(250, Y[k] + H - 6, 250, Y[k + 1] + 6, at[k + 1] - 0.1, 0.3, { w: 5, head: 16 });
+  WB.text('÷ 10', 220, Y[k] + H + 14, tn - 0.2 + k * 0.25, { size: 48, dur: 0.25 }).style.transform = 'translateX(-100%)';
+});
+// the last bar is so small that it needs a ring
+WB.circle(X + 4, Y[3] + H / 2, 64, tn + 0.8, 0.6, { w: 6, color: 'var(--accent)', amp: 3 });
+MG.scene({ duration: T, render(t) { WB.render(t); } });
+</script></body></html>

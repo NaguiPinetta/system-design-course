@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s02: the ledger. Two big ruled books: one row per document (id, source, title, status), one row per piece
+// (piece, document, position, text). To see a document with its pieces: find it, note its id, look up that id.
+DRAW.title('the ledger', 0.3, { size: 64 });
+const b1 = A('Big') - 0.1, b2 = A('books') + 0.2;
+SC.book(80, 170, 860, 460, b1);
+SC.book(980, 170, 860, 460, b2);
+const ru = A('ruled');
+WB.text('documents', 510, 176, A('One', 0) - 0.1, { align: 'center', size: 42, color: mu });
+WB.text('pieces', 1410, 176, A('second', 0) - 0.1, { align: 'center', size: 42, color: mu });
+const cells1 = SC.IDS.concat(['e']).map((id) => [id, null, null, null]);
+const cells2 = SC.CHIDS.map((id) => [null, id, null, null]);
+const ev = A('Every', 45);
+const D = SC.table(130, 240, SC.DOCW, 64, 60, 5, { frame: ru - 0.2, rows: ru + 0.3, heads: [A('id,', 0) - 0.1, A('where') - 0.1, A('title,') - 0.1, A('status.') - 0.1], cells: ev - 0.1 },
+  { heads: SC.DOCCOLS, cells: cells1 });
+const C = SC.table(1030, 240, SC.CHW, 64, 60, 5, { frame: ru + 0.1, rows: ru + 0.6, heads: [A('piece,', 34) - 0.1, A('which') - 0.1, A('position,') - 0.1, A('text.') - 0.1], cells: ev + 0.4 },
+  { heads: SC.CHCOLS, cells: cells2 });
+// every line has the same columns: a tint over each header row
+MARK.hl(D.x, D.y, D.w, D.hh, A('same') - 0.2, { hold: 0.9, opacity: 0.35 });
+MARK.hl(C.x, C.y, C.w, C.hh, A('same') + 0.2, { hold: 0.9, opacity: 0.35 });
+// to see one document with all its pieces
+const ts = A('To', 51);
+DRAW.doc(1360, 700, 80, 100, ts - 0.1, { w: 5 });
+[0, 1, 2].forEach((k) => WB.rect(1470 + k * 50, 720 + k * 8, 44, 60, A('pieces,') - 0.3 + k * 0.12, 0.2, { w: 4 }));
+WB.text('?', 1660, 700, A('pieces,') + 0.2, { align: 'center', size: 80, dur: 0.15 });
+// find it in the first book
+const fi = A('find');
+const row = D.row(1);
+WB.fill(row.x + 3, row.y + 3, row.w - 6, row.h - 6, A('first', 63) - 0.1, 0.4, 'var(--tint)', { opacity: 0.35 });
+SC.lens(row.x + row.w - 60, row.y + 30, 34, fi - 0.1, { w: 6 });
+// note its id
+const no = A('note');
+const ic = D.cell(1, 0);
+WB.circle(ic.x + ic.w / 2, ic.y + ic.h / 2, 40, no - 0.1, 0.4, { ry: 30, w: 6, color: 'var(--accent)' });
+const nx = 800, ny = 690;
+WB.rect(nx, ny, 300, 120, no, 0.5, { w: 6 });
+WB.fill(nx + 4, ny + 4, 292, 112, no + 0.3, 0.3, 'var(--tint)', { opacity: 0.25 });
+WB.text('id: b', nx + 150, ny + 30, A('id,', 66) - 0.1, { align: 'center', size: 52, cls: 'accent' });
+WB.arrow(185, 672, nx - 10, ny + 50, no + 0.2, 0.5, { w: 5, head: 18, color: mu });
+// look up the lines with that id in the second book
+const lu = A('look');
+WB.arrow(nx + 310, ny + 50, 1180, 668, lu - 0.1, 0.5, { w: 5, head: 18, color: mu });
+[1, 3, 4].forEach((r, k) => { const rr = C.row(r); WB.fill(rr.x + 3, rr.y + 3, rr.w - 6, rr.h - 6, A('id', 75) - 0.3 + k * 0.3, 0.4, 'var(--tint)', { opacity: 0.35 }); });
+DRAW.tick(1700, 780, A('second.', 78) + 0.4, { w: 7 });
+MARK.hl(80, 170, 860, 460, A('every', 0) - 0.1, { hold: 1.0, opacity: 0.12 });
+MARK.hl(980, 170, 860, 460, A('lists', 27) - 0.1, { hold: 0.8, opacity: 0.12 });
+MARK.hl(1030, 240, 770, 64, A('document:', 32) - 0.2, { hold: 0.8, opacity: 0.3 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+
+</script></body></html>

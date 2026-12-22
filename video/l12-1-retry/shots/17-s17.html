@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: next, when retrying stops making sense: the circuit breaker opens on the call line (Lesson 12.2).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu;
+WB.text('next', 960, 90, 0.4, { align: 'center', size: 56, color: mu });
+// the call line: caller -> (breaker) -> provider that keeps failing
+DRAW.box(220, 380, 280, 130, 'caller', 0.6, { w: 6 });
+DRAW.cloud(1580, 440, 0.8, { r: 2.2, w: 6 });
+SC.bolt(1590, 432, 0.8, A('what') - 0.1, { w: 7 });
+WB.line(510, 445, 840, 445, 0.9, 0.3, { w: 6 });
+const LV = R12.breaker(960, 445, 1.6, 1.1, { w: 7, wires: false, color: 'var(--accent)' });
+WB.arrow(1080, 445, 1430, 445, 1.3, 0.3, { w: 6, head: 22 });
+// retries keep spinning, and keep failing
+const rs = A('retrying');
+const RG = R12.retry(360, 300, 34, rs - 0.3, { w: 6 });
+[0, 1, 2].forEach((k) => SC.cross(1240 + k * 50, 380, 12, rs + 0.2 + k * 0.3, { w: 5, color: mu }));
+WB.text('stops making sense', 960, 560, A('stops') - 0.1, { align: 'center', size: 48 });
+// the circuit breaker
+const cb = A('circuit');
+WB.text('the circuit breaker', 960, 660, cb - 0.3, { align: 'center', size: 68, cls: 'accent', cps: 22 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(500, 300, 940, 300, A('retrying') + 0.6, { hold: 0.6, opacity: 0.23, parent: MK });     // retries on the call line
+MARK.hl(500, 300, 940, 300, A('breaker.') + 0.6, { hold: 0.5, opacity: 0.18, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.spin(RG, 360, 300, 720 * prog(t, rs, 2.2, 'inOutQuad'));
+  SC.spin(LV, 960 - 96, 445, -35 * prog(t, A('breaker.') - 0.1, 0.6, 'outBack'));
+}});
+</script></body></html>

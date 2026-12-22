@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s05: gateway routing, the problem: a client calls each service at its own address; every client must know
+// them all (a full mesh); moving one service breaks every client.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(505);
+const T = NARR.words('s05').duration, mu = SC.mu, ac = SC.ac, B = SC.B;
+const F = SC.fader();
+SC.strip(0, 0.1, { hiAt: A('routing.') - 0.1 });
+WB.text('the problem', 960, 150, A('problem:') - 0.1, { align: 'center', size: 44, color: mu });
+// one client, several services, each at its own address (a tag with #)
+SC.clients(A('client') - 0.4, null, [0]);
+const sv = A('several');
+const S = [0, 1, 2].map(() => F.group());
+const SY = B.sv[1];
+[0, 1, 2].forEach((k) => { SC.service(k, sv - 0.3 + k * 0.25, S[k]);
+  const ty = SY[k] - 52, t0 = A('own') - 0.2 + k * 0.15;
+  WB.poly([[1450, ty + 22], [1474, ty], [1600, ty], [1600, ty + 44], [1474, ty + 44]], t0, 0.35, S[k].o({ w: 4, closed: true, amp: 0.6 }));
+  S[k].text('#', 1538, ty - 4, t0 + 0.2, { align: 'center', size: 38 }); });
+// arrows: client -> every service
+const CS = [[330, 260], [305, 470], [350, 685]], SE = SY.map((y) => [1430, y + 60]);
+const ARR = (c, k, t0) => WB.arrow(CS[c][0], CS[c][1], SE[k][0], SE[k][1], t0, 0.45, { w: 4, head: 16, color: c ? mu : 'var(--ink)' });
+const ca = A('calls');
+[0, 1, 2].forEach((k) => ARR(0, k, ca + k * 0.2));
+// every client has to know them all
+const ev = A('every');
+SC.clients(ev - 0.3, null, [1, 2]);
+[1, 2].forEach((c) => [0, 1, 2].forEach((k) => ARR(c, k, ev + 0.4 + (c - 1) * 0.45 + k * 0.12)));
+// moving a service breaks every client
+const mv = A('moving');
+SC.dashRect(1440, 190, 300, 120, mv + 0.5, 0.6, { w: 3, color: mu, dash: 14, gap: 12 });
+const br = A('breaks');
+[0, 1, 2].forEach((c) => SC.cross(1200 - c * 90, CS[c][1] + (250 - CS[c][1]) * (1200 - c * 90 - CS[c][0]) / (1430 - CS[c][0]), 18, br - 0.1 + c * 0.2, { w: 7, color: ac }));
+[0, 1, 2].forEach((c) => WB.text('?', CS[c][0] + 40, CS[c][1] - 80, A('client.', 20) - 0.2 + c * 0.15, { size: 60, cls: 'accent', dur: 0.15 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(330, 200, 1100, 540, A('all.') + 0.1, { hold: 0.6, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  SC.shift(S[0], 120 * prog(t, mv, 0.8, 'inOutCubic'), 0);
+}});
+</script></body></html>

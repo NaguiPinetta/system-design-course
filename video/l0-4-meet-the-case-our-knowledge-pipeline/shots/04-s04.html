@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s04: the document path starts: sources, collect, clean (strip on top, one detail panel at a time below).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, I = STRIP.ICON, mu = 'var(--muted)';
+const S = STRIP.make({ docLabel: 0.1, sources: A('sources.') - 0.4, collect: A('collect:') - 0.2, clean: A('clean:') - 0.2 });
+const PH = [];
+// 1. the kinds of sources
+const P1 = STRIP.phase(A('collect:') - 0.5, PH), o1 = P1.o;
+const SC = [230, 560, 890, 1220, 1550];
+const st = [A('Documentation'), A('wikis,'), A('ticket'), A('shared'), A('chat')];
+I.browser(SC[0] - 110, 480, 220, 150, st[0] - 0.2, o1());
+DRAW.doc(SC[1] - 60, 470, 120, 160, st[1] - 0.2, o1());
+[0, 1].forEach((k) => { const y = 488 + k * 76; WB.rect(SC[2] - 110, y, 220, 60, st[2] - 0.2 + k * 0.2, 0.35, o1());
+  WB.rect(SC[2] - 92, y + 16, 28, 28, st[2] + 0.1 + k * 0.2, 0.2, o1({ w: 4 })); WB.line(SC[2] - 46, y + 30, SC[2] + 80, y + 30, st[2] + 0.2 + k * 0.2, 0.2, o1({ w: 4, color: mu })); });
+I.folder(SC[3], 560, st[3] - 0.2, o1());
+I.bubble(SC[4] - 110, 476, 160, 60, st[4] - 0.2, o1({ w: 5 })); I.bubble(SC[4] - 40, 572, 160, 52, st[4] + 0.1, o1({ w: 5 }));
+['docs sites', 'wikis', 'tickets', 'shared drives', 'chat archives'].forEach((s, i) => P1.k(WB.text(s, SC[i], 668, st[i], { align: 'center', size: 42 })));
+// 2. collect: connectors fetch what is new or changed, on a schedule or when a source announces it
+const P2 = STRIP.phase(A('clean:') - 0.6, PH), o2 = P2.o;
+const cn = A('connectors');
+DRAW.docs(110, 590, 100, 130, 3, cn - 0.3, o2({ w: 5 }));
+WB.path('M232 600 C262 590 270 560 272 524', cn, 0.3, o2({ w: 5 }));
+WB.rect(250, 490, 44, 34, cn + 0.25, 0.25, o2({ w: 5 })); WB.line(260, 490, 260, 470, cn + 0.45, 0.1, o2({ w: 5 })); WB.line(284, 490, 284, 470, cn + 0.5, 0.1, o2({ w: 5 }));
+WB.arrow(296, 460, 360, 318, cn + 0.55, 0.4, o2({ w: 5, head: 18 }));
+P2.k(WB.text('connector', 350, 400, cn + 0.4, { size: 42 }));
+const nw = A('new');
+const FG = WB.group(); P2.g.appendChild(FG);
+WB.fill(150, 566, 92, 122, nw, 0.4, 'var(--tint)', { opacity: 0.3, parent: FG });
+P2.k(WB.text('new / changed', 180, 742, nw + 0.1, { align: 'center', size: 38, color: mu }));
+const sc = A('schedule,');
+DRAW.clock(820, 610, 92, sc - 0.4, o2());
+P2.k(WB.text('on a schedule', 820, 722, sc, { align: 'center', size: 42 }));
+P2.k(WB.text('or', 1060, 580, A('or', 27), { align: 'center', size: 42, color: mu }));
+const an = A('announces');
+DRAW.doc(1240, 560, 120, 150, A('when', 28) - 0.2, o2());
+I.bubble(1400, 450, 300, 90, an - 0.1, o2({ color: 'var(--accent)' }));
+P2.k(WB.text('changed!', 1550, 466, an + 0.3, { align: 'center', size: 46, cls: 'accent' }));
+P2.k(WB.text('source announces it', 1340, 742, A('change.') - 0.2, { align: 'center', size: 38, color: mu }));
+// 3. clean: strip menus and clutter, every format to plain text that keeps its structure, attach details
+const P3 = STRIP.phase(T - 0.7, PH), o3 = P3.o;
+const c0 = A('clean:');
+I.browser(110, 450, 300, 200, c0 + 0.2, o3());
+const MEN = WB.group(); P3.g.appendChild(MEN);
+WB.fill(114, 488, 292, 30, c0 + 0.7, 0.3, 'var(--tint)', { opacity: 0.5, parent: MEN });
+WB.rect(118, 524, 56, 118, c0 + 0.8, 0.3, { w: 4, parent: MEN });
+[560, 590, 620].forEach((y, k) => WB.line(196, y, 390 - k * 40, y, c0 + 0.9 + k * 0.1, 0.15, o3({ w: 4, color: mu })));
+const mn = A('menus');
+DRAW.cross(260, 503, 18, mn - 0.1, { w: 6, parent: MEN }); DRAW.cross(146, 583, 18, A('clutter,') - 0.1, { w: 6, parent: MEN });
+P3.k(WB.text('web page', 260, 664, A('web') - 0.1, { align: 'center', size: 40 }));
+const pd = A('PDFs,');
+DRAW.doc(470, 470, 120, 160, pd - 0.2, o3({ lines: 0 })); P3.k(WB.text('PDF', 524, 520, pd + 0.1, { align: 'center', size: 40 }));
+const sl = A('slides,');
+WB.rect(640, 480, 190, 130, sl - 0.2, 0.4, o3()); WB.line(660, 510, 760, 510, sl + 0.1, 0.15, o3({ w: 5 }));
+[[680, 40], [720, 64], [760, 30]].forEach(([x, h], k) => WB.line(x, 590, x, 590 - h, sl + 0.2 + k * 0.08, 0.12, o3({ w: 9, color: mu })));
+P3.k(WB.text('slides', 735, 664, sl + 0.1, { align: 'center', size: 40 }));
+const pl = A('plain');
+WB.arrow(870, 550, 1000, 550, A('into') - 0.1, 0.35, o3({ w: 6 }));
+WB.poly([[1030, 440], [1180, 440], [1210, 470], [1210, 670], [1030, 670]], pl - 0.2, 0.5, o3({ closed: true, amp: 1 }));
+WB.line(1052, 480, 1150, 480, pl + 0.2, 0.2, o3({ w: 9 }));
+[[1052, 522, 1180], [1078, 556, 1180], [1078, 590, 1160], [1052, 630, 1170]].forEach(([x1, y, x2], k) => WB.line(x1, y, x2, y, pl + 0.35 + k * 0.1, 0.15, o3({ w: 4, color: mu })));
+P3.k(WB.text('plain text', 1120, 684, pl + 0.2, { align: 'center', size: 40 }));
+P3.k(WB.text('structure kept', 1120, 738, A('structure.') - 0.1, { align: 'center', size: 36, color: mu }));
+const TG = [['title', A('title,')], ['owner', A('owner,')], ['date', A('date,')], ['who may see', A("who's")]];
+TG.forEach(([s, t0], i) => { const y = 440 + i * 105, acc = i === 3;
+  WB.line(1212, 470, 1330, y + 35, t0 - 0.35, 0.25, o3({ w: 3, color: mu }));
+  I.tag(1330, y, acc ? 310 : 240, 70, t0 - 0.2, o3(acc ? { color: 'var(--accent)' } : {}));
+  P3.k(WB.text(s, 1386, y + 8, t0, { size: 42, cls: acc ? 'accent' : '' })); });
+P3.k(WB.text('details', 1460, 380, A('attach') - 0.1, { align: 'center', size: 40, color: mu }));
+// pointer highlights on what is being named (they fade by themselves)
+STRIP.hl(714, 504, 212, 250, A('or', 27) + 0.3, { hold: 0.7, opacity: 0.3, parent: P2.g });
+STRIP.hl(1236, 556, 128, 158, A('source', 30), { hold: 1.0, opacity: 0.4, parent: P2.g });
+STRIP.hl(104, 444, 312, 212, A('every') + 0.2, { hold: 1.0, opacity: 0.3, parent: P3.g });
+STRIP.hl(1024, 434, 192, 242, A('text') - 0.1, { hold: 1.1, opacity: 0.35, parent: P3.g });
+STRIP.hl(1024, 434, 192, 242, A('details') - 0.1, { hold: 0.8, opacity: 0.35, parent: P3.g });
+STRIP.hl(1324, 434, 252, 82, A('title,') + 0.4, { hold: 0.6, opacity: 0.45, parent: P3.g });
+// end of the narration: the details column, then the 'who may see' tag (each area x opacity >= 50 000 px)
+STRIP.hl(1316, 426, 380, 420, A('date,') + 0.2, { hold: 0.6, opacity: 0.35, parent: P3.g });
+STRIP.hl(1220, 690, 600, 190, A("who's") + 0.2, { hold: 0.7, opacity: 0.45, parent: P3.g });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); STRIP.marks(t);
+  STRIP.fade(t, PH);
+  MEN.style.opacity = 1 - prog(t, A('turn') - 0.2, 0.6, 'inOutCubic');
+}});
+</script></body></html>

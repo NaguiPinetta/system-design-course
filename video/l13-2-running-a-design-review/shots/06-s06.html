@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s06: the reviewers, two to four people, read it in advance; each has a focus: data, reliability, security and access, cost.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(106);
+const T = NARR.words('s06').duration, mu = SC.mu, ac = SC.ac, F = SC.fader();
+// the seats (as at the end of s05), author dimmed
+const AU = F.group(0.3, 0.45, 0.6), SEATS = F.group(-1, 0.4, 0.01), PH = F.group(-1, 0.4, 0.01).then(A('reviewers,') - 0.3, 0, 0.3);
+SC.seat(AU, 0, -1.5, { d: 0.3 }); SC.seat(PH, 1, -1.5, { muted: true, d: 0.3 });
+[2, 3].forEach((i) => SC.seat(SEATS, i, -1.5, { muted: true, d: 0.3 }));
+WB.line(90, 470, 1830, 470, -1, 0.3, { w: 4, color: mu });
+// the reviewers: two to four people
+const REV = F.group();
+SC.seat(REV, 1, A('reviewers,') - 0.2, { tl: A('reviewers,') + 0.1 });
+REV.text('2 to 4', 735, 140, A('two') - 0.1, { align: 'center', size: 50 });
+// read it in advance
+const ta = A('advance.');
+DRAW.doc(140, 560, 130, 170, A('read') - 0.3, { w: 6 });
+SC.calendar(300, 590, 150, 130, ta - 0.4, { w: 5, cols: 3, rows: 2 });
+WB.text('in advance', 290, 770, ta, { align: 'center', size: 42 });
+// each has a focus
+const FX = [700, 1000, 1300, 1600], FIY = 650, tf = A('focus.');
+FX.forEach((x, k) => WB.arrow(735 + (x - 735) * 0.12, 490, 735 + (x - 735) * 0.88, 552, tf - 0.4 + k * 0.12, 0.3, { w: 4, head: 14, color: mu }));
+const td = A('Data.'), tr = A('Reliability.'), tsec = A('Security'), tc = A('Cost.');
+DRAW.db(FX[0], FIY - 60, 100, 100, td - 0.3, { w: 6 });
+WB.text('data', FX[0], 770, td, { align: 'center', size: 44 });
+SC.heart(FX[1], FIY - 20, 1.1, tr - 0.3, { w: 6 });
+SC.pulse(FX[1] - 80, FIY + 60, 160, tr, { w: 5 });
+WB.text('reliability', FX[1], 770, tr + 0.1, { align: 'center', size: 44 });
+SC.lock(FX[2], FIY, 1.3, tsec - 0.3, { w: 6 });
+WB.text('security, access', FX[2], 770, tsec + 0.1, { align: 'center', size: 44 });
+SC.coin(FX[3], FIY, 56, tc - 0.3, { w: 6 });
+WB.text('cost', FX[3], 770, tc, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+SC.tint(120, 540, 360, 280, A('advance.') + 0.3, MK);
+SC.tint(590, 540, 220, 280, A('Data.') + 0.3, MK);
+SC.tint(1170, 540, 260, 280, A('Security') + 0.6, MK);
+MARK.hl(560, 540, 1220, 300, tc + 0.6, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

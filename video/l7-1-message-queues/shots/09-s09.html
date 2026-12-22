@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: the flip side. One ticket splits to two consumers (the crashed one may have done the work too):
+// handled twice. A small "twice" ticket drops into a pocket; Lesson 7.5 is all about it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(109);
+const T = NARR.words('s09').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+// the flip side: a coin turning over
+const fl = A('flip');
+const coinG = WB.group();
+WB.circle(960, 130, 56, 0.2, 0.5, { w: 6, parent: coinG });
+WB.text('flip side', 1110, 106, fl - 0.1, { size: 44, color: mu });
+// two consumers, the same ticket
+SC.srv(440, 330, 'consumer', 0.5, { sw: 220, sh: 120, w: 7 });
+SC.srv(1260, 330, 'another', 0.8, { sw: 220, sh: 120, w: 7 });
+const sm = A('same');
+const TK = WB.group(), src = SC.ticket(TK), c1 = SC.ticket(TK), c2 = SC.ticket(TK);
+const hd = A('handled');
+DRAW.tick(680, 300, hd - 0.1, { w: 8 }); DRAW.tick(1500, 300, hd + 0.2, { w: 8 });
+WB.text('twice', 960, 360, A('twice.') - 0.1, { align: 'center', size: 64, cls: 'accent' });
+// keep it in your pocket
+const pk = A('pocket.');
+WB.path('M820 600 L820 760 Q820 830 900 830 L1020 830 Q1100 830 1100 760 L1100 600', pk - 0.6, 0.7, { w: 7 });
+SC.dashLine(840, 625, 1080, 625, pk - 0.1, 0.4, { w: 4, color: mu });
+const ls = A('Lesson');
+WB.rect(1260, 640, 70, 90, ls - 0.3, 0.4, { w: 5 }); WB.line(1295, 640, 1295, 730, ls, 0.2, { w: 4 });
+WB.text('lesson 7.5', 1360, 656, A('seven') - 0.1, { size: 52 });
+const note = SC.ticket(TK, { w: 120, h: 70, label: 'twice', size: 36, ly: 18 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1240, 620, 420, 140, A('all') - 0.1, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the coin flips (squash through its width)
+  const f = prog(t, fl - 0.3, 0.8, 'inOutCubic'), sx = Math.abs(Math.cos(f * Math.PI));
+  coinG.setAttribute('transform', `translate(960 130) scale(${Math.max(0.08, sx).toFixed(3)} 1) translate(-960 -130)`);
+  SC.place(src, 960, 230, prog(t, sm - 0.6, 0.3) * (1 - prog(t, sm + 0.1, 0.2)));
+  const p = prog(t, sm, 0.8, 'inOutCubic');
+  SC.place(c1, 960 + (360 - 960) * p, 230 + (390 - 230) * p, t > sm ? 1 : 0);
+  SC.place(c2, 960 + (1180 - 960) * p, 230 + (390 - 230) * p, t > sm ? 1 : 0);
+  // a note drops into the pocket
+  const q = prog(t, A('Keep') - 0.1, 1.4, 'inOutCubic');
+  SC.place(note, 960, 480 + (720 - 480) * q, Math.min(1, q * 5));
+}});
+</script></body></html>

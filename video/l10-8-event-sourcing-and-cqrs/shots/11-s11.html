@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s11: the same data, used two ways: writing (checks, tidy structure) and reading (speed, shapes for each
+// search or screen). One model for both does neither well.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(1111);
+const T = NARR.words('s11').duration, mu = 'var(--muted)';
+const F = SC.fader();
+const dimAt = A('One') - 0.3;
+const TOP = F.group(dimAt, 0.35, 0.7);
+// the same data
+const d0 = A('same');
+DRAW.db(960, 110, 220, 120, d0 - 0.4, { w: 7, parent: TOP.g });
+TOP.text('same data', 960, 270, A('data') - 0.1, { align: 'center', size: 48 });
+const tw = A('two');
+WB.arrow(830, 190, 600, 300, tw - 0.1, 0.45, TOP.o({ w: 6, head: 20 }));
+WB.arrow(1090, 190, 1320, 300, tw + 0.2, 0.45, TOP.o({ w: 6, head: 20 }));
+// writing: checks and a tidy structure
+const w0 = A('Writing');
+TOP.text('writing', 440, 300, w0 - 0.1, { align: 'center', size: 56 });
+const ck = A('checks');
+[0, 1, 2].forEach((k) => { DRAW.tick(200, 450 + k * 70, ck - 0.2 + k * 0.2, { w: 6, parent: TOP.g });
+  WB.line(260, 450 + k * 70, 400, 450 + k * 70, ck + k * 0.2, 0.2, TOP.o({ w: 4, color: mu })); });
+SC.grid(470, 410, 260, 200, 4, 3, A('tidy') - 0.2, TOP.o({ w: 6 }));
+TOP.text('checks', 300, 640, ck + 0.3, { align: 'center', size: 42, color: mu });
+TOP.text('tidy', 600, 640, A('structure.') - 0.2, { align: 'center', size: 42, color: mu });
+// reading: speed, and a shape for each search or screen
+const r0 = A('Reading');
+TOP.text('reading', 1480, 300, r0 - 0.1, { align: 'center', size: 56 });
+SC.bolt(1230, 500, 1.2, A('speed,') - 0.2, TOP.o({ w: 7 }));
+TOP.text('speed', 1230, 640, A('speed,') + 0.1, { align: 'center', size: 42, color: mu });
+const se = A('search');
+WB.rect(1340, 470, 200, 64, se - 0.4, 0.35, TOP.o({ w: 5 }));
+SC.magnifier(1500, 495, 16, se - 0.1, TOP.o({ w: 5 }));
+TOP.text('search', 1440, 640, se + 0.1, { align: 'center', size: 42, color: mu });
+const sc = A('screen.');
+SC.monitor(1600, 430, 200, 130, sc - 0.4, TOP.o({ w: 6 }));
+TOP.text('screen', 1700, 640, sc, { align: 'center', size: 42, color: mu });
+const sh = A('shape');
+WB.fill(1330, 400, 500, 230, sh - 0.1, 0.6, 'var(--tint)', { opacity: 0.15, parent: TOP.g });
+// one model for both: does neither well
+const m0 = A('model');
+WB.rect(710, 720, 500, 140, m0 - 0.3, 0.5, { w: 7 });
+WB.text('one model', 960, 756, m0 + 0.1, { align: 'center', size: 56 });
+const bo = A('both');
+WB.arrow(560, 720, 700, 790, bo - 0.4, 0.4, { w: 6, head: 20 }); WB.arrow(1360, 720, 1220, 790, bo - 0.2, 0.4, { w: 6, head: 20 });
+const nw = A('neither');
+DRAW.cross(630, 755, 24, nw - 0.1, { w: 8, color: 'var(--accent)' }); DRAW.cross(1290, 755, 24, nw + 0.3, { w: 8, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(540, 705, 840, 165, A('well.') + 0.3, { hold: 0.6, opacity: 0.37, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: the trio again. Sharding breaks some questions; the next two patterns are the usual answers.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(708);
+const T = NARR.words('s08').duration, mu = SC.mu, ac = SC.ac, X = SC.TRIO.x;
+X.forEach((x, i) => { SC.ICO[i](x, 300, 1, 0.15 + i * 0.2, { d: 0.5 });
+  WB.text(SC.TRIO.names[i], x, 410, 0.4 + i * 0.2, { align: 'center', size: 50 }); });
+// the next two: a bracket and a label
+const nx = A('next'), an = A('answers');
+WB.fill(X[1] - 200, 160, X[2] - X[1] + 400, 320, nx - 0.1, 0.5, 'var(--tint)', { opacity: 0.15 });
+WB.poly([[X[1] - 180, 500], [X[1] - 180, 530], [X[2] + 180, 530], [X[2] + 180, 500]], A('patterns') - 0.2, 0.5, { w: 5, amp: 0.8 });
+WB.text('the usual answers', (X[1] + X[2]) / 2, 560, an - 0.3, { align: 'center', size: 52, cls: 'accent' });
+// what sharding breaks: a crack through the icon, slow questions
+const br = A('breaks.');
+WB.poly([[X[0] - 150, 220], [X[0] - 60, 300], [X[0] - 10, 250], [X[0] + 60, 340], [X[0] + 150, 290]], br - 0.5, 0.4, { w: 7, color: ac, amp: 0.5 });
+WB.text('what it breaks', X[0], 500, br - 0.3, { align: 'center', size: 46, color: mu });
+SC.arc(X[0] + 120, 640, (X[1] + X[2]) / 2 - 220, 600, 80, br + 0.3, 0.5, { w: 5 });
+// slow questions under sharding
+[0, 1, 2].forEach((k) => WB.text('?', X[0] - 70 + k * 70, 580, br - 0.3 + k * 0.12, { align: 'center', size: 70, color: mu }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(X[0] - 170, 480, 340, 200, br + 0.6, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

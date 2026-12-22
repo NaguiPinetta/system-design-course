@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s08: our pipeline, and its three frontends.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(808);
+const T = NARR.words('s08').duration, mu = 'var(--muted)';
+const p0 = 0.2;
+WB.rect(300, 640, 1320, 190, p0, 0.7, { w: 7 });
+WB.text('our pipeline', 960, 650, A('pipeline.') - 0.2, { align: 'center', size: 50 });
+[0, 1, 2, 3, 4].forEach((k) => { const x = 470 + k * 245; WB.rect(x - 60, 730, 120, 70, p0 + 0.4 + k * 0.15, 0.3, { w: 5 });
+  if (k < 4) WB.arrow(x + 66, 765, x + 180, 765, p0 + 0.55 + k * 0.15, 0.2, { w: 4, head: 14 }); });
+const tf = A('Three') - 0.2;
+SC.L.FX.forEach((x, i) => { SC.fe(i, x, SC.L.FY, 0.8, tf + i * 0.25, { d: 0.6 }); WB.text(SC.FEL[i], x, 236, tf + 0.3 + i * 0.25, { align: 'center', size: 40, color: mu }); });
+const qa = A('frontends.') + 0.3;
+SC.L.FX.forEach((x, i) => { SC.dashArrow(x + (960 - x) * 0.05, 310, x + (960 - x) * 0.2, 620, qa + i * 0.2, 0.5, { w: 5, color: mu });
+  WB.text('?', x + (960 - x) * 0.12 + 50, 420, qa + 0.4 + i * 0.2, { align: 'center', size: 64, color: mu }); });
+MARK.T = T; const MK = WB.group();
+MARK.hl(300, 640, 1320, 190, A('our') - 0.1, { hold: 0.4, opacity: 0.25, parent: MK });
+MARK.hl(260, 60, 1400, 230, qa + 1.2, { hold: 0.4, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

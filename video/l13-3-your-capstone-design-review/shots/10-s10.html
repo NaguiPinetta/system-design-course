@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s10: all three are equally valid: the cards A, B, C of s06, an equals sign between them, a tick under each.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(106);
+const T = NARR.words('s10').duration, mu = SC.mu, ac = SC.ac;
+const X = [300, 810, 1320], Y0 = 260, W = 300, H = 360;
+['A', 'B', 'C'].forEach((l, k) => { const t0 = 0.1 + k * 0.15;
+  SC.card(X[k], Y0, W, H, t0, { w: 7, dur: 0.35 });
+  WB.text(l, X[k] + W / 2, Y0 + 70, t0 + 0.25, { align: 'center', size: 170, dur: 0.2 }); });
+const eq = A('equally');
+[0, 1].forEach((k) => { const x = X[k] + W + 105;
+  WB.line(x - 40, Y0 + 160, x + 40, Y0 + 160, eq - 0.2 + k * 0.2, 0.15, { w: 9 });
+  WB.line(x - 40, Y0 + 200, x + 40, Y0 + 200, eq - 0.1 + k * 0.2, 0.15, { w: 9 }); });
+[0, 1, 2].forEach((k) => DRAW.tick(X[k] + W / 2 - 24, Y0 + H + 80, A('valid.') + k * 0.15, { w: 9, color: ac }));
+WB.text('equally valid', 960, 90, A('All') - 0.1, { align: 'center', size: 64 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(X[0] - 20, Y0 - 20, 1360, H + 40, A('valid.') + 0.5, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

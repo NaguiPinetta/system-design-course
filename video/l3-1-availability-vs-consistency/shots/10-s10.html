@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: the catch. Copies are kept in step over a working connection, and that takes time. While a change
+// travels, the copies disagree; if the connection breaks, they disagree for much longer.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = S.mu;
+const LX = 460, RX = 1460, LY = 460;
+WB.rect(LX - 160, 340, 320, 240, 0.2, 0.5, { w: 7 }); const cL = S.copy(LX - 20, 380, 0.4, { s: 1.2 });
+WB.rect(RX - 160, 340, 320, 240, 0.6, 0.5, { w: 7 }); const cR = S.copy(RX - 20, 380, 0.8, { s: 1.2 });
+WB.text('the catch', 960, 60, A('catch.') - 0.4, { align: 'center', size: 64 });
+// kept in step over a connection
+const kp = A('kept');
+const MID = WB.group();
+WB.line(630, LY, 940, LY, kp - 0.3, 0.4, { w: 7 });
+WB.line(940, LY, 980, LY, kp + 0.05, 0.1, { w: 7, parent: MID });
+WB.line(980, LY, 1290, LY, kp + 0.1, 0.4, { w: 7 });
+const SY = S.layer();
+WB.arrow(880, LY - 50, 1040, LY - 50, A('step.') - 0.1, 0.3, SY.o({ w: 5, head: 16 }));
+WB.arrow(1040, LY + 50, 880, LY + 50, A('step.') + 0.2, 0.3, SY.o({ w: 5, head: 16 }));
+// it takes time
+const ck = S.clock(960, 250, 54, A('time,') - 0.3, { w: 6 });
+// and a working connection
+const gL = S.glow(630, LY - 16, 660, 32, null, 12);
+// a change travels; meanwhile the copies disagree
+const d1 = S.dot(630, LY, 14, null, 'var(--ink)'), d2 = S.dot(630, LY, 14, null, 'var(--ink)');
+const NQ = WB.group();
+S.neq(960, LY + 150, 0.9, A('disagree.', 0) - 0.2, { w: 9, color: 'var(--accent)', parent: NQ });
+// the connection breaks
+const br = A('breaks,');
+WB.poly([[945, LY - 40], [965, LY - 10], [950, LY + 10], [972, LY + 42]], br - 0.1, 0.3, { w: 7, color: 'var(--accent)' });
+const NQ2 = WB.group();
+S.neq(960, LY + 150, 0.9, A('disagree', 33) - 0.1, { w: 9, color: 'var(--accent)', parent: NQ2 });
+WB.text('?', RX, 220, A('longer.') + 0.6, { align: 'center', size: 90, color: mu });
+const tc = A('travels'), ar = A('disagree.', 0) + 0.7;
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-26 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(300, 340, 1320, 240, A('from'), { opacity: 0.18 });   // a change travels from one copy to another
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  gL.style.opacity = 0.3 * prog(t, A('working') - 0.1, 0.4) * (1 - prog(t, A('While') - 0.2, 0.5));
+  ck.turn(t, keys(t, [[A('time,'), 0], [A('them.'), 300, 'linear'], [A('much'), 300], [T, 2400, 'inQuad']]));
+  // version: left changes, the change travels, right catches up; later a newer edit cannot get across
+  S.ver(cL, prog(t, A('change') - 0.2, 0.4) + prog(t, A('might') - 0.2, 0.4));
+  S.ver(cR, prog(t, ar, 0.4));
+  const p1 = prog(t, tc, ar - tc, 'inOutSine');
+  d1.setAttribute('cx', (640 + 640 * p1).toFixed(1)); d1.style.opacity = prog(t, tc - 0.2, 0.2) * (1 - prog(t, ar, 0.2));
+  const p2 = prog(t, A('might'), 0.9, 'outCubic');
+  d2.setAttribute('cx', (640 + 280 * p2 - (t > A('might') + 0.9 ? 10 * Math.abs(Math.sin((t - A('might')) * 4)) : 0)).toFixed(1));
+  d2.style.opacity = prog(t, A('might') - 0.2, 0.2);
+  NQ.style.opacity = 1 - prog(t, ar, 0.4);
+  SY.set(1 - prog(t, br - 0.4, 0.4));
+  MID.style.opacity = 1 - prog(t, br - 0.1, 0.2);
+}});
+</script></body></html>

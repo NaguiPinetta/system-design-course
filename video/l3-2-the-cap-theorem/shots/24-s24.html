@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s24. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s24', p, f);
+WB.init($('#stage')); WB.seed(241);
+const T = NARR.words('s24').duration, mu = 'var(--muted)', F = SC.fader();
+// Our pipeline: the index runs as two copies in two zones; the link between them fails for ten minutes.
+const S = F.group(A('link') - 0.4, 0, 0.6);
+DRAW.docs(130, 130, 80, 100, 3, A('So') - 0.1, S.o({ w: 5 }));
+WB.arrow(260, 190, 680, 190, A('this') - 0.1, 0.4, S.o({ w: 5, head: 18 }));
+DRAW.db(760, 150, 140, 80, A('mean') - 0.2, S.o());
+S.k(WB.text('index', 760, 256, A('mean'), { align: 'center', size: 40 }));
+WB.arrow(840, 190, 1080, 190, A('our', 0) - 0.2, 0.3, S.o({ w: 5, head: 18 }));
+SC.bubble(1090, 140, 200, 100, 1130, 270, A('our', 0) + 0.1, S.o({ w: 5 }));
+S.k(WB.text('chat', 1190, 162, A('pipeline?') - 0.2, { align: 'center', size: 44 }));
+WB.arrow(1310, 190, 1540, 190, A('pipeline?') + 0.1, 0.3, S.o({ w: 5, head: 18 }));
+SC.person(1620, 270, A('pipeline?') + 0.3, S.o({ s: 0.7 }));
+const gI = SC.glow(670, 120, 180, 190, S.g, 12);
+SC.dashArrow(720, 300, 540, 420, A('two', 0) - 0.3, 0.4, S.o({ w: 4, head: 16, color: mu }));
+SC.dashArrow(800, 300, 1380, 420, A('two', 0) - 0.1, 0.5, S.o({ w: 4, head: 16, color: mu }));
+const tz = A('zones,') - 0.3;
+const zb = SC.zones({ iA: A('copies,') - 0.3, iB: A('copies,') - 0.1, zA: tz - 0.4, zB: tz, link: A('link') - 0.1, cut: A('fails'), clock: A('ten') - 0.2 });
+const B = F.group(T - 1.1, 0, 0.6);
+SC.bolt(960, 560, 1.0, A('fails') + 0.05, B.o({ color: 'var(--accent)' }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-27 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(700, 330, 520, 330, A('fails'), { opacity: 0.3 });   // the link between the zones fails for ten minutes
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t); zb.render(t);
+  gI.style.opacity = 0.35 * life(t, A('index') - 0.2, A('copies,') + 0.3, 0.3, 0.4);
+}});
+</script></body></html>

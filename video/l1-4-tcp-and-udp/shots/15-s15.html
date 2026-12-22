@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s15 (continues s14): reuse connections on the question path, timeouts on every hop, streaming over one long-lived connection.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = S.mu, AC = 'var(--accent)';
+const F = S.fader();
+// the end state of s14, redrawn quickly
+const P = S.layer();
+S.pipe({ chat: -3, api: -3, idx: -3, dbx: -3, mdl: -3, fast: true }, P);
+P.text('our pipeline', 870, 210, -3, { align: 'center', size: 56, dur: 0.2 });
+WB.line(730, 290, 1010, 290, -3, 0.15, P.o({ w: 5, color: mu }));
+S.hops({ api: -3, dbx: -3, idx: -3, mdl: -3, fast: true }, P);
+S.tcpTags({ api: -3, dbx: -3, idx: -3, mdl: -3, fast: true }, P);
+P.text('HTTP API', 545, 466, -3, { align: 'center', size: 38, color: mu, dur: 0.2 });
+const tf = A('Timeouts');
+const BG = F.group(tf - 0.8);
+WB.rect(90, 650, 260, 110, -3, 0.3, BG.o({ w: 6 }));
+BG.text('TCP', 220, 662, -3, { align: 'center', size: 72, cls: 'accent', dur: 0.2 });
+BG.text('almost every hop', 220, 776, -3, { align: 'center', size: 40, color: mu, dur: 0.2 });
+// connection reuse on the question path (tubes = connections kept open)
+const ru = A('reuse'), md = A('model', 0), ix = A('index,');
+const TU = S.layer();
+const tube = (k, t0) => { const [[x1, y1], [x2, y2]] = S.HOP[k]; S.tube(x1, y1, x2 - 6, y2, t0, { r: 22, w: 5, dur: 0.6, parent: TU.g }); };
+tube('api', ru - 0.2); tube('mdl', md - 0.2); tube('idx', ix - 0.2);
+const RL = F.group(tf - 0.6); RL.text('reuse', 1240, 100, ru, { align: 'center', size: 52 });
+// every extra round trip adds to the person's wait
+const wt = A('wait.');
+const HG = F.group(tf - 0.4); S.hourglass(460, 300, 0.8, A('extra') - 0.2, HG.o({ w: 6 }));
+// timeouts on every hop
+const ev = A('hop.');
+const SWP = { api: [640, 430], idx: [1320, 260], dbx: [1330, 459], mdl: [1310, 640] };
+const G2 = F.group(A('streaming') - 0.6);
+const NS = 'http://www.w3.org/2000/svg';
+const hands = Object.entries(SWP).map(([k, [x, y]], i) => {
+  const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 26); c.setAttribute('fill', 'var(--ground)');
+  const g = WB.group(); G2.g.appendChild(g); g.appendChild(c); g.style.opacity = 0; g.t0 = tf - 0.2 + i * 0.25;
+  const h = S.stopwatch(x, y, 24, g.t0, { w: 5, parent: g }); return { g, h, x, y }; });
+G2.text('timeouts', 640, 560, tf + 0.2, { align: 'center', size: 44 });
+// the model provider stops answering: a clear message within seconds, not a spinner for minutes
+const st = A('stops');
+DRAW.cross(1520, 700, 70, st - 0.1, G2.o({ color: AC, w: 9 }));
+const cl = A('clear');
+S.bubble(90, 640, 340, 110, 150, 600, cl - 0.4, G2.o({ w: 6 }));
+G2.text('clear message', 260, 666, cl, { align: 'center', size: 40 });
+DRAW.tick(450, 690, A('seconds,') , G2.o({ w: 7 }));
+const sp = A('spinner');
+WB.path('M620 700 A 40 40 0 1 1 660 740', sp - 0.3, 0.4, G2.o({ w: 7 }));
+DRAW.cross(640, 700, 46, A('minutes.') - 0.2, G2.o({ w: 7, color: mu }));
+G2.text('minutes', 640, 760, A('minutes.') , { align: 'center', size: 40, color: mu });
+// streaming: words flow from the model to the person, over one long-lived connection
+const sr = A('streaming'), wr = A('writes'), ll = A('long-lived');
+const G3 = F.group(A('keep') - 0.7);
+S.bubble(90, 640, 560, 110, 150, 600, sr + 0.2, G3.o({ w: 6 }));
+const words = [...Array(7)].map((_, k) => WB.line(120 + k * 72, 695, 172 + k * 72, 695, wr - 1.2 + k * 0.45, 0.2, G3.o({ w: 7 })));
+const flow = [...Array(22)].map(() => S.dot(10, 'var(--ink)', G3.g));
+const PATH = [[1440, 690], [1050, 465], [690, 430], [400, 430]];
+G3.text('one long-lived connection', 1000, 790, ll - 0.3, { align: 'center', size: 44, cps: 22 });
+// keep open, not reopen
+const ko = A('keep'), ro = A('reopen.');
+const G4 = F.group();
+G4.text('keep open', 640, 790, ko - 0.1, { align: 'center', size: 52 });
+DRAW.tick(780, 806, ko + 0.5, G4.o({ w: 8 }));
+G4.text('reopen', 1140, 790, A('not', 50) , { align: 'center', size: 52, color: mu });
+DRAW.cross(1140, 820, 70, ro - 0.1, G4.o({ color: AC, w: 8 }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1500, 130, 260, 140, A('because'));   // the index
+H_(90, 330, 300, 200, A('the', 23));   // the person's wait
+H_(1400, 620, 250, 180, A('stops'));   // the model provider stops answering
+H_(90, 640, 560, 110, A('text'));   // text arrives as the model writes it
+H_(700, 760, 600, 90, A('long-lived'));   // one long-lived connection
+H_(480, 770, 360, 100, A('open', 70));   // keep open
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const nf = Math.max(0, Math.min(t, wt + 0.4) - A('extra')) / 1.2, fl = Math.floor(nf);
+  HG.g.setAttribute('transform', `rotate(${(180 * (fl + prog(nf - fl, 0.6, 0.4, 'inOutCubic'))).toFixed(1)} 460 300)`);
+  hands.forEach(({ g, h, x, y }) => { g.style.opacity = t >= g.t0 ? 1 : 0; h.setAttribute('transform', `rotate(${(200 * Math.max(0, t - g.t0)).toFixed(1)} ${x} ${y})`); });
+  flow.forEach((d, i) => { const e = wr - 2.4 + i * 0.45, p = (t - e) / 1.6; if (p < 0 || p > 1) return d.set(0, 0, false); const [x, y] = S.along(PATH, p); d.set(x, y, true); });
+}});
+</script></body></html>

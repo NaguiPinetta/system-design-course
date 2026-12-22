@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: most of the time nobody notices the lag; here are three times they do (three cards).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu;
+// a person at a laptop, content
+DRAW.person(230, 720, 0.2, { w: 7 });
+const S = DRAW.laptop(360, 420, 340, 210, 0.5, { w: 7 });
+SC.list(S.x + 30, S.y + 40, S.w - 60, 4, 1.0);
+DRAW.tick(260, 400, A('notices.') - 0.2, { w: 8 });
+WB.text('nobody notices', 450, 760, A('nobody') - 0.1, { align: 'center', size: 44, color: mu });
+// three times they do
+const tr = A('three') - 0.3, CX = [880, 1210, 1540], CW = 280, CY = 220, CH = 420;
+CX.forEach((x, i) => { const t0 = tr + i * 0.25;
+  WB.rect(x, CY, CW, CH, t0, 0.5, { w: 6 });
+  SC.warn(x + CW / 2, CY + 110, 0.9, A('do.') - 0.3 + i * 0.35, { w: 6 });
+  WB.text('?!', x + CW / 2, CY + 220, A('do.') + 0.1 + i * 0.35, { align: 'center', size: 80, dur: 0.2 }); });
+WB.text('they notice', 1350, 700, A('they') - 0.1, { align: 'center', size: 48 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(870, 210, 960, 440, A('do.') + 1.2, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: warming. An empty cache (dashed slots) and a closed door with people waiting outside. After a restart,
+// a deployment or an index rebuild, the most popular requests are run first (a "top" list fills the slots); then the
+// door opens and people come in to hits: no first wave of misses.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(110);
+const T = NARR.words('s10').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+const CX = 160, CY = 330, CW = 460, CH = 330;
+SC.cacheBox(CX, CY, CW, CH, 0.2, { label: false });
+WB.text('cache', CX + CW / 2, CY + CH + 10, 0.5, { align: 'center', size: 44 });
+const SL = [0, 1, 2].map((k) => [CX + 40, CY + 30 + k * 100, CW - 80, 76]);
+SL.forEach(([x, y, w, h], k) => SC.dashRect(x, y, w, h, 0.6 + k * 0.15, 0.5, { w: 4, color: mu }));
+WB.text('warming', 100, 60, A('warming:') - 0.2, { size: 64 });
+WB.line(100, 140, 360, 140, A('warming:') + 0.3, 0.4, { w: 5, color: mu });
+const EF = SC.fader(); const EG = EF.group(A('requests') + 1.6);
+EG.text('empty', CX + CW / 2, CY - 70, A('filling') - 0.1, { align: 'center', size: 42, color: mu });
+// the door and the people outside
+const dx = 1420, dy = 320, dw = 170, dh = 360, pa = A('people') - 0.3;
+WB.rect(dx, dy, dw, dh, A('before', 0) - 0.3, 0.5, { w: 7 });
+const door = WB.group();
+WB.rect(dx + 10, dy + 10, dw - 20, dh - 10, A('before', 0) - 0.1, 0.4, { w: 5, parent: door });
+WB.circle(dx + dw - 36, dy + dh / 2, 8, A('before', 0) + 0.2, 0.15, { w: 5, parent: door });
+const PG = SC.fader().group(); const crowd = [[1680, 0], [1790, 0.2], [1735, 0.4]];
+crowd.forEach(([x, d]) => SC.person(x, 690, pa + d, { s: 0.75, parent: PG.g }));
+// after a restart, a deployment, an index rebuild
+const rs = A('restart,') - 0.3;
+SC.cycle(860, 175, 42, rs, { w: 5 });
+WB.text('restart', 860, 240, rs + 0.2, { align: 'center', size: 40 });
+const dp = A('deployment,') - 0.3;
+WB.rect(1100, 140, 90, 70, dp, 0.4, { w: 5 }); WB.arrow(1145, 200, 1145, 120, dp + 0.3, 0.3, { w: 5, head: 16 });
+WB.text('deployment', 1145, 240, dp + 0.2, { align: 'center', size: 40 });
+const ir = A('index') - 0.3;
+WB.rect(1380, 140, 100, 80, ir, 0.4, { w: 5 });
+[1, 2].forEach((k) => { WB.line(1380 + k * 33, 140, 1380 + k * 33, 220, ir + 0.3, 0.1, { w: 4 }); WB.line(1380, 140 + k * 27, 1480, 140 + k * 27, ir + 0.35, 0.1, { w: 4 }); });
+WB.text('index rebuild', 1430, 240, ir + 0.2, { align: 'center', size: 40 });
+// run the most popular requests yourself
+const rn = A('run') - 0.2;
+DRAW.doc(820, 380, 200, 260, rn, { w: 6, lines: 0 });
+WB.text('top', 900, 400, A('most') - 0.1, { align: 'center', size: 46 });
+[0, 1, 2].forEach((k) => WB.line(850, 490 + k * 45, 990, 490 + k * 45, A('popular') - 0.1 + k * 0.1, 0.15, { w: 4, color: mu }));
+const toks = SL.map(() => SC.cardTok(null, 1.1)), fill0 = A('requests') - 0.1;
+SL.forEach(([x, y, w, h], k) => SC.card(x + 40, y + 6, w - 80, h - 12, fill0 + 0.7 + k * 0.45, { w: 4, lines: 0 }));
+WB.arrow(810, 510, CX + CW + 20, 510, A('yourself,') - 0.2, 0.4, { w: 5, head: 18 });
+// no first wave of misses
+const nm = A('No') - 0.1;
+WB.text('no misses', 1210, 710, nm, { align: 'center', size: 52 });
+const IN = [1140, 1210, 1280];
+IN.forEach((x, k) => DRAW.tick(x - 20, 490, A('wave') - 0.1 + k * 0.3, { color: 'var(--accent)' }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(CX - 10, CY - 10, CW + 20, CH + 20, A('purpose') - 0.1, { hold: 1.0, opacity: 0.25, parent: MK });
+MARK.hl(1060, 470, 300, 300, A('misses.') + 0.5, { hold: 1.0, parent: MK });
+const op = A('opening') - 0.1, walk = A('doors.') + 0.1;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); EF.apply(t);
+  toks.forEach((g, k) => { const s = fill0 + k * 0.45, p = prog(t, s, 0.7, 'inOutCubic');
+    SC.place(g, 920 + (SL[k][0] + SL[k][2] / 2 - 920) * p, 560 + (SL[k][1] + 38 - 560) * p, t > s && t < s + 0.72 ? 1 : 0); });
+  // the door swings open (narrows towards its hinge)
+  const o = prog(t, op, 0.8, 'inOutCubic');
+  door.setAttribute('transform', `translate(${dx} 0) scale(${(1 - 0.85 * o).toFixed(3)} 1) translate(${-dx} 0)`);
+  // people walk in towards the cache
+  const w = prog(t, walk, 1.6, 'inOutCubic');
+  SC.shift(PG, -540 * w, 0);
+}});
+</script></body></html>

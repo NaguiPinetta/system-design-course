@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: dashboards: a good one answers one question for one audience; a bad one charts everything.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration; MARK.T = T; const mu = S.mu;
+DRAW.title('dashboards', A('Next') - 0.1, { size: 72, y: 46 });
+// good: one question, one audience
+const gd = A('good');
+WB.rect(120, 240, 620, 380, gd - 0.3, 0.6, { w: 7 });
+WB.rect(150, 270, 270, 150, gd + 0.1, 0.35, { w: 5 }); S.spark(170, 300, 230, 100, gd + 0.4, { ph: 0.4 });
+WB.rect(440, 270, 270, 150, gd + 0.2, 0.35, { w: 5 }); WB.text('#', 575, 300, gd + 0.5, { align: 'center', size: 72, dur: 0.2 });
+WB.rect(150, 440, 560, 150, gd + 0.3, 0.35, { w: 5 }); S.spark(170, 470, 520, 100, gd + 0.6, { ph: 2.1 });
+WB.line(380, 620, 380, 670, gd + 0.4, 0.15, { w: 7 }); WB.line(300, 670, 460, 670, gd + 0.5, 0.15, { w: 7 });
+const qn = A('question');
+S.bubble(800, 230, 110, 100, 820, 380, qn - 0.3, { w: 5 });
+WB.text('?', 855, 236, qn, { align: 'center', size: 72, dur: 0.2 });
+const au = A('audience.');
+DRAW.person(860, 620, A('specific') - 0.2, { s: 1 });
+WB.text('a question', 300, 720, qn + 0.2, { align: 'center', size: 46 });
+WB.text('an audience', 860, 720, au, { align: 'center', size: 46 });
+DRAW.tick(1000, 745, au + 0.5, { w: 8 });
+// bad: everything that can be charted
+const bd = A('bad');
+WB.rect(1100, 240, 720, 380, bd - 0.2, 0.6, { w: 7 });
+WB.line(1460, 620, 1460, 670, bd + 0.3, 0.15, { w: 7 }); WB.line(1380, 670, 1540, 670, bd + 0.4, 0.15, { w: 7 });
+const ev = A('everything');
+for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
+  const x = 1120 + c * 115, y = 258 + r * 88, t0 = ev - 0.4 + (r * 6 + c) * 0.06;
+  WB.rect(x, y, 100, 74, t0, 0.15, { w: 3 });
+  if ((r + c) % 3) S.spark(x + 8, y + 12, 84, 50, t0 + 0.1, { w: 3, dur: 0.15, ph: r * 6 + c });
+  else WB.circle(x + 50, y + 37, 22, t0 + 0.1, 0.15, { w: 3 });
+}
+WB.text('everything', 1460, 720, ev + 0.4, { align: 'center', size: 46 });
+const ch = A('charted.');
+DRAW.cross(1700, 760, 26, ch - 0.1, { w: 9, color: 'var(--accent)' });
+const MK = WB.group();
+MARK.hl(700, 30, 520, 130, A('dashboards.') + 0.3, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(790, 220, 140, 130, A('question') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(780, 420, 170, 360, A('audience.') + 0.3, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(1090, 230, 740, 400, A('bad') + 0.3, { hold: 0.3, opacity: 0.15, parent: MK });
+MARK.hl(110, 230, 640, 400, A('answers') - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(1090, 230, 740, 400, ch + 0.4, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

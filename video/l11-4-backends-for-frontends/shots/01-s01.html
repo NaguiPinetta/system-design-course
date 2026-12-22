@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s01: one kitchen, three ways out; same food, three different packages; someone at each exit.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = 'var(--muted)';
+const F = SC.fader();
+const R = [210, 470, 730];
+// the kitchen
+const k0 = 0.2;
+WB.rect(100, 250, 470, 470, k0, 0.8, { w: 7 });
+WB.poly([[80, 260], [335, 150], [590, 260]], k0 + 0.6, 0.5, { w: 7, amp: 1 });
+WB.text('kitchen', 335, 280, A('kitchen') - 0.1, { align: 'center', size: 48 });
+// stove with two burners
+WB.rect(150, 590, 270, 110, A('kitchen') + 0.2, 0.5, { w: 6 });
+[220, 350].forEach((x, k) => WB.circle(x, 590, 34, A('kitchen') + 0.6 + k * 0.15, 0.25, { ry: 10, w: 5 }));
+// three ways out
+const wo = A('three') - 0.1;
+const SY = [380, 485, 590];
+R.forEach((y, i) => WB.arrow(580, SY[i], 770, y, wo + i * 0.2, 0.4, { w: 6, head: 22 }));
+// exits: dining room (table), takeaway counter, delivery rider (scooter)
+const dn = A('dining') - 0.2;
+WB.line(830, R[0] - 10, 1050, R[0] - 10, dn, 0.35, { w: 7 });
+WB.line(860, R[0] - 10, 860, R[0] + 50, dn + 0.3, 0.15, { w: 6 }); WB.line(1020, R[0] - 10, 1020, R[0] + 50, dn + 0.35, 0.15, { w: 6 });
+WB.poly([[800, R[0] - 60], [800, R[0] + 50]], dn + 0.4, 0.15, { w: 5 }); WB.poly([[1080, R[0] - 60], [1080, R[0] + 50]], dn + 0.45, 0.15, { w: 5 });
+WB.text('dining room', 940, R[0] + 62, dn + 0.2, { align: 'center', size: 40 });
+const tk = A('takeaway') - 0.2;
+WB.rect(820, R[1] - 30, 240, 80, tk, 0.45, { w: 7 });
+WB.line(820, R[1] - 4, 1060, R[1] - 4, tk + 0.4, 0.2, { w: 4, color: mu });
+WB.path(`M900 ${R[1] - 32} Q940 ${R[1] - 80} 980 ${R[1] - 32}`, tk + 0.5, 0.25, { w: 5 });
+WB.text('takeaway counter', 940, R[1] + 62, tk + 0.3, { align: 'center', size: 40 });
+const dv = A('delivery') - 0.2;
+[870, 1010].forEach((x, k) => WB.circle(x, R[2] + 26, 24, dv + k * 0.12, 0.25, { w: 6, amp: 0.8 }));
+WB.poly([[870, R[2] + 26], [920, R[2] - 4], [1000, R[2] - 4], [1010, R[2] + 26]], dv + 0.3, 0.3, { w: 6, amp: 0.6 });
+WB.poly([[985, R[2] - 4], [970, R[2] - 50], [945, R[2] - 52]], dv + 0.5, 0.2, { w: 6, amp: 0.4 });
+WB.rect(860, R[2] - 66, 60, 56, dv + 0.6, 0.25, { w: 5 });
+WB.text('delivery riders', 940, R[2] + 64, dv + 0.3, { align: 'center', size: 40 });
+// the food is the same: a pot on the stove, and the same dish heading down each way
+const fd = A('food') - 0.2;
+WB.poly([[240, 500], [250, 580], [330, 580], [340, 500]], fd, 0.4, { w: 6, closed: true, amp: 0.6 });
+WB.line(225, 500, 355, 500, fd + 0.35, 0.15, { w: 6 });
+[265, 295, 325].forEach((x, k) => WB.poly([[x, 480], [x - 8, 462], [x + 4, 444]], fd + 0.5 + k * 0.08, 0.15, { w: 4 }));
+const same = A('same') - 0.2;
+const MID = R.map((y, i) => [675, (SY[i] + y) / 2 - 34]);
+MID.forEach(([x, y], i) => WB.circle(x, y, 18, same + i * 0.15, 0.25, { w: 5, amp: 0.6 }));
+// what goes out isn't: question marks where the packages will be
+const Q = R.map((y, i) => F.group(A(['Plated', 'Packed', 'Sealed'][i]) - 0.4, 0, 0.3));
+const ws = A('What') + 0.1;
+R.forEach((y, i) => Q[i].text('?', 1350, y - 60, ws + i * 0.3, { align: 'center', size: 76, color: mu }));
+R.forEach((y, i) => WB.arrow(1100, y, 1220, y, ws + 0.4 + i * 0.3, 0.3, { w: 5, head: 18 }));
+// plated dish, packed box, sealed bag with a slip
+const pl = A('Plated') - 0.1;
+WB.circle(1350, R[0] + 20, 90, pl, 0.4, { ry: 24, w: 6 });
+WB.path(`M1290 ${R[0] + 14} Q1350 ${R[0] - 60} 1410 ${R[0] + 14}`, pl + 0.4, 0.35, { w: 6 });
+const pk = A('Packed') - 0.1;
+WB.poly([[1280, R[1] - 30], [1300, R[1] + 50], [1400, R[1] + 50], [1420, R[1] - 30]], pk, 0.45, { w: 6, closed: true, amp: 0.6 });
+WB.poly([[1280, R[1] - 30], [1310, R[1] - 64], [1350, R[1] - 34], [1390, R[1] - 64], [1420, R[1] - 30]], pk + 0.4, 0.35, { w: 5, amp: 0.5 });
+WB.rect(1352, R[2] - 26, 110, 80, A('slip') - 0.1, 0.35, { w: 5 });
+const sb = A('Sealed') - 0.1;
+WB.rect(1250, R[2] - 50, 130, 120, sb, 0.45, { w: 6 });
+WB.line(1250, R[2] - 30, 1380, R[2] - 30, sb + 0.4, 0.15, { w: 5 });
+WB.poly([[1290, R[2] - 50], [1300, R[2] - 76], [1330, R[2] - 76], [1340, R[2] - 50]], sb + 0.5, 0.2, { w: 5, amp: 0.4 });
+[0, 1].forEach((k) => WB.line(1372, R[2] + k * 22, 1440 - k * 20, R[2] + k * 22, A('slip') + 0.3 + k * 0.1, 0.12, { w: 4, color: mu }));
+// someone at each exit who knows what that customer needs
+const so = A('each exit') - 0.1;
+R.forEach((y, i) => SC.person(1640, y + 64, so + i * 0.3, { s: 0.75 }));
+const kn = A('knows');
+R.forEach((y, i) => [0, 1, 2].forEach((d) => WB.circle(1690 + d * 22, y - 66 - d * 18, 5 + d * 3, kn + i * 0.25 + d * 0.08, 0.12, { w: 4, amp: 0.3 })));
+// nobody asks the chef to plate a delivery order
+const ch = A('Nobody') - 0.1;
+SC.person(490, 700, ch, { s: 0.8 });
+WB.path('M462 562 Q440 520 470 516 Q490 494 510 516 Q540 520 518 562 Z', ch + 0.4, 0.4, { w: 5 });
+const pd = A('plate') - 0.2;
+SC.dashArrow(535, 580, 1290, R[2] - 84, pd, 0.6, { w: 5, color: mu });
+SC.cross(1150, 628, 30, A('delivery order') + 0.3, { w: 9, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(120, 160, 430, 560, A('one') - 0.1, { hold: 0.4, opacity: 0.18, parent: MK });
+R.forEach((y, i) => MARK.hl(1230, y - 100, 540, 200, A('customer') - 0.5 + i * 0.3, { hold: 0.25, opacity: 0.25, parent: MK }));
+MARK.hl(1230, R[2] - 100, 540, 200, A('order.') + 0.5, { hold: 0.6, opacity: 0.25, parent: MK });
+// holds: short tints on each thing as it is named
+[[A('dining') + 0.3, 790, 120, 300, 260], [A('takeaway') + 0.3, 800, R[1] - 90, 280, 210], [A('delivery') + 0.3, 800, R[2] - 90, 280, 230],
+ [A('food') + 0.3, 200, 430, 200, 170], [A('same') + 0.3, 630, 200, 100, 440], [A('What') + 0.4, 1240, 120, 220, 680],
+ [A('Plated') + 0.3, 1240, R[0] - 90, 220, 180], [A('Packed') + 0.3, 1240, R[1] - 90, 220, 180], [A('Sealed') + 0.3, 1230, R[2] - 90, 160, 180],
+ [A('slip') + 0.3, 1340, R[2] - 40, 140, 110], [A('someone') + 0.1, 1560, 110, 200, 720]].forEach(([t0, x, y, w, h]) => MARK.hl(x, y, w, h, t0, { hold: 0.3, opacity: 0.3, parent: MK }));
+MARK.hl(120, 270, 430, 400, 25.0, { hold: 0.5, opacity: 0.38, parent: MK });   // build hold fix
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

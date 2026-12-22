@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s01: a service boasts "99%". Sounds excellent: 99 cells out of 100 tinted, one left over.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = S.mu;
+// the service speaks
+DRAW.server(100, 470, 250, 180, 0.2, { label: 'our service', size: 42 });
+S.bubble(420, 170, 820, 390, A('service') - 0.1);
+WB.text('99%', 830, 200, A('ninety-nine', 0) - 0.1, { align: 'center', size: 210, cps: 8 });
+WB.text('of the time', 830, 466, A('time.') - 0.3, { align: 'center', size: 46, color: mu });
+// sounds excellent
+const ex = A('excellent,');
+DRAW.tick(560, 730, ex - 0.2, { w: 9 });
+WB.text('excellent', 620, 680, ex, { size: 64 });
+WB.text('?', 950, 668, A('it?') - 0.1, { size: 80, dur: 0.2 });
+// 99 out of 100: a grid of 100 cells
+const GX = 1290, GY = 150, C = 50, n2 = A('Ninety-nine', 8);
+for (let k = 0; k <= 10; k++) WB.line(GX, GY + k * C, GX + 10 * C, GY + k * C, n2 - 0.4 + k * 0.03, 0.25, { w: 3, color: mu, amp: 0.6 });
+for (let k = 0; k <= 10; k++) WB.line(GX + k * C, GY, GX + k * C, GY + 10 * C, n2 - 0.1 + k * 0.03, 0.25, { w: 3, color: mu, amp: 0.6 });
+WB.fill(GX + 2, GY + 2, 10 * C - 4, 9 * C - 4, n2 + 0.3, 0.9, 'var(--tint)', { opacity: 0.4 });
+WB.fill(GX + 2, GY + 9 * C + 2, 9 * C - 4, C - 4, n2 + 1.1, 0.5, 'var(--tint)', { opacity: 0.4 });
+WB.text('99 out of 100', GX + 5 * C, GY + 10 * C + 24, A('hundred.') - 0.2, { align: 'center', size: 52, cps: 18 });
+// the one left over
+const one = A('hundred.') + 0.5;
+WB.rect(GX + 9 * C, GY + 9 * C, C, C, one, 0.35, { w: 7, color: 'var(--accent)' });
+WB.circle(GX + 9.5 * C, GY + 9.5 * C, 40, one + 0.5, 0.5, { w: 6, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) { WB.render(t); } });
+</script></body></html>

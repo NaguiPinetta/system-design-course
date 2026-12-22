@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = S.mu, F = S.fader();
+// Scene s01: you ask the assistant which database the knowledge pipeline should use; it answers with a shopping
+// list of stores, one written on each word (vector, relational, cache, graph).
+const it = [A('vector'), A('relational'), A('cache.'), A('graph')];
+const B = S.askBoard(F, { you: 0.2, ask: A('which') - 0.4, pipe: A('knowledge') - 0.1, bot: A('AI') - 0.5, list: A('get') - 0.3,
+  items: it, subs: [A('embeddings.') - 0.1, A('metadata.') - 0.1, null, A('relationships.') - 0.1] });
+// a shopping list: a cart under the robot, the bubble tinted
+const sh = A('shopping') - 0.2;
+B.B.text('a shopping list', 1680, 730, sh, { align: 'center', size: 44, color: mu });
+WB.fill(744, 174, 752, 672, A('list.') - 0.1, 0.7, 'var(--tint)', { opacity: 0.1, parent: B.Bo.g });
+// "maybe": the last item is a maybe
+B.G.text('(maybe)', 1250, S.LY(3) + 12, A('Maybe') - 0.1, { size: 38, color: mu });
+// each item gets a light mark as it is said
+const PU = S.pulser(), MK = WB.group();
+it.forEach((t, k) => PU.add(790, S.LY(k) - 12, 680, 130, t + 0.1, 0.8, 0.28, MK));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); PU.apply(t); F.apply(t);
+}});
+</script></body></html>

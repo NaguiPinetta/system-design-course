@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: our pipeline's document path. Documents -> whatever notices changes (an eye) -> one small ticket per
+// changed document into the job queue -> embedding workers -> fetch, chunk, embed -> write to the index.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(117);
+const T = NARR.words('s17').duration, mu = SC.mu, ac = 'var(--accent)';
+const Y = 470;
+DRAW.docs(70, 420, 70, 90, 3, 0.2, { w: 5 });
+WB.text('documents', 125, 560, 0.6, { align: 'center', size: 40, color: mu });
+const dp = A('document');
+WB.text('the document path', 960, 90, dp - 0.3, { align: 'center', size: 64, cps: 22 });
+WB.line(690, 176, 1230, 176, A('path') + 0.3, 0.5, { w: 5, color: mu });
+// the queue: the natural home
+const hm = A('home');
+const QX = 480, QW = 500;
+SC.queueBox(hm - 0.5, { x: QX, y: 390, w: QW, h: 160 });
+WB.text('job queue', QX + QW / 2, 562, A('job') - 0.1, { align: 'center', size: 48, cls: 'accent' });
+// whatever notices changes: an eye on the documents
+const nc = A('notices');
+WB.rect(230, 400, 180, 140, nc - 0.5, 0.5, { w: 6 });
+WB.path(`M260 ${Y} Q320 ${Y - 45} 380 ${Y} Q320 ${Y + 45} 260 ${Y}`, nc - 0.1, 0.4, { w: 5 });
+WB.circle(320, Y, 15, nc + 0.2, 0.2, { w: 5 });
+WB.text('notices changes', 320, 300, nc + 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(195, Y, 222, Y, nc - 0.2, 0.2, { w: 5, head: 14 });
+WB.arrow(416, Y, QX - 10, Y, A('puts') - 0.2, 0.25, { w: 5, head: 14 });
+// embedding workers
+const ew = A('Embedding');
+const WX = 1060, WY = [370, 445, 520];
+WY.forEach((y, k) => SC.srv(WX, y, null, ew - 0.4 + k * 0.15, { sw: 150, sh: 62, w: 5 }));
+WB.text('embedding workers', WX + 75, 280, ew, { align: 'center', size: 40 });
+WB.arrow(QX + QW + 8, Y, WX - 10, Y, ew + 0.3, 0.25, { w: 5, head: 14 });
+// steps: fetch, chunk, embed, write
+const fe = A('fetch'), chk = A('chunk'), emb = A('embed'), wr = A('write');
+WB.arrow(WX + 158, Y, 1268, Y, fe - 0.3, 0.2, { w: 5, head: 14 });
+DRAW.doc(1275, 420, 76, 100, fe - 0.1, { w: 5 });
+WB.text('fetch', 1313, 560, fe, { align: 'center', size: 40 });
+WB.arrow(1360, Y, 1400, Y, chk - 0.3, 0.2, { w: 5, head: 14 });
+[0, 1, 2].forEach((k) => WB.rect(1410, 410 + k * 40, 76, 32, chk - 0.1 + k * 0.12, 0.2, { w: 5, amp: 0.5 }));
+WB.text('chunk', 1448, 560, chk, { align: 'center', size: 40 });
+WB.arrow(1495, Y, 1535, Y, emb - 0.3, 0.2, { w: 5, head: 14 });
+[[1560, 430], [1600, 455], [1575, 495], [1615, 510], [1555, 470]].forEach(([x, y], k) => WB.circle(x, y, 7, emb - 0.1 + k * 0.06, 0.12, { w: 6 }));
+WB.text('embed', 1585, 560, emb, { align: 'center', size: 40 });
+WB.arrow(1640, Y, 1690, Y, wr - 0.3, 0.2, { w: 5, head: 14 });
+DRAW.db(1765, 420, 120, 90, wr - 0.1, { w: 6 });
+WB.text('index', 1765, 560, A('index.') - 0.1, { align: 'center', size: 40 });
+// tickets: one small message per changed document
+const sx = (i) => QX + QW - 50 - i * 80;
+const pm = A('message');
+const msgs = [0, 1, 2, 3, 4].map((k) => ({ arr: pm - 0.6 + k * 0.45 }));
+const takes = [A('take') - 0.1, A('take') + 0.3, A('them,') + 0.2, A('document,', 30) + 0.6, A('it,', 37) + 0.4];
+msgs.forEach((m, i) => (m.leave = takes[i]));
+const qs = SC.qsim(msgs, { slotX: sx, entry: QX - 30, cy: Y, dIn: 0.6 });
+const TK = WB.group(), tk = msgs.map(() => SC.ticket(TK, { w: 62, h: 80 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(60, 380, 360, 180, A('changed') - 0.1, { hold: 0.8, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  tk.forEach((g, i) => {
+    const m = msgs[i], q = qs(i, t);
+    if (t < m.arr) { const p = prog(t, m.arr - 0.5, 0.5); return SC.place(g, 330 + (QX - 30 - 330) * p, Y, p > 0 ? 1 : 0, 0.6 + 0.4 * p); }
+    if (!q.out) return SC.place(g, q.x, q.y, 1);
+    const y = WY[i % 3] + 31, p = prog(t, m.leave, 0.5, 'inOutCubic'), f = prog(t, m.leave + 0.7, 0.3);
+    SC.place(g, q.x + (WX + 40 - q.x) * p, q.y + (y - q.y) * p, 1 - f, 1 - 0.4 * p);
+  });
+}});
+</script></body></html>

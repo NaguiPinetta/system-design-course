@@ -1,0 +1,596 @@
+1
+00:00:00,600 --> 00:00:02,300
+A local radio station reads
+
+2
+00:00:02,100 --> 00:00:03,280
+the weather warning once.
+
+3
+00:00:04,209 --> 00:00:05,129
+Farmers hear it.
+
+4
+00:00:05,319 --> 00:00:06,889
+Ferry captains hear it.
+
+5
+00:00:07,543 --> 00:00:08,863
+School heads hear it.
+
+6
+00:00:09,183 --> 00:00:10,763
+Each tuned in for their own reasons,
+
+7
+00:00:11,023 --> 00:00:12,423
+and each does something different.
+
+8
+00:00:14,033 --> 00:00:16,473
+The station doesn't phone them one by one.
+
+9
+00:00:17,247 --> 00:00:18,607
+It doesn't know who's listening.
+
+10
+00:00:19,501 --> 00:00:21,861
+And someone new can tune in tomorrow
+
+11
+00:00:21,661 --> 00:00:23,841
+without the station changing a thing.
+
+12
+00:00:25,300 --> 00:00:26,780
+That's the first pattern today.
+
+13
+00:00:27,639 --> 00:00:29,159
+Publisher, subscriber.
+
+14
+00:00:29,799 --> 00:00:31,199
+People often say pub-sub.
+
+15
+00:00:33,033 --> 00:00:33,753
+The problem:
+
+16
+00:00:33,873 --> 00:00:34,813
+one thing happens,
+
+17
+00:00:35,013 --> 00:00:36,593
+and several parts need to react.
+
+18
+00:00:37,538 --> 00:00:39,638
+If the part where it happens calls each of
+
+19
+00:00:39,438 --> 00:00:41,698
+them directly, it has to know them all.
+
+20
+00:00:42,426 --> 00:00:43,886
+It has to wait for them all.
+
+21
+00:00:44,659 --> 00:00:46,379
+And it has to change every time
+
+22
+00:00:46,179 --> 00:00:47,659
+someone new wants to know.
+
+23
+00:00:48,406 --> 00:00:50,526
+One slow receiver holds up everyone.
+
+24
+00:00:52,133 --> 00:00:52,893
+The solution:
+
+25
+00:00:53,153 --> 00:00:54,873
+the sender, called the publisher,
+
+26
+00:00:55,073 --> 00:00:57,413
+sends one message to a named channel,
+
+27
+00:00:57,553 --> 00:00:58,333
+called a topic.
+
+28
+00:00:59,264 --> 00:01:00,484
+Each part that cares,
+
+29
+00:01:00,504 --> 00:01:02,824
+called a subscriber, has a subscription.
+
+30
+00:01:03,844 --> 00:01:05,844
+Think of it as its own private queue.
+
+31
+00:01:06,716 --> 00:01:08,816
+The messaging system puts a copy of
+
+32
+00:01:08,616 --> 00:01:10,776
+every message into every subscription.
+
+33
+00:01:11,786 --> 00:01:13,926
+The publisher only knows the topic.
+
+34
+00:01:15,467 --> 00:01:17,667
+Notice the difference from last lesson.
+
+35
+00:01:18,446 --> 00:01:20,826
+A queue gives each message to one worker.
+
+36
+00:01:21,660 --> 00:01:24,020
+A topic gives a copy to every subscriber.
+
+37
+00:01:25,013 --> 00:01:26,393
+And inside one subscription,
+
+38
+00:01:26,633 --> 00:01:28,493
+several workers can still compete.
+
+39
+00:01:29,900 --> 00:01:31,860
+Two things make pub-sub work well.
+
+40
+00:01:33,333 --> 00:01:35,993
+First, the message is usually an event,
+
+41
+00:01:36,173 --> 00:01:36,913
+not a command.
+
+42
+00:01:37,883 --> 00:01:40,883
+An event says what happened, in the past tense.
+
+43
+00:01:41,822 --> 00:01:43,242
+Document forty-two changed.
+
+44
+00:01:43,462 --> 00:01:44,782
+A command says what to do.
+
+45
+00:01:45,591 --> 00:01:47,851
+Re-index document forty-two.
+
+46
+00:01:47,651 --> 00:01:49,211
+Events let each subscriber
+
+47
+00:01:49,011 --> 00:01:50,511
+decide its own reaction.
+
+48
+00:01:52,033 --> 00:01:54,993
+Second, each subscriber goes at its own pace.
+
+49
+00:01:55,943 --> 00:01:57,523
+If the audit writer is slow,
+
+50
+00:01:57,803 --> 00:01:59,163
+it builds up its own backlog.
+
+51
+00:02:00,117 --> 00:02:01,457
+The indexer doesn't notice.
+
+52
+00:02:01,897 --> 00:02:03,837
+And if the audit writer breaks for an hour,
+
+53
+00:02:04,097 --> 00:02:05,517
+its messages wait in its own
+
+54
+00:02:05,317 --> 00:02:07,177
+subscription until it comes back.
+
+55
+00:02:08,203 --> 00:02:10,723
+Nothing is lost, and nobody else is held up.
+
+56
+00:02:12,133 --> 00:02:12,853
+The costs?
+
+57
+00:02:13,233 --> 00:02:15,113
+It gets harder to see who reacts to what.
+
+58
+00:02:15,862 --> 00:02:18,062
+If I change this event, what breaks?
+
+59
+00:02:19,065 --> 00:02:21,265
+The event's format becomes a promise
+
+60
+00:02:21,065 --> 00:02:22,785
+to readers you may not know.
+
+61
+00:02:23,612 --> 00:02:26,032
+And subscribers don't wait for each other.
+
+62
+00:02:27,433 --> 00:02:28,653
+That last one bites.
+
+63
+00:02:29,093 --> 00:02:30,473
+Say we subscribe the answer
+
+64
+00:02:30,273 --> 00:02:31,853
+cache to “document changed”,
+
+65
+00:02:31,973 --> 00:02:33,213
+so it clears old answers.
+
+66
+00:02:34,191 --> 00:02:35,991
+But the cache might clear before the
+
+67
+00:02:35,791 --> 00:02:37,591
+indexer has written the new version.
+
+68
+00:02:38,429 --> 00:02:40,049
+The next question refills the
+
+69
+00:02:39,849 --> 00:02:41,249
+cache from the old index.
+
+70
+00:02:42,187 --> 00:02:44,427
+And now the stale answer is cached again.
+
+71
+00:02:45,222 --> 00:02:46,902
+The fix is to let the indexer
+
+72
+00:02:46,702 --> 00:02:47,922
+publish its own event,
+
+73
+00:02:48,182 --> 00:02:49,562
+“document indexed”,
+
+74
+00:02:49,442 --> 00:02:51,062
+and have the cache listen to that.
+
+75
+00:02:52,467 --> 00:02:53,387
+On a diagram,
+
+76
+00:02:53,627 --> 00:02:55,647
+look for one box sending to a topic,
+
+77
+00:02:55,827 --> 00:02:57,247
+with arrows fanning out to
+
+78
+00:02:57,047 --> 00:02:58,187
+several different boxes.
+
+79
+00:02:59,105 --> 00:03:01,765
+Past-tense event names are a strong clue.
+
+80
+00:03:03,233 --> 00:03:05,533
+The second pattern is the priority queue.
+
+81
+00:03:07,033 --> 00:03:07,713
+The problem:
+
+82
+00:03:07,953 --> 00:03:09,313
+some work matters more,
+
+83
+00:03:09,593 --> 00:03:10,953
+but a normal queue serves
+
+84
+00:03:10,753 --> 00:03:11,993
+things in arrival order.
+
+85
+00:03:12,807 --> 00:03:14,627
+An urgent message waits behind
+
+86
+00:03:14,427 --> 00:03:15,927
+thousands of routine ones.
+
+87
+00:03:17,433 --> 00:03:19,413
+The solution comes in two forms.
+
+88
+00:03:20,372 --> 00:03:22,712
+One queue where each message carries a priority,
+
+89
+00:03:22,892 --> 00:03:24,212
+and higher ones go first.
+
+90
+00:03:25,080 --> 00:03:26,220
+Or separate queues,
+
+91
+00:03:26,320 --> 00:03:28,120
+an urgent one and a bulk one,
+
+92
+00:03:28,220 --> 00:03:29,900
+with workers that check urgent first,
+
+93
+00:03:30,120 --> 00:03:32,180
+or some workers kept for urgent only.
+
+94
+00:03:33,198 --> 00:03:35,198
+In module seven we called
+
+95
+00:03:34,998 --> 00:03:37,298
+those fast and bulk lanes.
+
+96
+00:03:38,967 --> 00:03:41,127
+The pattern warns about three traps.
+
+97
+00:03:42,141 --> 00:03:42,881
+Starvation:
+
+98
+00:03:43,041 --> 00:03:44,581
+if urgent work never stops,
+
+99
+00:03:44,861 --> 00:03:46,381
+bulk work never runs.
+
+100
+00:03:47,278 --> 00:03:48,778
+So keep a few workers for bulk,
+
+101
+00:03:48,918 --> 00:03:50,218
+or guarantee it a share,
+
+102
+00:03:50,558 --> 00:03:52,058
+or raise the priority of
+
+103
+00:03:51,858 --> 00:03:53,618
+anything that's waited too long.
+
+104
+00:03:54,574 --> 00:03:55,594
+Priority inflation:
+
+105
+00:03:55,714 --> 00:03:57,434
+if anyone can mark things urgent,
+
+106
+00:03:57,714 --> 00:03:59,334
+soon everything is.
+
+107
+00:04:00,212 --> 00:04:01,752
+Priority should come from rules.
+
+108
+00:04:02,658 --> 00:04:03,738
+And no overtaking:
+
+109
+00:04:04,018 --> 00:04:05,258
+a worker halfway through a
+
+110
+00:04:05,058 --> 00:04:06,578
+long job finishes it first.
+
+111
+00:04:07,526 --> 00:04:09,826
+Small jobs keep the urgent wait short.
+
+112
+00:04:11,333 --> 00:04:12,653
+And when doesn't it help?
+
+113
+00:04:13,534 --> 00:04:15,274
+When everything is equally urgent,
+
+114
+00:04:15,474 --> 00:04:16,574
+it just adds rules.
+
+115
+00:04:17,558 --> 00:04:19,518
+And when the system is simply too slow,
+
+116
+00:04:19,738 --> 00:04:21,638
+priority only decides who waits.
+
+117
+00:04:22,532 --> 00:04:23,792
+Fix the capacity first.
+
+118
+00:04:24,192 --> 00:04:25,052
+One more catch:
+
+119
+00:04:25,312 --> 00:04:27,372
+if an old bulk message and a new urgent
+
+120
+00:04:27,172 --> 00:04:28,852
+one are about the same document,
+
+121
+00:04:28,992 --> 00:04:30,312
+the old one might be handled
+
+122
+00:04:30,112 --> 00:04:31,852
+last and undo the new one.
+
+123
+00:04:32,794 --> 00:04:34,794
+Version checks, from module seven,
+
+124
+00:04:34,594 --> 00:04:35,754
+guard against that.
+
+125
+00:04:37,133 --> 00:04:37,973
+In our pipeline,
+
+126
+00:04:38,133 --> 00:04:39,693
+the change detector publishes
+
+127
+00:04:39,493 --> 00:04:40,893
+“document changed”.
+
+128
+00:04:41,670 --> 00:04:43,210
+The indexer subscribes.
+
+129
+00:04:43,310 --> 00:04:45,630
+So does an audit log, and a freshness tracker.
+
+130
+00:04:46,505 --> 00:04:49,005
+Next year, maybe an owner notifier.
+
+131
+00:04:49,265 --> 00:04:50,585
+The detector never changes.
+
+132
+00:04:52,200 --> 00:04:54,480
+And on the document path, three levels.
+
+133
+00:04:55,371 --> 00:04:56,211
+Most urgent:
+
+134
+00:04:56,391 --> 00:04:58,211
+access changes and deletions.
+
+135
+00:04:59,076 --> 00:05:01,116
+If someone loses access to a folder,
+
+136
+00:05:01,436 --> 00:05:03,716
+its content must leave the answers fast.
+
+137
+00:05:04,669 --> 00:05:05,509
+That's security.
+
+138
+00:05:05,809 --> 00:05:06,309
+Next:
+
+139
+00:05:06,449 --> 00:05:07,609
+a person who just fixed a
+
+140
+00:05:07,409 --> 00:05:08,649
+page and pressed refresh.
+
+141
+00:05:09,699 --> 00:05:10,279
+Last:
+
+142
+00:05:10,559 --> 00:05:12,959
+the nightly scan and full rebuilds.
+
+143
+00:05:14,333 --> 00:05:15,513
+For your design document,
+
+144
+00:05:15,793 --> 00:05:17,933
+list your events and their subscribers,
+
+145
+00:05:18,113 --> 00:05:20,233
+then your priority levels, their targets,
+
+146
+00:05:20,453 --> 00:05:22,773
+and the rule that stops bulk work from starving.
+
+147
+00:05:24,300 --> 00:05:24,900
+Next:
+
+148
+00:05:25,220 --> 00:05:27,940
+building ingestion as a line of separate steps,
+
+149
+00:05:27,740 --> 00:05:30,740
+and keeping edits to the same document in order.
+

@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: the reply's table, item and key. The search-results row has the permission groups in its key (a
+// padlock): right (tick). The answers row, just above it, does not: wrong (cross). So check every row: a box per
+// row and a magnifier that goes down them.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu;
+const cell = SC.grid(240, 150, [430, 1170], 130, 5, 0.1, { w: 6, head: true });
+[['item', 0], ['key', 1]].forEach(([s, c], k) => { const q = cell(c, 0); WB.text(s, q.cx, q.y + 36, 0.4 + k * 0.2, { align: 'center', size: 42 }); });
+const tx = (c, r, s, t0, o = {}) => { const q = cell(c, r); return WB.text(s, q.x + 26, q.cy - 26, t0, { size: 42, color: o.color, cps: 30 }); };
+tx(0, 1, 'embeddings', 0.6, { color: mu }); SC.scribble(cell(1, 1).x + 30, cell(1, 1).cy, 500, 0.8);
+tx(0, 2, 'answers', 0.9); tx(1, 2, 'question text', 1.2);
+SC.scribble(cell(0, 4).x + 30, cell(0, 4).cy, 300, 1.4); SC.scribble(cell(1, 4).x + 30, cell(1, 4).cy, 600, 1.5);
+// the search results row: question + permission groups
+const rp = A('reply') - 0.3;
+tx(0, 3, 'search results', rp);
+tx(1, 3, 'question +', A('put') - 0.1);
+const pg = A('permission') - 0.2;
+SC.padlock(cell(1, 3).x + 300, cell(1, 3).cy + 8, 0.6, pg, { w: 5 });
+WB.text('permission groups', cell(1, 3).x + 350, cell(1, 3).cy - 26, A('groups'), { size: 42 });
+const srHl = SC.glow(cell(0, 3).x + 4, cell(0, 3).y + 4, 1592, 122);
+// right in one row, wrong in the next
+DRAW.tick(cell(1, 3).x + 1060, cell(1, 3).cy, A('right') - 0.1, { w: 9 });
+DRAW.cross(cell(1, 2).x + 1080, cell(1, 2).cy, 30, A('wrong') - 0.1, { w: 9, color: 'var(--accent)' });
+const anHl = SC.glow(cell(0, 2).x + 4, cell(0, 2).y + 4, 1592, 122);
+// check every row
+const ck = A('check') - 0.3;
+[1, 2, 3, 4].forEach((r, k) => WB.rect(120, cell(0, r).cy - 26, 52, 52, ck + k * 0.15, 0.25, { w: 6, amp: 0.6 }));
+const mg = WB.group();
+SC.magnifier(0, 0, 44, ck + 0.3, { w: 7, parent: mg });
+WB.text('every row', 145, 810, A('every') - 0.1, { align: 'center', size: 40, color: mu });
+const r1 = cell(0, 1).cy, r4 = cell(0, 4).cy;
+[1, 2, 3, 4].forEach((r, k) => DRAW.tick(124, cell(0, r).cy - 6, ck + 0.7 + (T - ck - 1.2) * k / 3, { w: 6 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  srHl.style.opacity = 0.3 * prog(t, A('search') - 0.2, 0.3) * (1 - prog(t, A('wrong') - 0.3, 0.3));
+  anHl.style.opacity = 0.3 * prog(t, A('wrong') - 0.2, 0.3) * (1 - prog(t, ck, 0.4));
+  const p = prog(t, ck + 0.6, T - ck - 1.0, 'inOutQuad');
+  mg.setAttribute('transform', `translate(${(cell(0, 1).x + 330 + 40 * Math.sin(p * 9)).toFixed(1)} ${(r1 + (r4 - r1) * p - 10).toFixed(1)})`);
+}});
+</script></body></html>

@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14 (cut from s13): checklist lines one to four. Right panel, one picture per line: the seven sections
+// ticked; quality (test set, no-answer rate, citations, thumbs); freshness end to end (a document's trip from
+// source to search, a clock at both ends); cost per question, per day, per team, with a same-day spike alert.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu, F = SC.fader();
+SC.clipboard(-3, 0, { skip: [0, 1, 2, 3] });
+const t1 = A('Is', 0) - 0.3, t2 = A('Is', 18) - 0.3, t3 = A('Is', 24) - 0.3;
+const L = [SC.clipLine(0, 0.3, A('there?') + 0.1), SC.clipLine(1, A('quality') - 0.1, A('thumbs?') + 0.2),
+  SC.clipLine(2, A('freshness') - 0.1, A('end?', 22) + 0.1), SC.clipLine(3, A('cost') - 0.1, A('alert?') + 0.1)];
+const OFF = [t1, t2, t3, T - 0.8];
+// ---- 1 all seven sections
+const P0 = F.group(t1 - 0.1, 0, 0.4), sv = A('seven') - 0.3;
+SC.SECT.forEach((s, i) => { const r = i < 4 ? 0 : 1, c = i < 4 ? i : i - 4, x = 880 + c * 240 + r * 120, y = 370 + r * 150, t0 = sv + i * 0.1;
+  WB.rect(x, y, 225, 90, t0, 0.3, P0.o({ w: 5 }));
+  P0.text(s, x + 112, y + 22, t0 + 0.15, { align: 'center', size: 38, dur: 0.2 });
+  DRAW.tick(x + 180, y - 6, A('there?') - 0.2 + i * 0.07, P0.o({ w: 5 })); });
+// ---- 2 quality: test set, no-answer rate, citations, thumbs
+const P1 = F.group(t2 - 0.1, 0, 0.4), QX = [1000, 1500], QY = [300, 590];
+const ts = A('test') - 0.3, na = A('no-answer') - 0.3, ci = A('citations,') - 0.3, th = A('thumbs?') - 0.3;
+DRAW.docs(QX[0] - 70, QY[0] - 40, 90, 110, 3, ts, P1.o({ w: 5 }));
+DRAW.tick(QX[0] + 60, QY[0] + 10, ts + 0.6, P1.o({ w: 6 }));
+P1.text('test set', QX[0], QY[0] + 90, ts + 0.3, { align: 'center', size: 42 });
+SC.bubble(QX[1] - 90, QY[0] - 50, 180, 100, na, P1.o({ w: 5 }));
+P1.text('?', QX[1], QY[0] - 44, na + 0.3, { align: 'center', size: 60, dur: 0.1 });
+P1.text('no-answer rate', QX[1], QY[0] + 90, na + 0.3, { align: 'center', size: 42 });
+DRAW.doc(QX[0] - 50, QY[1] - 70, 100, 130, ci, P1.o({ w: 5, lines: 2 }));
+P1.text('“ ”', QX[0] + 90, QY[1] - 80, ci + 0.3, { align: 'center', size: 70, dur: 0.15 });
+P1.text('citations', QX[0], QY[1] + 80, ci + 0.3, { align: 'center', size: 42 });
+SC.thumb(QX[1] - 55, QY[1] - 20, 1, th, P1.o({ w: 5 })); SC.thumb(QX[1] + 55, QY[1] - 4, 1, th + 0.2, P1.o({ w: 5, down: true }));
+P1.text('thumbs', QX[1], QY[1] + 80, th + 0.3, { align: 'center', size: 42 });
+// ---- 3 freshness end to end
+const P2 = F.group(t3 - 0.1, 0, 0.4), fr = A('freshness') - 0.3, ee = A('end', 0) - 0.3;
+DRAW.doc(900, 360, 100, 130, fr, P2.o({ w: 5 }));
+[0, 1].forEach((k) => { WB.arrow(1020 + k * 220, 425, 1080 + k * 220, 425, fr + 0.3 + k * 0.2, 0.2, P2.o({ w: 5, head: 14 }));
+  WB.rect(1090 + k * 220, 385, 130, 80, fr + 0.4 + k * 0.2, 0.3, P2.o({ w: 5 })); });
+WB.arrow(1460, 425, 1540, 425, fr + 0.8, 0.2, P2.o({ w: 5, head: 14 }));
+SC.magnifier(1610, 410, 40, fr + 0.9, P2.o({ w: 6 }));
+DRAW.clock(950, 600, 44, ee, P2.o({ w: 5 })); DRAW.clock(1630, 600, 44, ee + 0.3, P2.o({ w: 5 }));
+WB.arrow(1010, 600, 1570, 600, ee + 0.2, 0.6, P2.o({ w: 6, head: 20 })); WB.arrow(1570, 600, 1010, 600, ee + 0.2, 0.6, P2.o({ w: 6, head: 20 }));
+P2.text('end to end', 1290, 630, ee + 0.4, { align: 'center', size: 46 });
+// ---- 4 cost per question, per day, per team, with a same-day spike alert
+const P3 = F.group(T - 0.8, 0, 0.5), co = A('cost') - 0.3, pq = A('question,') - 0.3, pd = A('day,') - 0.3, pt = A('team,') - 0.3;
+SC.coin(940, 300, 40, co, P3.o({ w: 6 }));
+SC.bubble(1080, 255, 110, 80, pq, P3.o({ w: 5 })); P3.text('?', 1135, 260, pq + 0.2, { align: 'center', size: 50, dur: 0.1 });
+P3.text('per question', 1135, 360, pq + 0.1, { align: 'center', size: 38 });
+SC.calendar(1320, 255, 110, 85, pd, P3.o({ w: 5 }));
+P3.text('per day', 1375, 360, pd + 0.1, { align: 'center', size: 38 });
+[0, 1, 2].forEach((k) => SC.person(1560 + k * 50, 345, pt + k * 0.12, { s: 0.42, w: 5, parent: P3.g }));
+P3.text('per team', 1610, 360, pt + 0.1, { align: 'center', size: 38 });
+const sp = A('same-day') - 0.3;
+SC.chart(940, 470, 620, 270, [[0, 0.15], [0.15, 0.2], [0.3, 0.15], [0.45, 0.22], [0.6, 0.18], [0.72, 0.2], [0.8, 0.9], [0.86, 0.95]], sp, P3.o({ w: 5, dur: 0.8 }));
+SC.dashLine(940, 600, 1560, 600, sp + 0.6, 0.4, P3.o({ w: 4, color: mu }));
+SC.bell(1660, 520, 1, A('alert?') - 0.3, P3.o({ w: 6, ring: true, color: 'var(--accent)' }));
+P3.text('same-day spike', 1250, 760, sp + 0.4, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group(), H_ = MARK.hl;
+H_(1450, 470, 180, 170, A('spike') + 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); L.forEach((l, k) => SC.lineOut(l, t, OFF[k])); }});
+</script></body></html>

@@ -1,0 +1,536 @@
+1
+00:00:00,600 --> 00:00:02,420
+Open a thick cookbook at the back.
+
+2
+00:00:03,291 --> 00:00:04,091
+There's an index.
+
+3
+00:00:04,551 --> 00:00:06,451
+Words in alphabetical order,
+
+4
+00:00:06,771 --> 00:00:08,151
+and next to each word,
+
+5
+00:00:08,331 --> 00:00:09,731
+the pages where it appears.
+
+6
+00:00:10,700 --> 00:00:11,440
+Saffron:
+
+7
+00:00:11,267 --> 00:00:11,631
+pages forty-one, one hundred and twelve,
+
+8
+00:00:11,431 --> 00:00:11,740
+two hundred and thirty.
+
+9
+00:00:16,100 --> 00:00:18,200
+If you want every recipe with saffron,
+
+10
+00:00:18,400 --> 00:00:19,840
+you don't read the whole book.
+
+11
+00:00:20,679 --> 00:00:22,899
+You look up one word, and you get the pages.
+
+12
+00:00:24,500 --> 00:00:26,400
+A search index does exactly that,
+
+13
+00:00:26,200 --> 00:00:28,280
+for a whole collection of text.
+
+14
+00:00:29,800 --> 00:00:31,300
+It's called an inverted index,
+
+15
+00:00:31,520 --> 00:00:33,680
+because it turns the documents inside out.
+
+16
+00:00:34,529 --> 00:00:36,989
+Instead of “this document contains these words”,
+
+17
+00:00:37,269 --> 00:00:39,489
+it stores “this word appears
+
+18
+00:00:39,289 --> 00:00:40,189
+in these documents”.
+
+19
+00:00:41,145 --> 00:00:43,865
+Building it happens when a chunk is added.
+
+20
+00:00:44,693 --> 00:00:46,413
+Split the text into words.
+
+21
+00:00:47,355 --> 00:00:49,835
+Tidy them up, so capital letters don't matter,
+
+22
+00:00:49,915 --> 00:00:53,035
+and “sign”, “signed” and “signing” all match.
+
+23
+00:00:53,942 --> 00:00:55,882
+Then add the chunk to each word's list.
+
+24
+00:00:57,333 --> 00:00:59,333
+At question time, the search looks
+
+25
+00:00:59,133 --> 00:01:01,033
+up a few lists and combines them.
+
+26
+00:01:01,838 --> 00:01:02,938
+That takes milliseconds,
+
+27
+00:01:03,178 --> 00:01:04,798
+even over millions of chunks,
+
+28
+00:01:04,978 --> 00:01:07,118
+because the hard work was done in advance.
+
+29
+00:01:08,700 --> 00:01:11,180
+But lots of chunks will match at least one word.
+
+30
+00:01:12,002 --> 00:01:12,842
+Which come first?
+
+31
+00:01:13,182 --> 00:01:14,322
+You don't need the formula.
+
+32
+00:01:14,562 --> 00:01:15,722
+You need three ideas.
+
+33
+00:01:17,300 --> 00:01:17,720
+One.
+
+34
+00:01:17,960 --> 00:01:19,300
+Rare words count more.
+
+35
+00:01:20,143 --> 00:01:22,603
+“Sign” appears in thousands of chunks.
+
+36
+00:01:23,841 --> 00:01:26,491
+“E four oh one two” appears in three.
+
+37
+00:01:27,334 --> 00:01:29,094
+A match on the rare word is far
+
+38
+00:01:28,894 --> 00:01:30,514
+more likely to be what you want.
+
+39
+00:01:32,033 --> 00:01:32,413
+Two.
+
+40
+00:01:32,613 --> 00:01:33,833
+More mentions count more,
+
+41
+00:01:34,033 --> 00:01:35,173
+but only up to a point.
+
+42
+00:01:36,060 --> 00:01:37,780
+Four mentions probably means
+
+43
+00:01:37,580 --> 00:01:38,700
+the chunk is about it.
+
+44
+00:01:39,471 --> 00:01:41,541
+Forty mentions isn't ten times better.
+
+45
+00:01:43,340 --> 00:01:43,880
+Three.
+
+46
+00:01:43,680 --> 00:01:46,160
+A match in a short chunk weighs a bit more
+
+47
+00:01:45,960 --> 00:01:48,240
+than the same match buried in a very long one.
+
+48
+00:01:49,633 --> 00:01:51,553
+Now, why do we need this at all,
+
+49
+00:01:51,353 --> 00:01:52,753
+if we have vector search?
+
+50
+00:01:54,333 --> 00:01:56,713
+Because embeddings blur exact strings.
+
+51
+00:01:57,771 --> 00:02:00,231
+To an embedding model, error E four oh one two
+
+52
+00:02:00,031 --> 00:02:02,131
+and error E four oh two
+
+53
+00:02:01,931 --> 00:02:03,471
+one look almost the same.
+
+54
+00:02:04,462 --> 00:02:06,182
+Both are just “some error code”.
+
+55
+00:02:07,015 --> 00:02:08,735
+The same goes for product names,
+
+56
+00:02:08,895 --> 00:02:11,475
+version numbers, ticket numbers, people's names.
+
+57
+00:02:12,320 --> 00:02:14,020
+Someone who types the code wants
+
+58
+00:02:13,820 --> 00:02:15,920
+the runbook for that exact code.
+
+59
+00:02:16,718 --> 00:02:18,138
+Keyword search gets it right,
+
+60
+00:02:17,938 --> 00:02:20,658
+because the code is a rare, exact word.
+
+61
+00:02:22,133 --> 00:02:23,533
+And the reverse is true too.
+
+62
+00:02:24,451 --> 00:02:26,171
+Someone who types “I can't get
+
+63
+00:02:25,971 --> 00:02:27,891
+into my account” won't find a
+
+64
+00:02:27,691 --> 00:02:29,091
+page called “Resetting your
+
+65
+00:02:28,891 --> 00:02:30,791
+sign-in credentials” by keywords.
+
+66
+00:02:31,591 --> 00:02:32,791
+Vector search will.
+
+67
+00:02:34,267 --> 00:02:36,267
+Each one misses what the other finds.
+
+68
+00:02:37,193 --> 00:02:38,613
+And here's the nasty part.
+
+69
+00:02:39,375 --> 00:02:41,395
+When retrieval misses the right chunk,
+
+70
+00:02:41,655 --> 00:02:43,815
+the model still writes a fluent answer,
+
+71
+00:02:43,615 --> 00:02:45,015
+from the wrong chunks.
+
+72
+00:02:45,395 --> 00:02:46,735
+Nobody sees an error.
+
+73
+00:02:48,200 --> 00:02:49,980
+So many systems run both searches for
+
+74
+00:02:49,780 --> 00:02:51,740
+every question, and merge the results.
+
+75
+00:02:52,280 --> 00:02:53,420
+That's hybrid search.
+
+76
+00:02:54,967 --> 00:02:56,967
+The two searches score on different scales,
+
+77
+00:02:57,087 --> 00:02:58,827
+so you can't just add the scores.
+
+78
+00:02:59,781 --> 00:03:02,001
+The simple way is to merge by position.
+
+79
+00:03:02,899 --> 00:03:05,179
+First place on a list earns the most points,
+
+80
+00:03:05,299 --> 00:03:07,099
+second a bit less, and so on.
+
+81
+00:03:07,844 --> 00:03:10,184
+Add up each chunk's points from both lists.
+
+82
+00:03:11,100 --> 00:03:12,380
+A chunk that's near the top
+
+83
+00:03:12,180 --> 00:03:14,480
+of both lists beats a chunk
+
+84
+00:03:14,280 --> 00:03:16,060
+that's first on one list
+
+85
+00:03:15,860 --> 00:03:17,120
+and missing from the other.
+
+86
+00:03:18,130 --> 00:03:20,050
+This is called rank fusion,
+
+87
+00:03:20,250 --> 00:03:22,110
+and it needs no tuning to get started.
+
+88
+00:03:23,600 --> 00:03:26,780
+Some systems add one more step, a re-ranker.
+
+89
+00:03:27,945 --> 00:03:29,265
+A model reads the question
+
+90
+00:03:29,065 --> 00:03:30,485
+next to each of the top
+
+91
+00:03:30,465 --> 00:03:31,545
+twenty or so chunks,
+
+92
+00:03:31,345 --> 00:03:33,325
+and puts them in a better order.
+
+93
+00:03:34,313 --> 00:03:37,073
+It's slower and costs more, but it often helps.
+
+94
+00:03:38,667 --> 00:03:40,627
+What does hybrid search cost?
+
+95
+00:03:41,646 --> 00:03:43,226
+Two indexes to build,
+
+96
+00:03:43,406 --> 00:03:45,186
+keep fresh and keep secure.
+
+97
+00:03:46,047 --> 00:03:47,787
+Two searches per question,
+
+98
+00:03:47,847 --> 00:03:49,827
+though they run at the same time.
+
+99
+00:03:50,650 --> 00:03:52,330
+And one more setting to tune.
+
+100
+00:03:53,867 --> 00:03:56,027
+And one rule that's easy to forget.
+
+101
+00:03:56,892 --> 00:03:58,552
+Every rule that applies to the vector
+
+102
+00:03:58,352 --> 00:04:01,012
+index applies to the keyword index too.
+
+103
+00:04:01,791 --> 00:04:02,411
+Freshness.
+
+104
+00:04:02,691 --> 00:04:03,491
+Deletion.
+
+105
+00:04:03,771 --> 00:04:05,351
+And above all, the permission filter.
+
+106
+00:04:06,181 --> 00:04:08,601
+A filter on one index and not
+
+107
+00:04:08,401 --> 00:04:09,741
+the other is still a leak.
+
+108
+00:04:11,267 --> 00:04:13,367
+Try it on paper with five tiny chunks.
+
+109
+00:04:14,324 --> 00:04:16,464
+One about error E four oh one two,
+
+110
+00:04:16,264 --> 00:04:18,084
+one about E four oh two one,
+
+111
+00:04:17,884 --> 00:04:18,924
+one about getting into
+
+112
+00:04:18,724 --> 00:04:21,404
+your account, one about expired sign-in tokens,
+
+113
+00:04:21,764 --> 00:04:23,384
+and one about the holiday calendar.
+
+114
+00:04:24,426 --> 00:04:26,113
+Rank them for the question “E
+
+115
+00:04:25,913 --> 00:04:27,766
+four oh one two, sign in”,
+
+116
+00:04:27,806 --> 00:04:29,506
+first by keywords, then by meaning,
+
+117
+00:04:29,746 --> 00:04:31,486
+then merge the two lists by position.
+
+118
+00:04:32,544 --> 00:04:33,744
+You'll see the right chunk
+
+119
+00:04:33,544 --> 00:04:35,084
+come out clearly on top,
+
+120
+00:04:35,244 --> 00:04:36,404
+and the look-alike error
+
+121
+00:04:36,204 --> 00:04:37,844
+code drop down the list.
+
+122
+00:04:38,638 --> 00:04:40,098
+And you'll notice that the account
+
+123
+00:04:39,898 --> 00:04:42,278
+chunk is only ever found by meaning.
+
+124
+00:04:43,833 --> 00:04:45,153
+For your design document,
+
+125
+00:04:45,353 --> 00:04:47,473
+write down whether we run keyword search,
+
+126
+00:04:47,713 --> 00:04:49,533
+which exact terms our users type,
+
+127
+00:04:49,673 --> 00:04:50,573
+with real examples
+
+128
+00:04:50,373 --> 00:04:51,533
+if you can find them,
+
+129
+00:04:51,633 --> 00:04:53,073
+how we merge the two lists,
+
+130
+00:04:53,193 --> 00:04:54,733
+and how we make sure permissions and
+
+131
+00:04:54,533 --> 00:04:56,553
+deletions apply equally to both.
+
+132
+00:04:58,000 --> 00:05:00,140
+Next, we put everything together.
+
+133
+00:05:01,033 --> 00:05:02,873
+We've now met every kind of store.
+
+134
+00:05:03,695 --> 00:05:06,135
+So how do you choose one for each kind of data?
+

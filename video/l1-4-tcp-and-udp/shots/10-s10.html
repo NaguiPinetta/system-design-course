@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s10: HTTP/3 runs over QUIC; QUIC is built on UDP and adds its own reliability. The same trade-off.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = S.mu, AC = 'var(--accent)';
+const X = 660, W = 600, H = 130, Y = [180, 380, 580];
+const h3 = A('HTTP'), ru = A('runs'), qc = A('QUIC.', 0), ud = A('UDP,');
+// the name you may see
+WB.rect(X, Y[0], W, H, h3 - 0.3, 0.5, { w: 7 });
+WB.text('HTTP/3', 960, Y[0] + 26, h3, { align: 'center', size: 64, cps: 12 });
+S.magnifier(470, 230, 44, A('see') - 0.2, { w: 6 });
+WB.arrow(960, Y[0] + H + 6, 960, Y[1] - 8, ru, 0.4, { w: 6, head: 18 });
+WB.text('runs over', 1100, Y[0] + H + 6, ru + 0.2, { size: 40, color: mu });
+// QUIC
+WB.rect(X, Y[1], W, H, A('newer') - 0.2, 0.6, { w: 7 });
+WB.text('QUIC', 960, Y[1] + 26, qc - 0.1, { align: 'center', size: 64 });
+WB.text('newer', 560, Y[1] + 40, A('newer'), { align: 'center', size: 44, color: mu });
+// built on UDP
+WB.arrow(960, Y[1] + H + 6, 960, Y[2] - 8, A('built') - 0.1, 0.4, { w: 6, head: 18 });
+WB.text('built on', 1100, Y[1] + H + 6, A('built') + 0.1, { size: 40, color: mu });
+WB.rect(X, Y[2], W, H, ud - 0.4, 0.6, { w: 7 });
+WB.text('UDP', 960, Y[2] + 26, ud - 0.1, { align: 'center', size: 64 });
+// its own reliability, on top
+const ad = A('adds'), rl = A('reliability');
+const gq = S.glow(X + 6, Y[1] + 6, W - 12, H - 12);
+S.packet(1360, Y[1] + 60, 'A', ad, { s: 0.85 });
+S.packet(1430, Y[1] + 60, 'B', ad + 0.2, { s: 0.85 });
+DRAW.tick(1500, Y[1] + 66, rl - 0.2, { color: AC, w: 8 });
+S.refresh(1620, Y[1] + 60, 34, rl + 0.2, { w: 6 });
+WB.text('own reliability', 1500, Y[1] + 120, rl + 0.3, { align: 'center', size: 44 });
+// the same trade-off: a balance
+const tr = A('trade-off');
+const BAL = S.layer();
+WB.poly([[260, 760], [300, 690], [340, 760]], tr - 0.5, 0.3, { w: 6, closed: true });
+WB.line(120, 680, 480, 680, tr - 0.3, 0.4, BAL.o({ w: 8 }));
+DRAW.tick(110, 630, tr, BAL.o({ w: 7 }));
+[0, 1, 2].forEach((k) => WB.line(420, 630 + k * 14, 470, 630 + k * 14, tr + 0.2 + k * 0.05, 0.1, BAL.o({ w: 5 })));
+WB.text('trade-off', 300, 780, tr + 0.2, { align: 'center', size: 44 });
+WB.text('reliable', 130, 560, tr + 0.4, { align: 'center', size: 40, color: mu });
+WB.text('fast', 450, 560, tr + 0.6, { align: 'center', size: 40, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  gq.style.opacity = 0.3 * prog(t, ad - 0.2, 0.5);
+  const a = 6 * Math.sin(Math.PI * 2 * prog(t, A('explains') - 0.6, 2.2, 'inOutSine')) * (1 - prog(t, A('explains') + 0.6, 1.0));
+  BAL.g.setAttribute('transform', `rotate(${a.toFixed(2)} 300 690)`);
+}});
+</script></body></html>

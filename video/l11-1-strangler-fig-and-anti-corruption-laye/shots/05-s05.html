@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the problem. An old system that works, people depending on it, to be replaced. The tempting plan:
+// rewrite everything, switch in one weekend. Below: months with nothing to show, then one risky night where
+// every difference shows up at once.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(105);
+const T = NARR.words('s05').duration, mu = SC.mu, ac = 'var(--accent)';
+SC.strip(0.2, 0, { hiAt: A('problem:') - 0.2 });
+// the old system, people depending on it
+const os = A('old');
+DRAW.server(380, 240, 300, 170, os - 0.2, { w: 7 });
+WB.text('old system', 530, 420, os + 0.1, { align: 'center', size: 44 });
+DRAW.tick(700, 300, A('works,') - 0.1, { w: 9 });
+const pd = A('people');
+[110, 230].forEach((x, i) => DRAW.person(x, 470, pd - 0.3 + i * 0.2, { s: 0.85, w: 6 }));
+WB.arrow(280, 330, 364, 330, A('depend') - 0.1, 0.3, { w: 5, head: 16 });
+const rp = A('replaced.');
+SC.dashRect(790, 240, 200, 170, rp - 0.3, 0.6, { w: 5, color: mu });
+WB.text('new', 890, 296, rp + 0.1, { align: 'center', size: 44, color: mu });
+WB.arrow(700, 360, 776, 360, rp, 0.25, { w: 5, head: 16, color: mu });
+// the tempting plan: rewrite everything, switch in one weekend
+const tp = A('tempting');
+WB.line(1080, 170, 1080, 500, tp - 0.4, 0.4, { w: 4, color: mu });
+WB.text('the big rewrite', 1460, 170, tp - 0.1, { align: 'center', size: 50 });
+const rw = A('rewrite');
+[0, 1, 2].forEach((k) => DRAW.doc(1170 + k * 22, 270 - k * 16, 120, 150, rw - 0.1 + k * 0.15, { w: 5, opaque: true, lines: k === 2 ? 3 : 0 }));
+WB.line(1420, 400, 1340, 300, A('everything') - 0.1, 0.3, { w: 9 }); WB.line(1340, 300, 1330, 280, A('everything') + 0.2, 0.1, { w: 5 });
+// a big switch: lever on a base, thrown once
+const sw = A('switch');
+WB.rect(1560, 380, 200, 50, sw - 0.3, 0.3, { w: 6 });
+const LV = WB.group(); WB.line(1660, 380, 1660, 250, sw, 0.25, { w: 9, parent: LV }); WB.circle(1660, 240, 16, sw + 0.2, 0.15, { w: 7, parent: LV });
+WB.text('one weekend', 1660, 450, A('weekend.') - 0.2, { align: 'center', size: 44, cls: 'accent' });
+// the timeline below: months with nothing to show
+const mo = A('months');
+WB.arrow(180, 760, 1480, 760, mo - 0.3, 1.2, { w: 6, head: 22 });
+WB.text('months', 720, 790, mo, { align: 'center', size: 46 });
+for (let k = 0; k < 7; k++) WB.line(260 + k * 150, 740, 260 + k * 150, 780, mo + 0.2 + k * 0.12, 0.12, { w: 5 });
+const ns = A('nothing');
+SC.dashRect(470, 570, 500, 130, ns - 0.3, 0.7, { w: 4, color: mu });
+WB.text('nothing to show', 720, 604, ns + 0.1, { align: 'center', size: 44, color: mu });
+// one risky night: a moon, then every difference at once
+const nt = A('night');
+WB.path('M1690 560 A60 60 0 1 0 1750 640 A46 46 0 1 1 1690 560', nt - 0.3, 0.5, { w: 6 });
+const ev = A('every difference');
+const BU = WB.group();
+[[1560, 640], [1690, 750], [1810, 650], [1580, 810], [1800, 810]].forEach(([x, y], k) => SC.warn(x, y, 0.7, ev - 0.1 + k * 0.18, { w: 5, parent: BU, color: k === 1 ? ac : 'var(--ink)' }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(80, 220, 650, 280, A('works,') + 0.3, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(180, 560, 1380, 240, A('show,') + 0.2, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  LV.setAttribute('transform', `rotate(${(-35 + 70 * prog(t, A('over') - 0.1, 0.5, 'outBack')).toFixed(1)} 1660 380)`);
+  const sh = prog(t, A('once.') - 0.1, 0.8, 'linear'), dx = Math.sin(sh * 40) * 8 * Math.sin(Math.PI * sh);
+  BU.setAttribute('transform', `translate(${dx.toFixed(1)} 0)`);
+} });
+</script></body></html>

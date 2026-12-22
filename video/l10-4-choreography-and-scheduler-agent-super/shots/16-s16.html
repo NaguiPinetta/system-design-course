@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: compensation. Three finished steps and a failed one; undoing the finished steps has a name; each
+// step needs a matching undo box; undo is rarely perfect (one cracks); good designs try not to need it (the undo
+// row fades behind a shield).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = 'var(--muted)', LN = L3.LN;
+S10.strip(0, 1, { hiAt: 0 });
+const F = SC.fader();
+const BY = 220, BH = 110, UY = 560, UH = 110;
+// four steps: three finished (ticks), embed failed (cross)
+LN.names.slice(0, 4).forEach((nm, i) => { WB.rect(LN.bx(i), BY, LN.bw, BH, 0.2 + i * 0.12, 0.35, { w: 7 });
+  WB.text(nm, LN.cx(i), BY + 26, 0.35 + i * 0.12, { align: 'center', size: 46, dur: 0.2 });
+  if (i < 3) DRAW.tick(LN.bx(i) + LN.bw - 10, BY - 4, A('finished') - 0.2 + i * 0.15, { w: 7 }); });
+[0, 1, 2].forEach((i) => WB.arrow(LN.bx(i) + LN.bw + 10, BY + BH / 2, LN.bx(i + 1) - 10, BY + BH / 2, 0.5 + i * 0.1, 0.25, { w: 5, head: 16 }));
+DRAW.cross(LN.bx(3) + LN.bw + 4, BY - 4, 24, 0.9, { w: 8 });
+// undoing: a long arrow back under the row
+SC.arc(LN.cx(3), BY + BH + 30, LN.cx(0), BY + BH + 30, 60, A('Undoing') - 0.1, 0.9, { w: 6 });
+// the name
+const cp = A('compensation');
+WB.text('compensation', 1600, 640, cp - 0.2, { align: 'center', size: 72, cps: 18 });
+WB.line(1370, 740, 1830, 736, cp + 0.6, 0.5, { w: 8, color: 'var(--accent)' });
+// each step needs a matching undo
+const UD = F.group(A('So') - 0.1, 0.25, 0.8);
+const mt = A('matching');
+[0, 1, 2].forEach((i) => { const t0 = A('Each') + i * 0.5;
+  SC.dashRect(LN.bx(i) + 10, UY, LN.bw - 20, UH, t0, 0.6, UD.o({ w: 5 }));
+  UD.text('undo', LN.cx(i), UY + 26, t0 + 0.4, { align: 'center', size: 44 });
+  WB.line(LN.cx(i), BY + BH + 10, LN.cx(i), UY - 10, mt - 0.2 + i * 0.1, 0.25, UD.o({ w: 4, color: mu })); });
+// rarely perfect: a crack through one undo, a question mark
+const rp = A('rarely');
+WB.poly([[LN.cx(1) - 70, UY - 6], [LN.cx(1) - 44, UY + 34], [LN.cx(1) - 66, UY + 62], [LN.cx(1) - 36, UY + UH + 8]], rp - 0.1, 0.4, UD.o({ w: 6, amp: 0.5 }));
+UD.text('?', LN.cx(1) + 70, UY - 96, A('perfect'), { align: 'center', size: 72, dur: 0.12 });
+// good designs try not to need it: a shield by the row
+const gd = A('good');
+L4.shield(1600, 420, 2.2, gd - 0.1, { w: 7 });
+DRAW.tick(1572, 410, A('need') - 0.2, { w: 8 });
+MARK.T = T; const MK = WB.group();
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+}});
+</script></body></html>

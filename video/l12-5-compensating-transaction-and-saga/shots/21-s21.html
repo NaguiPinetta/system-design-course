@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21: what sagas cost: an undo to write and test for every step, a state store, steps safe to repeat,
+// and a window where others can see the half-done state.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = 'var(--muted)', ac = 'var(--accent)';
+SC.coin(880, 110, 52, A('Because') - 0.1, { w: 7 });
+WB.text('the cost', 960, 74, A('cost') - 0.1, { size: 64 });
+WB.line(140, 210, 1780, 206, A('something.') - 0.2, 0.7, { w: 4, color: mu });
+WB.line(960, 240, 960, 850, A('something.') + 0.2, 0.6, { w: 4, color: mu });
+// an undo to write and test for every step
+const u0 = A('undo') - 0.3;
+S5.step(180, 300, 200, 90, ['step'], u0 - 0.2, { size: 42 });
+SC.dashArrow(390, 345, 470, 345, u0 + 0.2, 0.25, { w: 5, head: 14 });
+S5.undo(480, 300, 220, 90, ['undo'], u0 + 0.3, { size: 42 });
+WB.poly([[730, 380], [790, 310], [806, 324], [746, 394], [726, 400], [730, 380]], A('write') - 0.1, 0.4, { w: 5, amp: 0.4 });   // a pencil
+SC.tick(820, 380, A('test') - 0.1, { w: 7 });
+WB.text('for every step', 520, 430, A('every') - 0.2, { align: 'center', size: 46 });
+// a state store
+const ss = A('state') - 0.3, G = SC.grid(1060, 280, [150, 150, 150], 50, 2, ss, { w: 5 });
+[1, 2].forEach((j) => [0, 1, 2].forEach((i) => WB.line(G.cx(i) - 40, G.cy(j), G.cx(i) + 40, G.cy(j), ss + 0.6 + j * 0.1 + i * 0.05, 0.12, { w: 4, color: mu })));
+WB.text('a state store', 1285, 450, A('store.') - 0.1, { align: 'center', size: 46 });
+// steps that must be safe to repeat
+const sr = A('Steps') - 0.2, ag = WB.group();
+S5.step(200, 620, 220, 100, ['step'], sr, { size: 42 });
+SC.again(560, 670, 44, sr + 0.3, { parent: ag, w: 6, hl: 18 });
+SC.shield(740, 670, 1.2, A('safe') - 0.2, { w: 6 });
+SC.tick(718, 670, A('repeat.') - 0.1, { w: 6, s: 0.8 });
+WB.text('safe to repeat', 520, 770, A('safe') - 0.1, { align: 'center', size: 46 });
+// a window where others can see the half-done state
+const wn = A('window') - 0.3;
+WB.rect(1060, 600, 240, 200, wn, 0.5, { w: 7 });
+WB.line(1180, 600, 1180, 800, wn + 0.4, 0.2, { w: 5 }); WB.line(1060, 700, 1300, 700, wn + 0.5, 0.2, { w: 5 });
+SC.eye(1180, 700, 130, A('others') - 0.2, { w: 6 });
+WB.rect(1400, 650, 300, 100, A('half-done') - 0.4, 0.45, { w: 6 });
+WB.fill(1404, 654, 146, 92, A('half-done') - 0.1, 0.4, 'var(--tint)', { opacity: 0.5 });
+WB.text('half-done', 1550, 770, A('state.', 30) - 0.1, { align: 'center', size: 46 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1040, 580, 760, 260, A('state.', 30) + 0.4, { hold: 0.7, opacity: 0.3, parent: MK });
+S5.tints(MK, [[3.1, 140, 280, 800, 200], [4.6, 300, 420, 440, 80], [8.0, 180, 600, 700, 140], [9.4, 300, 750, 440, 80]]);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  SC.spin(ag, 560, 670, 360 * prog(t, A('repeat.') - 0.6, 1.2, 'inOutCubic')); } });
+</script></body></html>

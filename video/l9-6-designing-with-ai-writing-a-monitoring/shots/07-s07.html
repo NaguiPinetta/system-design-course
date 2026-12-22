@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: the reply, an alert list on a page. Five numbered rows (processor, memory, disk, queue length, the
+// slowest one percent of answers), each paging on-call (a pager); then thirty-one more, a crowd of small pagers,
+// and the pager column ringed: every one pages someone. s08 cuts from this board.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu, R = SC.RL;
+DRAW.doc(R.x, R.y, R.w, R.h, 0.1, { w: 6, lines: 0 });
+const row = (i, n, s, t0) => { const y = R.ry(i);
+  WB.circle(R.rx, y, 30, t0 - 0.2, 0.3, { w: 5 });
+  WB.text(n, R.rx, y - 30, t0, { align: 'center', size: 44, dur: 0.12 });
+  return WB.text(s, R.rx + 60, y - 32, t0 + 0.1, { size: 52, cps: 26 }); };
+const pageOn = (i, t0, label) => { const y = R.ry(i);
+  WB.arrow(1130, y, 1210, y, t0 - 0.1, 0.2, { w: 5, head: 16, color: mu });
+  SC.pager(1280, y, 0.8, t0, { w: 5, buzz: true });
+  if (label) WB.text('page on-call', 1372, y - 26, t0 + 0.2, { size: 42, color: mu }); };
+// alert one: processor above seventy-five percent, page on-call
+const a1 = A('one.', 0) - 0.2;
+row(0, '1', 'processor > 75%', a1);
+pageOn(0, A('page', 0) - 0.2, true);
+// two: memory, three: disk
+row(1, '2', 'memory', A('memory.') - 0.3);
+row(2, '3', 'disk', A('disk.') - 0.3);
+// four: queue length above a thousand, page
+const a4 = A('four,') - 0.2;
+row(3, '4', 'queue length > 1,000', a4);
+pageOn(3, A('page', 20) - 0.2, true);
+// five: the slowest one percent of answers above two seconds, page
+const a5 = A('five,') - 0.2;
+row(4, '5', 'slowest 1% of answers > 2 s', a5);
+pageOn(4, A('page', 30) - 0.2, true);
+// and thirty-one more
+const mo = A('thirty-one') - 0.3, y5 = R.ry(5) + 30;
+WB.text('… 31 more', R.rx - 20, y5 - 32, mo, { size: 52 });
+for (let k = 0; k < 14; k++) SC.pager(560 + k * 82, y5, 0.6, mo + 0.4 + k * 0.12, { w: 4 });
+// every one of them paging someone: pagers on memory and disk too, the pager column ringed
+const ev = A('every') - 0.2;
+[1, 2].forEach((i, k) => pageOn(i, ev + k * 0.3, false));
+WB.rect(1212, 108, 136, 540, A('paging') - 0.2, 0.6, { w: 7, color: 'var(--accent)', amp: 2 });
+MARK.T = T; const MK = WB.group(), H_ = MARK.hl;
+H_(R.x + 10, R.ry(1) - 46, R.w - 20, 210, A('three,') + 0.3, { hold: 0.6, opacity: 0.2, parent: MK });
+H_(R.x + 10, y5 - 50, R.w - 20, 100, A('more,') + 0.3, { hold: 0.6, opacity: 0.35, parent: MK });
+H_(1200, 100, 170, 760, A('someone.') + 0.2, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

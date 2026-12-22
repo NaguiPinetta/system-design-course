@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu; MARK.T = T;
+// Scene s12: a rule of thumb. Work varies a lot -> least connections; requests similar -> round robin; sticky
+// sessions -> avoid unless there is no choice; next lesson shows the way out.
+const NS = 'http://www.w3.org/2000/svg';
+WB.text('rule of thumb', 960, 50, 0.3, { align: 'center', size: 64, cps: 20 });
+WB.line(760, 130, 1160, 130, 0.9, 0.4, { w: 5, color: mu });
+const dots = (sizes, x0, y, t0) => { let x = x0; sizes.forEach((r, k) => { x += r + 10;
+  const el = SC.dot(WB.group(), r, r > 16 ? 'var(--ink)' : 'var(--muted)'); el.setAttribute('cx', x); el.setAttribute('cy', y); el.dataset.t = t0 + k * 0.12; x += r; }); };
+// row 1: work varies a lot -> least connections
+const r1 = A('Least'), wk = A('work');
+dots([10, 26, 12, 30, 10, 20], 150, 250, wk - 0.2);
+WB.text('work varies', 330, 300, A('varies') - 0.2, { align: 'center', size: 42, color: mu });
+WB.arrow(620, 250, 820, 250, A('lot') - 0.2, 0.35, { w: 6, head: 20 });
+SC.ruleIcon(2, 920, 250, 0.9, r1 - 0.3, { w: 6 });
+WB.text('least connections', 1000, 216, r1 - 0.1, { size: 56 });
+// row 2: requests similar -> round robin
+const r2 = A('Round'), sm = A('similar');
+dots([14, 14, 14, 14, 14, 14], 150, 450, sm - 0.5);
+WB.text('similar', 330, 500, sm - 0.2, { align: 'center', size: 42, color: mu });
+WB.arrow(620, 450, 820, 450, sm + 0.2, 0.35, { w: 6, head: 20 });
+SC.ruleIcon(0, 920, 450, 0.9, r2 - 0.3, { w: 6 });
+WB.text('round robin', 1000, 416, r2 - 0.1, { size: 56 });
+// row 3: sticky sessions -> avoid
+const av = A('avoid'), st = A('sticky');
+SC.ruleIcon(3, 920, 650, 0.9, st - 0.3, { w: 6, color: mu });
+WB.text('sticky sessions', 1000, 616, st - 0.1, { size: 56, color: mu });
+WB.line(990, 650, 1400, 650, av + 0.9, 0.5, { w: 8, color: 'var(--accent)' });
+WB.text('avoid', 330, 616, av - 0.1, { align: 'center', size: 56 });
+WB.text('unless no choice', 1660, 630, A('choice') - 0.6, { align: 'center', size: 40, color: mu });
+WB.arrow(620, 650, 820, 650, av + 0.3, 0.35, { w: 6, head: 20 });
+// next lesson: the way out (a door, an arrow out)
+const nx = A('Next');
+WB.rect(1440, 740, 70, 130, nx - 0.2, 0.4, { w: 6 }); WB.circle(1496, 808, 5, nx + 0.1, 0.1, { w: 5 });
+WB.arrow(1540, 806, 1650, 806, A('way') - 0.2, 0.3, { w: 6, head: 18 });
+WB.text('next lesson', 1260, 770, A('lesson') - 0.2, { align: 'center', size: 44 });
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['really',null,1500,620,320,70],['usual',null,1120,740,400,140],['rule',null,740,40,440,100],['Least',null,880,200,700,100],['work',null,140,210,380,120],['lot',null,600,220,240,60],['Round',null,880,400,520,100],['similar',null,140,410,380,120],['avoid',null,260,600,140,100],['sticky',null,880,600,560,100],['unless',null,1500,620,320,70],['choice',null,1500,620,320,70],['Next',null,1120,740,400,140],['way',null,1430,740,240,140]]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.marksRender(t, T);
+  document.querySelectorAll('circle[data-t]').forEach((el) => (el.style.opacity = prog(t, +el.dataset.t, 0.2)));
+}});
+
+</script></body></html>

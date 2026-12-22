@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s10: the chat-tool bot. Short plain-text answers, at most three links; a reply expected within about three
+// seconds, so the bot backend says "looking that up" at once and posts the answer when ready (the asynchronous
+// reply of module ten); chat-tool user names become company identities before the permission check.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(1010);
+const T = NARR.words('s10').duration, mu = 'var(--muted)';
+function robo(x, y, s, t0, o = {}) {
+  WB.rect(x - 24 * s, y - 18 * s, 48 * s, 36 * s, t0, 0.25, { w: 5, ...o });
+  WB.circle(x - 10 * s, y - 2 * s, 4 * s, t0 + 0.2, 0.08, { w: 4, amp: 0.3, ...o }); WB.circle(x + 10 * s, y - 2 * s, 4 * s, t0 + 0.22, 0.08, { w: 4, amp: 0.3, ...o });
+  WB.line(x, y - 18 * s, x, y - 30 * s, t0 + 0.25, 0.08, { w: 4, ...o });
+}
+// the chat tool
+const c0 = 0.2;
+WB.rect(100, 90, 760, 750, c0, 0.9, { w: 7 });
+WB.line(100, 160, 860, 160, c0 + 0.7, 0.3, { w: 5 });
+WB.line(250, 160, 250, 840, c0 + 0.9, 0.3, { w: 5 });
+robo(175, 240, 1.3, A('bot') - 0.2);
+WB.text('chat tool', 480, 98, A('chat', 6) - 0.2, { align: 'center', size: 44 });
+const tm = A("team's") - 0.2;
+[330, 380, 430].forEach((y, k) => WB.line(130, y, 220 - k * 15, y, tm + k * 0.1, 0.15, { w: 4, color: mu }));
+WB.circle(300, 225, 22, tm + 0.3, 0.25, { w: 5, amp: 0.6 });
+[0, 1].forEach((k) => WB.line(340, 212 + k * 30, 760 - k * 160, 212 + k * 30, tm + 0.5 + k * 0.15, 0.2, { w: 5, color: mu }));
+// short, plain-text answer, three links at most
+const sa = A('Short,') - 0.2;
+robo(300, 510, 1.1, sa);
+[0, 1].forEach((k) => WB.line(340, 496 + k * 34, 700 - k * 130, 496 + k * 34, sa + 0.4 + k * ((A('answers.') - sa) / 2), 0.25, { w: 6 }));
+const lk = A('Three') - 0.1;
+[0, 1, 2].forEach((k) => { SC.link(360, 600 + k * 52, 0.8, lk + k * 0.2, { w: 4 }); WB.line(395, 610 + k * 52, 620 - k * 40, 610 + k * 52, lk + 0.2 + k * 0.2, 0.2, { w: 5, color: 'var(--accent)' }); });
+// the chat tool expects a reply within a few seconds: say three
+const ex = A('expects') - 0.3;
+const hand = SC.stopwatch(1060, 220, 80, ex, { w: 7 });
+WB.text('a few seconds', 1350, 140, A('few') - 0.2, { size: 46, color: mu });
+WB.text('3 s', 1350, 200, A('three.', 20) - 0.1, { size: 72 });
+// the bot backend replies at once, then posts the full answer when ready
+const bb = A('backend') - 0.3;
+WB.rect(1000, 390, 420, 130, bb, 0.5, { w: 7 });
+WB.text('bot backend', 1210, 420, bb + 0.3, { align: 'center', size: 48 });
+const lu = A('looking') - 0.4;
+WB.arrow(990, 430, 870, 410, lu, 0.3, { w: 5, head: 18 });
+robo(300, 400, 1.1, lu + 0.2);
+WB.text('looking that up…', 340, 372, lu + 0.4, { size: 40, color: mu });
+const gr = SC.gear(1500, 455, 44, A('straight') + 0.2, { w: 6 });
+const pf = A('posts') - 0.2;
+WB.arrow(990, 490, 870, 560, pf, 0.35, { w: 5, head: 18 });
+WB.text('async reply · module 10', 1210, 560, A('asynchronous') - 0.1, { align: 'center', size: 40, color: mu });
+// chat-tool user name -> company identity -> permission check
+const un = A('names') - 0.6;
+WB.rect(960, 700, 210, 76, un, 0.4, { w: 6 });
+WB.text('@name', 1065, 712, un + 0.3, { align: 'center', size: 40 });
+const id = A('company') - 0.3;
+WB.arrow(1180, 738, 1270, 738, id - 0.1, 0.25, { w: 5, head: 16 });
+WB.rect(1290, 690, 200, 100, id, 0.4, { w: 6 }); WB.rect(1306, 708, 52, 64, id + 0.3, 0.25, { w: 4 });
+[0, 1].forEach((k) => WB.line(1372, 724 + k * 26, 1470 - k * 30, 724 + k * 26, id + 0.45 + k * 0.1, 0.12, { w: 4, color: mu }));
+WB.text('identity', 1390, 796, id + 0.4, { align: 'center', size: 38, color: mu });
+const pc = A('permission') - 0.4;
+WB.arrow(1505, 738, 1595, 738, pc - 0.1, 0.25, { w: 5, head: 16 });
+SC.padlock(1670, 744, 1.1, pc, { w: 6 });
+WB.text('permission check', 1670, 796, pc + 0.5, { align: 'center', size: 38, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(270, 470, 560, 230, A('most.') + 0.2, { hold: 0.4, opacity: 0.2, parent: MK });
+MARK.hl(270, 540, 560, 160, A('ready.') - 0.2, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(950, 680, 860, 160, A('check.') + 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+// holds
+[[A('bot') + 0.4, 110, 170, 130, 140, 0.4], [A("team's") + 0.6, 270, 190, 560, 80, 0.35], [A('Short,') + 0.3, 270, 470, 560, 90, 0.3],
+ [A('plain-text') + 0.6, 270, 470, 560, 90, 0.3], [A('Three') + 0.6, 330, 580, 330, 170, 0.35], [A('reply') + 0.3, 970, 120, 180, 200, 0.4],
+ [A('Say') + 0.1, 1340, 200, 200, 90, 0.45], [A('backend') + 0.6, 1000, 390, 420, 130, 0.35], [A('away,') + 0.2, 270, 370, 560, 60, 0.4],
+ [A('asynchronous') + 0.3, 1010, 560, 400, 60, 0.45], [A('module') + 0.3, 860, 390, 140, 190, 0.45], [A('also') + 0.1, 1000, 390, 420, 130, 0.35],
+ [A('names') + 0.1, 960, 700, 210, 76, 0.45], [A('identities,') + 0.2, 1290, 690, 200, 100, 0.45], [A('permission') + 0.4, 1600, 680, 140, 130, 0.45]
+].forEach(([t0, x, y, w, h, op]) => MARK.hl(x, y, w, h, t0, { hold: 0.3, opacity: op, parent: MK }));
+MARK.hl(110, 100, 740, 730, A('chat', 15) + 0.1, { hold: 0.3, opacity: 0.12, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  hand.setAttribute('transform', `rotate(${(270 * prog(t, A('reply') - 0.2, A('three.', 20) - A('reply') + 0.2, 'linear')).toFixed(1)} 1060 220)`);
+} });
+</script></body></html>

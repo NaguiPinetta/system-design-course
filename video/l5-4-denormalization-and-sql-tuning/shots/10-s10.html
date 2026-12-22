@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: what a developer looks for in a plan: a scan where an index was expected; estimates far from the
+// real numbers (an out-of-date picture); a join that rereads one table for every row of another.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu;
+// the plan, and a developer looking at it
+WB.rect(90, 240, 280, 380, 0.2, 0.5, { w: 6 });
+WB.text('plan', 230, 256, 0.5, { align: 'center', size: 50 });
+[0, 1, 2].forEach((k) => { const y = 380 + k * 70; WB.circle(130, y, 9, 0.7 + k * 0.15, 0.12, { w: 5 });
+  WB.line(158, y, k === 2 ? 280 : 330, y, 0.75 + k * 0.15, 0.2, { w: 4, color: mu }); });
+const dv = A('developer');
+SC.magnifier(250, 520, 52, dv - 0.3, { w: 7 });
+WB.text('looks for', 230, 680, A('looks') - 0.1, { align: 'center', size: 44, color: mu });
+// three cards
+const X = [470, 940, 1410], CW = 430;
+const card = (k, label, t0) => { WB.rect(X[k], 180, CW, 640, t0 - 0.3, 0.5, { w: 5 });
+  WB.text(label, X[k] + CW / 2, 196, t0, { align: 'center', size: 46 }); };
+// 1 a scan on a big table where an index was expected
+const sc = A('scan');
+card(0, 'scan', sc);
+const bx = X[0] + 60;
+WB.rect(bx, 290, 160, 460, A('big') - 0.3, 0.5, { w: 6 });
+for (let k = 1; k < 10; k++) WB.line(bx, 290 + k * 46, bx + 160, 290 + k * 46, A('big') + k * 0.04, 0.1, { w: 3, color: mu });
+const sbar = SC.glow(bx + 3, 293, 154, 42, WB.group(), 3);
+const ex = A('expected.');
+SC.dashLine(bx + 220, 400, bx + 320, 400, A('index') - 0.3, 0.3, { w: 4 }); SC.dashLine(bx + 320, 400, bx + 320, 540, A('index') - 0.1, 0.3, { w: 4 });
+SC.dashLine(bx + 320, 540, bx + 220, 540, A('index') + 0.1, 0.3, { w: 4 }); SC.dashLine(bx + 220, 540, bx + 220, 400, A('index') + 0.3, 0.3, { w: 4 });
+WB.text('index?', bx + 270, 560, ex - 0.3, { align: 'center', size: 40, color: mu });
+// 2 estimates that are way off: an out-of-date picture
+const es = A('Estimates');
+card(1, 'estimates', es);
+const c1 = X[1] + 40;
+WB.text('estimate', c1 + 70, 300, es + 0.3, { align: 'center', size: 40, color: mu });
+WB.rect(c1 + 30, 480, 80, 60, es + 0.5, 0.3, { w: 6 });
+WB.text('real', c1 + 260, 300, A('way') - 0.2, { align: 'center', size: 40, color: mu });
+WB.rect(c1 + 220, 360, 80, 180, A('way') - 0.1, 0.4, { w: 6 });
+const rbar = SC.glow(c1 + 224, 364, 72, 172, WB.group(), 3);
+DRAW.cross(c1 + 165, 450, 26, A('off,') - 0.1, { w: 7, color: 'var(--accent)' });
+// the out-of-date picture: a framed photo with a calendar page
+const pi = A('picture');
+WB.rect(c1 + 30, 600, 230, 180, A('out-of-date') - 0.3, 0.5, { w: 6 });
+WB.rect(c1 + 50, 620, 190, 140, A('out-of-date') + 0.1, 0.4, { w: 3, color: mu });
+DRAW.clock(c1 + 145, 690, 46, pi - 0.1, { w: 5 });
+WB.text('old', c1 + 280, 660, A('data.') - 0.2, { size: 40, color: mu });
+// 3 a join that rereads one table for every row of another
+const jo = A('join');
+card(2, 'join', jo);
+const lx = X[2] + 30, rx = X[2] + 215;
+WB.rect(lx, 320, 140, 300, jo + 0.1, 0.4, { w: 6 });
+for (let k = 1; k < 5; k++) WB.line(lx, 320 + k * 60, lx + 140, 320 + k * 60, jo + 0.3 + k * 0.05, 0.1, { w: 3, color: mu });
+WB.rect(rx, 320, 140, 300, jo + 0.3, 0.4, { w: 6 });
+for (let k = 1; k < 5; k++) WB.line(rx, 320 + k * 60, rx + 140, 320 + k * 60, jo + 0.5 + k * 0.05, 0.1, { w: 3, color: mu });
+const rr = A('rereads');
+const rowG = SC.glow(lx + 3, 323, 134, 54, WB.group(), 3), allG = SC.glow(rx + 3, 323, 134, 294, WB.group(), 3);
+const LOOP = WB.group();
+WB.arrow(lx + 150, 350, rx - 10, 350, rr, 0.3, { w: 5, head: 16, parent: LOOP });
+WB.path(`M${rx + 150} 340 C ${rx + 210} 380 ${rx + 210} 560 ${rx + 150} 600`, rr + 0.3, 0.4, { w: 5 });
+WB.text('every row', X[2] + CW / 2, 680, A('every') - 0.1, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(90, 240, 280, 380, A('looks') - 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(c1 + 30, 600, 230, 180, A('picture') - 0.4, { hold: 0.8, opacity: 0.45, parent: MK });
+MARK.hl(90, 240, 280, 380, A('read') - 0.1, { hold: 0.8, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // card 1: the scan bar walks down the big table
+  const p1 = (t - (sc + 0.4)) / 0.25, i1 = Math.max(0, Math.floor(p1)) % 10;
+  sbar.setAttribute('y', 293 + i1 * 46); sbar.style.opacity = 0.45 * prog(t, sc + 0.2, 0.3) * (1 - prog(t, es - 0.2, 0.4));
+  rbar.style.opacity = 0.4 * prog(t, A('way'), 0.4);
+  // card 3: for each left row, the whole right table lights up
+  const p3 = (t - rr) / 0.8, i3 = Math.max(0, Math.floor(p3)) % 5, on = prog(t, rr, 0.3);
+  rowG.setAttribute('y', 323 + i3 * 60); rowG.style.opacity = 0.45 * on;
+  allG.style.opacity = 0.35 * on * (0.4 + 0.6 * Math.sin(Math.PI * (((p3 % 1) + 1) % 1)));
+  LOOP.setAttribute('transform', `translate(0 ${(i3 * 60 * on).toFixed(1)})`);
+}});
+</script></body></html>

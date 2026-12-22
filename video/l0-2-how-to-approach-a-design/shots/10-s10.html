@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l02.js"></script><script>
+// Scene s10: the handbook example (made-up numbers): the team, the handbook, and its requirements.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = 'var(--muted)';
+const S = L2.strip(0.2, { gap: 0.12 }); L2.hl(S[0], A('requirements:') - 0.1); L2.tickBox(S[0], A('scope.') + 0.5);
+// the example, with made-up numbers
+const H = L2.layer();
+H.text('example', 560, 300, A('example,') - 0.2, { align: 'center', size: 80 });
+H.text('made-up numbers', 560, 420, A('made-up') - 0.1, { align: 'center', size: 52, color: mu });
+WB.line(370, 492, 750, 488, A('numbers.') + 0.1, 0.5, H.o({ w: 7, color: 'var(--accent)' }));
+WB.fill(330, 290, 460, 220, A('numbers.') - 0.2, 0.5, 'var(--tint)', { opacity: 0.3, parent: H.g });
+const tag = WB.text('example · made-up numbers', 1500, 188, A('requirements:') + 0.2, { align: 'center', size: 36, color: mu });
+// the team and the staff handbook (they stay for the next scene)
+const tm = A('team') - 0.3;
+[1180, 1270, 1360].forEach((x, k) => L2.person(x, 720, 0.8, tm + k * 0.15, {}));
+const hb = A('“ask') - 0.2;
+L2.bubble(1090, 300, 360, 110, 1260, 540, hb, { w: 5 });
+WB.text('ask the handbook', 1270, 326, hb + 0.4, { align: 'center', size: 40 });
+L2.book(1640, 420, 300, 190, A('staff') - 0.4, {});
+WB.text('staff handbook', 1640, 630, A('handbook.', 18) - 0.1, { align: 'center', size: 44 });
+// their requirements
+const R = L2.layer(), o = R.o, X = 270, TX = 360, Y = [300, 415, 530, 645, 760];
+const rq = [A('ask', 20), A('within'), A('Handbook changes'), A('Staff only'), A('Other')];
+[A('question,'), A('seconds.'), A('within', 38), A('only.'), A('scope.')].forEach((t0, k) => WB.fill(X - 70, Y[k] - 44, 850, 88, t0 - 0.2, 0.5, 'var(--tint)', { opacity: 0.3, parent: R.g }));
+R.text('?', X - 30, Y[0] - 34, rq[0] - 0.3, { align: 'center', size: 56, dur: 0.15 });
+WB.rect(X - 4, Y[0] - 30, 54, 64, rq[0] + 0.3, 0.3, o({ w: 4 }));
+R.text('“ ”', X + 23, Y[0] - 30, A('quotes') - 0.1, { align: 'center', size: 44, dur: 0.15 });
+R.text('answer quotes the right section', TX + 30, Y[0] - 30, A('quotes') - 0.2, { size: 48, cps: 26 });
+DRAW.clock(X + 10, Y[1], 32, rq[1] - 0.3, { parent: R.g, w: 5 });
+R.text('within 10 s', TX + 30, Y[1] - 30, A('ten') - 0.2, { size: 48 });
+L2.calendar(X - 24, Y[2] - 30, 68, 60, rq[2] - 0.3, { parent: R.g, w: 5 });
+R.text('changes visible within a day', TX + 30, Y[2] - 30, A('changes') - 0.1, { size: 48, cps: 26 });
+L2.lock(X + 10, Y[3] - 6, 0.75, rq[3] - 0.3, { parent: R.g, w: 5 });
+R.text('staff only', TX + 30, Y[3] - 30, rq[3] - 0.1, { size: 48 });
+DRAW.docs(X - 24, Y[4] - 26, 46, 56, 2, rq[4] - 0.4, { parent: R.g, w: 4 });
+DRAW.cross(X + 10, Y[4], 26, A('out') - 0.1, { parent: R.g, w: 6 });
+R.text('other docs: out of scope', TX + 30, Y[4] - 30, A('documents') - 0.1, { size: 48, cps: 26 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  L2.focus(S, 0, t, A('requirements:') - 0.1);
+  H.set(1 - prog(t, A('requirements:') - 0.5, 0.5, 'inOutCubic'));
+  R.set(1 - prog(t, T - 0.95, 0.5, 'inOutCubic'));
+}});
+</script></body></html>

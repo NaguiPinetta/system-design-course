@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s19: treat the AI's notes like a well-read newcomer's: good at what's missing, weak on judgement and facts it was
+// never given; remove what can't point to a line; read its fine rows hardest; never copy its severities.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(119);
+const T = NARR.words('s19').duration, mu = SC.mu, ac = SC.ac, F = SC.fader();
+const tOut = A('Remove') - 0.6;
+const PA = F.group(tOut, 0, 0.5);
+// a well-read newcomer
+SC.robot(220, 520, A('treat') - 0.3, { s: 1.15, parent: PA.g });
+[0, 1, 2].forEach((k) => WB.rect(330, 470 - k * 34, 150 - k * 14, 30, A('well-read') - 0.2 + k * 0.12, 0.2, PA.o({ w: 5 })));
+PA.text('well-read newcomer', 260, 560, A('newcomer.') - 0.3, { align: 'center', size: 44 });
+WB.line(560, 120, 560, 820, A('Good') - 0.3, 0.4, PA.o({ w: 3, color: mu }));
+// good at what's missing
+PA.text('good at: missing', 880, 110, A('Good') - 0.1, { align: 'center', size: 50 });
+const tc = A('call'), tr = A('requirement');
+WB.rect(620, 290, 140, 90, tc - 0.3, 0.3, PA.o({ w: 6 })); WB.rect(900, 290, 140, 90, tc - 0.1, 0.3, PA.o({ w: 6 }));
+WB.arrow(770, 335, 890, 335, tc + 0.1, 0.3, PA.o({ w: 5, head: 16 }));
+DRAW.clock(1120, 330, 40, A('timeout.') - 0.3, PA.o({ w: 5 })); SC.cross(1120, 330, 44, A('timeout.') + 0.1, PA.o({ w: 7 }));
+PA.text('no timeout', 880, 400, A('timeout.') - 0.1, { align: 'center', size: 42 });
+DRAW.doc(700, 520, 120, 160, tr - 0.3, PA.o({ w: 5, lines: 2 }));
+WB.rect(880, 560, 120, 80, A('number.') - 0.4, 0.3, PA.o({ w: 5 }));
+PA.text('?', 940, 556, A('number.') - 0.1, { align: 'center', size: 64 });
+PA.text('no number', 880, 700, A('number.'), { align: 'center', size: 42 });
+// weak on judgement and missing facts
+WB.line(1260, 120, 1260, 820, A('Weak') - 0.3, 0.4, PA.o({ w: 3, color: mu }));
+PA.text('weak on', 1560, 110, A('Weak') - 0.1, { align: 'center', size: 50 });
+const tj = A('judgement,');
+WB.poly([[1520, 420], [1560, 360], [1600, 420]], tj - 0.3, 0.3, PA.o({ closed: true, w: 6 }));
+WB.line(1430, 330, 1690, 350, tj - 0.1, 0.3, PA.o({ w: 7 }));
+WB.circle(1440, 310, 22, tj + 0.1, 0.2, PA.o({ w: 5 })); WB.circle(1680, 330, 22, tj + 0.2, 0.2, PA.o({ w: 5 }));
+PA.text('judgement', 1560, 440, tj, { align: 'center', size: 42 });
+const tf = A('facts');
+DRAW.doc(1500, 520, 120, 160, tf - 0.3, PA.o({ w: 5, lines: 0 }));
+[0, 1].forEach((k) => SC.dashLine(1520, 580 + k * 40, 1600, 580 + k * 40, tf + k * 0.15, 0.3, PA.o({ w: 4, color: mu })));
+PA.text('facts never given', 1560, 700, A('given.') - 0.2, { align: 'center', size: 42 });
+// phase B: the reply table, cleaned and read
+const PB = F.group();
+const cols = [['checklist row', 480], ['mark', 380], ['quoted line', 620]], t0 = tOut + 0.3;
+const tb = SC.table(200, 120, cols, 3, 90, t0, { w: 6, size: 42, d: 0.5, parent: PB.g });
+tb.els.forEach((el) => PB.k(el));
+const RY = [0, 1, 2].map((k) => tb.y + tb.rh * (k + 1.5));
+const MKS = ['fine', 'at risk', 'fine'];
+RY.forEach((y, k) => { WB.line(tb.x + 40, y, tb.x + (k === 1 ? 330 : 420), y, t0 + 0.3 + k * 0.1, 0.2, PB.o({ w: 5 }));
+  PB.text(MKS[k], tb.cx[1] + 190, y - 26, t0 + 0.4 + k * 0.1, { align: 'center', size: 42, dur: 0.2 });
+  if (k !== 1) { PB.text('“', tb.cx[2] + 30, y - 36, t0 + 0.5, { size: 64, dur: 0.1 });
+    WB.line(tb.cx[2] + 80, y, tb.cx[2] + 460, y, t0 + 0.5 + k * 0.1, 0.25, PB.o({ w: 4, color: mu }));
+    PB.text('”', tb.cx[2] + 480, y - 36, t0 + 0.7, { size: 64, dur: 0.1 }); } });
+// remove anything that can't point to a line
+const tl = A('line.');
+SC.dashLine(tb.cx[2] + 80, RY[1], tb.cx[2] + 460, RY[1], A('point') - 0.3, 0.4, { w: 4, color: mu, parent: PB.g });
+WB.line(tb.x + 20, RY[1], tb.x + tb.W - 20, RY[1], tl - 0.1, 0.5, PB.o({ w: 8, color: ac }));
+// read its fine rows hardest
+const tfi = A('fine', 42);
+SC.magnifier(tb.cx[1] + 330, RY[0] - 4, 34, tfi - 0.3, PB.o({ w: 6 }));
+SC.magnifier(tb.cx[1] + 330, RY[2] - 4, 34, tfi, PB.o({ w: 6 }));
+PB.text('?', 1750, RY[0] - 40, A('misses') - 0.1, { size: 70 });
+PB.text('?', 1750, RY[2] - 40, A('hide.') - 0.1, { size: 70 });
+// never copy its severities: people set severity
+const tsv = A('severities.');
+SC.arc(800, 500, 640, 640, 20, A('copy') - 0.2, 0.4, PB.o({ w: 5 }));
+SC.card(420, 660, 220, 80, A('its', 55) - 0.2, { w: 6, parent: PB.g });
+PB.text('severity', 530, 672, A('its', 55), { align: 'center', size: 42, color: mu });
+SC.cross(530, 700, 70, tsv + 0.1, PB.o({ w: 8 }));
+const tp = A('People');
+SC.person(1150, 860, tp - 0.3, { s: 0.9, parent: PB.g });
+SC.card(1260, 660, 260, 80, tp, { w: 6, parent: PB.g });
+PB.text('severity', 1390, 672, A('set') - 0.1, { align: 'center', size: 42 });
+SC.tick(1540, 700, A('severity.') + 0.2, { w: 8 });
+MARK.T = T; const MK = WB.group();
+SC.tint(120, 250, 400, 330, A('notes') + 0.3, MK);
+SC.tint(580, 90, 620, 90, A('missing.') + 0.3, MK);
+SC.tint(600, 270, 600, 150, A('timeout.') + 0.5, MK);
+SC.tint(680, 500, 380, 240, A('number.') + 0.4, MK);
+SC.tint(tb.cx[1] + 4, tb.y + tb.rh * 3 + 4, 372, tb.rh - 8, A('hide.') + 0.3, MK);
+MARK.hl(tb.cx[1] + 4, tb.y + tb.rh + 4, 372, tb.rh - 8, tfi + 0.4, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(1140, 640, 460, 230, A('severity.') + 0.7, { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

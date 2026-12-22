@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: in our pipeline. The old keyword search at /search; the new hybrid retrieval (vector + keyword).
+// A routing layer at /search sends everything to the old service; the wiki is indexed in the new system, wiki
+// searches go to both (a grey shadow copy), people see the old results, the two are compared for a week (same
+// permission filtering: a padlock on both); the wiki route switches, then tickets, then files. After a month
+// with no traffic the old search goes, and the date goes in the decision log.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(109);
+const T = NARR.words('s09').duration, mu = SC.mu, ac = 'var(--accent)', BD = SC.BD;
+const F = SC.fader(), G = F.group(Infinity);
+const ok = A('the old keyword'), nd = A('The new design'), rl = A('routing'), ev = A('everything');
+const ix = A('index'), bo = A('both,'), swW = A('switch') + 0.2, swT = A('Then tickets.') + 0.3, swF = A('Then files.') + 0.3;
+const H = SC.board({ callers: 0.4, old: ok, addr: A('slash search', 0) - 0.1, router: rl - 0.2, rows: [rl + 0.3, rl + 0.6, rl + 0.9],
+  arrowsOld: [ev - 0.1, ev + 0.1, ev + 0.3], new: nd - 0.1, pieces: [ix, swT - 0.6, swF - 0.6], arrowsNew: [bo, swT, swF] },
+  { G, addr: '/search', addrSize: 42, names: ['wiki', 'tickets', 'files'], oldLabel: 'keyword search', newLabel: 'hybrid retrieval' });
+G.text('vector + keyword', BD.nx + 280, BD.ny + 70, A('vector') - 0.1, { align: 'center', size: 36, color: mu });
+// the routes: wiki goes to both from "both", then to new; tickets and files later
+const sw = [[[swW, 1]], [[swT, 1]], [[swF, 1]]];
+const TOK = WB.group();
+const flow = SC.stream({ parent: TOK, t0: ev, t1: T, every: 0.42, kinds: [0, 1, 2],
+  dest: (k, t) => (SC.routeState(sw[k], t) > 0.5 ? 1 : (k === 0 && t > bo + 0.3 ? 2 : 0)) });
+// people see the old results
+const R = F.group(swW - 0.3), sh = A('show');
+WB.path('M1240 800 Q760 905 300 700', sh - 0.2, 0.7, R.o({ w: 5, color: mu }));
+WB.poly([[318, 720], [300, 700], [326, 696]], sh + 0.5, 0.12, R.o({ w: 5, color: mu }));
+R.text('old results', 760, 742, sh, { align: 'center', size: 40, color: mu });
+// compare quietly for a week: a balance between the two systems, levelling when the new one is as good
+const cp = A('compare'), BX = 1560, BY = 480;
+const SCL = F.group(A('Then tickets.'));
+WB.poly([[BX - 30, BY + 80], [BX, BY + 20], [BX + 30, BY + 80]], cp - 0.2, 0.3, SCL.o({ w: 6, closed: true }));
+const beam = WB.group(); SCL.g.appendChild(beam);
+WB.line(BX - 120, BY + 20, BX + 120, BY + 20, cp, 0.3, { w: 6, parent: beam });
+[-120, 120].forEach((dx, k) => WB.path(`M${BX + dx - 34} ${BY + 46} Q${BX + dx} ${BY + 76} ${BX + dx + 34} ${BY + 46} Z`, cp + 0.2 + k * 0.1, 0.25, { w: 5, parent: beam }));
+SCL.text('a week', 1340, BY + 10, A('week.') - 0.2, { align: 'center', size: 42 });
+const ag = A('as good');
+SCL.text('=', BX, 424, ag, { align: 'center', size: 48 });
+// the same permission filtering
+const pf = A('permission');
+SC.lock(1755, BD.ny + 26, 0.8, pf - 0.1, { w: 5, parent: G.g }); SC.lock(1755, BD.oy + 26, 0.8, pf + 0.1, { w: 5, parent: G.g });
+// a month with no traffic, then it goes
+const mo = A('month,');
+const mtx = G.text('a month', 1640, BD.oy + 90, mo - 0.2, { align: 'center', size: 42, color: mu });
+const gone = A('goes.');
+// the decision log
+const dl = A('decision');
+SC.book(500, 755, 110, 100, A('date') - 0.3, { w: 6 });
+WB.text('decision log', 640, 750, dl - 0.1, { size: 42 });
+WB.text('date', 640, 806, A('written') - 0.1, { size: 38, color: mu });
+WB.line(720, 840, 860, 840, A('written') + 0.2, 0.4, { w: 4, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(BD.nx, BD.ny, BD.nw, BD.nh, ix + 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(BD.rx, BD.rows[0] - 50, 800, 100, swW - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(BD.rx, BD.rows[1] - 50, 800, 100, swT - 0.1, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(BD.rx, BD.rows[2] - 50, 800, 100, swF - 0.1, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(BD.ox, BD.oy, BD.ow, BD.oh, A('slash search', 0) + 0.6, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(BD.nx - 10, BD.ny - 5, 580, 260, A('plus') - 0.1, { hold: 0.7, opacity: 0.43, parent: MK });   // vector plus keyword
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  sw.forEach((s, k) => { const v = SC.routeState(s, t); SC.setRoute(H, k, v); H.oldShapes[k].style.opacity = 1 - 0.7 * v; });
+  // wiki during the shadow comparison: old arrow full, new arrow half (a copy)
+  const sb = prog(t, bo, 0.4) * (1 - SC.routeState(sw[0], t));
+  H.aOld[0].style.opacity = 1 - SC.routeState(sw[0], t); H.aNew[0].style.opacity = Math.max(SC.routeState(sw[0], t), 0.45 * sb);
+  F.apply(t); flow(t);
+  const g = prog(t, gone - 0.2, 0.8);
+  H.oldG.style.opacity = 1 - 0.85 * g; [H.oldLabel, mtx].forEach((e) => (e.style.opacity = 1 - 0.85 * g));
+  const rk = Math.sin((t - cp) * 2.2) * 7 * prog(t, cp + 0.4, 0.4) * (1 - prog(t, ag - 0.2, 0.6));
+  beam.setAttribute('transform', `rotate(${rk.toFixed(2)} ${BX} ${BY + 20})`);
+} });
+</script></body></html>

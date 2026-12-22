@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: one machine answers only so many reads per second; add replicas with a full copy and send reads to
+// them: two replicas, roughly three times the reading capacity. That is a read replica.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu, F = SC.fader();
+const PX = 700, PY = 340, PW = 260, PH = 140, RX = 1200, RY = [120, 590], RW = 220, RH = 110, QX = 1720, QY = [330, 575, 820];
+// one database machine
+const L0 = F.group(A('replicas,', 0) - 0.2, 0, 0.4);
+const Pd = SC.dbL(PX, PY, PW, PH, null, 0.3, { w: 7 });
+L0.text('database', PX, PY + PH + 44, 0.8, { align: 'center', size: 40 });
+WB.text('primary', PX, PY + PH + 44, A('replicas,', 0) + 0.1, { align: 'center', size: 40 });
+const tg = WB.group(), inP = SC.KINDS.map((k) => SC.token(k, 17, tg));
+// the readers and their reads
+const rq = A('can') - 0.3;
+QY.forEach((y, i) => DRAW.person(QX, y, rq + i * 0.2, { s: 0.68, w: 6 }));
+const outA = PX + PW / 2 + 14, mid = PY + 80;
+const PA = F.group(A('send') + 0.4, 0, 0.5);
+QY.forEach((y, i) => WB.arrow(outA, mid, QX - 70, y - 70, A('answer') - 0.2 + i * 0.12, 0.4, i === 1 ? { w: 4, head: 16, color: mu } : PA.o({ w: 4, head: 16, color: mu })));
+// so many reads per second: a gauge that climbs to the top
+const gg = A('many') - 0.4;
+const needle = DRAW.gauge(250, 260, 90, gg, { w: 6 });
+WB.text('reads per second', 250, 282, A('per') - 0.2, { align: 'center', size: 36, color: mu });
+// reading capacity: a stack of blocks (one per machine)
+const BX = 140, BW = 200, BH = 88, BB = 840;
+const blk = (k, t0) => { WB.rect(BX, BB - (k + 1) * BH, BW, BH, t0, 0.35, { w: 6 });
+  WB.fill(BX + 4, BB - (k + 1) * BH + 4, BW - 8, BH - 8, t0 + 0.3, 0.3, 'var(--tint)', { opacity: 0.4 }); };
+blk(0, A('second.') - 0.2);
+// add replicas, each with a full copy
+const ad = A('add') - 0.2;
+RY.forEach((y, i) => WB.arrow(outA, PY + 60, RX - RW / 2 - 14, y + 60, ad + i * 0.15, 0.4, { w: 5, head: 18 }));
+const R = RY.map((y, i) => SC.dbL(RX, y, RW, RH, null, ad + 0.3 + i * 0.25, { w: 6 }));
+const RLg = F.group(A('called') - 0.2, 0, 0.3);
+RY.forEach((y, i) => RLg.text('replica', RX, y + RH + 40, ad + 0.8 + i * 0.25, { align: 'center', size: 40 }));
+const fc = A('full') - 0.4, inR = RY.map(() => SC.KINDS.map((k) => SC.token(k, 15, tg)));
+// send reads to them
+const sr = A('send') - 0.2;
+RY.forEach((y, r) => QY.forEach((qy, i) => { if ((r === 0 && i === 2) || (r === 1 && i === 0)) return;
+  WB.arrow(RX + RW / 2 + 14, y + 60, QX - 70, qy - 70, sr + r * 0.3 + i * 0.1, 0.35, { w: 4, head: 16, color: mu }); }));
+// two replicas, roughly three times
+const tw = A('Two') - 0.2;
+blk(1, tw); blk(2, tw + 0.4);
+const th = A('three') - 0.2;
+WB.path(`M${BX + BW + 20} ${BB - 3 * BH} q 24 0 24 24 L${BX + BW + 44} ${BB - 1.5 * BH - 24} q 0 24 20 24 q -20 0 -20 24 L${BX + BW + 44} ${BB - 24} q 0 24 -24 24`, th, 0.6, { w: 5, color: mu });
+WB.text('≈ 3×', BX + BW + 80, BB - 1.5 * BH - 36, th + 0.3, { size: 56 });
+WB.text('reading capacity', BX + BW / 2 + 40, BB - 3 * BH - 70, A('reading') - 0.2, { align: 'center', size: 38, color: mu });
+// a read replica
+const rr = A('called') - 0.1;
+RY.forEach((y, i) => WB.text('read replica', RX, y + RH + 40, A('read', 40) - 0.2 + i * 0.3, { align: 'center', size: 44 }));
+WB.circle(RX, RY[0] + 120, 200, A('replica.', 40) - 0.2, 0.6, { ry: 150, w: 7, amp: 4, color: 'var(--accent)' });
+// request dots: from a machine to a reader
+const PATHS = (t) => { const p = t > sr + 0.6 ? [[outA, mid, 1]] : [[outA, mid, 0], [outA, mid, 1], [outA, mid, 2]];
+  if (t > sr + 0.6) p.push([RX + RW / 2 + 14, RY[0] + 60, 0], [RX + RW / 2 + 14, RY[0] + 60, 1], [RX + RW / 2 + 14, RY[1] + 60, 1], [RX + RW / 2 + 14, RY[1] + 60, 2]);
+  return p; };
+const ds = [...Array(9)].map(() => SC.dot(null, 10));
+MARK.T = T; const MK = WB.group();
+MARK.hl(RX - 150, RY[1] - 40, 300, 260, A('replica.', 40) + 0.6, { hold: 1.0, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  SC.KINDS.forEach((k, i) => SC.place(inP[i], t, ...Pd.slot(i), 0.9 + i * 0.15));
+  inR.forEach((row, r) => row.forEach((tk, k) => SC.travel(tk, t, ...Pd.slot(k), ...R[r].slot(k), fc + k * 0.25 + r * 0.15, 0.9, { arc: 30 })));
+  // needle: climbs to the top while one machine answers everything, drops when replicas share the reads
+  const up = prog(t, A('many') + 0.2, 1.4, 'outCubic') * (1 - 0.55 * prog(t, sr + 0.6, 1.0));
+  needle.setAttribute('transform', `rotate(${(150 * up + 4 * Math.sin(t * 9) * up).toFixed(1)} 250 260)`);
+  const P = PATHS(t);
+  ds.forEach((d, i) => { const t0 = A('answer') + 0.4 + i * 0.13, per = 1.1, u = (t - t0) / per, c = Math.floor(u), p = u - c;
+    if (t < t0) { d.style.opacity = 0; return; }
+    const [x1, y1, qi] = P[(c * 9 + i) % P.length], x2 = QX - 70, y2 = QY[qi] - 70;
+    d.setAttribute('cx', x1 + (x2 - x1) * p); d.setAttribute('cy', y1 + (y2 - y1) * p); d.style.opacity = p < 0.92 ? 1 : 0; });
+}});
+</script></body></html>

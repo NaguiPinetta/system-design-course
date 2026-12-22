@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: microservices. One application box splits into six small services; one does one job, one is
+// released on its own; each gets its own data; all talk over a network line; then each is named after a
+// part of our pipeline. (The six-service board continues in s08.)
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu, F = SC.fader(), MS = SC.MS;
+MARK.T = T;
+const H = F.group();
+H.text('microservices', 960, 50, A('microservices.') - 0.4, { align: 'center', size: 80, cps: 18 });
+WB.line(700, 160, 1220, 156, A('microservices.') + 0.4, 0.5, H.o({ w: 8, color: 'var(--accent)' }));
+// the whole application, then split
+const sp = A('Split'), mn = A('many');
+const W = F.group(mn - 0.2, 0, 0.5);
+WB.rect(300, 230, 1320, 520, 0.2, 0.8, W.o({ w: 8 }));
+W.text('application', 960, 340, 0.6, { align: 'center', size: 56, color: mu });
+SC.dashLine(720, 240, 720, 740, sp - 0.2, 0.4, W.o({ w: 5, color: mu })); SC.dashLine(1200, 240, 1200, 740, sp + 0.1, 0.4, W.o({ w: 5, color: mu }));
+SC.dashLine(310, 485, 1610, 485, sp + 0.4, 0.5, W.o({ w: 5, color: mu }));
+const box = [0, 1, 2, 3, 4, 5].map((i) => mn - 0.1 + i * 0.18);
+const db = [0, 1, 2, 3, 4, 5].map((i) => A('data,') - 0.6 + i * 0.12);
+const nm = ['ingestion', 'chunking', 'embedding', 'retrieval', 'answer', 'access'].map((s) => A(s, 30) - 0.1);
+const S = SC.services({ box, db, bus: A('talks') - 0.2, name: nm }, F);
+// one job: a single cog in one service; released on its own: an arrow up out of another
+const pl = A('pipeline');
+const J = F.group(pl - 0.4);
+SC.cog(480, 320, 30, A('one job') - 0.2, J.o({ w: 5 }));
+const rl = A('released');
+SC.release(960, 316, 0.8, rl - 0.3, J.o({ w: 6 }));
+const pop = [0, 1, 2, 3, 4, 5].map(() => 0);
+// tokens on the network
+const dots = [0, 1, 2].map(() => SC.dot(WB.group(), 11));
+const pairs = [[0, 4], [3, 1], [5, 2]];
+MARK.hl(320, 245, 320, 150, A('one job') - 0.2, { hold: 0.8, opacity: 0.25 });
+MARK.hl(800, 245, 320, 150, rl - 0.2, { hold: 0.9, opacity: 0.25 });
+const MK = WB.group();
+['ingestion', 'chunking', 'embedding', 'retrieval', 'answer', 'access'].forEach((s, i) => MARK.hl(MS.cx[i] - 150, MS.cy[i] - 65, 300, 130, A(s, 30) - 0.1, { hold: 0.5, opacity: 0.4, parent: MK }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const k = 1 + 0.06 * Math.sin(Math.PI * prog(t, rl + 0.1, 0.6, 'linear'));
+  S.boxes[1].g.setAttribute('transform', `translate(960 320) scale(${k.toFixed(3)}) translate(-960 -320)`);
+  const on = A('network.') - 0.4;
+  dots.forEach((d, i) => { const p = ((t - on + i * 0.7) / 2.1) % 1; const [x, y] = SC.route(pairs[i][0], pairs[i][1], Math.max(0, p));
+    SC.place(d, x, y, t > on ? 1 : 0); });
+}});
+</script></body></html>

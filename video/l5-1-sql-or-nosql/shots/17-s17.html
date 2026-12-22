@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s17: most systems use both. The real question isn't SQL or NoSQL for everything; it's which store for
+// this piece of data.
+WB.rect(460, 90, 1000, 330, 0.2, 0.7, { w: 7 });
+WB.text('a system', 960, 100, A('systems') - 0.2, { align: 'center', size: 46, color: mu });
+SC.tableIcon(560, 200, 260, 180, A('use') - 0.2, null, { tint: true });
+SC.folderIcon(1110, 210, 260, 170, A('both.') - 0.3);
+WB.text('+', 960, 230, A('both.') + 0.1, { align: 'center', size: 90, dur: 0.15 });
+const ev = A('everything.');
+WB.text('SQL or NoSQL for everything?', 960, 470, A('question') - 0.2, { align: 'center', size: 52, cps: 18 });
+WB.line(620, 530, 1300, 480, ev + 0.3, 0.35, { w: 9, color: 'var(--accent)' });
+// which store for this piece of data?
+const wh = A('which');
+const PX = [260, 860, 1460];
+const pieces = [
+  (x, t) => DRAW.doc(x, 640, 80, 100, t, { w: 5 }),
+  (x, t) => { WB.rect(x, 650, 100, 80, t, 0.3, { w: 5 }); SC.scrib(x + 15, 690, 70, t + 0.2); },
+  (x, t) => SC.key(x + 20, 690, 0.8, t, { w: 6 }),
+];
+const stores = [
+  (x, t) => SC.tableIcon(x, 630, 140, 110, t),
+  (x, t) => SC.kvIcon(x - 10, 660, t, null, 0.75),
+  (x, t) => SC.folderIcon(x, 640, 140, 110, t),
+];
+const order = [0, 2, 1];
+PX.forEach((x, k) => { const t0 = wh - 0.2 + k * 0.6;
+  pieces[k](x - 120, t0);
+  WB.arrow(x + 0, 690, x + 90, 690, t0 + 0.6, 0.25, { w: 5, head: 16, color: mu });
+  stores[order[k]](x + 110, A('piece') - 0.2 + k * 0.4); });
+WB.text('which store for this piece?', 960, 790, A('data.') - 0.4, { align: 'center', size: 48, cls: 'accent', cps: 26 });
+MARK.hl(460, 90, 1000, 330, A('The') - 0.1, { hold: 0.6, opacity: 0.15 });
+const MK = WB.group();
+MARK.hl(600, 460, 720, 80, A('NoSQL') - 0.2, { hold: 0.8, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+
+</script></body></html>

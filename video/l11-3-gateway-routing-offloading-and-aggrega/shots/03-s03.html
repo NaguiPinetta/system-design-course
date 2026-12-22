@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s03: you've met it before: the reverse proxy of Lesson 4.3 (lock, signpost, shield); an API gateway is that
+// proxy built for programs calling an API, plus extras: sign-in token and a rate limit for each caller.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(303);
+const T = NARR.words('s03').duration, mu = SC.mu, ac = SC.ac;
+WB.text('met it before', 960, 50, 0.2, { align: 'center', size: 60, cps: 22 });
+WB.line(800, 128, 1120, 128, A('before.') - 0.1, 0.4, { w: 5, color: mu });
+// lesson 4.3 tag
+const ls = A('lesson');
+WB.poly([[300, 212], [330, 182], [600, 182], [600, 242], [330, 242]], ls - 0.2, 0.4, { w: 5, closed: true, amp: 0.8 });
+WB.circle(330, 212, 7, ls + 0.2, 0.12, { w: 4 });
+WB.text('lesson 4.3', 470, 184, ls + 0.1, { align: 'center', size: 42, color: mu });
+// the reverse proxy
+const rp = A('reverse');
+SC.card(200, 290, 560, 340, A('called') - 0.2, { w: 7, fill: 0.22 });
+WB.text('reverse proxy', 480, 306, rp - 0.1, { align: 'center', size: 48 });
+const IX = [330, 480, 630];
+SC.lock(IX[0], 470, 0.9, A('ends') - 0.2, { w: 6 });
+WB.text('encryption', IX[0], 548, A('encryption,') - 0.1, { align: 'center', size: 34, color: mu });
+SC.signpost(IX[1], 465, 0.85, A('routes') - 0.2, { w: 6 });
+WB.text('path', IX[1], 548, A('path,') - 0.1, { align: 'center', size: 34, color: mu });
+SC.shield(IX[2], 465, 0.8, A('checks') - 0.2, { w: 6 });
+WB.text('checks', IX[2], 548, A('door.') - 0.3, { align: 'center', size: 34, color: mu });
+// = a reverse proxy, plus extras
+const gw = A('API');
+SC.card(1040, 290, 720, 340, gw - 0.3, { w: 7, fill: 0.22 });
+WB.text('API gateway', 1400, 306, gw, { align: 'center', size: 52, cls: 'accent' });
+const rv = A('reverse', 20);
+WB.arrow(780, 460, 1020, 460, rv - 0.2, 0.4, { w: 6, head: 22 });
+const GX = [1120, 1230, 1340];
+[SC.lock, SC.signpost, SC.shield].forEach((f, k) => { WB.seed(3300 + k); f(GX[k], 470, 0.6, rv + 0.1 + k * 0.2, { w: 4, color: mu }); });
+WB.seed(331);
+// programs calling an API
+const pg = A('programs');
+const PX = [1180, 1400, 1620];
+PX.forEach((x, k) => { SC.gear(x, 790, 0.8, pg - 0.3 + k * 0.2, { w: 5 }); WB.arrow(x, 735, x, 645, A('calling') + k * 0.12, 0.3, { w: 5, head: 16 }); });
+WB.text('programs', 860, 760, pg, { align: 'center', size: 44, color: mu });
+// extras: sign-in token, rate limit
+const ex = A('extras');
+WB.text('extras', 900, 390, ex - 0.1, { align: 'center', size: 40, color: mu });
+WB.line(1440, 380, 1440, 580, ex, 0.3, { w: 4, color: mu });
+SC.token(1540, 470, 0.95, A('sign-in') - 0.2, { w: 6 });
+WB.text('sign-in', 1540, 530, A('checks', 30) - 0.2, { align: 'center', size: 36 });
+SC.stopwatch(1680, 465, 0.8, A('rate') - 0.2, { w: 6 });
+WB.text('rate', 1680, 530, A('limits') - 0.1, { align: 'center', size: 36 });
+// a limit for each caller
+const ec = A('each');
+PX.forEach((x, k) => { WB.seed(3400 + k); SC.stopwatch(x + 70, 755, 0.4, ec - 0.2 + k * 0.18, { w: 4 }); });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1460, 380, 290, 230, A('caller.') + 0.4, { hold: 0.6, opacity: 0.3, parent: MK });
+// hold fixes (build 1)
+MARK.hl(200, 290, 560, 340, A('routes') - 0.3, { hold: 0.6, opacity: 0.34, parent: MK });
+MARK.hl(1040, 290, 720, 340, A('is') - 0.1, { hold: 0.6, opacity: 0.27, parent: MK });
+MARK.hl(1040, 670, 720, 210, A('like') - 0.1, { hold: 0.6, opacity: 0.43, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

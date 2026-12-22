@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: the next row, whole answers. Key = the question text; time to live 24 hours, to maximise the hit
+// rate. Below: a question -> key -> the cache holding the answer; an hourglass; a hit-rate gauge whose needle rises.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu;
+const C = SC.rowCard([{ w: 440, head: 'item' }, { w: 880, head: 'key' }, { w: 440, head: 'time to live' }], 0.1);
+SC.cellText(C[0], 'answers', A('answers.') - 0.2);
+const qt = A('question') - 0.2;
+SC.cellText(C[1], 'question text', qt);
+SC.cellText(C[2], '24 hours', A('twenty-four') - 0.1);
+// question -> key -> cache
+SC.bubble(130, 360, 300, 140, A('whole') - 0.1, { w: 6 });
+WB.text('?', 280, 370, A('answers.'), { align: 'center', size: 96, dur: 0.15 });
+WB.text('question', 280, 560, qt + 0.2, { align: 'center', size: 40, color: mu });
+const ky = A('key') - 0.2;
+WB.arrow(450, 430, 540, 430, ky, 0.2, { w: 5 });
+SC.keyIcon(590, 430, 34, ky + 0.2, { w: 6, L: 150 });
+WB.arrow(800, 430, 940, 430, A('text.') - 0.1, 0.25, { w: 5 });
+const cb = SC.cacheBox(960, 300, 220, 280, A('text.') + 0.1, { w: 7 });
+WB.text('cache', 1070, 600, A('text.') + 0.4, { align: 'center', size: 40, color: mu });
+const ans = SC.token(WB.group(), 1.4);
+// time to live: an hourglass
+const tl = A('Time') - 0.2;
+const sand = SC.hourglass(1360, 440, 120, tl, { w: 6 });
+WB.text('24 hours', 1360, 590, A('hours,') - 0.1, { align: 'center', size: 42 });
+// the hit rate: a gauge
+const ga = A('maximise') - 0.4;
+const ndl = DRAW.gauge(1660, 520, 130, ga, { w: 6 });
+WB.text('hit rate', 1660, 560, A('hit') - 0.1, { align: 'center', size: 42 });
+const Q = [0, 1, 2, 3].map(() => SC.dot(WB.group(), 12));
+const qs = A('text.') + 0.6;
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  SC.place(ans, cb[1][0], cb[1][1], prog(t, A('text.') + 0.5, 0.3));
+  sand(t, prog(t, tl + 0.6, T - tl, 'linear') * 0.5);
+  ndl.setAttribute('transform', `rotate(${(110 * prog(t, A('maximise'), 1.2, 'outBack')).toFixed(1)} 1660 520)`);
+  // the same questions keep arriving and hit the cache
+  Q.forEach((d, k) => { const s = t - qs - k * 0.7; const p = s < 0 ? -1 : (s / 2.8) % 1;
+    d.setAttribute('cx', 440 + (940 - 440) * Math.max(0, p)); d.setAttribute('cy', 530); d.style.opacity = p < 0 ? 0 : Math.min(1, p * 8, (1 - p) * 8); });
+}});
+</script></body></html>

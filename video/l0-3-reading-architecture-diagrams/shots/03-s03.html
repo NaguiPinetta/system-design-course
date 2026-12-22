@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l03.js"></script><script>
+// s03: a box is a part with one job; three kinds of part; a good label says what it does.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = 'var(--muted)', F = L3.fader();
+L3.legend(0, 0, { dt: 0.05, hiAt: A('box') });
+// one part, one job
+const PA = F.group(A('service,') - 0.5);
+const bx = A('box');
+WB.rect(660, 300, 600, 300, bx - 0.2, 0.8, PA.o({ w: 8 }));
+PA.k(WB.text('a part', 960, 360, A('part.') - 0.1, { align: 'center', size: 72 }));
+WB.fill(666, 306, 588, 288, A('component,') - 0.1, 0.7, 'var(--tint)', { opacity: 0.25, parent: PA.g });
+const jb = A('job.');
+PA.k(WB.text('one job', 960, 470, A('one', 7) - 0.1, { align: 'center', size: 56, color: mu }));
+WB.line(860, 548, 1060, 548, jb + 0.1, 0.4, PA.o({ w: 6 }));
+// three kinds of part
+const PB = F.group(A('good') - 0.6);
+const kb = (x, label, t0) => { WB.rect(x, 300, 440, 320, t0 - 0.2, 0.6, PB.o({ w: 7 })); PB.k(WB.text(label, x + 220, 316, t0, { align: 'center', size: 48 })); };
+const sv = A('service,'), ap = A('application,'), jo = A('job', 15);
+kb(160, 'service', sv); DRAW.server(300, 420, 160, 150, sv + 0.4, { parent: PB.g });
+kb(740, 'application', ap); DRAW.laptop(870, 430, 180, 110, ap + 0.4, { parent: PB.g, w: 6 });
+kb(1320, 'scheduled job', jo); DRAW.clock(1540, 500, 70, A('schedule.') - 0.3, { parent: PB.g });
+// a good label: what it does, not what it is
+const gd = A('good');
+WB.text('a good label', 960, 236, gd, { align: 'center', size: 48, color: mu });
+const ix = A('Indexer');
+WB.rect(260, 380, 560, 200, ix - 0.6, 0.6, { w: 8 });
+WB.text('Indexer', 540, 432, ix - 0.1, { align: 'center', size: 72 });
+WB.text('what it does', 540, 620, A('does,') - 0.2, { align: 'center', size: 48, color: mu });
+DRAW.tick(500, 720, A('like') + 0.1, { w: 9, color: 'var(--accent)' });
+const sr = A('Server');
+WB.rect(1100, 380, 560, 200, A('not') - 0.1, 0.6, { w: 8 });
+WB.text('what it is', 1380, 620, A('is,', 34) - 0.2, { align: 'center', size: 48, color: mu });
+WB.text('Server three', 1380, 432, sr - 0.1, { align: 'center', size: 72 });
+DRAW.cross(1380, 730, 26, A('three') + 0.4, { w: 9 });
+// pointer highlights on the spoken word
+L3.hl(664, 304, 592, 292, A('part.'), { opacity: 0.3, parent: PA.g });
+L3.hl(800, 450, 320, 110, A('job.'), { opacity: 0.4, parent: PA.g });
+L3.hl(1104, 384, 552, 192, A('three'), { opacity: 0.35 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); L3.marks(t); } });
+</script></body></html>

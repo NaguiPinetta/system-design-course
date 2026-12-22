@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu; MARK.T = T;
+// Scene s07: hashing. Something about the request (the user's ID) is turned into a number that picks a copy;
+// the same user always lands on the same copy.
+const NS = 'http://www.w3.org/2000/svg';
+const hi = SC.ruleStrip(3, 0.3);
+WB.text('hashing', 80, 50, A('hashing') - 0.3, { size: 64 });
+const bd = SC.board({ copies: 0.6 }, { layout: { lb: { x: 600, y: 410, w: 200, h: 120 }, inX: 300 } });
+// the person and the user ID tag
+const tk = A('Take');
+SC.person(190, 560, 0.5, { s: 0.95 });
+const id = A('ID');
+WB.poly([[100, 650], [130, 616], [300, 616], [300, 684], [130, 684]], id - 0.4, 0.45, { w: 5, closed: true, amp: 1 });
+WB.circle(132, 650, 7, id - 0.1, 0.15, { w: 4 });
+WB.text('user ID', 225, 622, id - 0.2, { align: 'center', size: 40 });
+WB.arrow(300, 470, 590, 470, tk, 0.4, { w: 5, head: 18, color: mu });
+// the hash box: turns it into a number
+const tn = A('turn');
+WB.rect(600, 410, 200, 120, 0.4, 0.45, { w: 7 });
+SC.ruleIcon(3, 700, 470, 0.8, tn - 0.1, { w: 6 });
+WB.text('a number', 700, 546, A('number') - 0.2, { align: 'center', size: 40, color: mu });
+// it picks a copy
+const pk = A('pick'), CI = 2, p = bd.path(CI);
+WB.poly([p.a, p.k, [p.front + 14, p.yc]], pk - 0.2, 0.5, { w: 7 });
+const travel = 0.55;
+const times = [A('request') + 0.4, pk - 0.3, A('Same', 24) - 0.3, A('same', 25) - 0.3, A('every') - 0.3, T - 1.4];
+const F = SC.flow(bd, times.map((t) => ({ t, cost: 0.6, copy: CI })), 'fixed', { inDur: 0.6 });
+// same user, same copy, every time: a tally on that copy, and a ring
+const c = bd.copies[CI], TL = WB.group(), tallies = [...Array(6)].map((_, j) => {
+  const el = document.createElementNS(NS, 'path'); const x = c.x + c.w + 40 + j * 22, y = c.y + c.h / 2;
+  el.setAttribute('d', `M${x} ${y - 26} L${x + 3} ${y + 26}`); el.setAttribute('stroke', 'var(--ink)'); el.setAttribute('stroke-width', 6);
+  el.setAttribute('stroke-linecap', 'round'); el.style.opacity = 0; TL.appendChild(el); return el; });
+WB.text('same copy', 1640, c.y + c.h + 16, A('copy', 26) - 0.3, { align: 'center', size: 44 });
+WB.circle(c.x + c.w / 2, c.y + c.h / 2, 150, A('every') - 0.1, 0.5, { w: 6, ry: 80, color: 'var(--accent)' });
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['hashing',null,70,40,300,100],['something',null,110,370,170,200],['request',null,300,440,290,60],['user\'s',null,90,600,230,100],['turn',null,600,410,200,120],['number',null,600,410,200,170],['pick',null,1250,520,250,100],['copy',23,1250,520,250,100],['Same',24,110,370,170,200],['same',26,1250,520,250,100],['every',null,1230,480,300,180]]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.marksRender(t, T); F.render(t);
+  bd.glows.forEach((g, i) => (g.style.opacity = 0.35 * F.busy(i, t)));
+  const n = F.list.filter((q) => q.arrive <= t).length; tallies.forEach((el, j) => (el.style.opacity = j < n ? 1 : 0));
+  hi.style.opacity = 0.35 * prog(t, A('hashing') - 0.2, 0.5);
+}});
+
+</script></body></html>

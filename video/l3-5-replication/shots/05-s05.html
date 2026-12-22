@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: primary-replica (leader-follower). The writer writes to the primary only; the primary sends each
+// change to the replicas, which apply them in the same order; replicas answer reads, never writes.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = S5.mu;
+const PX = 640, PY = 330, PW = 240, PH = 130, RX = 1240, RY = [150, 390, 630], RW = 200, RH = 96;
+const tg = WB.group();
+// the machines (drawn first, named later)
+DRAW.db(PX, PY, PW, PH, 0.3);
+RY.forEach((y, i) => DRAW.db(RX, y, RW, RH, 0.5 + i * 0.2));
+// heading
+const h0 = A('primary-replica,') - 0.3;
+WB.text('primary-replica', 430, 46, h0, { align: 'center', size: 64, cps: 22 });
+WB.text('also: leader-follower', 430, 140, A('leader-follower.') - 0.2, { align: 'center', size: 40, color: mu });
+// the primary
+const pm = A('primary,') - 0.2;
+WB.text('primary', PX, PY + PH + 42, pm, { align: 'center', size: 44 });
+WB.circle(PX, PY + 98, 185, pm - 0.1, 0.7, { ry: 160, w: 7, amp: 4, color: 'var(--accent)' });
+// the writer writes to the primary
+const wr = A('accepts') - 0.4;
+DRAW.person(200, 650, wr, { w: 7 });
+WB.text('writer', 200, 664, wr + 0.4, { align: 'center', size: 40, color: mu });
+WB.arrow(265, 520, 505, 420, wr + 0.3, 0.4, { w: 5, head: 18 });
+const KINDS = ['circle', 'square', 'tri'];
+const wT = KINDS.map((_, k) => A('all') - 0.1 + k * 0.55);
+const inP = KINDS.map((k) => S5.token(k, 18, tg));
+// the primary sends each change to the replicas
+const sd = A('sends') - 0.3;
+RY.forEach((y, i) => WB.arrow(770, 400, RX - RW / 2 - 14, y + 50, sd + i * 0.15, 0.4, { w: 5, head: 18 }));
+const rl = A('replicas,', 0) - 0.2;
+RY.forEach((y, i) => WB.text('replica', RX, y + RH + 34, rl + i * 0.15, { align: 'center', size: 40 }));
+const fT = (k, r) => A('each') - 0.1 + k * 1.05 + r * 0.12;
+const inR = RY.map(() => KINDS.map((k) => S5.token(k, 16, tg)));
+// in the same order
+const so = A('same') - 0.2;
+const og = RY.map((y) => S5.glow(RX - 90, y + 26, 180, 56));
+// replicas answer reads: one reader each, which spreads the load
+const rd = A('answer') - 0.3;
+const RD = RY.map((y, i) => { DRAW.person(1700, y + 150, rd + i * 0.2, { s: 0.7, w: 6 });
+  WB.arrow(RX + RW / 2 + 14, y + 50, 1640, y + 50, rd + 0.3 + i * 0.2, 0.3, { w: 5, head: 18 });
+  return S5.glow(RX + RW / 2 + 6, y + 22, 300, 56); });
+WB.text('reads', 1480, 60, rd + 0.4, { align: 'center', size: 42, color: mu });
+const ld = A('spreads') - 0.1;
+// but never writes directly
+const nv = A('never') - 0.3;
+S5.dashArrow(265, 590, RX - RW / 2 - 14, RY[2] + 62, nv, 0.6, { w: 5, color: mu });
+DRAW.cross(880, 640, 30, A('directly.') - 0.3, { color: 'var(--accent)', w: 9 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-30 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(1110, 120, 260, 680, A('accept'), { opacity: 0.3, parent: MK });   // replicas never accept writes directly
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  KINDS.forEach((k, i) => S5.travel(inP[i], t, 270, 500, PX - 60 + i * 60, PY + PH * 0.58, wT[i], 0.6, { arc: 40 }));
+  inR.forEach((row, r) => row.forEach((tk, k) => S5.travel(tk, t, PX - 60 + k * 60, PY + PH * 0.58, RX - 55 + k * 55, RY[r] + RH * 0.58, fT(k, r), 0.9, { arc: 30 })));
+  og.forEach((g, r) => (g.style.opacity = 0.3 * prog(t, so + r * 0.15, 0.4) * (1 - prog(t, rd, 0.5))));
+  RD.forEach((g, i) => { const c = ld + i * 0.4; g.style.opacity = 0.35 * (prog(t, c, 0.25) - prog(t, c + 0.7, 0.4)); });
+}});
+</script></body></html>

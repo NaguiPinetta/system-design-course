@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: a request does not touch just one part; it passes through several. How do we combine them?
+// The chain (S.chain) continues in s11 and s12 after a cut.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = S.mu, C = S.CH;
+const sv = A('several.');
+S.chain([0.5, sv - 0.2, sv + 0.3], { person: 0.1, out: sv + 0.7 });
+// one part
+const one = S.layer();
+one.text('one part', C.cx(0), C.y + C.h + 20, A('one') - 0.1, { align: 'center', size: 44, color: mu });
+// the request: a dot that travels
+const dot = S.dot(0, C.cy, 16), rq = A('requests');
+WB.text('a request', C.px + 40, C.y - 90, rq - 0.2, { size: 44 });
+// combine them?
+const cb = A('combine');
+WB.line(C.x[0], 560, C.x[2] + C.w, 560, cb - 0.6, 0.7, { w: 5, color: mu });
+WB.line(C.x[0], 540, C.x[0], 560, cb - 0.7, 0.1, { w: 5, color: mu });
+WB.line(C.x[2] + C.w, 540, C.x[2] + C.w, 560, cb + 0.1, 0.1, { w: 5, color: mu });
+WB.line(960, 560, 960, 590, cb, 0.15, { w: 5, color: mu });
+WB.text('combined = ?', 960, 610, cb - 0.1, { align: 'center', size: 72, cps: 16 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-31 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(90, 230, 640, 320, A('real'), { hold: 1.0, opacity: 0.25, parent: MK });   // a real request and its first part
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  one.set(1 - prog(t, sv - 0.4, 0.5));
+  const u0 = (C.cx(0) - C.px - 40) / (1720 - C.px - 40);
+  const u = u0 * prog(t, rq, 1.2, 'inOutCubic') + (1 - u0) * prog(t, sv + 0.4, 1.8, 'inOutCubic');
+  dot.setAttribute('cx', C.at(u)); dot.style.opacity = prog(t, rq - 0.2, 0.2) * (1 - prog(t, sv + 2.3, 0.3));
+}});
+</script></body></html>

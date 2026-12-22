@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s23: something to take to your team. After an edit, how soon should search show it (minutes? hours? the next
+// day?); when access is removed, how soon must the document leave answers? Write both down: the first consistency
+// requirements. Left: the two situations; right: a clipboard that fills in.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(231);
+const T = NARR.words('s23').duration, mu = S.mu;
+// the clipboard
+const cb = A('something') - 0.2;
+WB.rect(1080, 120, 720, 740, cb, 0.8, { w: 7 });
+WB.rect(1370, 96, 140, 48, cb + 0.6, 0.3, { w: 6 });
+// your team
+const tm = A('team.');
+[220, 330, 440].forEach((x, i) => S.person(x, 860, tm - 0.6 + i * 0.2, { s: 0.7, w: 6 }));
+// 1) someone edits a document: how soon does search show the change?
+const ed = A('edits');
+DRAW.doc(110, 140, 120, 150, ed - 0.3, { w: 6 });
+S.pencil(205, 250, 0.8, ed, { w: 5 });
+WB.line(130, 262, 190, 262, A('document,', 0) - 0.1, 0.3, { w: 6, color: mu });
+WB.arrow(290, 215, 390, 215, A('soon', 0) - 0.2, 0.3, { w: 5, head: 16 });
+const c1 = S.clock(460, 215, 50, A('soon', 0), { w: 6 });
+WB.arrow(530, 215, 630, 215, A('search') - 0.2, 0.3, { w: 5, head: 16 });
+WB.rect(650, 140, 250, 160, A('search') - 0.1, 0.4, { w: 6 });
+WB.circle(700, 190, 22, A('search') + 0.2, 0.25, { w: 6 }); WB.line(716, 206, 734, 224, A('search') + 0.4, 0.12, { w: 7 });
+[0, 1].forEach((k) => WB.line(760, 190 + k * 50, 870, 190 + k * 50, A('show') + k * 0.15, 0.2, { w: 5, color: mu }));
+// clipboard row 1: an edit; minutes? hours? the next day?
+const r1 = A('After');
+WB.rect(1120, 196, 50, 50, r1 - 0.2, 0.3, { w: 6 });
+DRAW.doc(1200, 180, 60, 76, r1, { w: 4, lines: 2 });
+WB.text('minutes?', 1130, 290, A('Minutes?') - 0.1, { size: 46 });
+WB.text('hours?', 1370, 290, A('Hours?') - 0.1, { size: 46 });
+WB.text('next day?', 1560, 290, A('next') - 0.2, { size: 46 });
+// 2) access is removed: how soon must the document disappear from answers?
+const ac = A('access');
+const sh = S.lock(180, 480, 1.1, ac - 0.2, { w: 6 });
+WB.arrow(260, 510, 330, 510, A('soon', 20) - 0.3, 0.25, { w: 5, head: 16 });
+const c2 = S.clock(390, 510, 44, A('soon', 20) - 0.1, { w: 6 });
+WB.arrow(445, 510, 515, 510, A('document', 20) - 0.3, 0.25, { w: 5, head: 16 });
+S.bubble(530, 440, 240, 130, A('answers?') - 0.3, { w: 6 });
+const dg = WB.group(); DRAW.doc(615, 455, 70, 90, A('document', 20) - 0.1, { w: 5, parent: dg });
+// clipboard row 2
+const r2 = A('And');
+WB.rect(1120, 446, 50, 50, r2 - 0.1, 0.3, { w: 6 });
+S.lock(1230, 466, 0.6, r2 + 0.1, { w: 5 });
+WB.text('how soon?', 1300, 440, A('soon', 20), { size: 46 });
+// write both down
+const wb = A('Write');
+WB.path(WB.roughD([...Array(12)].map((_, i) => [1130 + i * 52, 395 + (i % 2 ? -10 : 10)]), 1), wb, 0.7, { w: 5, color: mu });
+WB.path(WB.roughD([...Array(12)].map((_, i) => [1130 + i * 52, 560 + (i % 2 ? -10 : 10)]), 1), A('down.') - 0.2, 0.7, { w: 5, color: mu });
+// the first consistency requirements
+const cr = A('consistency');
+WB.text('consistency requirements', 1440, 660, cr - 0.2, { align: 'center', size: 50, cps: 22 });
+WB.line(1170, 735, 1710, 731, A('requirements.') + 0.6, 0.6, { w: 7, color: 'var(--accent)' });
+S.tick(1124, 210, A('requirements.') + 1.2, { w: 7 }); S.tick(1124, 460, A('requirements.') + 1.6, { w: 7 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  c1.turn(t, keys(t, [[A('soon', 0), 0], [A('Minutes?'), 90], [A('Hours?'), 270], [A('next') + 0.6, 720]]));
+  c2.turn(t, keys(t, [[A('soon', 20), 0], [A('answers?') + 0.5, 300]]));
+  dg.style.opacity = 1 - prog(t, A('disappear') - 0.1, 0.9);
+  sh.setAttribute('transform', `translate(0 ${(16 * prog(t, A('removed,') - 0.2, 0.3)).toFixed(1)})`);
+}});
+</script></body></html>

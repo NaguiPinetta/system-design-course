@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: flaw 1, retries in three layers. The call chain (person -> chat app -> service -> provider) gets a retry
+// arrow on the provider call, then the client's (stacked above it), then the chat app's. The sum: three tries, times
+// four, times four (the numbers written in the arrows and in a row below): up to forty-eight calls for one question
+// (accent), a stream of calls into the provider, which shakes and sweats: a retry storm (accent). "Extra
+// resilience" gets a warning sign; then two of the layers are removed: retry in one layer only.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = N.mu, F = S9.fader(), C = N.CH, ac = 'var(--accent)';
+N.flaw(1, 0.6);
+const CG = WB.group();
+N.chain(0.3, { cg: CG });
+// three retry layers
+const one = A('Retry', 53) - 0.2;
+const G3 = F.group(), G2 = F.group(one, 0, 0.6), G1 = F.group(one + 0.2, 0, 0.6);
+N.retry(1205, 300, 38, A('retries') - 0.2, { w: 7, parent: G3.g });
+N.retry(1205, 200, 38, A("client's") - 0.3, { w: 7, parent: G2.g });
+G2.text('client', 1290, 176, A("client's"), { size: 38, color: mu });
+N.retry(595, 300, 38, A('chat') - 0.3, { w: 7, parent: G1.g });
+G1.text('chat app', 680, 276, A("app's") - 0.1, { size: 38, color: mu });
+G3.text('provider call', 1290, 276, A('call,') - 0.2, { size: 38, color: mu });
+const QG = F.group(one, 0, 0.5);
+QG.text('“extra resilience”', 1390, 96, A('extra') - 0.1, { size: 44, color: mu, cps: 30 });
+// the sum
+const sm = A('sum.') - 0.4, EG = F.group(one + 0.3, 0.25, 0.6);
+WB.line(480, 690, 1380, 690, sm, 0.5, { w: 4, color: mu, parent: EG.g });
+const tok = [['3', 540, A('Three')], ['3', 595, A('Three')], ['×', 640, A('times') - 0.1], ['4', 735, A('four.', 28) - 0.1], ['4', 1205, A('four.', 28) - 0.1],
+  ['×', 835, A('times', 28) - 0.1], ['4', 930, A('four.', 28) - 0.1], ['4', 1205, A('four.', 28) - 0.1]];
+const IN = { 1: [595, 300, G1], 4: [1205, 200, G2], 7: [1205, 300, G3] };
+tok.forEach(([s, x, t0], k) => { if (IN[k]) { const [cx, cy, G] = IN[k]; G.text(s, cx, cy - 26, t0, { align: 'center', size: 44, dur: 0.15 }); }
+  else EG.text(s, x, 590, t0, { align: 'center', size: 84, dur: 0.2 }); });
+EG.text('=', 1030, 590, A('Up') - 0.1, { align: 'center', size: 84, dur: 0.2 });
+EG.text('48', 1150, 576, A('forty-eight') - 0.2, { align: 'center', size: 100, cls: 'accent', dur: 0.3 });
+EG.text('calls', 1300, 612, A('calls') - 0.1, { align: 'center', size: 48, color: mu });
+S9.bubble(190, 230, 90, 80, A('one', 35) - 0.3, { w: 5 });
+WB.text('?', 235, 236, A('question,') - 0.2, { align: 'center', size: 52 });
+// the storm
+const sg = A('struggling.') - 0.4, DG = WB.group(), DOTS = [...Array(14)].map(() => S9.dot(DG, 9));
+[[1560, 322, 1548, 294], [1650, 322, 1662, 294], [1762, 360, 1796, 334], [1764, 450, 1800, 466]].forEach(([x1, y1, x2, y2], k) => WB.line(x1, y1, x2, y2, sg + k * 0.1, 0.12, { w: 5, parent: CG }));
+S9.bolt(1600, 400, 0.9, A('storm.') - 0.4, { w: 7 });
+WB.text('retry storm', 1600, 560, A('storm.') - 0.2, { align: 'center', size: 56, cls: 'accent', cps: 24 });
+// the warning phrase
+S9.warn(1330, 126, 0.6, A('warning') - 0.3, QG.o({ w: 6 }));
+// one layer only
+WB.text('one layer only', 1205, 120, one + 0.6, { align: 'center', size: 46 });
+const ds = A('calls') - 0.2, de = one + 0.2;
+MARK.T = T; const MK = WB.group();
+MARK.hl(1310, 70, 520, 110, A('phrase.') + 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1110, 230, 300, 140, A('only.') + 0.2, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(470, 530, 920, 160, A('question,') + 0.3, { hold: 0.4, opacity: 0.35, parent: MK });
+// pacing tints (short marks where only thin strokes move)
+MARK.hl(1090, 150, 420, 280, 4.4, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(480, 230, 500, 240, 6.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1280, 50, 580, 250, 7.6, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(470, 540, 920, 160, 9.3, { hold: 0.4, opacity: 0.44, parent: MK });
+MARK.hl(500, 150, 1000, 250, 12.0, { hold: 0.4, opacity: 0.26, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const on = prog(t, ds, 0.4) * (1 - prog(t, de, 0.5));
+  DOTS.forEach((d, i) => { const ph = ((t - ds) * 1.1 + i / 14) % 1, x = 975 + ph * 470, y = C.y + Math.sin(i * 1.7) * 16;
+    S9.place(d, x, y, on * (ph < 0.08 ? ph / 0.08 : ph > 0.92 ? (1 - ph) / 0.08 : 1)); });
+  const sh = prog(t, sg, 0.3) * (1 - prog(t, de, 0.5));
+  CG.setAttribute('transform', `rotate(${(sh * 2.2 * Math.sin(t * 22)).toFixed(2)} ${C.cx} ${C.y})`);
+}});
+</script></body></html>

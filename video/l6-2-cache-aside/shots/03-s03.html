@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the cache-aside board appears (the librarian's picture, renamed): person, application (the librarian),
+// cache to one side (the desk, with its cards), database or model (the shelves). The cache never talks to the
+// source (crossed dashed line). The application is in charge: arrows go out from it to both.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f); const Ak = (p, k) => SC.nth('s03', p, k);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu, BD = SC.BD;
+const ca = A('cache-aside');
+WB.text('cache-aside', 110, 70, ca - 1.0, { size: 76, cps: 18 });
+WB.line(110, 170, 520, 166, ca + 0.0, 0.4, { w: 5, color: mu });
+SC.board({ app: 0.9, person: 1.5, src: 2.1, pa: 2.7 });
+WB.text('librarian', 790, 625, 1.4, { align: 'center', size: 38, color: mu });
+WB.text('shelves', 1630, 770, 2.7, { align: 'center', size: 38, color: mu });
+const cc = A('cache');
+SC.board({ cache: cc - 0.3 });
+const dk = WB.text('desk', 1120, 236, cc + 0.4, { size: 38, color: mu }); dk.style.transform = 'translateX(-100%)';
+SC.cacheCards(cc + 0.2, 2);
+// to one side: a bracket under the cache, off the straight path
+const sd = A('side.');
+SC.dashLine(1000, 555, 1460, 555, A('sits') - 0.1, 0.5, { w: 4, color: mu });
+// never talks to the source on its own
+const nv = A('never');
+SC.dashLine(1510, 230, 1700, 435, nv - 0.1, 0.5, { w: 5, color: mu });
+DRAW.cross(1605, 332, 30, A('talks') - 0.1, { w: 8, color: 'var(--accent)' });
+// the application is in charge: it talks to both
+const ch = A('application');
+SC.board({ ac: ch + 0.1, as: ch + 0.5 });
+const crown = WB.poly([[730, 430], [740, 380], [770, 405], [790, 370], [810, 405], [840, 380], [850, 430]], A('charge.') - 0.2, 0.5, { w: 6, color: 'var(--accent)', closed: true, amp: 0.6 });
+const t1 = SC.dot(null, 12), t2 = SC.dot(null, 12);
+MARK.T = T; const MK = WB.group();
+MARK.hl(1120, 90, 400, 240, sd - 0.3, { hold: 1.0, parent: MK });
+MARK.hl(1490, 420, 280, 260, A('database') - 0.1, { hold: 1.4, parent: MK });
+MARK.hl(600, 420, 380, 210, ch - 0.1, { hold: 1.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the application sends: one dot to the cache, one to the source, again and again
+  const s0 = ch + 0.9;
+  if (t > s0) { const p = ((t - s0) / 1.6) % 1, q = ((t - s0 - 0.8) / 1.6) % 1;
+    const [x1, y1] = SC.along(BD.toCache, p); SC.placeDot(t1, x1, y1, Math.min(1, p * 6, (1 - p) * 6));
+    if (t > s0 + 0.8) { const [x2, y2] = SC.along(BD.toSrc, q); SC.placeDot(t2, x2, y2, Math.min(1, q * 6, (1 - q) * 6)); } }
+}});
+</script></body></html>

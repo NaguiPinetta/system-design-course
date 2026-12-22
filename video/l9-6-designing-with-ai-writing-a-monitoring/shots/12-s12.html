@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: flaw 4, a security idea that creates a risk (a shield with a warning). "Log every request, with its
+// headers": many request envelopes, each with a header strip, flow into the log. The access token (a key) in the
+// header moves into the log: tokens in the logs.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu;
+SC.flaw(4, 'a security idea that creates a risk', 0.5);
+// a security idea... that creates a risk
+const si = A('security') - 0.3, rk = A('risk.') - 0.3;
+SC.shield(1660, 330, 1.6, si, { w: 7 });
+SC.warn(1760, 420, 0.8, rk, { w: 6, color: 'var(--accent)' });
+// log every request, with its headers
+const lg = A('Log') - 0.3, rq = A('request,') - 0.3, hd = A('headers.') - 0.4;
+const env = (x, y, t0, o = {}) => { WB.rect(x, y, 260, 170, t0, 0.4, { w: 6, ...o }).setAttribute('fill', 'var(--ground)');
+  WB.line(x, y + 50, x + 260, y + 50, t0 + 0.3, 0.2, { w: 5, ...o });
+  WB.poly([[x, y + 50], [x + 130, y + 130], [x + 260, y + 50]], t0 + 0.4, 0.3, { w: 5, amp: 0.8, ...o }); };
+[[160, 500], [200, 460]].forEach(([x, y], k) => WB.rect(x, y, 260, 170, A('every') + (1 - k) * 0.2, 0.3, { w: 4, color: mu }).setAttribute('fill', 'var(--ground)'));
+env(240, 420, rq);
+WB.text('request', 370, 700, rq + 0.3, { align: 'center', size: 46 });
+const hg = WB.group(); WB.fill(244, 424, 252, 42, hd, 0.4, 'var(--tint)', { opacity: 0.45, parent: hg });
+WB.text('headers', 370, 340, hd + 0.2, { align: 'center', size: 46 });
+WB.line(370, 400, 370, 420, hd + 0.4, 0.1, { w: 4 });
+// the log
+const lo = A('Log') - 0.1;
+DRAW.docs(1140, 480, 200, 250, 3, lo + 0.3, { w: 5 });
+WB.text('logs', 1280, 750, lo + 0.6, { align: 'center', size: 50 });
+WB.arrow(560, 520, 1080, 560, A('every') + 0.1, 0.5, { w: 6, head: 20 });
+// the access token rides along into the log
+const kg = WB.group(), ac = A('access') - 0.3, mv = A('puts') - 0.1, lg2 = A('logs.') - 0.3;
+SC.keyIcon(290, 445, 16, hd + 0.4, { w: 5, parent: kg, L: 70 });
+WB.text('access token', 1250, 330, ac, { align: 'center', size: 46, cls: 'accent' });
+WB.arrow(1250, 390, 1250, 450, ac + 0.4, 0.2, { w: 5, head: 14, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group(), H_ = MARK.hl;
+H_(1570, 230, 300, 280, A('idea') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+H_(1690, 350, 160, 120, A('risk.') + 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+H_(1160, 420, 230, 300, lg2 + 0.2, { hold: 0.7, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  const p = prog(t, mv, lg2 + 0.2 - mv, 'inOutCubic'), x = (1200 - 290) * p, y = (600 - 445) * p - 120 * Math.sin(Math.PI * p);
+  kg.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); }});
+</script></body></html>

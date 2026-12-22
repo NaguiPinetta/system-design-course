@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: answers pass straight through. The pull board again: questions run from the person through the edge
+// to the origin and answers come back, every time (loops). A cached answer on the shelf would be useless at best;
+// at worst a leak: the first person's answer handed to somebody else.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, B = SC.PP;
+const [SX, SY, SW, SH] = B.shelf;
+SC.ppBoard({ origin: 0.1, edge: 0.3, shelf: 0.5 });
+const P1 = [1480, 760], P2 = [1760, 760];
+SC.person(P1[0], P1[1], 0.6, { s: 0.9 });
+// straight through the edge, to the origin
+const st = A('straight') - 0.4;
+WB.arrow(P1[0] - 50, 448, B.ox + B.ow + 14, 448, st, 1.0, { w: 5, head: 20 });
+WB.arrow(B.ox + B.ow + 14, 568, P1[0] - 50, 568, A('origin,') - 0.1, 1.0, { w: 5, head: 20 });
+const pt = SC.glow(B.ex - 6, B.ey - 6, B.ew + 12, B.eh + 12);
+WB.text('straight through', 610, 380, A('through') - 0.2, { align: 'center', size: 42, color: mu });
+WB.text('every time', 610, 590, A('every') - 0.1, { align: 'center', size: 42, color: mu });
+const Q = [0, 1, 2].map(() => SC.dot(WB.group(), 12)), ANS = [0, 1, 2].map(() => SC.token(WB.group(), 1.1));
+const loop0 = A('pass') - 0.2;
+// caching at the edge: a copy on the shelf, useless
+const ca = A('Caching') - 0.2;
+DRAW.doc(SX + 40, SY + 14, 70, 90, ca, { w: 5, lines: 0 });
+WB.circle(SX + 75, SY + 64, 14, ca + 0.4, 0.25, { w: 5 });
+WB.text('?', SX + 170, SY + 14, A('useless') - 0.2, { align: 'center', size: 64, dur: 0.15 });
+WB.text('useless', SX + SW + 30, SY + 30, A('useless'), { size: 44, color: mu });
+// at worst a leak: served to somebody else
+const lk = A('leak.') - 0.3;
+SC.warn(1560, 250, 0.9, lk, { w: 6, color: 'var(--accent)' });
+WB.text('leak', 1640, 212, lk + 0.3, { size: 56, cls: 'accent' });
+const se = A('somebody') - 0.4;
+SC.person(P2[0], P2[1], A('One') - 0.2, { s: 0.9 });
+const LEAK = [SX + SW - 40, SY - 6, P2[0] - 60, P2[1] - 150, -260];
+SC.arc(...LEAK, A('served') - 0.2, 0.7, { w: 4, color: mu });
+const T2 = SC.token(WB.group(), 1.3);
+WB.text('!', P2[0] + 40, P2[1] - 230, A('else.') - 0.1, { size: 72, dur: 0.15 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  pt.style.opacity = 0.25 * prog(t, A('edge,', 0) - 0.3, 0.4) * (1 - prog(t, ca, 0.5));
+  // questions out, answers back, again and again (stops while the leak is shown)
+  const stop = A('One') - 0.3;
+  Q.forEach((d, k) => { const s0 = loop0 + k * 0.9, p = ((t - s0) / 2.6) % 1, on = t > s0 && t < stop;
+    d.setAttribute('cx', P1[0] - 60 - (P1[0] - 60 - B.ox - B.ow - 20) * p); d.setAttribute('cy', 448); d.style.opacity = on ? 1 : 0; });
+  ANS.forEach((g, k) => { const s0 = loop0 + 1.3 + k * 0.9, p = ((t - s0) / 2.6) % 1, on = t > s0 && t < stop;
+    SC.place(g, B.ox + B.ow + 30 + (P1[0] - 90 - B.ox - B.ow - 30) * p, 568, on ? 1 : 0); });
+  const r = prog(t, A('served') + 0.2, 1.4, 'inOutQuad'); const [x, y] = SC.arcAt(...LEAK, r); SC.place(T2, x, y, r > 0 ? 1 : 0);
+}});
+</script></body></html>

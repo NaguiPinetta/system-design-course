@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09 (cut from s08): a short time to live on the right half; the long half (s08's end state) dims.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f); const N = (p, k) => S.nth('s09', p, k);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s09').duration, mu = S.mu, Z = -3, F = S.fader();
+// s08's end state, same seed and order
+WB.line(960, 70, 960, 860, Z, 0.6, { w: 4, color: mu });
+const LEFT = F.group(A('short') - 0.4, 0.4, 0.8);
+const L = S.ttlSide(0, { label: 'long', span: 'a day', big: true, n: 1, look: 'fewer lookups', sw: Z, swDur: 1.4, dayLabel: 'can take a day' },
+  { head: Z, clients: Z, dns: Z, look: Z, fast: Z, change: Z, oldArrow: Z, day: Z }, { accentNew: true, parent: LEFT.g });
+LEFT.k(L.els);
+const T8 = NARR.words('s08').duration, e8 = NARR.at('s08', 'everyone.');
+L.old.style.opacity = 1 - 0.8 * prog(T8, e8 + 0.4, 1.2);
+// the short side
+WB.seed(91);
+const tc = A('changes');
+const R = S.ttlSide(960, { label: 'short', span: 'a minute', big: false, n: 5, look: 'more lookups', sw: tc + 0.5, swDur: 0.35, dayLabel: 'spreads fast' },
+  { head: A('short') - 0.3, clients: A('minute,') - 0.2, dns: A('minute,') + 0.3, look: A('more', N('more', 1)) - 0.3,
+    change: tc - 0.1, oldArrow: tc - 0.3, day: A('fast.') - 0.2, warn: A('dependence') - 0.2 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1500, 290, 240, 190, A('servers'));   // the DNS servers being there
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  L.sand(t, prog(T8, NARR.at('s08', 'day,'), 2.0, 'inOutSine') * 0.15 + prog(T8, NARR.at('s08', 'change'), 99, 'linear') * 0 + 0.8 * prog(T8, NARR.at('s08', 'change'), T8 - NARR.at('s08', 'change'), 'linear'));
+  const u = Math.max(0, t - A('short') - 0.3) / 2.6; R.sand(t, u - Math.floor(u));
+  R.old.style.opacity = 1 - 0.8 * prog(t, tc + 0.7, 0.4);
+}});
+</script></body></html>

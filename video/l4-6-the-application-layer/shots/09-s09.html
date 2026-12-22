@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s09: what microservices cost, as an iceberg: a small tip above the water, a much bigger part below.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu;
+MARK.T = T;
+WB.text('what does it cost?', 960, 50, 0.2, { align: 'center', size: 76, cps: 20 });
+const wl = 0.5;
+// water line with small waves
+WB.path(WB.roughD([...Array(25)].map((_, k) => [200 + k * 63, 400 + 8 * Math.sin(k * 1.3)]), 1), wl, 0.9, { w: 6, color: mu });
+// the tip
+const tip = A('cost?') - 0.2;
+WB.poly([[820, 400], [900, 300], [960, 250], [1030, 310], [1100, 400]], tip, 0.7, { w: 7, amp: 1 });
+const NS = 'http://www.w3.org/2000/svg';
+const shape = (pts) => { const el = document.createElementNS(NS, 'path'); el.setAttribute('d', 'M' + pts.map((p) => p.join(' ')).join(' L') + ' Z');
+  el.setAttribute('fill', 'var(--tint)'); el.style.opacity = 0; const svg = document.querySelector('svg'); svg.insertBefore(el, svg.firstChild); return el; };
+const tipF = shape([[820, 400], [900, 300], [960, 250], [1030, 310], [1100, 400]]);
+// the part below, drawn on "often underestimated"
+const un = A('underestimated.'), of = A('often');
+const below = [[820, 400], [700, 480], [600, 600], [640, 720], [780, 840], [960, 870], [1160, 840], [1300, 720], [1320, 590], [1220, 470], [1100, 400]];
+WB.poly(below, of - 0.2, 1.4, { w: 7, amp: 1.5 });
+const fl = shape(below);
+// a few small parts hidden below (what has to be run)
+[[760, 600], [960, 540], [1150, 620], [860, 740], [1060, 760]].forEach(([x, y], k) => WB.rect(x - 50, y - 30, 100, 60, un + 0.2 + k * 0.2, 0.3, { w: 5, color: mu }));
+WB.line(1340, 420, 1340, 840, un - 0.1, 0.5, { w: 5, color: 'var(--accent)' });
+WB.poly([[1320, 820], [1340, 850], [1360, 820]], un + 0.35, 0.15, { w: 5, color: 'var(--accent)', amp: 0.4 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  fl.style.opacity = 0.2 * prog(t, un + 0.6, 0.6); tipF.style.opacity = 0.3 * prog(t, tip + 0.5, 0.5); } });
+</script></body></html>

@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: worked example (made-up prices): tokens per question, and the cost of one question.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = L94.mu;
+const t0 = Math.min(0.3, A('worked') - 0.5);
+L94.badge('cost', t0);
+WB.text('a worked example', 960, 50, A('worked') - 0.2, { align: 'center', size: 64 });
+WB.line(730, 134, 1190, 134, A('example,') + 0.2, 0.4, { w: 5, color: mu });
+WB.text('made-up prices', 1640, 70, A('made-up') - 0.1, { align: 'center', size: 40, color: mu });
+WB.rect(1490, 64, 300, 70, A('made-up') + 0.2, 0.4, { w: 4, color: mu });
+// one question's tokens, as one long bar
+const k = 1600 / 2600, X0 = 160, Y = 300, Hh = 100, CW = 400 * k, IW = 300 * k;
+const fc = A('five'), fh = A('four'), ins = A('instructions'), an = A('answer.');
+for (let i = 0; i < 5; i++) { const x = X0 + i * CW, t = fc - 0.2 + i * 0.18; WB.seed(1310 + i);
+  WB.rect(x, Y, CW, Hh, t, 0.35, { w: 5 });
+  WB.fill(x + 4, Y + 4, CW - 8, Hh - 8, t + 0.3, 0.3, 'var(--tint)', { opacity: 0.3 });
+  [0, 1].forEach((n) => WB.line(x + 30, Y + 34 + n * 32, x + CW - (n ? 90 : 30), Y + 34 + n * 32, t + 0.3 + n * 0.08, 0.15, { w: 4, color: mu }));
+  WB.text('400', x + CW / 2, Y - 62, fh - 0.1 + i * 0.12, { align: 'center', size: 40 }); }
+WB.path(`M${X0 + 6} ${Y + Hh + 16} Q${X0 + 6} ${Y + Hh + 40} ${X0 + 60} ${Y + Hh + 40} L${X0 + 2.5 * CW - 20} ${Y + Hh + 40} Q${X0 + 2.5 * CW} ${Y + Hh + 40} ${X0 + 2.5 * CW} ${Y + Hh + 62} Q${X0 + 2.5 * CW} ${Y + Hh + 40} ${X0 + 2.5 * CW + 20} ${Y + Hh + 40} L${X0 + 5 * CW - 60} ${Y + Hh + 40} Q${X0 + 5 * CW - 6} ${Y + Hh + 40} ${X0 + 5 * CW - 6} ${Y + Hh + 16}`, fc + 0.6, 0.6, { w: 5, color: mu });
+WB.text('five chunks', X0 + 2.5 * CW, Y + Hh + 66, fc + 0.8, { align: 'center', size: 44 });
+const xi = X0 + 5 * CW, xa = xi + IW;
+WB.rect(xi, Y, IW, Hh, A('three') - 0.2, 0.35, { w: 5 });
+WB.text('300', xi + IW / 2, Y - 62, A('three') - 0.1, { align: 'center', size: 40 });
+WB.text('instructions', xi + IW / 2 + 6, Y + Hh + 30, ins - 0.1, { align: 'center', size: 38 });
+WB.text('+ question', xi + IW / 2 + 6, Y + Hh + 74, A('question', 20) - 0.1, { align: 'center', size: 38 });
+WB.rect(xa, Y, IW, Hh, A('three', 25) - 0.2, 0.35, { w: 5 });
+WB.text('300', xa + IW / 2, Y - 62, A('three', 25) - 0.1, { align: 'center', size: 40 });
+WB.text('answer', xa + IW / 2 + 10, Y + Hh + 130, an - 0.2, { align: 'center', size: 38 });
+WB.line(xa + IW / 2, Y + Hh + 8, xa + IW / 2 + 10, Y + Hh + 126, an - 0.3, 0.2, { w: 3, color: mu });
+// the total
+[[xi, ins], [xa, an]].forEach(([x, t]) => [0, 1].forEach((n) => WB.line(x + 24, Y + 34 + n * 32, x + IW - (n ? 70 : 24), Y + 34 + n * 32, t + n * 0.1, 0.15, { w: 4, color: mu })));
+const tt = A('Two');
+WB.text('= 2,600 tokens', 960, 560, tt - 0.1, { align: 'center', size: 64, cps: 18 });
+// the example price and the cost of one question
+const ep = A('example', 30), ab = A('about');
+WB.text('example: $5 per million tokens', 520, 720, ep - 0.1, { align: 'center', size: 46, color: mu, cps: 26 });
+WB.arrow(940, 752, 1110, 752, ab - 0.5, 0.4, { w: 6, head: 22 });
+WB.text('≈ 1.3¢ a question', 1460, 706, ab - 0.1, { align: 'center', size: 64, cls: 'accent', cps: 16 });
+WB.line(1220, 814, 1700, 810, A('question.', 40) + 0.2, 0.5, { w: 6, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(xa - 6, Y - 70, IW + 12, 70, A('three', 25) + 0.3, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(700, 550, 520, 100, A('million') + 0.4, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(700, 50, 520, 100, A('worked') + 0.7, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1480, 56, 320, 86, A('made-up') + 0.7, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(xi - 6, Y - 70, IW + 12, Hh + 80, ins + 0.2, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(xa - 6, Y - 70, IW + 12, Hh + 80, an + 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(700, 550, 520, 100, tt + 1.4, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(200, 706, 650, 90, ep + 0.9, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(180, 690, 1580, 140, ab + 1.3, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(X0 - 10, Y - 10, 1620, Hh + 20, tt - 0.2, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

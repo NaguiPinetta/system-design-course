@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s15: decision one: does the audit log keep the full text of questions? Common choices: limited time, tight access, or only the documents used.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = 'var(--muted)';
+WB.text('two decisions', 960, 66, 0.3, { align: 'center', size: 64, cps: 20 });
+WB.line(760, 154, 1160, 154, A('decisions') + 0.2, 0.5, { w: 5, color: mu });
+// the design document with two decisions to write down
+const wr = A('write');
+DRAW.doc(110, 230, 300, 360, wr - 0.4, { w: 6, lines: 0 });
+[320, 440].forEach((y, k) => { WB.rect(150, y, 44, 44, wr + k * 0.2, 0.3, { w: 5 });
+  WB.line(220, y + 22, 370, y + 22, A('down.') - 0.1 + k * 0.2, 0.3, { w: 5, color: mu }); });
+WB.fill(140, 310, 250, 64, A('First,') - 0.1, 0.4, 'var(--tint)', { opacity: 0.35 });
+// the audit log keeps the full text of questions?
+const au = A('audit');
+WB.text('audit log', 600, 196, au - 0.1, { size: 40, color: mu });
+const kp = A('keeps');
+WB.rect(520, 250, 1300, 120, kp - 0.3, 0.6, { w: 6 });
+WB.line(680, 250, 680, 370, kp + 0.1, 0.2, { w: 4, color: mu });
+WB.circle(600, 296, 14, kp + 0.2, 0.15, { w: 4 }); WB.path('M578 338 Q600 306 622 338', kp + 0.3, 0.15, { w: 4 });
+const ft = A('full');
+[[720, 290, 1180], [1210, 290, 1560], [1590, 290, 1780], [720, 336, 1020], [1050, 336, 1420]].forEach(([x0, y, x1], k) =>
+  WB.path(WB.roughD([...Array(Math.round((x1 - x0) / 30) + 1)].map((_, j) => [x0 + j * 30, y + (j % 2 ? -5 : 5)]), 0.5), ft - 0.1 + k * 0.2, 0.3, { w: 4 }));
+WB.text('?', 1460, 300, A('questions.') - 0.1, { size: 64 });
+// personal or confidential details inside
+const pe = A('personal');
+WB.fill(1205, 272, 360, 40, pe - 0.1, 0.4, 'var(--tint)', { opacity: 0.45 });
+DRAW.person(1000, 515, pe, { s: 0.6 });
+WB.text('personal', 1000, 524, pe + 0.3, { align: 'center', size: 38 });
+const cf = A('confidential');
+WB.fill(1045, 318, 380, 40, cf - 0.1, 0.4, 'var(--tint)', { opacity: 0.45 });
+SC.lock(1250, 440, 1.1, cf, { w: 5 });
+WB.text('confidential', 1250, 504, cf + 0.3, { align: 'center', size: 38 });
+// a common choice: limited time, tight access; or only which documents were used
+const cc = A('common');
+WB.path('M520 650 Q520 620 550 620 L1290 620 Q1320 620 1320 650', cc - 0.1, 0.7, { w: 5 });
+const kt = A('keep', 26);
+WB.rect(520, 670, 360, 190, kt - 0.2, 0.5, { w: 6 });
+WB.rect(960, 670, 360, 190, kt + 0.2, 0.5, { w: 6 });
+const lt = A('limited');
+DRAW.clock(586, 765, 42, lt - 0.3, { w: 5 });
+WB.text('limited time', 760, 740, lt, { align: 'center', size: 40 });
+const ta = A('tight');
+SC.lock(1030, 745, 1.0, ta - 0.3, { w: 5 });
+WB.text('tight access', 1190, 740, ta, { align: 'center', size: 40 });
+WB.text('or', 1380, 724, A('or', 38) - 0.1, { align: 'center', size: 48, color: mu });
+const on = A('only');
+WB.rect(1440, 670, 405, 190, on - 0.3, 0.5, { w: 6, color: 'var(--accent)' });
+const dc = A('documents');
+DRAW.docs(1462, 730, 36, 46, 3, dc - 0.3, { w: 4 });
+WB.text('only the', 1700, 700, on, { align: 'center', size: 38 });
+WB.text('documents used', 1700, 766, dc, { align: 'center', size: 38 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1432, 604, 422, 266, A('used.') + 0.4, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(686, 254, 1130, 112, A('Questions', 16) - 0.1, { hold: 0.6, opacity: 0.42, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

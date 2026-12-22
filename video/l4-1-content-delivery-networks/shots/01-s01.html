@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the world board. Three continents, an office on each, people opening the same chat app and
+// asking the knowledge pipeline a question.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu, C = SC.WORLD.c;
+SC.world(0.15, { step: 0.3 });
+const of = A('offices') - 0.3;
+C.forEach(([x, y], k) => SC.office(x - 90, y + 150, 96, of + k * 0.3, { w: 5 }));
+WB.text('three continents', 960, 800, A('three') - 0.1, { align: 'center', size: 44, color: mu });
+const ev = A('Everyone') - 0.2;
+C.forEach(([x, y], k) => SC.person(x + 70, y + 170, ev + k * 0.25, { s: 0.85 }));
+// the same chat app, one window per person
+const op = A('opens') - 0.1, WIN = C.map(([x, y]) => [x - 95, y - 165, 190, 125]);
+WIN.forEach(([x, y, w, h], k) => SC.chatWin(x, y, w, h, op + k * 0.35, { w: 5 }));
+const sa = A('same');
+const ring = WIN.map(([x, y, w, h]) => { const g = SC.glow(x + 4, y + 4, w - 8, h - 8); return g; });
+// asking the knowledge pipeline a question
+const kp = A('knowledge') - 0.3;
+DRAW.box(700, 70, 520, 96, 'knowledge pipeline', kp, { w: 6, size: 46, fill: 0.25 });
+const qu = A('question.') - 0.2;
+const Q = C.map(([x, y], k) => WB.text('?', x + 128, y - 30, qu + k * 0.15, { align: 'center', size: 64, dur: 0.15, cls: 'accent' }));
+const ARC = WIN.map(([x, y, w, h], k) => { const sx = x + w / 2, sy = y - 6, ex = 840 + k * 120, ey = 172;
+  SC.dashArrow(sx, sy, ex, ey, A('ask') - 0.2 + k * 0.2, 0.5, { w: 4, color: mu }); return [sx, sy, ex, ey]; });
+const dots = ARC.map(() => SC.dot(WB.group(), 10));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  ring.forEach((g, k) => (g.style.opacity = 0.2 * prog(t, sa - 0.1 + k * 0.15, 0.4)));
+  dots.forEach((d, k) => { const [sx, sy, ex, ey] = ARC[k], p = ((t - qu - k * 0.3) / 1.4) % 1;
+    d.setAttribute('cx', sx + (ex - sx) * p); d.setAttribute('cy', sy + (ey - sy) * p); d.style.opacity = t > qu + k * 0.3 ? 1 : 0; });
+}});
+</script></body></html>

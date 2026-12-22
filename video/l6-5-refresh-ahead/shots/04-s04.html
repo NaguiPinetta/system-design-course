@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the name. The cache (card inside) on the left, the source on the right, the entry's time to live as a
+// bar between them. Before the bar runs out, a fresh copy comes back in the background (dashed arc below); people
+// keep asking and never hit a miss; the cycle repeats.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(104);
+const T = NARR.words('s04').duration, mu = SC.mu, S = SC.CS;
+DRAW.title('refresh-ahead', 0.3, { size: 72, cps: 16 });
+SC.csBoard({ cache: A('cache') - 0.3, src: A('reloads') - 0.2 });
+WB.text('popular', 320, 222, A('popular') - 0.1, { align: 'center', size: 40, color: mu });
+// the time to live
+const [bx, by, bw, bh] = S.bar, tl = A('time') - 0.4;
+const bar = SC.life(bx, by, bw, bh, A('entries') - 0.2, { w: 5 });
+WB.text('time to live', bx + bw / 2, by + bh + 14, tl, { align: 'center', size: 44 });
+// the reload, in the background, before the bar runs out
+const OUT = [1540, 500, 530, 470, 260], rl = A('out,') - 0.1;
+SC.arc(...OUT, A('in', 13) - 0.3, 0.8, { w: 5, color: mu, head: true });
+WB.text('in the background', 1040, 680, A('background,') - 0.2, { align: 'center', size: 42, color: mu });
+const tok = SC.cardTok(null, 1.3);
+// people asking: never a miss
+const pp = A('people') - 0.2;
+[200, 320, 440].forEach((x, k) => SC.person(x, 860, pp + k * 0.2, { s: 0.7 }));
+WB.text('miss', 640, 740, A('never') - 0.1, { size: 52 });
+DRAW.cross(690, 774, 46, A('miss.') - 0.2, { color: 'var(--accent)' });
+const reads = [0, 1].map(() => SC.cardTok(null, 0.9));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1500, 260, 330, 330, A('reloads') + 0.2, { hold: 0.8, parent: MK });
+// refresh times: the first on "out", then every CY seconds
+const CY = 2.6, f0 = A('entries') + 0.1;
+function phase(t) {   // returns [bar fraction, refresh progress or -1]
+  if (t < rl) return [1 - 0.8 * prog(t, f0, rl - f0, 'linear'), -1];
+  const k = Math.floor((t - rl) / CY), q = (t - rl - k * CY);
+  if (q < 1.0) return [0.2 - 0.02 * q, q];
+  return [1 - 0.8 * ((q - 1.0) / (CY - 1.0)), -1];
+}
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const [f, r] = phase(t);
+  bar(t < f0 ? 0 : f, f < 0.25 ? 0.75 : 0.5);
+  if (r >= 0) { const [x, y] = SC.arcAt(...OUT, prog(r, 0, 1, 'inOutCubic')); SC.place(tok, x, y, 1); } else SC.place(tok, 0, 0, 0);
+  reads.forEach((g, k) => { const s = pp + 0.6 + k * 0.8, q = ((t - s) / 1.6) % 1;
+    const [x, y] = SC.arcAt(320, 615, 260 + k * 120, 700, -20, q); SC.place(g, x, y, t > s && t < T - 0.3 ? Math.min(1, q * 5, (1 - q) * 5) : 0); });
+}});
+</script></body></html>

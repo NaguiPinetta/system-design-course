@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu; MARK.T = T;
+// Scene s14: layers. Network traffic is described as a stack of layers; two of them matter here (they are named
+// in s15: the fourth from the bottom and the top one).
+const G = WB.group();
+WB.text('layers', 960, 40, 0.3, { align: 'center', size: 72, cps: 14 });
+const SX = 760, SW = 400, SY = (i) => 170 + i * 92, SH = 78;
+const L0 = A('layers', 1);
+const gl = [0, 3].map((i) => SC.glow(SX + 4, SY(i) + 4, SW - 8, SH - 8, G));
+for (let i = 6; i >= 0; i--) WB.rect(SX, SY(i), SW, SH, L0 - 0.5 + (6 - i) * 0.16, 0.3, { w: 6, parent: G });
+// traffic goes down the stack on one side and up on the other
+const nt = A('Network');
+WB.arrow(700, 180, 700, 790, nt - 0.1, 0.7, { w: 5, head: 18, color: mu, parent: G });
+WB.arrow(1220, 790, 1220, 180, nt + 0.6, 0.7, { w: 5, head: 18, color: mu, parent: G });
+const tok = SC.dot(G, 14);
+WB.text('traffic', 560, 440, A('traffic') - 0.2, { align: 'center', size: 44, color: mu });
+// two matter here
+const tw = A('two'), hr = A('here');
+WB.arrow(1250, SY(0) + 39, 1420, SY(0) + 39, hr - 0.1, 0.3, { w: 6, head: 20 });
+WB.arrow(1250, SY(3) + 39, 1420, SY(3) + 39, hr + 0.2, 0.3, { w: 6, head: 20 });
+WB.text('these two', 1560, SY(1) + 10, hr + 0.4, { align: 'center', size: 48 });
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['Network',null,690,160,540,660],['described',null,760,170,400,640],['two',null,760,170,400,80],['matter',null,760,446,400,80],['here',null,1250,200,420,320]]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.marksRender(t, T);
+  gl[0].style.opacity = 0.4 * prog(t, tw - 0.2, 0.4); gl[1].style.opacity = 0.4 * prog(t, A('matter') - 0.2, 0.4);
+  const p = prog(t, nt + 0.2, 2.4, 'inOutSine'), y = p < 0.5 ? 180 + p * 2 * 600 : 780 - (p - 0.5) * 2 * 600, x = p < 0.5 ? 700 : 1220;
+  tok.setAttribute('cx', x); tok.setAttribute('cy', y); tok.style.opacity = MG.life(t, nt + 0.2, nt + 2.6, 0.2, 0.3);
+}});
+
+</script></body></html>

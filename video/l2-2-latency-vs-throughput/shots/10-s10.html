@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s10: leave headroom. A capacity bar filled to 90% at the busiest hour (latency long), then planned for half to
+// two thirds (latency short); the spare part is the headroom.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = S.mu;
+DRAW.title('leave headroom', A('leave') - 0.5, { size: 64 });
+// capacity
+const X0 = 300, W = 1300, Y = 330, H = 100, c0 = A('system') - 0.3;
+WB.rect(X0, Y, W, H, c0, 0.6, { w: 7 });
+WB.text('capacity', X0, Y - 70, c0 + 0.3, { size: 44 });
+WB.text('full', X0 + W, Y - 70, A('planned') - 0.1, { align: 'center', size: 44 });
+const fill = S.liveBar(X0 + 5, Y + 5, H - 10, { kind: 'work', w: 0 });
+const n90 = A('ninety');
+const l90 = WB.text('90%', X0 + 0.9 * W, Y + H + 14, n90 + 0.4, { align: 'center', size: 48 });
+// the busiest hour
+const bh = A('busiest', 0) - 0.2;
+const hand = S.stopwatch(170, 385, 52, bh, { w: 6 });
+// latency below (waiting hatched, working tinted)
+const LX = 300, LY = 650, LH = 70, U = 80;
+WB.text('latency', LX, LY - 76, A('feel') - 0.4, { size: 44 });
+WB.line(LX, LY - 16, LX, LY + LH + 16, A('feel') - 0.3, 0.2, { w: 6 });
+const lat = S.splitBar(LX, LY, LH);
+const slow = WB.text('slow', LX + 10 * U + 40, LY + 2, A('slow') - 0.1, { size: 60, cls: 'accent' });
+// half to two thirds
+const hf = A('half'), tt = A('thirds');
+S.dashLine(X0 + W / 2, Y - 50, X0 + W / 2, Y + H + 6, hf - 0.2, 0.3, { w: 5, color: mu });
+const lHalf = WB.text('half', X0 + W / 2 - 14, Y - 70, hf, { align: 'right', size: 44 });
+lHalf.style.transform = 'translateX(-100%)';
+S.dashLine(X0 + W * 2 / 3, Y - 50, X0 + W * 2 / 3, Y + H + 6, tt - 0.4, 0.3, { w: 5, color: mu });
+WB.text('two thirds', X0 + W * 2 / 3 + 14, Y - 70, tt - 0.2, { size: 44 });
+// the spare part: headroom, not waste
+const sp = A('spare'), FIN = 0.6, bx0 = X0 + FIN * W + 8, bx1 = X0 + W - 6, bm = (bx0 + bx1) / 2;
+WB.path(WB.roughD([[bx0, Y + H + 14], [bx0 + 20, Y + H + 36], [bm - 20, Y + H + 36], [bm, Y + H + 58], [bm + 20, Y + H + 36], [bx1 - 20, Y + H + 36], [bx1, Y + H + 14]], 1), sp - 0.3, 0.6, { w: 6 });
+WB.text('headroom', bm, Y + H + 66, sp + 0.1, { align: 'center', size: 56, cls: 'accent' });
+WB.text('not waste', bm, Y + H + 140, A('waste.') - 0.4, { align: 'center', size: 44, color: mu });
+// it keeps the waiting short
+const kp = A('keeps');
+const finW = U * FIN / (1 - FIN) + U;   // the short latency bar at the end
+WB.circle(LX + finW / 2, LY + LH / 2, finW / 2 + 50, kp - 0.2, 0.6, { ry: 52, w: 6, amp: 3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // load: 90% at the busiest hour, then planned down to about 60%
+  const f = keys(t, [[n90 - 0.1, 0], [n90 + 0.8, 0.9], [A('capacity', 0) - 0.2, 0.9], [A('capacity', 0) + 0.8, FIN]]);
+  fill.set((W - 10) * f, t > n90 - 0.1);
+  l90.style.opacity = 1 - prog(t, hf - 0.5, 0.4);
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - bh - 0.5) * 140).toFixed(1)} 170 385)`);
+  const shown = t > A('feel') - 0.2;
+  const wait = U * f / (1 - f);
+  lat.set(shown ? wait * prog(t, A('feel') - 0.2, 0.6) : 0, U * prog(t, A('feel') - 0.2, 0.4), shown);
+  slow.style.opacity = 1 - prog(t, A('capacity', 0) - 0.2, 0.5);
+}});
+</script></body></html>

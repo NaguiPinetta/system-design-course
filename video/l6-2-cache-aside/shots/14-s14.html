@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: whole answers. Key: the same key + model + instructions. Each answer keeps the list of documents it
+// cited (lines to the documents). One document changes; the answers that cited it go into the trash.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f); const Ak = (p, k) => SC.nth('s14', p, k);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu;
+WB.text('whole answers', 110, 60, 0.1, { size: 64, cps: 22 });
+WB.line(110, 150, 540, 146, 0.8, 0.3, { w: 5, color: mu });
+SC.badge(640, 105, 0.5, { w: 5 });
+const ky = A('key,');
+SC.tag(150, 200, 1300, 110, A('same') - 0.5, { w: 6 });
+WB.text('key', 1380, 140, ky, { size: 40, color: mu });
+const PARTS = [['same key', 420, A('same')], ['+ model', 830, A('model')], ['+ instructions', 1190, A('instructions')]];
+PARTS.forEach(([s, x, t0], k) => { WB.text(s, x, 228, t0 - 0.1, { align: 'center', size: 44 });
+  if (k) WB.line(x - 190, 212, x - 190, 298, t0 - 0.3, 0.2, { w: 4, color: mu }); });
+// answers and the documents they cited
+const ls = A('list');
+const AXc = 460, AYs = [445, 610, 775], DXc = 1340, DYs = [370, 535, 700];
+const ANS = AYs.map(() => SC.cardTok(null, 100, 130));
+WB.text('answers', 230, 440, A('keep') - 0.1, { align: 'center', size: 42 });
+DYs.forEach((y, k) => DRAW.doc(DXc - 60, y, 120, 150, A('documents') - 0.4 + k * 0.15, { w: 6 }));
+WB.text('documents', 1620, 590, A('documents') + 0.1, { align: 'center', size: 42 });
+const CITE = [[0, 0], [0, 1], [1, 1], [2, 2]];
+const LG = CITE.map(([a, d], k) => { const g = WB.group();
+  WB.line(AXc + 56, AYs[a] + (k === 1 ? 20 : -10), DXc - 66, DYs[d] + 75 + (k === 2 ? 20 : 0), A('cited.', 0) - 0.4 + k * 0.2, 0.35, { w: 4, color: mu, parent: g }); return g; });
+// one document changes; the answers that cited it are deleted
+const ch = A('changes,');
+WB.path(`M${DXc - 40} ${DYs[1] + 100} q14 -20 28 0 t28 0 t28 0`, ch - 0.3, 0.4, { w: 6, color: 'var(--accent)' });
+const dl = A('delete');
+SC.trash(230, 870, 0.9, dl - 0.4, { w: 6 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(DXc - 90, DYs[1] - 20, 180, 190, ch - 0.1, { hold: 1.2, parent: MK });
+MARK.hl(AXc - 80, AYs[2] - 90, 160, 180, A('it.') + 0.4, { hold: 1.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  ANS.forEach((g, k) => { const t0 = A('answer') - 0.6 + k * 0.2, gone = k < 2, d0 = dl + 0.2 + k * 0.4;
+    const p = gone ? prog(t, d0, 0.8, 'inOutQuad') : 0, [x, y] = SC.arcAt(AXc, AYs[k], 230, 790, -120, p);
+    SC.place(g, x, y, prog(t, t0, 0.3) * (1 - (gone ? prog(t, d0 + 0.7, 0.2) : 0)), 1 - 0.5 * p); });
+  // the citing lines of the deleted answers go with them
+  LG.forEach((g, k) => { const a = CITE[k][0]; g.style.opacity = a < 2 ? 1 - prog(t, dl + 0.2 + a * 0.4, 0.4) : 1; });
+}});
+</script></body></html>

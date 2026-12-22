@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s21: the metadata store as primary-replica. Ingestion writes to the primary; the replica gives failover
+// and answers reads that can lag a little; reads that must be current (the permission check) go to the primary.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = S5.mu;
+const tg = WB.group();
+const PX = 820, PY = 300, PW = 240, PH = 130, RX = 1440, RW = 220, RH = 120;
+// the metadata store (the store from the pipeline strip)
+DRAW.db(150, 50, 110, 60, 0.2, { w: 5 });
+WB.text('metadata store', 470, 40, A('metadata') - 0.2, { align: 'center', size: 60, cps: 20 });
+// primary-replica
+const pr = A('primary-replica.') - 0.3;
+DRAW.db(PX, PY, PW, PH, pr);
+WB.text('primary', PX, PY + PH + 42, pr + 0.4, { align: 'center', size: 44 });
+DRAW.db(RX, PY + 6, RW, RH, pr + 0.4);
+WB.text('replica', RX, PY + RH + 46, pr + 0.8, { align: 'center', size: 44 });
+WB.arrow(955, 370, 1315, 370, pr + 0.7, 0.4, { w: 5, head: 18 });
+// writes go to one primary: from ingestion
+const wr = A('Writes') - 0.3;
+DRAW.box(90, 320, 270, 100, 'ingestion', wr, { w: 6, size: 42 });
+WB.arrow(370, 370, 685, 370, wr + 0.4, 0.4, { w: 5, head: 18 });
+const tW = S5.token('circle', 18, tg), tR = S5.token('circle', 16, tg);
+// a replica gives us failover
+const fo = A('failover,') - 0.4;
+S5.dashArrow(RX - 60, PY - 40, PX + 70, PY - 40, fo, 0.6, { w: 5, color: mu });
+WB.text('failover', (RX + PX) / 2, PY - 112, fo + 0.3, { align: 'center', size: 44 });
+// reads that tolerate a little lag
+const rl = A('answer') - 0.3;
+DRAW.person(1700, 780, rl, { s: 0.85, w: 6 });
+WB.arrow(1520, 470, 1640, 590, rl + 0.4, 0.3, { w: 5, head: 18 });
+WB.text('a little lag is fine', 1460, 700, A('little') - 0.2, { align: 'center', size: 40, color: mu });
+// reads that must be current: the permission check goes to the primary
+const pc = A('permission') - 0.3;
+S5.lock(560, 640, 1.3, A('reads', 24) - 0.2, { w: 7 });
+WB.text('permission check', 560, 740, pc + 0.4, { align: 'center', size: 44 });
+const cu = A('current,') - 0.3;
+WB.text('must be current', 560, 810, cu, { align: 'center', size: 38, color: mu });
+const gp = A('primary.', 30) - 0.4;
+WB.arrow(610, 610, 735, 530, gp, 0.4, { w: 7, head: 22, color: 'var(--accent)' });
+DRAW.tick(680, 470 + 140, gp + 0.6, { w: 7 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  S5.travel(tW, t, 380, 370, PX, PY + PH * 0.58, A('go', 0) - 0.1, 0.8, { arc: 30 });
+  S5.travel(tR, t, PX, PY + PH * 0.58, RX, PY + 6 + RH * 0.58, A('primary.', 0) + 0.2, 0.9, { arc: 40 });
+}});
+</script></body></html>

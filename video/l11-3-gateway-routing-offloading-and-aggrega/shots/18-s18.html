@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s18: our pipeline's gateway: one address for the question, upload and admin APIs (admin only from the office
+// network); jobs inside the door: encryption, sign-in via the company identity provider, a per-person limit
+// (example: 30 questions a minute), refusing huge uploads; internal calls (worker -> index) skip the gateway.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(1818);
+const T = NARR.words('s18').duration, mu = SC.mu, ac = SC.ac;
+WB.text('in our pipeline', 960, 40, 0.3, { align: 'center', size: 52, color: mu });
+// people outside, one address
+DRAW.laptop(110, 340, 170, 105, 0.5, { w: 6 });
+const ga = A('gateway');
+SC.door(800, 290, 240, 420, ga - 0.3);
+WB.arrow(295, 400, 790, 420, A('gives') - 0.1, 0.4, { w: 6, head: 20 });
+WB.poly([[830, 330], [854, 308], [990, 308], [990, 352], [854, 352]], A('address') - 0.2, 0.35, { w: 4, closed: true, amp: 0.6 });
+WB.text('#', 922, 304, A('address'), { align: 'center', size: 38 });
+// three APIs
+const API = [['question API', A('question')], ['upload API', A('upload')], ['admin API', A('admin')]], AY = [170, 380, 590];
+API.forEach(([s, t0], k) => { SC.sbox(1400, AY[k], 340, 110, s, t0 - 0.3, { w: 7, size: 42 });
+  WB.arrow(1050, 470 + k * 30, 1390, AY[k] + 55, t0 - 0.1, 0.4, { w: 5, head: 18 }); });
+// admin only from the office network
+const of = A('office');
+const ox = 120, oy = 600;
+WB.rect(ox, oy, 170, 190, of - 0.4, 0.45, { w: 6 });
+[0, 1].forEach((r) => [0, 1].forEach((c) => WB.rect(ox + 25 + c * 70, oy + 25 + r * 70, 50, 45, of - 0.1 + (r * 2 + c) * 0.06, 0.15, { w: 4, color: mu })));
+WB.text('office', ox + 85, oy + 196, of + 0.1, { align: 'center', size: 40 });
+SC.dashArrow(300, 680, 790, 640, A('network.') - 0.2, 0.6, { w: 5, color: ac });
+SC.lock(1790, AY[2] + 50, 0.6, A('only') - 0.2, { w: 5 });
+// jobs inside the door
+const IP = [[875, 430], [975, 430], [875, 590], [975, 590]];
+SC.lock(IP[0][0], IP[0][1], 0.65, A('ends') - 0.2, { w: 5 });
+SC.token(IP[1][0], IP[1][1], 0.8, A('checks') - 0.2, { w: 5 });
+const id = A('identity');
+SC.sbox(260, 120, 400, 96, 'identity provider', id - 0.4, { w: 7, size: 38 });
+WB.line(665, 180, 815, 300, id + 0.3, 0.35, { w: 5 });
+SC.stopwatch(IP[2][0], IP[2][1], 0.65, A('limits') - 0.2, { w: 5 });
+WB.text('example: 30 questions a minute', 760, 726, A('thirty') - 0.2, { align: 'center', size: 40, color: mu });
+SC.capFile(IP[3][0], IP[3][1], 0.75, A('refuses') - 0.2, { w: 5 });
+SC.cross(IP[3][0], IP[3][1] + 8, 30, A('uploads.') - 0.1, { w: 7 });
+// internal calls skip the gateway
+const wk = A('worker');
+SC.gear(1480, 800, 0.8, A('Internal') - 0.2, { w: 5 });
+WB.text('worker', 1350, 776, wk, { align: 'center', size: 36, color: mu });
+DRAW.db(1770, 760, 120, 60, A('index,') - 0.4, { w: 6 });
+WB.text('index', 1620, 818, A('index,') - 0.1, { align: 'center', size: 36, color: mu });
+WB.arrow(1530, 800, 1700, 800, A('writing') - 0.1, 0.4, { w: 6, head: 20 });
+SC.arc(1440, 760, 1060, 705, -40, A('out') - 0.2, 0.5, { w: 4, color: mu, head: false });
+SC.cross(1250, 712, 22, A('through') - 0.1, { w: 7, color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1390, 160, 360, 560, A('admin') + 0.6, { hold: 0.4, opacity: 0.15, parent: MK });
+MARK.hl(810, 300, 220, 400, A('provider,') + 0.4, { hold: 0.4, opacity: 0.3, parent: MK });
+MARK.hl(1060, 680, 800, 190, A('through') + 0.6, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: search results. The key has three parts: tidied question, permission scope, index version. When the
+// index changes its version goes up; entries under the old version are never asked for again (they dim, new
+// requests fill new places) and are thrown away even though they were still correct (ticks over the trash).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f); const Ak = (p, k) => SC.nth('s13', p, k);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu;
+WB.text('search results', 110, 60, 0.1, { size: 64, cps: 22 });
+WB.line(110, 150, 560, 146, 0.8, 0.3, { w: 5, color: mu });
+SC.badge(650, 105, 0.5, { w: 5 });
+// the key, in three parts
+const ky = A('key');
+SC.tag(150, 220, 1280, 110, ky - 0.4, { w: 6 });
+WB.text('key', 1380, 160, ky, { size: 40, color: mu });
+const PARTS = [['tidied question', 420, A('tidied')], ['permission scope', 840, A('permission')], ['index version', 1240, A('index', 0)]];
+PARTS.forEach(([s, x, t0], k) => { WB.text(s, x, 248, t0 - 0.1, { align: 'center', size: 44 });
+  if (k) WB.line(x - 210, 232, x - 210, 318, t0 - 0.3, 0.2, { w: 4, color: mu }); });
+// the index and its version
+const ix = A('index', 18);
+WB.rect(1560, 170, 260, 170, ix - 0.5, 0.5, { w: 7 });
+WB.text('index', 1690, 190, ix - 0.2, { align: 'center', size: 46 });
+WB.text('version', 1650, 255, A('version', 21) - 0.3, { align: 'center', size: 40, color: mu });
+const up = A('up,');
+const UP = WB.group(); WB.arrow(1770, 320, 1770, 250, up - 0.2, 0.3, { w: 7, head: 18, color: 'var(--accent)', parent: UP });
+const docIn = SC.cardTok(null, 50, 64);
+// the cache: entries under the old version, and new places
+const CY = 500;
+WB.rect(150, CY - 40, 1060, 300, 0.6, 0.5, { w: 7 });
+WB.text('cache', 150, CY - 104, 0.8, { size: 46 });
+const OLD = [260, 400, 540, 680].map(() => SC.cardTok(null, 100, 130));
+const NEWX = [860, 1020];
+NEWX.forEach((x, k) => SC.dashRect(x - 50, CY + 45, 100, 130, ix + 0.3 + k * 0.2, 0.5, { w: 4, color: mu }));
+const NEW = NEWX.map(() => SC.cardTok(null, 100, 130));
+const ne = A('never');
+const NA = WB.text('never asked again', 470, CY + 200, ne - 0.1, { align: 'center', size: 40, color: mu });
+// thrown away, though still correct
+const th = A('throwing');
+SC.trash(1500, 850, 1.1, A('price') - 0.3, { w: 6 });
+const sc = A('still');
+[0, 1, 2].forEach((k) => DRAW.tick(1430 + k * 50, 620 - (k % 2) * 16, sc - 0.1 + k * 0.15, { w: 6 }));
+WB.text('still correct', 1700, 590, sc, { align: 'center', size: 42 });
+const reqs = [0, 1].map(() => SC.dot(null, 12));
+MARK.T = T; const MK = WB.group();
+PARTS.forEach(([s, x, t0]) => MARK.hl(x - 200, 225, 400, 100, t0 - 0.1, { hold: 0.8, parent: MK }));
+MARK.hl(1540, 150, 300, 210, A('changes,') - 0.2, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  NA.style.opacity = 1 - prog(t, th + 0.6, 0.5);
+  // a changed document goes into the index; the version arrow bumps each time
+  const d0 = A('Every') - 0.2, pd = prog(t, d0, 1.0, 'inOutQuad');
+  SC.place(docIn, 1600 + 90 * pd, 470 - 200 * pd, (t > d0 ? 1 : 0) * (1 - prog(t, d0 + 0.9, 0.2)));
+  UP.setAttribute('transform', `translate(0 ${(-14 * Math.abs(Math.sin((t - up) * 3)) * prog(t, up, 0.3)).toFixed(1)})`);
+  // old entries: in the cache, then dim, then into the trash
+  OLD.forEach((g, k) => { const x0 = 260 + k * 140, dim = 1 - 0.65 * prog(t, A('old') - 0.1, 0.6);
+    const p = prog(t, th - 0.2 + k * 0.2, 0.8, 'inOutQuad'), [x, y] = SC.arcAt(x0, CY + 110, 1500, 720, -260, p);
+    SC.place(g, x, y, prog(t, 0.8 + k * 0.15, 0.3) * dim * (1 - prog(t, th + 0.5 + k * 0.2, 0.2)), 1 - 0.5 * p); });
+  // new requests (new version) go to new places and fill them
+  NEW.forEach((g, k) => { const t0 = ne + 0.2 + k * 1.2; SC.place(g, NEWX[k], CY + 110, prog(t, t0 + 0.8, 0.3)); });
+  reqs.forEach((d, k) => { const t0 = ne + 0.2 + k * 1.2; if (t < t0 || t > t0 + 0.9) { d.style.opacity = 0; return; }
+    const p = prog(t, t0, 0.8, 'inOutQuad'); SC.placeDot(d, NEWX[k], 350 + (CY + 60 - 350) * p, 1); });
+}});
+</script></body></html>

@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s07: gateway offloading, the problem: every service repeats the same edge jobs (encryption lock, sign-in token,
+// rate-limit stopwatch, upload cap); done five different ways, some of them wrong.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(707);
+const T = NARR.words('s07').duration, mu = SC.mu, ac = SC.ac;
+SC.strip(1, 0.1, { hiAt: A('offloading.') - 0.1 });
+WB.text('the problem', 1640, 150, A('problem:') - 0.1, { align: 'center', size: 44, color: mu });
+// the edge
+const ed = A('edge.');
+SC.dashLine(240, 170, 240, 850, ed - 0.6, 0.6, { w: 4, color: mu });
+WB.text('edge', 240, 120, ed - 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(80, 500, 225, 500, ed + 0.1, 0.3, { w: 5, head: 16 });
+// five services
+const RY = [170, 310, 450, 590, 730], es = A('every');
+RY.forEach((y, k) => SC.sbox(300, y, 280, 104, 'service', es - 0.3 + k * 0.18, { w: 6, size: 40, dur: 0.35 }));
+// four jobs in each, each drawn a little differently
+const JX = [740, 900, 1060, 1220], RG = RY.map(() => WB.group());
+const jt = [A('End'), A('Check'), A('Apply'), A('Cap')];
+RY.forEach((y, k) => SC.JOBS.forEach((f, j) => { WB.seed(7000 + k * 10 + j);
+  const s = 0.55 + 0.12 * (((k * 7 + j * 3) % 3) / 2), dy = ((k + j) % 3 - 1) * 6;
+  f(JX[j] + ((k * 3 + j) % 3 - 1) * 10, y + 46 + dy, s, jt[j] - 0.2 + k * 0.12, { w: 4, parent: RG[k] }); }));
+WB.seed(708);
+// five different ways, some of them wrong
+const fv = A('five');
+WB.text('five different ways', 1670, 380, fv - 0.1, { align: 'center', size: 44 });
+const wr = A('wrong.');
+[1, 3].forEach((k, i) => SC.cross(1390, RY[k] + 52, 26, A('some') - 0.1 + i * 0.3, { w: 8, color: ac }));
+WB.text('some wrong', 1670, 560, wr - 0.2, { align: 'center', size: 44, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(290, 160, 1020, 690, A('Done') - 0.1, { hold: 0.7, opacity: 0.12, parent: MK });
+MARK.hl(1330, 300, 120, 440, wr + 0.5, { hold: 0.6, opacity: 0.4, parent: MK });
+// hold fixes (build 1)
+MARK.hl(290, 160, 300, 690, A('some') - 0.1, { hold: 0.6, opacity: 0.31, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = prog(t, A('different') - 0.2, 0.8, 'outBack'), ang = [-3, 2.5, -1.5, 3.5, -2.5];
+  RG.forEach((g, k) => g.setAttribute('transform', `rotate(${(ang[k] * p).toFixed(2)} 980 ${RY[k] + 52})`));
+}});
+</script></body></html>

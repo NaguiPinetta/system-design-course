@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: two limits (size, time); this one is size. The desk tray has four slots, full of cards; fast memory
+// costs money (chip, coin). A new card arrives, something has to go: least recently used, so the card nobody has
+// looked at for the longest time goes in the bin and the new card takes its slot. The card just used is used again.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, F = SC.fader();
+const out = A('longest');
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+// ---- two limits: size and time
+WB.text('two limits', 960, 50, 0.1, { align: 'center', size: 56 });
+const L2 = F.group(A('First,') - 0.1, 0.3);
+const li = A('limits');
+WB.rect(700, 160, 120, 80, li - 0.2, 0.4, { w: 6 });
+WB.arrow(690, 200, 630, 200, li + 0.1, 0.2, { w: 5, head: 14 }); WB.arrow(830, 200, 890, 200, li + 0.15, 0.2, { w: 5, head: 14 });
+WB.text('size', 760, 250, li + 0.2, { align: 'center', size: 40 });
+SC.hourglass(1160, 200, 44, li + 0.4, L2.o({ w: 6 }));
+L2.text('time', 1160, 250, li + 0.6, { align: 'center', size: 40 });
+WB.circle(760, 220, 150, A('First,') - 0.1, 0.5, { w: 5, ry: 85, amp: 3 });
+// ---- the tray: four slots, all full
+const X0 = 300, SW = 280, TY = 450, TH = 170;
+const ev = A('everything.');
+WB.rect(X0, TY, SW * 4, TH, ev - 0.6, 0.5, { w: 7 });
+[1, 2, 3].forEach((k) => WB.line(X0 + k * SW, TY, X0 + k * SW, TY + TH, ev - 0.3 + k * 0.08, 0.2, { w: 4, color: mu }));
+const NAMES = ['holiday', 'password', 'printer', 'parking'], WHEN = ['just now', 'today', 'last week', 'yesterday'];
+const C = NAMES.map((n, k) => { const G = F.group(); const cx = X0 + SW * k + SW / 2;
+  G.k(SC.card(cx - 95, TY + 33, 190, 104, n, ev - 0.2 + k * 0.25, G.o({ size: 38 }))); return G; });
+// more cards than fit
+const more = F.group(A('expensive,') - 0.6, 0);
+SC.stack(1620, 300, ev + 0.6, more.o({ w: 4 }));
+SC.stack(1700, 180, ev + 0.9, more.o({ w: 4 }));
+// fast memory is expensive
+const fm = A('Fast');
+SC.ram(360, 340, 0.75, fm - 0.2, { w: 5 });
+SC.coin(540, 340, 40, A('expensive,') - 0.2, { w: 5 });
+// a size limit
+const sz = A('size');
+WB.path(`M${X0} 420 L${X0} 400 L${X0 + SW * 4} 400 L${X0 + SW * 4} 420`, sz - 0.2, 0.6, { w: 6, color: 'var(--accent)' });
+WB.text('size limit', 960, 330, sz + 0.2, { align: 'center', size: 44 });
+// when it's full, a new card arrives: something has to go
+const fu = A('full,');
+const NEW = F.group();
+NEW.k(SC.card(1600, 480, 190, 104, 'wifi', fu - 0.2, NEW.o({ size: 38 })));
+const sg = A('something');
+const QM = F.group(out + 0.9, 0, 0.4); QM.text('?', 1695, 600, sg, { size: 64, dur: 0.15 });
+// least recently used: when each card was last looked at
+const lr = A('least');
+const whenEls = WHEN.map((w, k) => WB.text(w, X0 + SW * k + SW / 2, 640, lr - 0.2 + k * 0.3, { align: 'center', size: 36, color: mu }));
+// the bin
+const bn = A('throw');
+WB.poly([[1180, 720], [1200, 860], [1320, 860], [1340, 720]], bn - 0.6, 0.4, { w: 6, closed: true, amp: 0.8 });
+WB.line(1165, 712, 1355, 712, bn - 0.3, 0.2, { w: 7 });
+WB.line(1240, 740, 1246, 840, bn - 0.15, 0.15, { w: 4, color: mu }); WB.line(1280, 740, 1274, 840, bn - 0.1, 0.15, { w: 4, color: mu });
+const RG = F.group(out + 0.6, 0, 0.4); WB.circle(X0 + SW * 2.5, 662, 100, A('nobody') - 0.2, 0.5, RG.o({ w: 5, ry: 34, color: 'var(--accent)' }));
+// the card leaves for the bin, the new one takes its slot
+C[2].move(out, 0, 140, 0.5).move(out + 0.5, 1260 - (X0 + SW * 2.5), 250, 0.6).then(out + 1.0, 0, 0.3);
+NEW.move(out + 1.0, (X0 + SW * 2.5 - 95) - 1600, (TY + 33) - 480, 0.8);
+// what was used recently tends to be used again
+const ag = A('again.');
+const reuse = SC.glow(X0 + 46, TY + 34, 188, 102, WB.group());
+SC.arc(X0 + SW / 2 - 70, TY - 4, X0 + SW / 2 + 70, TY - 4, -60, A('used', 48) - 0.2, 0.4, { w: 5, hl: 14 });
+// hold-fix: tints through quiet stretches of the real voice
+H_(X0, TY, SW, TH, A('recently', 50), { hold: 0.5, parent: MK });
+H_(X0, 610, SW, 60, A('be', 53), { hold: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // something has to go: the cards jostle
+  const sh = Math.sin(t * 30) * 4 * (prog(t, sg - 0.1, 0.2) - prog(t, sg + 1.0, 0.2));
+  C.forEach((G, k) => { if (k === 2 && t > out) return; G.g.setAttribute('transform', `translate(${(sh * (k % 2 ? -1 : 1)).toFixed(1)} 0)`); });
+  whenEls[2].style.opacity = 1 - prog(t, out + 0.6, 0.4);
+  reuse.style.opacity = 0.45 * (prog(t, A('used', 48) - 0.1, 0.3) * (1 - prog(t, A('used', 48) + 1.0, 0.3)) + prog(t, ag - 0.2, 0.3) * (1 - prog(t, ag + 1.0, 0.3)));
+}});
+</script></body></html>

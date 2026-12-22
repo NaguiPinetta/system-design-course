@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s17: the honest part: ask what the leader actually does. If its only job is to start the nightly run, you may
+// not need a leader at all.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(117);
+const T = NARR.words('s17').duration, mu = 'var(--muted)', B = L.B;
+L.title('the honest part', A('honest') - 0.4, { y: 36, size: 56 });
+const BD = L.board(0.3, { card: false });
+const TO = L.torch(null, 0.7, { w: 6 }); L.tplace(TO, ...L.TS('B'), 0, L.TSC);
+// what does the leader actually do?
+SC.bubble(1180, 230, 200, 120, A('Ask') - 0.1, { w: 6 });
+WB.text('?', 1280, 236, A('actually') - 0.2, { align: 'center', size: 90, dur: 0.2 });
+// its only job: start the nightly run
+WB.arrow(...L.toWork('B'), A('only') - 0.2, 0.4, { w: 6, head: 20 });
+WB.rect(B.wx, B.wy, B.ww, B.wh, A('job') - 0.2, 0.5, { w: 7 });
+SC.moon(B.wx + 70, B.wy + B.wh / 2, 36, A('nightly') - 0.3, { w: 6 });
+WB.text('start the', B.wx + 270, B.wy + 22, A('start') - 0.1, { align: 'center', size: 44 });
+WB.text('nightly run', B.wx + 270, B.wy + 76, A('nightly'), { align: 'center', size: 44 });
+// you may not need a leader at all
+SC.cross(L.TS('B')[0] + 20, L.cy('B'), 52, A('need') - 0.1, { w: 9, color: 'var(--accent)' });
+WB.text('need a leader?', L.TS('B')[0] - 40, B.ys.C + B.h + 30, A('need') + 0.1, { align: 'center', size: 48, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(B.x - 20, B.ys.B - 20, 1130, 190, A('actually') + 0.05, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(B.wx - 10, B.wy - 10, B.ww + 20, B.wh + 20, A('all.') + 0.2, { hold: 0.4, opacity: 0.3, parent: MK });
+MARK.hl(B.x - 10, B.ys.B - 10, B.w + 40, B.h + 20, A('all.') + 0.5, { hold: 0.2, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  TO.beam.style.opacity = (0.5 * prog(t, 1.0, 0.3) * (1 - 0.8 * prog(t, A('need'), 0.4))).toFixed(3);
+  const q = Math.sin(Math.PI * prog(t, A('does.') - 0.2, 0.5)) * 14;
+  ['A', 'C'].forEach((n) => BD.dim(n, 1 - 0.4 * prog(t, A('Ask'), 0.5)));
+}});
+</script></body></html>

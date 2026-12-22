@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21: a trick. Ask the assistant to play out one scenario. A time line: at 10:00 a Finance-only document
+// changes; at 10:05 someone in Support and someone in Finance ask the question it answers. What does each see (an
+// answer page with "?"), from which cache (dashed arrows from the cache), and why. A weak plan cracks in two.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = SC.mu;
+// the trick: ask the assistant to play it out
+WB.circle(400, 180, 50, 0.2, 0.4, { w: 6 });
+WB.line(380, 235, 420, 235, 0.5, 0.15, { w: 5 }); WB.line(384, 252, 416, 252, 0.6, 0.15, { w: 5 });
+[[-1, -1], [0, -1.3], [1, -1]].forEach(([dx, dy], k) => WB.line(400 + dx * 66, 180 + dy * 58, 400 + dx * 84, 180 + dy * 76, A('trick.') + k * 0.1, 0.12, { w: 5 }));
+WB.text('a trick', 560, 150, A('trick.'), { size: 46 });
+const ak = A('Ask') - 0.2;
+SC.bot(170, 400, 1.1, ak, { w: 6 });
+SC.bubble(290, 300, 420, 140, A('play') - 0.3, { left: true, w: 5 });
+WB.poly([[330, 340], [330, 400], [380, 370]], A('play'), 0.3, { closed: true, w: 5, amp: 0.3 });
+WB.text('one scenario', 545, 340, A('scenario.') - 0.3, { align: 'center', size: 42 });
+// the time line
+const tl = A('A', 10) - 0.5;
+WB.arrow(820, 220, 1840, 220, tl, 0.5, { w: 6 });
+const t10 = A('ten') - 0.2, t5 = A('five') - 0.2;
+WB.line(950, 195, 950, 245, t10, 0.15, { w: 6 }); WB.text('10:00', 950, 120, t10 + 0.1, { align: 'center', size: 46 });
+WB.line(1480, 195, 1480, 245, t5, 0.15, { w: 6 }); WB.text('10:05', 1480, 120, t5 + 0.1, { align: 'center', size: 46 });
+// a Finance-only document changes
+const fd = A('Finance-only') - 0.2;
+DRAW.doc(890, 290, 120, 150, fd, { w: 6 });
+SC.padlock(990, 420, 0.6, fd + 0.4, { w: 5 });
+SC.pencil(980, 380, 80, A('changes') - 0.2, { w: 5 });
+WB.text('Finance only', 950, 460, A('document') , { align: 'center', size: 40, color: mu });
+// at five past: Support and Finance ask
+const su = A('Support') - 0.4, fi = A('Finance', 20) - 0.4;
+SC.person(1370, 640, su, { s: 0.85 });
+WB.text('Support', 1370, 650, A('Support'), { align: 'center', size: 40 });
+SC.person(1680, 640, fi, { s: 0.85 });
+WB.text('Finance', 1680, 650, A('Finance', 20), { align: 'center', size: 40 });
+const qq = A('question') - 0.3;
+[1370, 1680].forEach((x, k) => { SC.bubble(x - 70, 290, 140, 90, qq + k * 0.2, { w: 5 }); WB.text('?', x, 290, qq + 0.3 + k * 0.2, { align: 'center', size: 60, dur: 0.1 }); });
+// what does each see, from which cache, and why?
+const se = A('see,') - 0.4;
+[1370, 1680].forEach((x, k) => { DRAW.doc(x - 50, 720, 100, 120, se + k * 0.2, { w: 5, lines: 1 }); WB.text('?', x, 750, se + 0.4 + k * 0.2, { align: 'center', size: 52, dur: 0.1 }); });
+const wc = A('which') - 0.3;
+SC.cacheBox(1000, 600, 160, 220, wc, { w: 6 });
+WB.text('cache?', 1080, 830, wc + 0.3, { align: 'center', size: 40 });
+SC.dashArrow(1170, 760, 1305, 780, wc + 0.4, 0.4, { w: 4 });
+SC.arc(1170, 800, 1620, 820, 70, wc + 0.6, 0.6, { w: 4 });
+WB.text('why?', 870, 640, A('why?') - 0.1, { align: 'center', size: 64, cls: 'accent' });
+// weak plans fall apart
+const wk = A('Weak') - 0.3, br = A('apart') - 0.1;
+const L = WB.group(), R = WB.group();
+const cut = [[230, 520], [262, 580], [240, 640], [275, 700], [250, 760], [270, 820]];
+WB.poly([[230, 520], [120, 520], [120, 820], [270, 820]], wk, 0.4, { w: 6, parent: L, amp: 0.6 });
+WB.poly([[230, 520], [310, 520], [360, 570], [360, 820], [270, 820]], wk + 0.2, 0.4, { w: 6, parent: R, amp: 0.6 });
+WB.poly(cut, br - 0.2, 0.3, { w: 5, amp: 0.3 });
+WB.text('plan', 240, 470, wk + 0.2, { align: 'center', size: 42 });
+const cutEl = document.querySelectorAll('path'); const cutPath = cutEl[cutEl.length - 1];
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(870, 280, 160, 220, A('document') + 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+H_(880, 100, 160, 170, A('ten') + 0.1, { hold: 0.5, opacity: 0.35, parent: MK });
+H_(1280, 280, 180, 400, A('ask', 15) - 0.2, { hold: 0.5, opacity: 0.25, parent: MK });
+H_(1590, 280, 180, 400, A('answers.'), { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = prog(t, br + 0.2, 1.0, 'inOutCubic');
+  L.setAttribute('transform', `rotate(${(-12 * p).toFixed(1)} 120 820) translate(${(-10 * p).toFixed(1)} 0)`);
+  R.setAttribute('transform', `rotate(${(14 * p).toFixed(1)} 360 820) translate(${(14 * p).toFixed(1)} 0)`);
+  cutPath.style.opacity = 1 - p;
+}});
+</script></body></html>

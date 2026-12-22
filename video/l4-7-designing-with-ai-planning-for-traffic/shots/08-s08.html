@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = S.mu, F = S.fader();
+// Scene s08: line three: add a CDN to cache answers. The classic mistake: an answer is written for one question and
+// filtered by who asks; cached at a shared edge it is useless at best and a leak at worst. With everyone in one
+// region, a CDN may not be worth it at all.
+const rec = S.replyFrame(F, 2, A('add') - 0.2, { 0: 'tick', 1: 'flag' });
+// the CDN, with an answer cached in it
+const C = F.group();
+const cd = A('CDN', 3) - 0.3;
+DRAW.cloud(1380, 210, cd, { r: 2.1, w: 7, parent: C.g });
+C.text('CDN', 1080, 160, A('CDN', 3), { size: 60 });
+const ca = A('cache') - 0.1;
+DRAW.doc(1352, 176, 54, 68, ca, { parent: C.g, w: 4, lines: 2 });
+// the classic mistake
+S.rflag(rec, 2, A('classic') - 0.1);
+// an answer is written for one question, and filtered by who is asking
+const PA = F.group(A('Caching') - 0.4);
+const wr = A('written') - 0.6;
+S.mini(1010, 810, 1.6, wr, PA.o({ w: 6 }));
+S.bubble(960, 500, 130, 90, 1000, 630, wr + 0.3, PA.o({ w: 5, dur: 0.4 }));
+PA.text('?', 1025, 500, A('one', 10) - 0.2, { align: 'center', size: 64, dur: 0.15 });
+WB.arrow(1110, 560, 1210, 600, A('question') - 0.2, 0.3, PA.o({ w: 5, head: 16 }));
+DRAW.doc(1225, 560, 100, 130, A('question'), { parent: PA.g, w: 5 });
+PA.text('answer', 1275, 710, A('question') + 0.4, { align: 'center', size: 40, color: mu });
+const fl = A('filtered') - 0.3;
+WB.arrow(1345, 630, 1415, 630, fl, 0.25, PA.o({ w: 5, head: 16 }));
+S.funnel(1490, 630, 0.9, fl + 0.2, PA.o({ w: 6 }));
+PA.text('who asks', 1490, 710, A('who') - 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(1560, 630, 1640, 630, A('asking.') - 0.1, 0.25, PA.o({ w: 5, head: 16 }));
+S.mini(1700, 720, 1.1, A('asking.') + 0.1, PA.o({ w: 5 }));
+// cached at a shared edge: three people share the cloud
+const PB = F.group(A('And', 38) - 0.3);
+const sh = A('shared') - 0.4;
+const PX = [1150, 1380, 1610];
+PX.forEach((x, k) => { S.mini(x, 830, 1.3, sh + k * 0.2, PB.o({ w: 6 })); S.dashLine(1380 + (k - 1) * 70, 275, x, 640, sh + 0.3 + k * 0.2, 0.4, PB.o({ w: 4, color: mu })); });
+PB.text('shared edge', 1600, 290, A('edge') - 0.1, { size: 44, color: mu });
+// useless at best: not their question
+const us = A('useless') - 0.1;
+PB.text('?', 1440, 560, us, { size: 76, color: mu, dur: 0.15 });
+// a leak at worst: someone else's answer reaches the third person
+const lk = A('leak') - 0.3;
+DRAW.doc(1660, 560, 56, 72, lk, { parent: PB.g, w: 4, lines: 2 });
+PB.text('leak', 1740, 560, A('leak') + 0.1, { size: 56, cls: 'accent' });
+// with everyone in one region
+const rg = A('everyone') - 0.5;
+const PC = F.group();
+S.oval(1380, 650, 340, 170, rg, PC.o({ w: 6, color: mu }));
+[1190, 1285, 1380, 1475, 1570].forEach((x, k) => S.mini(x, 750, 1.05, rg + 0.4 + k * 0.12, PC.o({ w: 5 })));
+PC.text('one region', 1380, 500, A('region,') - 0.1, { align: 'center', size: 48 });
+// a CDN may not be worth it at all
+const wt = A('worth') - 0.2;
+DRAW.cross(1380, 210, 70, wt, C.o({ w: 10 }));
+PC.text('not worth it', 1640, 380, A('all.') - 0.2, { align: 'center', size: 44, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1050, 480, 660, 340, A('all.') + 0.6, { hold: 1.0, opacity: 0.22, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s14 (cut from s13): checklist row 4: for load, the busiest hour, not only the daily average.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = S.mu;
+const F = S.fader();
+const { G } = S.ckFrame(F, 3, { labelAt: A('busiest') - 0.4, hiAt: A('For') - 0.2, tickAt: A('average?') + 1.0 });
+// load over a day: one bar per hour (no numbers)
+const X0 = 980, BW = 48, AY = 760, H = [40, 30, 26, 30, 60, 130, 250, 380, 420, 330, 260, 270, 300, 240, 160, 90];
+const lo = A('load,') - 0.4;
+WB.line(X0 - 20, AY, X0 + H.length * BW + 20, AY, lo, 0.5, G.o({ w: 6 }));
+const bars = WB.group(); G.g.appendChild(bars);
+H.forEach((h, k) => WB.rect(X0 + k * BW + 6, AY - h, BW - 12, h, lo + 0.3 + k * 0.07, 0.25, { w: 4, parent: bars }));
+G.text('load', X0 - 30, 300, lo, { size: 44, color: mu });
+G.text('over a day', X0 + H.length * BW / 2, AY + 14, lo + 0.6, { align: 'center', size: 40, color: mu });
+// the busiest hour
+const bz = A('busiest') - 0.2, kx = X0 + 8 * BW;
+WB.fill(kx + 4, AY - 420 + 2, BW - 8, 418, bz, 0.5, 'var(--tint)', { opacity: 0.55, parent: G.g });
+WB.circle(kx + BW / 2, AY - 440, 46, bz + 0.2, 0.5, G.o({ w: 7, ry: 34, color: 'var(--accent)' }));
+G.text('busiest hour', kx + BW / 2 + 70, AY - 520, A('hour,') - 0.1, { size: 48 });
+// or only the daily average: a dashed level line
+const av = A('daily') - 0.3, avY = AY - 186;
+S.dashLine(X0 - 10, avY, X0 + H.length * BW + 10, avY, av, 0.6, G.o({ w: 5, color: mu, dash: 22, gap: 14 }));
+G.text('daily average', X0 + 150, avY - 60, A('average?') - 0.2, { align: 'center', size: 44, color: mu });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

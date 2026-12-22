@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s06: embed (a chunk becomes a list of numbers; similar meanings land close together), then store in the index.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, I = STRIP.ICON, mu = 'var(--muted)';
+const S = STRIP.make({ ...STRIP.before(['docLabel', 'sources', 'collect', 'clean', 'chunk']), embed: A('embed.') - 0.2,
+  index: A('store') - 0.2, vec: A('vector') - 0.2 }, { vec2: A('keyword') - 0.2 });
+const PH = [];
+// 1. a chunk becomes an embedding: a list of numbers
+const P1 = STRIP.phase(A('finally,') - 0.4, PH), o1 = P1.o;
+const e0 = A('Each');
+WB.rect(110, 450, 170, 100, e0 - 0.2, 0.4, o1());
+[0, 1].forEach((j) => WB.line(134, 480 + j * 32, 250 - j * 50, 480 + j * 32, e0 + 0.1 + j * 0.1, 0.12, o1({ w: 4, color: mu })));
+P1.k(WB.text('chunk', 195, 560, e0 + 0.1, { size: 40, align: 'center' }));
+WB.arrow(300, 500, 400, 500, A('becomes') - 0.1, 0.3, o1({ w: 6 }));
+const em = A('embedding:');
+[0, 1, 2, 3, 4].forEach((k) => WB.rect(420 + k * 84, 462, 84, 76, em - 0.2 + k * 0.08, 0.25, o1({ w: 5 })));
+P1.k(WB.text('embedding', 630, 560, em + 0.2, { size: 42, align: 'center' }));
+const nm = A('numbers');
+['#', '#', '#', '#', '…'].forEach((s, k) => P1.k(WB.text(s, 462 + k * 84, 474, A('list') + k * 0.15, { size: 36, align: 'center' })));
+P1.k(WB.text('a list of numbers', 630, 614, nm + 0.3, { size: 34, align: 'center', color: mu }));
+// ... that captures its meaning: a map where similar meanings sit close together
+const mp = A('captures');
+WB.poly([[1000, 440], [1000, 850], [1640, 850]], mp - 0.2, 0.7, o1({ w: 5, color: mu }));
+P1.k(WB.text('meaning', 1320, 400, mp + 0.2, { size: 40, align: 'center', color: mu }));
+WB.arrow(842, 520, 1150, 600, A('meaning,') - 0.3, 0.45, o1({ w: 5, head: 18 }));
+const DOTS = [[1170, 610], [1240, 650], [1205, 700], [1500, 500], [1560, 760], [1080, 790], [1420, 820]];
+DOTS.forEach(([x, y], k) => WB.circle(x, y, 13, A('meaning,') + (k ? 0.1 + k * 0.12 : 0), 0.2, o1({ w: 7, color: k < 3 ? 'var(--ink)' : mu })));
+const sm = A('similar');
+WB.fill(1130, 575, 150, 160, sm, 0.5, 'var(--tint)', { opacity: 0.3, parent: P1.g, rx: 70 });
+P1.k(WB.text('similar', 1210, 744, sm + 0.2, { size: 38, align: 'center' }));
+WB.circle(1205, 652, 105, A('close') - 0.2, 0.7, o1({ ry: 92, w: 6, color: 'var(--accent)', amp: 3 }));
+// 2. the index: a vector index for meaning, often a keyword index for exact things
+const P2 = STRIP.phase(T - 0.7, PH), o2 = P2.o;
+const vx = A('vector');
+DRAW.db(330, 470, 240, 150, vx - 0.2, o2());
+[[290, 540], [312, 562], [360, 600], [380, 530], [270, 600]].forEach(([x, y], k) => WB.circle(x, y, 7, vx + 0.4 + k * 0.06, 0.12, o2({ w: 6 })));
+P2.k(WB.text('vector index', 330, 676, vx + 0.2, { size: 44, align: 'center' }));
+P2.k(WB.text('meaning', 330, 736, A('meaning-based') - 0.1, { size: 38, align: 'center', color: mu }));
+const kw = A('keyword');
+DRAW.db(840, 470, 240, 150, kw - 0.2, o2());
+P2.k(WB.text('abc', 840, 530, kw + 0.4, { size: 40, align: 'center', color: mu }));
+P2.k(WB.text('keyword index', 840, 676, kw + 0.2, { size: 44, align: 'center' }));
+P2.k(WB.text('exact words', 840, 736, A('exact') - 0.1, { size: 38, align: 'center', color: mu }));
+P2.k(WB.text('product names · error codes', 840, 790, A('product') - 0.1, { size: 36, align: 'center', color: mu, dur: A('codes.') + 0.2 - A('product') }));
+// each catches what the other misses
+const c1 = A('Each', 50), c2 = A('catches');
+WB.circle(1380, 620, 170, c1 - 0.1, 0.7, o2({ w: 6 }));
+WB.circle(1600, 620, 170, c1 + 0.3, 0.7, o2({ w: 6 }));
+P2.k(WB.text('meaning', 1320, 520, c1 + 0.2, { size: 38, align: 'center' }));
+P2.k(WB.text('exact', 1665, 520, c1 + 0.6, { size: 38, align: 'center' }));
+DRAW.tick(1290, 620, c2, o2({ w: 7 })); DRAW.tick(1640, 620, A('misses.') - 0.2, o2({ w: 7 }));
+const lensEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+lensEl.setAttribute('d', 'M1490 490 A170 170 0 0 1 1490 750 A170 170 0 0 1 1490 490 Z'); lensEl.setAttribute('fill', 'var(--tint)');
+P2.g.insertBefore(lensEl, P2.g.firstChild); const lt = A('other') - 0.2;
+STRIP.hl(64, 172, 1090, 220, A('finally,') + 0.4, { hold: 1.0, opacity: 0.2 });
+STRIP.hl(1194, 154, 212, 192, A('index.') - 0.1, { hold: 0.9, opacity: 0.4 });
+STRIP.hl(200, 450, 260, 320, A('other') - 0.2, { hold: 0.8, opacity: 0.25, parent: P2.g });
+STRIP.hl(710, 450, 260, 320, A('other') + 0.3, { hold: 0.8, opacity: 0.25, parent: P2.g });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); STRIP.marks(t);
+  STRIP.fade(t, PH);
+  lensEl.style.opacity = 0.3 * prog(t, lt, 0.5);
+}});
+</script></body></html>

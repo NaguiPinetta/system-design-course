@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s11: on a diagram: one settings box, thin arrows out to many services (read at start), one arrow in from an admin tool.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(1111);
+const T = NARR.words('s11').duration, mu = 'var(--muted)';
+// a diagram sheet
+SC.dashRect(80, 80, 1760, 790, A('On') - 0.2, 0.9, { w: 4, color: mu });
+WB.text('on a diagram', 120, 100, A('diagram,') - 0.3, { size: 44, color: mu });
+// one settings box
+const sb = A('settings');
+SC.store(780, 380, 360, 220, sb - 0.4, { rows: 3, d: 0.8 });
+WB.text('settings', 960, 612, A('box') - 0.1, { align: 'center', size: 46 });
+// thin arrows out to many services
+const L = [200, 420, 640];
+const out = A('arrows');
+L.forEach((y, k) => SC.svc(170, y, 240, 100, '', A('many') - 0.6 + k * 0.12, { w: 5 }));
+L.forEach((y, k) => SC.svc(1510, y, 240, 100, '', A('many') - 0.3 + k * 0.12, { w: 5 }));
+L.forEach((y, k) => WB.arrow(770, 420 + k * 70, 420, y + 50, out - 0.3 + k * 0.15, 0.35, { w: 3, head: 14 }));
+L.forEach((y, k) => WB.arrow(1150, 420 + k * 70, 1500, y + 50, out + 0.15 + k * 0.15, 0.35, { w: 3, head: 14 }));
+WB.text('services', 290, 760, A('services,') - 0.2, { align: 'center', size: 42, color: mu });
+WB.text('services', 1630, 760, A('services,'), { align: 'center', size: 42, color: mu });
+WB.text('read at start', 960, 680, A('read') - 0.1, { align: 'center', size: 42, color: mu });
+// one arrow in from an admin tool
+const ad = A('admin');
+DRAW.laptop(880, 150, 160, 96, A('arrow') - 0.4, { w: 6 });
+WB.arrow(960, 280, 960, 370, A('coming') - 0.1, 0.4, { w: 8, color: 'var(--accent)', head: 24 });
+WB.text('admin tool', 1110, 160, ad - 0.1, { size: 46 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(760, 130, 520, 490, A('tool.') + 0.5, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the task description, a large card in three parts: what to run ("embed document"), its inputs
+// ("document 42, version 7": small and specific), and its rules (run time clock, retries, importance star).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu;
+MARK.T = T;
+const X = 300, Y = 140, W = 1320, H = 720;
+SC.ticket(X, Y, W, H, 0.2, { w: 7, gear: true });
+WB.text('task description', 300, 60, 0.5, { size: 46, color: mu });
+const th = A('three');
+WB.line(X + 20, 370, X + W - 20, 370, th - 0.1, 0.4, { w: 4, color: mu });
+WB.line(X + 20, 600, X + W - 20, 600, th + 0.2, 0.4, { w: 4, color: mu });
+// row 1: what to run
+const wr = A('What');
+WB.text('what to run', 400, 230, wr - 0.1, { size: 44, color: mu });
+WB.text('embed document', 800, 222, A('“embed') - 0.1, { size: 56 });
+// row 2: inputs
+const ip = A('inputs,');
+WB.text('inputs', 400, 460, ip - 0.1, { size: 44, color: mu });
+DRAW.doc(690, 430, 64, 82, A('“document', 19) - 0.3, { w: 5 });
+WB.text('document 42', 800, 452, A('“document', 19), { size: 56 });
+WB.text('version 7', 1190, 452, A('version') - 0.1, { size: 56 });
+// row 3: rules
+const ru = A('rules:');
+WB.text('rules', 400, 690, ru - 0.1, { size: 44, color: mu });
+SC.clock(840, 710, 50, A('long') - 0.3, { w: 6, h: 120, m: 0 });
+WB.text('run time', 840, 774, A('run,', 26) - 0.2, { align: 'center', size: 40 });
+SC.retry(1120, 710, 46, A('retry,') - 0.4, { w: 6 });
+WB.text('retries', 1120, 774, A('retry,') - 0.1, { align: 'center', size: 40 });
+SC.star(1400, 708, 54, A('important') - 0.3, { w: 6, color: 'var(--accent)' });
+WB.text('importance', 1400, 774, A('important'), { align: 'center', size: 40 });
+const MK = WB.group();
+MARK.hl(320, 160, 1280, 200, A('run,', 0) + 0.3, { hold: 1.2, opacity: 0.2, parent: MK });
+MARK.hl(780, 430, 680, 110, A('small') - 0.1, { hold: 1.4, opacity: 0.35, parent: MK });
+MARK.hl(320, 610, 1280, 230, A('rules:') - 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+// hold fixes (real-voice build): short tints on the thing the voice names, so the board keeps moving
+const MK2 = WB.group();
+[
+  [780, 650, 120, 120, A('may', 29)],
+  [1060, 650, 120, 120, A('times', 33)]
+].forEach(([x, y, w, h, t0]) => MARK.hl(x, y, w, h, t0, { hold: 0.6, opacity: 0.3, parent: MK2 }));
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

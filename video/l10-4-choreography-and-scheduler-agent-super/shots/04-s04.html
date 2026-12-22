@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: a workflow is a job of several steps: the ingestion line fetch ... index (Lesson 10.3's row, with its
+// pipes); a document goes along it; who decides what happens next, and who notices when it gets stuck?
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = 'var(--muted)', LN = L3.LN;
+// the job: a document at the top
+const jb = A('job');
+DRAW.doc(905, 90, 110, 140, A('workflow') - 0.1, { w: 6 });
+WB.text('a job', 1050, 130, jb, { size: 50 });
+// several steps: five boxes (names written as they are said)
+const st = A('steps');
+L3.line([0, 1, 2, 3, 4].map((i) => st - 0.2 + i * 0.15), [], { names: ['', '', '', '', ''] });
+// several parts: dashed lines from the job to every box
+const pt = A('parts');
+[0, 1, 2, 3, 4].forEach((i) => SC.dashLine(960, 245, LN.cx(i), LN.y - 12, pt - 0.2 + i * 0.1, 0.35, { w: 3, color: mu }));
+const NM = ['Fetch', 'clean', 'chunk', 'embed', 'index'];
+NM.forEach((w, i) => WB.text(LN.names[i], LN.cx(i), LN.y + LN.h / 2 - 30, A(w) - 0.05, { align: 'center', size: 48, dur: 0.3 }));
+// last lesson: the pipes between the steps
+const ll = A('split');
+L3.line([], [0, 1, 2, 3].map((i) => ll - 0.1 + i * 0.15), {});
+// a document moving along the line
+const TK = WB.group(), tk = SC.ticket(TK, { w: 56, h: 66 });
+const q = (i) => LN.qx(i) + LN.qw / 2, my = LN.my, b = (i) => LN.cx(i);
+const mv = A('apart') + 0.5, nx = A('next'), stk = A('stuck');
+SC.place(tk, b(0), my, 0);
+// the first question: who decides next? (the document waits in pipe 1)
+const QG = WB.group();
+const qa = A('who decides');
+WB.text('?', q(1), LN.y - 120, qa - 0.1, { align: 'center', size: 96, dur: 0.15 });
+WB.text('who decides next?', 560, 520, qa, { align: 'center', size: 56 });
+SC.arc(600, 512, q(1), LN.y + LN.h + 20, -60, qa + 0.9, 0.4, { w: 5 });
+// the second question: who notices when it gets stuck? (the document stops in pipe 3 and shakes)
+const qb = A('who notices');
+WB.text('who notices?', 1340, 690, qb, { align: 'center', size: 56 });
+SC.arc(1340, 680, q(3), LN.y + LN.h + 20, -80, qb + 0.7, 0.4, { w: 5 });
+SC.warn(q(3), LN.y - 90, 0.8, stk - 0.1, { w: 6, color: 'var(--accent)' });
+L4.eye(990, 722, 120, qb + 0.3, { w: 5 });
+WB.text('?', 1060, 630, qb + 0.9, { size: 60, dur: 0.12 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(LN.bx(0) - 10, LN.y - 10, LN.bx(4) + LN.bw - LN.bx(0) + 20, LN.h + 20, A('Fetch') - 0.1, { hold: 0.3, opacity: 0.12, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.track(tk, [[mv - 0.01, b(0), my, 0], [mv, b(0), my, 1], [mv + 0.8, q(0), my, 1], [mv + 1.4, b(1), my, 1], [mv + 2.0, q(1), my, 1],
+    [qb - 0.6, q(1), my, 1], [qb + 0.2, b(2), my, 1], [qb + 0.8, q(2), my, 1], [qb + 1.4, b(3), my, 1], [stk - 0.2, q(3), my, 1]], t);
+  if (t > stk - 0.2) { const s = Math.sin((t - stk) * 30) * 5 * (1 - prog(t, stk + 1.2, 0.3)); tk.setAttribute('transform', `translate(${(q(3) + s).toFixed(1)} ${my})`); }
+}});
+</script></body></html>

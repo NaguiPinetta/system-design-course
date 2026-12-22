@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: when a review comes back, check it. The assistant hands back the reply (a page with verdict marks);
+// a magnifier goes over it, and the review checklist clipboard is drawn on the left (it stays through s18, cuts).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, F = SC.fader();
+SC.clipboard(0.2, 0, { quick: true });
+const R = F.group(T - 0.7, 0, 0.6);
+SC.bot(1680, 240, 1.2, 0.3, R.o({ w: 6 }));
+const rv = A('review') - 0.3;
+WB.rect(1060, 300, 360, 480, rv, 0.5, R.o({ w: 6 }));
+['risk', 'fine', 'unknown', 'fine', 'risk'].forEach((k, i) => { const y = 380 + i * 82;
+  SC.verdict(k, 1110, y, 0.55, rv + 0.4 + i * 0.12, R.o({ w: 5 })).forEach((el) => R.k(el));
+  WB.line(1160, y, 1160 + (i % 2 ? 170 : 210), y, rv + 0.5 + i * 0.12, 0.2, R.o({ w: 4, color: mu })); });
+WB.arrow(1600, 330, 1440, 400, A('comes') - 0.2, 0.35, R.o({ w: 5, head: 18 }));
+const ck = A('check') - 0.2;
+SC.magnifier(1230, 500, 80, ck, R.o({ w: 9 }));
+R.text('check it', 1240, 160, ck + 0.2, { align: 'center', size: 60 });
+MARK.T = T; const H_ = MARK.hl;
+H_(1065, 305, 350, 470, A('it.') - 0.1, { hold: 0.5, opacity: 0.25 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

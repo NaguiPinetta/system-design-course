@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(231);
+const T = NARR.words('s23').duration, mu = S.mu, F = S.fader();
+// Scene s23: next, Lab 5: cut the network between two replicas, choose C P or A P, watch what each reader sees.
+const G = F.group();
+DRAW.db(720, 330, 220, 120, 0.4, { parent: G.g });
+DRAW.db(1200, 330, 220, 120, 0.7, { parent: G.g });
+WB.line(830, 390, 1090, 390, 1.1, 0.4, G.o({ w: 7 }));
+// the choice
+const ch = A('choice') - 0.2;
+const c1 = S.chip(840, 790, 'C P', ch, G.o({ size: 60, w: 6, center: true })); G.k(c1.el);
+G.text('or', 960, 760, ch + 0.3, { align: 'center', size: 46, color: mu });
+const c2 = S.chip(1080, 790, 'A P', ch + 0.4, G.o({ size: 60, w: 6, center: true })); G.k(c2.el);
+G.text('?', 960, 640, A('ourselves.') - 0.1, { align: 'center', size: 80, dur: 0.15 });
+// Lab 5
+const lb = A('Lab') - 0.2;
+G.text('Lab 5', 960, 50, lb, { align: 'center', size: 80, cps: 10 });
+WB.line(840, 160, 1080, 160, lb + 0.6, 0.4, G.o({ w: 6, color: mu }));
+// cut the network
+S.bolt(960, 390, 1.2, A('cut') - 0.1, G.o({ w: 9, color: 'var(--accent)' }));
+G.text('replica', 720, 500, A('replicas,') - 0.4, { align: 'center', size: 42, color: mu });
+G.text('replica', 1200, 500, A('replicas,') - 0.2, { align: 'center', size: 42, color: mu });
+// choose C P or A P
+S.ring(c1.el, A('C') - 0.1, G.o({ w: 6, px: 40, py: 30 }));
+S.ring(c2.el, A('A') - 0.1, G.o({ w: 6, px: 40, py: 30 }));
+// each reader sees...
+const wt = A('watch') - 0.2;
+S.mini(440, 560, 1.5, wt, G.o({ w: 6 })); S.mini(1480, 560, 1.5, wt + 0.3, G.o({ w: 6 }));
+WB.arrow(600, 400, 490, 430, wt + 0.4, 0.3, G.o({ w: 5, head: 16 })); WB.arrow(1320, 400, 1430, 430, wt + 0.6, 0.3, G.o({ w: 5, head: 16 }));
+const sv = A('sees.') - 0.4;
+S.bubble(300, 160, 200, 130, 430, 380, sv, G.o({ w: 5 })); G.text('?', 400, 172, sv + 0.5, { align: 'center', size: 70, dur: 0.15 });
+S.bubble(1420, 160, 200, 130, 1490, 380, sv + 0.4, G.o({ w: 5 })); G.text('?', 1520, 172, sv + 0.9, { align: 'center', size: 70, dur: 0.15 });
+G.tint(840 - c1.w / 2 + 3, 790 - c1.h / 2 + 3, c1.w - 6, c1.h - 6, A('sees.') + 0.9, 0.3, 0.4);
+G.tint(1080 - c2.w / 2 + 3, 790 - c2.h / 2 + 3, c2.w - 6, c2.h - 6, A('sees.') + 1.2, 0.3, 0.4);
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: the cost of version one. Top: sixty thin waits in a row (5 ms each, example) under a brace of
+// 300 ms of waiting. Bottom: six people asking each second; their calls pour into the metadata store:
+// 360 requests a second.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(281);
+const T = NARR.words('s18').duration, mu = SC.mu;
+// ---- top: sixty waits
+const fv = A('five'), th = A('three'), wt = A('waiting.');
+const X0 = 140, X1 = 1780, N = 60, CW = (X1 - X0) / N, Y = 200, H = 80;
+WB.text('version one', X0, 110, 0.3, { size: 44 });
+WB.text('5 ms each (example)', X0 + 260, 110, fv - 0.1, { size: 44, color: mu });
+for (let k = 0; k < N; k++) { const t0 = 0.4 + k * (th - 0.6) / N;
+  WB.rect(X0 + k * CW + 2, Y, CW - 4, H, t0, 0.12, { w: 3, amp: 0.3 });
+  WB.fill(X0 + k * CW + 4, Y + 2, CW - 8, H - 4, t0 + 0.08, 0.1, 'var(--tint)', { opacity: 0.35 }); }
+SC.brace(X0, X1, Y + H + 10, th - 0.3, { d: 24, dur: 0.6 });
+WB.text('300 ms', 960, Y + H + 66, th - 0.1, { align: 'center', size: 56 });
+WB.text('of waiting', 1160, Y + H + 76, wt - 0.2, { size: 44, color: mu });
+// ---- bottom: six questions a second
+const sx = A('six'), qs = A('questions'), st = A('store'), tr = A('three', 18), rq = A('requests');
+SC.dashLine(100, 470, 1820, 470, sx - 0.6, 0.5, { w: 4, color: mu });
+const PX = [180, 300, 420, 540, 660, 780];
+PX.forEach((x, k) => DRAW.person(x, 790, sx - 0.3 + k * 0.1, { s: 0.6, w: 5 }));
+PX.forEach((x, k) => WB.text('?', x + 20, 580, qs - 0.1 + k * 0.08, { size: 48 }));
+WB.text('6 questions a second', 480, 818, A('second,') - 0.2, { align: 'center', size: 42 });
+SC.store(1480, 600, 240, 160, 'metadata store', st - 0.3, {});
+[0, 1, 2].forEach((k) => WB.arrow(860, 650 + k * 40, 1340, 650 + k * 40, st + k * 0.1, 0.4, { w: 4, head: 14, color: k === 1 ? mu : 'var(--ink)' }));
+WB.text('360 requests a second', 1100, 520, tr - 0.1, { align: 'center', size: 50, cls: 'accent' });
+const DOTS = [...Array(12)].map(() => SC.dot(null, 8));
+MARK.T = T;
+MARK.hl(X0 - 6, Y - 6, X1 - X0 + 12, H + 12, wt - 0.1, { hold: 0.8, opacity: 0.2 });
+const MK = WB.group();
+MARK.hl(820, 505, 560, 80, A('sixty', 21), { hold: 0.6, parent: MK });
+MARK.hl(1360, 600, 240, 220, A('second.', 24) - 0.1, { hold: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const s0 = st + 0.4;
+  DOTS.forEach((d, k) => { const q = ((t - s0 - k * 0.09) / 0.5) % 1; SC.setDot(d, 860 + 480 * q, 650 + (k % 3) * 40, t > s0 + k * 0.09 ? 1 : 0); });
+}});
+</script></body></html>

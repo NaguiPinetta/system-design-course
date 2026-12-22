@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s14: the permission canary: cited documents vs documents this person may see; the count should be zero, always.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = 'var(--muted)';
+WB.text('one check', 900, 66, 0.3, { align: 'center', size: 64, cps: 18 });
+WB.line(740, 154, 1060, 154, A('check') - 0.1, 0.5, { w: 5, color: mu });
+const so = A('stands');
+WB.rect(1120, 78, 66, 66, so - 0.2, 0.4, { w: 6 });
+DRAW.tick(1130, 106, so + 0.3, { w: 7 });
+// the answer and the documents it cites
+const an = A('answer');
+WB.rect(130, 220, 340, 210, an - 0.3, 0.5, { w: 6 });
+WB.text('answer', 300, 232, an, { align: 'center', size: 44 });
+[300, 340, 380].forEach((y, k) => WB.line(165, y, k === 2 ? 340 : 435, y, A('written,') - 0.2 + k * 0.15, 0.25, { w: 4, color: mu }));
+const cm = A('compare');
+WB.text('compare', 700, 330, cm - 0.1, { align: 'center', size: 46 });
+WB.arrow(560, 410, 840, 410, cm + 0.2, 0.4, { w: 5, head: 18 });
+WB.arrow(840, 440, 560, 440, cm + 0.5, 0.4, { w: 5, head: 18 });
+const ci = A('cites');
+[[150, 470], [250, 470], [350, 470]].forEach(([x, y], k) => DRAW.doc(x, y, 70, 90, ci - 0.4 + k * 0.15, { w: 4, lines: 2 }));
+WB.text('cited', 300, 572, ci + 0.2, { align: 'center', size: 42 });
+// the documents this person may see
+const ds = A('documents', 15);
+WB.rect(920, 220, 900, 380, ds - 0.4, 0.7, { w: 6 });
+[[1220, 300], [1330, 300], [1440, 300], [1550, 300], [1660, 300], [1275, 430], [1385, 430], [1495, 430], [1605, 430]].forEach(([x, y], k) =>
+  DRAW.doc(x, y, 70, 90, ds + 0.1 + k * 0.08, { w: 4, lines: 2 }));
+const pe = A('person');
+DRAW.person(1040, 540, pe - 0.3, { s: 0.85 });
+WB.text('may see', 1440, 534, A('see.') - 0.2, { align: 'center', size: 44 });
+// the count should be zero, always
+const ct = A('count');
+WB.rect(700, 650, 240, 216, ct - 0.3, 0.5, { w: 7 });
+WB.text('count', 820, 656, ct, { align: 'center', size: 40, color: mu });
+WB.text('0', 820, 706, A('zero.') - 0.1, { align: 'center', size: 116, cls: 'accent' });
+const al = A('Always.');
+WB.line(770, 852, 870, 852, al - 0.2, 0.3, { w: 6 });
+WB.text('always', 560, 720, al, { align: 'center', size: 48 });
+// a canary for the whole permission system
+const ca = A('canary');
+SC.bird(1180, 740, 0.9, ca - 0.4, { w: 6 });
+WB.text('canary', 1180, 806, ca + 0.4, { align: 'center', size: 42 });
+const ps = A('permission');
+SC.dashLine(1180, 680, 1180, 610, ps - 0.2, 0.4, { w: 5, dash: 12, gap: 8 });
+WB.fill(924, 224, 892, 372, A('system.') - 0.2, 0.6, 'var(--tint)', { opacity: 0.12 });
+// above zero: something is broken, an incident, not a trend
+const ab = A('above');
+WB.arrow(970, 820, 970, 680, ab - 0.2, 0.4, { w: 7, head: 22 });
+const br = A('broken,');
+SC.bell(1500, 730, 0.9, br - 0.3, { w: 6 });
+[[1430, 690, 1404, 674], [1570, 690, 1596, 674]].forEach(([a, b, c, d], k) => WB.line(a, b, c, d, br + 0.3 + k * 0.1, 0.12, { w: 5 }));
+WB.text('incident', 1500, 800, A('incident,') - 0.1, { align: 'center', size: 44 });
+const tr = A('trend.');
+SC.axes(1690, 670, 140, 110, A('not') - 0.2, { w: 5 });
+SC.trace([[1700, 770], [1740, 750], [1780, 740], [1820, 700]], A('not'), 0.4, { w: 5 });
+DRAW.cross(1760, 725, 60, tr - 0.1, { w: 6 });
+WB.text('trend', 1760, 800, tr, { align: 'center', size: 40, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1360, 590, 340, 290, tr + 0.5, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(520, 640, 440, 236, tr + 1.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(520, 640, 480, 236, A('above') + 0.4, { hold: 0.6, opacity: 0.45, parent: MK });   // hold fix: the count above zero
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

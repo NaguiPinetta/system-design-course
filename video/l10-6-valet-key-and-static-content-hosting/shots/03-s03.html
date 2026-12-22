@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the two pictures side by side. Left: the narrow key, "one job". Right: the rack, and everyone takes
+// one. Then the heading "today's two patterns" and the pattern names under each picture.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(1303);
+const T = NARR.words('s03').duration, mu = SC.mu, ac = 'var(--accent)';
+// left: a narrow key for one job
+SC.vkey(340, 380, 2, A('narrow') - 0.5, {});
+WB.text('one job', 480, 600, A('one') - 0.1, { align: 'center', size: 52 });
+WB.line(400, 672, 560, 672, A('job.') + 0.1, 0.3, { w: 6, color: mu });
+// divider
+WB.line(960, 240, 960, 820, A('rack') - 0.6, 0.5, { w: 4, color: mu });
+// right: a rack for what everyone may take
+SC.rack(1150, 290, 280, 330, A('rack') - 0.3, { d: 0.8 });
+const PX = [1560, 1680, 1800], ev = A('everyone') - 0.3;
+PX.forEach((x, k) => DRAW.person(x, 620, ev + k * 0.15, { s: 0.85 }));
+const TK = WB.group(), br = PX.map(() => SC.fileTok(TK, { w: 44, h: 56 }));
+const mt = A('take.') - 0.3;
+WB.text('everyone may take', 1490, 650, A('may') - 0.1, { align: 'center', size: 48 });
+// today's two patterns: heading and names
+DRAW.title("today's two patterns", A('Those') - 0.1, { size: 60, y: 70 });
+WB.text('valet key', 480, 740, A('two') - 0.1, { align: 'center', size: 60, cls: 'accent' });
+WB.text('static content hosting', 1490, 740, A('patterns.') + 0.1, { align: 'center', size: 60, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(180, 260, 600, 560, A('patterns.') + 0.9, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(1140, 260, 700, 560, A('patterns.') + 1.4, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  br.forEach((g, k) => { const t0 = mt + k * 0.25; SC.track(g, [[t0, 1240 + k * 70, 400, 0], [t0 + 0.1, 1240 + k * 70, 400, 1], [t0 + 0.6, PX[k] - 40, 515, 1]], t); });
+}});
+</script></body></html>

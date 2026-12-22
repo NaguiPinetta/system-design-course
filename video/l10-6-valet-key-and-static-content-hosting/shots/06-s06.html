@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: the solution, on the same board. The browser asks; the service decides (tick) and steps aside (dims);
+// it hands over the valet key, which is a signed URL (card: link + signature, read or write, one item, five
+// minutes). The browser takes the key straight to storage, which checks signature and expiry; the file comes back.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(1606);
+const T = NARR.words('s06').duration, mu = SC.mu, ac = 'var(--accent)', B = SC.B;
+const F = SC.fader();
+WB.text('the solution', 250, 60, 0.3, { align: 'center', size: 56, color: mu });
+WB.line(110, 132, 390, 132, 0.9, 0.4, { w: 5, color: mu });
+// the board, redrawn quickly; the service sits in a group that dims when it steps aside
+const sa = A('aside.') - 0.2;
+const SV = F.group(sa, 0.35, 0.8);
+SC.board({ lap: 0.3, sto: 0.7 }, { d: 0.6 });
+SC.board({ srv: 0.5 }, { d: 0.6, G: SV });
+// the one thing only it can do: decide
+const on = A('one') - 0.3;
+WB.fill(B.sx + 6, B.sy + 6, B.sw - 12, B.sh - 12, on, 0.6, 'var(--tint)', { opacity: 0.25, parent: SV.g });
+const dc = A('decides') - 0.3;
+const Q = F.group(A('Usually') - 0.5);
+WB.arrow(B.via[3][0] + 10, B.via[3][1] + 10, B.via[2][0], B.via[2][1], dc, 0.4, { w: 5, head: 20, parent: Q.g });
+SC.bubble(110, 200, 470, 100, dc + 0.2, { parent: Q.g, right: true });
+Q.text('may I have this file?', 345, 222, A('whether') - 0.1, { align: 'center', size: 42 });
+SC.check(1170, 220, 1, A('may') - 0.4, A('file.') - 0.1, { parent: SV.g });
+SV.text('decides', B.sc[0], B.sy + B.sh + 24, A('decides'), { align: 'center', size: 44, color: mu });
+// it hands over a valet key
+const hk = A('hands') - 0.1;
+const key = SC.keyTok(WB.group(), 0.8);
+// the key is a signed URL: the card
+const us = A('link') - 0.5;
+const CD = { x: 90, y: 170, w: 680, h: 330 };
+WB.rect(CD.x, CD.y, CD.w, CD.h, us, 0.6, { w: 6 });
+SC.link(160, 234, 0.9, A('link') - 0.1, { w: 6 });
+SC.squiggle(240, 240, 180, A('signature') - 0.1, { w: 5 });
+WB.line(240, 268, 430, 268, A('signature') + 0.3, 0.2, { w: 3, color: mu });
+WB.text('signed URL', 600, 196, A('signed') - 0.1, { align: 'center', size: 50, cls: 'accent' });
+WB.line(480, 262, 720, 262, A('URL.') + 0.7, 0.4, { w: 5, color: mu });
+SC.dashLine(300, 500, 300, 545, A('valet', 25) + 0.4, 0.3, { w: 4, color: mu });
+// one thing (read or write), one item, a short time (five minutes)
+const r1 = A('read,') - 0.2, w1 = A('write,') - 0.2;
+WB.rect(120, 320, 130, 62, r1, 0.3, { w: 5 }); WB.text('read', 185, 324, r1 + 0.1, { align: 'center', size: 40 });
+WB.text('or', 185, 386, A('or') - 0.1, { align: 'center', size: 36, color: mu });
+WB.rect(120, 428, 130, 62, w1 - 0.1, 0.3, { w: 5 }); WB.text('write', 185, 432, w1, { align: 'center', size: 40 });
+WB.fill(123, 323, 124, 56, A('one', 49) - 0.1, 0.4, 'var(--tint)', { opacity: 0.4 });
+const it = A('item,') - 0.4;
+DRAW.doc(320, 330, 84, 112, it, { w: 5 });
+WB.text('one item', 362, 446, it + 0.3, { align: 'center', size: 36, color: mu });
+const st = A('short') - 0.4;
+const hand = SC.clock(620, 360, 50, st, { w: 6 });
+WB.text('five minutes', 620, 424, A('five') - 0.1, { align: 'center', size: 40 });
+// the browser fetches straight from storage
+const fe = A('fetches') - 0.3;
+WB.arrow(B.direct[1][0], B.direct[1][1], B.direct[0][0], B.direct[0][1], fe, 0.6, { w: 6, head: 22, color: ac });
+WB.text('straight to storage', 960, 690, A('straight') - 0.1, { align: 'center', size: 42, color: mu });
+const file = SC.fileTok(WB.group(), { w: 90, h: 110 });
+const back = A('storage.') - 0.1;
+// storage checks the signature and the expiry
+const ck = A('checks') - 0.2;
+WB.text('signature', 1500, 300, A('signature', 75) - 0.2, { size: 44 });
+DRAW.tick(1720, 326, A('signature', 75) + 0.2, { w: 7 });
+WB.text('expiry', 1500, 380, A('expiry,') - 0.2, { size: 44 });
+DRAW.tick(1650, 406, A('expiry,') + 0.2, { w: 7 });
+WB.line(1480, 300, 1480, 440, ck, 0.3, { w: 4, color: mu });
+SC.arc(1600, 460, 1640, 540, 0, ck + 0.2, 0.3, { w: 4, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(120, 520, 360, 260, A('have') - 0.1, { hold: 0.6, opacity: 0.55, parent: MK });
+MARK.hl(B.sx - 10, B.sy - 10, B.sw + 20, B.sh + 20, A('only') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(200, 470, 220, 110, A('holder') - 0.2, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1440, 280, 400, 180, A('all.') - 0.3, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(90, 170, 680, 330, A('URL.') + 0.3, { hold: 0.4, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  SC.track(key, [[hk, B.sc[0], B.sc[1] + 10, 0], [hk + 0.15, B.sc[0], B.sc[1] + 10, 1], [hk + 1.2, 300, 520, 1], [fe, 300, 520, 1],
+    [fe + 0.9, B.direct[0][0] - 60, B.direct[0][1] - 40, 1], [back + 0.4, B.direct[0][0] - 60, B.direct[0][1] - 40, 1], [back + 0.8, B.direct[0][0] - 60, B.direct[0][1] - 40, 0]], t);
+  SC.track(file, [[back, B.direct[0][0] - 40, B.direct[0][1] - 70, 0], [back + 0.15, B.direct[0][0] - 40, B.direct[0][1] - 70, 1], [back + 1.4, B.direct[1][0] + 60, B.direct[1][1] - 70, 1]], t);
+  SC.spin(hand, 620, 360, t > st + 0.6 ? (t - st - 0.6) * 40 : 0);
+}});
+</script></body></html>

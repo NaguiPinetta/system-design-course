@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s06: you choose one of three options: three cards A, B, C (the same cards return in s10); one is picked.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(106);
+const T = NARR.words('s06').duration, mu = SC.mu, ac = SC.ac;
+const X = [300, 810, 1320], Y0 = 260, W = 300, H = 360;
+['A', 'B', 'C'].forEach((l, k) => { const t0 = 0.2 + k * 0.35;
+  SC.card(X[k], Y0, W, H, t0, { w: 7 });
+  WB.text(l, X[k] + W / 2, Y0 + 70, t0 + 0.35, { align: 'center', size: 170, dur: 0.3 }); });
+WB.text('choose one', 960, 90, A('choose') - 0.1, { align: 'center', size: 64 });
+const th = A('three');
+WB.text('three options', 960, 730, th - 0.1, { align: 'center', size: 52, color: mu });
+WB.circle(960, Y0 + H / 2, 760, A('options.') + 0.1, 0.7, { ry: 250, w: 7, color: ac, amp: 4 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(X[0] - 20, Y0 - 20, 1360, H + 40, A('one') + 0.1, { hold: 0.4, opacity: 0.15, parent: MK });
+MARK.hl(X[0], Y0, W, H, A('options.') + 0.7, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(X[2], Y0, W, H, A('options.') + 0.7, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(X[1], Y0, W, H, A('options.') + 0.7, { hold: 0.5, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

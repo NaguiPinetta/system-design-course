@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s05: the problem. A queue of small notes; a big file is refused over a size limit; where allowed it is slow
+// and expensive; every consumer downloads the whole thing to learn "something changed".
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(105);
+const T = NARR.words('s05').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+WB.text('the problem', 960, 70, 0.3, { align: 'center', size: 64, cps: 26 });
+WB.line(780, 156, 1140, 156, A('problem') + 0.2, 0.5, { w: 5, color: mu });
+// the queue and its small notes
+const qt = A('message queue') - 0.1;
+const S = SC.queue(560, 440, 800, 100, 8, qt, { w: 7, label: 'message queue', size: 44 });
+const nt = A('lots');
+[2, 3, 4, 5, 6, 7].forEach((k, i) => SC.env(S[k][0], S[k][1], 1, nt - 0.2 + i * 0.18, { w: 4 }));
+WB.text('small notes', 1060, 330, A('small') + 0.1, { align: 'center', size: 44, color: mu });
+const NL = document.querySelectorAll('.wb-text'); const notesLab = NL[NL.length - 1];
+// the big file (a moving token)
+const TOK = WB.group(), file = SC.token('file', TOK, 1);
+const bf = A('big files');
+// the size limit (gate) and the refusal
+const G = F.group(A('even') - 0.1, 0, 0.5);
+const rf = A('refuse');
+WB.line(560, 390, 560, 590, rf - 0.5, 0.3, G.o({ w: 9, color: ac }));
+G.text('size limit', 560, 318, A('certain') - 0.1, { align: 'center', size: 44, cls: 'accent' });
+SC.cross(380, 490, 56, rf + 0.5, G.o({ w: 9 }));
+// slow and expensive
+const sl = A('slow'), ex = A('expensive');
+const hand = SC.stopwatch(760, 270, 52, sl - 0.3, { w: 6 });
+WB.text('slow', 760, 344, sl, { align: 'center', size: 44 });
+const coin = (cx, cy, r, t0) => { WB.circle(cx, cy, r, t0, 0.3, { w: 6 }); WB.circle(cx, cy, r * 0.6, t0 + 0.2, 0.2, { w: 4 }); };
+coin(1310, 262, 40, ex - 0.3); coin(1380, 282, 40, ex - 0.1);
+WB.text('expensive', 1345, 344, ex + 0.1, { align: 'center', size: 44 });
+// consumers
+const cs = A('consumer');
+const CY = [300, 480, 660];
+CY.forEach((y, k) => { DRAW.server(1580, y, 170, 100, cs - 0.3 + k * 0.15, { w: 6 });
+  WB.arrow(1370, 490, 1570, y + 50, cs + 0.1 + k * 0.12, 0.3, { w: 5, head: 18 }); });
+WB.text('consumers', 1665, 210, cs + 0.2, { align: 'center', size: 44, color: mu });
+const dl = A('download'), mini = CY.map(() => SC.token('file', TOK, 1));
+// "something changed"
+const sc = A('something');
+WB.poly([[1460, 792], [1620, 792], [1655, 770], [1690, 792], [1855, 792], [1855, 868], [1460, 868]], sc - 0.6, 0.5, { w: 5, closed: true, amp: 1 });
+SC.quote('something changed', 1657, 804, sc - 0.3, { align: 'center', size: 40 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1555, 270, 300, 510, A('whole') - 0.1, { hold: 0.6, opacity: 0.33, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t);
+  // the big file: appears, bumps the limit, bounces back; later squeezes into the queue
+  const ap = prog(t, bf - 0.3, 0.4), bump = prog(t, rf - 0.1, 0.4, 'outCubic') - prog(t, rf + 0.3, 0.5, 'inOutCubic');
+  const inq = prog(t, A('big messages') - 0.2, 0.9, 'inOutCubic');
+  const x = 380 + 70 * bump + (720 - 380) * inq, sc2 = 1.4 - 0.55 * inq;
+  SC.place(file, x, 490, ap, sc2);
+  SC.rot(hand, 360 * prog(t, sl, 2.5, 'linear'), 760, 270);
+  notesLab.style.opacity = 1;
+  mini.forEach((m, k) => { const p = prog(t, dl - 0.2 + k * 0.2, 0.9, 'inOutCubic');
+    SC.place(m, 1390 + (1500 - 1390) * p, 490 + (CY[k] + 50 - 490) * p, p > 0 ? 1 : 0, 0.5); });
+  MARK.marks(t); } });
+</script></body></html>

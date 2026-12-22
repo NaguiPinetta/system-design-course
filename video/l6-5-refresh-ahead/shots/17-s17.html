@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: the long tail. Questions sorted by how often they are asked: a few tall bars, then a long tail of short
+// ones. The tail is not worth refreshing (a crossed refresh cycle). Refresh-ahead takes the short, measured head;
+// cache-aside takes everything else.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(117);
+const T = NARR.words('s17').duration, mu = SC.mu;
+const X0 = 260, BY = 720, N = 26, BW = 54;
+WB.arrow(X0 - 20, BY, 1800, BY, 0.1, 0.5, { w: 6, head: 22 });
+WB.arrow(X0 - 20, BY, X0 - 20, 180, 0.15, 0.4, { w: 6, head: 22 });
+WB.text('how often asked', X0, 120, 0.5, { size: 44 });
+WB.text('questions', 1690, BY - 110, 0.6, { align: 'center', size: 42, color: mu });
+const H = (k) => 480 / Math.pow(k + 1, 0.9) + 14;
+for (let k = 0; k < N; k++) { const x = X0 + 10 + k * 58, h = H(k);
+  WB.rect(x, BY - h, BW - 14, h, 0.4 + k * 0.05, 0.25, { w: 4, amp: 0.6 }); }
+const lt = A('tail') - 0.2, tx0 = X0 + 10 + 4 * 58 - 8, tx1 = X0 + 10 + N * 58;
+WB.text('long tail', (tx0 + tx1) / 2, 420, lt, { align: 'center', size: 52 });
+const nw = A('worth') - 0.2;
+SC.cycle(1100, 560, 40, nw, { w: 5 });
+DRAW.cross(1100, 560, 50, A('refreshing.') - 0.1, { w: 7 });
+// refresh-ahead: the head
+const ra = A('Refresh-ahead') - 0.2;
+WB.fill(X0, 180, 4 * 58, BY - 186, ra, 0.6, 'var(--tint)', { opacity: 0.3 });
+WB.text('refresh-ahead', X0 + 116, 790, ra + 0.1, { align: 'center', size: 46, cls: 'accent' });
+WB.poly([[X0 + 4, 770], [X0 + 4, 782], [X0 + 228, 782], [X0 + 228, 770]], ra, 0.4, { w: 4, amp: 0.4 });
+WB.text('short, measured list', 560, 200, A('short,') - 0.1, { size: 44 });
+WB.arrow(550, 230, X0 + 200, 260, A('measured') - 0.1, 0.3, { w: 4, color: mu, head: 16 });
+// cache-aside: everything else
+const ca = A('Cache-aside') - 0.2;
+WB.poly([[tx0 + 8, 770], [tx0 + 8, 782], [tx1 - 8, 782], [tx1 - 8, 770]], ca, 0.6, { w: 4, amp: 0.4 });
+WB.text('cache-aside', (tx0 + tx1) / 2, 790, ca + 0.1, { align: 'center', size: 46 });
+WB.text('everything else', (tx0 + tx1) / 2 + 360, 790, A('else.') - 0.2, { align: 'center', size: 40, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(tx0, 620, tx1 - tx0, BY - 626, A('everything') - 0.1, { hold: 1.4, parent: MK, opacity: 0.3 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

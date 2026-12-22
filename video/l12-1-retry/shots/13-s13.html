@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: how to spot it on a diagram: a retry note on an arrow; no note on an outside call -> ask;
+// two arrows on one path that both retry -> the Module 8 warning sign.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu;
+SC.strip(0.05, 4, { hiAt: 0.4 });
+// the arrow with its note
+const d0 = A('diagram,');
+DRAW.box(200, 240, 300, 120, 'service', d0 - 0.2, { w: 6 });
+DRAW.cloud(1600, 300, d0 + 0.2, { r: 2.0, w: 6 });
+WB.text('outside', 1600, 370, d0 + 0.5, { align: 'center', size: 40, color: mu });
+WB.arrow(510, 300, 1460, 300, A('look') - 0.1, 0.6, { w: 6, head: 22 });
+const nt = A('note');
+WB.poly([[560, 390], [1400, 390], [1440, 430], [1440, 630], [560, 630]], nt - 0.2, 0.6, { w: 5, closed: true });
+WB.fill(564, 394, 872, 232, nt + 0.3, 0.5, 'var(--tint)', { opacity: 0.1 });
+[A('retry'), A('backoff'), A('twenty-second')].forEach((t0, i) => WB.fill(580, 404 + i * 68, 840, 64, t0 - 0.2, 0.6, 'var(--tint)', { opacity: 0.22 }));
+WB.line(1000, 386, 1000, 312, A('arrow.') - 0.2, 0.3, { w: 4, color: mu });
+WB.text('retry 3× on 429, 503, time-outs', 600, 404, A('retry') - 0.2, { size: 46, dur: A('backoff') - A('retry') - 0.3 });
+WB.text('backoff 2, 4, 8 s with jitter', 600, 472, A('backoff') - 0.1, { size: 46, dur: A('twenty-second') - A('backoff') - 0.4 });
+WB.text('20 s budget', 600, 540, A('twenty-second') - 0.1, { size: 46, dur: 0.8 });
+// no note on an outside call: ask
+const nn = A('If');
+DRAW.box(200, 740, 200, 90, '', nn - 0.2, { w: 5 });
+DRAW.cloud(890, 780, nn + 0.2, { r: 1.2, w: 5 });
+WB.arrow(410, 785, 810, 785, A('outside', 35) - 0.2, 0.4, { w: 5, head: 18 });
+WB.text('no note', 610, 806, A('no') - 0.1, { align: 'center', size: 38, color: mu });
+WB.text('?', 586, 652, A('ask.') - 0.3, { size: 100, cls: 'accent' });
+// two arrows on the same path both retry: warning sign
+const tw = A('two', 40);
+[1120, 1370, 1620].forEach((x, i) => { WB.rect(x, 740, 140, 80, tw - 0.2 + i * 0.15, 0.35, { w: 5 });
+  if (i) WB.arrow(x - 104, 780, x - 6, 780, tw + 0.2 + i * 0.15, 0.25, { w: 5, head: 16 }); });
+WB.text('retry', 1315, 690, A('say') - 0.3, { align: 'center', size: 38 });
+WB.text('retry', 1565, 690, A('say') - 0.1, { align: 'center', size: 38 });
+SC.warn(1440, 694, 0.6, A('warning') - 0.2, { w: 5, color: 'var(--accent)' });
+WB.text('module 8', 1440, 826, A('module') - 0.1, { align: 'center', size: 36, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(190, 220, 1640, 180, A('arrow.') + 0.5, { hold: 0.5, opacity: 0.15, parent: MK });        // the arrow
+MARK.hl(560, 390, 880, 240, A('on', 10) + 0.1, { hold: 0.4, opacity: 0.25, parent: MK });     // the codes
+MARK.hl(560, 390, 880, 240, A('and', 20) - 0.1, { hold: 0.3, opacity: 0.25, parent: MK });
+MARK.hl(560, 390, 880, 240, A('two,') + 0.6, { hold: 0.4, opacity: 0.25, parent: MK });          // the waits
+MARK.hl(1090, 640, 730, 230, A('say') + 0.1, { hold: 0.5, opacity: 0.3, parent: MK });              // both say retry
+MARK.hl(1090, 640, 730, 230, A('warning') + 0.1, { hold: 0.4, opacity: 0.3, parent: MK });
+MARK.hl(560, 390, 880, 240, A('budget.') + 0.4, { hold: 0.6, opacity: 0.2, parent: MK });          // the note
+MARK.hl(190, 720, 760, 130, A('note,', 40) - 0.1, { hold: 0.5, opacity: 0.4, parent: MK });             // the bare arrow
+MARK.hl(1090, 640, 730, 230, A('eight.', 55) + 0.3, { hold: 0.5, opacity: 0.3, parent: MK });          // two retries on one path
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

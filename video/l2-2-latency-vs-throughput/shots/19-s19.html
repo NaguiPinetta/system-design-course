@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s19 (continues s18 after a cut): both paths call the same outside service through one rate limit. A big
+// ingestion run floods it, and the questions wait at the gate.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage'));
+const T = NARR.words('s19').duration, mu = S.mu;
+const z = -3;
+const Q = S.q17({ path: z, lat: z, bar: z, big: z, req: z, step: z });
+const D = S.d18({ path: z, thr: z, flow: -6, eye: z, keeps: z, rebuild: z, emb: z, ing: z, chg: z });
+WB.seed(191);
+// the outside service, behind a rate limit
+const sv = A('same') - 0.3, BX = 1480, BY = 340, BW = 320, BH = 160;
+const boxFill = WB.fill(BX + 4, BY + 4, BW - 8, BH - 8, A('eat') - 0.2, 1.4, 'var(--tint)', { opacity: 0.55 });
+WB.rect(BX, BY, BW, BH, sv, 0.6, { w: 7 });
+WB.text('outside service', BX + BW / 2, BY + 30, A('outside') - 0.1, { align: 'center', size: 42 });
+WB.text('embedding · model', BX + BW / 2, BY + BH + 14, A('embedding') - 0.1, { align: 'center', size: 38, color: mu });
+// a model is one such service: a small robot inside the box
+S.robot(BX + BW / 2, BY + 122, 0.36, A('model') - 0.3, { w: 5 });
+// both paths call it
+const P1 = [[815, 300], [815, 385], [1370, 385], [1440, 420], [1500, 420]];
+const P2 = [[815, 520], [815, 455], [1370, 455], [1440, 420], [1500, 420]];
+const cl = A('call') - 0.2;
+WB.path(WB.roughD(P1.slice(0, 4), 1), cl, 0.6, { w: 5 }); WB.arrow(1440, 420, BX - 6, 420, cl + 0.6, 0.15, { w: 5, head: 16 });
+WB.path(WB.roughD(P2.slice(0, 4), 1), cl + 0.3, 0.6, { w: 5 });
+// the rate limit: a gate with a narrow opening
+const rl = A('rate') - 0.2;
+WB.line(1452, 330, 1452, 404, rl, 0.25, { w: 9 }); WB.line(1452, 436, 1452, 510, rl + 0.2, 0.25, { w: 9 });
+WB.text('rate limit', 1452, 262, rl + 0.3, { align: 'center', size: 38 });
+// questions wait
+const qw = WB.text('questions wait', 1110, 480, A('questions') - 0.2, { align: 'center', size: 42, cls: 'accent' });
+// flows
+const len = (P) => P.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - P[i][0], p[1] - P[i][1]), 0);
+const L1 = len(P1), L2 = len(P2);
+const big = A('big') - 0.2;
+// before the big run: a few documents; during it: a dense stream
+const docs = [{ t0: cl + 0.8, gap: 150, n: 5, out: big + 0.3 }, { t0: big, gap: 52, n: 14, out: 99 }].map((o) => ({ ...o, its: [...Array(o.n)].map(() => S.item(30)) }));
+const qs = [...Array(4)].map(() => S.item(30, null, { color: 'var(--accent)' }));
+const stuck = [...Array(5)].map(() => S.item(30, null, { color: 'var(--accent)' }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  Q.render(t);
+  // carry over from s18: dimmed question path, extras out; then both paths at full strength
+  const back = prog(t, A('Both') - 0.3, 0.5);
+  const s18x = 1 - prog(t, 0.2, 0.5);
+  [Q.barL, Q.reqL, Q.ringL].forEach((L) => L.set(0));
+  Q.qL.set(0.4 + 0.6 * back); Q.latL.set(0.4 * s18x); D.thL.set(s18x);
+  [D.eyeL, D.kuL, D.rbL].forEach((L) => L.set(s18x));
+  D.render(t);
+  D.dL.set(1);
+  docs.forEach((S0) => S0.its.forEach((it, k) => { const s = (t - S0.t0) * 240 - k * S0.gap;
+    const p = ((s % L1) + L1) % L1 / L1, [x, y] = S.along(P1, p); it.set(x, y, s >= 0 && x < BX + 10, 1 - prog(t, S0.out, 0.3)); }));
+  qs.forEach((it, k) => { const s = (t - cl - 1.0) * 200 - k * 180;
+    const p = ((s % L2) + L2) % L2 / L2, [x, y] = S.along(P2, p); it.set(x, y, s >= 0 && x < BX + 10, 1 - prog(t, big + 0.2, 0.3)); });
+  stuck.forEach((it, k) => { const t0 = big + 0.4 + k * 0.5, stop = (L2 - 130 - 60) - k * 44;
+    const s = Math.min(stop, (t - t0) * 260), [x, y] = S.along(P2, s / L2); it.set(x, y, t >= t0, 1); });
+}});
+</script></body></html>

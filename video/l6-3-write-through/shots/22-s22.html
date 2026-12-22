@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s22: next, write-behind, the risky cousin (warning sign). On the same board, the write reaches the cache and
+// "OK" comes straight back (accent), before the save: the card reaches the database only later (hourglass).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s22', p, SC.from('s22', f));
+WB.init($('#stage')); WB.seed(221);
+const T = NARR.words('s22').duration, mu = SC.mu, B = SC.TB;
+MARK.T = T;
+SC.board({ app: 0.1, cache: 0.3, db: 0.5 }, { d: 0.5 });
+WB.text('next:', 700, 50, A('Next,') - 0.1, { align: 'center', size: 56, color: mu });
+SC.warn(1340, 100, 0.7, A('risky') - 0.2, { w: 6 });
+WB.text('write-behind', 1020, 44, A('write-behind,') - 0.2, { align: 'center', size: 64, cps: 18 });
+WB.arrow(...B.a1, A('cousin:') - 0.3, 0.4, { w: 6, head: 20 });
+SC.dashArrow(...B.a2, A('before') - 0.2, 0.8, { w: 5, color: mu });
+const G = WB.group(), t1 = SC.cardTok(G, 100, 64, true), t2 = SC.cardTok(G, 100, 64, true);
+const a0 = A('cousin:') - 0.1, a1 = A('write-behind,') + 0.1;
+SC.tint(B.cc, a1);
+const ok = A('OK');
+SC.arc(800, 560, 330, 560, 160, ok - 0.3, 0.6, { w: 6, color: 'var(--accent)', dash: true });
+WB.text('OK', 565, 680, ok - 0.1, { align: 'center', size: 60, cls: 'accent' });
+WB.text('before', 565, 760, A('before') - 0.1, { align: 'center', size: 40, color: mu });
+const sv = A('save.');
+const sand = SC.hourglass(1290, 560, 50, A('the', 'before') - 0.2, { w: 5 });
+WB.text('the save', 1290, 640, sv - 0.1, { align: 'center', size: 44, color: mu });
+const s0 = sv, s1 = T - 0.8;
+SC.tint(B.dc, s1);
+MARK.hl(1480, 280, 270, 230, s1 + 0.1, { hold: 0.6, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  if (t >= a0 && t < a1 + 0.2) { SC.travel(t1, t, a0, a1, B.appC, B.ccC); t1.style.opacity = 1 - prog(t, a1, 0.2); } else t1.style.opacity = 0;
+  if (t >= s0 && t < s1 + 0.2) { SC.travel(t2, t, s0, s1, B.ccC, B.dcC); t2.style.opacity = 1 - prog(t, s1, 0.2); } else t2.style.opacity = 0;
+  sand(t, prog(t, A('the', 'before'), s1 - A('the', 'before')));
+}});
+</script></body></html>

@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s02: browsers fetching pages, then programs talking across the internet, then the outside services we call.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = H.mu;
+const F = H.fader();
+// ---- phase 1: a browser fetches a web page
+const P1 = F.group(A('Today') - 0.3);
+P1.k(WB.text('at first', 960, 80, A('started') - 0.1, { align: 'center', size: 56, color: mu }));
+const b0 = A('browsers') - 0.4;
+const bc = H.browser(180, 230, 720, 520, b0, { parent: P1.g });
+const pg = A('pages.') - 0.2;
+WB.line(bc.x + 30, bc.y + 40, bc.x + 360, bc.y + 40, pg, 0.3, P1.o({ w: 8 }));
+WB.rect(bc.x + 30, bc.y + 90, 260, 200, pg + 0.2, 0.4, P1.o({ w: 5 }));
+WB.fill(bc.x + 34, bc.y + 94, 252, 192, pg + 0.5, 0.4, 'var(--tint)', { opacity: 0.3, parent: P1.g });
+[0, 1, 2, 3].forEach((k) => WB.line(bc.x + 330, bc.y + 110 + k * 50, bc.x + 640 - (k === 3 ? 120 : 0), bc.y + 110 + k * 50, pg + 0.4 + k * 0.1, 0.25, P1.o({ w: 4, color: mu })));
+DRAW.server(1400, 330, 240, 280, b0 + 0.4, P1.o({ w: 7 }));
+const f0 = A('fetch') - 0.2;
+WB.arrow(940, 400, 1370, 400, f0, 0.4, P1.o({ w: 6 }));
+WB.arrow(1370, 520, 940, 520, f0 + 0.6, 0.4, P1.o({ w: 6 }));
+DRAW.doc(1110, 550, 80, 100, f0 + 0.8, P1.o({ w: 5 }));
+P1.k(WB.text('web page', 1150, 660, pg, { align: 'center', size: 40, color: mu }));
+// ---- phase 2: programs talking across the internet
+const P2 = F.group(A('Nearly') - 0.4);
+P2.k(WB.text('today', 960, 80, A('Today') - 0.1, { align: 'center', size: 56, color: mu }));
+const ic = A('internet.') - 0.3;
+DRAW.cloud(960, 470, A('across') - 0.2, P2.o({ r: 3.4, w: 7 }));
+P2.k(WB.text('internet', 960, 470, ic, { align: 'center', size: 48 }));
+const PR = [[330, 260], [330, 620], [1590, 260], [1590, 620], [960, 760]];
+const pr0 = A('programs') - 0.3;
+PR.forEach(([x, y], i) => {
+  const t0 = pr0 + i * 0.35;
+  WB.rect(x - 120, y - 60, 240, 120, t0, 0.4, P2.o());
+  P2.k(WB.text('{ }', x, y - 34, t0 + 0.3, { align: 'center', size: 52, color: mu }));
+});
+const tk = A('talk') - 0.1;
+const AR = [[460, 290, 790, 420], [460, 600, 790, 510], [1460, 290, 1130, 420], [1460, 600, 1130, 510], [960, 690, 960, 590]];
+AR.forEach(([x1, y1, x2, y2], i) => { WB.line(x1, y1, x2, y2, tk + i * 0.3, 0.35, P2.o({ w: 5 }));
+  WB.circle(x2, y2, 8, tk + i * 0.3 + 0.35, 0.1, P2.o({ w: 5 })); });
+// ---- phase 3: the outside services we depend on, and where their words turn up
+const sv0 = A('outside') - 0.2;
+DRAW.box(110, 400, 300, 130, 'pipeline', A('Nearly') + 0.1, { size: 46, fill: 0.25 });
+const SY = [190, 400, 610];
+SY.forEach((y, i) => { const t0 = sv0 + i * 0.3;
+  H.dashLine(680, y, 960, y, t0, 0.3, { w: 5 }); H.dashLine(960, y, 960, y + 120, t0 + 0.3, 0.15, { w: 5 });
+  H.dashLine(960, y + 120, 680, y + 120, t0 + 0.45, 0.3, { w: 5 }); H.dashLine(680, y + 120, 680, y, t0 + 0.75, 0.15, { w: 5 });
+  WB.text('service', 820, y + 32, t0 + 0.4, { align: 'center', size: 42 }); });
+const dp = A('depend') - 0.2;
+[[420, 440, 670, 260], [420, 465, 670, 460], [420, 490, 670, 660]].forEach(([x1, y1, x2, y2], i) => WB.arrow(x1, y1, x2, y2, dp + i * 0.2, 0.35, { w: 5, head: 18 }));
+const sp = A('speaks') - 0.1;
+SY.forEach((y, i) => WB.text('HTTP', 1060, y + 34, sp + i * 0.2, { align: 'center', size: 40, color: mu }));
+// where its words turn up
+const wd = A('words') - 0.1;
+WB.poly([[1160, 200], [1190, 200], [1190, 720], [1160, 720]], wd, 0.5, { w: 5, color: mu, amp: 1 });
+WB.line(1190, 460, 1220, 460, wd + 0.4, 0.15, { w: 5, color: mu });
+const dc = A('documentation,') - 0.3;
+DRAW.doc(1290, 180, 90, 110, dc, { w: 5 });
+WB.text('documentation', 1420, 206, dc + 0.3, { size: 46 });
+const er = A('error') - 0.3;
+WB.rect(1280, 390, 110, 100, er, 0.4, { w: 6 });
+WB.text('!', 1335, 392, er + 0.3, { align: 'center', size: 64, cls: 'accent', dur: 0.15 });
+WB.text('error messages', 1420, 412, er + 0.3, { size: 46 });
+const lm = A('limits.') - 0.3;
+const ndl = DRAW.gauge(1335, 690, 66, lm, { w: 6 });
+WB.text('limits', 1420, 640, lm + 0.4, { size: 46 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  ndl.setAttribute('transform', `rotate(${(80 * prog(t, lm + 0.9, 0.8, 'outBack')).toFixed(1)} 1335 690)`);
+}});
+</script></body></html>

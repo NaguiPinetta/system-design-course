@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s11: a ten-minute exercise: find a product's API docs, decide its style, find errors and rate limits,
+// then one operation our pipeline would need, with its inputs and outputs.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = S.mu, L = S.layer();
+L.text('a short exercise', 860, 50, A('exercise.') - 0.6, { align: 'center', size: 64 });
+WB.line(640, 140, 1080, 140, A('exercise.') + 0.2, 0.4, L.o({ w: 5, color: mu }));
+const tm = A('ten-minute');
+DRAW.clock(1620, 110, 52, tm - 0.4, L.o({ w: 6 }));
+L.text('10 min', 1700, 76, tm + 0.1, { size: 52 });
+// the checklist
+const Y = [210, 380, 550, 720], X = 200;
+const rows = [['find the docs', A('Find', 0) - 0.1, A('theirs.') + 0.1], ['which style?', A('Decide') - 0.1, A('clues.') + 0.4],
+  ['errors · rate limits', A('things:') - 0.3, A('are.') + 0.1], ['one operation', A('finally,') - 0.1, A('outputs.') + 0.3]];
+rows.forEach(([s, t0, tk], i) => { WB.rect(X - 90, Y[i] + 10, 52, 52, t0 - 0.3, 0.4, L.o({ w: 6 }));
+  L.text(s, X, Y[i], t0, { size: 54, cps: 22 }); DRAW.tick(X - 86, Y[i] + 34, tk, L.o({ w: 7 })); });
+// 1: products you use
+const vd = A('vector'), wk = A('wiki,'), tk = A('ticket'), mp = A('model');
+WB.seed(120); DRAW.db(960, Y[0] + 4, 110, 60, vd - 0.2, L.o({ w: 5 }));
+L.text('vector DB', 960, Y[0] + 100, vd + 0.2, { align: 'center', size: 34, color: mu });
+WB.seed(121); DRAW.doc(1150, Y[0] - 6, 70, 90, wk - 0.2, L.o({ w: 5, lines: 2 }));
+L.text('wiki', 1185, Y[0] + 100, wk + 0.1, { align: 'center', size: 34, color: mu });
+WB.poly([[1320, Y[0] + 6], [1460, Y[0] + 6], [1460, Y[0] + 30], [1448, Y[0] + 40], [1460, Y[0] + 50], [1460, Y[0] + 76], [1320, Y[0] + 76], [1320, Y[0] + 50], [1332, Y[0] + 40], [1320, Y[0] + 30]],
+  tk - 0.2, 0.5, L.o({ w: 5, closed: true, amp: 0.8 }));
+S.dashLine(1380, Y[0] + 12, 1380, Y[0] + 70, tk + 0.2, 0.2, L.o({ w: 4, dash: 8, gap: 6 }));
+L.text('tickets', 1390, Y[0] + 100, tk + 0.2, { align: 'center', size: 34, color: mu });
+WB.seed(122); DRAW.cloud(1600, Y[0] + 40, mp - 0.2, L.o({ r: 1.1, w: 5 }));
+L.text('model provider', 1600, Y[0] + 100, mp + 0.2, { align: 'center', size: 34, color: mu });
+// 2: which style, from the clues
+const dc = A('style');
+[0, 1, 2, 3].forEach((i) => { WB.seed(130 + i); S.icon(i, 990 + i * 200, Y[1] + 40, 0.75, dc - 0.2 + i * 0.25, L); });
+L.text('?', 1760, Y[1] - 10, A('clues.') - 0.2, { size: 90, dur: 0.2 });
+// 3: errors and rate limits
+const er = A('errors,'), rl = A('rate');
+S.warn(1000, Y[2] + 40, 0.75, er - 0.3, L.o({ w: 6 }));
+L.text('errors', 1100, Y[2] + 8, er, { size: 44 });
+const nd = DRAW.gauge(1420, Y[2] + 70, 60, rl - 0.4, L.o({ w: 6 }));
+L.text('rate limits', 1510, Y[2] + 8, rl + 0.1, { size: 44 });
+// 4: one operation our pipeline needs: inputs in, outputs out
+const op = A('operation'), ip = A('inputs'), ou = A('outputs.');
+WB.seed(140); WB.rect(1180, Y[3] - 4, 260, 90, op - 0.3, 0.4, L.o({ w: 6 }));
+L.text('op ( )', 1310, Y[3] + 10, op, { align: 'center', size: 44 });
+WB.arrow(1000, Y[3] + 40, 1170, Y[3] + 40, ip - 0.2, 0.3, L.o({ w: 6, head: 18 }));
+L.text('inputs', 920, Y[3] + 70, ip, { align: 'center', size: 40, cls: 'accent' });
+WB.arrow(1450, Y[3] + 40, 1620, Y[3] + 40, ou - 0.2, 0.3, L.o({ w: 6, head: 18 }));
+L.text('outputs', 1700, Y[3] + 70, ou, { align: 'center', size: 40, cls: 'accent' });
+L.text('our pipeline needs it', 1310, Y[3] + 100, A('pipeline') - 0.1, { align: 'center', size: 36, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(110, 210, 600, 80, A('documentation'));   // find the docs
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  nd.setAttribute('transform', `rotate(${(110 * prog(t, rl + 0.5, 1.2, 'inOutCubic')).toFixed(1)} 1420 ${Y[2] + 70})`);
+}});
+</script></body></html>

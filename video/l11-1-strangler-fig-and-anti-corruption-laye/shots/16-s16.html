@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: the two together. The strangler board: the routing layer moves the traffic route by route; between
+// the old and the new system a translator lets the new pieces read the old system; the old system's odd marks
+// stop at the translator.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(116);
+const T = NARR.words('s16').duration, mu = SC.mu, ac = 'var(--accent)', BD = SC.BD;
+const F = SC.fader(), G = F.group(Infinity), b0 = 0.3, d = 0.35;
+const mv = A('moves') + 0.2;
+const H = SC.board({ callers: b0, old: b0 + 0.2, router: b0 + 0.1, rows: [b0 + 0.3, b0 + 0.4, b0 + 0.5], arrowsOld: [b0 + 0.5, b0 + 0.5, b0 + 0.5],
+  new: b0 + 0.2, pieces: [b0 + 0.5, b0 + 0.6, mv - 0.6], arrowsNew: [b0 + 0.5, b0 + 0.6, mv] }, { G, d });
+const sw = [[[-5, 1]], [[-5, 1]], [[mv, 1]]];
+const TOK = WB.group();
+const flow = SC.stream({ parent: TOK, t0: b0, t1: T, every: 0.42, kinds: [0, 1, 2], dest: (k, t) => (SC.routeState(sw[k], t) > 0.5 ? 1 : 0) });
+// labels for the two patterns
+const sf = A('strangler');
+G.text('strangler fig', BD.rx + BD.rw / 2, 110, sf - 0.1, { align: 'center', size: 52, cls: 'accent' });
+// the translator between new and old
+const ac0 = A('anti-corruption'), TX = 1330, TY = 455, TW = 400, TH = 90;
+WB.rect(TX, TY, TW, TH, ac0 - 0.2, 0.4, { w: 7 }); WB.fill(TX + 4, TY + 4, TW - 8, TH - 8, ac0 + 0.1, 0.3, 'var(--tint)', { opacity: 0.35 });
+G.text('translator', TX + TW / 2, TY + 18, ac0, { align: 'center', size: 40 });
+G.text('anti-corruption layer', 1500, 90, ac0 + 0.1, { align: 'center', size: 48, cls: 'accent' });
+SC.dashLine(1840, 160, 1840, TY + TH / 2, ac0 + 0.4, 0.4, { w: 4, color: mu }); SC.dashArrow(1840, TY + TH / 2, TX + TW + 12, TY + TH / 2, ac0 + 0.8, 0.2, { w: 4, color: mu });
+const rd = A('read');
+WB.arrow(1400, BD.oy - 4, 1400, TY + TH + 6, rd - 0.1, 0.2, { w: 5, head: 12 });
+WB.arrow(1400, TY - 4, 1400, BD.ny + BD.nh + 6, rd + 0.1, 0.2, { w: 5, head: 12 });
+// habits stop at the translator
+const hb = A('catching'), HB = WB.group();
+const marks = [0, 1, 2, 3].map((k) => { const tx = SC.el('text', { x: 0, y: 0, 'text-anchor': 'middle', 'font-size': 44, 'font-weight': 700, fill: 'var(--muted)' }, HB); tx.style.fontFamily = 'var(--hand)'; tx.textContent = ['#', '?', '_', '#'][k]; tx.style.opacity = 0; return tx; });
+MARK.T = T; const MK = WB.group();
+MARK.hl(BD.rx, BD.rows[2] - 50, 800, 100, mv - 0.2, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(1250, 170, 560, 670, A('new pieces') - 0.1, { hold: 0.6, opacity: 0.18, parent: MK });
+MARK.hl(1250, 170, 560, 670, A('catching') - 0.1, { hold: 0.7, opacity: 0.18, parent: MK });   // without catching its habits
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  sw.forEach((s, k) => { const v = SC.routeState(s, t); SC.setRoute(H, k, v); H.oldShapes[k].style.opacity = 1 - 0.7 * v; });
+  F.apply(t); flow(t);
+  marks.forEach((m, k) => { const ts = hb - 0.6 + k * 0.45, p = prog(t, ts, 0.6, 'outCubic');
+    m.setAttribute('transform', `translate(${1500 + k * 60} ${(BD.oy + 60 - 70 * p).toFixed(1)})`);
+    m.style.opacity = t < ts ? 0 : Math.min(1, (t - ts) / 0.15) * (1 - prog(t, ts + 0.6, 0.3)); });
+} });
+</script></body></html>

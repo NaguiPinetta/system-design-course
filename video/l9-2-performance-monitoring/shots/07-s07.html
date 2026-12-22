@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: saturation. Each part runs out of something; how close to the limit warns early.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = 'var(--muted)';
+const ST = S.strip(0.3), K = 3;
+WB.fill(S.SIG.x[K] - 54, 66, 350, 96, 0.6, 0.4, 'var(--tint)', { opacity: 0.3 });
+const out12 = A('here\'s') - 0.3, out3 = A('A', 47) - 0.4;
+// ---- part 1: how full; each part runs out of something
+const P1 = S.layer();
+const hf = A('full');
+WB.poly([[170, 230], [170, 520], [350, 520], [350, 230]], hf - 0.4, 0.6, P1.o({ w: 7 }));
+const lvl = WB.fill(176, 240, 168, 274, hf - 0.4, 0.01, 'var(--tint)', { opacity: 0.45, parent: P1.g });
+P1.text('how full?', 260, 534, hf, { align: 'center', size: 44 });
+const RX = [640, 960, 1280, 1600], BY = 470, BW = 230, ep = A('Every');
+const LV = [0.55, 0.4, 0.5, 0.75];
+const bars = RX.map((x, i) => { WB.rect(x - BW / 2, BY, BW, 44, ep - 0.2 + i * 0.15, 0.35, P1.o({ w: 5 }));
+  return WB.fill(x - BW / 2 + 4, BY + 4, BW - 8, 36, ep, 0.01, 'var(--tint)', { opacity: 0.55, parent: P1.g }); });
+const ro = A('runs');
+P1.text('runs out first?', 1120, 540, ro - 0.1, { align: 'center', size: 40, color: mu });
+const wk = A('Workers.'), me = A('Memory.'), co = A('Connections.'), al = A('allowance');
+[600, 640, 680].forEach((x, k) => DRAW.person(x, 380, wk - 0.4 + k * 0.12, P1.o({ s: 0.55, w: 5 })));
+P1.text('workers', RX[0], 396, wk - 0.1, { align: 'center', size: 40 });
+WB.rect(900, 270, 120, 100, me - 0.4, 0.4, P1.o({ w: 6 }));
+[0, 1, 2, 3].forEach((k) => { WB.line(918 + k * 28, 270, 918 + k * 28, 250, me - 0.1 + k * 0.05, 0.08, P1.o({ w: 4 })); WB.line(918 + k * 28, 370, 918 + k * 28, 390, me - 0.05 + k * 0.05, 0.08, P1.o({ w: 4 })); });
+P1.text('memory', RX[1], 396, me - 0.1, { align: 'center', size: 40 });
+[0, 1, 2].forEach((k) => WB.line(1200, 280 + k * 40, 1360, 300 + k * 30, co - 0.4 + k * 0.12, 0.25, P1.o({ w: 5 })));
+[0, 1, 2].forEach((k) => { WB.circle(1200, 280 + k * 40, 9, co - 0.3 + k * 0.1, 0.12, P1.o({ w: 5 })); WB.circle(1360, 300 + k * 30, 9, co - 0.2 + k * 0.1, 0.12, P1.o({ w: 5 })); });
+P1.text('connections', RX[2], 396, co - 0.1, { align: 'center', size: 40 });
+WB.rect(1520, 270, 160, 100, al - 0.6, 0.4, P1.o({ w: 6 }));
+P1.text('model', 1600, 294, al - 0.4, { align: 'center', size: 40 });
+P1.text('tokens per minute', RX[3], 396, A('tokens') - 0.1, { align: 'center', size: 38 });
+// part 2: how close you are to that limit
+const sc = A('Saturation is'), cl = A('close'), lm = A('limit.');
+const BX0 = 300, BX1 = 1500, B2 = 640;
+WB.rect(BX0, B2, BX1 - BX0, 90, sc - 0.3, 0.6, P1.o({ w: 6 }));
+const big = WB.fill(BX0 + 5, B2 + 5, BX1 - BX0 - 10, 80, sc, 0.01, 'var(--tint)', { opacity: 0.5, parent: P1.g });
+WB.line(BX1, B2 - 40, BX1, B2 + 130, lm - 0.5, 0.3, P1.o({ w: 9, color: 'var(--accent)' }));
+P1.text('limit', BX1 + 30, B2 + 14, lm - 0.3, { size: 48, cls: 'accent' });
+WB.arrow(1290, B2 + 160, BX1 - 8, B2 + 160, cl + 0.2, 0.3, P1.o({ w: 5, head: 16 }));
+WB.arrow(BX1 - 120, B2 + 160, 1298, B2 + 160, cl + 0.2, 0.3, P1.o({ w: 5, head: 16 }));
+P1.text('how close?', 1100, B2 + 136, cl, { align: 'center', size: 44 });
+// ---- part 3: it warns before latency and errors climb
+const P3 = S.layer(), wa = A('warns');
+const CX0 = 260, CX1 = 1600, CB = 800, CH = 470;
+WB.line(CX0, CB, CX1 + 40, CB, A('matters.') - 0.6, 0.5, P3.o({ w: 5, color: mu }));
+WB.line(CX0, CB, CX0, CB - CH - 20, A('matters.') - 0.4, 0.4, P3.o({ w: 5, color: mu }));
+P3.text('time', CX1 + 20, CB + 12, A('matters.'), { size: 40, color: mu });
+const sm = (a, b, u) => { const x = Math.max(0, Math.min(1, (u - a) / (b - a))); return x * x * (3 - 2 * x); };
+const curve = (fn, amp) => [...Array(41)].map((_, k) => { const u = k / 40; return [CX0 + 20 + (CX1 - CX0 - 20) * u, CB - 30 - amp * fn(u)]; });
+WB.path(WB.roughD(curve((u) => sm(0.08, 0.5, u), CH - 60), 1), wa - 0.4, 1.4, P3.o({ w: 7 }));
+P3.text('saturation', 1000, 290, wa + 0.4, { size: 44 });
+WB.path(WB.roughD(curve((u) => sm(0.55, 0.92, u), CH - 140), 1), A('latency') - 0.3, 1.2, P3.o({ w: 6, color: mu }));
+P3.text('latency', CX1 + 16, 414, A('latency') + 0.6, { size: 42, color: mu });
+WB.path(WB.roughD(curve((u) => sm(0.64, 0.97, u), CH - 240), 1), A('errors') - 0.3, 1.2, P3.o({ w: 6, color: mu }));
+P3.text('errors', CX1 + 16, 516, A('errors') + 0.6, { size: 42, color: mu });
+const WX = CX0 + 20 + (CX1 - CX0 - 20) * 0.42;
+S.dashLine(WX, CB - 10, WX, 260, A('before') - 0.2, 0.4, P3.o({ w: 6, color: 'var(--accent)' }));
+P3.text('early warning', WX - 20, 214, A('before'), { size: 44, cls: 'accent' }).style.transform = 'translateX(-100%)';
+// ---- part 4: ninety-five percent of the workers busy
+const P4 = S.layer(), nf = A('ninety-five');
+P4.text('95% of workers busy', 800, 230, nf - 0.1, { align: 'center', size: 56 });
+const SL = [];
+for (let k = 0; k < 20; k++) { const x = 350 + (k % 10) * 90, y = k < 10 ? 360 : 450;
+  WB.rect(x, y, 64, 64, A('service', 47) - 0.2 + k * 0.03, 0.2, P4.o({ w: 5 }));
+  SL.push(WB.fill(x + 4, y + 4, 56, 56, k < 19 ? nf + 0.2 + k * 0.05 : A('rise.') - 0.3, 0.2, 'var(--tint)', { opacity: 0.6, parent: P4.g })); }
+const fi = A('fine');
+DRAW.tick(1330, 400, fi - 0.1, P4.o({ w: 8 })); P4.text('fine now', 1400, 380, fi + 0.1, { size: 44 });
+const nx = A('next');
+WB.arrow(140, 560, 300, 500, nx - 0.3, 0.3, P4.o({ w: 6, head: 18 }));
+P4.text('a small rise', 120, 580, nx, { size: 40, color: mu });
+[0, 1, 2].forEach((k) => WB.rect(1250 + k * 80, 600, 64, 64, A('rise.') + k * 0.15, 0.2, P4.o({ w: 5 })));
+DRAW.cross(1600, 632, 26, A('rise.') + 0.5, P4.o({ w: 8 }));
+P4.text('trouble', 1660, 604, A('trouble') - 0.1, { size: 44 });
+P4.text('waiting', 1330, 680, A('rise.') + 0.3, { align: 'center', size: 38, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(500, 450, 1240, 130, ro - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(940, 260, 700, 230, A('next') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(1500, 260, 200, 180, al - 0.1, { hold: 0.7, opacity: 0.4, parent: MK });
+MARK.hl(150, 210, 220, 320, A('full') - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  ST.items.forEach((L, i) => L.set(i === K ? 1 : 1 - 0.65 * prog(t, 0.9, 0.5)));
+  ST.dials[K].set(0.6 + 0.25 * prog(t, nf, 2) + 0.03 * Math.sin(t * 4));
+  // the tank fills, then each part's bar
+  const f = 0.15 + 0.7 * prog(t, hf, 1.6, 'inOutCubic'); lvl.setAttribute('y', (240 + 274 * (1 - f)).toFixed(1)); lvl.setAttribute('height', (274 * f).toFixed(1));
+  const tw = [wk, me, co, al];
+  bars.forEach((b, i) => b.setAttribute('width', ((BW - 8) * LV[i] * prog(t, tw[i], 0.8, 'outCubic') + (i === 3 ? (BW - 8) * 0.2 * prog(t, sc, 1.2) : 0)).toFixed(1)));
+  big.setAttribute('width', ((BX1 - BX0 - 10) * (0.05 + 0.78 * prog(t, sc, 2.2, 'inOutCubic'))).toFixed(1));
+  P1.set(1 - prog(t, out12, 0.6, 'inOutCubic')); P3.set(prog(t, out12 + 0.2, 0.01) * (1 - prog(t, out3, 0.6, 'inOutCubic')));
+}});
+</script></body></html>

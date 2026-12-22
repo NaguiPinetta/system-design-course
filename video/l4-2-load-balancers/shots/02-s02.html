@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script src="../lib/bank.js"></script><script>
+// Scene s02 (continues s01): four more windows open, the line moves up to them; a greeter at the entrance sends
+// the next customer to window three; that person is the load balancer.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu;
+const F = SC.fader();
+// the s01 end state, already drawn
+BANK.building(F.group(), { roof: -3, walls: -3, label: -3 });
+const W = F.group();
+BANK.window(0, -3, W); BANK.cashier(0, -3, W);
+// four more windows, each with a cashier
+const ow = A('opens');
+[1, 2, 3, 4].forEach((k) => { BANK.window(k, ow - 0.4 + k * 0.3, W); BANK.cashier(k, ow - 0.1 + k * 0.3, W); });
+BANK.counter(F.group(), -3);
+const PD = F.group(A('windows.'), 0);
+PD.text('payday', 230, 130, -3, { align: 'center', size: 60, cls: 'accent' });
+const C = BANK.queue(F, BANK.QX.map(() => -3));
+// the line moves up to the open windows
+const mv = A('windows.') + 0.1;
+const goal = { 1: BANK.wc(1), 2: BANK.wc(2), 3: BANK.wc(3), 4: BANK.wc(4), 5: 700, 6: 570 };
+// the greeter at the entrance
+const gt = A('somebody') - 0.2, GX = 840;
+const G = F.group();
+SC.person(GX, BANK.QF, gt, G.o({ s: 0.9, w: 7 }));
+// "window 3": a bubble, the window marked
+const B = F.group(A('That') - 0.2, 0);
+SC.bubble(560, 450, 270, 110, A('say:') - 0.3, B.o({ w: 5, right: true }));
+B.text('window 3', 695, 474, A('window') - 0.1, { align: 'center', size: 44 });
+const W3 = F.group(A('That') + 0.6, 0);
+W3.text('3', BANK.wc(2), 330, A('three') - 0.1, { align: 'center', size: 56, dur: 0.2 });
+const g3 = SC.glow(BANK.WX[2] + 4, BANK.WY + 4, BANK.WW - 8, BANK.WH - 8, W3.g);
+// the customer at window three is served and leaves; the next one goes there; the line steps up
+const fr = A('free,');
+C[2].then(fr - 0.1, 0, 0.5);
+const go = A('go');
+// that person is the load balancer
+const LB = F.group();
+LB.text('load balancer', GX, 284, A('load') - 0.3, { align: 'center', size: 52, cls: 'accent' });
+WB.circle(GX, 760, 74, A('person') - 0.1, 0.6, LB.o({ ry: 110, w: 5, amp: 3 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(GX - 180, 270, 360, 600, A('balancer.') + 0.3, { opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  C.forEach((g, k) => {
+    let x = BANK.QX[k];
+    if (goal[k] != null) x += (goal[k] - x) * prog(t, mv + (k - 1) * 0.12, 1.1, 'inOutCubic');
+    if (k === 5) x += (BANK.wc(2) - 700) * prog(t, go - 0.1, 1.4, 'inOutCubic');
+    if (k === 6) x += 130 * prog(t, go + 1.0, 0.7, 'inOutCubic');
+    SC.shift(g, x - BANK.QX[k], 0);
+  });
+  g3.style.opacity = 0.4 * prog(t, A('three') - 0.1, 0.4);
+} });
+</script></body></html>

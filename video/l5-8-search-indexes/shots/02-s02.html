@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: someone wants every saffron recipe. Reading the whole book (crossed out) versus looking up one
+// word in the index and getting the pages.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu, F = SC.fader();
+// the cook and the wish
+SC.person(170, 780, 0.2, { s: 1 });
+SC.bubble(240, 170, 330, 110, A('every') - 0.4, { w: 5 });
+WB.text('saffron?', 405, 190, A('saffron,') - 0.3, { align: 'center', size: 50 });
+// reading the whole book: a full page, a reading path over every line, then crossed out
+const rd = A('read') - 0.3;
+WB.rect(470, 380, 380, 440, A("don't") - 0.5, 0.5, { w: 7 });
+for (let k = 0; k < 8; k++) WB.line(505, 430 + k * 48, k % 3 === 2 ? 700 : 815, 430 + k * 48, A("don't") - 0.2 + k * 0.06, 0.15, { w: 4, color: mu });
+WB.path(WB.roughD([...Array(16)].map((_, k) => [k % 2 ? 820 : 500, 420 + k * 24]), 1), rd + 0.2, 1.2, { w: 4, color: 'var(--ink)' });
+WB.text('whole book', 660, 830, A('whole') - 0.1, { align: 'center', size: 42, color: mu });
+DRAW.cross(660, 600, 120, A('book.') - 0.1, { w: 10, color: 'var(--accent)' });
+// the index: look up one word
+const lk = A('look');
+DRAW.box(1000, 240, 380, 440, null, lk - 0.5, { w: 7 });
+WB.text('index', 1190, 260, lk - 0.2, { align: 'center', size: 50 });
+['rice', 'saffron', 'salt'].forEach((w, k) => WB.text(w, 1050, 340 + k * 120, lk + k * 0.2, { size: 44 }));
+SC.magnifier(1118, 487, 80, A('one') - 0.2, { w: 7 });
+const hl = SC.glow(1030, 454, 330, 76, WB.group());
+// and you get the pages
+const gp = A('get');
+WB.arrow(1390, 490, 1480, 490, gp - 0.4, 0.3, { w: 6, head: 20 });
+[1500, 1620, 1740].forEach((x, k) => DRAW.doc(x, 420, 100, 140, gp - 0.1 + k * 0.25, { w: 5 }));
+WB.text('the pages', 1670, 600, A('pages.') - 0.1, { align: 'center', size: 46 });
+DRAW.tick(1640, 720, A('pages.') + 0.6, { w: 9 });
+const MK = WB.group(); MARK.T = T;
+// hold fixes (real voice)
+MARK.hl(90, 580, 170, 210, A('recipe'), { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(230, 160, 350, 130, A('saffron,') + 0.3, { hold: 0.5, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  hl.style.opacity = 0.4 * prog(t, A('word,') - 0.2, 0.4);
+}});
+</script></body></html>

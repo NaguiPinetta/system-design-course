@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: the job and queue template joins the design kit (a toolbox). One card per job, from trigger (top
+// line) to owner (bottom line). Pasted into the assistant's instructions; the assistant returns one card per job.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu;
+// the design kit: a toolbox
+const kt = Math.min(0.4, A('module') - 0.3);
+WB.rect(110, 500, 420, 240, kt, 0.6, { w: 7 });
+WB.path('M250 500 L250 450 L390 450 L390 500', kt + 0.4, 0.4, { w: 7 });
+WB.line(110, 570, 530, 570, kt + 0.6, 0.3, { w: 5 });
+WB.rect(295, 550, 50, 40, kt + 0.8, 0.2, { w: 5 });
+WB.text('design kit', 320, 760, A('design') - 0.2, { align: 'center', size: 48 });
+// the template card
+const tp = A('template') - 0.6, CXL = 680, CYT = 140, CWD = 480, CHT = 680;
+WB.rect(CXL, CYT, CWD, CHT, tp, 0.6, { w: 7 });
+WB.line(CXL, CYT + 110, CXL + CWD, CYT + 110, tp + 0.4, 0.3, { w: 5 });
+WB.text('job and queue', CXL + CWD / 2, CYT + 4, A('job', 0) - 0.1, { align: 'center', size: 42 });
+WB.text('template', CXL + CWD / 2, CYT + 52, A('template') - 0.1, { align: 'center', size: 42 });
+for (let k = 0; k < 7; k++) { const y = CYT + 200 + k * 64;
+  if (k > 0 && k < 6) WB.line(CXL + 50, y, CXL + (k % 2 ? 360 : 420), y, tp + 0.6 + k * 0.08, 0.2, { w: 4, color: mu }); }
+WB.arrow(CXL - 20, 560, 560, 600, A('kit.') - 0.2, 0.4, { w: 6, head: 20 });
+// one card per job, from trigger to owner
+const tr = A('trigger') - 0.2, ow = A('owner.') - 0.2;
+WB.text('trigger', CXL + 50, CYT + 150, tr, { size: 44 });
+WB.text('owner', CXL + 50, CYT + 150 + 6 * 64 + 20, ow, { size: 44 });
+WB.arrow(CXL + CWD - 50, CYT + 180, CXL + CWD - 50, CYT + 560, A('to', 18) - 0.1, 0.6, { w: 5, head: 18, color: 'var(--accent)' });
+// paste it into the assistant's instructions
+const ps = A('Paste') - 0.3;
+SC.bot(1560, 230, 1.1, ps - 0.3, { w: 6 });
+WB.rect(1330, 330, 460, 110, ps + 0.1, 0.4, { w: 5, amp: 1 });
+WB.text('instructions', 1560, 352, A('instructions') - 0.2, { align: 'center', size: 44 });
+WB.arrow(CXL + CWD + 20, 330, 1310, 385, ps, 0.4, { w: 6, head: 20 });
+// ask for one card per job: three jobs, a card each
+const as = A('ask') - 0.2;
+WB.arrow(1560, 450, 1560, 520, as, 0.25, { w: 5, head: 16 });
+[0, 1, 2].forEach((k) => { const x = 1290 + k * 190, t0 = A('card', 20) - 0.3 + k * 0.3;
+  WB.rect(x, 560, 150, 60, t0, 0.3, { w: 5 });
+  WB.text('job', x + 75, 562, t0 + 0.1, { align: 'center', size: 38, color: mu });
+  SC.card(x + 15, 640, 120, 160, t0 + 0.3, { w: 5, lines: 4 }); });
+WB.text('one card per job', 1560, 820, A('job.', 20) - 0.4, { align: 'center', size: 44 });
+MARK.T = T; const H_ = MARK.hl;
+H_(CXL - 10, CYT - 10, CWD + 20, CHT + 20, A('One', 0) - 0.1, { hold: 0.8, opacity: 0.12 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

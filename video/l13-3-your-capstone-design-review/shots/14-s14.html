@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s14: the review runs like the last lesson. First an AI first pass on your own document (robot, magnifier sweeping
+// the page, three marks); fix what's real (two marks ticked); attach it (paper clip, a note: kept, threw out, why).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(114);
+const T = NARR.words('s14').duration, mu = SC.mu, ac = SC.ac;
+DRAW.title('the capstone review', 0.3, { size: 56, y: 60 });
+const dp = SC.docPage(200, 220, 400, 560, 0.5, { w: 7 });
+WB.text('your document', 400, 800, A('lesson.') - 0.3, { align: 'center', size: 44 });
+// the AI first pass
+const ai = A('AI');
+SC.robot(860, 760, ai - 0.4, { s: 1.1, w: 6 });
+WB.text('AI first pass', 860, 800, A('pass') - 0.2, { align: 'center', size: 44 });
+const MG_ = WB.group();
+SC.magnifier(0, 0, 50, ai + 0.2, { w: 7, parent: MG_ });
+// three marks on the page lines
+const MY = [dp.ly[0], dp.ly[1], dp.ly[3]];
+MY.forEach((y, k) => WB.circle(470, y, 40, A('own') - 0.4 + k * 0.3, 0.3, { ry: 26, w: 5, amp: 2 }));
+// fix what's real: two ticks; the third is thrown out
+DRAW.tick(530, MY[0] - 10, A('Fix') - 0.05, { w: 7 });
+DRAW.tick(530, MY[1] - 10, A('real.') - 0.1, { w: 7 });
+// attach it: clip and note
+const at = A('attach');
+C.clip(1190, 230, 120, at - 0.2, { w: 6 });
+SC.card(1180, 280, 520, 480, at - 0.3, { w: 7 });
+WB.text('AI pass', 1440, 300, at + 0.2, { align: 'center', size: 48 });
+SC.dashLine(1170, 500, 620, 500, at + 0.2, 0.4, { w: 4, color: mu });
+const kp = A('kept');
+WB.text('kept', 1300, 410, kp - 0.1, { size: 46 }); DRAW.tick(1560, 420, kp + 0.2, { w: 7 });
+const th = A('threw');
+WB.text('threw out', 1300, 520, th - 0.1, { size: 46 }); SC.cross(1600, 550, 22, th + 0.3, { w: 6 });
+SC.cross(470, MY[2], 26, th + 0.3, { w: 6 });
+const wy = A('why.');
+WB.text('why', 1300, 630, wy - 0.1, { size: 46 }); WB.text('?', 1590, 616, wy + 0.1, { size: 64, dur: 0.15, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(190, 210, 420, 580, A('runs') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(740, 480, 240, 380, A('pass') + 0.4, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1170, 270, 540, 500, A('why.') + 0.6, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(190, 210, 420, 580, A('First,') - 0.6, { hold: 0.4, opacity: 0.25, parent: MK });
+MARK.hl(1170, 270, 540, 500, A('line') - 0.1, { hold: 0.4, opacity: 0.25, parent: MK });
+MARK.hl(400, 320, 220, 440, A('threw') + 0.6, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = prog(t, ai + 0.3, A('Fix') - ai - 0.6, 'inOutQuad'), y = dp.ly[0] - 20 + (dp.ly[3] - dp.ly[0] + 40) * p, x = 320 + 140 * Math.sin(p * Math.PI * 3);
+  MG_.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  MG_.style.opacity = 1 - prog(t, A('Fix') - 0.4, 0.4);
+}});
+</script></body></html>

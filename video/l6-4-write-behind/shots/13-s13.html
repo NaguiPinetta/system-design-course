@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: our pipeline (a small strip of steps); pieces of data drop out of it. The one question is written on
+// top: lose the last 30 seconds, anyone harmed? A clock's last 30 seconds vanish. Two columns open: fine / never.
+// The centre fades at the end; s14-s18 continue the sorter board (cut).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage'));
+const T = NARR.words('s13').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+const F = SC.fader();
+const C = F.group(T - 1.0, 0, 0.7);
+SC.sorter(0, { qAt: A('If') - 0.1, fineAt: A('harmed?') - 0.4, neverAt: A('harmed?') + 0.1 });
+WB.seed(131);
+// our pipeline
+const pl = A('pipeline,');
+C.text('our pipeline', 960, 210, A('our') - 0.1, { align: 'center', size: 46 });
+[640, 820, 1000, 1180].forEach((x, k) => { WB.rect(x, 300, 110, 70, pl - 0.4 + k * 0.15, 0.3, C.o({ w: 5 }));
+  if (k) WB.arrow(x - 64, 335, x - 8, 335, pl - 0.3 + k * 0.15, 0.2, C.o({ w: 4, head: 12 })); });
+// one question for every piece of data
+const qm = C.text('?', 960, 400, A('question') - 0.2, { align: 'center', size: 110 });
+const pc = A('piece');
+const TK = [0, 1, 2, 3].map(() => SC.token(C.g, 1.2));
+// the last thirty seconds vanish
+const th = A('thirty');
+WB.circle(960, 640, 110, A('last') - 0.3, 0.45, C.o({ w: 7 }));
+const wedge = document.createElementNS(NS, 'path'); wedge.setAttribute('fill', 'var(--tint)'); C.g.appendChild(wedge);
+const r = 100, a = Math.PI; wedge.setAttribute('d', `M960 640 L960 ${640 - r} A${r} ${r} 0 0 1 960 ${640 + r} Z`);
+WB.line(960, 640, 960, 540, A('last'), 0.2, C.o({ w: 6 }));
+C.text('30 seconds', 960, 775, th, { align: 'center', size: 40, color: mu });
+const vn = A('vanished,');
+MARK.T = T; const MK = WB.group();
+MARK.hl(600, 270, 740, 130, A('ask') - 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(620, 370, 680, 140, A('every') - 0.1, { hold: 0.7, opacity: 0.45, parent: MK });
+SC.dashLine(960, 530, 1060, 640, vn + 0.2, 0.3, C.o({ w: 4, color: mu }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  qm.style.opacity = (1 - prog(t, pc + 0.6, 0.4)) * (1 - prog(t, T - 1.0, 0.7));
+  wedge.style.opacity = 0.5 * prog(t, th - 0.1, 0.4) * (1 - prog(t, vn, 0.8));
+  TK.forEach((g, k) => { const p = prog(t, pc - 0.2 + k * 0.2, 0.7, 'outCubic');
+    SC.place(g, 695 + k * 180, 385 + 70 * p, t < pc - 0.2 + k * 0.2 ? 0 : 1 - prog(t, A('If') - 0.2, 0.5)); });
+}});
+</script></body></html>

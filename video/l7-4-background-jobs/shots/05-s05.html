@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: event-driven jobs. Three things happen (a document saved, a file lands in a folder, someone presses
+// "re-index"); each event becomes a message in a queue, a worker picks it up, results are fresh.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, SC.from('s05', f));
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu, E = SC.EV;
+MARK.T = T; const MK = WB.group();
+DRAW.title('event-driven', 0.2, { y: 60, size: 64 });
+const at = { bolt: A('something') - 0.2, doc: A('document') - 0.2, folder: A('file') - 0.3, btn: A('Somebody') - 0.1,
+  queue: A('queue,') - 0.4, worker: A('worker') - 0.3, db: A('results') - 0.3 };
+const B = SC.evBoard(at);
+// saved: the document tints; landed: a file drops into the folder; pressed: the button tints
+WB.fill(E.doc[0] + 6, E.doc[1] + 6, E.doc[2] - 12, E.doc[3] - 12, A('saved.') - 0.1, 0.5, 'var(--tint)', { opacity: 0.35 });
+const drop = SC.token(null, 1.3), ld = A('landed');
+WB.fill(E.btn[0] - 111, E.btn[1] - 36, 222, 72, A('pressed') + 0.1, 0.4, 'var(--tint)', { opacity: 0.45 });
+// each event becomes a message in the queue
+const M = [0, 1, 2].map(() => SC.msg(null, 1.1));
+const bc = A('becomes'), pk = A('picks');
+// fresh
+const fr = A('fresh.');
+WB.text('fresh', E.dbx, E.dby - 110, fr - 0.2, { align: 'center', size: 56, cls: 'accent' });
+SC.tick(E.dbx + 80, E.dby - 70, fr + 0.3, { w: 7 });
+const outTok = SC.token(null, 1.2, 'var(--ink)', true);
+MARK.hl(E.q[0] - 10, E.q[1] - 10, E.q[2] + 20, E.q[3] + 20, A('message') - 0.1, { hold: 1.0, parent: MK });
+MARK.hl(E.dbx - 130, E.dby - 40, 260, 260, fr + 0.6, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  B.spin(t > at.worker ? (t - at.worker) * (t > A('Work') ? 140 : 50) : 0);
+  // the file drops into the folder
+  SC.travel(drop, t, ld - 0.1, ld + 0.7, [E.folder[0] + 95, E.folder[1] - 90], [E.folder[0] + 95, E.folder[1] + 50], ld + 1.0);
+  // three messages ride from the event into the queue, the first then goes to the worker
+  M.forEach((g, k) => { const t0 = bc + k * 0.35, slot = B.slots[3 - k];
+    if (t < t0) { g.style.opacity = 0; return; }
+    if (k === 0 && t > pk) { SC.travel(g, t, pk, pk + 0.8, slot, [E.gx, E.gy], pk + 0.9); return; }
+    if (k === 1 && t > pk + 1.2) { SC.travel(g, t, pk + 1.2, pk + 2.0, slot, [E.gx, E.gy], pk + 2.1); return; }
+    SC.travel(g, t, t0, t0 + 0.8, [E.jx + 40, E.jy], slot); });
+  // results come out of the worker, fresh
+  const p = ((t - (fr - 1.2)) / 1.6) % 1;
+  if (t > fr - 1.2) SC.place(outTok, E.gx + 90 + (E.dbx - 120 - E.gx - 90) * p, E.gy, Math.min(1, (1 - p) * 6, p * 8)); else outTok.style.opacity = 0;
+}});
+</script></body></html>

@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: the second card, in memory. That's why they're fast; a crash can lose the latest changes. Before
+// trusting one with data you can't rebuild, find out how it's set up.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const MK = WB.group();
+// the two cards from s09: the first dims, the second fills
+const C1 = F.group(0.3, 0.35, 0.6);
+WB.rect(240, 70, 640, 110, -3, 0.5, C1.o({ w: 6 }));
+C1.text('time to live', 560, 86, -3, { align: 'center', size: 60 });
+const C2 = F.group(0.5, 0, 0.4);
+SC.dashRect(1040, 70, 640, 110, -3, 0.6, C2.o({ w: 5, color: mu }));
+C2.text('?', 1360, 84, -3, { align: 'center', size: 60, color: mu });
+const me = A('memory.');
+WB.rect(1040, 70, 640, 110, 0.4, 0.6, { w: 6 });
+WB.text('in memory', 1360, 86, me - 0.3, { align: 'center', size: 60 });
+// a machine with its memory
+WB.rect(140, 340, 400, 270, A('some') - 0.1, 0.6, { w: 7 });
+WB.text('machine', 340, 352, A('some') + 0.3, { align: 'center', size: 40, color: mu });
+SC.ram(340, 500, 1.3, A('everything') - 0.1, { w: 6 });
+// the data: recent changes in memory
+const RY = [350, 430, 510, 590];
+const rows = RY.map((y, k) => { const G = F.group(); const t = A('everything') + 0.3 + k * 0.25;
+  WB.rect(820, y, 420, 62, t, 0.35, G.o({ w: 5 }));
+  G.text('change', 1030, y + 6, t + 0.2, { align: 'center', size: 38, color: mu });
+  if (k >= 2) WB.fill(824, y + 4, 412, 54, A('memory.') + 0.2, 0.4, 'var(--tint)', { opacity: 0.4, parent: G.g });
+  return G; });
+WB.text('latest', 1290, 590, A('memory.') + 0.4, { size: 40, color: mu });
+WB.path('M1280 560 q 18 30 0 92', A('memory.') + 0.3, 0.3, { w: 5, color: mu });
+// fast
+const fa = A('fast.');
+SC.bolt(660, 470, 1.0, A('why') - 0.1, { w: 7, color: 'var(--accent)' });
+WB.text('fast', 660, 570, fa - 0.2, { align: 'center', size: 52 });
+// a crash loses the latest changes
+const cr = A('crash');
+SC.warn(340, 730, 1.0, cr - 0.3, { w: 7 });
+WB.text('crash', 340, 800, cr, { align: 'center', size: 48 });
+const lo = A('lose');
+rows[2].then(lo, 0.12, 0.6); rows[3].then(lo + 0.3, 0.12, 0.6);
+[2, 3].forEach((k, i) => DRAW.cross(1030, RY[k] + 31, 34, A('changes.') - 0.1 + i * 0.2, { w: 8 }));
+// data you can't rebuild: find out how it's set up
+const da = A('data');
+DRAW.db(1600, 350, 230, 160, A('trust') - 0.2, { w: 7 });
+WB.text("can't rebuild", 1600, 580, A('rebuild,') - 0.2, { align: 'center', size: 46 });
+const fi = A('find');
+SC.gear(1600, 770, 50, fi - 0.2, { w: 6 });
+WB.text('how is it set up?', 1280, 745, A('set') - 0.3, { align: 'center', size: 44 });
+MARK.hl(1080, 690, 640, 170, A('up.') + 0.4, { hold: 1.0, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

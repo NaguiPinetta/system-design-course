@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu; MARK.T = T;
+// Scene s07: the symptoms. (1) A chart: real requests stay level while calls to the service jump far above.
+// (2) The fault and outage bars from the shop's timeline: a short fault, a long outage. (3) The service's
+// health over time: up, down, up, down, in waves.
+const F = SC.fader(), P1 = F.group(A('short') - 0.3), X0 = 260, X1 = 1720, YB = 760, YT = 150;
+WB.line(X0, YT, X0, YB, 0.15, 0.4, P1.o({ w: 5, color: mu }));
+WB.arrow(X0, YB, X1 + 40, YB, 0.4, 0.5, P1.o({ w: 5, color: mu, head: 18 }));
+P1.text('time', X1, YB + 14, 0.8, { align: 'center', size: 40, color: mu });
+P1.text('calls', X0 - 30, YT - 80, 0.6, { align: 'center', size: 40, color: mu });
+const nr = A('number', 0);
+// real requests: a level line
+const RR = [...Array(15)].map((_, k) => [X0 + 20 + k * 100, 600 + (k % 2 ? 6 : -6)]);
+WB.poly(RR, A('real') - 0.4, 0.8, P1.o({ w: 6, amp: 1 }));
+P1.text('real requests', X1 - 120, 620, A('requests.') - 0.2, { align: 'center', size: 44 });
+// calls to the service: same, then jumps far above
+const CL = [[X0 + 20, 590], [X0 + 420, 585], [X0 + 520, 560], [X0 + 600, 250], [X0 + 700, 210], [X0 + 820, 240], [X0 + 920, 200], [X0 + 1040, 230], [X0 + 1160, 210]];
+WB.poly(CL, nr - 0.1, A('jump') + 0.4 - nr, P1.o({ w: 7, amp: 1, color: 'var(--accent)' }));
+P1.text('calls to the service', X0 + 980, 110, A('jump') + 0.2, { align: 'center', size: 44, cls: 'accent' });
+WB.arrow(X0 + 780, 570, X0 + 780, 270, A('far') - 0.1, 0.4, P1.o({ w: 5, head: 18 }));
+// phase 2: short fault, long outage
+const P2 = F.group(A('The', 25) - 0.3);
+const sf = A('short');
+P2.text('fault', 300, 230, sf, { size: 48 });
+WB.rect(310, 310, 140, 80, sf + 0.2, 0.35, P2.o({ w: 6 }));
+WB.fill(314, 314, 132, 72, sf + 0.4, 0.3, 'var(--tint)', { opacity: 0.35, parent: P2.g });
+const lo = A('long');
+P2.text('outage', 300, 470, lo - 0.3, { size: 48 });
+WB.rect(310, 550, 1400, 80, lo - 0.1, 0.8, P2.o({ w: 6 }));
+WB.fill(314, 554, 1392, 72, lo + 0.3, 0.8, 'var(--tint)', { opacity: 0.35, parent: P2.g });
+WB.arrow(460, 350, 700, 540, A('turns') - 0.1, 0.4, P2.o({ w: 5, color: mu, head: 18 }));
+// phase 3: waves
+const P3 = F.group();
+const rv = A('recovers,');
+WB.line(X0, 200, X0, 700, rv - 0.5, 0.3, P3.o({ w: 5, color: mu }));
+P3.text('up', X0 - 70, 210, rv - 0.3, { align: 'center', size: 44 });
+P3.text('down', X0 - 90, 620, rv - 0.3, { align: 'center', size: 44 });
+const WV = []; for (let k = 0; k <= 48; k++) { const x = X0 + 20 + k * 30; const ph = (k % 12) / 12; WV.push([x, ph < 0.35 ? 640 - ph / 0.35 * 400 : ph < 0.55 ? 240 : 240 + (ph - 0.55) / 0.45 * 400]); }
+const fo = A('falls');
+WB.poly(WV, rv - 0.1, T - 0.6 - rv, P3.o({ w: 7, amp: 0.6, ease: 'linear' }));
+P3.text('waves', 1500, 760, A('waves.') - 0.2, { align: 'center', size: 48 });
+MARK.hl(X0 + 680, 180, 200, 440, A('far') + 0.4, { hold: 1.0, parent: P1.g });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: the queue board at full size, "at least once" under the queue. The recipe at the top:
+// at least once delivery + idempotent processing. The queue delivers the same message twice; the second write
+// lands on the same chunk (it flashes, still one). From the outside (a person beyond a dashed frame): exactly once.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu;
+const BD = SC.board({ queue: 0.2, worker: 0.5, index: 0.8 }, {}, { qx: 180, qy: 600, qw: 480, wx: 880, wy: 600, ix: 1260, iy: 510 });
+const B = BD.B;
+WB.arrow(B.qx + B.qw + 20, B.qy, B.wx - B.wr - 20, B.wy, 0.6, 0.4, { w: 5 });
+WB.arrow(B.wx + B.wr + 20, B.wy, B.ix - B.iw / 2 - 20, B.wy, 0.9, 0.4, { w: 5 });
+WB.text('at least once', B.qx + B.qw / 2, 430, A('least', 0) - 0.3, { align: 'center', size: 52 });
+WB.line(B.qx + 60, 500, B.qx + B.qw - 60, 496, A('once.', 0) - 0.1, 0.4, { w: 5, color: mu });
+// the recipe at the top
+const an = A('answer');
+WB.text('the answer:', 100, 70, an - 0.2, { size: 44, color: mu });
+const r1 = A('at', 10), pl = A('plus'), r2 = A('idempotent');
+WB.text('at least once delivery', 680, 150, r1 - 0.1, { align: 'center', size: 56, cps: 26 });
+WB.text('+', 1060, 140, pl - 0.1, { align: 'center', size: 72, dur: 0.2 });
+WB.text('idempotent processing', 1440, 150, r2 - 0.1, { align: 'center', size: 56, cps: 26 });
+WB.rect(380, 130, 600, 110, r1 + 0.6, 0.5, { w: 5 });
+WB.rect(1130, 130, 620, 110, r2 + 0.6, 0.5, { w: 5 });
+// two deliveries of the same message, two writes to the same chunk
+const d1 = A('deliver') - 0.4, d2 = A('twice.') + 0.1;
+const E = [SC.env(null, 1.2), SC.env(null, 1.2)], WAIT = [SC.env(null, 1.2), SC.env(null, 1.2)];
+const C = [SC.chunk(null, 1.3), SC.chunk(null, 1.3)];
+const w1 = d1 + 0.8, w2 = A('second') - 0.2;
+const CK = [B.ix, B.iy + 90];
+const GL = SC.glow(B.ix - 70, CK[1] - 44, 140, 88);
+WB.text('no change', B.ix, 395, A('nothing.') - 0.3, { align: 'center', size: 44 });
+// from the outside
+const fo = A('From');
+SC.dashRect(120, 380, 1420, 450, fo - 0.2, 1.0, { w: 4, color: mu });
+SC.person(1720, 860, A('outside,') - 0.2, { s: 1.25, w: 7 });
+SC.bubble(1580, 380, 280, 150, A('looks') - 0.2, { w: 5 });
+WB.text('exactly', 1720, 392, A('exactly') - 0.1, { align: 'center', size: 48, cls: 'accent' });
+WB.text('once', 1720, 450, A('once.', 40) - 0.1, { align: 'center', size: 48, cls: 'accent' });
+MARK.T = T;
+// hold fixes (real voice): short tints on what the voice names; MK is the last group so tints sit on top
+const MK = WB.group(); const H = (x, y, w, h, t) => MARK.hl(x, y, w, h, t, { hold: 0.6, parent: MK });
+H(80, 40, 500, 240, A('answer', 0));   // the answer
+H(160, 520, 880, 170, A('everywhere', 0) + 0.4);   // used almost everywhere: queue and worker
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  WAIT.forEach((g, k) => SC.place(g, BD.slots[k][0], B.qy, prog(t, 0.9 + k * 0.15, 0.3)));
+  SC.spin(BD.gearG, B, 45 * t);
+  E.forEach((g, k) => SC.fly(g, t, k ? d2 : d1, 0.7, BD.slots[4], [B.wx, B.wy], { tEnd: (k ? d2 : d1) + 0.75 }));
+  SC.fly(C[0], t, w1, 0.6, [B.wx, B.wy], CK, {});
+  SC.fly(C[1], t, w2, 0.6, [B.wx, B.wy], CK, { tEnd: w2 + 0.65 });
+  GL.style.opacity = 0.5 * SC.flash(t, [w2 + 0.6], 0.9);
+}});
+</script></body></html>

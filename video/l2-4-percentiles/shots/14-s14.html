@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: lucky five times in a row. 99% five times over is about 95%, so about one question in twenty hits
+// a slow part (not one in a hundred). With twenty parts, about one in five.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = S.mu;
+// five parts, each must be lucky
+const CX = (k) => 330 + k * 270, BY0 = 90, BW = 170, BH = 80;
+for (let k = 0; k < 5; k++) { WB.rect(CX(k) - BW / 2, BY0, BW, BH, 0.2 + k * 0.2, 0.35, { w: 6 });
+  if (k < 4) WB.arrow(CX(k) + BW / 2 + 6, BY0 + BH / 2, CX(k + 1) - BW / 2 - 6, BY0 + BH / 2, 0.45 + k * 0.2, 0.15, { w: 5, head: 12 }); }
+const l0 = A('lucky'), r0 = A('request');
+const tickAt = (k) => r0 + 0.3 + k * ((A('row.') + 0.3 - r0 - 0.3) / 4);
+for (let k = 0; k < 5; k++) DRAW.tick(CX(k) - 20, BY0 + 42, tickAt(k), { w: 7 });
+const rq = S.dot(0, 0, 14, null, 'var(--ink)');
+WB.text('lucky', CX(0) - BW / 2 - 30, BY0 + 14, l0 - 0.1, { size: 44, color: mu }).style.transform = 'translateX(-100%)';
+// 99% x 99% x ... = about 95%
+const n0 = A('Ninety-nine');
+for (let k = 0; k < 5; k++) { WB.text('99%', CX(k), BY0 + BH + 20, n0 + k * 0.4, { align: 'center', size: 52, dur: 0.15 });
+  if (k < 4) WB.text('×', CX(k) + 135, BY0 + BH + 22, n0 + k * 0.4 + 0.25, { align: 'center', size: 48, dur: 0.1 }); }
+WB.text('≈ 95%', 1560, BY0 - 4, A('ninety-five') - 0.1, { size: 72, dur: 0.3 });
+WB.text('all lucky', 1570, BY0 + 92, A('percent.', 20) + 0.1, { size: 40, color: mu });
+// about one question in twenty hits a slow part
+const QX = (k) => 300 + k * 54, QY = 440, q0 = A('question');
+for (let k = 0; k < 20; k++) WB.circle(QX(k), QY, 17, q0 - 0.3 + k * 0.05, 0.2, { w: 5, amp: 1 });
+const hitDot = S.dot(QX(13), QY, 15);
+WB.text('questions', 300, QY - 96, q0 - 0.2, { size: 44, color: mu });
+const one20 = WB.text('1 in 20', 1500, QY - 50, A('twenty', 31) - 0.1, { size: 64, dur: 0.15 });
+const not100 = WB.text('not 1 in 100', 1500, QY + 64, A('Not') - 0.1, { size: 44, color: mu, dur: 0.15 });
+WB.line(1490, QY + 96, 1760, QY + 90, A('hundred.', 38) - 0.1, 0.3, { w: 6 });
+WB.circle(1600, QY - 6, 130, A('One', 42) - 0.1, 0.6, { ry: 56, w: 6, color: 'var(--accent)', amp: 4 });
+// with twenty parts: about one in five
+const p0 = A('twenty', 46);
+const SX = (k) => 300 + k * 52;
+for (let k = 0; k < 20; k++) WB.rect(SX(k), 670, 38, 40, p0 - 0.2 + k * 0.05, 0.15, { w: 5 });
+WB.text('20 parts', 300, 590, A('parts,') - 0.1, { size: 44, color: mu, dur: 0.15 });
+WB.text('≈ 1 in 5', 1500, 640, A('one', 52) - 0.1, { size: 64, dur: 0.15 });
+const fv = A('five.', 54);
+for (let k = 0; k < 5; k++) WB.circle(1530 + k * 54, 780, 17, fv + 0.2 + k * 0.08, 0.2, { w: 5, amp: 1 });
+const fiveDot = S.dot(1530, 780, 15, null, 'var(--ink)');
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(230, 80, 1100, 110, A('lucky'));   // lucky five times in a row: the five parts
+H_(270, 410, 1100, 60, A('least'));   // hits at least one slow part: the row of questions
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = prog(t, r0, A('row.') + 0.3 - r0, 'linear');
+  rq.setAttribute('cx', (CX(0) - BW / 2 - 20 + (CX(4) - CX(0) + BW / 2 + 60) * p).toFixed(1)); rq.setAttribute('cy', BY0 - 22);
+  rq.style.opacity = prog(t, r0 - 0.1, 0.2) * (1 - prog(t, A('row.') + 0.4, 0.3));
+  hitDot.style.opacity = prog(t, A('hits') - 0.1, 0.3);
+  fiveDot.style.opacity = prog(t, fv + 0.8, 0.3);
+}});
+</script></body></html>

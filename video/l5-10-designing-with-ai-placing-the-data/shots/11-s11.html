@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = S.mu, F = S.fader();
+// Scene s11 (cut from s10): the best line (a star): jobs in a table in the existing database, with its limit
+// stated as an assumption (a tag). Reuse (a loop), with honesty about when to change (growth meets the limit).
+const rec = S.replyFrame(F, 6, A('Jobs') - 0.3, { 0: 'tick', 1: 'tick', 2: 'flag', 3: 'flag', 4: 'flag' });
+const G = F.group(), PU = S.pulser();
+// the best line: a star on the jobs row
+const bs = A('best') - 0.2;
+const sy = S.rowY(6) + 40, star = [...Array(10)].map((_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 15 : 36; return [800 + r * Math.cos(a), sy + r * Math.sin(a)]; });
+WB.poly(star, bs, 0.6, { w: 6, closed: true, amp: 0.6, color: 'var(--accent)', parent: G.g });
+PU.add(100, S.rowY(6) - 8, 740, 96, A('line?') - 0.1, 0.9, 0.22, G.g);
+// jobs, in a table, in the existing database
+const jb = A('Jobs') - 0.1;
+WB.rect(1260, 120, 560, 250, jb, 0.6, G.o({ w: 6 }));
+WB.fill(1264, 124, 552, 56, jb + 0.4, 0.4, 'var(--tint)', { opacity: 0.35, parent: G.g });
+G.text('jobs', 1540, 122, jb + 0.3, { align: 'center', size: 44 });
+const tb = A('table') - 0.3;
+[0, 1, 2].forEach((k) => { const y = 184 + k * 62;
+  if (k) WB.line(1260, y, 1820, y, tb + k * 0.15, 0.25, G.o({ w: 3, color: mu }));
+  S.gear(1310, y + 31, 15, tb + 0.2 + k * 0.2, G.o({ w: 4 }));
+  WB.line(1360, y + 31, 1560 - k * 60, y + 31, tb + 0.4 + k * 0.2, 0.25, G.o({ w: 4, color: mu })); });
+WB.line(1260, 184, 1820, 184, tb, 0.3, G.o({ w: 4 }));
+const ex = A('existing') - 0.4;
+G.k(S.store(1060, 130, 'rel', ex, { parent: G.g, label: 'existing database' }));
+WB.arrow(1250, 240, 1160, 220, A('database,') - 0.1, 0.3, G.o({ w: 6, head: 18 }));
+// with its limit stated as an assumption
+const li = A('limit') - 0.3;
+S.tag(1240, 460, 580, 72, li, G.o({ w: 5 }));
+G.text('assumption: its limit', 1550, 432, A('assumption.') - 0.6, { align: 'center', size: 42 });
+// reuse
+const ru = A('Reuse,') - 0.2;
+G.text('reuse', 1060, 572, ru, { align: 'center', size: 56 });
+WB.path(WB.roughD([...Array(25)].map((_, k) => { const a = -2.6 + k * 0.2; return [1060 + 130 * Math.cos(a), 610 + 62 * Math.sin(a)]; }), 0.8), ru + 0.2, 0.7, G.o({ w: 5 }));
+WB.poly([[1060 + 130 * Math.cos(2.2) + 18, 610 + 62 * Math.sin(2.2) - 12], [1060 + 130 * Math.cos(2.2), 610 + 62 * Math.sin(2.2)], [1060 + 130 * Math.cos(2.2) + 22, 610 + 62 * Math.sin(2.2) + 8]], ru + 0.9, 0.15, G.o({ w: 5, amp: 0.3 }));
+// with honesty about when to change: growth meets the limit
+const ho = A('honesty') - 0.3;
+WB.line(1300, 850, 1820, 850, ho, 0.4, G.o({ w: 5 }));
+WB.line(1300, 850, 1300, 580, ho + 0.2, 0.3, G.o({ w: 5 }));
+WB.path(WB.roughD([...Array(16)].map((_, k) => { const x = k / 15; return [1310 + x * 490, 830 - 230 * Math.pow(x, 1.7)]; }), 0.8), ho + 0.4, 0.9, G.o({ w: 6 }));
+const wn = A('when') - 0.2;
+S.dashLine(1300, 680, 1820, 680, wn, 0.5, G.o({ w: 4, color: mu }));
+G.text('limit', 1340, 616, wn + 0.2, { size: 40, color: mu });
+const cx = 1310 + 490 * Math.pow(150 / 230, 1 / 1.7);
+const cg = A('change.') - 0.2;
+WB.circle(cx, 680, 22, cg, 0.3, G.o({ w: 6 }));
+G.text('change', cx, 588, cg + 0.2, { align: 'center', size: 44 });
+PU.add(cx - 120, 580, 240, 140, A('change.') + 0.6, 0.8, 0.25, G.g);
+MG.scene({ duration: T, render(t) { WB.render(t); PU.apply(t); F.apply(t); }});
+</script></body></html>

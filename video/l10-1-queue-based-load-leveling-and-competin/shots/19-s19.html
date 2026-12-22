@@ -1,0 +1,99 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/scene10.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: our pipeline. The embedding service (with a limit) is shared by the document path and the question path.
+// The job queue is load leveling; the embedding workers are competing consumers. Each handles 120 chunks a minute,
+// the limit is 600: five workers fill it, a sixth only costs money, and fewer than five leaves questions a share.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(119);
+const T = NARR.words('s19').duration, mu = SC.mu, ac = 'var(--accent)';
+WB.text('our pipeline', 100, 50, 0.2, { size: 56, cps: 24 });
+WB.text('document path', 100, 140, 0.6, { size: 38, color: mu });
+DRAW.docs(100, 270, 80, 100, 3, 0.7, { w: 5 });
+// the embedding service
+const em = A('embedding', 0), SX = 1180, SY = 360, SW = 400, SH = 200;
+WB.rect(SX, SY, SW, SH, em - 0.3, 0.6, { w: 8 });
+WB.text('embedding service', SX + SW / 2, SY + 24, em, { align: 'center', size: 44 });
+DRAW.db(1760, 410, 140, 60, em + 0.6, { w: 5 }); WB.text('index', 1760, 500, em + 0.9, { align: 'center', size: 38 });
+WB.arrow(SX + SW + 10, 460, 1680, 440, em + 0.5, 0.3, { w: 5, head: 16 });
+// the reservoir: the job queue, with water in it
+const rs = A('reason');
+const QX = 290, QY = 260, QW = 380, QH = 110, QC = QY + QH / 2;
+SC.queueBox(rs - 0.3, { x: QX, y: QY, w: QW, h: QH, d: 0.6 });
+WB.arrow(200, QC, QX - 10, QC, rs, 0.25, { w: 5, head: 16 });
+WB.text('reservoir', QX + QW / 2, 176, A('reservoir.') - 0.2, { align: 'center', size: 42, color: mu });
+// it has a limit
+const lm = A('limit,', 0);
+S10.limitTag(1290, SY - 100, 'limit', lm - 0.3, { tw: 170 });
+// the question path shares it
+const qp = A('question', 0);
+DRAW.person(220, 860, qp - 0.4, { s: 0.85 });
+WB.text('question path', 230, 610, qp, { size: 38, color: mu });
+WB.poly([[300, 770], [SX + SW / 2, 770], [SX + SW / 2, SY + SH + 14]], qp + 0.2, 0.8, { w: 5 });
+WB.poly([[SX + SW / 2 - 16, SY + SH + 34], [SX + SW / 2, SY + SH + 12], [SX + SW / 2 + 16, SY + SH + 34]], qp + 1.0, 0.15, { w: 5, amp: 0.4 });
+WB.text('shares it', 900, 790, A('shares') - 0.1, { align: 'center', size: 40 });
+// the job queue is load leveling
+const jq = A('job'), ll = A('load');
+WB.text('job queue', QX + QW / 2, QY + QH + 12, jq - 0.1, { align: 'center', size: 42 });
+SC.dashRect(QX - 20, QY - 20, QW + 40, QH + 100, ll - 0.4, 0.7, { w: 4 });
+WB.text('load leveling', QX + QW / 2, 500, ll, { align: 'center', size: 44 });
+// the embedding workers are competing consumers
+const ew = A('embedding', 38), cc = A('competing'), WX = 790, WW = 170, WH = 50, WY = [160, 226, 292, 358, 424, 500];
+const WG = WY.map((_, k) => { const g = WB.group(); return g; });
+WY.slice(0, 5).forEach((y, k) => { S10.worker(WX, y, WW, WH, ew - 0.3 + k * 0.12, { w: 5, parent: WG[k] });
+  WB.line(QX + QW + 10, QC, WX - 8, y + WH / 2, ew + k * 0.1, 0.25, { w: 3, color: mu, parent: WG[k] });
+  WB.line(WX + WW + 8, y + WH / 2, SX - 8, SY + 60 + k * 18, ew + 0.3 + k * 0.1, 0.25, { w: 3, color: mu, parent: WG[k] }); });
+WB.text('competing consumers', WX + WW / 2, 580, cc - 0.1, { align: 'center', size: 42 });
+// 120 a minute each; the limit is 600; five fill it
+const hc = A('hundred', 0);
+WB.text('each: 120 chunks a minute', WX + WW / 2, 84, hc - 0.6, { align: 'center', size: 38 });
+const sx = A('six');
+WB.text('= 600 a minute', 1390, SY - 92, sx - 0.2, { size: 40 });
+const fv = A('five', 0), CW = 66;
+const cells = [...Array(5)].map((_, k) => { WB.rect(SX + 35 + k * CW, SY + 110, CW - 8, 60, fv - 1.0 + k * 0.06, 0.25, { w: 4, color: mu });
+  return WB.fill(SX + 37 + k * CW, SY + 112, CW - 12, 56, fv - 0.2 + k * 0.15, 0.3, 'var(--tint)', { opacity: 0.5 }); });
+WB.text('full', SX + 70, SY + SH + 18, A('fill') + 0.2, { align: 'center', size: 38, color: mu });
+// a sixth only costs money
+const sh = A('sixth');
+SC.dashRect(WX, WY[5], WW, WH, sh - 0.3, 0.5, { w: 4, parent: WG[5] });
+SC.dashLine(WX + WW + 8, WY[5] + WH / 2, SX - 8, SY + 160, sh, 0.4, { w: 3, color: mu, parent: WG[5] });
+DRAW.cross(1070, WY[5] + 10, 20, sh + 0.4, { w: 6, color: ac });
+const cn = SC.coin(WX - 50, WY[5] + 25, 26, A('money.') - 0.3, { w: 5 });
+// keep fewer than five, so questions keep their share
+const fw = A('fewer'), qs = A('questions', 76);
+const qm = WB.text('?', SX + 35 + 4 * CW + (CW - 8) / 2, SY + 112, qs - 0.1, { align: 'center', size: 44, dur: 0.15, cls: 'accent' });
+WB.text("questions' share", SX + SW / 2 + 230, SY + SH + 30, qs, { align: 'center', size: 38, cls: 'accent' });
+// tokens
+const TG = WB.group(), qtk = [...Array(8)].map(() => SC.ticket(TG, { w: 40, h: 50 }));
+qtk.slice(0, 6).forEach((g, k) => SC.place(g, QX + QW - 34 - k * 56, QC, 0));
+const QT = WB.group(), qq = [0, 1, 2].map(() => S10.qtoken(QT, { r: 24 }));
+const FL = WB.group(), fl = [...Array(6)].map(() => SC.ticket(FL, { w: 34, h: 42 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(SX - 20, SY - 20, SW + 40, SH + 120, lm + 0.5, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(WX - 30, 140, WW + 60, 420, cc + 0.3, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(260, 160, 460, 380, A('reservoir.') + 0.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(100, 580, 560, 300, A('because') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1160, 340, 440, 420, A('embedded') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(260, 230, 460, 380, A('document', 30) + 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // queued tickets appear with the queue
+  qtk.slice(0, 6).forEach((g, k) => (g.style.opacity = prog(t, rs + 0.3 + k * 0.1, 0.3)));
+  // fewer than five: the fifth worker dims and its cell empties
+  const dimW = prog(t, fw - 0.2, 0.6);
+  WG[4].style.opacity = 1 - 0.7 * dimW; cells[4].style.opacity = 0.5 * (1 - dimW) * (t > fv - 0.2 + 0.6 ? 1 : 1);
+  WG[5].style.opacity = 1 - 0.6 * dimW;
+  // document path: messages from the queue to the workers to the service
+  const nW = t < fw ? 5 : 4, s0 = ew + 0.8, per = 0.55;
+  fl.forEach((g, j) => { if (t < s0 + j * per) { g.style.opacity = 0; return; }
+    const n = Math.floor((t - s0 - j * per) / (per * 6)), u = (t - s0 - j * per) - n * per * 6, k = (j + n) % nW;
+    const y = WY[k] + WH / 2, fx = QX + QW - 34;
+    if (u < 0.5) { const q = prog(u, 0, 0.5, 'inOutCubic'); SC.place(g, fx + (WX + 40 - fx) * q, QC + (y - QC) * q, 1); }
+    else if (u < 1.2) SC.place(g, WX + 40, y, 1);
+    else if (u < 1.8) { const q = prog(u, 1.2, 0.6, 'inOutCubic'); SC.place(g, WX + 40 + (SX + 30 - WX - 40) * q, y + (SY + 60 + k * 18 - y) * q, 1 - prog(u, 1.65, 0.15)); }
+    else g.style.opacity = 0; });
+  // question path: questions travel to the service (they are embedded too)
+  qq.forEach((g, k) => { const s = A('every') - 0.2 + k * 1.1; if (t < s) { g.style.opacity = 0; return; }
+    const u = ((t - s) % 3.3) / 2.2; if (u > 1) { g.style.opacity = 0; return; }
+    const L1 = SX + SW / 2 - 300, L2 = 770 - (SY + SH + 30), d = u * (L1 + L2);
+    SC.place(g, 300 + Math.min(d, L1), 770 - Math.max(0, d - L1), Math.min(1, u * 8, (1 - u) * 8)); });
+} });
+</script></body></html>

@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: problem (one store overflowing, swamped, one machine) and solution (the shard board: a router reads the
+// shard key and sends each record to one of several shards). The shard board comes back in s06-s08.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(705);
+const T = NARR.words('s05').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+// ---- the problem
+const so = A('solution:');
+const L = F.group(so - 0.2, 0.35, 0.6);
+L.text('the problem', 400, 60, 0.3, { align: 'center', size: 52, color: mu });
+const st = A('store');
+SC.cyl(400, 420, 280, 280, 0.5, { w: 7, parent: L.g });
+L.text('one store', 400, 760, st, { align: 'center', size: 44 });
+// all the data: a pile of documents overflowing the top
+const da = A('data,');
+[[250, 300], [330, 270], [420, 285], [500, 255], [290, 210], [390, 190], [470, 160]].forEach(([x, y], k) =>
+  DRAW.doc(x, y, 80, 100, A('hold') + k * 0.12, { w: 5, lines: 2, opaque: true, parent: L.g }));
+// keep up: requests pile in from the left
+const ku = A('keep');
+[480, 560, 640].forEach((y, k) => WB.arrow(80, y, 245, y, ku - 0.1 + k * 0.12, 0.3, { w: 6, head: 20, parent: L.g }));
+L.text('!', 690, 470, A('up,') + 0.1, { align: 'center', size: 110, cls: 'accent' });
+L.text('one machine', 400, 812, A('machine.') - 0.2, { align: 'center', size: 40, color: mu });
+// ---- the solution: the shard board
+WB.text('the solution', 1360, 60, so, { align: 'center', size: 52, color: mu });
+const sv = A('several'), sd = A('shards,'), ky = A('key,'), dc = A('decide');
+const SY = [200, 430, 660], SX = 1600;
+SY.forEach((y, k) => SC.cyl(SX, y, 200, 100, sv - 0.2 + k * 0.2, { w: 6 }));
+SY.forEach((y, k) => WB.text('shard', SX + 120, y + 30, sd - 0.1 + k * 0.15, { size: 42 }));
+WB.text('split the records', 1150, 160, A('split') - 0.1, { align: 'center', size: 42 });
+// the record card with its shard key
+WB.rect(1020, 250, 260, 150, A('field,') - 0.3, 0.45, { w: 6 });
+WB.text('key', 1080, 266, A('field,'), { align: 'center', size: 42, cls: 'accent' });
+WB.fill(1030, 262, 100, 56, ky - 0.2, 0.35, 'var(--tint)', { opacity: 0.35 });
+WB.line(1150, 290, 1250, 290, A('field,') + 0.1, 0.2, { w: 4, color: mu });
+WB.line(1040, 345, 1250, 345, A('field,') + 0.2, 0.2, { w: 4, color: mu });
+WB.text('shard key', 1150, 410, ky - 0.1, { align: 'center', size: 44 });
+// router
+SC.router(1030, 560, 240, 140, A('using') - 0.2, { w: 7 });
+WB.arrow(1150, 470, 1150, 550, A('using') + 0.2, 0.25, { w: 5, color: mu, head: 16 });
+SY.forEach((y, k) => WB.arrow(1280, 630, SX - 112, y + 50, dc - 0.3 + k * 0.1, 0.3, { w: 5, head: 18 }));
+// records travel: router -> their shard
+const TK = WB.group(), tks = [0, 1, 2, 3].map(() => SC.ticket(TK, { w: 46, h: 58 }));
+const dest = [1, 0, 2, 1];
+MARK.T = T; const MK = WB.group();
+MARK.hl(1016, 246, 268, 158, ky + 0.3, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  tks.forEach((g, i) => { const t0 = dc + 0.2 + i * 0.45, y = SY[dest[i]] + 50;
+    SC.track(g, [[t0, 1150, 630, 0], [t0 + 0.1, 1150, 630, 1], [t0 + 0.8, SX - 10, y, 1], [t0 + 1.0, SX - 10, y, 0]], t);
+    if (t < t0) g.style.opacity = 0; });
+}});
+</script></body></html>

@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = S.mu, F = S.fader();
+// Scene s05: ask for one more thing: after the record, a list of what's missing or weak in it.
+const G = F.group();
+S.robot(1640, 250, 0.85, 0.1, { parent: G.g, speed: 1.5 });
+// you ask for one more thing
+DRAW.person(260, 700, 0.3, { parent: G.g });
+S.bubble(90, 200, 420, 150, 250, 470, A('ask') - 0.2, G.o({ w: 6 }));
+G.text('one more thing', 300, 240, A('one') - 0.1, { align: 'center', size: 46, cps: 22 });
+// the record
+const rd = A('After') - 0.3;
+DRAW.doc(700, 120, 540, 420, rd, { parent: G.g, lines: 0 });
+G.text('the record', 940, 140, A('record,') - 0.2, { align: 'center', size: 46 });
+[240, 310, 380, 450].forEach((y, k) => S.talk(760, y, 380 - (k % 2) * 80, rd + 0.4 + k * 0.15, { parent: G.g, w: 5 }));
+// then: what's missing or weak
+const ls = A('list') - 0.2;
+WB.arrow(940, 555, 940, 625, ls, 0.25, G.o({ w: 6, head: 18 }));
+S.dashRect(700, 640, 540, 230, ls + 0.2, 0.7, G.o({ w: 5, dash: 18, gap: 12, color: 'var(--accent)' }));
+G.text('missing or weak', 960, 652, A('missing') - 0.1, { align: 'center', size: 44, cps: 24 });
+const q = [A('missing') + 0.4, A('weak') + 0.1];
+q.forEach((t, k) => { G.text('?', 760, 718 + k * 66, t, { align: 'center', size: 50, dur: 0.12 }); S.talk(800, 752 + k * 66, 300 - k * 70, t + 0.1, { parent: G.g, w: 5 }); });
+S.magnifier(1140, 760, 40, A('in', 10) - 0.1, G.o({ w: 7 }));
+// the assistant writes both parts
+WB.arrow(1500, 420, 1260, 420, A('it.') + 0.3, 0.4, G.o({ w: 6, head: 20 }));
+G.tint(704, 644, 532, 222, A('it.') + 0.8, 0.2, 0.5);
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

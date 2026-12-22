@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: horizontal scaling. Copies of the same service behind a load balancer; no fixed ceiling; one copy
+// can fail; copies added when busy and removed when quiet; the cost is complexity; copies must be interchangeable.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, F = SC.fader(), FM = SC.FARM, CH = 100;
+const Y = [150, 280, 410, 540, 670];
+// heading
+WB.text('horizontal', 640, 40, 0.1, { align: 'center', size: 64, cps: 14 });
+WB.text('= scaling out', 975, 40, A('scaling', 2) - 0.1, { align: 'center', size: 64, cps: 16 });
+WB.line(490, 128, 1150, 128, A('out,') + 0.2, 0.5, { w: 6, color: mu });
+// more machines: copies of the same service
+const ad = A('adding');
+[2, 1, 3].forEach((r, k) => SC.farmCopy(Y[r], ad - 0.2 + k * 0.4, { ch: CH, link: false }));
+WB.text('copies of the same service', 1020, 790, A('copy') - 0.1, { align: 'center', size: 40, color: mu });
+// a load balancer in front
+const lb = A('load');
+SC.farmPeople(lb - 0.9);
+const lbl = SC.farmLB(lb - 0.2);
+[1, 2, 3].forEach((r, k) => WB.arrow(FM.lb.x + FM.lb.w + 8, FM.lb.y + FM.lb.h / 2, FM.cx - 10, Y[r] + CH / 2, A('front.') - 0.2 + k * 0.12, 0.35, { w: 5, head: 18 }));
+const glb = SC.glow(FM.lb.x + 4, FM.lb.y + 4, FM.lb.w - 8, FM.lb.h - 8, WB.group());
+// notes on the right
+const NX = 1300;
+const nf = A('no');
+WB.text('no fixed ceiling', NX, 180, nf - 0.1, { size: 44 });
+const GH = F.group(A('add') - 0.3);
+SC.dashRect(FM.cx, Y[0], FM.cw, CH, nf + 0.2, 0.7, GH.o({ w: 4, color: mu }));
+SC.dashRect(FM.cx, Y[4], FM.cw, CH, nf + 0.5, 0.7, GH.o({ w: 4, color: mu }));
+// one machine failing is survivable
+const fa = A('failing');
+const GX = F.group(A('You') - 0.2);
+DRAW.cross(FM.cx + FM.cw / 2, Y[1] + CH / 2, 40, fa - 0.2, GX.o({ w: 9, color: 'var(--accent)' }));
+WB.text('one can fail', NX, 300, A('survivable.') - 0.2, { size: 44 });
+DRAW.tick(NX + 260, 318, A('survivable.') + 0.4, { w: 7 });
+// add copies when busy, remove them when quiet
+const bu = A('busy');
+const GA = F.group(A('remove') + 0.1);
+[0, 4].forEach((r, k) => SC.farmCopy(Y[r], A('add') + k * 0.4, { ch: CH, parent: GA.g, linkParent: GA.g }));
+WB.text('add when busy', NX, 420, bu - 0.3, { size: 44 });
+WB.text('remove when quiet', NX, 490, A('quiet.') - 0.4, { size: 44 });
+// the cost is complexity
+const cx = A('complexity.');
+WB.text('cost: complexity', NX, 620, cx - 0.4, { size: 50, cls: 'accent' });
+WB.text('copies interchangeable', NX, 720, A('interchangeable.') - 0.4, { size: 44 });
+const gcs = [1, 2, 3].map((r) => SC.glow(FM.cx + 4, Y[r] + 4, FM.cw - 8, CH - 8, WB.group()));
+const flow = SC.flow(6, (t) => {
+  const l = [Y[1], Y[2], Y[3]];
+  if (t > A('add') && t < A('remove') + 0.1) l.push(Y[0], Y[4]);
+  return t > fa - 0.2 && t < A('You') - 0.2 ? l.filter((y) => y !== Y[1]) : l;
+}, (t) => t > A('front.') + 0.3, { ch: CH, per: 1.5 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(FM.cx - 10, 270, FM.cw + 20, 120, A('failing') - 0.2, { hold: 0.5, opacity: 0.3, parent: MK });
+H_(1290, 290, 420, 80, A('survivable.') - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t); flow(t);
+  glb.style.opacity = 0.35 * prog(t, A('spread') - 0.2, 0.5);
+  gcs.forEach((g, k) => (g.style.opacity = 0.3 * prog(t, A('interchangeable.') - 0.6 + k * 0.2, 0.4)));
+}});
+</script></body></html>

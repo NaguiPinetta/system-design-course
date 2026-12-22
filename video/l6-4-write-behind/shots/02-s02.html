@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (cut from s01): the enlarged notepad and the bubble fade; a clock turns half a round; someone carries
+// the pages (tokens fly) to the office on the right, where they are typed into the accounts (a ledger fills).
+// Customers never wait: ticks over them, a crossed-out hourglass. Continues in s03 (cut).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage'));
+const T = NARR.words('s02').duration;
+const F = SC.fader();
+const Z = F.group(0.15, 0, 0.6);
+const CF = SC.cafeFull({ awning: -9, name: -9, cust: -9, pad: -9, zoom: -9, counter: -9, cashier: -9, got: -9, writes: -9, tick: -9 }, { zp: Z.g });
+CF.zEls.forEach((el) => Z.k(el));
+const nw = A('never');
+const OF = SC.cafeOffice({ clock: A('Every'), someone: A('someone') - 0.2, office: A('office'), types: A('types'), accounts: A('accounts') - 0.1,
+  ticks: A('Customers') - 0.1, glass: nw - 0.5, cross: A('wait') - 0.05 });
+const hh = A('half');
+const ARC = [705, 505, 1480, 470, -300];
+const TOK = [0, 1, 2].map(() => SC.token(null, 1.3));
+const tk0 = A('carries') - 0.2;
+MARK.T = T; const MK = WB.group();
+MARK.hl(1370, 380, 400, 380, A('typing') - 0.1, { hold: 1.0, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  OF.hand.setAttribute('transform', `rotate(${(180 * prog(t, hh - 0.2, 1.6, 'inOutCubic')).toFixed(1)} 1210 150)`);
+  TOK.forEach((g, k) => { const p = prog(t, tk0 + k * 0.7, 2.2, 'inOutCubic'), [x, y] = SC.arcAt(...ARC, p);
+    SC.place(g, x, y, p > 0 && p < 1 ? 1 : 0); });
+  OF.sand(t, prog(t, nw - 0.2, 1.5));
+}});
+</script></body></html>

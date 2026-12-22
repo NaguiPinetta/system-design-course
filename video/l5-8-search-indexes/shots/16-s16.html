@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: one more step, a re-ranker. A model reads the question next to each of the top twenty or so
+// merged chunks and puts them in a better order. Slower (stopwatch), costs more (coin), often helps (tick).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu, F = SC.fader();
+const RY = (k) => 170 + k * 90, IN = ['A', 'B', 'D', 'C', 'E', 'F'], OUT = ['D', 'A', 'C', 'B', 'F', 'E'];
+const row = (x, c, k, t0) => { SC.chip(c, x, RY(k), t0, { size: 44 }); WB.rect(x + 104, RY(k) + 14, 150, 50, t0 + 0.15, 0.3, { w: 4 }); };
+// the merged list
+WB.text('merged', 300, 90, 0.15, { align: 'center', size: 44, color: mu });
+IN.forEach((c, k) => row(170, c, k, 0.3 + k * 0.15));
+// one more step: the re-ranker
+const st = A('step,');
+WB.arrow(450, 440, 620, 440, st - 0.3, 0.4, { w: 6, head: 22 });
+SC.model(640, 380, 400, 120, 're-ranker', A('re-ranker.') - 0.3, { size: 46 });
+// the model reads the question next to each chunk
+const qu = A('question');
+SC.chip('question', 700, 180, qu - 0.3, { size: 44 });
+WB.arrow(840, 262, 840, 372, qu + 0.2, 0.3, { w: 5, head: 18 });
+const scan = SC.glow(160, RY(0) - 6, 286, 90, WB.group());
+const nx = A('next');
+// top twenty or so
+const tp = A('top');
+WB.path(`M150 ${RY(0)} q -26 0 -26 26 L124 ${RY(5) + 52} q 0 26 26 26`, tp - 0.3, 0.5, { w: 5, color: mu });
+WB.text('top 20', 300, 730, A('twenty') - 0.1, { align: 'center', size: 48 });
+// a better order
+const bo = A('puts');
+WB.arrow(1050, 440, 1180, 440, bo - 0.4, 0.3, { w: 6, head: 22 });
+OUT.forEach((c, k) => row(1200, c, k, bo - 0.1 + k * 0.22));
+WB.text('better order', 1330, 90, A('better') - 0.1, { align: 'center', size: 44 });
+// slower, costs more, often helps
+const sl = A('slower');
+SC.stopwatch(1680, 260, 60, sl - 0.3, { w: 6 });
+WB.text('slower', 1680, 340, sl, { align: 'center', size: 42 });
+const cm = A('costs');
+SC.coin(1680, 520, 56, cm - 0.3, { w: 6 });
+WB.text('costs more', 1680, 590, cm + 0.1, { align: 'center', size: 42 });
+DRAW.tick(1640, 720, A('helps.') - 0.2, { w: 10, color: 'var(--accent)' });
+WB.text('often helps', 1680, 770, A('often') - 0.1, { align: 'center', size: 42 });
+const MK = WB.group(); MARK.T = T;
+MARK.hl(1190, 160, 290, 540, A('helps.') + 0.6, { hold: 0.8, opacity: 0.25, parent: MK });
+// hold fixes (real voice)
+MARK.hl(160, 160, 300, 540, A('add'), { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(450, 370, 600, 150, A('step,') + 0.3, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1580, 450, 200, 180, A('more,', 30) - 0.2, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  const p = prog(t, nx - 0.1, 3.2, 'linear'), k = Math.min(5, Math.floor(p * 6));
+  scan.setAttribute('y', RY(k) - 6);
+  scan.style.opacity = 0.4 * prog(t, nx - 0.2, 0.2) * (1 - prog(t, nx + 3.1, 0.3));
+}});
+</script></body></html>

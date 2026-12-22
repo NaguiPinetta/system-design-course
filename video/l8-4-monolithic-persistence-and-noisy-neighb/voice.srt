@@ -1,0 +1,556 @@
+1
+00:00:00,600 --> 00:00:02,320
+A family shares one bathroom.
+
+2
+00:00:03,227 --> 00:00:04,847
+On weekends, it's fine.
+
+3
+00:00:05,767 --> 00:00:08,427
+On weekday mornings, five people need it between
+
+4
+00:00:08,227 --> 00:00:10,447
+seven and eight, for very different things.
+
+5
+00:00:11,297 --> 00:00:13,037
+One showers for twenty minutes.
+
+6
+00:00:13,927 --> 00:00:16,087
+One needs thirty seconds to grab a toothbrush.
+
+7
+00:00:17,131 --> 00:00:19,271
+The quick errand waits behind the long one.
+
+8
+00:00:21,333 --> 00:00:22,933
+And if a teenager decides that
+
+9
+00:00:22,733 --> 00:00:24,173
+quarter past seven is the
+
+10
+00:00:23,973 --> 00:00:25,713
+moment for a forty-minute bath,
+
+11
+00:00:26,093 --> 00:00:27,493
+the whole family is late.
+
+12
+00:00:29,000 --> 00:00:31,120
+Two problems hide in that story.
+
+13
+00:00:31,982 --> 00:00:33,702
+Everything happens in one room,
+
+14
+00:00:33,862 --> 00:00:34,882
+whatever it's for.
+
+15
+00:00:35,687 --> 00:00:37,807
+And inside that room, one person can
+
+16
+00:00:37,607 --> 00:00:39,847
+take so much that everyone else waits.
+
+17
+00:00:41,367 --> 00:00:42,747
+The first problem is called
+
+18
+00:00:42,547 --> 00:00:44,067
+monolithic persistence.
+
+19
+00:00:45,178 --> 00:00:46,718
+Persistence means storing
+
+20
+00:00:46,518 --> 00:00:48,338
+data so it survives restarts.
+
+21
+00:00:49,195 --> 00:00:51,355
+Monolithic means in one big piece.
+
+22
+00:00:52,241 --> 00:00:54,041
+So monolithic persistence is
+
+23
+00:00:53,841 --> 00:00:55,801
+putting every kind of data a system
+
+24
+00:00:55,601 --> 00:00:58,741
+has into one store, usually one database,
+
+25
+00:00:58,881 --> 00:00:59,901
+just because it's there.
+
+26
+00:01:00,892 --> 00:01:03,932
+Records, logs, files, queues of work,
+
+27
+00:01:04,092 --> 00:01:05,852
+cached results, search data.
+
+28
+00:01:06,172 --> 00:01:07,092
+All in one place.
+
+29
+00:01:08,633 --> 00:01:10,493
+You'll notice it when one database
+
+30
+00:01:10,293 --> 00:01:12,153
+is the bottleneck for everything.
+
+31
+00:01:13,063 --> 00:01:15,563
+When slow periods line up with one activity,
+
+32
+00:01:15,823 --> 00:01:16,983
+like a weekly import.
+
+33
+00:01:17,877 --> 00:01:19,417
+When the database is huge and
+
+34
+00:01:19,217 --> 00:01:21,217
+growing fast in tables nobody reads.
+
+35
+00:01:21,797 --> 00:01:23,157
+When backups take hours.
+
+36
+00:01:24,700 --> 00:01:26,020
+Nobody chooses this.
+
+37
+00:01:26,480 --> 00:01:27,460
+It accumulates.
+
+38
+00:01:28,287 --> 00:01:30,567
+Starting with one database is sensible.
+
+39
+00:01:31,427 --> 00:01:33,587
+It's simple, and everyone knows it.
+
+40
+00:01:34,342 --> 00:01:36,562
+Then each new kind of data goes there too,
+
+41
+00:01:36,642 --> 00:01:38,822
+because it's easier than adding a new store.
+
+42
+00:01:40,300 --> 00:01:42,260
+The trouble is that different kinds of
+
+43
+00:01:42,060 --> 00:01:44,400
+data are used in very different ways.
+
+44
+00:01:45,298 --> 00:01:48,178
+Logs are written all the time and rarely read.
+
+45
+00:01:49,003 --> 00:01:51,243
+Lookups are small and must be fast.
+
+46
+00:01:52,174 --> 00:01:54,754
+Imports write millions of rows in a burst.
+
+47
+00:01:55,679 --> 00:01:58,139
+Searching by meaning needs a special index.
+
+48
+00:01:59,042 --> 00:02:01,002
+One store can't be good at all of that.
+
+49
+00:02:01,725 --> 00:02:02,965
+And they all fight over the
+
+50
+00:02:02,765 --> 00:02:04,485
+same processors and disks.
+
+51
+00:02:06,033 --> 00:02:07,913
+The fix is to give each kind of data
+
+52
+00:02:07,713 --> 00:02:09,893
+a store that fits how it's used.
+
+53
+00:02:10,719 --> 00:02:11,919
+That's what our data placement
+
+54
+00:02:11,719 --> 00:02:13,439
+list from module five does.
+
+55
+00:02:14,360 --> 00:02:15,760
+Logs to a log store.
+
+56
+00:02:16,624 --> 00:02:18,104
+Files to file storage.
+
+57
+00:02:18,344 --> 00:02:19,444
+Work to a queue.
+
+58
+00:02:20,353 --> 00:02:21,913
+Search data to the index.
+
+59
+00:02:22,940 --> 00:02:24,760
+Keep the database for the records
+
+60
+00:02:24,560 --> 00:02:25,940
+that need its guarantees.
+
+61
+00:02:27,600 --> 00:02:29,660
+But separate where the patterns really clash.
+
+62
+00:02:30,675 --> 00:02:31,415
+Not everywhere.
+
+63
+00:02:31,815 --> 00:02:33,555
+Every extra store has to be run,
+
+64
+00:02:33,655 --> 00:02:35,615
+backed up, secured, and understood.
+
+65
+00:02:36,559 --> 00:02:39,179
+The aim is fewer fights, not the most stores.
+
+66
+00:02:40,767 --> 00:02:43,127
+The second problem is the noisy neighbor.
+
+67
+00:02:43,949 --> 00:02:45,949
+Whenever several users, teams,
+
+68
+00:02:46,089 --> 00:02:48,289
+or workloads share something with a
+
+69
+00:02:48,089 --> 00:02:50,209
+fixed capacity, one of them can
+
+70
+00:02:50,009 --> 00:02:52,189
+take so much that the rest suffer.
+
+71
+00:02:53,208 --> 00:02:54,628
+Like the flat-mate playing
+
+72
+00:02:54,428 --> 00:02:55,788
+music at three in the morning.
+
+73
+00:02:57,233 --> 00:02:59,413
+From the outside, it looks like this.
+
+74
+00:03:00,276 --> 00:03:02,516
+Some users get slow at times that have
+
+75
+00:03:02,316 --> 00:03:04,356
+nothing to do with what they're doing.
+
+76
+00:03:05,189 --> 00:03:06,869
+The slow times line up with
+
+77
+00:03:06,669 --> 00:03:08,309
+someone else's busy times.
+
+78
+00:03:09,246 --> 00:03:11,166
+And callers who sent hardly anything
+
+79
+00:03:10,966 --> 00:03:13,126
+get “too many requests” errors.
+
+80
+00:03:14,700 --> 00:03:17,180
+It happens because sharing is cheaper
+
+81
+00:03:16,980 --> 00:03:18,580
+than giving everyone their own.
+
+82
+00:03:19,461 --> 00:03:22,361
+And sharing works well, until one tenant grows,
+
+83
+00:03:22,521 --> 00:03:24,241
+or runs a big batch job,
+
+84
+00:03:24,041 --> 00:03:25,961
+or has a bug that loops.
+
+85
+00:03:27,567 --> 00:03:29,447
+The quiet users did nothing wrong,
+
+86
+00:03:29,587 --> 00:03:31,227
+and they can't fix it themselves.
+
+87
+00:03:32,288 --> 00:03:33,208
+From their side,
+
+88
+00:03:33,328 --> 00:03:35,108
+the system just gets slow sometimes.
+
+89
+00:03:36,733 --> 00:03:37,473
+The fixes:
+
+90
+00:03:37,273 --> 00:03:38,733
+measure use per tenant,
+
+91
+00:03:38,793 --> 00:03:40,553
+so you can see who's using what.
+
+92
+00:03:41,390 --> 00:03:44,230
+Give each one a limit, and where it matters,
+
+93
+00:03:44,570 --> 00:03:46,850
+a reserved share nobody else can take.
+
+94
+00:03:47,633 --> 00:03:49,413
+Put very different workloads
+
+95
+00:03:49,213 --> 00:03:50,473
+on different resources.
+
+96
+00:03:51,508 --> 00:03:54,068
+And schedule big batch work for quiet hours,
+
+97
+00:03:53,868 --> 00:03:55,528
+at lower priority than
+
+98
+00:03:55,328 --> 00:03:56,548
+people waiting for answers.
+
+99
+00:03:58,200 --> 00:04:00,380
+In our pipeline, these two come as a pair.
+
+100
+00:04:01,833 --> 00:04:03,273
+A first version might keep
+
+101
+00:04:03,073 --> 00:04:04,513
+everything in one database.
+
+102
+00:04:05,538 --> 00:04:08,938
+Documents, chunks, embeddings, the job queue,
+
+103
+00:04:09,158 --> 00:04:12,398
+the question log, permissions, cached answers.
+
+104
+00:04:13,341 --> 00:04:14,721
+Fine for a pilot.
+
+105
+00:04:15,061 --> 00:04:17,261
+Then the weekly import writes a million rows.
+
+106
+00:04:18,322 --> 00:04:20,902
+Twenty workers check the job queue every second.
+
+107
+00:04:21,705 --> 00:04:23,825
+And the permission lookup on every single
+
+108
+00:04:23,625 --> 00:04:25,905
+question has to compete with all of it.
+
+109
+00:04:27,367 --> 00:04:28,767
+And even with separate stores,
+
+110
+00:04:29,007 --> 00:04:30,427
+the two paths share things.
+
+111
+00:04:31,338 --> 00:04:33,698
+The embedding service's allowance, for instance.
+
+112
+00:04:34,659 --> 00:04:35,519
+Here's an example.
+
+113
+00:04:36,059 --> 00:04:37,659
+The allowance is three
+
+114
+00:04:37,459 --> 00:04:38,699
+thousand requests a minute.
+
+115
+00:04:39,572 --> 00:04:41,144
+Questions need about three hundred
+
+116
+00:04:40,944 --> 00:04:42,572
+and sixty at the busy hour.
+
+117
+00:04:43,319 --> 00:04:46,399
+A big import, left alone, grabs the lot.
+
+118
+00:04:47,130 --> 00:04:48,410
+Start it on Monday morning,
+
+119
+00:04:48,530 --> 00:04:49,990
+and questions fail just
+
+120
+00:04:49,790 --> 00:04:51,010
+as people arrive at work.
+
+121
+00:04:53,067 --> 00:04:54,167
+The fix is small.
+
+122
+00:04:54,407 --> 00:04:56,547
+Reserve six hundred a minute for questions.
+
+123
+00:04:57,518 --> 00:04:58,418
+Cap the import.
+
+124
+00:04:58,878 --> 00:05:00,378
+The import takes a little longer,
+
+125
+00:05:00,538 --> 00:05:02,758
+and nobody asking a question ever notices.
+
+126
+00:05:03,668 --> 00:05:04,808
+Or run it at night.
+
+127
+00:05:06,433 --> 00:05:07,853
+One more neighbor to watch.
+
+128
+00:05:08,783 --> 00:05:11,183
+A team's tool that asks questions in a loop.
+
+129
+00:05:11,976 --> 00:05:13,436
+Without a limit per caller,
+
+130
+00:05:13,796 --> 00:05:15,156
+it takes everyone's allowance.
+
+131
+00:05:16,800 --> 00:05:18,120
+For your design document,
+
+132
+00:05:18,280 --> 00:05:20,900
+list every resource the two paths share.
+
+133
+00:05:21,745 --> 00:05:24,705
+The limit, what each path uses at its busiest,
+
+134
+00:05:24,885 --> 00:05:26,185
+and the rule that protects
+
+135
+00:05:25,985 --> 00:05:27,265
+people asking questions.
+
+136
+00:05:28,900 --> 00:05:29,480
+Next:
+
+137
+00:05:29,660 --> 00:05:30,540
+the last two.
+
+138
+00:05:31,120 --> 00:05:32,720
+Retrying until things break,
+
+139
+00:05:32,520 --> 00:05:34,740
+and doing the same work over and over.
+

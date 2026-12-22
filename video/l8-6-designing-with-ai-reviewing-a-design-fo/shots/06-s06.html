@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06 (cut from s05): reply line one, chatty I/O, at risk. It quotes the line; on the board the one arrow
+// from the question service to the metadata store becomes a fan of calls, "20 calls / question"; batch them: one
+// thick arrow. A good finding (tick): it points somewhere (ring on the arrow), with a number (underlined).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, F = SC.fader(), BD = SC.BD;
+SC.board(-3, { d: 0.5 });
+const R = F.group(T - 0.8, 0, 0.6);
+// the finding
+SC.miniReply(0, 0.15, R.o());
+SC.finding('chatty I/O', 'risk', A('Chatty') - 0.1, A('at') - 0.1, R.o()).forEach((el) => R.k(el));
+const qu = A('quotes') - 0.1;
+R.text('“fetches each chunk’s text”', SC.MR.hx, SC.MR.qy, qu, { size: 46, color: mu, cps: 24 });
+// on the board: many calls from the question service to the metadata store
+const fe = A('fetches') - 0.2;
+const FAN = F.group(A('Batch') - 0.1, 0, 0.5);
+for (let k = 0; k < 7; k++) { const x1 = 640 + k * 36, x2 = 708 + k * 14;
+  WB.line(x1, 532, x2, 604, fe + (A('Twenty') + 0.4 - fe) * k / 7, 0.2, FAN.o({ w: 3, color: mu })); }
+const tw = A('Twenty') - 0.2;
+R.text('20 calls / question', 440, 545, tw, { align: 'center', size: 46, cls: 'accent' });
+// batch them: one thick arrow
+const ba = A('Batch') - 0.1;
+WB.arrow(750, 535, 750, 604, ba + 0.3, 0.3, R.o({ w: 10, head: 22 }));
+R.text('batch them', 440, 625, ba + 0.2, { align: 'center', size: 46 });
+// a good finding
+const gd = A('good') - 0.2;
+DRAW.tick(1420, 110, gd, R.o({ w: 8 }));
+R.text('good finding', 1480, 78, gd + 0.3, { size: 50 });
+// it points somewhere (a ring on the arrow), with a number (underline)
+const ps = A('points') - 0.2;
+WB.circle(750, 568, 66, ps, 0.5, R.o({ w: 6, ry: 48, color: 'var(--accent)', amp: 2 }));
+WB.line(250, 604, 316, 604, A('number.') - 0.3, 0.4, R.o({ w: 5 }));
+MARK.T = T; const H_ = MARK.hl;
+const MK = WB.group();
+H_(640, 520, 220, 100, A('somewhere,') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+H_(250, 540, 380, 70, A('with', 30) - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+H_(BD.qs.x, BD.qs.y, BD.qs.w, BD.qs.h, A('question') - 0.1, { hold: 0.9, opacity: 0.3 });
+H_(640, 612, 220, 160, A('metadata') - 0.1, { hold: 0.9, opacity: 0.3 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

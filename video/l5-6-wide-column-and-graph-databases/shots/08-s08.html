@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: questions first; for each, a row key that makes the answer one sorted read; two sort orders -> two
+// tables with the same data (duplication on purpose; denormalization, lesson 5.4).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu;
+// the questions, written first
+DRAW.doc(110, 160, 380, 300, 0.4, { w: 6, lines: 0 });
+WB.text('questions', 300, 90, A('questions', 0) - 0.3, { align: 'center', size: 50 });
+const QY = [230, 340];
+WB.text('by person?', 150, QY[0], A('questions', 0) + 0.1, { size: 46 });
+WB.text('by day?', 150, QY[1], A('first.') + 0.2, { size: 46 });
+const gq1 = SC.glow(130, QY[0] - 6, 330, 70, WB.group()), gq2 = SC.glow(130, QY[1] - 6, 330, 70, WB.group());
+// table A: key person · time
+const TX = 640, KW = 260, RA = [180, 250, 320, 390], RB = [580, 650, 720, 790];
+const ke = A('key');
+WB.arrow(400, QY[0] + 30, TX - 16, RA[1] + 20, A('each') - 0.1, 0.4, { w: 6, head: 20 });
+WB.text('person · time', TX + KW / 2, 110, ke - 0.3, { align: 'center', size: 42, cls: 'accent' });
+const KA = ['Abe · Sun', 'Ana · Mon', 'Ana · Tue', 'Ana · Wed'];
+KA.forEach((k, i) => SC.wrow(TX, RA[i], k, 2, A('choose') - 0.2 + i * 0.2, { kw: KW, cw: 90, h: 60, w: 5, size: 36 }));
+// one sorted read
+const sr = A('sorted');
+SC.vbrace(TX + KW + 214, RA[1], RA[3] + 60, sr - 0.4, { w: 6, d: 14 });
+WB.text('one read', TX + KW + 250, RA[2] - 4, sr, { size: 46 });
+const ga = SC.glow(TX - 4, RA[1] - 4, KW + 210, 3 * 70 - 2, WB.group());
+// table B: key day · time
+const tw = A('two', 24);
+WB.arrow(330, QY[1] + 70, TX - 16, RB[1] + 20, A('different') - 0.2, 0.4, { w: 6, head: 20 });
+WB.text('day · time', TX + KW / 2, 510, A('orders,') - 0.2, { align: 'center', size: 42 });
+const KB = ['Mon · Ana', 'Mon · Bea', 'Tue · Ana', 'Wed · Ana'];
+KB.forEach((k, i) => SC.wrow(TX, RB[i], k, 2, A('keep') - 0.3 + i * 0.2, { kw: KW, cw: 90, h: 60, w: 5, size: 36 }));
+// same data, on purpose
+const sd = A('same', 0);
+WB.arrow(TX + KW + 105, 462, TX + KW + 105, 568, sd - 0.2, 0.3, { w: 6, head: 18 }); WB.arrow(TX + KW + 105, 568, TX + KW + 105, 462, sd - 0.2, 0.3, { w: 6, head: 18 });
+WB.text('same data', TX + KW + 140, 488, sd, { size: 44 });
+const pu = A('purpose.');
+WB.text('on purpose', 1380, 650, pu - 0.4, { size: 52 });
+DRAW.tick(1660, 690, pu + 0.2, { w: 8 });
+// denormalization, lesson 5.4
+const dn = A('denormalization');
+WB.rect(1370, 150, 450, 250, dn - 0.4, 0.5, { w: 6 });
+WB.text('denormalization', 1595, 190, dn - 0.1, { align: 'center', size: 50 });
+WB.text('lesson 5.4', 1595, 290, A('lesson') - 0.1, { align: 'center', size: 44, color: mu });
+const gc = SC.glow(1376, 156, 438, 238, WB.group());
+MARK.T = T; const MK = WB.group(); const HL = (x, y, w, h, t0, o = {}) => MARK.hl(x, y, w, h, t0, { hold: 0.3, parent: MK, ...o });   // hold-fix pointer tints
+HL(636, 176, 474, 284, A('duplication') + 0.05);
+HL(636, 576, 474, 284, A('purpose.') - 0.15);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  gq1.style.opacity = 0.3 * prog(t, A('each') - 0.2, 0.4) * (1 - prog(t, A('And') - 0.2, 0.4));
+  gq2.style.opacity = 0.3 * prog(t, tw - 0.2, 0.4) * (1 - prog(t, sd, 0.4));
+  ga.style.opacity = 0.3 * prog(t, sr - 0.2, 0.4) * (1 - prog(t, A('And') - 0.2, 0.4));
+  gc.style.opacity = 0.3 * prog(t, A('four.') + 0.3, 0.6);
+}});
+</script></body></html>

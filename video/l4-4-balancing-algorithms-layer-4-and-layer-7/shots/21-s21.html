@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = SC.mu; MARK.T = T;
+// Scene s21: conversation history tempts people towards sticky sessions. Resist: keep the history in a shared
+// store that every copy can read.
+WB.text('conversation history', 80, 50, 0.3, { size: 64 });
+const hs = A('history', 2);
+SC.bubble(100, 200, 260, 70, 0.4, { w: 5, dur: 0.4 }); WB.line(130, 235, 320, 235, 0.7, 0.2, { w: 4, color: mu });
+SC.bubble(160, 330, 260, 70, hs - 0.6, { w: 5, dur: 0.4 }); WB.line(190, 365, 360, 365, hs - 0.3, 0.2, { w: 4, color: mu });
+SC.bubble(100, 460, 260, 70, hs - 0.2, { w: 5, dur: 0.4 }); WB.line(130, 495, 280, 495, hs + 0.1, 0.2, { w: 4, color: mu });
+const CY = [200, 380, 560];
+CY.forEach((y, i) => WB.rect(1360, y, 240, 100, 0.6 + i * 0.15, 0.4, { w: 6 }));
+// tempted: a sticky link to one copy, with a lock
+const tp = A('tempt'), sk = A('sticky');
+SC.dashArrow(440, 370, 1350, 430, tp - 0.2, 0.7, { w: 5, head: 18 });
+SC.lock(900, 340, sk - 0.3, { w: 5 }, 0.7);
+WB.text('sticky', 900, 260, sk, { align: 'center', size: 44, color: mu });
+// resist
+const rs = A('Resist');
+DRAW.cross(900, 395, 70, rs - 0.1, { w: 11, color: 'var(--accent)' });
+// shared store
+const sh = A('shared');
+DRAW.db(1480, 712, 200, 70, sh - 0.4, { w: 6 });
+WB.text('shared store', 1480, 812, A('store') - 0.1, { align: 'center', size: 44 });
+CY.forEach((y, i) => WB.line(1600, y + 50, 1720, y + 50, sh + 0.1 + i * 0.1, 0.2, { w: 4, color: mu }));
+WB.line(1720, 250, 1720, 750, sh + 0.3, 0.4, { w: 4, color: mu }); WB.arrow(1720, 750, 1590, 750, sh + 0.6, 0.25, { w: 4, head: 14, color: mu });
+WB.arrow(360, 560, 1370, 740, A('Keep') - 0.1, 0.6, { w: 6, head: 20 });
+DRAW.doc(1455, 718, 50, 62, A('history', 12) - 0.2, { w: 4, lines: 2 });
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['conversation',null,90,190,350,360],['history',2,90,190,350,360],['tempt',null,440,340,920,110],['someone',null,440,340,920,110],['sticky',null,850,240,100,160],['sessions',null,1350,370,260,120],['Resist',null,820,320,160,160],['Keep',null,360,550,1020,200],['history',12,1440,680,120,120],['shared',null,1370,660,230,140],['store',null,1370,660,230,190],['instead',null,1590,190,140,580]]);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); SC.marksRender(t, T); } });
+
+</script></body></html>

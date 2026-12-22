@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: the graph case, permissions (same pins and strings as the wall map). Ana -> support -> customer
+// operations <- document. May Ana see it? Follow member-of links upward until a group the document is shared with.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu, S = SC.MAP.S;
+WB.text('the graph case:', 760, 50, 0.5, { align: 'center', size: 60 });
+WB.text('permissions', 1000, 50, A('Permissions.') - 0.2, { size: 60 });
+const X = 760, Y = { ana: 790, sup: 540, ops: 290 }, D = [1500, 400];
+const head = (x, y, t0) => { const d = SC.dot(WB.group(), 9); d.setAttribute('cx', x); d.setAttribute('cy', y); d.dataset.t0 = t0; SC.PINS.push(d); };
+// Ana, in the support team, part of customer operations
+const an = A('Ana', 0);
+SC.pin('person', X, Y.ana, an - 0.2, { s: S }); head(X, Y.ana - 70 * S, an - 0.2);
+WB.text('Ana', X - 110, 740, an, { align: 'center', size: 48 });
+const su = A('support', 0);
+SC.pin('team', X, Y.sup, su - 0.2, { s: S }); head(X, Y.sup - 62 * S, su - 0.2);
+WB.text('support', X - 190, 510, su + 0.1, { align: 'center', size: 46 });
+const E1 = [X, Y.ana - 110, X, Y.sup + 70], E2 = [X, Y.sup - 100, X, Y.ops + 70];
+SC.string(...E1, A('in') - 0.1, { w: 6, sag: 0 });
+WB.text('member of', X + 40, 622, A('in') + 0.1, { size: 38, color: mu });
+const op = A('customer', 0);
+SC.string(...E2, A('part') - 0.2, { w: 6, sag: 0 });
+WB.text('member of', X + 40, 376, A('part') + 0.1, { size: 38, color: mu });
+SC.pin('team', X, Y.ops, op - 0.3, { s: S * 1.15 }); head(X, Y.ops - 62 * S * 1.15, op - 0.3);
+WB.text('customer', X - 250, 230, op, { align: 'center', size: 44 });
+WB.text('operations', X - 250, 280, op + 0.4, { align: 'center', size: 44 });
+// a document shared with customer operations
+const dc = A('document', 0);
+SC.pin('doc', D[0], D[1], dc - 0.2, { s: S }); head(D[0], D[1] - 62 * S, dc - 0.2);
+WB.text('document', D[0], D[1] + 80, dc + 0.1, { align: 'center', size: 44 });
+const E3 = [D[0] - 90, D[1] - 20, X + 110, Y.ops + 20];
+SC.string(...E3, A('shared', 0) - 0.2, { w: 6, sag: 30 });
+WB.text('shared with', 1140, 270, A('shared', 0) + 0.1, { size: 38, color: mu });
+// may Ana see it?
+const ma = A('may');
+SC.dashLine(X + 100, Y.ana - 30, D[0] - 100, D[1] + 50, ma - 0.3, 0.6, { w: 5, color: mu });
+WB.text('?', 1100, 460, A('see') - 0.2, { size: 120, cls: 'accent' });
+// follow the member-of links upward
+const fo = A('follow');
+SC.string(...E1, fo - 0.1, { w: 9, sag: 0, color: 'var(--accent)', dur: 0.8 });
+SC.string(...E2, fo + 0.8, { w: 9, sag: 0, color: 'var(--accent)', dur: 0.8 });
+const tok = SC.dot(WB.group(), 16, 'var(--accent)');
+// until you hit a group the document is shared with
+const hi = A('hit');
+const gO = SC.glow(X - 130, Y.ops - 110, 260, 185, WB.group(), 20);
+SC.string(...E3.slice(2), ...E3.slice(0, 2), A('shared', 40) - 0.3, { w: 9, sag: 30, color: 'var(--accent)', dur: 0.7 });
+DRAW.tick(D[0] + 80, D[1] + 40, A('with.', 40) + 0.1, { w: 9 });
+const tr = A('traversal.');
+WB.text('a traversal', 1500, 690, tr - 0.4, { align: 'center', size: 64 });
+WB.line(1320, 780, 1680, 780, tr + 0.4, 0.4, { w: 6, color: mu });
+const gT = SC.glow(1300, 680, 400, 110, WB.group());
+MARK.T = T; const MK = WB.group(); const HL = (x, y, w, h, t0, o = {}) => MARK.hl(x, y, w, h, t0, { hold: 0.3, parent: MK, ...o });   // hold-fix pointer tints
+HL(900, 230, 500, 140, A('shared', 0) - 0.2);
+HL(630, 180, 260, 185, A('operations.', 0) - 0.05);
+HL(700, 600, 120, 240, A('follow'));
+HL(700, 360, 120, 240, A('upward') - 0.05);
+HL(1350, 300, 300, 220, A('document', 40) - 0.5);
+HL(900, 230, 500, 140, A('with.', 40) - 0.2);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); SC.showPins(t);
+  const u = (t - (fo - 0.1)) / 1.7;
+  if (u > 0 && u < 1) { const y = (Y.ana - 110) + (Y.ops + 70 - (Y.ana - 110)) * MG.prog(u, 0, 1, 'inOutQuad');
+    tok.setAttribute('cx', X); tok.setAttribute('cy', y); tok.style.opacity = 1; } else tok.style.opacity = 0;
+  gO.style.opacity = 0.3 * prog(t, hi - 0.2, 0.4);
+  gT.style.opacity = 0.3 * prog(t, tr + 0.9, 0.5);
+}});
+</script></body></html>

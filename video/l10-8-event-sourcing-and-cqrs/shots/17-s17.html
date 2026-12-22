@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s17: be honest. A rebuild alone needs no event sourcing: current documents + stored files is enough. The log
+// earns its cost only for history (what could this person find on the first of March? who changed this access
+// list, and when?). The middle way: a normal database plus a change log written alongside it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(1717);
+const T = NARR.words('s17').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// ---- phase A: a rebuild alone
+const PA = F.group(A('The', 23) - 0.4);
+PA.text('be honest', 960, 50, A('honest') - 0.4, { align: 'center', size: 64 });
+const rb = A('rebuild');
+SC.gear(330, 290, 60, rb - 0.3, PA.o({ w: 7 }));
+PA.text('rebuild', 330, 370, rb + 0.1, { align: 'center', size: 46 });
+const es = A('event');
+SC.miniLog(880, 250, A('need') - 0.5, { w: 6, cw: 100, ch: 80, gap: 20, d: 0.6, parent: PA.g });
+PA.text('event sourcing', 1150, 360, es - 0.1, { align: 'center', size: 46 });
+WB.arrow(420, 290, 840, 290, A('alone') - 0.1, 0.4, PA.o({ w: 5, head: 18 }));
+DRAW.cross(1150, 290, 70, A('sourcing.') + 0.1, { w: 10, color: 'var(--accent)', parent: PA.g });
+// current documents + stored files = enough
+const ls = A('list');
+WB.rect(250, 520, 170, 210, ls - 0.3, 0.45, PA.o({ w: 6 }));
+[0, 1, 2, 3].forEach((k) => { WB.circle(285, 565 + k * 45, 5, ls + 0.1 + k * 0.1, 0.1, PA.o({ w: 5 })); WB.line(305, 565 + k * 45, 390, 565 + k * 45, ls + 0.15 + k * 0.1, 0.15, PA.o({ w: 4, color: mu })); });
+PA.text('current documents', 335, 750, A('current') - 0.1, { align: 'center', size: 42 });
+PA.text('+', 600, 570, A('plus') - 0.1, { align: 'center', size: 90 });
+const sf = A('stored');
+SC.bucket(850, 560, 260, 150, sf - 0.3, PA.o({ w: 6 }));
+[0, 1].forEach((k) => DRAW.doc(800 + k * 70, 590, 50, 64, sf + 0.2 + k * 0.1, { w: 4, lines: 1, parent: PA.g }));
+PA.text('stored files', 850, 750, A('files') - 0.1, { align: 'center', size: 42 });
+PA.text('=', 1110, 570, A('is', 21) - 0.1, { align: 'center', size: 90 });
+DRAW.tick(1260, 625, A('enough.') - 0.1, { w: 9, parent: PA.g });
+PA.text('enough', 1420, 590, A('enough.'), { align: 'center', size: 58 });
+// ---- phase B: the log earns its cost only with history
+const PB = F.group(A('Many') - 0.4);
+const lg = A('log');
+SC.miniLog(560, 120, lg - 0.4, { w: 6, cw: 100, ch: 80, gap: 20, d: 0.6, parent: PB.g });
+PB.text('worth it only for history', 960, 230, A('earns') - 0.1, { align: 'center', size: 52, dur: A('history.') - A('earns') + 0.4 });
+// question one: what could this person find on the first of March?
+const q1 = A('What');
+SC.person(220, 760, q1 - 0.2, { s: 0.9, parent: PB.g });
+SC.bubble(320, 400, 460, 130, q1 + 0.2, PB.o({ w: 5, left: true }));
+PB.text('what could they find?', 550, 432, A('find') - 0.4, { align: 'center', size: 42 });
+SC.calendar(420, 600, 170, 150, A('first') - 0.4, PB.o({ w: 6, grid: false }));
+PB.text('1 March', 505, 660, A('March?') - 0.3, { align: 'center', size: 40 });
+// question two: who changed this access list, and when?
+const q2 = A('Who');
+WB.rect(1120, 420, 260, 300, q2 - 0.4, 0.45, PB.o({ w: 6 }));
+SC.padlock(1250, 480, 0.6, q2 - 0.1, PB.o({ w: 5 }));
+[0, 1, 2].forEach((k) => WB.line(1160, 560 + k * 50, 1340, 560 + k * 50, A('access') - 0.2 + k * 0.1, 0.15, PB.o({ w: 4, color: mu })));
+PB.text('access list', 1250, 735, A('list,', 44) - 0.2, { align: 'center', size: 42 });
+PB.text('who?', 1560, 470, A('changed') - 0.2, { align: 'center', size: 58 });
+PB.text('when?', 1560, 590, A('when?') - 0.2, { align: 'center', size: 58 });
+// ---- phase C: the middle way
+const mw = A('middle');
+WB.text('a middle way', 960, 70, mw - 0.2, { align: 'center', size: 64 });
+WB.line(780, 158, 1140, 158, mw + 0.4, 0.4, { w: 5, color: mu });
+const db = A('normal');
+DRAW.db(620, 360, 300, 200, db - 0.3, { w: 7 });
+WB.text('normal database', 620, 620, A('database,') - 0.2, { align: 'center', size: 50 });
+WB.text('+', 900, 400, A('plus', 60) - 0.1, { align: 'center', size: 90 });
+const cl = A('change');
+WB.line(1020, 380, 1560, 380, cl - 0.3, 0.4, { w: 6 }); WB.line(1020, 500, 1560, 500, cl - 0.25, 0.4, { w: 6 }); WB.line(1020, 380, 1020, 500, cl - 0.3, 0.15, { w: 6 });
+[0, 1, 2, 3].forEach((k) => WB.rect(1040 + k * 125, 395, 105, 90, cl + 0.1 + k * 0.15, 0.25, { w: 5 }));
+WB.text('change log', 1290, 520, A('log', 63) - 0.1, { align: 'center', size: 50 });
+const al = A('alongside');
+WB.arrow(780, 720, 1180, 720, A('written') - 0.2, 0.4, { w: 6, head: 20 });
+WB.arrow(780, 720, 600, 720, A('written') - 0.2, 0.3, { w: 6, head: 20 });
+WB.text('written together', 890, 745, al - 0.2, { align: 'center', size: 44, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(460, 340, 1120, 240, A('it.', 60) + 0.2, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(1130, 520, 560, 260, A('list,', 44) + 0.1, { hold: 0.6, opacity: 0.35, parent: MK });  // hold fix: who changed the access list, when
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

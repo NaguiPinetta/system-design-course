@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: the promise (cache = database) holds only if every change goes through the path (accent arrows).
+// Someone edits the database directly with a script: the database card changes, the cache never hears ("?"),
+// and "=" becomes "not equal".
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, SC.from('s11', f));
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, B = SC.TB;
+MARK.T = T;
+SC.board({ app: 0.1, cache: 0.3, db: 0.5 }, { d: 0.5 });
+SC.tint(B.cc, 1.0); SC.tint(B.dc, 1.1);
+const pr = A('promise');
+SC.equals(1290, 300, 1.0, pr - 0.1, { w: 7 });
+WB.text('promise', 1290, 200, pr, { align: 'center', size: 44, color: mu });
+const ev = A('every');
+WB.arrow(...B.a1, ev - 0.1, 0.5, { w: 8, head: 22, color: 'var(--accent)' });
+WB.arrow(...B.a2, A('through') - 0.2, 0.5, { w: 8, head: 22, color: 'var(--accent)' });
+WB.text('the path', 575, 330, A('path.') - 0.2, { align: 'center', size: 44 });
+const G = WB.group(), tok = SC.cardTok(G, 100, 64, true);
+const t0 = ev, t1 = A('goes') + 0.2, t2 = A('through') - 0.1, t3 = A('path.') + 0.2;
+// someone edits the database directly with a script
+const so = A('someone');
+SC.person(1480, 862, so - 0.2, { s: 0.8 });
+const sc = A('script,');
+DRAW.doc(1730, 650, 120, 150, A('with') - 0.3, { w: 5, lines: 0 });
+WB.text('</>', 1790, 712, sc - 0.2, { align: 'center', size: 40 });
+WB.text('script', 1790, 812, sc, { align: 'center', size: 40, color: mu });
+WB.arrow(1535, 760, 1712, 730, A('edits') - 0.1, 0.4, { w: 5, head: 16 });
+const dr = A('directly');
+WB.arrow(1790, 636, 1722, 480, dr - 0.1, 0.4, { w: 6, head: 20 });
+[0, 1, 2].forEach((k) => WB.path(`M${1565} ${402 + k * 16} q12 -9 24 0 t24 0 t24 0 t24 0`, dr + 0.3 + k * 0.15, 0.25, { w: 4 }));
+MARK.hl(1480, 280, 270, 230, dr + 0.4, { hold: 0.9, opacity: 0.3 });
+// the cache never hears about it
+const nv = A('never');
+WB.line(1306, 268, 1274, 332, nv - 0.1, 0.2, { w: 8 });
+WB.text('?', 930, 520, A('hears') - 0.1, { align: 'center', size: 80, dur: 0.2 });
+MARK.hl(760, 290, 340, 220, A('hears') + 0.2, { hold: 1.0, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  if (t >= t0 && t < t2) SC.travel(tok, t, t0, t1, B.appC, B.ccC);
+  else if (t >= t2 && t < t3 + 0.25) { SC.travel(tok, t, t2, t3, B.ccC, B.dcC); tok.style.opacity = 1 - prog(t, t3, 0.25); }
+  else tok.style.opacity = 0;
+}});
+</script></body></html>

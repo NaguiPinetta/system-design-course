@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: even with separate stores (a row of them, from s08), both paths share the embedding service's
+// allowance (a tank). Example: 3,000 a minute; questions need about 360 at the busy hour (a thin slice at the
+// bottom). A big import left alone fills the whole tank and pushes questions out; on Monday morning questions fail
+// just as people arrive.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu, F = SC.fader(), PL = SC.PL;
+// separate stores
+const ex = A('example.');
+const ST = F.group(A('Here\'s') - 0.5, 0);
+DRAW.db(700, 80, 110, 70, 0.2, ST.o({ w: 5 }));
+SC.queue(840, 95, 150, 54, 4, 0.5, ST.o({ w: 5 }));
+WB.rect(1040, 80, 100, 90, 0.8, 0.35, ST.o({ w: 5 })); WB.line(1040, 125, 1140, 125, 1.1, 0.12, ST.o({ w: 4 }));
+[[1200, 125], [1250, 100], [1250, 150]].forEach(([x, y], k) => WB.circle(x, y, 9, 1.1 + k * 0.1, 0.1, ST.o({ w: 4 })));
+WB.line(1200, 125, 1250, 100, 1.3, 0.1, ST.o({ w: 4 })); WB.line(1200, 125, 1250, 150, 1.35, 0.1, ST.o({ w: 4 }));
+ST.text('separate stores', 960, 185, A('separate') - 0.1, { align: 'center', size: 40, color: mu });
+// two paths, one shared service
+SC.pipeline({ doc: A('two') - 0.5, q: A('paths') - 0.2, svc: A('share') - 0.1 }, { d: 0.7 });
+const al = A('allowance,', 0);
+const tk = SC.tank(al - 0.2);
+const [TX, TY, TW, TH] = PL.tank;
+// the example numbers
+SC.dashRect(1620, 70, 200, 70, ex - 0.4, 0.5, { w: 3, color: mu, dash: 12, gap: 10 });
+WB.text('example', 1720, 76, ex - 0.1, { align: 'center', size: 40, color: mu });
+WB.text('3,000 / min', TX + TW + 30, TY - 6, A('thousand') - 0.3, { size: 46 });
+const qn = A('Questions', 0);
+WB.text('about 360', TX + TW + 30, TY + TH - 64, A('sixty') - 0.4, { size: 42 });
+const bh = A('busy');
+const ck = SC.clock(TX + TW + 110, TY + TH - 150, 38, bh - 0.3, { w: 5 });
+const qFill = SC.bar(WB.group(), { stroke: 'var(--ink)', sw: 3, rx: 2 }), iFill = SC.bar(WB.group(), { stroke: 'var(--ink)', sw: 3, rx: 2 });
+// the import grabs the lot
+const bi = A('big'), gr = A('grabs');
+WB.text('import', 230, 500 - 30, bi - 0.1, { align: 'center', size: 40, color: mu });
+const DOTS = [...Array(14)].map(() => SC.dot(WB.group(), 9)), QD = [...Array(3)].map(() => SC.dot(WB.group(), 9));
+// Monday morning
+const mo = A('Monday');
+SC.calendar(120, 80, 130, 110, mo - 0.4, { w: 5, cols: 4, rows: 2 });
+WB.text('Monday morning', 280, 100, mo - 0.1, { size: 46 });
+// questions fail as people arrive
+const fa = A('fail');
+DRAW.cross(600, 680, 34, fa - 0.1, { w: 9, color: 'var(--accent)' });
+const ar = A('arrive');
+[330, 410].forEach((x, k) => SC.person(x, 850, ar - 0.4 + k * 0.2, { s: 0.55 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(PL.svc[0] - 10, PL.svc[1] - 10, PL.svc[2] + 20, PL.svc[3] + 20, A('embedding') - 0.1, { hold: 0.8, parent: MK, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  MARK.marks(t);
+  const H = TH - 12, x = TX + 6, w = TW - 12, bot = TY + TH - 6;
+  // questions: about 360 of 3,000, a thin slice; the import fills the rest and squeezes them out
+  const q0 = H * 0.12, g = prog(t, gr - 0.3, 1.6, 'inOutCubic');
+  const qh = q0 * (1 - g) * prog(t, qn, 0.6), ih = (H - q0 * (1 - g)) * prog(t, bi - 0.2, 2.2 + 0 * g, 'inOutCubic');
+  SC.setBar(qFill, x, bot - qh, w, qh, qh > 1 ? 1 : 0); qFill.style.fillOpacity = 0.6;
+  const ihh = Math.min(H - qh, ih);
+  SC.setBar(iFill, x, bot - qh - ihh, w, ihh, ihh > 1 ? 1 : 0); iFill.style.fillOpacity = 0.25;
+  ck.set(9 + 0.02 * Math.max(0, t - bh));
+  // the import's stream of chunks
+  const [ax, ay, bx, by] = PL.dArrow;
+  DOTS.forEach((d, k) => { const p = ((t - bi) * 0.9 + k / 14) % 1; SC.placeDot(d, ax + (bx - ax) * p, ay + (by - ay) * p, t > bi ? 1 : 0); });
+  // a few questions trickle through, until they fail
+  const [cx1, cy1, cx2, cy2] = PL.qArrow;
+  QD.forEach((d, k) => { const p = ((t - qn) * 0.35 + k / 3) % 1; const stop = t > fa - 0.2 && p > 0.5;
+    SC.placeDot(d, cx1 + (cx2 - cx1) * p, cy1 + (cy2 - cy1) * p, t > qn && !stop ? 1 : 0); });
+}});
+</script></body></html>

@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s04: RPC. Organised around actions (named operations); the caller asks the server to run one, like a local
+// function call. Fits action-shaped work (much of a pipeline's internals). Risk: a long list of one-off operations.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = S.mu, F = S.fader();
+const H = F.group();
+S.styleHead(1, null, A('RPC.') - 0.4, H);
+H.text('remote procedure call', 440, 82, A('Remote') - 0.1, { size: 52, color: mu, dur: 1.1 });
+// the menu of actions (stays; it grows at the end)
+const M = F.group(), ac = A('actions.');
+M.text('actions', 350, 190, ac - 0.1, { align: 'center', size: 48 });
+const OPS = [['searchDocuments( )', A('Search')], ['reindexSource( )', A('Re-index')], ['getDocument( )', A('Get')]];
+OPS.forEach(([s, t0], i) => { const y = 260 + i * 104;
+  WB.seed(50 + i); WB.rect(100, y, 500, 84, t0 - 0.3, 0.4, M.o({ w: 6 }));
+  M.text(s, 350, y + 14, t0 - 0.05, { align: 'center', size: 44, dur: 0.6 }); });
+// instead of nouns (a crossed-out page), actions (a gear)
+const NX = F.group(A('watch:') - 0.6);
+WB.seed(57); DRAW.doc(720, 180, 64, 80, A('nouns,') - 0.4, NX.o({ w: 5, lines: 2 })); DRAW.cross(752, 220, 30, A('nouns,'), NX.o({ w: 7 }));
+const ag = S.gear(880, 220, 30, A('organised') - 0.1, NX.o({ w: 5 }));
+// the caller asks the server to run a named operation
+const wt = A('watch:');
+const C = F.group(wt - 0.6);
+const cl = A('caller');
+WB.seed(60); const scr = DRAW.laptop(780, 330, 280, 170, cl - 0.4, C.o({ w: 6 }));
+C.text('caller', 920, 536, cl, { align: 'center', size: 44 });
+WB.seed(61); DRAW.server(1560, 300, 220, 230, A('server') - 0.4, C.o({ w: 6 }));
+C.text('server', 1670, 546, A('server') - 0.1, { align: 'center', size: 44 });
+const nm = A('named');
+WB.arrow(1080, 380, 1540, 380, A('asks') - 0.1, 0.5, C.o({ w: 6, head: 20 }));
+C.text('reindexSource( )', 1310, 300, nm - 0.1, { align: 'center', size: 44, dur: 0.7 });
+const call = S.walker([[1080, 380], [1540, 380]], nm + 0.3, 0.8);
+const sg = S.gear(1670, 236, 34, A('run') - 0.2, C.o({ w: 5 }));
+WB.arrow(1540, 460, 1080, 460, A('operation,') + 0.6, 0.45, C.o({ w: 5, head: 18, color: mu }));
+C.text('done', 1310, 476, A('operation,') + 0.9, { align: 'center', size: 40, color: mu });
+// as if calling a function in its own program
+const fn = A('function');
+C.text('f( )', 920, 372, fn - 0.2, { align: 'center', size: 64, dur: 0.3 });
+C.text('feels like a local call', 920, 600, A('own') - 0.2, { align: 'center', size: 40, color: mu });
+// fits action-shaped work: a pipeline's internal steps are actions
+const ps = A('pipeline\'s');
+DRAW.tick(800, 730, A('naturally') - 0.1, C.o({ w: 8 }));
+const GX = [1000, 1220, 1440, 1660], gears = GX.map((x, k) => S.gear(x, 760, 34, ps - 0.4 + k * 0.25, C.o({ w: 5 })));
+GX.slice(0, 3).forEach((x, k) => WB.arrow(x + 56, 760, x + 160, 760, ps - 0.1 + k * 0.25, 0.25, C.o({ w: 5, head: 14 })));
+C.text('internal work', 1330, 812, A('internal') - 0.1, { align: 'center', size: 40, color: mu });
+// the thing to watch: the menu grows into a long list of one-off operations
+const gr = A('grow');
+const MORE = ['reindexSourceNow( )', 'getDocumentLite( )', 'searchDocumentsOld( )', 'getDocumentFast( )'];
+MORE.forEach((s, k) => { const y = 590 + k * 62, t0 = gr - 0.2 + k * 0.4;
+  M.text(s, 120, y, t0, { size: 38, color: mu, dur: 0.4 }); });
+WB.line(120, 862, 420, 862, gr + 1.6, 0.3, M.o({ w: 4, color: mu }));
+const lg = A('long');
+WB.poly([[650, 250], [680, 250], [680, 870], [650, 870]], lg - 0.3, 0.6, M.o({ w: 7, color: 'var(--accent)', amp: 1 }));
+M.text('a long list', 720, 520, lg + 0.1, { size: 52, cls: 'accent' });
+M.text('of one-offs', 720, 590, A('one-off') - 0.1, { size: 52, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); call(t);
+  ag.setAttribute('transform', `rotate(${(Math.max(0, t - A('organised')) * 60).toFixed(1)} 880 220)`);
+  sg.setAttribute('transform', `rotate(${(Math.max(0, t - A('run')) * 90).toFixed(1)} 1670 236)`);
+  gears.forEach((g, k) => g.setAttribute('transform', `rotate(${((k % 2 ? -1 : 1) * Math.max(0, t - ps) * 60).toFixed(1)} ${GX[k]} 760)`));
+}});
+</script></body></html>

@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: after an index rebuild. Old and new index grids on the left; every cached result (cards in the cache)
+// hangs on the old index (dashed links). Clear them (crossed, faded), warm the cache from the top questions (cards
+// come back, now linked to the new index), then switch people over (accent arrow from the people to the cache).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(116);
+const T = NARR.words('s16').duration, mu = SC.mu;
+const F = SC.fader();
+function grid(x, y, w, h, t0, o = {}) {
+  WB.rect(x, y, w, h, t0, 0.4, { w: 6, ...o });
+  [1, 2, 3].forEach((k) => { WB.line(x + (w * k) / 4, y, x + (w * k) / 4, y + h, t0 + 0.3 + k * 0.05, 0.1, { w: 3, ...o }); });
+  [1, 2].forEach((k) => { WB.line(x, y + (h * k) / 3, x + w, y + (h * k) / 3, t0 + 0.45 + k * 0.05, 0.1, { w: 3, ...o }); });
+}
+grid(180, 250, 220, 160, 0.2);
+WB.text('old index', 290, 420, 0.5, { align: 'center', size: 44 });
+const rb = A('rebuild,') - 0.3;
+WB.arrow(290, 480, 290, 560, rb, 0.3, { w: 5, head: 18 });
+WB.text('rebuild', 330, 490, rb + 0.2, { size: 40, color: mu });
+grid(180, 580, 220, 160, rb + 0.3);
+WB.text('new index', 290, 750, rb + 0.6, { align: 'center', size: 44 });
+// the cache with its results
+const CX = 760, CY = 230, CW = 400, CH = 330;
+const cr = A('cached') - 0.3;
+SC.cacheBox(CX, CY, CW, CH, cr, { label: false });
+WB.text('cache', CX + CW / 2, CY - 64, cr + 0.2, { align: 'center', size: 44 });
+const RY = [CY + 40, CY + 135, CY + 230];
+const OLD = F.group(A('Clear') + 0.6);
+RY.forEach((y, k) => SC.card(CX + 80, y, CW - 160, 70, A('result') - 0.3 + k * 0.15, OLD.o({ w: 4, lines: 0 })));
+const dp = A('depends') - 0.2;
+RY.forEach((y, k) => SC.dashLine(CX + 80, y + 35, 410, 330, dp + k * 0.15, 0.5, OLD.o({ w: 3, color: mu })));
+OLD.text('results', CX + CW / 2, CY + CH + 10, A('result') - 0.1, { align: 'center', size: 42 });
+const cl = A('Clear') - 0.2;
+RY.forEach((y, k) => DRAW.cross(CX + CW / 2, y + 35, 30, cl + k * 0.12, OLD.o({ w: 7 })));
+// warm with the top questions
+const wm = A('warm') - 0.3;
+DRAW.doc(880, 640, 130, 170, wm, { w: 5, lines: 0 });
+WB.text('top', 945, 650, wm + 0.2, { align: 'center', size: 40 });
+[0, 1, 2].forEach((k) => WB.line(905, 715 + k * 28, 985, 715 + k * 28, wm + 0.4 + k * 0.08, 0.1, { w: 4, color: mu }));
+WB.text('warm', 1040, 640, A('warm'), { size: 46 });
+WB.text('top questions', 1040, 700, A('top') - 0.1, { size: 40, color: mu });
+const f0 = A('top') - 0.1;
+RY.forEach((y, k) => SC.card(CX + 80, y, CW - 160, 70, f0 + 0.6 + k * 0.4, { w: 4, lines: 0 }));
+RY.forEach((y, k) => SC.dashLine(CX + 80, y + 35, 410, 660, f0 + 0.9 + k * 0.4, 0.4, { w: 3, color: mu }));
+const toks = RY.map(() => SC.cardTok(null, 1));
+// then switch people over
+const sw = A('switch') - 0.3;
+[1560, 1660, 1760].forEach((x, k) => SC.person(x, 520, A('then') - 0.4 + k * 0.12, { s: 0.75 }));
+WB.arrow(1500, 400, CX + CW + 20, 400, sw, 0.5, { w: 7, color: 'var(--accent)', head: 22 });
+WB.text('switch people over', 1640, 560, A('over.') - 0.3, { align: 'center', size: 46 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(170, 240, 240, 230, A('old') - 0.1, { hold: 0.9, parent: MK });
+MARK.hl(CX - 10, CY - 10, CW + 20, CH + 20, A('over.') + 0.4, { hold: 1.0, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  toks.forEach((g, k) => { const s = f0 + k * 0.4, p = prog(t, s, 0.6, 'inOutCubic');
+    SC.place(g, 945 + (CX + CW / 2 - 945) * p, 640 + (RY[k] + 35 - 640) * p, t > s && t < s + 0.62 ? 1 : 0); });
+}});
+</script></body></html>

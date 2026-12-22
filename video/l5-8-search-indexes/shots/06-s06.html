@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: lots of chunks match a word; which come first? Not the formula (crossed out): three ideas (bulbs).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, F = SC.fader();
+// lots of chunks, most of them match
+const PG = [];
+for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) PG.push([110 + c * 130, 130 + r * 160]);
+PG.forEach(([x, y], k) => SC.page(x, y, 0.15 + k * 0.08, { dw: 84, dh: 112, w: 5, lines: 2 }));
+const mt = A('match');
+const match = PG.map(([x, y], k) => (k % 5 === 3 ? null : [SC.glow(x + 3, y + 3, 78, 106, WB.group()), mt - 0.2 + ((k * 7) % 18) * 0.07])).filter(Boolean);
+WB.text('match a word', 480, 582, A('one') - 0.3, { align: 'center', size: 44, color: mu });
+// which come first? an empty ranking
+const wf = A('Which');
+WB.text('which first?', 1450, 110, wf - 0.1, { align: 'center', size: 60 });
+[0, 1, 2].forEach((k) => { WB.rect(1250, 230 + k * 110, 400, 84, wf + 0.3 + k * 0.2, 0.35, { w: 6 });
+  WB.text('?', 1450, 236 + k * 110, A('first?') + k * 0.25, { align: 'center', size: 52, dur: 0.15 }); });
+// not the formula
+const fo = A('formula.');
+WB.text('score =', 150, 700, fo - 0.7, { size: 50 });
+WB.path(WB.roughD([...Array(14)].map((_, k) => [340 + k * 26, 715 + (k % 2 ? -16 : 16)]), 1), fo - 0.4, 0.4, { w: 5 });
+WB.line(330, 760, 720, 760, fo - 0.2, 0.2, { w: 6 });
+WB.path(WB.roughD([...Array(10)].map((_, k) => [380 + k * 30, 800 + (k % 2 ? -14 : 14)]), 1), fo - 0.1, 0.3, { w: 5 });
+DRAW.cross(440, 760, 90, fo + 0.3, { w: 10, color: 'var(--accent)' });
+// three ideas
+const th = A('three');
+[1250, 1450, 1650].forEach((x, k) => SC.bulb(x, 640, 48, th - 0.3 + k * 0.3, { w: 6 }));
+WB.text('three ideas', 1450, 760, A('ideas.') - 0.1, { align: 'center', size: 50 });
+const MK = WB.group(); MARK.T = T;
+MARK.hl(1170, 560, 560, 170, A('ideas.') + 0.8, { hold: 0.8, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  match.forEach(([g, t0]) => (g.style.opacity = 0.4 * prog(t, t0, 0.3)));
+}});
+</script></body></html>

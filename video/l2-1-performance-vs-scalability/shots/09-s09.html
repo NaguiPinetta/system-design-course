@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s09: scale out. More machines of the same size share the work. No ceiling, losing one is survivable.
+// But the work must be splittable and something must decide which machine does what (module four).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu, ac = 'var(--accent)';
+DRAW.title('scale out', A('scale') - 0.2, { size: 72 });
+// the work
+const w0 = A('Use') - 0.3;
+WB.rect(120, 380, 240, 260, w0, 0.5, { w: 7 });
+WB.text('work', 240, 392, w0 + 0.3, { align: 'center', size: 48 });
+// more machines of the same size (the s07 machine, several times)
+const LY = [230, 370, 510, 650];
+LY.forEach((y, k) => DRAW.server(1000, y, 200, 110, A('machines') - 0.4 + k * 0.25, { w: 6 }));
+const glow = SC.glow(110, 220, 880, 560);
+// share the work between them
+LY.forEach((y, k) => WB.arrow(372, 510, 988, y + 55, A('share') - 0.2 + k * 0.12, 0.4, { w: 4, head: 16, color: mu }));
+const toks = [];
+for (let k = 0; k < 4; k++) for (let j = 0; j < 2; j++) toks.push({ lane: k, ph: j * 0.5 + k * 0.13, g: SC.token(0, 0, 34, -1, { color: 'var(--ink)' }) });
+// no ceiling: room for more
+LY.forEach((y, k) => DRAW.server(1330, y, 200, 110, A('no') - 0.3 + k * 0.15, { w: 4, color: mu }));
+WB.text('…', 1630, 410, A('ceiling,') + 0.1, { align: 'center', size: 96, color: mu, dur: 0.2 });
+WB.text('no ceiling', 1560, 130, A('ceiling,') - 0.2, { align: 'center', size: 48 });
+// losing one machine is survivable
+DRAW.cross(1100, 425, 70, A('losing') - 0.1, { color: ac, w: 9 });
+DRAW.tick(1640, 590, A('survivable.') - 0.2, { w: 8 });
+WB.text('survivable', 1640, 640, A('survivable.') + 0.1, { align: 'center', size: 44 });
+// the work must be splittable
+[475, 530, 585].forEach((y, k) => { for (let i = 0; i < 5; i++) WB.line(130 + i * 48, y, 160 + i * 48, y, A('splittable,') - 0.3 + k * 0.15 + i * 0.03, 0.06, { w: 6, color: ac }); });
+// something decides which machine does what
+const d0 = A('something') - 0.1;
+WB.rect(560, 455, 200, 110, d0, 0.5, { w: 7 }).setAttribute('fill', 'var(--ground)');
+WB.text('?', 660, 462, A('decide') - 0.2, { align: 'center', size: 72, dur: 0.15 });
+WB.text('who does what', 660, 700, A('which') - 0.2, { align: 'center', size: 40, color: mu });
+// module four
+WB.rect(1520, 770, 260, 80, A('module') - 0.4, 0.4, { w: 5, color: mu });
+WB.text('module 4', 1650, 780, A('module') - 0.1, { align: 'center', size: 44 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // work items flow to every machine; the lost one gets none after it fails
+  const s0 = A('share') + 0.2, lost = A('losing');
+  for (const k of toks) {
+    const cyc = (t - s0) / 1.4 + k.ph, n = Math.floor(cyc), f = cyc - n;
+    const start = s0 + (n - k.ph) * 1.4;
+    const on = t > s0 && !(k.lane === 1 && start > lost - 1.0);
+    const y1 = LY[k.lane] + 55, x = 380 + (980 - 380) * f, y = 510 + (y1 - 510) * f;
+    SC.move(k.g, x, y); k.g.style.opacity = on && f < 0.95 ? Math.min(1, f * 6) : 0;
+  }
+  glow.style.opacity = 0.12 * prog(t, A('design') - 0.3, 0.5) * (1 - prog(t, A('something') - 0.3, 0.5));
+}});
+</script></body></html>

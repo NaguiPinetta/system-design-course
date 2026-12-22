@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: next, Module 12, reliability patterns. Parts fail (a service box with a bolt, then a second one);
+// the simplest and most misused: many small retry loops pile up around a box; then one big retry arrow (accent).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = M.mu;
+WB.arrow(100, 110, 280, 110, 0.15, 0.4, { w: 7, head: 24 });
+WB.text('next', 190, 130, 0.3, { align: 'center', size: 42, color: mu });
+WB.text('Module 12', 960, 60, A('module') - 0.2, { align: 'center', size: 84, cps: 16 });
+WB.text('reliability patterns', 960, 190, A('reliability') - 0.2, { align: 'center', size: 56, cps: 24 });
+// parts fail, as they will
+const pf = A('parts') - 0.4;
+[[160, 420], [460, 420]].forEach(([x, y], k) => { WB.rect(x, y, 240, 140, pf + k * 0.2, 0.4, { w: 6 }); WB.text('part', x + 120, y + 44, pf + 0.3 + k * 0.2, { align: 'center', size: 44 }); });
+S9.bolt(400, 420, 1.0, A('fail,') - 0.1, { w: 8 });
+S9.bolt(700, 420, 1.0, A('will,') - 0.1, { w: 8 });
+WB.text('fail', 430, 590, A('fail,') + 0.1, { align: 'center', size: 44, color: mu });
+// simplest and most misused: a pile of retry loops
+const sm = A('simplest') - 0.3;
+WB.rect(860, 440, 200, 120, sm, 0.35, { w: 6 });
+WB.arrow(1066, 500, 1180, 500, sm + 0.2, 0.25, { w: 5, head: 16 });
+const ms = A('misused') - 0.3;
+[[1300, 380], [1420, 470], [1300, 560], [1520, 380], [1540, 580], [1650, 480]].forEach(([x, y], k) => S9.loop(x, y, 46, ms + k * 0.12, { w: 4, color: mu, dur: 0.3 }));
+WB.text('most misused', 1480, 680, A('all.') - 0.2, { align: 'center', size: 44, color: mu });
+// retry
+const rt = A('Retry.') - 0.4;
+S9.loop(960, 770, 70, rt, { w: 9, dur: 0.6, color: 'var(--accent)' });
+WB.text('retry', 1060, 742, A('Retry.'), { size: 56, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(580, 50, 760, 230, A('patterns.') + 0.2, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(860, 680, 400, 190, A('Retry.') + 0.6, { hold: 0.5, opacity: 0.35, parent: MK });
+// pacing tints (short marks where only thin strokes move)
+MARK.hl(150, 410, 600, 200, 5.5, { hold: 0.4, opacity: 0.42, parent: MK });
+MARK.hl(850, 430, 340, 140, 7.8, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1240, 320, 480, 330, 9.2, { hold: 0.4, opacity: 0.32, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

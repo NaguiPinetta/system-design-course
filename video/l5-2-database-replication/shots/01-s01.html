@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: recap of module 3. One primary takes every write and copies each change to replicas a moment later;
+// back then the reason was failure: the primary dies, a replica takes over.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu, B = SC.BOARD, F = SC.fader();
+WB.text('module 3', 430, 150, 0.2, { align: 'center', size: 40, color: mu });
+WB.text('replication', 430, 46, A('replication.') - 0.3, { align: 'center', size: 64, cps: 22 });
+// the primary (fades when it dies)
+const PG = F.group(A('dies,') + 0.4, 0.3, 0.6);
+const pr = A('primary', 0) - 0.3;
+const Pd = SC.dbL(B.px, B.py, B.pw, B.ph, 'primary', pr, PG.o({ w: 7, els: PG.els }));
+// the writer and every write
+const wr = A('accepts') - 0.3;
+DRAW.person(200, 640, wr, { w: 7 });
+WB.text('writes', 200, 654, wr + 0.5, { align: 'center', size: 40, color: mu });
+WB.arrow(265, 520, B.px - B.pw / 2 - 14, B.py + 80, wr + 0.4, 0.4, { w: 5, head: 18 });
+const K = ['circle', 'square', 'tri'], tg = WB.group();
+const wT = K.map((_, k) => A('every') - 0.1 + k * 0.45);
+const inP = K.map((k) => SC.token(k, 18, PG.g));
+// copies each change to the replicas, a moment later
+const cp = A('copies') - 0.3, RX = B.rx, RY = B.rys;
+RY.forEach((y, i) => WB.arrow(B.px + B.pw / 2 + 14, B.py + 70, RX - B.rw / 2 - 14, y + 60, cp + i * 0.15, 0.4, { w: 5, head: 18 }));
+const rl = A('replicas,') - 0.4;
+const R = RY.map((y, i) => SC.dbL(RX, y, B.rw, B.rh, 'replica', rl + i * 0.2, { w: 6 }));
+const fT = (k, r) => A('usually') - 0.2 + k * 0.5 + r * 0.25;
+const inR = RY.map(() => K.map((k) => SC.token(k, 16, tg)));
+const sw = SC.stopwatch(930, 420, 40, A('moment') - 0.3, { w: 5 });
+// back then: failures
+const bt = A('Back') - 0.1;
+SC.warn(170, 280, 0.8, bt, { w: 6 });
+WB.text('failures', 250, 244, A('failures.') - 0.2, { size: 48 });
+// the primary dies, a replica takes over
+const di = A('dies,') - 0.2;
+WB.poly([[B.px - 150, B.py + 10], [B.px - 80, B.py + 60], [B.px - 30, B.py + 20], [B.px + 30, B.py + 100], [B.px + 80, B.py + 50], [B.px + 150, B.py + 120]], di, 0.4, { w: 9, amp: 0.5, color: 'var(--accent)' });
+const to = A('takes') - 0.3;
+WB.circle(RX, RY[0] + 95, 185, to, 0.6, { ry: 150, w: 7, amp: 4, color: 'var(--accent)' });
+WB.text('new primary', 1460, RY[0] + 30, A('over.') - 0.4, { size: 48 });
+// writes now go to the new primary: a curved arrow over the dead one
+const nw = A('over.') + 0.3;
+WB.path('M265 490 Q400 120 1100 196', nw, 0.8, { w: 5 });
+WB.poly([[1080, 178], [1104, 196], [1080, 212]], nw + 0.8, 0.15, { w: 5, amp: 0.3 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(RX - 140, RY[0] - 50, 280, 780, A('thinking') - 0.1, { hold: 0.9, opacity: 0.25, parent: MK });
+MARK.hl(B.px - 170, B.py - 50, 340, 300, A('If') - 0.1, { hold: 0.7, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  K.forEach((k, i) => SC.travel(inP[i], t, 270, 510, ...Pd.slot(i, 3), wT[i], 0.6, { arc: 40 }));
+  inR.forEach((row, r) => row.forEach((tk, k) => SC.travel(tk, t, ...Pd.slot(k, 3), ...R[r].slot(k, 3), fT(k, r), 1.0, { arc: 30 })));
+  sw.setAttribute('transform', `rotate(${(360 * prog(t, A('moment') - 0.2, 3.2, 'linear')).toFixed(1)} 930 420)`);
+}});
+</script></body></html>

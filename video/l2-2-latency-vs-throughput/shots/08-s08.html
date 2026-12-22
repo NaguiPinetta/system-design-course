@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: one worker, ten a second. Expected: flat, then a wall. Real: requests arrive unevenly, small queues form,
+// and latency curves up faster and faster as the load nears the limit.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = S.mu;
+// left: one worker with requests arriving
+const WX = 720;
+S.worker(WX, 560, A('worker') - 0.3, { s: 0.85 });
+WB.text('one worker', WX, 260, A('one') - 0.1, { align: 'center', size: 46 });
+WB.text('10 a second', WX, 590, A('ten', 0) - 0.1, { align: 'center', size: 46 });
+WB.arrow(100, 470, 600, 470, A('Requests', 20) - 0.4, 0.4, { w: 5, color: mu, head: 18 });
+WB.text('uneven', 300, 540, A('unevenly.') - 0.1, { align: 'center', size: 44, color: mu });
+// right: the chart
+const OX = 1060, OY = 800, LX = 1640, FLAT = 740;
+const c0 = A('expect') - 0.4;
+WB.arrow(OX, OY, OX, 190, c0, 0.4, { w: 6, head: 18 });
+WB.arrow(OX, OY, 1830, OY, c0 + 0.2, 0.4, { w: 6, head: 18 });
+WB.text('latency', OX + 20, 150, c0 + 0.3, { size: 44 });
+WB.text('load', 1250, OY + 14, c0 + 0.5, { align: 'center', size: 44 });
+S.dashLine(LX, OY - 6, LX, 230, A('ten', 15) - 0.4, 0.4, { w: 4, color: mu });
+WB.text('10 a second', LX, OY + 14, A('ten', 15) - 0.1, { align: 'center', size: 44 });
+// expected: flat right up to the limit, then a wall
+const ex = WB.group();
+S.dashLine(OX + 8, FLAT, LX - 8, FLAT, A('stay') - 0.2, 1.0, { w: 6, parent: ex, dash: 30, gap: 18 });
+S.dashLine(LX + 10, FLAT, LX + 10, 260, A('fall') - 0.2, 0.5, { w: 6, parent: ex, dash: 30, gap: 18 });
+WB.text('expected', 1760, 380, A('expect') + 0.3, { align: 'center', size: 44, color: mu });
+// it doesn't
+const no = A("doesn't.");
+WB.line(LX - 50, FLAT - 50, LX + 70, FLAT + 30, no - 0.2, 0.2, { w: 9 }); WB.line(LX + 70, FLAT - 50, LX - 50, FLAT + 30, no, 0.2, { w: 9 });
+// the real curve: waiting grows like f / (1 - f) as the load f nears the limit
+const curve = [];
+for (let k = 0; k <= 40; k++) { const f = Math.min(0.93, (k / 40) * 0.93), x = OX + (LX - OX) * f, y = FLAT - 36 * f / (1 - f); curve.push([x, Math.max(220, y)]); }
+const cl = A('closer');
+WB.path(WB.roughD(curve, 1), cl - 0.1, A('faster', 0) + 0.4 - cl, { w: 9, color: 'var(--accent)', ease: 'inQuad' });
+// requests: deterministic arrivals; each is served for SVC seconds, waiting in line if the worker is busy
+const a = A('Requests', 20), th = A('Three'), wh = A('Whenever'), sm = A('closer');
+const arrivals = [a + 0.3, th - 0.2, th - 0.12, th - 0.04, ...[0, 0.08, 0.16, 0.24, 0.32].map((d) => A('small') - 1.0 + d)];
+// nearer the limit: about as many arrivals as the worker can serve, in clumps
+[0, 0.1, 0.2, 0.9, 1.5, 1.6, 1.7, 1.8, 2.6, 3.0, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5, 5.2, 5.3, 5.4, 5.5, 5.6, 6.0, 6.1, 6.2, 6.3, 6.4]
+  .forEach((d) => arrivals.push(sm + d));
+const SVC = 0.42, TRAVEL = 0.5;
+const jobs = []; let free = 0;
+arrivals.forEach((t0) => { const at = t0 + TRAVEL, st = Math.max(at, free), end = st + SVC; free = end; jobs.push({ t0, at, st, end }); });
+const its = jobs.map(() => S.item(46));
+const SERVE = WX - 90, FRONT = SERVE - 70, STEP = 58;
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(600, 300, 240, 300, A('handle'));   // one worker can handle ten requests a second
+H_(100, 430, 500, 160, A('then', 30));   // then nothing for a moment: the arrival lane
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  ex.style.opacity = 1 - 0.6 * prog(t, no + 0.4, 0.6);
+  jobs.forEach((j, i) => {
+    const it = its[i];
+    if (t < j.t0 || t > j.end + 0.3) { it.set(0, 0, false); return; }
+    // place in line = waiting jobs ahead of this one
+    const ahead = jobs.filter((o, k) => k < i && o.at <= t && o.st > t).length;
+    const qx = FRONT - ahead * STEP;
+    let x, y = 470, op = 1;
+    if (t < j.at) x = 100 + (qx - 100) * prog(t, j.t0, TRAVEL, 'outQuad');
+    else if (t < j.st) x = qx;
+    else if (t < j.end) x = qx + (SERVE - qx) * prog(t, j.st, 0.2);
+    else { x = SERVE + 40 * prog(t, j.end, 0.3); op = 1 - prog(t, j.end, 0.3); }
+    if (ahead > 7) op = 0;
+    it.set(Math.max(x, 70), y, true, op);
+  });
+}});
+</script></body></html>

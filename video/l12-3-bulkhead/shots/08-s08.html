@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s08: when not. A small system with one kind of work (one box, identical dots); a pipeline where the shared part
+// is not the bottleneck (the bottle sits on another stage). Both crossed.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(808);
+const T = NARR.words('s08').duration, mu = SC.mu, ac = SC.ac;
+DRAW.title('when not?', 0.2, { size: 60, y: 40 });
+SC.dashLine(900, 200, 900, 780, 0.6, 0.5, { w: 3, color: mu });
+// small system, one kind of work
+const sm = A('small');
+SC.sbox(400, 370, 340, 150, 'small system', sm - 0.3, { w: 7, size: 46 });
+WB.arrow(120, 445, 388, 445, A('one') - 0.3, 0.4, { w: 5, head: 18 });
+WB.text('one kind of work', 570, 560, A('kind') - 0.1, { align: 'center', size: 42, color: mu });
+SC.cross(570, 690, 40, A('work.') + 0.2, { w: 8 });
+// the shared part is not the bottleneck
+const sp = A('shared');
+const BX = [980, 1240, 1500];
+BX.forEach((x, k) => { SC.sbox(x, 380, 210, 130, k === 1 ? 'shared' : '', sp - 0.6 + k * 0.2, { w: 7, size: 44 });
+  if (k) WB.arrow(BX[k - 1] + 216, 445, x - 8, 445, sp - 0.5 + k * 0.2, 0.25, { w: 5, head: 16 }); });
+const bn = A('bottleneck.');
+WB.path('M1565 362 L1565 300 Q1565 276 1590 262 L1594 222 L1594 190 L1626 190 L1626 222 L1630 262 Q1655 276 1655 300 L1655 362 Z', bn - 0.3, 0.6, { w: 5, color: ac });
+WB.text('bottleneck', 1605, 530, bn + 0.1, { align: 'center', size: 42, color: mu });
+SC.cross(1345, 690, 40, bn + 0.5, { w: 8 });
+const D = WB.group(), ds = [0, 1, 2, 3, 4, 5].map(() => SC.dot(D, 14)), E = [0, 1, 2, 3, 4, 5].map(() => SC.dot(D, 14));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1480, 170, 250, 350, A('bottleneck.') + 0.9, { hold: 0.5, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  ds.forEach((d, k) => SC.along(d, [[120, 445], [392, 445]], prog(t, A('one') + 0.1 + k * 0.9, 1.3, 'linear')));
+  E.forEach((d, k) => SC.along(d, [[1000, 488], [1690, 488]], prog(t, sp + 0.2 + k * 0.6, 1.6, 'linear')));
+}});
+</script></body></html>

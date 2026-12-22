@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: where do caches live? The layer board: a person, then browser, CDN, web server, application,
+// database along one line. One question travels the line; a small card stack (a cache) appears under each station.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu, F = SC.fader(), LB = SC.LB;
+MARK.T = T;
+const HD = F.group(); HD.text('where do caches live?', 960, 70, A('where') - 0.3, { align: 'center', size: 64 });
+const ca = A('caches');
+const L = SC.layers(F, { person: 0.1, line: ca, st: LB.cx.map((_, k) => 0.3 + k * 0.35) }, { sp: 0.7 });
+const se = A('several');
+const S = SC.layers(F, { stacks: LB.cx.map((_, k) => se - 0.4 + k * 0.25) });
+const q = SC.chip(WB.group(), 0.9);
+const qa = A('question');
+const QB = F.group(); QB.text('?', LB.px + 40, LB.y - 190, qa - 0.2, { size: 64, dur: 0.15 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  // one question travels along the line, past every station
+  const p = (t - qa) / 3.6;
+  if (p > 0 && p < 1) { const x = LB.px + 60 + p * (LB.cx[4] - LB.px - 60); SC.place(q, x, LB.y - 110 - 14 * Math.abs(Math.sin(p * 14))); } else q.style.opacity = 0;
+}});
+</script></body></html>

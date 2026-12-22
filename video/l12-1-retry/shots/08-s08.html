@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: part three, a budget. A few retries at most; a total time limit, then stop and tell the person;
+// a retry budget: retries are a small share of all calls.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu;
+SC.strip(0.05, 1, { hiAt: 0.4 });
+R12.partHead(2, 'set a budget', A('Three.') - 0.2, A('Set') - 0.2);
+// two or three retries at most
+const tw = A('Two');
+R12.retry(330, 350, 32, tw - 0.2, { w: 6 }); R12.retry(450, 350, 32, tw + 0.1, { w: 6 });
+R12.retry(570, 350, 32, A('three', 5) - 0.1, { w: 6, color: mu });
+WB.text('2 or 3 retries at most', 650, 318, A('retries') - 0.4, { size: 48 });
+// a total time limit: stop and tell the person
+const tl = A('total');
+const SW = SC.stopwatch(290, 560, 40, tl - 0.3, { w: 5 });
+WB.line(350, 560, 1150, 560, tl - 0.1, 0.8, { w: 5, color: mu });
+[520, 760, 1010].forEach((x, k) => SC.cross(x, 560, 12, tl + 0.2 + k * 0.2, { w: 5 }));
+const li = A('limit,');
+WB.line(1150, 480, 1150, 640, li - 0.2, 0.3, { w: 8, color: 'var(--accent)' });
+WB.text('time limit', 1150, 414, li, { align: 'center', size: 46, cls: 'accent' });
+WB.text('stop', 1260, 530, A('stop') - 0.1, { size: 48 });
+DRAW.person(1640, 650, A('tell') - 0.3, { s: 0.8, w: 6 });
+WB.arrow(1380, 560, 1560, 560, A('tell'), 0.35, { w: 5, head: 18 });
+// a retry budget: a small share of all calls
+const rb = A('retry', 20);
+WB.text('retry budget', 200, 700, rb - 0.2, { size: 50 });
+const SQ = (i) => 600 + i * 90, ru = A('rule');
+for (let i = 0; i < 10; i++) WB.rect(SQ(i), 700, 70, 70, ru - 0.3 + i * 0.07, 0.25, { w: 5 });
+WB.fill(SQ(9) + 4, 704, 62, 62, A('retries', 25) - 0.1, 0.4, 'var(--tint)', { opacity: 0.6 });
+WB.text('retries', 1520, 690, A('retries', 25) + 0.2, { size: 42 });
+WB.text('all calls', 1000, 790, A('calls.') - 0.3, { align: 'center', size: 44 });
+WB.line(600, 784, 870, 784, A('calls.') - 0.1, 0.3, { w: 4, color: mu }); WB.line(1130, 784, 1490, 784, A('calls.'), 0.3, { w: 4, color: mu });
+R12.one(1522, 768, 46, A('ten') - 0.2, { w: 6, color: 'var(--accent)' });
+WB.text('0%', 1546, 750, A('ten'), { size: 54, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(280, 290, 960, 120, A('most.') + 0.1, { hold: 0.6, opacity: 0.45, parent: MK });           // two or three retries
+MARK.hl(240, 480, 960, 170, A('limit,') + 0.2, { hold: 0.5, opacity: 0.32, parent: MK });           // the time limit
+MARK.hl(170, 680, 400, 100, A('budget,', 20) + 0.2, { hold: 0.5, opacity: 0.45, parent: MK });      // retry budget
+MARK.hl(260, 300, 940, 360, A('person.') + 0.3, { hold: 0.5, opacity: 0.12, parent: MK });          // stopped in time
+MARK.hl(590, 690, 920, 90, A('share') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });              // the calls
+MARK.hl(180, 680, 1600, 190, A('ten') - 0.1, { hold: 0.5, opacity: 0.16, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.spin(SW, 290, 560, 300 * prog(t, tl + 0.2, 1.6, 'linear'));
+}});
+</script></body></html>

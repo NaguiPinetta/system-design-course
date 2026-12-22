@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s19: processed-document records (out of "clean") vary in shape: a ticket has a requester, a wiki page has
+// a parent page. A document store holds that comfortably; a table with one flexible column can too.
+const S = SC.strip(0.1, null, { fast: true });
+const cb = S.clean;
+WB.fill(cb.x + 4, cb.y + 4, cb.w - 8, cb.h - 8, 0.7, 0.4, 'var(--tint)', { opacity: 0.4 });
+WB.arrow(cb.x + cb.w / 2, cb.y + cb.h + 8, 600, 250, 0.8, 0.35, { w: 5, head: 16, color: mu });
+WB.text('processed records', 380, 196, A('records') - 0.4, { align: 'center', size: 42, color: mu });
+// a ticket record
+const tk = A('ticket');
+const rec = (x, y, w, h, t0) => { WB.rect(x, y, w, h, t0, 0.5, { w: 6 }); };
+rec(120, 290, 460, 330, A('vary') - 0.2);
+WB.text('ticket', 350, 300, tk - 0.1, { align: 'center', size: 46 });
+[0, 1].forEach((k) => SC.scrib(160, 400 + k * 40, 300 - k * 80, tk + 0.3 + k * 0.1));
+WB.rect(150, 500, 400, 80, A('requester.') - 0.4, 0.3, { w: 5 });
+WB.fill(154, 504, 392, 72, A('requester.') - 0.1, 0.3, 'var(--tint)', { opacity: 0.45 });
+WB.text('requester', 350, 512, A('requester.') - 0.1, { align: 'center', size: 42 });
+// a wiki page record, a different shape
+const wk = A('wiki');
+rec(680, 260, 420, 420, A('shape.') - 0.2);
+WB.text('wiki page', 890, 270, wk - 0.1, { align: 'center', size: 46 });
+[0, 1, 2].forEach((k) => SC.scrib(720, 370 + k * 40, 320 - k * 70, wk + 0.3 + k * 0.1));
+const pa = A('parent');
+WB.rect(710, 520, 360, 120, pa - 0.3, 0.3, { w: 5 });
+WB.fill(714, 524, 352, 112, pa, 0.3, 'var(--tint)', { opacity: 0.45 });
+WB.text('parent page', 860, 530, pa - 0.1, { align: 'center', size: 42 });
+DRAW.doc(1000, 580, 44, 52, A('page.', 16) - 0.2, { w: 4, lines: 0 });
+// a document store holds that comfortably
+const ds = A('document', 18);
+SC.folderIcon(1390, 250, 360, 260, ds - 0.2);
+WB.text('document store', 1570, 530, A('store') - 0.1, { align: 'center', size: 46 });
+WB.arrow(1110, 380, 1370, 380, A('holds') - 0.1, 0.4, { w: 6, head: 20 });
+DRAW.tick(1500, 400, A('comfortably,') - 0.1, { w: 8 });
+// a table with one flexible column can too
+const tb = A('table');
+const J = SC.table(560, 730, [120, 200, 240], 0, 60, 2, { frame: tb - 0.2, heads: [tb, tb + 0.2, A('flexible') - 0.3], rows: tb + 0.3 }, { fast: true });
+WB.fill(J.colX[2] + 4, 734, 232, 112, A('flexible'), 0.4, 'var(--tint)', { opacity: 0.45 });
+WB.circle(J.colX[2] + 60, 760, 14, A('column') - 0.1, 0.2, { w: 4 }); WB.rect(J.colX[2] + 110, 748, 80, 26, A('column'), 0.2, { w: 4 });
+WB.poly([[J.colX[2] + 40, 830], [J.colX[2] + 80, 800], [J.colX[2] + 120, 830]], A('column') + 0.1, 0.2, { w: 4, closed: true });
+WB.text('table + one flexible column', 1460, 760, A('flexible') - 0.1, { align: 'center', size: 40 });
+WB.text('can too', 1460, 812, A('too.') - 0.2, { align: 'center', size: 40, color: mu });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+
+</script></body></html>

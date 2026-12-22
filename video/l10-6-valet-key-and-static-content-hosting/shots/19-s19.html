@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: what comes next. Data shaped for the questions people ask, then the three patterns: sharding (one
+// database split in three), materialized views (a ready-made result table), index tables (a small lookup table
+// pointing into a big one).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(2919);
+const T = NARR.words('s19').duration, mu = SC.mu, ac = 'var(--accent)';
+DRAW.title('next', 0.25, { size: 72, y: 40 });
+// shaping data for the questions people ask
+const sh = A('shaping') - 0.3;
+DRAW.db(1100, 230, 180, 100, sh, { w: 6 });
+WB.text('data', 1100, 370, A('data') - 0.1, { align: 'center', size: 40, color: mu });
+const qp = A('questions') - 0.3;
+DRAW.person(760, 430, qp, { s: 0.85 });
+SC.bubble(800, 190, 100, 90, qp + 0.3, { w: 5 });
+WB.text('?', 850, 196, qp + 0.6, { align: 'center', size: 60, dur: 0.2 });
+WB.arrow(1000, 300, 840, 330, A('ask.') - 0.2, 0.3, { w: 5, head: 18 });
+const C = [420, 960, 1500];
+WB.line(200, 470, 1720, 470, A('three') - 0.2, 0.6, { w: 4, color: mu });
+// sharding: one database split in three
+const s1 = A('Sharding,') - 0.4;
+[-90, 0, 90].forEach((dx, k) => DRAW.db(C[0] + dx, 560, 76, 110, s1 + k * 0.15, { w: 6 }));
+WB.text('sharding', C[0], 740, s1 + 0.3, { align: 'center', size: 48 });
+// materialized views: a ready-made result table
+const s2 = A('materialized') - 0.4;
+WB.rect(C[1] - 120, 540, 240, 160, s2, 0.4, { w: 6 });
+[0, 1, 2].forEach((k) => WB.line(C[1] - 120, 580 + k * 40, C[1] + 120, 580 + k * 40, s2 + 0.3 + k * 0.08, 0.2, { w: 4, color: mu }));
+WB.line(C[1] - 30, 540, C[1] - 30, 700, s2 + 0.5, 0.2, { w: 4, color: mu });
+WB.fill(C[1] - 116, 544, 232, 34, A('views,') - 0.1, 0.4, 'var(--tint)', { opacity: 0.4 });
+WB.text('materialized views', C[1], 740, s2 + 0.3, { align: 'center', size: 48 });
+// index tables: a small table pointing into a big one
+const s3 = A('index') - 0.4;
+WB.rect(C[2] - 170, 560, 100, 130, s3, 0.35, { w: 6 });
+[0, 1].forEach((k) => WB.line(C[2] - 170, 600 + k * 40, C[2] - 70, 600 + k * 40, s3 + 0.3, 0.15, { w: 4, color: mu }));
+WB.rect(C[2] + 10, 530, 170, 180, s3 + 0.3, 0.4, { w: 6 });
+[0, 1, 2, 3].forEach((k) => WB.line(C[2] + 10, 566 + k * 36, C[2] + 180, 566 + k * 36, s3 + 0.6 + k * 0.05, 0.15, { w: 4, color: mu }));
+WB.arrow(C[2] - 60, 580, C[2] + 4, 620, A('tables.') - 0.1, 0.25, { w: 4, head: 14 });
+WB.arrow(C[2] - 60, 660, C[2] + 4, 690, A('tables.') + 0.15, 0.25, { w: 4, head: 14 });
+WB.text('index tables', C[2], 740, A('tables.') - 0.2, { align: 'center', size: 48 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(180, 500, 1560, 330, A('tables.') + 0.7, { hold: 0.6, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

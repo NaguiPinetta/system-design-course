@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13 (cut from s12): the SLI card lights up; below it, the measurement: answered without an error over
+// all questions, counted over thirty days (a month calendar fills in).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage'));
+const T = NARR.words('s13').duration, mu = SC.mu, F = SC.fader();
+const G = SC.slBoard({ box: [0, 0.05, 0.1], txt: [0.05, 0.1, 0.15], ic: [0.1, 0.15, 0.2] }, F, 0.3);
+// s12's "module three" note, already there, fades out
+WB.seed(12);
+const MD = F.group(0.2, 0, 0.5);
+MD.k(WB.text('module three', 960, 520, -2, { align: 'center', size: 50, color: mu }));
+SC.arc(800, 560, 420, 450, 60, -2, 0.5, MD.o({ w: 4, color: mu }));
+SC.arc(1120, 560, 1460, 450, 60, -2, 0.5, MD.o({ w: 4, color: mu }));
+WB.seed(13);
+const si = A('S'), me = A('measurement.');
+G[1].then(si - 0.2, 0.3); G[2].then(si - 0.2, 0.3);
+const tint = SC.glow(SC.CARD.x[0] + 4, SC.CARD.y + 4, SC.CARD.w - 8, SC.CARD.h - 8);
+// the measurement
+SC.dashArrow(460, 380, 460, 450, me - 0.4, 0.3, { w: 4, color: mu });
+WB.text('measurement', 460, 456, me - 0.1, { align: 'center', size: 52 });
+const sh = A('share'), qu = A('questions'), an = A('answered');
+WB.line(330, 680, 950, 680, sh - 0.1, 0.4, { w: 7 });
+WB.text('all questions', 640, 694, qu - 0.1, { align: 'center', size: 50 });
+WB.text('answered without an error', 640, 594, an - 0.1, { align: 'center', size: 50, cps: 22 });
+// over thirty days: a calendar of thirty days fills in
+const ov = A('over'), th = A('thirty');
+const cells = (() => { const out = []; for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) out.push([1230 + c * 56 + 28, 556 + r * 46 + 23]); return out; })();
+WB.rect(1210, 470, 376, 330, ov - 0.2, 0.5, { w: 6 });
+WB.line(1210, 540, 1586, 540, ov + 0.2, 0.25, { w: 5 });
+[1300, 1496].forEach((x, k) => WB.line(x, 450, x, 490, ov + 0.3 + k * 0.08, 0.12, { w: 6 }));
+cells.forEach(([x, y], k) => WB.circle(x, y, 9, th + 0.1 + k * 0.05, 0.08, { w: 5 }));
+WB.text('thirty days', 1398, 810, A('days.') - 0.2, { align: 'center', size: 46 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(300, 560, 700, 260, A('days.') + 0.7, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  tint.style.opacity = 0.35 * prog(t, si - 0.1, 0.4);
+}});
+</script></body></html>

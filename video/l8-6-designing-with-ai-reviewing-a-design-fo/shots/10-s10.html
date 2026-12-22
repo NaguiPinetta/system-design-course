@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10 (cut from s09): look again. The chat app's one call becomes three (3 times, at once); each of those
+// becomes three at the question service (3 times, any error): a fan of calls into the model provider, "up to 9
+// calls", tokens flying, an hourglass for the slowdown. The worst problem, and the reply said fine: the tick is
+// crossed out. It saw "retries" and thought: good.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu, F = SC.fader(), BD = SC.BD;
+SC.board(-3, { d: 0.5 });
+// ---- s09's end state (fades with this scene's additions at the end)
+const R = F.group(T - 0.8, 0, 0.6);
+SC.warn(1740, 112, 1.0, -3, R.o({ w: 7 }));
+R.text('dangerous', 1740, 180, -3, { align: 'center', size: 42, dur: 0.1 });
+SC.miniReply(3, -3, R.o());
+SC.finding('retry storm', 'fine', -3, -3, R.o()).forEach((el) => R.k(el));
+SC.loop(450, 420, 30, -3, R.o({ w: 6 }));
+SC.loop(1190, 420, 30, -3, R.o({ w: 6 }));
+R.text('“retries improve reliability”', SC.MR.hx, SC.MR.qy, -3, { size: 46, color: mu, dur: 0.1 });
+// look at the design again
+const lk = A('Look') - 0.1;
+SC.magnifier(190, 640, 44, lk, R.o({ w: 7 }));
+// the chat app retries three times, at once
+const c3 = A('three') - 0.2;
+[-22, 22].forEach((dy, k) => WB.arrow(350, 470 + dy, 550, 470 + dy, c3 + k * 0.25, 0.25, R.o({ w: 4, head: 14 })));
+R.text('3 times, at once', 450, 318, A('times,') - 0.1, { align: 'center', size: 42 });
+// the question service retries three times, at once, on any error: a fan of calls
+const q3 = A('three', 15) - 0.2;
+for (let k = 0; k < 9; k++) { const y1 = 440 + k * 7.5, y2 = 428 + k * 11;
+  WB.line(950, y1, 1440, y2, q3 + k * 0.18, 0.3, R.o({ w: 3, color: mu })); }
+R.text('3 times, any error', 1190, 318, A('any') - 0.2, { align: 'center', size: 42 });
+// up to nine calls per question
+const nn = A('nine') - 0.3;
+R.text('up to 9 calls', 1580, 236, nn, { align: 'center', size: 54, cls: 'accent' });
+R.text('per question', 1580, 300, A('per') - 0.1, { align: 'center', size: 40, color: mu });
+const TK = [...Array(9)].map(() => SC.dot(R.g, 9));
+// all during a slowdown
+const sd = A('slowdown.') - 0.4;
+const sand = SC.hourglass(1735, 470, 36, sd, R.o({ w: 5 }));
+// the worst problem, and the reply marked it fine
+const mk = A('marked') - 0.1;
+DRAW.cross(SC.MR.vx, SC.MR.vy, 34, mk, R.o({ w: 9, color: 'var(--accent)' }));
+// it saw the word "retries" and thought, good
+const sw = A('saw') - 0.1;
+R.text('“retries”', 1000, 230, A('word') - 0.1, { align: 'center', size: 48 });
+WB.arrow(1110, 262, 1190, 262, A('thought,') - 0.2, 0.25, R.o({ w: 5, head: 16 }));
+R.text('good', 1250, 230, A('good.') - 0.2, { align: 'center', size: 48 });
+MARK.T = T; const H_ = MARK.hl;
+const MK = WB.group();
+H_(1440, 410, 260, 130, A('model') - 0.1, { hold: 0.7, opacity: 0.35, parent: MK });
+H_(950, 420, 490, 100, A('all') - 0.1, { hold: 0.7, opacity: 0.35, parent: MK });
+H_(205, 166, 600, 70, A('“retries”', 50) - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+H_(1030, 70, 320, 90, A('and', 55) - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+H_(BD.chat.x, BD.chat.y, BD.chat.w, BD.chat.h, A('chat') - 0.1, { hold: 0.8, opacity: 0.3 });
+H_(BD.qs.x, BD.qs.y, BD.qs.w, BD.qs.h, A('question') - 0.1, { hold: 0.8, opacity: 0.3 });
+H_(70, 400, 1720, 150, A('worst') - 0.1, { hold: 1.4, opacity: 0.15 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  sand(t, prog(t, sd + 0.5, T - sd - 1.5));
+  // nine calls fly into the model provider, again and again
+  const t0 = nn + 0.2;
+  TK.forEach((d, k) => { const p = ((t - t0 - k * 0.17) / 1.2) % 1, on = t > t0 + k * 0.17 && t < T - 0.9;
+    const y1 = 440 + k * 7.5, y2 = 428 + k * 11;
+    d.setAttribute('cx', 950 + 490 * p); d.setAttribute('cy', y1 + (y2 - y1) * p);
+    d.style.opacity = on ? Math.min(1, p * 5, (1 - p) * 5) : 0; });
+}});
+</script></body></html>

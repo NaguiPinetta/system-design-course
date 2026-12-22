@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: when not to use stamps: one team, one region, a few hundred people. Don't.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration; MARK.T = T;
+const mu = 'var(--muted)', ac = 'var(--accent)';
+WB.text('when not to?', 960, 50, A('So') - 0.1, { align: 'center', size: 80, cps: 16 });
+// one team
+[300, 380, 460].forEach((x, k) => DRAW.person(x, 600, A('team') - 0.3 + k * 0.12, { s: 0.75, w: 6 }));
+WB.text('one team', 380, 630, A('team') + 0.1, { align: 'center', size: 46 });
+// one region
+S.pin(960, 470, 2.0, A('region') - 0.4, { w: 7 });
+WB.text('one region', 960, 630, A('region') + 0.1, { align: 'center', size: 46 });
+// a few hundred people: a crowd of heads
+const H = [];
+for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) H.push([1300 + c * 50 + (r % 2) * 25, 360 + r * 55]);
+H.forEach(([x, y], k) => WB.circle(x, y, 14, A('few') - 0.2 + k * 0.025, 0.12, { w: 4 }));
+WB.text('a few hundred people', 1490, 630, A('hundred') - 0.1, { align: 'center', size: 46 });
+// stamps here? Don't.
+[760, 960, 1160].forEach((x, i) => { const g = WB.group(); g.setAttribute('transform', `translate(${x} 800) scale(0.5)`);
+  S.stamp(g, A('not') + i * 0.15, { w: 300, h: 220, d: 0.6 }); });
+WB.text('stamps', 520, 770, A('not') + 0.3, { align: 'center', size: 44, color: mu });
+WB.line(680, 735, 1240, 865, A("Don't") - 0.1, 0.25, { w: 10, color: ac }); WB.line(1240, 735, 680, 865, A("Don't") + 0.12, 0.25, { w: 10, color: ac });
+const MK = WB.group();
+const TT = (t0, x, y, w, h, hold = 0.6) => MARK.hl(x, y, w, h, t0, { hold, opacity: Math.min(0.45, 66000 / (w * h)), parent: MK });
+TT(A('team') + 0.3, 240, 400, 300, 280);
+TT(A('hundred') + 0.2, 1270, 330, 460, 240);
+MARK.hl(660, 730, 600, 140, A("Don't") + 0.4, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); S.render(t); MARK.marks(t); } });
+</script></body></html>

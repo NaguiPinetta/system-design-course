@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l03.js"></script><script>
+// s17 (continues s16's board): the document path is about throughput and correctness, the question path about speed
+// and quality; then: where would a vendor's box sit in our container diagram, and which arrows go through it?
+const { prog, life, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = 'var(--muted)', NS = 'http://www.w3.org/2000/svg', F = L3.fader(), Z = -9;
+// ---- s16's end state; the title, flow icons and labels clear at once
+const OLD = F.group(0.1, 0, 0.7);
+OLD.k(WB.text('our pipeline: container diagram', 960, 60, Z, { align: 'center', size: 60 }));
+WB.line(560, 146, 1360, 146, Z, 0.1, OLD.o({ w: 6, color: mu }));
+const flowIcon = (x) => { [0, 60, 120].forEach((d) => L3.dashLine(x + 20 + d, 790, x + 20 + d, 870, Z, 0.1, OLD.o({ w: 4, color: mu, dash: 10, gap: 8 })));
+  WB.rect(x, 776, 160, 100, Z, 0.1, OLD.o({ w: 4 })); WB.arrow(x + 24, 810, x + 76, 810, Z, 0.1, OLD.o({ w: 4, head: 12 })); WB.arrow(x + 84, 840, x + 136, 840, Z, 0.1, OLD.o({ w: 4, head: 12 })); };
+flowIcon(200); flowIcon(1000);
+OLD.k(WB.text('1', 170, 790, Z, { align: 'center', size: 40 })); OLD.k(WB.text('2', 970, 790, Z, { align: 'center', size: 40 }));
+OLD.k(WB.text('a document arriving', 390, 796, Z, { size: 44 })); OLD.k(WB.text('a question being asked', 1190, 796, Z, { size: 44 }));
+const b1 = WB.fill(104, 262, 1640, 210, Z, 0.1, 'var(--tint)', { opacity: 0.18 }), b2 = WB.fill(440, 520, 1060, 210, Z, 0.1, 'var(--tint)', { opacity: 0.18 });
+const od = WB.group(); DRAW.doc(1466, 220, 48, 60, Z, { w: 4, parent: od, lines: 2, color: 'var(--accent)' });
+const oq = WB.group(); WB.circle(1330, 520, 26, Z, 0.1, { w: 5, parent: oq, color: 'var(--accent)' }); const oqt = WB.text('?', 1330, 492, Z, { align: 'center', size: 40, cls: 'accent' });
+OLD.g.appendChild(od); OLD.g.appendChild(oq); OLD.k(oqt);
+// the diagram stays
+L3.dashRect(90, 230, 1740, 530, Z, 0.1, { w: 5, color: mu });
+L3.pipeline(Z, { d: 0.01 });
+// ---- the document path: throughput and correctness; every change processed, only once
+const N1 = F.group(A('So') - 0.3);
+const dp = A('document'), tp = A('throughput'), co = A('correctness.');
+DRAW.docs(236, 172, 44, 52, 3, tp - 0.3, { parent: N1.g, w: 4 });
+N1.k(WB.text('throughput', 350, 160, tp - 0.1, { size: 52 }));
+DRAW.tick(820, 168, co - 0.1, { w: 8, parent: N1.g }); N1.k(WB.text('correctness', 880, 160, co, { size: 52 }));
+const docs = [0, 1, 2].map((k) => { const g = WB.group(); N1.g.appendChild(g); DRAW.doc(-20, -26, 40, 52, A('every') - 0.3 + k * 0.5, { w: 4, parent: g, lines: 2 }); return g; });
+const N0 = F.group(A('question') - 0.4);
+N0.k(WB.text('each change, once', 815, 474, A('once?') - 0.4, { align: 'center', size: 42 }));
+WB.circle(815, 500, 210, A('only') - 0.1, 0.6, { ry: 44, w: 5, parent: N0.g });
+// ---- the question path: speed and quality; fast, and right?
+const sp = A('speed'), ql = A('quality.');
+DRAW.clock(560, 820, 40, sp - 0.3, { parent: N1.g }); N1.k(WB.text('speed', 620, 790, sp, { size: 52 }));
+WB.poly([[1000, 790], [1012, 816], [1040, 818], [1018, 836], [1026, 864], [1000, 848], [974, 864], [982, 836], [960, 818], [988, 816], [1000, 790]], ql - 0.2, 0.5, { w: 5, parent: N1.g, amp: 0.3 });
+N1.k(WB.text('quality', 1060, 790, ql, { size: 52 }));
+const qd = WB.group(); N1.g.appendChild(qd); WB.circle(0, 0, 18, A('Was') - 0.3, 0.25, { w: 5, parent: qd, color: 'var(--accent)' });
+DRAW.tick(600, 470, A('right?') + 0.1, { w: 7, parent: N1.g });
+N1.k(WB.text('fast?', 1520, 790, A('fast,') - 0.1, { size: 48, color: mu })); N1.k(WB.text('right?', 1660, 790, A('right?') - 0.2, { size: 48, color: mu }));
+// ---- a vendor's search product: where would it sit, which arrows go through it?
+const vd = A('vendor\'s');
+WB.rect(700, 70, 520, 130, vd - 0.3, 0.6, { w: 8 });
+WB.fill(704, 74, 512, 122, A('search') - 0.2, 0.5, 'var(--tint)', { opacity: 0.3 });
+WB.text('Vendor X search', 960, 104, vd + 0.1, { align: 'center', size: 52 });
+[[680, 60], [1240, 60]].forEach(([x, y], k) => { const t0 = A('product,') - 0.2 + k * 0.15; WB.line(x, y - 18, x, y + 18, t0, 0.12, { w: 5 }); WB.line(x - 18, y, x + 18, y, t0 + 0.08, 0.12, { w: 5 }); });
+const wh = A('where'), ar = A('arrows');
+[[1330, 255, 1740, 255], [1740, 255, 1740, 710], [1740, 710, 1180, 710], [1180, 710, 1180, 545], [1180, 545, 1330, 545], [1330, 545, 1330, 255]].forEach(([x1, y1, x2, y2], k) => L3.dashLine(x1, y1, x2, y2, A('sit') - 0.3 + k * 0.18, 0.2, { w: 6 }));
+L3.dashArrow(1220, 160, 1330, 250, wh - 0.1, 0.5, { w: 6, head: 20 });
+WB.text('?', 1350, 160, A('ask') - 0.1, { size: 72, dur: 0.15 });
+// which of our arrows would go through it
+WB.line(1310, 340, 1480, 340, ar - 0.3, 0.4, { w: 10, color: 'var(--accent)' });
+WB.line(1060, 620, 1190, 620, ar, 0.4, { w: 10, color: 'var(--accent)' });
+WB.line(1470, 600, 1560, 500, A('through') - 0.2, 0.4, { w: 10, color: 'var(--accent)' });
+// pointer highlights on the spoken word (all gone before the scene ends)
+L3.hl(104, 262, 1640, 210, A('The', 6) + 0.3, { opacity: 0.3 });
+L3.hl(104, 262, 1640, 210, A('change'), { opacity: 0.2 });
+L3.hl(520, 770, 240, 90, A('speed'), { opacity: 0.4 });
+L3.hl(950, 770, 280, 90, A('quality.'), { opacity: 0.4 });
+L3.hl(762, 562, 296, 116, A('answer'), { opacity: 0.35 });
+L3.hl(1192, 562, 276, 116, A('and', 34), { opacity: 0.35 });
+L3.hl(696, 66, 528, 138, A('yourself:'), { opacity: 0.35 });
+L3.hl(94, 234, 1732, 522, A('container'), { opacity: 0.12 });
+L3.hl(1334, 259, 402, 286, A('which'), { opacity: 0.2 }); L3.hl(1184, 545, 552, 161, A('which'), { opacity: 0.2 });
+L3.hl(1040, 300, 560, 360, A('through'), { opacity: 0.2, hold: 0.7 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); L3.marks(t);
+  // both paths stay lit and pulse on 'stress' / 'different'; the question path rests while the document path is discussed
+  const pulse = (t0) => 0.2 * (prog(t, t0 - 0.1, 0.3) - prog(t, t0 + 0.5, 0.5));
+  b1.style.opacity = 0.18 * (1 - prog(t, A('question') - 0.3, 0.5)) + pulse(A('stress'));
+  b2.style.opacity = 0.18 * Math.max(1 - prog(t, A('parts.') + 0.2, 0.5), prog(t, A('question') - 0.2, 0.6) - prog(t, A('So') - 0.3, 0.5)) + pulse(A('different'));
+  docs.forEach((g, k) => { const t0 = A('every') - 0.3 + k * 0.5, p = prog(t, t0 + 0.2, 2.2, 'inOutSine');
+    g.setAttribute('transform', `translate(${(250 + 1240 * p).toFixed(1)} 250)`); g.style.opacity = life(t, t0, t0 + 2.6, 0.2, 0.3); });
+  // the question goes in (user -> answering -> retrieval -> index) and the answer comes back
+  const ps = [[620, 620], [910, 620], [1330, 620], [1530, 470], [1330, 620], [910, 620], [620, 620]];
+  const w0 = A('Was') - 0.1, u = keys(t, [[w0, 0], [w0 + 2.4, 6, 'linear']]), k = Math.min(5, Math.floor(u)), f = u - k;
+  qd.setAttribute('transform', `translate(${(ps[k][0] + (ps[k + 1][0] - ps[k][0]) * f).toFixed(1)} ${(ps[k][1] - 60 + (ps[k + 1][1] - ps[k][1]) * f).toFixed(1)})`);
+  qd.style.opacity = life(t, w0 - 0.2, w0 + 2.7, 0.2, 0.3);
+} });
+</script></body></html>

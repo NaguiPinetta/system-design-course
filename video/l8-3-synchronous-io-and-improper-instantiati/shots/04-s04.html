@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the two habits become the lesson's two antipatterns. Left: a waiter at the kitchen door with an
+// hourglass (synchronous I/O). Right: a pile of new notepads (improper instantiation).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(104);
+const T = NARR.words('s04').duration, mu = SC.mu;
+DRAW.title('two antipatterns', A('two') - 0.6);
+WB.line(960, 230, 960, 800, 0.15, 0.6, { w: 4, color: mu });
+// left: waiting at the kitchen door
+SC.door(640, 300, 170, 380, 0.2);
+SC.waiter(520, 680, 0.4, { s: 1.15 });
+const sand = SC.hourglass(320, 470, 80, 0.7, { w: 6 });
+WB.text('synchronous I/O', 500, 720, A('lesson\'s') - 0.3, { align: 'center', size: 56 });
+// right: a new notepad every time
+[0, 1, 2, 3, 4].forEach((k) => SC.notepad(1200 + k * 75, 330 + k * 30, 220, 220, 0.9 + k * 0.35, { w: 6, opaque: true }));
+WB.text('improper instantiation', 1460, 720, A('two') - 0.1, { align: 'center', size: 56 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(250, 280, 600, 410, A('antipatterns.') - 0.2, { hold: 0.7, parent: MK });
+MARK.hl(1180, 280, 620, 410, A('antipatterns.') + 0.6, { hold: 0.7, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  sand(t, prog(t, 1.2, T - 1.4, 'linear'));
+}});
+</script></body></html>

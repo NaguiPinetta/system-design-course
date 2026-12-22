@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: the static files go into storage that serves them directly, with a content delivery network in front;
+// the app servers only get the requests that need thinking. File names carry a version marker, so copies stay at
+// the edge for a long time, and a new release uses new names.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(2313);
+const T = NARR.words('s13').duration, mu = SC.mu, ac = 'var(--accent)';
+// the files go into storage
+const TG = WB.group(), files = [0, 1, 2].map(() => SC.fileTok(TG, { w: 60, h: 76 }));
+const st = A('storage') - 0.4;
+DRAW.db(330, 380, 260, 140, st, { w: 7, label: 'storage' });
+// served directly, a content delivery network in front
+const sd = A('serve') - 0.2;
+WB.arrow(480, 450, 820, 450, sd, 0.4, { w: 5, head: 20 });
+WB.text('directly', 650, 380, A('directly,') - 0.2, { align: 'center', size: 40, color: mu });
+const cd = A('content') - 0.4;
+SC.cdn(1010, 440, 2.7, cd, { w: 7 });
+WB.text('content delivery network', 1010, 540, A('delivery') - 0.2, { align: 'center', size: 42 });
+WB.text('lesson 4.1', 1010, 596, A('lesson') - 0.1, { align: 'center', size: 36, color: mu });
+const VX = [1500, 1630, 1760], fr = A('front,') - 0.4;
+VX.forEach((x, k) => DRAW.person(x, 660, fr + k * 0.15, { s: 0.7 }));
+WB.arrow(1180, 450, 1440, 520, fr + 0.4, 0.35, { w: 5, head: 18 });
+// the servers handle only the requests that need thinking
+const sv = A('servers') - 0.4;
+DRAW.server(1500, 130, 260, 120, sv, { w: 7 });
+WB.text('app servers', 1630, 262, sv + 0.4, { align: 'center', size: 40 });
+const th = A('thinking.') - 0.6;
+WB.arrow(1560, 520, 1560, 340, A('requests') - 0.2, 0.35, { w: 5, head: 18 });
+WB.text('?', 1490, 360, A('need') - 0.2, { align: 'center', size: 72, dur: 0.2, cls: 'accent' });
+// a version marker in the file names
+const vm = A('version') - 0.3;
+WB.rect(150, 690, 340, 74, vm, 0.4, { w: 5 });
+WB.text('app.abc.js', 320, 698, A('marker') - 0.2, { align: 'center', size: 44 });
+WB.fill(272, 696, 80, 62, A('names,') - 0.2, 0.4, 'var(--tint)', { opacity: 0.35 });
+// copies stay at the edge for a long time
+const cp = A('copies') - 0.2;
+SC.arc(500, 720, 790, 690, -40, cp, 0.4, { w: 4, color: mu });
+WB.rect(800, 650, 340, 74, cp + 0.3, 0.4, { w: 5 });
+WB.text('app.abc.js', 970, 658, cp + 0.5, { align: 'center', size: 44 });
+const hand = SC.clock(1290, 690, 46, A('long') - 0.5, { w: 6 });
+WB.text('a long time', 1290, 748, A('long') - 0.1, { align: 'center', size: 40, color: mu });
+// a new release uses new names
+const nr = A('new') - 0.3;
+WB.rect(150, 790, 340, 74, nr, 0.4, { w: 5 });
+WB.text('app.def.js', 320, 798, A('release', 50) - 0.1, { align: 'center', size: 44, cls: 'accent' });
+SC.arc(500, 820, 790, 790, -40, A('names.', 60) - 0.4, 0.4, { w: 4, color: mu });
+WB.rect(800, 750, 340, 74, A('names.', 60) - 0.1, 0.4, { w: 5 });
+WB.text('app.def.js', 970, 758, A('names.', 60) + 0.1, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1480, 110, 300, 170, A('only') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(130, 340, 420, 330, A('them') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  files.forEach((g, k) => SC.track(g, [[0.2 + k * 0.2, 230 + k * 100, 190, 0], [0.4 + k * 0.2, 230 + k * 100, 190, 1], [st + 0.3, 230 + k * 100, 190, 1], [st + 1.0, 290 + k * 40, 440, 1], [st + 1.3, 290 + k * 40, 440, 0]], t));
+  SC.spin(hand, 1290, 690, t > A('stay') ? Math.min(1, (t - A('stay')) / 4) * 660 : 0);
+}});
+</script></body></html>

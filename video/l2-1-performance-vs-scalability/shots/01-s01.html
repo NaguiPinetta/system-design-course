@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s01: two people talk; their words are "performance" and "scalability". They look alike (both "fast enough"),
+// but ask different questions; swapping them leads to the wrong fix.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+// two people in a design discussion
+DRAW.person(260, 860, A('Two') - 0.3, { w: 7, s: 1.25 });
+DRAW.person(1660, 860, A('words') - 0.2, { w: 7, s: 1.25 });
+// speech bubbles, first with scribbles (talk), then the two words
+SC.bubble(160, 180, 600, 190, A('come'), {});
+SC.bubbleR(1160, 180, 600, 190, A('in') , {});
+const talk = F.group(A('Performance,') - 0.4, 0, 0.4);
+[0, 1].forEach((k) => { const x = k ? 1250 : 250, t0 = A(k ? 'every' : 'almost') + 0.1;
+  WB.path(WB.roughD([...Array(14)].map((_, i) => [x + i * 32, 245 + Math.sin(i * 1.3 + k) * 14]), 1.5), t0, 0.6, talk.o({ w: 5, color: mu }));
+  WB.path(WB.roughD([...Array(10)].map((_, i) => [x + i * 32, 305 + Math.sin(i * 1.1 + k) * 12]), 1.5), t0 + 0.5, 0.5, talk.o({ w: 5, color: mu })); });
+const wP = WB.text('performance', 460, 222, A('Performance,') - 0.1, { align: 'center', size: 80, cps: 22 });
+const wS = WB.text('scalability', 1460, 222, A('scalability.') - 0.1, { align: 'center', size: 80, cps: 22 });
+// they sound alike
+const eq = WB.text('≈', 960, 190, A('alike.') - 0.3, { align: 'center', size: 130, dur: 0.3 });
+// both seem to mean "fast enough"
+const FE = F.group(A('But') - 0.1, 0.25, 0.6).then(A('mixing') - 0.4, 0, 0.4);
+WB.arrow(620, 420, 860, 560, A('Both') - 0.1, 0.4, FE.o({ w: 5, head: 18 }));
+WB.arrow(1300, 420, 1060, 560, A('seem'), 0.4, FE.o({ w: 5, head: 18 }));
+const hand = SC.stopwatch(960, 640, 80, A('mean') - 0.2, FE.o({ w: 6 }));
+FE.text('fast enough?', 960, 750, A('enough”.') - 0.2, { align: 'center', size: 48 });
+// different questions: the "≈" is struck through, a question over each word
+WB.line(900, 345, 1020, 200, A('different') - 0.1, 0.3, { w: 8, color: ac });
+const QS = F.group(A('mixing') - 0.3, 0, 0.4);
+QS.text('?', 460, 60, A('questions,') - 0.2, { align: 'center', size: 90, dur: 0.15 });
+QS.text('?', 1460, 60, A('questions,') + 0.1, { align: 'center', size: 90, dur: 0.15 });
+// mixed up: the words swap places; the fix lands in the wrong place
+const sw = A('mixing'), back = A('fix.') + 0.6;
+const WR = WB.group();
+SC.wrench(940, 620, 1.7, A('leads') - 0.1, { parent: WR });
+DRAW.cross(960, 620, 110, A('wrong') + 0.1, { color: ac, w: 9 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  const sp = Math.sin(t * 7) * 30 * prog(t, A('mean'), 0.4) * (1 - prog(t, A('But') - 0.2, 0.3));
+  SC.turn(hand, sp + 360 * prog(t, A('mean') + 0.3, 2.4, 'inOutSine'), 960, 640);
+  const s = prog(t, sw, 1.1, 'inOutCubic') - prog(t, back, 0.9, 'inOutCubic');
+  const lift = Math.sin(Math.PI * s) * 70;
+  wP.style.translate = `${(1000 * s).toFixed(1)}px ${(-lift).toFixed(1)}px`;
+  wS.style.translate = `${(-1000 * s).toFixed(1)}px ${lift.toFixed(1)}px`;
+  eq.style.opacity = 1;
+  const wb = Math.sin((t - A('leads')) * 9) * 8 * prog(t, A('leads'), 0.3) * (1 - prog(t, A('wrong'), 0.3));
+  WR.setAttribute('transform', `rotate(${wb.toFixed(1)} 960 620)`);
+}});
+</script></body></html>

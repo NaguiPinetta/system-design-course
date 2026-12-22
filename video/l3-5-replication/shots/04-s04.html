@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: replication = copies of the same data on several machines, every change copied from one to the
+// others. Then its two shapes: one leader (like the conductor) or many leaders.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = S5.mu;
+const B = S5.layer(), tg = WB.group(); B.g.appendChild(tg);
+// heading
+const h0 = A('replication.') - 0.3;
+B.text('replication', 960, 50, h0, { align: 'center', size: 76, cps: 18 });
+WB.line(770, 145, 1150, 145, h0 + 0.7, 0.4, B.o({ w: 6, color: mu }));
+// one machine with data
+const M = [[560, 380, 240, 130], [1360, 230, 220, 110], [1360, 560, 220, 110]];
+DRAW.db(M[0][0], M[0][1], M[0][2], M[0][3], 0.3, B.o());
+const sv = A('several') - 0.2;
+DRAW.db(M[1][0], M[1][1], M[1][2], M[1][3], sv, B.o()); DRAW.db(M[2][0], M[2][1], M[2][2], M[2][3], sv + 0.25, B.o());
+B.text('several machines', 1360, 810, A('machines,') - 0.2, { align: 'center', size: 40, color: mu });
+// the same data in each: circle, square, triangle
+const KINDS = ['circle', 'square', 'tri'];
+const data = M.map(([cx, y, w, h], m) => KINDS.map((k, i) => ({ tk: S5.token(k, 18, tg), x: cx - 75 + i * 50, y: y + h * 0.58, t: (m ? A('machines,') - 0.1 + (m - 1) * 0.3 : A('copies') - 0.1) + i * 0.15 })));
+// every change is copied from one to the others
+const cp = A('copying') - 0.2;
+WB.arrow(690, 420, 1235, 300, cp, 0.4, B.o({ w: 5, head: 18 })); WB.arrow(690, 470, 1235, 610, cp + 0.15, 0.4, B.o({ w: 5, head: 18 }));
+const ch = [S5.token('diamond', 20, tg), S5.token('diamond', 20, tg), S5.token('diamond', 20, tg)];
+const c0 = A('change') - 0.2, c1 = A('one', 15) - 0.1;
+// ---- the two shapes
+const sh = A('those') - 0.2;
+const S1 = S5.layer(), S2 = S5.layer(), lp = WB.group();
+DRAW.db(430, 360, 170, 90, sh, S1.o()); DRAW.db(800, 250, 150, 76, sh + 0.25, S1.o()); DRAW.db(800, 500, 150, 76, sh + 0.4, S1.o());
+WB.arrow(525, 390, 715, 300, sh + 0.5, 0.3, S1.o({ w: 5, head: 16 })); WB.arrow(525, 430, 715, 540, sh + 0.6, 0.3, S1.o({ w: 5, head: 16 }));
+const s2 = A('two', 23) - 0.2;
+DRAW.db(1180, 360, 170, 90, s2, S2.o()); DRAW.db(1560, 360, 170, 90, s2 + 0.2, S2.o());
+WB.arrow(1280, 380, 1460, 380, s2 + 0.4, 0.3, S2.o({ w: 5, head: 16 })); WB.arrow(1460, 440, 1280, 440, s2 + 0.5, 0.3, S2.o({ w: 5, head: 16 }));
+// who decides changes: one conductor, or several leaders (the choir from s01-s03)
+const cd = S5.conductor(560, 790, 0.7, A('main') - 0.2, S1.o({ w: 6 }));
+[1300, 1370, 1440].forEach((x, i) => S5.singer(x, 700, 0.95, A('shapes.') - 0.3 + i * 0.12, S2.o({ mouth: false })));
+WB.fill(1250, 652, 240, 116, A('shapes.') + 0.2, 0.5, 'var(--tint)', { opacity: 0.25, parent: S2.g });
+// tokens travelling in the two small drawings, until the end
+const L1 = [0, 1].map(() => S5.token('diamond', 14, lp)), L2 = [0, 1].map(() => S5.token('circle', 14, lp));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-30 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(420, 200, 1080, 500, A('copying'), { opacity: 0.15, parent: MK });   // copying every change from one to the others
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  data.forEach((row) => row.forEach((d) => d.tk.set(d.x, d.y, prog(t, d.t, 0.25), 1 + 0.3 * Math.sin(Math.PI * prog(t, d.t, 0.35, 'linear')))));
+  // the change: appears on the first machine, then travels to the others
+  ch[0].set(635, 455, prog(t, c0, 0.25), 1 + 0.4 * Math.sin(Math.PI * prog(t, c0, 0.4, 'linear')));
+  S5.travel(ch[1], t, 635, 455, 1435, 294, c1, 1.0, { arc: 40, show: c1 });
+  S5.travel(ch[2], t, 635, 455, 1435, 624, c1 + 0.2, 1.0, { arc: -30, show: c1 + 0.2 });
+  const fb = 1 - prog(t, sh - 0.5, 0.5, 'inOutCubic'); B.set(fb);
+  S1.set(prog(t, sh - 0.2, 0.3)); S2.set(prog(t, s2 - 0.2, 0.3));
+  const lt = A('shapes.');
+  L1.forEach((tk, i) => { const k = Math.max(0, Math.floor((t - lt) / 1.4)), t1 = lt + k * 1.4;
+    S5.travel(tk, t, 430, 410, 800, i ? 542 : 292, t1, 0.9, { show: lt, out: t1 + 1.0, op: t >= lt ? 1 : 0 }); });
+  L2.forEach((tk, i) => { const k = Math.max(0, Math.floor((t - lt - 0.7) / 1.4)), t1 = lt + 0.7 + k * 1.4;
+    S5.travel(tk, t, i ? 1560 : 1180, 410, i ? 1180 : 1560, 410, t1, 0.9, { show: lt + 0.7, out: t1 + 1.0, op: t >= lt + 0.7 ? 1 : 0, arc: i ? -40 : 40 }); });
+  const wave = Math.sin((t - sh) * 4) * 12 * prog(t, A('main') + 0.6, 0.3);
+  cd.g.setAttribute('transform', `rotate(${wave.toFixed(1)} ${cd.hand[0]} ${cd.hand[1]})`);
+}});
+</script></body></html>

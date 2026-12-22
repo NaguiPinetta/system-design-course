@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu; MARK.T = T;
+// Scene s10: the first cost, uneven load. A heavy user (and a busy tool) is stuck to one copy, which is overloaded
+// while the others are quiet; the balancer is not allowed to move them.
+const hi = SC.ruleStrip(3, 0.2);
+WB.text('cost one: uneven load', 80, 50, 0.3, { size: 64 });
+const bd = SC.board({ lb: 0.5, copies: 0.8 });
+// people stuck to their copies, on the right
+const pp = A('people'), hv = A('heavy');
+bd.copies.forEach((c, i) => { const yc = c.y + c.h / 2;
+  if (i === 0) return;
+  SC.person(1610, yc + 40, pp - 0.2 + i * 0.15, { s: 0.45, w: 5 });
+  SC.dashLine(1500, yc, 1570, yc, pp + 0.2 + i * 0.15, 0.2, { w: 4, color: mu, dash: 12, gap: 10 }); });
+const c0 = bd.copies[0], y0 = c0.y + c0.h / 2;
+SC.person(1620, y0 + 58, hv - 0.2, { s: 0.66, w: 7 });
+SC.dashLine(1500, y0, 1570, y0, hv + 0.2, 0.2, { w: 4, color: mu, dash: 12, gap: 10 });
+// a busy tool: a gear
+const tl = A('tool'), gx = 1770, gy = y0;
+WB.circle(gx, gy, 26, tl - 0.2, 0.3, { w: 6 }); WB.circle(gx, gy, 9, tl, 0.15, { w: 4 });
+[...Array(8)].forEach((_, k) => { const a = k * Math.PI / 4; WB.line(gx + Math.cos(a) * 26, gy + Math.sin(a) * 26, gx + Math.cos(a) * 40, gy + Math.sin(a) * 40, tl + 0.1 + k * 0.03, 0.08, { w: 7 }); });
+// stuck: a lock on the link
+SC.lock(1536, y0 + 16, A('stuck') - 0.2, { w: 5 }, 0.55);
+// requests: the heavy user's to copy 0, a few others to their own copies
+const R = [];
+for (let t = A('Some') - 0.4; t < T - 0.8; t += 1.0) R.push({ t, cost: 1.8, copy: 0 });
+[1, 2, 3].forEach((c) => { for (let t = 1.6 + c * 0.9; t < T - 0.8; t += 3.4) R.push({ t, cost: 0.5, copy: c }); });
+const F = SC.flow(bd, R, 'fixed', { gap: 34, light: 'var(--ink)' });
+// overloaded / quiet
+const ov = A('overloaded');
+WB.text('overloaded', 1120, 160, ov - 0.1, { align: 'center', size: 46, color: 'var(--accent)' });
+const zz = [1, 2, 3].flatMap((i) => SC.zz(1690, bd.copies[i].y + 10, A('quiet') - 0.3 + i * 0.15));
+// the balancer is not allowed to help
+const al = A('allowed');
+SC.dashArrow(560, 500, 990, 700, A('balancer') - 0.2, 0.5, { w: 5, head: 18, color: mu });
+DRAW.cross(780, 600, 30, al - 0.1, { w: 9 });
+SC.lock(430, 340, A('help') - 0.3, { w: 6 }, 0.8);
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['more',9,1250,200,250,100],['others',null,1250,360,250,420],['first',null,70,40,700,100],['Some',null,1560,180,260,620],['heavy',null,1560,160,150,180],['tool',null,1720,200,100,100],['stuck',null,1490,240,100,90],['copy',24,1000,200,500,100],['overloaded',null,1000,150,500,200],['quiet',null,1250,360,600,420],['load',35,320,320,220,220],['help',null,320,320,220,220]]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.marksRender(t, T); F.render(t);
+  bd.glows.forEach((g, i) => (g.style.opacity = 0.35 * F.busy(i, t)));
+  hi.style.opacity = 0.35;
+}});
+
+</script></body></html>

@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04 (cut from s03): the desk is never behind the shelves: desk card and book are both new ("=" between
+// them); the old way round the desk (dashed arc, editor -> shelves) is crossed out, because the desk is how
+// changes reach the shelves (the accent path through the desk).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, SC.from('s04', f));
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu, L = SC.LIB;
+MARK.T = T;
+// end state of s03, quickly
+SC.library({ desk: 0.05, editor: 0.1, shelves: 0.15 }, { d: 0.3 });
+SC.newCard(0.15, 0.3, { d: 0.3 });
+SC.tint(L.card, 0.35); SC.tint(L.book, 0.4, null, 0.55);
+WB.text('a new rule', 960, 64, 0.05, { align: 'center', size: 60, dur: 0.3 });
+WB.line(800, 142, 1120, 142, 0.3, 0.2, { w: 5, color: mu });
+WB.arrow(414, 590, 584, 590, 0.3, 0.2, { w: 7, head: 20, color: 'var(--accent)' });
+WB.arrow(1040, 560, 1368, 520, 0.4, 0.2, { w: 7, head: 20, color: 'var(--accent)' });
+const F = SC.fader(), D = F.group(0.7, 0, 0.4);
+SC.bubble(884, 300, 170, 96, 0.05, D.o({ dur: 0.2 }));
+D.text('done', 969, 310, 0.1, { align: 'center', size: 52, dur: 0.2 });
+// never behind: the desk card and the book are the same
+const nb = A('never');
+MARK.hl(560, 530, 460, 250, A('desk', 0) - 0.1, { hold: 1.4, opacity: 0.35 });
+MARK.hl(1380, 250, 360, 520, A('shelves,', 0) - 0.2, { hold: 1.0, opacity: 0.25 });
+SC.equals(1190, 360, 1.3, nb, { w: 8 });
+WB.text('same', 1190, 404, A('behind') + 0.1, { align: 'center', size: 44, color: mu });
+// the old way round the desk is closed
+const bc = A('because');
+SC.arc(330, 540, 1460, 240, -330, bc - 0.1, 0.9, { w: 5, color: mu, dash: true });
+SC.cross(900, 240, 34, A('how') - 0.1, { w: 9 });
+// the desk is how changes reach the shelves
+MARK.hl(400, 540, 1000, 120, A('reach') - 0.2, { hold: 1.2, opacity: 0.25 });
+MARK.hl(1380, 250, 360, 520, A('shelves', 'reach') + 0.2, { hold: 1.0, opacity: 0.2 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

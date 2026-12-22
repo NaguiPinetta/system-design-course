@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = S.mu, F = S.fader();
+// Scene s07 (cut from s06): line two: one copy handles ten, so three copies. Flaw: every copy at a hundred percent,
+// and one copy dying leaves twenty slots for thirty answers. Busy systems get slow before full; at seventy percent
+// with one copy gone, you need six.
+const rec = S.replyFrame(F, 1, A('one', 1) - 0.2, { 0: 'tick' });
+// ---- phase A: three copies, each full
+const PA = F.group(A('Remember:') - 0.3);
+const CX = [1080, 1360, 1640], MY = 290, MH = 320;
+const cp = A('copy', 2) - 0.4;
+S.srv(CX[0], 110, cp, { sw: 170, sh: 110, parent: PA.g });
+const M = [];
+M[0] = S.meter(CX[0] - 40, MY, 80, MH, A('handles') - 0.2, { parent: PA.g });
+PA.text('10', CX[0] - 110, MY - 10, A('ten,') - 0.1, { align: 'center', size: 50 });
+WB.line(CX[0] - 80, MY + 6, CX[0] - 44, MY + 6, A('ten,'), 0.2, PA.o({ w: 4, color: mu }));
+const th = A('three') - 0.2;
+[1, 2].forEach((k) => { S.srv(CX[k], 110, th + (k - 1) * 0.3, { sw: 170, sh: 110, parent: PA.g });
+  M[k] = S.meter(CX[k] - 40, MY, 80, MH, th + 0.3 + (k - 1) * 0.3, { parent: PA.g }); });
+// stop there: a flag on the reply's line
+S.rflag(rec, 1, A('Stop') - 0.1);
+// every copy at a hundred percent
+const hp = A('every') - 0.2;
+const P3 = F.group(A('dies,'), 0, 0.5); P3.then(A('Remember:') - 0.3, 0, 0.6);
+CX.forEach((x, k) => (k === 2 ? P3 : PA).text('100%', x, MY + MH + 14, A('hundred') + k * 0.2, { align: 'center', size: 42 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1000, MY - 10, 720, MH + 20, A('busiest') - 0.1, { hold: 0.8, opacity: 0.25, parent: MK });
+// and if one dies
+const dd = A('dies,') - 0.2;
+DRAW.cross(CX[2], 165, 60, dd, PA.o({ w: 10 }));
+const tw = A('twenty') - 0.1;
+PA.text('20 slots', 1170, 730, tw, { align: 'center', size: 56 });
+WB.path(`M1050 712 Q1220 690 1390 712`, tw - 0.2, 0.4, PA.o({ w: 4, color: mu }));
+PA.text('for 30 answers', 1580, 730, A('thirty') - 0.1, { align: 'center', size: 56 });
+// ---- phase B: busy systems get slow long before full; plan for one copy dying; at seventy percent, six copies
+const PB = F.group();
+const rm = A('busy', 32) - 0.2;
+WB.line(980, 520, 1500, 520, rm, 0.4, PB.o({ w: 5 }));
+WB.line(980, 520, 980, 130, rm + 0.2, 0.4, PB.o({ w: 5 }));
+PB.text('busy', 1516, 494, rm + 0.4, { size: 42, color: mu });
+PB.text('slow', 990, 76, A('slow') - 0.2, { size: 42, color: mu });
+const sl = A('slow') - 0.1;
+WB.path(WB.roughD([...Array(21)].map((_, k) => { const x = k / 20; return [980 + x * 470, 500 - 340 * Math.pow(x, 6)]; }), 0.8), sl, 1.2, PB.o({ w: 7 }));
+const fu = A('full,') - 0.2;
+S.dashLine(1450, 520, 1450, 150, fu, 0.4, PB.o({ w: 4, color: mu }));
+PB.text('full', 1450, 534, fu, { align: 'center', size: 42 });
+// plan for one copy dying
+const pl = A('plan') - 0.2;
+S.srv(1700, 200, pl, { sw: 150, sh: 100, parent: PB.g });
+DRAW.cross(1700, 250, 50, A('dying.') - 0.2, PB.o({ w: 9 }));
+PB.text('one dies', 1700, 330, A('dying.'), { align: 'center', size: 42, color: mu });
+// at seventy percent
+const sv = A('seventy') - 0.2;
+S.dashLine(1309, 520, 1309, 200, sv, 0.4, PB.o({ w: 5 }));
+PB.text('70%', 1309, 140, sv + 0.2, { align: 'center', size: 50, cls: 'accent' });
+// with one copy gone, you need six
+const SX = [960, 1110, 1260, 1410, 1560, 1710], gn = A('gone,') - 0.3;
+SX.forEach((x, k) => S.srv(x, 620, A('with', 50) - 0.1 + k * 0.15, { sw: 120, sh: 84, parent: PB.g, w: 5 }));
+DRAW.cross(SX[5], 662, 46, gn, PB.o({ w: 8 }));
+PB.text('six copies', 1335, 740, A('six.') - 0.1, { align: 'center', size: 56 });
+MARK.hl(890, 600, 760, 130, A('six.') + 0.8, { hold: 1.0, opacity: 0.25, parent: MK });
+// hold fixes (real voice): short tints on what is being said
+MARK.hl(960, 600, 460, 260, A('twenty') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(1380, 600, 460, 260, A('thirty') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(970, 120, 560, 420, A('busy', 32) + 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(1300, 130, 300, 420, A('before'), { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const f = prog(t, hp, 1.6, 'inOutCubic');
+  M.forEach((m, k) => m && m.set(k === 2 ? f * (1 - prog(t, dd + 0.3, 0.5)) : f));
+}});
+</script></body></html>

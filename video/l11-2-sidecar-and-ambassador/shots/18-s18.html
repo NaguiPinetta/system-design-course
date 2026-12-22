@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: in our pipeline, an ambassador next to everything that calls the model provider (embedding copies and
+// answer copies). Each holds the key and keeps its copy to its share; calls keep flowing to the provider.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(1818);
+const T = NARR.words('s18').duration, mu = S11.mu, ac = 'var(--accent)';
+const ROWS = [['embed', 210], ['embed', 310], ['embed', 410], ['answer', 600], ['answer', 700]];
+const am = A('ambassador'), cp = A('calls'), ky = A('key'), sh = A('share.');
+ROWS.forEach(([n, y], i) => {
+  WB.rect(110, y - 38, 220, 76, 0.3 + i * 0.1, 0.35, { w: 6 });
+  WB.text(n, 220, y - 28, 0.45 + i * 0.1, { align: 'center', size: 40 });
+  WB.rect(330, y - 38, 130, 76, am - 0.2 + i * 0.1, 0.35, { w: 6, color: ac });
+  WB.fill(334, y - 34, 122, 68, am + 0.1 + i * 0.1, 0.3, 'var(--tint)', { opacity: 0.3 });
+  S11.key(358, y, 0.8, ky - 0.3 + i * 0.1, { w: 5 });
+  WB.arrow(640, y, 1440, 455 + (i - 2) * 24, cp - 0.2 + i * 0.1, 0.45, { w: 4, head: 14, color: mu });
+  WB.text('its share', 550, y - 24, sh - 0.6 + i * 0.12, { align: 'center', size: 36 }); });
+WB.text('embedding copies', 220, 110, 0.6, { align: 'center', size: 40, color: mu });
+WB.text('answer copies', 220, 770, 1.0, { align: 'center', size: 40, color: mu });
+S11.provider(1640, 440, A('model') - 0.3, { r: 2.6, size: 44 });
+const TK = WB.group(), toks = ROWS.map(() => S11.token(TK, { r: 10, color: 'var(--ink)' }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(320, 160, 150, 580, ky - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  toks.forEach((g, i) => { const t0 = cp + 0.6 + i * 0.37; if (t < t0) { SC.place(g, 0, 0, 0); return; }
+    const p = ((t - t0) / 1.9) % 1, y0 = ROWS[i][1], y1 = 455 + (i - 2) * 24;
+    SC.place(g, 660 + 760 * p, y0 + (y1 - y0) * p, Math.min(1, p * 8, (1 - p) * 8)); });
+}});
+</script></body></html>

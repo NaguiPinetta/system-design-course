@@ -1,0 +1,540 @@
+1
+00:00:00,600 --> 00:00:02,180
+Back to the librarian's desk.
+
+2
+00:00:03,049 --> 00:00:04,669
+But now the library has an
+
+3
+00:00:04,469 --> 00:00:06,109
+editor who changes the answers.
+
+4
+00:00:08,267 --> 00:00:08,967
+With cache-aside,
+
+5
+00:00:09,567 --> 00:00:11,247
+the editor updates the shelves,
+
+6
+00:00:11,047 --> 00:00:12,347
+and the cards on the
+
+7
+00:00:12,147 --> 00:00:14,327
+desk stay wrong until they expire,
+
+8
+00:00:14,807 --> 00:00:16,667
+or until someone throws them away.
+
+9
+00:00:17,742 --> 00:00:19,362
+The librarian only finds out
+
+10
+00:00:19,162 --> 00:00:20,522
+about changes by accident.
+
+11
+00:00:22,033 --> 00:00:23,793
+So the library makes a new rule.
+
+12
+00:00:24,607 --> 00:00:26,347
+Every change goes through the desk.
+
+13
+00:00:27,202 --> 00:00:28,442
+The editor hands the new
+
+14
+00:00:28,242 --> 00:00:29,302
+answer to the librarian.
+
+15
+00:00:30,374 --> 00:00:31,414
+She updates her card,
+
+16
+00:00:31,554 --> 00:00:34,074
+walks it to the shelves, and only then says:
+
+17
+00:00:34,154 --> 00:00:34,594
+done.
+
+18
+00:00:36,700 --> 00:00:38,340
+The desk is never behind the shelves,
+
+19
+00:00:38,380 --> 00:00:40,200
+because the desk is how
+
+20
+00:00:40,000 --> 00:00:41,400
+changes reach the shelves.
+
+21
+00:00:42,933 --> 00:00:44,553
+That's write-through.
+
+22
+00:00:44,353 --> 00:00:46,013
+Every write goes to the cache
+
+23
+00:00:45,813 --> 00:00:47,293
+and to the database together,
+
+24
+00:00:47,373 --> 00:00:49,573
+and it's confirmed only when both have it.
+
+25
+00:00:51,533 --> 00:00:53,153
+In some products the cache
+
+26
+00:00:52,953 --> 00:00:54,793
+passes the write on by itself.
+
+27
+00:00:55,675 --> 00:00:58,215
+In others, the application writes to both.
+
+28
+00:00:59,100 --> 00:01:01,580
+For a designer, what matters is the promise:
+
+29
+00:01:01,780 --> 00:01:02,920
+after a confirmed write,
+
+30
+00:01:03,120 --> 00:01:04,740
+the cache and the database agree.
+
+31
+00:01:06,233 --> 00:01:07,553
+What does that buy you?
+
+32
+00:01:08,327 --> 00:01:10,147
+Reads after a write are fresh.
+
+33
+00:01:11,104 --> 00:01:13,804
+The next read is a hit, with the new value.
+
+34
+00:01:14,712 --> 00:01:16,792
+Nothing is lost if the cache dies,
+
+35
+00:01:16,892 --> 00:01:18,452
+because the database already
+
+36
+00:01:18,252 --> 00:01:19,792
+has every confirmed write.
+
+37
+00:01:20,593 --> 00:01:22,353
+And it's easy to reason about.
+
+38
+00:01:23,210 --> 00:01:25,690
+One path for changes, one promise.
+
+39
+00:01:27,333 --> 00:01:28,173
+What does it cost?
+
+40
+00:01:28,453 --> 00:01:29,753
+Every write is slower.
+
+41
+00:01:30,622 --> 00:01:33,402
+The writer waits for two saves instead of one.
+
+42
+00:01:34,230 --> 00:01:36,310
+For things written rarely and read often,
+
+43
+00:01:36,550 --> 00:01:37,590
+that doesn't matter.
+
+44
+00:01:38,375 --> 00:01:40,655
+For things written constantly, it adds up.
+
+45
+00:01:42,100 --> 00:01:44,320
+The cache also fills with things nobody reads.
+
+46
+00:01:45,271 --> 00:01:46,691
+Every write lands in it,
+
+47
+00:01:46,831 --> 00:01:48,471
+whether or not anyone will ask.
+
+48
+00:01:49,253 --> 00:01:50,173
+The usual fix:
+
+49
+00:01:50,373 --> 00:01:52,233
+give these entries a time to live too,
+
+50
+00:01:52,473 --> 00:01:54,113
+so unread ones fall out.
+
+51
+00:01:55,600 --> 00:01:57,380
+A restarted cache starts empty,
+
+52
+00:01:57,480 --> 00:02:00,320
+because write-through only fills it on writes.
+
+53
+00:02:01,257 --> 00:02:02,717
+So it's almost always paired
+
+54
+00:02:02,517 --> 00:02:04,637
+with cache-aside for reads.
+
+55
+00:02:05,591 --> 00:02:08,531
+On a miss, fetch and fill, as before.
+
+56
+00:02:10,033 --> 00:02:12,433
+And the promise only holds if every
+
+57
+00:02:12,233 --> 00:02:13,673
+change goes through the path.
+
+58
+00:02:14,463 --> 00:02:15,923
+If someone edits the database
+
+59
+00:02:15,723 --> 00:02:17,023
+directly with a script,
+
+60
+00:02:17,243 --> 00:02:18,943
+the cache never hears about it.
+
+61
+00:02:20,367 --> 00:02:21,367
+One more trap.
+
+62
+00:02:22,087 --> 00:02:23,767
+The two saves can disagree.
+
+63
+00:02:24,789 --> 00:02:26,529
+If the cache save works and
+
+64
+00:02:26,329 --> 00:02:27,749
+the database save fails,
+
+65
+00:02:27,969 --> 00:02:29,409
+the cache now holds something
+
+66
+00:02:29,209 --> 00:02:30,569
+the database doesn't.
+
+67
+00:02:31,320 --> 00:02:32,560
+A simple rule helps:
+
+68
+00:02:32,720 --> 00:02:34,060
+save to the database first,
+
+69
+00:02:34,260 --> 00:02:35,340
+then update the cache.
+
+70
+00:02:36,933 --> 00:02:38,553
+Where does this fit in our pipeline?
+
+71
+00:02:39,486 --> 00:02:41,626
+Most of what we cache is produced by reading.
+
+72
+00:02:42,454 --> 00:02:44,114
+Answers, search results.
+
+73
+00:02:44,494 --> 00:02:45,734
+Nobody writes them.
+
+74
+00:02:46,492 --> 00:02:48,972
+So write-through doesn't fit answers.
+
+75
+00:02:49,976 --> 00:02:52,636
+What changes there is the documents behind them,
+
+76
+00:02:52,856 --> 00:02:55,596
+and the right response to that is invalidation.
+
+77
+00:02:57,307 --> 00:02:59,547
+Write-through fits where the pipeline writes
+
+78
+00:02:59,347 --> 00:03:01,487
+something that is then read many times.
+
+79
+00:03:03,067 --> 00:03:03,967
+Document records.
+
+80
+00:03:04,447 --> 00:03:06,807
+Each document has a version, a title,
+
+81
+00:03:07,087 --> 00:03:09,127
+a link, and who may read it.
+
+82
+00:03:09,942 --> 00:03:12,442
+The question service reads these constantly.
+
+83
+00:03:13,412 --> 00:03:15,692
+The workers write them when something changes.
+
+84
+00:03:16,842 --> 00:03:19,342
+Write through, and every read after
+
+85
+00:03:19,142 --> 00:03:21,122
+an update sees the new version.
+
+86
+00:03:22,633 --> 00:03:23,453
+Permission data.
+
+87
+00:03:23,733 --> 00:03:25,173
+Who belongs to which group,
+
+88
+00:03:25,253 --> 00:03:27,273
+and which groups may read each document.
+
+89
+00:03:28,140 --> 00:03:29,400
+Read on every question.
+
+90
+00:03:29,920 --> 00:03:31,560
+A person removed from a group must
+
+91
+00:03:31,360 --> 00:03:33,360
+lose access now, not in an hour.
+
+92
+00:03:34,420 --> 00:03:37,180
+Write-through keeps the cached copy in step with
+
+93
+00:03:36,980 --> 00:03:38,840
+every change that goes through the pipeline.
+
+94
+00:03:40,400 --> 00:03:42,080
+Two honest cautions there.
+
+95
+00:03:42,900 --> 00:03:44,620
+Changes made outside the pipeline,
+
+96
+00:03:44,900 --> 00:03:46,280
+in the company directory say,
+
+97
+00:03:46,820 --> 00:03:48,400
+don't go through this path.
+
+98
+00:03:49,163 --> 00:03:50,823
+They still need a short time to live,
+
+99
+00:03:51,083 --> 00:03:52,703
+or a notification.
+
+100
+00:03:53,785 --> 00:03:55,325
+And for the most sensitive checks,
+
+101
+00:03:55,505 --> 00:03:58,045
+many teams don't cache permissions at all.
+
+102
+00:03:58,813 --> 00:04:00,753
+They read them fresh every time.
+
+103
+00:04:02,267 --> 00:04:03,467
+And the embedding cache.
+
+104
+00:04:04,147 --> 00:04:06,007
+When a worker embeds a chunk,
+
+105
+00:04:06,207 --> 00:04:07,607
+it writes the result to the
+
+106
+00:04:07,407 --> 00:04:09,347
+index and to the cache together.
+
+107
+00:04:10,385 --> 00:04:13,225
+Next time the same text shows up, it's a hit.
+
+108
+00:04:14,700 --> 00:04:16,460
+Try the exercise on the page.
+
+109
+00:04:17,402 --> 00:04:19,382
+Five pieces of data, three choices.
+
+110
+00:04:20,341 --> 00:04:21,641
+Notice that more than one
+
+111
+00:04:21,441 --> 00:04:22,901
+answer can be defensible,
+
+112
+00:04:23,101 --> 00:04:24,761
+as long as you can say how long
+
+113
+00:04:24,561 --> 00:04:26,081
+a change may take to show.
+
+114
+00:04:27,600 --> 00:04:29,040
+Let's walk through two of them.
+
+115
+00:04:29,782 --> 00:04:31,242
+The record for each document,
+
+116
+00:04:31,442 --> 00:04:33,162
+read on every answer to
+
+117
+00:04:32,962 --> 00:04:33,822
+show sources,
+
+118
+00:04:33,622 --> 00:04:36,022
+and updated when the document changes.
+
+119
+00:04:36,964 --> 00:04:38,484
+That's write-through plus cache-aside.
+
+120
+00:04:39,244 --> 00:04:41,264
+It's read far more often than it's written,
+
+121
+00:04:41,564 --> 00:04:43,684
+and readers must see the new version at once.
+
+122
+00:04:44,829 --> 00:04:46,289
+A log of every question,
+
+123
+00:04:46,089 --> 00:04:48,989
+written once and read in a monthly report?
+
+124
+00:04:49,845 --> 00:04:51,245
+Don't cache it at all.
+
+125
+00:04:51,995 --> 00:04:53,275
+It would only take space.
+
+126
+00:04:54,967 --> 00:04:57,187
+For your design document, list the data the
+
+127
+00:04:56,987 --> 00:04:58,347
+pipeline writes and then
+
+128
+00:04:58,147 --> 00:04:59,467
+reads on every question.
+
+129
+00:05:00,346 --> 00:05:02,859
+For each, choose write-through,
+
+130
+00:05:02,659 --> 00:05:04,006
+cache-aside, or no cache.
+
+131
+00:05:04,928 --> 00:05:06,528
+And write down how long a
+
+132
+00:05:06,328 --> 00:05:07,708
+change may take to show.
+
+133
+00:05:09,200 --> 00:05:11,040
+Next, the risky cousin:
+
+134
+00:05:11,350 --> 00:05:12,840
+write-behind, where the
+
+135
+00:05:12,640 --> 00:05:14,280
+OK comes before the save.
+

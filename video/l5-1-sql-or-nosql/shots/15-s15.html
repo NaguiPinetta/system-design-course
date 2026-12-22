@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s15: the line is blurry today: relational databases spread over machines, NoSQL databases offer
+// transactions. So ask what a product guarantees, not which label it wears.
+const so = A('So');
+const P = F.group(so - 0.4);
+P.text('SQL', 480, 80, 0.2, { align: 'center', size: 72, dur: 0.4 });
+SC.tableIcon(370, 200, 220, 160, 0.5, P, { tint: true });
+P.text('NoSQL', 1440, 80, 0.6, { align: 'center', size: 72, dur: 0.4 });
+SC.folderIcon(1340, 200, 220, 160, 0.9, P);
+// the line between them, blurry
+const li = A('line'), bl = A('blurry');
+const wav = (dx, k) => WB.roughD([...Array(15)].map((_, i) => [960 + dx + 14 * Math.sin(i * 1.3 + k), 110 + i * 52]), 1.5);
+WB.path(wav(0, 0), li - 0.2, 0.7, P.o({ w: 6 }));
+[-22, 20, -40, 38].forEach((dx, k) => WB.path(wav(dx, k + 1), bl - 0.1 + k * 0.15, 0.5, P.o({ w: 5, color: 'var(--muted)' })));
+const blur = WB.group(); P.g.appendChild(blur);
+// relational databases spread over machines
+const sp = A('relational') + 0.2;
+[170, 400, 630].forEach((x, k) => { WB.arrow(480, 380, x + 80, 500, sp - 0.2 + k * 0.25, 0.3, P.o({ w: 5, head: 16, color: mu }));
+  DRAW.server(x, 510, 160, 90, sp + k * 0.25, P.o({ w: 5 })); });
+P.text('over machines', 480, 640, A('machines,') - 0.1, { align: 'center', size: 44 });
+// NoSQL databases offer transactions
+const tr = A('transactions.');
+SC.dashRect(1210, 480, 470, 150, A('offer') - 0.2, 0.6, P.o({ w: 5, color: mu }));
+[0, 1, 2].forEach((k) => { WB.rect(1240 + k * 150, 505, 110, 100, A('offer') + 0.2 + k * 0.15, 0.3, P.o({ w: 5 })); DRAW.tick(1272 + k * 150, 555, tr - 0.3 + k * 0.15, P.o({ w: 6 })); });
+P.text('transactions', 1440, 650, tr - 0.1, { align: 'center', size: 44 });
+// phase 2: ask what a product guarantees, not which label it wears
+const pr = A('product'), gu = A('guarantees,'), no = A('not');
+DRAW.db(1000, 400, 260, 200, so, { w: 7 });
+WB.text('product', 1000, 670, pr - 0.1, { align: 'center', size: 46 });
+WB.rect(200, 300, 480, 400, A('ask') - 0.2, 0.6, { w: 6 });
+WB.text('guarantees?', 440, 320, gu - 0.3, { align: 'center', size: 50 });
+[0, 1, 2].forEach((k) => { WB.rect(250, 430 + k * 80, 44, 44, gu - 0.2 + k * 0.12, 0.2, { w: 5 }); SC.scrib(330, 452 + k * 80, 280 - k * 50, gu + k * 0.12, {});
+  DRAW.tick(254, 448 + k * 80, gu + 0.4 + k * 0.25, { w: 6 }); });
+SC.lens(610, 690, 50, A('ask') + 0.1, { w: 7 });
+WB.arrow(700, 500, 850, 500, A('what') + 0.2, 0.35, { w: 6, head: 20 });
+// the label it wears: a tag on a string, crossed out
+const la = A('label');
+WB.path('M1130 400 Q 1210 350 1300 400', la - 0.6, 0.4, { w: 4, color: mu });
+SC.dashRect(1300, 350, 420, 110, la - 0.4, 0.5, { w: 5 });
+WB.text('SQL? NoSQL?', 1510, 368, la - 0.1, { align: 'center', size: 50 });
+WB.line(1290, 480, 1730, 330, A('wears.') - 0.3, 0.3, { w: 9, color: 'var(--accent)' });
+WB.text('not the label', 1510, 510, no, { align: 'center', size: 42, color: mu });
+MARK.hl(250, 60, 460, 330, A('Plenty', 0) - 0.1, { hold: 0.6, opacity: 0.2 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+
+</script></body></html>

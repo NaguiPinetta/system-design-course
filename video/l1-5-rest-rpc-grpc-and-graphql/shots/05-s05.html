@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s05: gRPC. Both sides agree in advance on a precise description; messages travel compact and binary.
+// Quick, catches mismatches, streams both ways. But people can't read it and browsers can't call it easily:
+// mostly between services inside a system.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = S.mu, F = S.fader();
+const H = F.group();
+S.styleHead(2, null, A('gRPC,') - 0.4, H);
+const to = A('trade-off:');
+const H1 = F.group(to - 0.6);
+H1.text('RPC, done fast', 440, 82, A('popular') - 0.1, { size: 52, color: mu });
+// ---- phase A: two services, one shared description
+const PA = F.group(to - 0.5);
+const bo = A('Both', 0);
+WB.seed(60); DRAW.server(140, 300, 210, 220, A('RPC') - 0.3, PA.o({ w: 6 }));
+WB.seed(61); DRAW.server(1570, 300, 210, 220, A('RPC'), PA.o({ w: 6 }));
+PA.text('service', 245, 534, A('fast.'), { align: 'center', size: 42 });
+PA.text('service', 1675, 534, A('fast.') + 0.3, { align: 'center', size: 42 });
+// the description, agreed in advance
+const ds = A('description');
+WB.seed(62); DRAW.doc(800, 180, 320, 240, A('agree,') - 0.4, PA.o({ w: 6, lines: 0 }));
+PA.text('op ( )', 900, 220, A('operation') - 0.1, { size: 44, dur: 0.4 });
+PA.text('msg { }', 900, 300, A('message.') - 0.1, { size: 44, dur: 0.4 });
+S.dashLine(360, 330, 790, 270, A('agree,') - 0.2, 0.5, PA.o({ w: 4, color: mu }));
+S.dashLine(1560, 330, 1130, 270, A('agree,') + 0.1, 0.5, PA.o({ w: 4, color: mu }));
+DRAW.tick(440, 230, A('advance,') - 0.1, PA.o({ w: 7 })); DRAW.tick(1440, 230, A('advance,') + 0.2, PA.o({ w: 7 }));
+// messages travel between them: compact binary instead of readable text
+const ms = A('messages');
+WB.arrow(370, 470, 1550, 470, ms - 0.2, 0.6, PA.o({ w: 6, head: 20 }));
+const go = A('compact');
+const CMP = F.group(A('So', 0) - 0.4);
+WB.seed(63); S.readable(560, 620, 300, 190, A('readable') - 0.4, CMP.o({ w: 5, lines: 5 }));
+CMP.text('readable text', 710, 816, A('readable') - 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(890, 715, 1010, 715, A('readable') + 0.4, 0.3, CMP.o({ w: 5, head: 16 }));
+WB.seed(64); S.packed(1050, 680, 120, 70, go - 0.2, CMP.o({ w: 5 }));
+CMP.text('compact binary', 1110, 816, A('binary') - 0.1, { align: 'center', size: 40 });
+// a little binary block travelling on the arrow, again and again
+const blk = S.layer(PA); WB.seed(65); S.packed(-40, -26, 80, 52, go - 0.2, blk.o({ w: 4 }));
+// three results along the bottom
+const R = F.group(to - 0.5);
+const qk = A('quick,');
+const sw = S.stopwatch(470, 700, 56, qk - 0.4, R.o({ w: 6 }));
+R.text('quick', 470, 776, qk, { align: 'center', size: 44 });
+const mm = A('mismatches');
+WB.poly([[905, 650], [960, 740], [850, 740]], mm - 0.4, 0.35, R.o({ w: 6, closed: true, amp: 0.6 }));
+DRAW.cross(905, 712, 30, mm, R.o({ w: 8, color: 'var(--accent)' }));
+R.text('mismatch caught', 960, 776, mm + 0.2, { align: 'center', size: 44 });
+const sm = A('stream');
+WB.arrow(1330, 680, 1590, 680, sm - 0.3, 0.35, R.o({ w: 5, head: 16 })); WB.arrow(1590, 730, 1330, 730, sm, 0.35, R.o({ w: 5, head: 16 }));
+R.text('stream both ways', 1460, 776, sm + 0.2, { align: 'center', size: 44 });
+const st1 = S.dot(9, 'var(--ink)', R.g), st2 = S.dot(9, 'var(--ink)', R.g), st3 = S.dot(9, 'var(--ink)', R.g), st4 = S.dot(9, 'var(--ink)', R.g);
+// ---- phase B: the trade-off, and where you find it
+const PB = F.group();
+PB.text('the trade-off', 440, 82, to, { size: 52, cls: 'accent' });
+const pe = A('people');
+DRAW.person(240, 560, pe - 0.4, PB.o({ s: 1.1 }));
+WB.seed(70); S.packed(340, 300, 160, 90, pe - 0.1, PB.o({ w: 5 }));
+PB.text('?', 420, 410, A('read') - 0.1, { align: 'center', size: 96, dur: 0.2 });
+PB.text('hard to read', 330, 600, A('read') + 0.2, { align: 'center', size: 44 });
+const bw = A('browsers');
+S.win(620, 300, 260, 170, bw - 0.3, PB.o({ w: 6 }));
+WB.arrow(890, 385, 1080, 385, bw + 0.3, 0.35, PB.o({ w: 5, head: 16 }));
+DRAW.cross(985, 385, 26, A('call') - 0.1, PB.o({ w: 8 }));
+PB.text('browsers: not easily', 850, 600, A('easily.') - 0.4, { align: 'center', size: 44 });
+// between services inside a system
+const bt = A('between');
+S.dashRect(1180, 200, 640, 640, A('mostly') - 0.2, 1.0, PB.o({ w: 4, color: mu, dash: 20, gap: 14 }));
+const SVC = [[1260, 290], [1580, 290], [1260, 590], [1580, 590]];
+SVC.forEach(([x, y], k) => { WB.seed(80 + k); DRAW.server(x, y, 160, 120, bt - 0.4 + k * 0.15, PB.o({ w: 5 })); });
+[[1430, 350, 1570, 350], [1340, 420, 1340, 580], [1660, 420, 1660, 580], [1430, 650, 1570, 650]].forEach(([a, b, c, d], k) =>
+  WB.arrow(a, b, c, d, A('services') - 0.1 + k * 0.15, 0.3, PB.o({ w: 5, head: 14 })));
+PB.text('inside a system', 1500, 760, A('inside') - 0.1, { align: 'center', size: 46, cls: 'accent' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  // the block runs left to right every 1.6 s from "compact" until the trade-off
+  if (t > go + 0.3 && t < to - 0.5) { const p = ((t - go - 0.3) % 1.6) / 1.6; blk.g.style.visibility = 'visible';
+    blk.g.setAttribute('transform', `translate(${(420 + p * 1080).toFixed(1)} 470)`); } else blk.g.style.visibility = 'hidden';
+  sw.setAttribute('transform', `rotate(${(Math.max(0, t - qk) * 240).toFixed(1)} 470 700)`);
+  const on = t > sm + 0.3;
+  [[st1, 0, 1], [st2, 0.5, 1], [st3, 0, -1], [st4, 0.5, -1]].forEach(([d, ph, dir]) => {
+    const p = ((t * 0.9 + ph) % 1); const x = dir > 0 ? 1340 + p * 230 : 1580 - p * 230; d.set(x, dir > 0 ? 680 : 730, on); });
+}});
+</script></body></html>

@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s22: why the permission check must read the primary. An editor removes the sales team's access at ten
+// o'clock; one second later a salesperson's read goes to a replica two seconds behind, which doesn't have the
+// change yet, so the answer can be built from the document they just lost access to.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(221);
+const T = NARR.words('s22').duration, mu = S5.mu;
+const tg = WB.group();
+const PX = 720, RX = 1170, DY = 400, DW = 220, DH = 120;
+// the metadata store, primary and replica
+DRAW.db(PX, DY, DW, DH, 0.2); WB.text('primary', PX, DY + DH + 40, 0.6, { align: 'center', size: 42 });
+DRAW.db(RX, DY, DW, DH, 0.9); WB.text('replica', RX, DY + DH + 40, 1.3, { align: 'center', size: 42 });
+S5.dashArrow(PX + 120, DY + 60, RX - 124, DY + 60, 1.6, 0.6, { w: 5, color: mu });
+// an editor removes the sales team's access to a document
+const ed = A('Picture') - 0.1;
+DRAW.person(160, 640, ed, { w: 7 });
+WB.text('editor', 160, 654, ed + 0.4, { align: 'center', size: 40, color: mu });
+const dc = A('removing') - 0.2;
+DRAW.doc(260, 360, 140, 180, dc, { w: 6, lines: 0 });
+const st = A('sales') - 0.2;
+[290, 330, 370].forEach((x, k) => { WB.circle(x, 430, 12, st + k * 0.12, 0.2, { w: 4 }); WB.path(`M${x - 18} 470 Q${x} 446 ${x + 18} 470`, st + 0.1 + k * 0.12, 0.2, { w: 4 }); });
+WB.line(275, 490, 390, 410, A('access', 0) - 0.1, 0.25, { w: 7 });
+// the change goes to the primary: a lock
+const ch = A('document', 0) - 0.3;
+WB.arrow(410, 450, PX - 124, 450, ch, 0.35, { w: 5, head: 18 });
+const LP = S5.layer();
+S5.lock(PX, DY + 50, 0.8, ch + 0.5, LP.o({ w: 6, color: 'var(--accent)' }));
+// the timeline: ten o'clock, one second later
+const tl = A('ten') - 0.5, X10 = 1080, X11 = 1480, XR = 680, TY = 150;
+WB.arrow(200, TY, 1780, TY, tl - 0.3, 0.6, { w: 5, head: 18, color: mu });
+WB.line(X10, TY - 22, X10, TY + 22, tl + 0.2, 0.2, { w: 6 });
+S5.clockAt(910, 92, 26, 10, 0, tl + 0.1, { w: 4 });
+WB.text('ten o\'clock', X10, 60, A('ten') - 0.1, { align: 'center', size: 42 });
+const os = A('One') - 0.2;
+WB.line(X11, TY - 22, X11, TY + 22, os, 0.2, { w: 6 });
+WB.text('one second later', X11, 60, os + 0.1, { align: 'center', size: 42 });
+// a salesperson asks a question
+const sp = A('salesperson', 0) - 0.3;
+DRAW.person(1720, 650, sp, { w: 7 });
+WB.text('salesperson', 1720, 664, sp + 0.4, { align: 'center', size: 40, color: mu });
+const qs = A('question,') - 0.3;
+S5.bubble(1620, 300, 130, 100, qs, { w: 6, tail: 'r', th: 30 });
+WB.text('?', 1685, 306, qs + 0.3, { align: 'center', size: 70, dur: 0.15 });
+// their read goes to a replica
+const rd = A('read') - 0.2;
+WB.arrow(1650, 500, RX + 124, 460, rd, 0.4, { w: 5, head: 18 });
+// that's two seconds behind
+const tb = A('two') - 0.3;
+WB.line(XR, TY - 18, XR, TY + 18, tb, 0.2, { w: 5, color: mu });
+WB.poly([[X11, TY + 30], [X11, TY + 46], [XR, TY + 46], [XR, TY + 30]], tb + 0.2, 0.6, { w: 6, amp: 0.6 });
+WB.text('two seconds behind', (XR + X11) / 2, TY + 58, A('behind.') - 0.3, { align: 'center', size: 40 });
+// the replica might not have the change yet
+const ny = A('might') - 0.3;
+const LR = S5.layer();
+S5.lock(RX, DY + 50, 0.8, ny, LR.o({ w: 5, color: mu }));
+LR.text('?', RX + 150, DY - 40, A('yet.') - 0.3, { align: 'center', size: 64, dur: 0.15 });
+const lt = S5.token('diamond', 14, tg);
+// an answer built from the very document they lost access to
+const an = A('answer') - 0.3;
+WB.arrow(RX + 124, 500, 1600, 640, an, 0.4, { w: 5, head: 18 });
+DRAW.doc(1440, 660, 110, 140, an + 0.3, { w: 6, lines: 2 });
+WB.circle(1495, 730, 100, A('very') - 0.2, 0.6, { ry: 100, w: 7, amp: 4, color: 'var(--accent)' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-30 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(800, 290, 560, 310, A('might'), { opacity: 0.29, parent: MK });   // that replica might not have the change yet
+H_(1300, 540, 560, 340, A('just'), { opacity: 0.27, parent: MK });   // the very document they just lost access to
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the empty lock on the replica pulses: the change is not there yet
+  LR.set(0.35 + 0.3 * Math.sin((t - ny) * 4) * prog(t, ny + 0.6, 0.3));
+  // the change crawls along the link and has not arrived
+  S5.travel(lt, t, PX + 120, DY + 60, RX - 124, DY + 60, ch + 1.0, 30, { show: ch + 1.0, sc: 1 });
+}});
+</script></body></html>

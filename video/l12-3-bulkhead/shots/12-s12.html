@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s12: the course pipeline strip; two places stand out: the question path vs the re-index (embed .. answer) and
+// the sources with their ingestion workers.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(1212);
+const T = NARR.words('s12').duration, mu = SC.mu, ac = SC.ac;
+const L = ['sources', 'collect', 'clean', 'chunk', 'embed', 'index', 'retrieve', 'answer'];
+const X = (k) => 81 + k * 224;
+L.forEach((s, k) => { SC.sbox(X(k), 380, 190, 100, s, 0.1 + k * 0.12, { w: 6, size: 36, dur: 0.3, tdur: 0.3 });
+  if (k) WB.arrow(X(k - 1) + 194, 430, X(k) - 6, 430, 0.2 + k * 0.12, 0.15, { w: 4, head: 12 }); });
+WB.text('our pipeline', 960, 200, A('pipeline,') - 0.3, { align: 'center', size: 56 });
+const tw = A('two');
+SC.dashRect(962, 336, 892, 188, tw - 0.1, 0.8, { w: 5, color: ac });
+WB.text('question path vs re-index', 1408, 560, tw + 0.5, { align: 'center', size: 42 });
+SC.dashRect(66, 336, 446, 188, tw + 0.4, 0.6, { w: 5, color: ac });
+WB.text('one pool per source', 288, 560, A('stand') - 0.1, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(970, 344, 876, 172, A('out.') + 0.2, { hold: 0.4, opacity: 0.2, parent: MK });
+MARK.hl(74, 344, 430, 172, A('out.') + 0.9, { hold: 0.4, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

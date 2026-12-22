@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: what a graph database gives up (mirrors s05 "good at"): fewer people know how to run it; one big
+// graph is hard to spread over machines because links cross between them; clumsy at plain everyday work.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu;
+DRAW.title('graph database: gives up', 0.5, { y: 50, size: 60 });
+const PX = [80, 680, 1280], PWd = 560;
+PX.forEach((x, k) => SC.dashRect(x, 200, PWd, 660, 1.6 + k * 0.3, 0.6, { w: 4, color: mu }));
+// 1 fewer people know how to run it
+const fe = A('Fewer');
+WB.text('fewer people', PX[0] + PWd / 2, 220, fe - 0.2, { align: 'center', size: 50 });
+SC.person(250, 560, fe + 0.1, { s: 0.75, w: 6 });
+[370, 470, 570].forEach((x, k) => { SC.person(x, 560, A('people') + k * 0.15, { s: 0.75, w: 5, color: mu });
+  WB.text('?', x - 16, 330, A('know') + k * 0.2, { size: 56, color: mu }); });
+const ru = A('run');
+SC.gear(250, 700, 46, ru - 0.3, { w: 6 });
+WB.text('run it', 420, 680, ru, { size: 44, color: mu });
+// 2 hard to spread one big graph over machines: links cross between them
+const sp = A('Spreading');
+WB.text('hard to spread', PX[1] + PWd / 2, 220, sp - 0.2, { align: 'center', size: 50 });
+const NA = [[780, 410], [890, 480], [790, 580]], NB = [[1090, 400], [1160, 510], [1080, 600]];
+[...NA, ...NB].forEach(([x, y], k) => WB.circle(x, y, 20, A('graph', 14) - 0.4 + k * 0.1, 0.25, { w: 6 }));
+const ed = (a, b, t0, o = {}) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+  WB.line(a[0] + ux * 22, a[1] + uy * 22, b[0] - ux * 22, b[1] - uy * 22, t0, 0.3, { w: 5, ...o }); };
+const gr = A('big');
+ed(NA[0], NA[1], gr); ed(NA[1], NA[2], gr + 0.15); ed(NB[0], NB[1], gr + 0.3); ed(NB[1], NB[2], gr + 0.45);
+const ma = A('machines', 0);
+WB.rect(720, 330, 240, 330, ma - 0.4, 0.5, { w: 5, color: mu }); WB.rect(1020, 330, 200, 330, ma - 0.1, 0.5, { w: 5, color: mu });
+DRAW.server(775, 690, 130, 60, ma + 0.1, { w: 5 }); DRAW.server(1055, 690, 130, 60, ma + 0.3, { w: 5 });
+const cr = A('cross');
+ed(NA[1], NB[0], cr - 0.3, { w: 7, color: 'var(--accent)' }); ed(NA[2], NB[2], cr - 0.05, { w: 7, color: 'var(--accent)' }); ed(NA[0], NB[0], cr + 0.2, { w: 7, color: 'var(--accent)' });
+WB.text('links cross', PX[1] + PWd / 2, 776, A('between') - 0.1, { align: 'center', size: 44, color: mu });
+// 3 clumsy at plain everyday work: fetching one record, counting per month
+const cl = A('clumsy');
+WB.text('clumsy', PX[2] + PWd / 2, 220, cl - 0.2, { align: 'center', size: 50 });
+WB.text('everyday work', PX[2] + PWd / 2, 300, A('everyday') - 0.2, { align: 'center', size: 42, color: mu });
+const re = A('record,');
+SC.doc(1350, 500, re - 0.5, { dw: 110, dh: 140, lines: 3, w: 6 });
+WB.text('one record', 1405, 660, re - 0.1, { align: 'center', size: 40 });
+const co = A('counting');
+SC.bars(1580, 640, [60, 110, 80, 140], 34, co - 0.3, { w: 5 });
+WB.text('per month', 1660, 660, A('month.') - 0.3, { align: 'center', size: 40 });
+const g3 = SC.glow(PX[2] + 4, 204, PWd - 8, 652, WB.group());
+MARK.T = T; const MK = WB.group(); const HL = (x, y, w, h, t0, o = {}) => MARK.hl(x, y, w, h, t0, { hold: 0.3, parent: MK, ...o });   // hold-fix pointer tints
+HL(1290, 200, 540, 150, A('clumsy'));
+HL(1290, 280, 540, 80, A('work,') - 0.2);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); g3.style.opacity = 0.2 * prog(t, A('month.') + 0.6, 0.6); }});
+</script></body></html>

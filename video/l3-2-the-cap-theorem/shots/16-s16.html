@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s16. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = 'var(--muted)', F = SC.fader();
+// Systems are labelled by what they keep during a partition: C P or A P.
+const sys = (cx, t0) => {
+  DRAW.db(cx - 160, 250, 130, 90, t0); DRAW.db(cx + 160, 250, 130, 90, t0 + 0.2);
+  WB.line(cx - 95, 300, cx + 95, 300, t0 + 0.4, 0.3, { w: 5 });
+  const g = SC.gapMark(cx - 22, cx + 22, 300, A('partition.') - 0.3, {});
+  WB.line(cx, 380, cx, 520, A('labelled') - 0.2, 0.3, { w: 4, color: mu });
+  return g;
+};
+const g1 = sys(520, A('Systems') - 0.1), g2 = sys(1400, A('Systems') + 0.3);
+SC.tag('C P', 370, 520, 300, A('labelled'), { fill: 0.25 });
+SC.tag('A P', 1250, 520, 300, A('labelled') + 0.4, { fill: 0.25 });
+WB.text('keeps C', 520, 660, A('keep') - 0.1, { align: 'center', size: 52 });
+WB.text('keeps A', 1400, 660, A('keep') + 0.3, { align: 'center', size: 52 });
+SC.bolt(520, 300, 0.6, A('partition.') - 0.2, { w: 7 }); SC.bolt(1400, 300, 0.6, A('partition.'), { w: 7 });
+WB.text('during a partition', 960, 790, A('during') - 0.1, { align: 'center', size: 44, color: mu });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); const v = t >= A('partition.') - 0.3 ? 1 : 0; g1.style.opacity = v; g2.style.opacity = v; } });
+</script></body></html>

@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s16: how to choose. Tables: clear structure with lots of links; changes that must happen together;
+// questions you can't predict. NoSQL: no fixed shape; always read the same way, often by one key; too big for one machine.
+// a signpost: how do you choose?
+WB.line(960, 70, 960, 240, 0.2, 0.4, { w: 7 });
+WB.poly([[960, 90], [830, 90], [790, 120], [830, 150], [960, 150]], 0.5, 0.4, { w: 6, amp: 0.6 });
+WB.poly([[960, 160], [1090, 160], [1130, 190], [1090, 220], [960, 220]], 0.8, 0.4, { w: 6, amp: 0.6 });
+SC.dashLine(960, 270, 960, 870, A('choose?') - 0.2, 0.6, { w: 4, color: mu });
+const ta = A('tables');
+WB.text('tables', 420, 60, ta - 0.3, { align: 'center', size: 64, dur: 0.4 });
+SC.tableIcon(600, 70, 110, 80, ta, null, { tint: true });
+const RY = [290, 490, 690], LX = 110, TX = 380;
+// 1 clear structure, lots of links
+const cs = A('clear');
+[[LX, RY[0]], [LX + 120, RY[0] + 70], [LX + 10, RY[0] + 110]].forEach(([x, y], k) => SC.tableIcon(x, y, 90, 60, cs - 0.3 + k * 0.2));
+WB.line(LX + 90, RY[0] + 30, LX + 120, RY[0] + 90, A('links,') - 0.2, 0.2, { w: 5 }); WB.line(LX + 100, RY[0] + 140, LX + 120, RY[0] + 110, A('links,'), 0.2, { w: 5 });
+WB.text('clear structure, lots of links', TX, RY[0] + 40, A('structure') - 0.2, { size: 40, cps: 30 });
+// 2 changes must happen together
+const ch = A('changes');
+SC.dashRect(LX - 10, RY[1] + 10, 220, 130, ch - 0.3, 0.5, { w: 4, color: mu });
+[0, 1].forEach((k) => { WB.rect(LX + 10 + k * 100, RY[1] + 35, 80, 80, ch + k * 0.15, 0.25, { w: 5 }); DRAW.tick(LX + 25 + k * 100, RY[1] + 75, A('together,') + k * 0.15, { w: 6 }); });
+WB.text('changes happen together', TX, RY[1] + 50, A('happen') - 0.2, { size: 40, cps: 30 });
+// 3 questions you can't predict
+const qu = A('questions');
+SC.person(LX + 40, RY[2] + 180, A('people') - 0.2, { s: 0.7 });
+SC.bubble(LX + 90, RY[2] - 10, 120, 70, A('ask') - 0.2, { w: 5 });
+WB.text('?', LX + 150, RY[2] - 6, qu, { align: 'center', size: 48, dur: 0.15 });
+WB.text('?', LX + 225, RY[2] + 90, A('predict.') - 0.2, { align: 'center', size: 56, dur: 0.15, color: mu });
+WB.text("questions you can't predict", TX, RY[2] + 50, A("can't") - 0.3, { size: 40, cps: 30 });
+// NoSQL side
+const no = A('NoSQL');
+const RX = 1030, RT = 1310;
+WB.text('NoSQL', 1400, 60, no - 0.3, { align: 'center', size: 64, dur: 0.4 });
+SC.folderIcon(1590, 70, 110, 80, no);
+// 1 no fixed shape
+const sh = A('shape,');
+WB.rect(RX, RY[0] + 20, 70, 70, A('no') - 0.1, 0.3, { w: 5 });
+WB.circle(RX + 130, RY[0] + 70, 40, A('fixed') - 0.1, 0.3, { w: 5 });
+WB.poly([[RX + 30, RY[0] + 160], [RX + 70, RY[0] + 110], [RX + 190, RY[0] + 130], [RX + 150, RY[0] + 170]], sh - 0.2, 0.3, { w: 5, closed: true });
+WB.text('no fixed shape', RT, RY[0] + 40, sh - 0.1, { size: 40 });
+// 2 read the same way, by one key
+const rd = A('read'), ky = A('key,');
+SC.key(RX + 20, RY[1] + 80, 0.8, ky - 0.4, { w: 6 });
+WB.arrow(RX + 110, RY[1] + 80, RX + 150, RY[1] + 80, ky - 0.1, 0.2, { w: 5, head: 14 });
+DRAW.doc(RX + 160, RY[1] + 30, 70, 90, rd - 0.1, { w: 5 });
+WB.text('same read, by one key', RT, RY[1] + 50, A('same') - 0.2, { size: 40, cps: 30 });
+// 3 too big for one machine
+const bg = A('big');
+DRAW.server(RX + 20, RY[2] + 60, 150, 80, A('simply') - 0.2, { w: 5 });
+WB.circle(RX + 95, RY[2] + 100, 120, bg - 0.2, 0.5, { ry: 85, w: 6, color: mu });
+WB.text('too big for one machine', RT, RY[2] + 50, A('machine.') - 0.4, { size: 40, cps: 30 });
+MARK.hl(60, 260, 880, 600, A('Lean', 31) - 0.2, { hold: 0.5, opacity: 0.1 });
+MARK.hl(990, 260, 880, 600, A('machine.') + 0.5, { hold: 0.6, opacity: 0.1 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+
+</script></body></html>

@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: the same board. The station does not phone listeners one by one (a phone with dashed calls, crossed),
+// does not know who listens ("?" over each), and a new listener tunes in tomorrow; the mast stays unchanged.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(202);
+const T = NARR.words('s02').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+const TX = 300, TY = 810, d = 0.4;
+const mast = SC.tower(TX, TY, 560, 0.05, { d });
+WB.text('radio station', TX, TY + 10, 0.2, { align: 'center', size: 44, dur: 0.3 });
+const CX = [960, 1310, 1660], names = ['farmers', 'ferry captains', 'school heads'];
+const kn = A('know'), nw = A('And');
+const L = F.group(kn - 0.2, 0.35, 0.5).then(nw, 1, 0.5);
+CX.forEach((x, i) => { const t0 = 0.1 + i * 0.12;
+  if (i === 0) SC.wheat(x, 330, 1, t0, L.o()); if (i === 1) SC.boat(x, 300, 0.9, t0, L.o()); if (i === 2) SC.school(x, 340, 0.8, t0, L.o());
+  SC.person(x - 30, 580, t0 + 0.1, L.o({ s: 0.9 }));
+  SC.radio(x + 30, 470, 0.8, t0 + 0.3, L.o());
+  L.text(names[i], x, 596, t0 + 0.2, { align: 'center', size: 42, dur: 0.3 }); });
+// the phone it does not use: dashed calls to each listener, one by one, then crossed
+const ph = A('phone');
+const PH = F.group(A('know') - 0.4);
+WB.rect(500, 560, 130, 80, ph - 0.4, 0.35, PH.o({ w: 6 }));
+WB.path(`M488 548 Q565 500 642 548`, ph - 0.15, 0.3, PH.o({ w: 9 }));
+WB.circle(565, 600, 18, ph, 0.2, PH.o({ w: 4 }));
+const ones = [A('one'), A('by'), A('one.', 6)];
+CX.forEach((x, i) => SC.dashArc(645, 620, x - 20, 668, 90 + 40 * i, ones[i] - 0.2, 0.45, PH.o({ w: 4, color: mu, n: 14 + 4 * i })));
+DRAW.cross(565, 600, 70, A('one.', 6) + 0.4, PH.o({ color: ac, w: 8 }));
+// who's listening? a question mark over each listener
+const Q = F.group(nw - 0.2);
+CX.forEach((x, i) => Q.text('?', x - 115, 400, kn + 0.1 + i * 0.2, { align: 'center', size: 96, dur: 0.15 }));
+// tomorrow: a new listener tunes in
+const sn = A('someone'), tm = A('tomorrow');
+const nx = 1310;
+SC.person(nx - 30, 860, sn - 0.1, { s: 0.9, color: ac });
+SC.radio(nx + 30, 750, 0.8, A('tune') - 0.1, { color: ac });
+WB.rect(890, 720, 150, 130, tm - 0.3, 0.4, { w: 6 }); WB.line(890, 760, 1040, 760, tm - 0.05, 0.2, { w: 5 });
+WB.line(925, 705, 925, 735, tm, 0.12, { w: 5 }); WB.line(1005, 705, 1005, 735, tm + 0.05, 0.12, { w: 5 });
+WB.text('tomorrow', 760, 770, tm + 0.1, { align: 'center', size: 44 });
+// the station changes nothing
+const ch = A('changing');
+WB.text('unchanged', TX, 110, ch - 0.2, { align: 'center', size: 48, color: mu });
+DRAW.tick(TX + 140, 140, ch + 0.4, { w: 8 });
+// broadcast pulses all the way through
+const NS = 'http://www.w3.org/2000/svg', PG = WB.group(), pulses = [];
+for (let k = 0; k < 4; k++) { const el = document.createElementNS(NS, 'path');
+  const pts = [...Array(9)].map((_, i) => { const a = 0.02 + 0.68 * i / 8; return [Math.cos(a), Math.sin(a)]; });
+  el.setAttribute('d', 'M' + pts.map(([x, y]) => `${(x * 60).toFixed(1)} ${(y * 60).toFixed(1)}`).join(' L'));
+  el.setAttribute('fill', 'none'); el.setAttribute('stroke', 'var(--muted)'); el.setAttribute('stroke-width', 5); el.setAttribute('stroke-linecap', 'round');
+  el.style.opacity = 0; PG.appendChild(el); pulses.push(el); }
+MARK.T = T; const MK = WB.group();
+MARK.hl(TX - 160, 220, 320, 600, A('thing.') - 0.3, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  pulses.forEach((el, k) => { const p0 = 0.5, ph = ((t - p0) / 2.4 + k / 4); if (t < p0) { el.style.opacity = 0; return; }
+    const f = ph - Math.floor(ph), s = 1 + f * 7;
+    el.setAttribute('transform', `translate(${mast[0] + 20} ${mast[1]}) scale(${s.toFixed(3)})`); el.setAttribute('stroke-width', (5 / s).toFixed(2));
+    el.style.opacity = (0.8 * (1 - f) * Math.min(1, (t - p0) / 0.5)).toFixed(3); });
+}});
+</script></body></html>

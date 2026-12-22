@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the antipattern checklist (a clipboard, a "?" on every line) is attached as the questions. The
+// format asked for: one row per antipattern, each marked fine (tick), at risk (triangle) or not enough
+// information (circled "?"). A risk points at the part of the design; a fine carries one line on why. The rule:
+// a finding that points at nothing is crossed out.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu;
+// ---- the checklist
+const at = A('Attach') - 0.1;
+WB.rect(90, 150, 380, 660, at, 0.6, { w: 7 });
+WB.rect(200, 124, 160, 50, at + 0.3, 0.3, { w: 6 });
+for (let k = 0; k < 10; k++) { const y = 225 + k * 58;
+  WB.rect(120, y - 16, 32, 32, at + 0.4 + k * 0.06, 0.15, { w: 4, amp: 0.5 });
+  WB.line(170, y, 170 + (k % 3 === 1 ? 160 : 200), y, at + 0.45 + k * 0.06, 0.2, { w: 4, color: mu, amp: 0.6 }); }
+WB.text('antipattern checklist', 280, 820, A('checklist') - 0.2, { align: 'center', size: 42 });
+const qs = A('questions.') - 0.4;
+for (let k = 0; k < 10; k++) WB.text('?', 420, 225 + k * 58 - 24, qs + k * 0.08, { align: 'center', size: 40, dur: 0.08 });
+// ---- the format: one row per antipattern
+const rw = A('row') - 0.2, X0 = 590, X1 = 1840, RY = [160, 320, 480, 640];
+WB.arrow(480, 400, 575, 400, A('Ask') - 0.2, 0.3, { w: 5, head: 18 });
+WB.rect(X0, RY[0], X1 - X0, RY[3] - RY[0], rw, 0.6, { w: 6 });
+[1, 2].forEach((k) => WB.line(X0, RY[k], X1, RY[k], rw + 0.4 + k * 0.1, 0.4, { w: 4 }));
+WB.line(940, RY[0], 940, RY[3], rw + 0.7, 0.3, { w: 4, color: mu });
+WB.line(1400, RY[0], 1400, RY[3], rw + 0.8, 0.3, { w: 4, color: mu });
+[0, 1, 2].forEach((k) => WB.line(630, RY[k] + 80, 630 + (k === 1 ? 230 : 270), RY[k] + 80, A('antipattern', 10) - 0.1 + k * 0.15, 0.25, { w: 4, color: mu }));
+// each marked fine, at risk, or not enough information
+const V = [['fine', A('fine,') - 0.1], ['risk', A('risk,') - 0.3], ['unknown', A('not') - 0.1]];
+V.forEach(([kind, t0], k) => { SC.verdict(kind, 1000, RY[k] + 80, 1, t0, { w: 6 });
+  WB.text(SC.VLAB[kind], 1050, RY[k] + 50, t0 + 0.15, { size: 42 }); });
+// for every risk, the part of the design that shows it
+const er = A('every') - 0.2, pt = A('part') - 0.2;
+WB.rect(1440, RY[1] + 50, 110, 60, pt, 0.3, { w: 5 });
+WB.arrow(1555, RY[1] + 80, 1650, RY[1] + 80, pt + 0.3, 0.2, { w: 4, head: 14 });
+WB.rect(1655, RY[1] + 50, 110, 60, pt + 0.4, 0.3, { w: 5 });
+SC.arc(1110, RY[1] + 120, 1460, RY[1] + 118, 36, er + 0.2, 0.5, { w: 5, hl: 16 });
+WB.circle(1710, RY[1] + 80, 76, A('shows') - 0.2, 0.4, { w: 5, ry: 50, color: 'var(--accent)', amp: 2 });
+// for every fine, one line on why
+const ef = A('every', 30) - 0.2;
+WB.text('why:', 1430, RY[0] + 50, A('why.') - 0.4, { size: 42 });
+WB.line(1530, RY[0] + 82, 1790, RY[0] + 82, A('line') - 0.2, 0.5, { w: 4, color: mu });
+const efT = ef;
+// and one rule: a finding that points at nothing is crossed out
+const ru = A('rule.') - 0.3;
+WB.text('one rule', 700, 690, ru, { size: 50 });
+const dr = A('report') - 0.3;
+WB.rect(960, 680, 380, 110, dr, 0.4, { w: 6 });
+SC.warn(1015, 735, 0.5, dr + 0.3, { w: 5 });
+WB.line(1070, 735, 1290, 735, dr + 0.5, 0.25, { w: 4, color: mu });
+SC.dashArrow(1350, 735, 1520, 735, A('anything') - 0.1, 0.4, { w: 5, color: mu });
+WB.text('?', 1560, 690, A('point') - 0.3, { size: 60, dur: 0.15 });
+DRAW.cross(1150, 735, 60, A('to.') - 0.1, { w: 9, color: 'var(--accent)' });
+MARK.T = T; const H_ = MARK.hl;
+const MK = WB.group();
+H_(1404, RY[0] + 4, 432, 150, A('line') - 0.1, { hold: 0.7, opacity: 0.3, parent: MK });
+H_(944, RY[0] + 4, 892, 150, efT, { hold: 0.7, opacity: 0.2 });
+H_(94, 154, 372, 652, A('list') - 0.1, { hold: 0.8, opacity: 0.15 });
+H_(944, RY[2] + 4, 892, 150, A('information.') + 0.2, { hold: 0.6, opacity: 0.2 });
+H_(944, RY[1] + 4, 892, 150, A('risk,', 20) - 0.1, { hold: 1.2, opacity: 0.2 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

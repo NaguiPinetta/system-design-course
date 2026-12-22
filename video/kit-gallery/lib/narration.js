@@ -1,0 +1,1 @@
+(typeof window!=="undefined"?window:globalThis).NARR={NARR:{},words:()=>({words:[],duration:4}),at:()=>0};

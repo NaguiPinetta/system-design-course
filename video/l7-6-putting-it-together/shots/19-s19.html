@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: a lot of detail (a stack of pages); an AI assistant can help (a simple robot head). Next, the capsule:
+// a background job (envelope) described to the assistant, a page comes back, a magnifier checks it against the
+// module's checklist (idempotent, retries, dead letters, who looks).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu;
+// a lot of detail
+DRAW.docs(110, 200, 170, 210, 4, 0.3, { w: 6 });
+WB.text('a lot of detail', 250, 440, A('lot') - 0.2, { align: 'center', size: 44, color: mu });
+// the assistant: a robot head
+const ai = A('AI') - 0.3, RX = 900, RY = 260;
+WB.rect(RX - 120, RY - 90, 240, 180, ai, 0.5, { w: 7 });
+WB.circle(RX - 50, RY - 15, 18, ai + 0.4, 0.15, { w: 6 }); WB.circle(RX + 50, RY - 15, 18, ai + 0.5, 0.15, { w: 6 });
+WB.line(RX - 45, RY + 45, RX + 45, RY + 45, ai + 0.6, 0.2, { w: 6 });
+WB.line(RX, RY - 90, RX, RY - 130, ai + 0.6, 0.15, { w: 6 }); WB.circle(RX, RY - 140, 10, ai + 0.7, 0.1, { w: 6 });
+WB.text('AI assistant', RX, RY + 110, A('assistant', 0) - 0.1, { align: 'center', size: 46 });
+WB.text('help', RX + 230, RY - 60, A('help.') - 0.2, { size: 50, color: 'var(--accent)', cls: 'accent' });
+// next: the capsule
+const nx = A('Next,') - 0.2;
+WB.text('next: the capsule', 1500, 70, nx, { align: 'center', size: 58, cps: 22 });
+WB.line(1260, 150, 1740, 150, nx + 0.8, 0.4, { w: 5, color: mu });
+// describe a background job with the assistant
+const bj = A('background') - 0.4;
+SC.envelope(130, 560, 200, 130, bj, { w: 7 });
+WB.text('background job', 230, 710, bj + 0.3, { align: 'center', size: 44 });
+WB.arrow(350, 610, RX - 140, RY + 60, A('with') - 0.2, 0.4, { w: 6, head: 20 });
+WB.text('describe', 560, 560, A('describe') - 0.1, { size: 42, color: mu });
+// what comes back, checked
+const cb = A('comes') - 0.4;
+WB.arrow(RX + 130, RY + 70, 1160, 500, cb, 0.4, { w: 6, head: 20 });
+DRAW.doc(1170, 470, 180, 230, cb + 0.3, { w: 6 });
+SC.lens(1310, 640, 56, A('check') - 0.2, { w: 7 });
+const gp = A("gaps") - 0.4, LX = 1460;
+['idempotent?', 'retries?', 'dead letters?', 'who looks?'].forEach((s, k) => { const y = 330 + k * 120, t0 = gp + k * 0.45;
+  WB.rect(LX, y + 10, 44, 44, t0, 0.25, { w: 5 });
+  WB.text(s, LX + 64, y, t0 + 0.1, { size: 44 });
+  DRAW.tick(LX + 4, y + 30, t0 + 0.9, { w: 6 }); });
+MARK.T = T;
+MARK.hl(LX - 20, 310, 420, 500, A('look') - 0.1, { hold: 0.9, opacity: 0.25 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

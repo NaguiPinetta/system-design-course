@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: the design kit (a case of cards from earlier modules) gets one new card, the antipattern checklist.
+// The card opens into a table: one row per antipattern, columns question, warning signs, usual fix, lesson. Pasted
+// into the assistant's instructions (arrow to the robot head); evidence asked for on every row (quote marks).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu;
+// the design kit: a case with cards standing in it
+const kt = 0.2;
+WB.rect(90, 470, 460, 330, kt, 0.6, { w: 7 });
+WB.path('M250 470 L250 420 Q250 400 270 400 L370 400 Q390 400 390 420 L390 470', kt + 0.4, 0.4, { w: 6 });
+[0, 1, 2, 3].forEach((k) => WB.rect(130 + k * 70, 520 - (k % 2) * 16, 56, 80, kt + 0.6 + k * 0.12, 0.25, { w: 4, color: mu }));
+WB.text('design kit', 320, 812, A('kit,') - 0.3, { align: 'center', size: 46 });
+// one new piece: the antipattern checklist card
+const np = A('piece') - 0.3;
+WB.rect(420, 250, 110, 150, np, 0.4, { w: 6, color: 'var(--accent)' });
+for (let k = 0; k < 4; k++) WB.line(440, 285 + k * 28, 510, 285 + k * 28, np + 0.3 + k * 0.06, 0.12, { w: 4, color: mu });
+WB.arrow(475, 410, 475, 515, np + 0.5, 0.3, { w: 5, head: 18 });
+WB.text('antipattern checklist', 300, 160, A('antipattern') - 0.2, { align: 'center', size: 46, cls: 'accent' });
+// the table: one row per antipattern, four columns
+const X0 = 680, X1 = 1740, Y0 = 150, CW = (X1 - X0) / 4;
+const or = A('One', 10) - 0.3;
+WB.rect(X0, Y0, X1 - X0, 500, or, 0.6, { w: 6 });
+WB.line(X0, Y0 + 90, X1, Y0 + 90, or + 0.4, 0.4, { w: 5 });
+for (let k = 0; k < 5; k++) { const y = Y0 + 140 + k * 80;
+  WB.line(X0 + 20, y, X0 + CW - 30, y, or + 0.6 + k * 0.1, 0.2, { w: 4, color: mu }); }
+WB.arrow(560, 330, 690, 330, or - 0.1, 0.3, { w: 5, head: 18 });
+const COL = [['question', A('question') - 0.2], ['warning signs', A('warning') - 0.2], ['usual fix', A('usual') - 0.2], ['lesson', A('lesson.') - 0.2]];
+COL.forEach(([s, t0], c) => { if (c) WB.line(X0 + c * CW, Y0, X0 + c * CW, Y0 + 500, t0 - 0.2, 0.3, { w: 4, color: mu });
+  WB.text(s, X0 + c * CW + CW / 2, Y0 + 22, t0, { align: 'center', size: 38 });
+  for (let k = 0; k < 5; k++) if (c) WB.line(X0 + c * CW + 20, Y0 + 140 + k * 80, X0 + (c + 1) * CW - 40 - (k % 2) * 40, Y0 + 140 + k * 80, t0 + 0.2 + k * 0.06, 0.15, { w: 4, color: mu }); });
+// paste it into an assistant's instructions
+const pa = A('Paste') - 0.2;
+DRAW.doc(1240, 700, 110, 140, pa + 0.2, { w: 5 });
+WB.text('instructions', 1120, 820, A('instructions,') - 0.2, { align: 'center', size: 40, color: mu });
+WB.arrow(1270, 660, 1290, 695, pa, 0.25, { w: 5, head: 16 });
+SC.bot(1620, 770, 1.1, A('assistant\'s') - 0.3, { w: 6 });
+WB.arrow(1365, 770, 1530, 770, A('instructions,') + 0.2, 0.3, { w: 5, head: 18 });
+// ask for evidence on every row
+const ev = A('evidence') - 0.2;
+for (let k = 0; k < 5; k++) WB.text('“ ”', X1 + 55, Y0 + 104 + k * 80, ev + k * 0.25, { align: 'center', size: 64, color: mu, dur: 0.1 });
+MARK.T = T; const H_ = MARK.hl;
+H_(X0 + 4, Y0 + 100, X1 - X0 - 8, 400, A('row.', 30) + 0.2, { hold: 0.9, opacity: 0.15 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

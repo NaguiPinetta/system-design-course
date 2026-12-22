@@ -1,0 +1,672 @@
+1
+00:00:00,600 --> 00:00:02,500
+Almost every conversation between
+
+2
+00:00:02,300 --> 00:00:04,420
+computers has the same shape.
+
+3
+00:00:05,233 --> 00:00:06,393
+One side asks.
+
+4
+00:00:06,513 --> 00:00:07,873
+The other side answers.
+
+5
+00:00:10,067 --> 00:00:12,047
+The side that asks is the client.
+
+6
+00:00:12,953 --> 00:00:16,153
+A browser, a phone app, a chat window,
+
+7
+00:00:16,433 --> 00:00:18,373
+or one of our own programs asking
+
+8
+00:00:18,173 --> 00:00:19,333
+another one for something.
+
+9
+00:00:21,400 --> 00:00:23,240
+The side that answers is the server.
+
+10
+00:00:24,102 --> 00:00:26,822
+It waits for requests and sends back responses.
+
+11
+00:00:27,817 --> 00:00:29,497
+The question is called a request:
+
+12
+00:00:29,937 --> 00:00:32,097
+give me an answer, store this document,
+
+13
+00:00:32,237 --> 00:00:33,317
+search for these words.
+
+14
+00:00:34,189 --> 00:00:36,089
+The reply is called a response:
+
+15
+00:00:36,469 --> 00:00:39,309
+the answer, a confirmation, or an error.
+
+16
+00:00:40,800 --> 00:00:42,160
+Here is the important part:
+
+17
+00:00:42,360 --> 00:00:45,100
+client and server are roles, not machines.
+
+18
+00:00:46,041 --> 00:00:46,841
+In our pipeline,
+
+19
+00:00:47,261 --> 00:00:49,961
+the retrieval step serves the chat window.
+
+20
+00:00:50,847 --> 00:00:53,447
+At the same moment, it is a client of the index,
+
+21
+00:00:53,247 --> 00:00:55,227
+and a client of the language model.
+
+22
+00:00:55,467 --> 00:00:57,087
+Same program, two roles.
+
+23
+00:00:58,600 --> 00:00:59,920
+Every request takes time.
+
+24
+00:01:00,240 --> 00:01:02,360
+It travels over the network, waits its turn,
+
+25
+00:01:02,400 --> 00:01:04,680
+gets processed, and the answer travels back.
+
+26
+00:01:05,539 --> 00:01:06,739
+That total time,
+
+27
+00:01:06,539 --> 00:01:08,479
+from asking to having the answer,
+
+28
+00:01:08,279 --> 00:01:09,799
+is called latency.
+
+29
+00:01:10,823 --> 00:01:12,843
+Designers care about it for two reasons.
+
+30
+00:01:13,802 --> 00:01:14,862
+Users feel it.
+
+31
+00:01:14,982 --> 00:01:15,962
+And it adds up:
+
+32
+00:01:16,142 --> 00:01:17,522
+if one question passes
+
+33
+00:01:17,322 --> 00:01:18,962
+through five parts in a row,
+
+34
+00:01:19,242 --> 00:01:20,902
+the user waits for all five.
+
+35
+00:01:22,433 --> 00:01:24,913
+Let's get a feel for how big these waits are.
+
+36
+00:01:25,679 --> 00:01:27,279
+The real numbers are tiny,
+
+37
+00:01:27,439 --> 00:01:28,579
+so we'll stretch them.
+
+38
+00:01:29,309 --> 00:01:31,309
+Pretend one billionth of a
+
+39
+00:01:31,109 --> 00:01:33,149
+second takes one whole second.
+
+40
+00:01:35,267 --> 00:01:37,247
+Reading something from the computer's memory
+
+41
+00:01:37,047 --> 00:01:39,367
+takes under two minutes on that scale.
+
+42
+00:01:40,007 --> 00:01:40,747
+A quick errand.
+
+43
+00:01:42,833 --> 00:01:45,173
+Reading from a fast disk takes about a day.
+
+44
+00:01:47,200 --> 00:01:49,280
+A round trip to another machine in the
+
+45
+00:01:49,080 --> 00:01:51,240
+same data centre takes about six days.
+
+46
+00:01:53,367 --> 00:01:55,747
+Sending a request to another continent and
+
+47
+00:01:55,547 --> 00:01:58,107
+getting the answer back takes about five years.
+
+48
+00:02:00,233 --> 00:02:02,133
+And a language model writing a paragraph?
+
+49
+00:02:03,108 --> 00:02:05,628
+On this scale, about a century, or more.
+
+50
+00:02:07,700 --> 00:02:09,480
+Put the real numbers side by side,
+
+51
+00:02:09,560 --> 00:02:11,160
+and a trip between continents
+
+52
+00:02:10,960 --> 00:02:12,760
+is roughly a million times
+
+53
+00:02:12,560 --> 00:02:14,300
+slower than reading from memory.
+
+54
+00:02:15,351 --> 00:02:17,251
+These are rough orders of magnitude,
+
+55
+00:02:17,391 --> 00:02:18,531
+not exact figures.
+
+56
+00:02:19,496 --> 00:02:21,836
+But the gaps between them are what matter.
+
+57
+00:02:23,300 --> 00:02:24,840
+Three lessons come out of that.
+
+58
+00:02:26,267 --> 00:02:26,767
+First:
+
+59
+00:02:26,907 --> 00:02:29,527
+memory is fast, disks are slower,
+
+60
+00:02:29,847 --> 00:02:31,467
+and networks are slower still.
+
+61
+00:02:32,353 --> 00:02:34,113
+Keeping things close is the
+
+62
+00:02:33,913 --> 00:02:35,573
+main idea behind caching,
+
+63
+00:02:35,753 --> 00:02:37,593
+which we'll meet in Module 6.
+
+64
+00:02:39,167 --> 00:02:39,667
+Second:
+
+65
+00:02:40,007 --> 00:02:40,927
+distance matters.
+
+66
+00:02:41,347 --> 00:02:43,807
+Light in a cable takes time to cross an ocean,
+
+67
+00:02:44,087 --> 00:02:45,627
+and no budget makes it faster.
+
+68
+00:02:46,501 --> 00:02:47,861
+A model hosted on another
+
+69
+00:02:47,661 --> 00:02:49,601
+continent adds a tenth of a second
+
+70
+00:02:49,401 --> 00:02:50,921
+or more to every call,
+
+71
+00:02:51,061 --> 00:02:52,521
+before it even starts thinking.
+
+72
+00:02:53,574 --> 00:02:56,134
+Putting data near its users is the idea behind
+
+73
+00:02:55,934 --> 00:02:58,654
+content delivery networks, in Module 4.
+
+74
+00:03:00,133 --> 00:03:02,373
+Third, and most important for us:
+
+75
+00:03:02,513 --> 00:03:04,113
+in a question-answering system,
+
+76
+00:03:04,373 --> 00:03:06,453
+the language model dwarfs everything else.
+
+77
+00:03:07,328 --> 00:03:09,388
+A search takes tens of milliseconds.
+
+78
+00:03:10,510 --> 00:03:11,790
+The answer takes seconds.
+
+79
+00:03:12,290 --> 00:03:14,850
+So saving a few milliseconds on search matters
+
+80
+00:03:15,010 --> 00:03:16,250
+much less than avoiding
+
+81
+00:03:16,050 --> 00:03:17,570
+model calls we don't need.
+
+82
+00:03:18,532 --> 00:03:20,332
+If the model takes three seconds,
+
+83
+00:03:20,672 --> 00:03:22,112
+a search that takes thirty
+
+84
+00:03:21,912 --> 00:03:23,532
+milliseconds instead of ten
+
+85
+00:03:23,332 --> 00:03:24,972
+makes no visible difference.
+
+86
+00:03:25,874 --> 00:03:28,454
+If the search takes two seconds, then it does.
+
+87
+00:03:30,000 --> 00:03:30,860
+One more idea:
+
+88
+00:03:31,040 --> 00:03:31,440
+hops.
+
+89
+00:03:31,920 --> 00:03:34,500
+A hop is one request from one part to another.
+
+90
+00:03:35,326 --> 00:03:37,186
+If a question goes from the chat window,
+
+91
+00:03:36,986 --> 00:03:38,266
+to retrieval,
+
+92
+00:03:38,066 --> 00:03:40,866
+to the index, back to retrieval, to the model,
+
+93
+00:03:40,966 --> 00:03:41,986
+and back again,
+
+94
+00:03:42,266 --> 00:03:44,506
+every one of those hops adds network time,
+
+95
+00:03:44,646 --> 00:03:46,626
+and another chance that something is slow.
+
+96
+00:03:48,700 --> 00:03:50,640
+Separate parts are often worth it,
+
+97
+00:03:50,680 --> 00:03:53,280
+because they're easier to change and to grow.
+
+98
+00:03:54,133 --> 00:03:55,913
+But every hop should earn its place.
+
+99
+00:03:57,467 --> 00:03:59,567
+Writing down who is the client of whom
+
+100
+00:03:59,367 --> 00:04:01,467
+also shows you who waits for whom.
+
+101
+00:04:02,281 --> 00:04:04,621
+A part that waits on many others is
+
+102
+00:04:04,421 --> 00:04:06,581
+only as fast as the slowest of them.
+
+103
+00:04:08,000 --> 00:04:09,500
+Let's walk our question path,
+
+104
+00:04:09,300 --> 00:04:11,040
+with example timings.
+
+105
+00:04:11,822 --> 00:04:13,222
+These are rough guesses,
+
+106
+00:04:13,462 --> 00:04:15,042
+not measurements of our system.
+
+107
+00:04:15,881 --> 00:04:16,541
+First hop:
+
+108
+00:04:16,761 --> 00:04:18,641
+the chat window sends the question
+
+109
+00:04:18,441 --> 00:04:19,741
+to the retrieval service.
+
+110
+00:04:20,645 --> 00:04:22,585
+Tens of milliseconds over the network.
+
+111
+00:04:23,517 --> 00:04:24,197
+Second hop:
+
+112
+00:04:24,477 --> 00:04:26,517
+retrieval asks an embedding service
+
+113
+00:04:26,317 --> 00:04:28,037
+to turn the question into numbers.
+
+114
+00:04:28,974 --> 00:04:30,654
+Tens to hundreds of milliseconds.
+
+115
+00:04:31,657 --> 00:04:32,337
+Third hop:
+
+116
+00:04:32,557 --> 00:04:33,917
+retrieval searches the index.
+
+117
+00:04:34,925 --> 00:04:36,125
+Tens of milliseconds.
+
+118
+00:04:36,965 --> 00:04:37,805
+Fourth hop:
+
+119
+00:04:37,925 --> 00:04:39,385
+retrieval asks the language
+
+120
+00:04:39,185 --> 00:04:40,585
+model to write the answer.
+
+121
+00:04:41,413 --> 00:04:42,533
+One to several seconds.
+
+122
+00:04:42,833 --> 00:04:43,593
+And fifth:
+
+123
+00:04:43,913 --> 00:04:45,713
+the answer goes back to the chat window.
+
+124
+00:04:46,213 --> 00:04:47,753
+Tens of milliseconds again.
+
+125
+00:04:49,800 --> 00:04:51,900
+Even as guesses, the shape is clear.
+
+126
+00:04:52,761 --> 00:04:55,301
+The answer step is the biggest share by far.
+
+127
+00:04:56,135 --> 00:04:57,915
+And remember “answers in under
+
+128
+00:04:57,895 --> 00:04:59,775
+five seconds” from Module 0?
+
+129
+00:05:00,663 --> 00:05:02,403
+That is a latency budget.
+
+130
+00:05:03,389 --> 00:05:05,849
+Knowing roughly where the seconds go tells
+
+131
+00:05:05,649 --> 00:05:07,709
+you which parts can afford to be slow.
+
+132
+00:05:09,233 --> 00:05:11,373
+So the questions for the team are these.
+
+133
+00:05:12,343 --> 00:05:13,803
+Where does each part run,
+
+134
+00:05:14,183 --> 00:05:15,683
+and how far apart are they?
+
+135
+00:05:16,464 --> 00:05:18,304
+Is the language model in another region,
+
+136
+00:05:18,624 --> 00:05:20,244
+or run by another company?
+
+137
+00:05:21,160 --> 00:05:22,300
+And is anything on the
+
+138
+00:05:22,100 --> 00:05:23,800
+question path doing work that
+
+139
+00:05:23,600 --> 00:05:24,880
+could be done ahead of time,
+
+140
+00:05:25,040 --> 00:05:26,360
+on the document path?
+
+141
+00:05:27,600 --> 00:05:29,780
+You can see latency for yourself right now.
+
+142
+00:05:30,590 --> 00:05:32,030
+Open any web page,
+
+143
+00:05:32,350 --> 00:05:34,350
+then open your browser's developer tools.
+
+144
+00:05:35,329 --> 00:05:37,069
+It's usually the F12 key,
+
+145
+00:05:37,189 --> 00:05:39,189
+or right-click and choose Inspect.
+
+146
+00:05:40,090 --> 00:05:42,370
+Pick the Network tab, and reload the page.
+
+147
+00:05:43,200 --> 00:05:45,480
+Count how many requests one page makes.
+
+148
+00:05:46,350 --> 00:05:47,530
+Find the slowest one,
+
+149
+00:05:47,330 --> 00:05:49,310
+and hover over its timing bar.
+
+150
+00:05:51,367 --> 00:05:53,227
+What you'll see is that a single
+
+151
+00:05:53,027 --> 00:05:55,227
+page often makes dozens of requests.
+
+152
+00:05:56,234 --> 00:05:58,634
+And much of each request's time is spent
+
+153
+00:05:58,434 --> 00:06:00,874
+waiting and connecting, not downloading.
+
+154
+00:06:01,827 --> 00:06:03,267
+That waiting is latency,
+
+155
+00:06:03,487 --> 00:06:05,287
+and it's what this module is about.
+
+156
+00:06:06,667 --> 00:06:07,867
+For your design note,
+
+157
+00:06:08,087 --> 00:06:09,847
+list the hops on our question path,
+
+158
+00:06:09,647 --> 00:06:12,467
+and next to each one, where it runs.
+
+159
+00:06:13,358 --> 00:06:14,118
+Our machines?
+
+160
+00:06:14,758 --> 00:06:15,738
+A cloud region?
+
+161
+00:06:16,575 --> 00:06:17,375
+Another company?
+
+162
+00:06:17,655 --> 00:06:19,755
+Mark whether you know its typical time.
+
+163
+00:06:20,568 --> 00:06:22,168
+The ones you can't put a time on
+
+164
+00:06:21,968 --> 00:06:23,808
+are the measurements to ask for.
+
+165
+00:06:25,233 --> 00:06:25,653
+Next:
+
+166
+00:06:25,873 --> 00:06:27,253
+when one part calls another,
+
+167
+00:06:27,493 --> 00:06:28,793
+what exactly is it calling?
+
+168
+00:06:29,253 --> 00:06:30,233
+That's an API.
+

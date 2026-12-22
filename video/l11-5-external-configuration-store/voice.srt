@@ -1,0 +1,544 @@
+1
+00:00:00,600 --> 00:00:02,320
+Picture a restaurant that prints
+
+2
+00:00:02,120 --> 00:00:04,420
+the day's prices inside every menu.
+
+3
+00:00:05,405 --> 00:00:06,885
+The price of fish goes up,
+
+4
+00:00:06,825 --> 00:00:09,325
+and someone has to reprint every single menu.
+
+5
+00:00:10,135 --> 00:00:11,075
+On a busy night,
+
+6
+00:00:11,295 --> 00:00:13,115
+some tables still get the old one.
+
+7
+00:00:14,600 --> 00:00:16,080
+Now picture a restaurant with
+
+8
+00:00:15,880 --> 00:00:17,240
+a chalkboard by the door.
+
+9
+00:00:18,059 --> 00:00:19,619
+One person changes one line,
+
+10
+00:00:19,859 --> 00:00:21,539
+and every waiter reads the same board.
+
+11
+00:00:23,000 --> 00:00:25,080
+That chalkboard is the pattern in this lesson.
+
+12
+00:00:25,620 --> 00:00:27,280
+The external configuration store.
+
+13
+00:00:28,767 --> 00:00:29,827
+First, a word.
+
+14
+00:00:30,327 --> 00:00:32,407
+A setting is a choice the software reads,
+
+15
+00:00:32,487 --> 00:00:33,727
+rather than a rule it contains.
+
+16
+00:00:34,682 --> 00:00:35,922
+How long a chunk is.
+
+17
+00:00:36,747 --> 00:00:38,507
+Which embedding model to call.
+
+18
+00:00:39,302 --> 00:00:41,842
+How many results to fetch for each question.
+
+19
+00:00:42,700 --> 00:00:44,060
+When to visit each source.
+
+20
+00:00:44,997 --> 00:00:47,277
+Settings change far more often than code.
+
+21
+00:00:48,118 --> 00:00:50,018
+And a test copy of the system needs
+
+22
+00:00:49,818 --> 00:00:51,938
+different values from the live one.
+
+23
+00:00:53,333 --> 00:00:54,233
+Here's the problem.
+
+24
+00:00:54,553 --> 00:00:55,933
+Settings end up scattered.
+
+25
+00:00:56,803 --> 00:00:58,363
+Some are written into the code.
+
+26
+00:00:59,177 --> 00:01:01,877
+Some sit in a file shipped with each service.
+
+27
+00:01:02,850 --> 00:01:05,110
+Some live in a spreadsheet someone keeps.
+
+28
+00:01:06,042 --> 00:01:06,982
+To change one,
+
+29
+00:01:07,282 --> 00:01:08,922
+you build and redeploy the service.
+
+30
+00:01:09,907 --> 00:01:11,987
+Sometimes several services at once.
+
+31
+00:01:12,929 --> 00:01:13,989
+And copies disagree.
+
+32
+00:01:14,469 --> 00:01:15,989
+The chunker thinks chunks are
+
+33
+00:01:15,949 --> 00:01:17,229
+five hundred tokens long.
+
+34
+00:01:18,052 --> 00:01:21,172
+Retrieval assumes four hundred.
+
+35
+00:01:20,972 --> 00:01:21,972
+Nothing crashes.
+
+36
+00:01:23,058 --> 00:01:25,018
+The answers just get quietly worse.
+
+37
+00:01:25,976 --> 00:01:28,056
+And nobody can tell you what value was
+
+38
+00:01:27,856 --> 00:01:30,496
+live last Tuesday, or who changed it.
+
+39
+00:01:31,833 --> 00:01:33,833
+The solution is the chalkboard.
+
+40
+00:01:34,642 --> 00:01:36,942
+One store, outside every application,
+
+41
+00:01:36,742 --> 00:01:38,982
+whose only job is to hold settings.
+
+42
+00:01:39,914 --> 00:01:42,174
+Each service reads what it needs when it starts.
+
+43
+00:01:43,160 --> 00:01:45,280
+Then it either checks again now and then,
+
+44
+00:01:45,260 --> 00:01:47,280
+or gets told when something changes.
+
+45
+00:01:48,833 --> 00:01:50,653
+Every change creates a new version.
+
+46
+00:01:51,503 --> 00:01:53,903
+Who changed it, when, and why.
+
+47
+00:01:54,781 --> 00:01:56,081
+That's the audit trail.
+
+48
+00:01:56,441 --> 00:01:59,321
+So going back to the old value is one step.
+
+49
+00:02:00,182 --> 00:02:02,762
+And values get checked before they're accepted.
+
+50
+00:02:03,601 --> 00:02:05,301
+A chunk size of minus one,
+
+51
+00:02:05,341 --> 00:02:08,481
+or a model name nobody recognises, is refused.
+
+52
+00:02:10,200 --> 00:02:11,360
+When should you use it?
+
+53
+00:02:12,049 --> 00:02:14,149
+When several services share settings.
+
+54
+00:02:15,103 --> 00:02:17,023
+When settings change between releases.
+
+55
+00:02:17,943 --> 00:02:20,103
+When you run more than one environment.
+
+56
+00:02:20,965 --> 00:02:22,985
+When you need to know who changed what.
+
+57
+00:02:23,881 --> 00:02:25,941
+Or when you want to try something on
+
+58
+00:02:25,741 --> 00:02:27,601
+one source before all the others.
+
+59
+00:02:29,167 --> 00:02:29,807
+When not?
+
+60
+00:02:30,167 --> 00:02:31,447
+One small service whose
+
+61
+00:02:31,247 --> 00:02:32,727
+settings change once a year.
+
+62
+00:02:33,522 --> 00:02:35,802
+A file shipped with the code is simpler.
+
+63
+00:02:37,333 --> 00:02:40,133
+And even when it fits, there are costs.
+
+64
+00:02:41,208 --> 00:02:42,908
+It's one more part to run.
+
+65
+00:02:43,740 --> 00:02:45,260
+If it's down when a service starts,
+
+66
+00:02:45,620 --> 00:02:47,020
+that service might not start,
+
+67
+00:02:47,280 --> 00:02:49,860
+so every service keeps a last-known-good copy.
+
+68
+00:02:50,655 --> 00:02:52,555
+Changes reach different services
+
+69
+00:02:52,355 --> 00:02:54,255
+at slightly different moments.
+
+70
+00:02:55,194 --> 00:02:56,394
+And here's the big one.
+
+71
+00:02:57,182 --> 00:02:59,902
+A live change skips the testing a release gets.
+
+72
+00:03:00,822 --> 00:03:03,522
+A bad value can do as much damage as bad code.
+
+73
+00:03:05,000 --> 00:03:07,840
+On a diagram, look for one settings box with
+
+74
+00:03:07,640 --> 00:03:09,760
+thin arrows going out to many services,
+
+75
+00:03:10,120 --> 00:03:10,920
+read at start,
+
+76
+00:03:11,060 --> 00:03:13,480
+and one arrow coming in from an admin tool.
+
+77
+00:03:14,933 --> 00:03:15,713
+One more rule.
+
+78
+00:03:16,113 --> 00:03:17,313
+Secrets don't go in there.
+
+79
+00:03:18,064 --> 00:03:21,004
+Passwords, API keys, access tokens.
+
+80
+00:03:21,825 --> 00:03:23,365
+They belong in a secret store.
+
+81
+00:03:24,220 --> 00:03:25,860
+Encrypted, tighter permissions,
+
+82
+00:03:26,160 --> 00:03:28,520
+every read logged, and easy to replace.
+
+83
+00:03:29,482 --> 00:03:31,782
+The config store holds only the secret's name.
+
+84
+00:03:31,902 --> 00:03:33,342
+Never the secret itself.
+
+85
+00:03:34,900 --> 00:03:36,880
+In our pipeline, the store might hold
+
+86
+00:03:36,680 --> 00:03:38,740
+the chunk size, five hundred tokens.
+
+87
+00:03:39,695 --> 00:03:40,355
+The overlap.
+
+88
+00:03:40,855 --> 00:03:41,995
+The embedding model name.
+
+89
+00:03:42,835 --> 00:03:45,395
+Retrieval's top-k, say eight.
+
+90
+00:03:45,195 --> 00:03:46,615
+The schedule for each source,
+
+91
+00:03:46,415 --> 00:03:48,435
+and whether each source is switched on.
+
+92
+00:03:49,833 --> 00:03:51,333
+And here's the real lesson.
+
+93
+00:03:52,183 --> 00:03:53,783
+Not all settings are equal.
+
+94
+00:03:55,300 --> 00:03:57,200
+Top-k is safe to change live.
+
+95
+00:03:58,079 --> 00:03:59,519
+It affects the next question,
+
+96
+00:03:59,579 --> 00:04:01,199
+and you can undo it in a minute.
+
+97
+00:04:02,767 --> 00:04:04,107
+The model name is not.
+
+98
+00:04:05,064 --> 00:04:06,484
+The vector index holds
+
+99
+00:04:06,284 --> 00:04:07,944
+vectors made by one model.
+
+100
+00:04:08,683 --> 00:04:10,763
+Embed the questions with a different model,
+
+101
+00:04:11,043 --> 00:04:12,183
+and they match badly.
+
+102
+00:04:13,070 --> 00:04:15,130
+So that key changes only together
+
+103
+00:04:14,930 --> 00:04:16,630
+with a planned full re-index.
+
+104
+00:04:17,820 --> 00:04:19,900
+The store should refuse a casual edit.
+
+105
+00:04:21,300 --> 00:04:23,240
+Chunk size sits in between.
+
+106
+00:04:24,239 --> 00:04:26,799
+Safe to change, but old and new chunks
+
+107
+00:04:26,599 --> 00:04:29,099
+differ until the next full re-index.
+
+108
+00:04:30,336 --> 00:04:32,556
+So write down when that happens.
+
+109
+00:04:34,133 --> 00:04:34,973
+Two more habits.
+
+110
+00:04:35,373 --> 00:04:36,793
+Every service logs which
+
+111
+00:04:36,593 --> 00:04:38,313
+configuration version it's running.
+
+112
+00:04:39,206 --> 00:04:40,646
+So a dashboard can show that
+
+113
+00:04:40,446 --> 00:04:42,866
+retrieval is on version forty-one,
+
+114
+00:04:42,666 --> 00:04:44,406
+but the chunker is still on forty.
+
+115
+00:04:45,182 --> 00:04:46,642
+And if the store can't be reached,
+
+116
+00:04:46,782 --> 00:04:48,022
+services carry on
+
+117
+00:04:47,822 --> 00:04:49,462
+with the last version they read,
+
+118
+00:04:49,262 --> 00:04:50,462
+and raise an alert.
+
+119
+00:04:51,933 --> 00:04:54,353
+And a risky change goes to the test copy first,
+
+120
+00:04:54,413 --> 00:04:55,573
+or to one source first.
+
+121
+00:04:56,459 --> 00:04:57,559
+Watch it for a day.
+
+122
+00:04:58,393 --> 00:04:59,673
+Then roll it out everywhere.
+
+123
+00:05:00,586 --> 00:05:02,266
+It's the same care a release gets,
+
+124
+00:05:02,426 --> 00:05:04,746
+just faster, and with a one-step way back.
+
+125
+00:05:06,233 --> 00:05:07,553
+For your design document,
+
+126
+00:05:07,753 --> 00:05:10,033
+list every setting the pipeline depends on.
+
+127
+00:05:10,804 --> 00:05:13,444
+Its value, where it lives today, who reads it.
+
+128
+00:05:14,125 --> 00:05:15,565
+And give each one a label.
+
+129
+00:05:16,390 --> 00:05:17,810
+Safe to change live.
+
+130
+00:05:18,230 --> 00:05:19,550
+Change only with a plan.
+
+131
+00:05:19,350 --> 00:05:20,530
+Or secret.
+
+132
+00:05:22,000 --> 00:05:22,620
+Next:
+
+133
+00:05:22,900 --> 00:05:24,880
+a question about machines rather than settings.
+
+134
+00:05:25,857 --> 00:05:27,077
+When should several small
+
+135
+00:05:26,877 --> 00:05:28,317
+jobs share one computer,
+
+136
+00:05:28,657 --> 00:05:30,477
+and when does each deserve its own?
+

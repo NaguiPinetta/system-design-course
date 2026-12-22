@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu; MARK.T = T;
+// Scene s05: what a retry is. A caller (laptop) and a service (server): the call fails (cross), the caller tries
+// again (loop arrow) and the second try works (tick). Failures are brief. Then Lesson 1.3's line: a 500 error or
+// "too many requests" means try again later (hourglass, loop); a 400 error means fix the request (page, pencil).
+const F = SC.fader(), PA = F.group(A('In') - 0.3);
+DRAW.title('retry storm', 0.15, { size: 64, y: 56 });
+// phase A: one call, one retry
+const scr = DRAW.laptop(200, 330, 260, 170, 1.0, PA.o({ w: 6 }));
+PA.text('caller', 330, 560, 1.4, { align: 'center', size: 42 });
+DRAW.server(1400, 320, 280, 190, 1.8, PA.o({ w: 7 }));
+PA.text('service', 1540, 560, 2.2, { align: 'center', size: 42 });
+const tr = A('trying');
+WB.arrow(500, 380, 1370, 380, tr - 0.1, 0.6, PA.o({ w: 5 }));
+DRAW.cross(940, 380, 30, A('failed') - 0.1, PA.o({ w: 8, color: 'var(--accent)' }));
+const ag = A('again.', 0);
+SC.loop(330, 260, 40, ag - 0.2, PA.o({ w: 5 }));
+const gd = A('good.');
+DRAW.tick(560, 230, gd - 0.1, PA.o({ w: 8 }));
+PA.text('good', 620, 210, gd, { size: 44 });
+// brief failure: a short tint on the service, a small clock
+const br = A('brief,');
+DRAW.clock(1760, 250, 40, br - 0.3, PA.o({ w: 5 }));
+PA.text('brief', 1760, 140, br, { align: 'center', size: 40, color: mu });
+const sc = A('second');
+WB.arrow(500, 460, 1370, 460, sc - 0.1, 0.6, PA.o({ w: 5 }));
+DRAW.tick(1712, 470, A('works.') - 0.2, PA.o({ w: 8 }));
+PA.text('second try', 940, 540, sc + 0.2, { align: 'center', size: 40, color: mu });
+const flash = SC.glow(1392, 312, 296, 206, PA.g);
+// phase B: lesson 1.3's line
+const PB = F.group();
+const ls = A('lesson');
+PB.text('lesson 1.3', 960, 160, ls - 0.1, { align: 'center', size: 50, color: mu });
+const dl = A('drew');
+WB.line(960, 250, 960, 840, dl - 0.1, 0.6, PB.o({ w: 6 }));
+const fv = A('five');
+PB.text('500 error', 500, 260, fv - 0.1, { align: 'center', size: 56 });
+const tm = A('too many');
+PB.text('“too many requests”', 500, 350, tm - 0.1, { align: 'center', size: 44, color: mu });
+const later = A('try again');
+const sand = SC.hourglass(360, 610, 90, later - 0.4, PB.o({ w: 6 }));
+SC.loop(600, 610, 60, later - 0.1, PB.o({ w: 6, head: 22 }));
+PB.text('try again later', 500, 740, A('later.') - 0.3, { align: 'center', size: 50, cls: 'accent' });
+const fr = A('four');
+PB.text('400 error', 1420, 260, fr - 0.1, { align: 'center', size: 56 });
+const fx = A('fix');
+DRAW.doc(1250, 450, 170, 220, fx - 0.4, PB.o({ w: 6 }));
+WB.poly([[1610, 470], [1640, 490], [1520, 670], [1486, 690], [1490, 650], [1610, 470]], fx + 0.1, 0.6, PB.o({ w: 5, amp: 0.5 })); WB.line(1490, 650, 1520, 670, fx + 0.6, 0.1, PB.o({ w: 4 }));
+PB.text('fix the request', 1420, 740, fx + 0.1, { align: 'center', size: 50 });
+MARK.hl(1150, 420, 540, 400, A('request.') - 0.2, { hold: 1.2, opacity: 0.25, parent: PB.g });
+const tok = SC.token(PA.g, 1.2), tok2 = SC.token(PA.g, 1.2);
+const MK = WB.group();   // real-voice hold fixes: short tints on the named thing
+MARK.hl(700, 140, 520, 130, A('lesson', 26) + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(880, 250, 160, 600, A('line.', 34) - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(260, 330, 480, 90, A('many', 40) - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(220, 480, 560, 330, A('often', 43) + 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const p1 = prog(t, tr, 1.0, 'inOutQuad'); SC.place(tok, 520 + (920 - 520) * p1, 340, p1 > 0 && t < A('failed') + 0.4 ? 1 : 0);
+  const p2 = prog(t, sc, 1.2, 'inOutQuad'); SC.place(tok2, 520 + (1340 - 520) * p2, 420, p2 > 0 && p2 < 1 ? 1 : 0);
+  flash.style.opacity = 0.35 * prog(t, br - 0.3, 0.3) * (1 - prog(t, br + 1.0, 0.4));
+  sand(t, prog(t, later, 4, 'linear'));
+}});
+</script></body></html>

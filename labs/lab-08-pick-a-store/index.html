@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 8 · Pick a store</title>
+<style>
+  :root {
+    --paper: #f5f5f5; --panel: #ffffff; --ink: #2d3142; --muted: #4f5d75; --soft: #8b93a7;
+    --rule: rgba(45,49,66,0.14); --accent: #eb6c36; --accent-tint: rgba(235,108,54,0.10);
+    --good: #2f7d5b; --good-tint: rgba(47,125,91,0.10); --ok-tint: rgba(79,93,117,0.10);
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); }
+  body { font-family: var(--sans); color: var(--ink); line-height: 1.4; }
+  header { padding: 20px 16px 12px; border-bottom: 1px solid var(--rule); max-width: 1180px; margin: 0 auto; }
+  .eyebrow { font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 900px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 12px 16px 40px; }
+  h2 { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; }
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 8px 0; border-bottom: 1px solid var(--rule);
+         display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  #status { font: 12px var(--mono); color: var(--muted); flex: 1 1 220px; min-width: 0; }
+  button { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--rule);
+           background: var(--panel); color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button[hidden] { display: none; }
+  #tray { display: flex; flex-wrap: wrap; gap: 8px; min-height: 56px; padding: 10px; border: 1px dashed var(--rule);
+          border-radius: 8px; background: var(--panel); }
+  #tray.target { border-color: var(--accent); background: var(--accent-tint); }
+  #tray .empty { font-size: 13px; color: var(--soft); align-self: center; }
+  .card { background: var(--panel); border: 1px solid var(--soft); border-radius: 8px; padding: 8px 10px; cursor: grab;
+          touch-action: pan-y; user-select: none; -webkit-user-select: none; flex: 1 1 230px; max-width: 100%; min-width: 0; }
+  .card .name { font-weight: 600; font-size: 14px; }
+  .card .hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-tint); background: #fffaf7; }
+  .card .why { display: none; margin-top: 6px; }
+  .bin .card .why { display: block; }
+  .card textarea { width: 100%; font: 12px var(--sans); padding: 5px 6px; border: 1px solid var(--rule); border-radius: 5px;
+                   background: var(--paper); color: var(--ink); resize: vertical; min-height: 34px; }
+  .card label { font: 11px var(--mono); color: var(--muted); display: block; margin-bottom: 2px; }
+  .verdict { display: none; font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; margin-top: 6px;
+             padding: 2px 6px; border-radius: 4px; width: fit-content; }
+  .shown .verdict { display: block; }
+  .v-best { color: var(--good); background: var(--good-tint); }
+  .v-ok { color: var(--muted); background: var(--ok-tint); }
+  .v-bad { color: var(--accent); background: var(--accent-tint); }
+  #bins { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .bin { border: 1px solid var(--rule); border-radius: 10px; background: rgba(45,49,66,0.04); padding: 10px; min-height: 110px;
+         display: flex; flex-direction: column; gap: 8px; cursor: pointer; min-width: 0; }
+  .bin .bh { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+  .bin .bn { font-weight: 600; font-size: 14px; }
+  .bin .bd { font: 11px var(--mono); color: var(--muted); }
+  .bin .count { font: 11px var(--mono); color: var(--soft); white-space: nowrap; }
+  .bin.target { border-color: var(--accent); border-style: dashed; background: var(--accent-tint); }
+  .bin.over, #tray.over { box-shadow: 0 0 0 2px var(--accent); }
+  .bin .card { flex: 0 0 auto; }
+  .ghost { position: fixed; pointer-events: none; z-index: 50; opacity: .92; box-shadow: 0 6px 18px rgba(45,49,66,.25);
+           width: 240px; transform: rotate(-1.5deg); }
+  #answer { display: none; margin-top: 18px; border-top: 1px solid var(--rule); padding-top: 12px; }
+  #answer.show { display: block; }
+  #answer h3 { font-size: 16px; margin-bottom: 6px; }
+  #answer .intro { font-size: 14px; color: var(--muted); max-width: 900px; margin-bottom: 10px; }
+  .res { background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--soft); border-radius: 8px;
+         padding: 10px 12px; margin-bottom: 8px; font-size: 14px; }
+  .res.best { border-left-color: var(--good); }
+  .res.bad { border-left-color: var(--accent); }
+  .res .rt { font-weight: 600; }
+  .res .meta { font: 12px var(--mono); color: var(--muted); margin: 2px 0 4px; }
+  #summary { font-size: 14px; margin-bottom: 10px; }
+  textarea#out { display: none; width: 100%; height: 200px; font: 12px var(--mono); padding: 8px; border: 1px solid var(--rule);
+                 border-radius: 6px; margin-top: 10px; background: var(--panel); color: var(--ink); }
+  @media (max-width: 560px) { #bins { grid-template-columns: 1fr; } .bin { min-height: 64px; } .card { flex-basis: 100%; } h1 { font-size: 19px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Lab 8 · Module 5 · Matching exercise</div>
+  <h1>Pick a store for each piece of our data</h1>
+  <p>Nine kinds of data from a generic knowledge pipeline, eight kinds of store. Tap a card, then tap a store (or drag a card onto a store). Write why in the box, then compare with the worked answer. More than one answer can be fine. Numbers are examples from the estimation sheet.</p>
+</header>
+<main>
+  <div class="bar">
+    <div id="status" aria-live="polite">Tap a card to pick it up.</div>
+    <button id="bTray" hidden>Back to the tray</button>
+    <button class="primary" id="bAnswer">Show worked answer</button>
+    <button id="bCopy">Copy as text</button>
+    <button id="bReset">Start again</button>
+  </div>
+  <h2>Data to place</h2>
+  <div id="tray" aria-label="Cards not yet placed"></div>
+  <h2>Stores</h2>
+  <div id="bins"></div>
+  <textarea id="out" readonly aria-label="Placement as text"></textarea>
+  <section id="answer" aria-live="polite">
+    <h3>Worked answer</h3>
+    <p class="intro">Best fit is the usual choice for a pipeline of the example size. Also fine means a reasonable alternative, often a good one if the team already runs that store. Rethink means a question from Lesson 5.9 (access pattern, consistency, size or query shape) points elsewhere.</p>
+    <div id="summary"></div>
+    <div id="results"></div>
+  </section>
+</main>
+<script>
+(() => {
+  const BINS = [
+    ['object', 'Object storage', 'files by name, cheap, durable'],
+    ['relational', 'Relational database', 'tables, joins, transactions'],
+    ['document', 'Document store', 'whole records with nested parts'],
+    ['kv', 'Key-value store', 'get by key, fast, with expiry'],
+    ['vector', 'Vector index', 'nearest by meaning'],
+    ['search', 'Search index', 'best match for words'],
+    ['queue', 'Queue', 'hands out work, one taker each'],
+    ['widecol', 'Wide-column or log store', 'huge streams, read by key and time'],
+  ];
+  const BIN_NAME = Object.fromEntries(BINS.map(b => [b[0], b[1]]));
+  const CARDS = [
+    { id: 'files', name: 'Source files', hint: 'Originals as fetched: pages, PDFs, slides. Tens to hundreds of GB. Written once per version, read whole when re-cleaning.',
+      best: ['object'], ok: [],
+      why: 'Large files of any type, written once and read whole by name: exactly what object storage does, cheaply and durably. Keep versions so you can re-clean without fetching again. Databases are a costly, awkward home for large files.' },
+    { id: 'clean', name: 'Cleaned text', hint: 'Plain text, one per document version, a few GB. Read whole when you re-chunk.',
+      best: ['object'], ok: ['document'],
+      why: 'Read whole, by document, only when you re-chunk: object storage is the cheapest home. A document store also works if you want to query fields of the cleaned text.' },
+    { id: 'chunks', name: 'Chunks (text)', hint: '400,000 passages, about 0.64 GB. Found by exact words; fetched by id for the answer step.',
+      best: ['search'], ok: ['vector', 'document', 'relational'],
+      why: 'Keyword search needs the chunk text in a search index (Lesson 5.8). A copy usually also sits next to the vectors, or in a document or relational store, so the answer step can fetch it by id. Whichever you choose, deletes and permission filters must reach every copy.' },
+    { id: 'emb', name: 'Embeddings', hint: '400,000 vectors of 1,024 numbers, about 1.6 GB. Searched by meaning, filtered by permission.',
+      best: ['vector'], ok: ['relational'],
+      why: 'Only a vector index searches by meaning at speed, with a permission filter during the search (Lesson 5.7). At small scale, a relational database with a vector extension is acceptable and saves running another system. Store the model version with every vector.' },
+    { id: 'meta', name: 'Document metadata and permissions', hint: 'Owner, date, source, who may see it. Small. Used as a filter on every question; an old value is a leak.',
+      best: ['relational'], ok: ['document'],
+      why: 'Needs strong consistency and transactions, because an old permission is a leak, and joins between documents and groups. A document store with strong consistency can work if the relationships are simple.' },
+    { id: 'proc', name: 'Processing records', hint: 'What ran on each document, when, with which version, and the result. Updated per stage; read by document and by status.',
+      best: ['relational'], ok: ['document', 'kv'],
+      why: 'Updated per document and stage, and read by status ("what failed last night?"), ideally in the same transaction as the metadata. A document or key-value store keyed by document id is fine if you only ever look up by id.' },
+    { id: 'jobs', name: 'Job queue', hint: 'Work waiting: fetch, clean, chunk, embed, delete. Bursty. Each job should be taken by one worker.',
+      best: ['queue'], ok: ['relational'],
+      why: 'A queue hands each job to one worker, retries failures and absorbs bursts (Module 7). At low volume, a table with a status column in the existing relational database is acceptable and avoids another system.' },
+    { id: 'logs', name: 'Question and answer logs', hint: 'About 6,000 a day, 2 million rows a year. Appended; read by time and by person. Contains personal data.',
+      best: ['relational', 'widecol'], ok: ['object', 'document'],
+      why: 'Appended once, read by time and by person. At the example size a relational table is enough; a wide-column or log store fits when the volume grows a lot (Lesson 5.6). Daily files in object storage are fine as an archive. Set a retention and deletion rule: it holds personal data.' },
+    { id: 'cache', name: 'Cache of answers', hint: 'Recent answers kept for reuse. Small. Get by key; must expire; must respect who is asking.',
+      best: ['kv'], ok: [],
+      why: 'Get by key, very fast, with expiry: a key-value store. The key must include the asker\'s permission groups, or one person\'s answer can reach another (Module 6). A durable database is slower and does not expire entries on its own.' },
+  ];
+  const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
+
+  const $ = (id) => document.getElementById(id);
+  const tray = $('tray'), binsEl = $('bins'), status = $('status');
+  let place = {}, reasons = {}, selected = null, shown = false, justDragged = false;
+  const say = (t) => { status.textContent = t; };
+
+  // build bins
+  BINS.forEach(([id, name, desc]) => {
+    const b = document.createElement('div');
+    b.className = 'bin'; b.dataset.bin = id; b.setAttribute('role', 'button'); b.tabIndex = 0;
+    b.setAttribute('aria-label', name + ': ' + desc);
+    b.innerHTML = '<div class="bh"><div><div class="bn"></div><div class="bd"></div></div><span class="count"></span></div><div class="slot"></div>';
+    b.querySelector('.bn').textContent = name; b.querySelector('.bd').textContent = desc;
+    b.addEventListener('click', (e) => { if (e.target.closest('.card')) return; dropOn(id); });
+    b.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); dropOn(id); } });
+    binsEl.appendChild(b);
+  });
+  tray.addEventListener('click', (e) => { if (e.target.closest('.card')) return; if (selected) dropOn(null); });
+
+  // build cards
+  const cardEls = {};
+  CARDS.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'card'; el.dataset.card = c.id; el.tabIndex = 0; el.setAttribute('role', 'button');
+    el.innerHTML = '<div class="name"></div><div class="hint"></div><div class="why"><label>Why?</label><textarea rows="2" maxlength="200" placeholder="Access pattern, consistency, size or query shape"></textarea></div><div class="verdict"></div>';
+    el.querySelector('.name').textContent = c.name; el.querySelector('.hint').textContent = c.hint;
+    const ta = el.querySelector('textarea');
+    ta.setAttribute('aria-label', 'Why this store for ' + c.name);
+    ['pointerdown', 'click', 'keydown'].forEach(ev => ta.addEventListener(ev, (e) => e.stopPropagation()));
+    ta.addEventListener('input', () => { reasons[c.id] = ta.value; });
+    el.addEventListener('click', (e) => { e.stopPropagation(); if (justDragged) { justDragged = false; return; } select(c.id); });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(c.id); } });
+    el.addEventListener('pointerdown', (e) => startDrag(e, c.id));
+    cardEls[c.id] = el;
+  });
+
+  function select(id) {
+    selected = (selected === id) ? null : id;
+    render();
+    if (selected) say('Picked up: ' + CARD[selected].name + '. Now tap a store.');
+    else say('Put down. Tap a card to pick it up.');
+  }
+  function dropOn(binId) {
+    if (!selected) { say('Tap a card first, then a store.'); return; }
+    const id = selected;
+    if (binId) place[id] = binId; else delete place[id];
+    selected = null;
+    render();
+    say(binId ? CARD[id].name + ' → ' + BIN_NAME[binId] + '. ' + left() : CARD[id].name + ' is back in the tray.');
+  }
+  const left = () => {
+    const n = CARDS.filter(c => !place[c.id]).length;
+    return n ? n + ' card' + (n > 1 ? 's' : '') + ' left to place.' : 'All placed. Write your reasons, then press Show worked answer.';
+  };
+
+  function verdict(id) {
+    const c = CARD[id], b = place[id];
+    if (!b) return 'none';
+    if (c.best.includes(b)) return 'best';
+    if (c.ok.includes(b)) return 'ok';
+    return 'bad';
+  }
+  const VLABEL = { best: 'Best fit', ok: 'Also fine', bad: 'Rethink', none: 'Not placed' };
+
+  function render() {
+    document.body.classList.toggle('shown', shown);
+    tray.innerHTML = '';
+    binsEl.querySelectorAll('.slot').forEach(s => s.innerHTML = '');
+    CARDS.forEach(c => {
+      const el = cardEls[c.id];
+      el.classList.toggle('sel', selected === c.id);
+      el.setAttribute('aria-pressed', selected === c.id ? 'true' : 'false');
+      const v = verdict(c.id), vb = el.querySelector('.verdict');
+      vb.className = 'verdict ' + (v === 'best' ? 'v-best' : v === 'ok' ? 'v-ok' : 'v-bad');
+      vb.textContent = VLABEL[v];
+      el.querySelector('textarea').value = reasons[c.id] || '';
+      if (place[c.id]) binsEl.querySelector('[data-bin="' + place[c.id] + '"] .slot').appendChild(el);
+      else tray.appendChild(el);
+    });
+    if (!tray.children.length) { const s = document.createElement('span'); s.className = 'empty'; s.textContent = 'All cards placed. Tap a placed card to move it.'; tray.appendChild(s); }
+    binsEl.querySelectorAll('.bin').forEach(b => {
+      const n = b.querySelector('.slot').children.length;
+      b.querySelector('.count').textContent = n ? n + (n > 1 ? ' cards' : ' card') : '';
+      b.classList.toggle('target', !!selected && place[selected] !== b.dataset.bin);
+    });
+    tray.classList.toggle('target', !!selected && !!place[selected]);
+    $('bTray').hidden = !(selected && place[selected]);
+    if (shown) renderAnswer();
+  }
+
+  function renderAnswer() {
+    const counts = { best: 0, ok: 0, bad: 0, none: 0 };
+    const res = $('results'); res.innerHTML = '';
+    CARDS.forEach(c => {
+      const v = verdict(c.id); counts[v]++;
+      const d = document.createElement('div');
+      d.className = 'res ' + (v === 'best' ? 'best' : v === 'bad' || v === 'none' ? 'bad' : '');
+      const yours = place[c.id] ? BIN_NAME[place[c.id]] : 'not placed';
+      const alt = c.ok.length ? c.ok.map(b => BIN_NAME[b]).join(', ') : 'none that fit well';
+      d.innerHTML = '<div class="rt"></div><div class="meta"></div><div class="why"></div>';
+      d.querySelector('.rt').textContent = c.name + ' · ' + VLABEL[v];
+      d.querySelector('.meta').textContent = 'Yours: ' + yours + ' · Best: ' + c.best.map(b => BIN_NAME[b]).join(' or ') + ' · Also fine: ' + alt;
+      d.querySelector('.why').textContent = c.why;
+      res.appendChild(d);
+    });
+    $('summary').textContent = counts.best + ' best fit, ' + counts.ok + ' also fine, ' + counts.bad + ' to rethink' +
+      (counts.none ? ', ' + counts.none + ' not placed' : '') + '. For each rethink, ask which of the four questions you skipped.';
+  }
+
+  // drag with pointer events
+  let drag = null;
+  function startDrag(e, id) {
+    if (e.button !== undefined && e.button !== 0) return;
+    drag = { id, x: e.clientX, y: e.clientY, on: false, ghost: null, pid: e.pointerId, el: e.currentTarget };
+  }
+  function targetAt(x, y) {
+    const t = document.elementFromPoint(x, y);
+    if (!t) return undefined;
+    const b = t.closest('.bin'); if (b) return b.dataset.bin;
+    if (t.closest('#tray')) return null;
+    return undefined;
+  }
+  function clearOver() { document.querySelectorAll('.over').forEach(n => n.classList.remove('over')); }
+  window.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.hypot(dx, dy) < 8) return;
+      drag.on = true;
+      try { drag.el.setPointerCapture(drag.pid); } catch (err) {}
+      const g = drag.el.cloneNode(true); g.classList.add('ghost'); g.classList.remove('sel');
+      g.querySelector('.why').remove(); g.querySelector('.verdict').remove();
+      document.body.appendChild(g); drag.ghost = g;
+      selected = drag.id; render();
+      say('Dragging ' + CARD[drag.id].name + '. Drop it on a store.');
+    }
+    e.preventDefault();
+    if (e.clientY < 50) window.scrollBy(0, -16); else if (e.clientY > window.innerHeight - 50) window.scrollBy(0, 16);
+    drag.ghost.style.left = (e.clientX - 20) + 'px'; drag.ghost.style.top = (e.clientY - 14) + 'px';
+    clearOver();
+    const t = targetAt(e.clientX, e.clientY);
+    if (t) binsEl.querySelector('[data-bin="' + t + '"]').classList.add('over');
+    else if (t === null) tray.classList.add('over');
+  });
+  function endDrag(e, cancelled) {
+    if (!drag || e.pointerId !== drag.pid) return;
+    const d = drag; drag = null;
+    if (!d.on) return;
+    d.ghost.remove(); clearOver(); justDragged = true;
+    setTimeout(() => { justDragged = false; }, 0);
+    const t = cancelled ? undefined : targetAt(e.clientX, e.clientY);
+    if (t === undefined) { selected = null; render(); say('Not dropped on a store. Try again, or tap the card and then a store.'); }
+    else { selected = d.id; dropOn(t); }
+  }
+  window.addEventListener('pointerup', (e) => endDrag(e, false));
+  window.addEventListener('pointercancel', (e) => endDrag(e, true));
+
+  // buttons
+  $('bTray').onclick = () => dropOn(null);
+  $('bAnswer').onclick = () => {
+    shown = !shown; $('bAnswer').textContent = shown ? 'Hide worked answer' : 'Show worked answer';
+    $('answer').classList.toggle('show', shown); render();
+    if (shown) { $('answer').scrollIntoView({ behavior: 'smooth', block: 'start' }); say('Worked answer shown below. Verdicts are on each card too.'); }
+  };
+  $('bReset').onclick = () => {
+    place = {}; reasons = {}; selected = null; shown = false;
+    $('bAnswer').textContent = 'Show worked answer'; $('answer').classList.remove('show'); $('out').style.display = 'none';
+    render(); say('Started again. Tap a card to pick it up.');
+  };
+  function asText() {
+    const lines = ['Lab 8 · Pick a store: my data placement', ''];
+    CARDS.forEach(c => {
+      const v = verdict(c.id);
+      lines.push('- ' + c.name + ': ' + (place[c.id] ? BIN_NAME[place[c.id]] : 'not placed') + ' (' + VLABEL[v].toLowerCase() + ')');
+      if (reasons[c.id] && reasons[c.id].trim()) lines.push('  Why: ' + reasons[c.id].trim());
+      lines.push('  Worked answer: ' + c.best.map(b => BIN_NAME[b]).join(' or ') + (c.ok.length ? '; also fine: ' + c.ok.map(b => BIN_NAME[b]).join(', ') : '') + '. ' + c.why);
+    });
+    const used = [...new Set(Object.values(place))].map(b => BIN_NAME[b]);
+    lines.push('', 'Stores used: ' + (used.length ? used.join(', ') : 'none') + ' (' + used.length + ').');
+    return lines.join('\n');
+  }
+  $('bCopy').onclick = async () => {
+    const out = $('out'); out.value = asText(); out.style.display = 'block';
+    try { await navigator.clipboard.writeText(out.value); say('Copied. Paste it into section 6 of your design document.'); }
+    catch (err) { out.select(); say('Select the text below and copy it.'); }
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>

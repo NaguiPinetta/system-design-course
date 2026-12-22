@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: the busy database. Heading, a big cylinder in the middle. On the left what it is for (store, find,
+// protect: ticks). On the right the other work it gets asked to do (reformat text, calculate scores, a giant
+// report), each with an arrow into it. Small programs run inside it (a gear); a heavy job slides in by accident.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu;
+DRAW.title('busy database', 0.3, { size: 64, y: 40 });
+const dbt = A('database', 5) - 0.6;
+SC.db(960, 250, 340, 380, dbt, { w: 8 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(780, 200, 360, 460, A('database', 9) - 0.1, { hold: 0.9, opacity: 0.22, parent: MK });
+WB.text('its job', 330, 150, A('work') - 0.1, { align: 'center', size: 44, color: mu });
+WB.text('not its job', 1600, 150, A('Reformatting') - 0.4, { align: 'center', size: 44, color: mu });
+// what a database is for
+const Y = [270, 460, 650];
+const st = A('storing,'), fd = A('finding,'), pt = A('protecting');
+DRAW.doc(222, Y[0] - 46, 70, 90, st - 0.2, { w: 5, lines: 2 });
+WB.text('store', 330, Y[0] - 28, st, { size: 46 });
+SC.magnifier(250, Y[1] - 12, 30, fd - 0.2, { w: 6 });
+WB.text('find', 330, Y[1] - 28, fd, { size: 46 });
+SC.padlock(258, Y[2], 0.8, pt - 0.2, { w: 6 });
+WB.text('protect', 330, Y[2] - 28, pt, { size: 46 });
+const dt = A('data.');
+Y.forEach((y, k) => SC.tick(520, y - 6, dt - 0.2 + k * 0.15, { w: 7 }));
+// the other work
+const W = [[A('Reformatting') - 0.2, 'reformat text'], [A('Calculating') - 0.2, 'calculate scores'], [A('Building') - 0.2, 'giant report']];
+WB.text('Aa', 1430, Y[0] - 34, W[0][0], { align: 'center', size: 56, dur: 0.3 });
+SC.arc(1405, Y[0] + 30, 1470, Y[0] + 30, 26, W[0][0] + 0.3, 0.3, { w: 4, hl: 12 });
+const sx = 1430, sy = Y[1] - 4;
+WB.poly([...Array(10)].map((_, k) => { const a = -Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 ? 18 : 42; return [sx + Math.cos(a) * r, sy + Math.sin(a) * r]; }), W[1][0], 0.45, { w: 6, closed: true, amp: 0.4 });
+SC.docs(1372, Y[2] - 30, 56, 72, 3, W[2][0], { w: 5 });
+W.forEach(([t0, s], k) => { WB.text(s, 1500, Y[k] - 28, t0 + 0.2, { size: 42 });
+  WB.arrow(1350, Y[k] + (k - 1) * -10, 1150, 300 + k * 140, t0 + 0.5, 0.35, { w: 5, head: 18, color: mu }); });
+// small programs inside it
+const sp = A('small') - 0.2;
+const spin = SC.gear(900, 430, 46, sp, { d: 0.6 });
+// a heavy job slides in, by accident
+const KT = SC.kbToken(WB.group(), 1.0);
+const ez = A('easy') - 0.3;
+MARK.hl(800, 280, 320, 330, A('inside') - 0.1, { hold: 0.9, opacity: 0.25, parent: MK });
+const acc = A('accident.');
+WB.circle(1020, 525, 70, acc - 0.1, 0.5, { w: 6, color: 'var(--accent)', amp: 3 });
+MARK.hl(1340, Y[2] - 80, 520, 230, A('giant') - 0.1, { hold: 0.5, parent: MK });
+MARK.hl(780, 200, 360, 460, A('go.') - 0.4, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  spin(prog(t, sp + 0.5, T, 'linear') * T * 90);
+  SC.travel(KT, t, ez, ez + 1.2, [1680, 160], [1020, 535], Infinity, 1.1);
+}});
+</script></body></html>

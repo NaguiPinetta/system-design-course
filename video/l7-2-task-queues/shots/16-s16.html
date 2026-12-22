@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: one task or two. Left: one card "fetch + embed". Right: two cards, fetch then embed. With two, a failed
+// embedding retries only the embed card; the fetch stays done (tick). One task: fewer moving parts. Either is fine
+// if written down (page and pencil). Every timeout and retry number is a guess until measured: a card with "?" values
+// gets a "guess" stamp.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu;
+MARK.T = T;
+WB.line(800, 120, 800, 470, 0.3, 0.5, { w: 4, color: mu });
+const on = A('one', 0);
+WB.text('one task', 450, 90, A('fetching') - 0.4, { align: 'center', size: 52 });
+SC.ticket(220, 200, 460, 170, A('fetching') - 0.3, { w: 6, gear: true });
+WB.text('fetch + embed', 470, 255, A('fetching') + 0.2, { align: 'center', size: 46 });
+const tw = A('two', 0);
+WB.text('two tasks', 1340, 90, tw - 0.1, { align: 'center', size: 52 });
+SC.ticket(920, 200, 330, 170, tw, { w: 6, gear: true });
+WB.text('fetch', 1110, 255, tw + 0.3, { align: 'center', size: 46 });
+WB.arrow(1262, 285, 1378, 285, tw + 0.4, 0.3, { w: 5, head: 18 });
+SC.ticket(1390, 200, 330, 170, tw + 0.5, { w: 6, gear: true });
+WB.text('embed', 1580, 255, tw + 0.8, { align: 'center', size: 46 });
+// failed embedding: only embed retries
+const fa = A('failed');
+DRAW.cross(1640, 330, 24, fa - 0.1, { w: 7, color: 'var(--accent)' });
+SC.retry(1555, 430, 34, A('fetch', 18) - 0.3, { w: 5 });
+DRAW.tick(1170, 320, A('document') - 0.1, { w: 7 });
+WB.text('no new fetch', 1110, 400, A('again.') - 0.4, { align: 'center', size: 40, color: mu });
+// one task: fewer moving parts
+const fp = A('fewer');
+WB.text('fewer moving parts', 450, 400, fp - 0.1, { align: 'center', size: 42, color: mu });
+const MK = WB.group();
+MARK.hl(200, 180, 500, 280, fp - 0.2, { hold: 1.2, opacity: 0.25, parent: MK });
+// either is fine, written down
+const ei = A('Either');
+DRAW.tick(570, 120, ei, { w: 6 }); DRAW.tick(1470, 120, ei + 0.2, { w: 6 });
+const wd = A('written') - 0.3;
+DRAW.doc(260, 560, 180, 230, wd, { w: 6, lines: 4 });
+SC.pencil(470, 640, 1.0, wd + 0.4, { w: 5 });
+WB.text('written down', 350, 810, A('down.') - 0.2, { align: 'center', size: 44 });
+// every number is a guess: mark it
+const ev = A('every') - 0.2;
+SC.ticket(840, 580, 520, 230, ev, { w: 6 });
+WB.text('timeout', 890, 620, A('timeout') - 0.1, { size: 46 });
+WB.text('?', 1230, 612, A('timeout') + 0.3, { size: 56, color: mu, dur: 0.12 });
+WB.text('retries', 890, 720, A('retry') - 0.1, { size: 46 });
+WB.text('?', 1230, 712, A('retry') + 0.3, { size: 56, color: mu, dur: 0.12 });
+const gs = A('guess'), mk = A('mark');
+const stamp = WB.group();
+WB.rect(1440, 640, 280, 110, mk - 0.2, 0.4, { w: 7, color: 'var(--accent)', parent: stamp });
+const gtx = WB.text('guess', 1580, 650, gs - 0.1, { align: 'center', size: 64, cls: 'accent' });
+WB.text('until measured', 1580, 770, A('measure,') - 0.2, { align: 'center', size: 40, color: mu });
+// hold fixes (real-voice build): short tints on the thing the voice names, so the board keeps moving
+const MK2 = WB.group();
+[
+  [910, 190, 830, 200, A('tasks', 13)],
+  [1380, 190, 350, 200, A('failed', 16)],
+  [910, 190, 350, 200, A('fetch', 19)],
+  [980, 390, 260, 70, A('over', 23)]
+].forEach(([x, y, w, h, t0]) => MARK.hl(x, y, w, h, t0, { hold: 0.6, opacity: 0.3, parent: MK2 }));
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  stamp.setAttribute('transform', 'rotate(-8 1580 695)'); gtx.style.rotate = '-8deg'; }});
+</script></body></html>

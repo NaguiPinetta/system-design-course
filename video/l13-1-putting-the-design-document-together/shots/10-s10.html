@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: section five, design: the diagrams (the course pipeline strip) plus short notes on the front door, the
+// stores and the queues. Section six, deep dives: rings on the two or three riskiest parts, and the data placement
+// list, caching policy and job cards for them.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(1010);
+const T = NARR.words('s10').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+// section tag at the bottom left: a small page with the section number and name
+const st = 0.2;
+DRAW.doc(80, 620, 230, 220, st, { w: 6, lines: 0 });
+const S5 = F.group(A('Section', 5) - 0.4, 0, 0.4);
+S5.text('5', 195, 650, A('five,') - 0.2, { align: 'center', size: 72, cls: 'accent' });
+S5.text('design', 195, 760, A('design,') - 0.1, { align: 'center', size: 42 });
+const S6 = F.group(Infinity);
+S6.text('6', 195, 650, A('six,') - 0.2, { align: 'center', size: 72, cls: 'accent' });
+S6.text('deep dives', 195, 764, A('deep') - 0.1, { align: 'center', size: 36 });
+// the diagram: the pipeline strip
+const n = ['docLabel', 'qLabel', 'sources', 'collect', 'clean', 'chunk', 'embed', 'index', 'vec', 'retrieve', 'ask', 'answer', 'ret'];
+const S = STRIP.make(Object.fromEntries(n.map((k, i) => [k, A('holds') - 0.6 + i * 0.1])), { d: 0.45 });
+// short notes: front door, stores, queues
+const NT = F.group(A('Section', 5) - 0.4);
+const NX = [420, 900, 1380], NW = 400, NY = 640, NH = 200;
+const nts = [['front door', A('front') - 0.3], ['stores', A('stores') - 0.3], ['queues', A('queues.') - 0.3]];
+nts.forEach(([s, t0], i) => { WB.rect(NX[i], NY, NW, NH, t0, 0.4, NT.o({ w: 5 }));
+  NT.text(s, NX[i] + 250, NY + 40, t0 + 0.3, { align: 'center', size: 44 });
+  L.scribble(NX[i] + 160, NY + 140, 180, t0 + 0.6, NT.o({ w: 4 })); });
+L.door(NX[0] + 40, NY + 40, 70, 120, nts[0][1] + 0.1, NT.o({ w: 5 }));
+DRAW.db(NX[1] + 80, NY + 60, 70, 80, nts[1][1] + 0.1, NT.o({ w: 5 }));
+L.tube(NX[2] + 24, NY + 70, 120, 60, nts[2][1] + 0.1, NT.o({ w: 5 }));
+// deep dives: the riskiest parts ringed
+const rk = A('riskiest') - 0.2, R = STRIP.RECT;
+const ring = (r, t0, o = {}) => WB.circle(r.x + r.w / 2, r.y + r.h / 2, r.w / 2 + 34, t0, 0.5, { ry: r.h / 2 + 30, w: 7, amp: 4, ...o });
+ring(R.index, A('two') - 0.1, { color: ac });
+ring(R.retrieve, A('three') - 0.1);
+const rc = R.embed; SC.dashRect(rc.x - 20, rc.y - 20, rc.w + 40, rc.h + 40, rk, 0.5, { w: 4, color: mu });
+// kit pieces for them
+const ks = [['placement', 'data placement', A('data') - 0.3], ['caching', 'caching policy', A('caching') - 0.3], ['job', 'job cards', A('job') - 0.3]];
+ks.forEach(([k, s, t0], i) => L.kit(NX[i] + 60, NY - 10, k, s, t0, { w: 280, h: 160, size: 40 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(60, 60, 1800, 330, A('diagrams,') + 1.0, { hold: 0.4, opacity: 0.12, parent: MK });
+MARK.hl(NX[2] + 50, NY - 20, 300, 180, A('them.') - 0.1, { hold: 0.5, opacity: 0.5, parent: MK });
+MARK.hl(260, 180, 900, 150, A('deep') + 0.3, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1160, 120, 540, 260, A('parts,') + 0.3, { hold: 0.5, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  S6.g.style.opacity = prog(t, A('six,') - 0.3, 0.3); S6.els.forEach((e) => (e.style.opacity = S6.g.style.opacity)); }});
+</script></body></html>

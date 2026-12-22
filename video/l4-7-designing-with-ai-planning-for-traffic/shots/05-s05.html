@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = S.mu, F = S.fader();
+// Scene s05: what you ask for back: the traffic checklist's sections, each number traced to an input or tagged
+// as an assumption; and one rule: a technique only with the problem in our numbers it solves.
+const G = F.group();
+S.robot(1690, 150, 0.7, 0.2, { parent: G.g });
+// the checklist's sections, back from the assistant
+const tc = A('traffic') - 0.3;
+DRAW.doc(760, 120, 520, 500, tc, { parent: G.g, lines: 0, w: 6 });
+G.text('traffic checklist', 960, 140, A("checklist's") - 0.1, { align: 'center', size: 46 });
+const RY = [260, 350, 440, 530], sc = A('sections') - 0.2;
+RY.forEach((y, k) => { WB.rect(800, y - 26, 52, 52, sc + k * 0.2, 0.25, G.o({ w: 5 })); S.talk(880, y, k % 2 ? 300 : 340, sc + 0.15 + k * 0.2, { parent: G.g, w: 5 }); });
+WB.arrow(1580, 330, 1300, 330, A('back,') - 0.3, 0.4, G.o({ w: 8, head: 26 }));
+// every number traced to an input
+const nb = A('number') - 0.2;
+G.text('#', 826, RY[0] - 30, nb, { align: 'center', size: 50, dur: 0.15 });
+const ip = A('input') - 0.3;
+WB.rect(130, 170, 300, 130, ip - 0.2, 0.4, G.o({ w: 5 }));
+G.text('input', 280, 205, ip, { align: 'center', size: 48 });
+S.dashLine(790, RY[0], 450, 236, A('traced') - 0.2, 0.6, G.o({ w: 4, color: mu }));
+WB.poly([[466, 226], [446, 236], [466, 248]], A('traced') + 0.4, 0.15, G.o({ w: 4, color: mu }));
+// or labelled as an assumption
+const as = A('labelled') - 0.2;
+G.text('#', 826, RY[1] - 30, as, { align: 'center', size: 50, dur: 0.15 });
+S.tag(130, 400, 340, 74, A('assumption.') - 0.4, G.o({ w: 5 }));
+G.text('assumption', 310, 372, A('assumption.') - 0.1, { align: 'center', size: 44 });
+S.dashLine(790, RY[1], 486, 400, A('assumption.') + 0.3, 0.5, G.o({ w: 4, color: mu }));
+// one rule: no technique without the problem in our numbers it solves
+const R = F.group();
+const ru = A('rule:') - 0.2;
+WB.line(120, 680, 1800, 680, ru - 0.4, 0.6, R.o({ w: 4, color: mu }));
+R.text('one rule', 130, 730, ru, { size: 52, color: mu });
+const tq = A('technique') - 0.2;
+const c1 = S.chip(420, 770, 'technique', tq, R.o({ size: 50, w: 5 })); R.k(c1.el);
+WB.arrow(420 + c1.w + 20, 770, 420 + c1.w + 160, 770, A('without') - 0.1, 0.4, R.o({ w: 7, head: 22 }));
+const pb = A('problem') - 0.2;
+const c2 = S.chip(420 + c1.w + 180, 770, 'the problem in our numbers', pb, R.o({ size: 50, w: 5, fill: 0.25 })); R.k(c2.el);
+S.tick(420 + c1.w + 180 + c2.w + 40, 770, A('solves.'), R.o({ w: 9, s: 1.2, color: 'var(--accent)' }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(400, 710, c1.w + 60, 120, A('solves.') + 0.8, { hold: 0.9, opacity: 0.3, parent: MK });
+// hold fixes (real voice): short tints on what is being said
+MARK.hl(110, 150, 700, 170, A('input') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(110, 330, 700, 170, A('assumption.') - 0.3, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: on a diagram. app -> service with a little switch symbol on the arrow (a magnifier finds it), a note
+// hanging from the arrow with the settings, and a second, dashed path from the app to a fallback.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(1212);
+const T = NARR.words('s12').duration, mu = S12.mu, ac = 'var(--accent)';
+S10.strip(0.1, 4, { hiAt: A('diagram,') - 0.2 });
+const Y = 330;
+DRAW.box(160, 265, 280, 130, 'app', 0.5, { w: 6, size: 46 });
+WB.line(446, Y, 712, Y, 0.9, 0.4, { w: 5 });
+const S = S12.sw(760, Y, 80, A('switch') - 0.3, { stub: 0, w: 5 });
+WB.arrow(808, Y, 1340, Y, 1.1, 0.5, { w: 5, head: 18 });
+DRAW.cloud(1560, Y - 8, 1.2, { r: 1.9, w: 7 });
+WB.text('service', 1560, Y + 56, 1.5, { align: 'center', size: 42 });
+// the magnifier finds the switch
+const MG1 = S10.magnifier(A('look') - 0.2, { r: 72 });
+// the note on the arrow
+const nt = A('note') - 0.2;
+SC.dashLine(1000, Y + 8, 1000, 446, nt, 0.3, { w: 4, color: mu });
+WB.rect(560, 450, 700, 250, nt + 0.2, 0.6, { w: 5 });
+WB.fill(564, 454, 692, 242, nt + 0.6, 0.5, 'var(--tint)', { opacity: 0.15 });
+WB.text('opens at 50% failures over 20 s', 600, 474, A('opens') - 0.1, { size: 42, cps: 12 });
+WB.text('open 10 s', 600, 548, A('open', 25) - 0.1, { size: 42 });
+WB.text('3 trial calls', 600, 622, A('three') - 0.1, { size: 42 });
+// the second, dashed path to a fallback
+const fb = A('fallback.');
+SC.dashArrow(300, 402, 300, 716, A('dashed') - 0.2, 0.7, { w: 5, head: 16 });
+WB.rect(160, 722, 280, 110, fb - 0.3, 0.45, { w: 6, color: ac });
+WB.text('fallback', 300, 748, fb - 0.1, { align: 'center', size: 44, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(560, 450, 700, 250, A('ten') - 0.1, { hold: 0.6, opacity: 0.37, parent: MK });
+MARK.hl(560, 450, 700, 250, A('calls.') + 0.4, { hold: 0.7, opacity: 0.25, parent: MK });
+MARK.hl(150, 400, 300, 440, fb + 0.5, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const lk = A('look');
+  SC.track(MG1, [[lk - 0.2, 600, 230, 0], [lk, 600, 230, 1], [lk + 0.8, 760, Y - 6, 1], [A('note') - 0.2, 760, Y - 6, 1], [A('note') + 0.3, 760, Y - 6, 0]], t);
+  S.set(-30 * Math.sin(Math.PI * prog(t, A('symbol,') , 0.7, 'linear')));
+}});
+</script></body></html>

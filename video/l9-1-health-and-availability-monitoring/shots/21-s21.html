@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21: available is not useful. Questions go into the pipeline, answers come straight back, all of them
+// "I couldn't find anything". A gauge says fully up; useful gets a cross. The check must look at the answer
+// (a magnifier on it), not only at the arrow that came back.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = SC.mu;
+// one more thing: the pipeline
+DRAW.box(640, 360, 360, 170, 'pipeline', 0.3, { w: 7, size: 52 });
+// availability isn't usefulness
+const av = A('Availability'), us = A('usefulness.');
+WB.text('available', 720, 70, av - 0.1, { align: 'center', size: 64, cps: 18 });
+WB.text('≠', 960, 66, us - 0.3, { align: 'center', size: 72, cls: 'accent', dur: 0.15 });
+WB.text('useful', 1160, 70, us - 0.1, { align: 'center', size: 64, cps: 18 });
+// questions in
+const pi = A('pipeline'), eq = A('every'), ins = A('instantly');
+const QS = [0, 1, 2].map(() => WB.text('?', 0, 0, eq - 0.3, { size: 64, dur: 0.05 }));
+WB.arrow(420, 445, 630, 445, pi - 0.1, 0.4, { w: 6, head: 22 });
+DRAW.person(300, 560, A('One', 0) - 0.2, { s: 0.9, w: 7 });
+// answered instantly: a lightning bolt, arrows out to three answers
+WB.poly([[840, 220], [800, 300], [850, 300], [810, 350]], ins - 0.2, 0.35, { w: 7, amp: 0.5 });
+const BY = [250, 420, 590];
+BY.forEach((y, k) => WB.arrow(1010, 445, 1180, y + 45, ins + 0.1 + k * 0.1, 0.3, { w: 5, head: 18 }));
+// "I couldn't find anything"
+const ic = A('“I');
+BY.forEach((y, k) => { SC.bubble(1190, y, 620, 90, ic - 0.3 + k * 0.25, { w: 5 });
+  WB.text('I couldn’t find anything', 1500, y + 18, ic - 0.1 + k * 0.25, { align: 'center', size: 42, cps: 30 }); });
+// fully up: a gauge with its needle all the way
+const fu = A('fully');
+const ND = DRAW.gauge(820, 800, 110, fu - 0.8, { w: 7 });
+WB.text('up', 1010, 720, fu + 0.1, { align: 'center', size: 52 });
+SC.tick(1050, 760, A('up,') + 0.1, { w: 8 });
+// completely useless
+const ul = A('useless.');
+WB.text('useful?', 1400, 760, A('completely') - 0.1, { align: 'center', size: 52 });
+SC.cross(1540, 795, 26, ul, { w: 8 });
+// look at the answer, not just that one came back
+SC.robot(1740, 870, A('health') - 0.2, { s: 0.6, w: 5 });
+const lk = A('look'), an = A('answer,'), cb = A('came');
+SC.magnifier(1500, 460, 80, lk - 0.3, { w: 8 });
+const lg = SC.glow(1194, 424, 612, 82);
+WB.text('came back', 800, 556, A('fact') - 0.2, { align: 'center', size: 40, color: mu });
+SC.tick(900, 590, cb + 0.3, { w: 6, s: 0.8, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1000, 220, 820, 470, A('back.') + 0.2, { hold: 0.5, opacity: 0.13, parent: MK });
+MARK.hl(600, 30, 720, 170, A("isn't", 4) + 0.0, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(160, 380, 300, 380, A('usefulness.', 5) + 0.6, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(580, 320, 460, 250, A('pipeline', 7) + 0.3, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(700, 170, 300, 380, A('question', 11) + 0.5, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(660, 650, 480, 230, A('up,', 20) + 0.3, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(1220, 650, 500, 230, A('completely', 22) + 0.4, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(1180, 230, 640, 470, A('useless.', 23) + 0.8, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(1180, 390, 640, 190, A('answer,', 32) + 0.3, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  QS.forEach((q, k) => { const t0 = eq - 0.3 + k * 0.35, p = prog(t, t0, 0.7, 'inOutQuad');
+    q.style.left = (200 + 440 * p) + 'px'; q.style.top = (330 + 40 * k) + 'px'; q.style.opacity = p > 0 && p < 1 ? 1 : 0; });
+  const ang = 130 * prog(t, fu - 0.1, 0.8, 'outBack');
+  ND.setAttribute('transform', `rotate(${ang.toFixed(1)} 820 800)`);
+  lg.style.opacity = 0.4 * prog(t, an - 0.3, 0.4) * (1 - 0.5 * prog(t, cb - 0.4, 0.4));
+}});
+</script></body></html>

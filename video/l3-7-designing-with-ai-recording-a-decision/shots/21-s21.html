@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = S.mu, F = S.fader();
+// Scene s21: one more trick: once the record is written, ask the assistant to argue for the option you
+// rejected, as strongly as it can. If it finds a cost the record doesn't mention, add it.
+const G = F.group();
+G.text('one more trick', 560, 70, A('One') - 0.1, { align: 'center', size: 58, cps: 20 });
+// the record, written
+const rw = A('record') - 0.3;
+DRAW.doc(1150, 130, 640, 720, rw, { parent: G.g, lines: 0 });
+G.text('decision record', 1420, 150, rw + 0.4, { align: 'center', size: 44 });
+[260, 340, 420, 500, 580].forEach((y, k) => S.talk(1210, y, 440 - (k % 2) * 110, rw + 0.6 + k * 0.2, { parent: G.g, w: 5 }));
+// the options: one chosen, one rejected
+const c1 = S.chip(110, 250, 'A P', A('written,') - 0.2, G.o({ size: 54, w: 5 })); G.k(c1.el);
+S.tick(110 + c1.w + 20, 250, A('written,') + 0.3, G.o({ w: 7 }));
+const c2 = S.chip(110, 400, 'C P', A('option') - 0.3, G.o({ size: 54, w: 5, color: mu })); G.k(c2.el);
+DRAW.cross(110 + c2.w + 44, 400, 26, A('rejected,') - 0.1, G.o({ w: 7 }));
+G.text('rejected', 110 + c2.w + 90, 372, A('rejected,') + 0.1, { size: 40, color: mu });
+// ask the assistant to argue for it, as strongly as it can
+S.robot(560, 470, 0.8, A('ask') - 0.3, { parent: G.g });
+const ag = A('argue') - 0.3;
+S.bubble(720, 170, 360, 210, 640, 470, ag, G.o({ w: 6 }));
+const cp = G.text('C P!', 900, 214, ag + 0.4, { align: 'center', size: 64, dur: 0.3 });
+// it finds a cost the record doesn't mention
+const fc = A('finds') - 0.2;
+WB.arrow(900, 395, 900, 520, fc, 0.35, G.o({ w: 6, head: 20 }));
+S.tag(800, 590, 230, 70, A('cost') - 0.3, G.o({ w: 6, color: 'var(--accent)' }));
+G.text('cost', 935, 558, A('cost') - 0.1, { align: 'center', size: 48, cls: 'accent' });
+const dm = A("doesn't") - 0.3;
+S.dashRect(1200, 650, 520, 90, dm, 0.6, G.o({ w: 4, dash: 16, gap: 10, color: mu }));
+const qm = G.text('?', 1460, 652, dm + 0.6, { align: 'center', size: 70, dur: 0.15 });
+// add it
+const ad = A('add') - 0.2;
+WB.arrow(1050, 610, 1180, 660, ad, 0.35, G.o({ w: 6, head: 20 }));
+G.text('cost added', 1240, 664, ad + 0.3, { size: 48, cps: 20 });
+S.tick(1640, 690, ad + 0.9, G.o({ w: 8 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  const s = 1 + 0.35 * prog(t, A('strongly') - 0.2, 1.2, 'outBack');
+  cp.style.transform = `translateX(-50%) scale(${s.toFixed(3)})`;
+  qm.style.opacity = 1 - prog(t, ad, 0.3);
+}});
+</script></body></html>

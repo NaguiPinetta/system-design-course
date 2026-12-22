@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: who asks what: questions per day, team, tool account, topic; topics from sources; teams not people.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = L94.mu, PH = [];
+const st = Math.min(0.3, A('Start') - 0.2);
+const P0 = L94.phase(A('aim') - 0.5, PH);
+L94.badge('who', st, { parent: P0.g });
+P0.k(WB.text('who asks what', 960, 60, A('who') - 0.2, { align: 'center', size: 64 }));
+WB.line(780, 142, 1140, 142, A('what') + 0.3, 0.4, P0.o({ w: 5, color: mu }));
+// four small charts: per day, per team, per tool account, per topic
+const X = [330, 750, 1170, 1590], base = 560;
+const H = [[60, 110, 90, 150, 120], [140, 70, 100], [40, 160], [120, 60, 90, 150]];
+const ts = [A('day,'), A('team,'), A('tool'), A('topic.')];
+const lab = ['per day', 'per team', 'per tool account', 'per topic'];
+X.forEach((x, k) => { const t0 = ts[k] - 0.35; WB.seed(6100 + k);
+  if (k === 0) L94.calendar(x - 55, 200, 110, 96, t0, P0.o({ w: 5 }));
+  if (k === 1) [-1, 0, 1].forEach((n) => L94.person(x + n * 46, 190, 0.5, t0 + n * 0.1, P0.o({ w: 5 })));
+  if (k === 2) L94.robot(x, 260, 0.8, t0, P0.o({ w: 5 }));
+  if (k === 3) { WB.poly([[x - 70, 250], [x - 40, 214], [x + 70, 214], [x + 70, 286], [x - 40, 286]], t0, 0.45, P0.o({ w: 5, closed: true, amp: 1 })); WB.circle(x - 40, 250, 7, t0 + 0.4, 0.15, P0.o({ w: 4, amp: 0.4 })); }
+  L94.axes(x - 140, 340, 280, base - 340, t0 + 0.2, P0.o({ w: 4, color: mu }));
+  const n = H[k].length, bw = Math.min(56, 220 / n - 12);
+  H[k].forEach((h, i) => L94.bar(x - 120 + i * (240 / n) + (240 / n - bw) / 2, base, bw, h, t0 + 0.4 + i * 0.12, P0.o({ w: 4, op: 0.35 })));
+  P0.k(WB.text(lab[k], x, base + 20, t0 + 0.3, { align: 'center', size: k === 2 ? 40 : 44 }));
+});
+// topics come from the sources of the documents used
+const tp = A('Topics'), so = A('source');
+const P1 = L94.phase(A('aim') - 0.5, PH);
+L94.bubble(150, 700, 190, 100, tp - 0.2, P1.o({ w: 5 }));
+[0, 1].forEach((n) => WB.line(180, 730 + n * 36, n ? 270 : 310, 730 + n * 36, tp + 0.2 + n * 0.1, 0.2, P1.o({ w: 4, color: mu })));
+WB.arrow(360, 750, 450, 750, tp + 0.3, 0.3, P1.o({ w: 5, head: 16 }));
+DRAW.doc(470, 690, 100, 130, tp + 0.4, P1.o({ w: 5 }));
+P1.k(WB.text('answer', 520, 826, tp + 0.6, { align: 'center', size: 36, color: mu }));
+WB.arrow(590, 750, 690, 750, so - 0.2, 0.3, P1.o({ w: 5, head: 16 }));
+WB.poly([[710, 700], [770, 700], [786, 718], [900, 718], [900, 810], [710, 810]], so - 0.1, 0.5, P1.o({ w: 5, closed: true, amp: 1 }));
+P1.k(WB.text('source', 805, 826, so + 0.2, { align: 'center', size: 36, color: mu }));
+const du = A('documents');
+WB.arrow(920, 760, 1030, 760, du + 0.1, 0.3, P1.o({ w: 5, head: 16 }));
+WB.poly([[1050, 760], [1080, 726], [1220, 726], [1220, 794], [1080, 794]], du + 0.3, 0.45, P1.o({ w: 5, closed: true, amp: 1 }));
+P1.k(WB.text('topic', 1150, 734, du + 0.6, { align: 'center', size: 40 }));
+WB.path('M1240 760 Q1590 760 1590 650', A('used,') - 0.1, 0.6, P1.o({ w: 5 }));
+WB.poly([[1574, 672], [1590, 646], [1606, 672]], A('used,') + 0.5, 0.15, P1.o({ w: 5, amp: 0.4 }));
+// nobody reads individual questions: the question is covered, an eye crossed out
+const nb = A('nobody');
+const cov = WB.fill(146, 696, 198, 108, nb - 0.1, 0.5, 'var(--tint)', { opacity: 0.4, parent: P1.g });
+WB.path('M200 664 Q245 634 290 664 Q245 694 200 664 Z', nb + 0.2, 0.4, P1.o({ w: 5 }));
+WB.circle(245, 664, 9, nb + 0.4, 0.15, P1.o({ w: 4, amp: 0.4 }));
+WB.line(198, 690, 292, 638, A('read') - 0.1, 0.25, P1.o({ w: 7, color: 'var(--accent)' }));
+// keep it at the level of teams and topics
+MARK.T = T; const MK = WB.group();
+MARK.hl(760, 60, 400, 90, A('Keep') + 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(760, 60, 400, 90, A('what') + 0.5, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(140, 680, 1100, 160, A('individual') - 0.1, { hold: 0.6, opacity: 0.15, parent: MK });
+MARK.hl(1180, 300, 440, 420, A('people.', 50) + 0.5, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(X[1] - 170, 180, 340, 450, A('level') - 0.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(X[3] - 170, 180, 340, 450, A('topics.', 40) - 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+// the aim: understand use, not watch people
+const am = A('aim'), un = A('understand'), wa = A('watch');
+WB.text('the aim', 960, 70, am - 0.1, { align: 'center', size: 64 });
+L94.axes(360, 300, 400, 300, un - 0.4, { w: 5, color: mu });
+[90, 160, 120, 220].forEach((h, i) => L94.bar(400 + i * 90, 600, 60, h, un - 0.2 + i * 0.12, { w: 5 }));
+WB.text('understand use', 560, 640, un, { align: 'center', size: 52 });
+DRAW.tick(800, 330, un + 0.6, { w: 8 });
+L94.person(1470, 330, 1.2, wa - 0.5, { w: 6 });
+L94.lens(1280, 380, 56, wa - 0.3, { w: 7 });
+WB.text('not watch people', 1400, 640, wa - 0.1, { align: 'center', size: 52 });
+DRAW.cross(1390, 450, 105, A('people.', 50) - 0.1, { w: 10, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); L94.fade(t, PH);
+}});
+</script></body></html>

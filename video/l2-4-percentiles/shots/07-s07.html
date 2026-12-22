@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s07 (continues the sorted row after a cut): p95. Ninety-five of a hundred faster, five slower.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = S.mu, R = S.REQ;
+S.baseline(0, { d: 0.3 }); S.bars(0.02, 0.45, { d: 0.12 });
+WB.text('fastest', 120, 790, 0.1, { size: 44, color: mu, dur: 0.25 });
+WB.text('slowest', 1800, 790, 0.2, { size: 44, color: mu, dur: 0.25 }).style.transform = 'translateX(-100%)';
+const mx = (R.x(94) + R.x(95)) / 2;
+S.marker(mx, 160, R.base, A('P') - 0.2, { w: 6 });
+WB.text('p95', mx, 70, A('ninety-five', 1) - 0.1, { align: 'center', size: 72, cls: 'accent', dur: 0.4 });
+// ninety-five out of a hundred: faster
+const gl = S.glow(R.x0 - 14, 400, mx - R.x0 + 4, R.base - 400);
+const b0 = A('ninety-five', 2);
+WB.line(R.x0 - 6, 380, mx - 12, 380, b0 + 0.3, 0.8, { w: 5 });
+WB.line(R.x0 - 6, 380, R.x0 - 6, 410, b0 + 0.2, 0.15, { w: 5 }); WB.line(mx - 12, 380, mx - 12, 410, b0 + 1.0, 0.15, { w: 5 });
+WB.text('95 out of 100', 760, 290, b0 - 0.1, { align: 'center', size: 60 });
+WB.text('faster', 980, 290, A('faster') - 0.1, { size: 60 });
+// five out of a hundred: slower
+const s0 = A('Five');
+for (let i = 95; i < 100; i++) WB.line(R.x(i), R.base, R.x(i), R.top(i), s0 - 0.1 + (i - 95) * 0.08, 0.3, { w: R.w + 2, amp: 0.4, color: 'var(--accent)' });
+WB.text('5 out of 100', 1660, 170, s0 + 0.1, { size: 52 }).style.transform = 'translateX(-100%)';
+WB.text('slower', 1660, 230, A('slower.') - 0.1, { size: 52 }).style.transform = 'translateX(-100%)';
+const gs = S.glow(R.x(95) - 14, R.top(99) - 10, R.x(99) - R.x(95) + 28, R.base - R.top(99) + 10);
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  gs.style.opacity = 0.3 * prog(t, A('slower.') + 0.3, 0.6);
+  gl.style.opacity = 0.18 * prog(t, b0 - 0.1, 0.6);
+}});
+</script></body></html>

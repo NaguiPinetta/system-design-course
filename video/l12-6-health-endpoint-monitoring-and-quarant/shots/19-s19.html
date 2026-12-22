@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = 'var(--muted)', F = SC.fader(); MARK.T = T;
+// Scene s19: next lesson. The whole stack, copied more than once (stamped copies), then spread over the globe:
+// deployment stamps and geodes.
+WB.text('next', 960, 50, 0.2, { align: 'center', size: 56, color: mu });
+const cp = A('copying'), mo = A('more'), on = A('once.'), dp = A('Deployment'), ge = A('geodes.');
+const SX = [260, 760, 1260];
+function stack(x, t0) { [0, 1, 2].forEach((k) => WB.rect(x, 200 + k * 80, 300, 70, t0 + k * 0.15, 0.35, { w: 6 })); }
+stack(SX[0], 0.4);
+WB.text('the whole stack', SX[0] + 150, 450, cp - 0.1, { align: 'center', size: 40 });
+const ST = [WB.group(), WB.group()];
+K.stamp(0, 0, 1, mo - 0.6, { w: 6, parent: ST[0] }); K.stamp(0, 0, 1, on - 0.5, { w: 6, parent: ST[1] });
+stack(SX[1], mo); stack(SX[2], on);
+WB.text('deployment stamps', 960, 520, dp - 0.1, { align: 'center', size: 52 });
+K.globe(960, 752, 108, A('stamps') - 0.2, { w: 6 });
+[[905, 715], [1005, 780], [1030, 700]].forEach(([x, y], k) => WB.circle(x, y, 12, ge + 0.2 + k * 0.3, 0.2, { w: 8, color: 'var(--accent)' }));
+WB.text('geodes', 1220, 720, ge - 0.1, { size: 52 });
+const MK = WB.group();
+K.hls([[840, 40, 240, 90, 0.6], [240, 180, 340, 260, cp + 0.3], [740, 180, 340, 260, mo + 0.5], [1240, 180, 340, 260, on + 0.5], [700, 510, 520, 90, dp + 0.4],
+  [830, 630, 260, 250, ge + 0.3], [1200, 710, 220, 90, ge + 1.0, 0.5]], MK);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  [[SX[1], mo], [SX[2], on]].forEach(([x, t0], k) => { const d = prog(t, t0 - 0.6, 0.5, 'inOutCubic'), u = prog(t, t0 + 0.3, 0.5, 'inOutCubic');
+    ST[k].setAttribute('transform', `translate(${x + 150} ${(196 - 70 * (1 - d) - 90 * u).toFixed(1)})`); ST[k].style.opacity = t < t0 - 0.6 ? 0 : 1 - u; });
+}});
+</script></body></html>

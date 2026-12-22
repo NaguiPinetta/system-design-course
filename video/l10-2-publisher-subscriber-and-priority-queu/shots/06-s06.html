@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: last lesson's queue (each message to ONE worker) beside a topic (a copy to EVERY subscriber). Then the
+// queue half clears and shows the inside of one subscription: several workers compete for its messages.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(206);
+const T = NARR.words('s06').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+const ins = A('inside');
+// left: the queue from last lesson
+const L = F.group(ins - 0.6);
+L.text('queue', 450, 80, 0.3, { align: 'center', size: 60 });
+L.text('last lesson', 450, 160, A('last') - 0.1, { align: 'center', size: 40, color: mu });
+WB.line(350, 216, 550, 216, A('lesson.') - 0.1, 0.5, { w: 5, color: mu, parent: L.g });
+const qx = 110, qw = 420, cy = 465;
+SC.tube(cy, A('queue') - 0.5, { x: qx, w: qw, parent: L.g });
+const WY = [270, 420, 570], WX = 660, WW = 170, WH = 90;
+WY.forEach((y, i) => SC.srv(WX, y, null, A('gives') - 0.3 + i * 0.15, { sw: WW, sh: WH, w: 6, parent: L.g }));
+WY.forEach((y, i) => WB.arrow(qx + qw + 8, cy, WX - 12, y + WH / 2, A('each') - 0.2 + i * 0.1, 0.25, { w: 4, head: 14, parent: L.g }));
+L.text('one worker each', 450, 700, A('one') - 0.1, { align: 'center', size: 44 });
+// the divider
+WB.line(960, 120, 960, 820, 0.5, 0.6, { w: 4, color: mu });
+// right: the topic
+WB.text('topic', 1440, 80, 0.6, { align: 'center', size: 60 });
+const tp = A('topic');
+SC.topic(tp - 0.4, { x: 1020, y: cy - 60, w: 220, h: 120, label: false });
+const SXr = 1560, SW = 250, SH = 90;
+WY.forEach((y, i) => DRAW.box(SXr, y, SW, SH, null, tp + 0.1 + i * 0.15, { w: 6 }));
+const sn = ['indexer', 'audit log', 'freshness'];
+WY.forEach((y, i) => WB.text(sn[i], SXr + SW / 2, y + 20, tp + 0.3 + i * 0.15, { align: 'center', size: 40 }));
+WY.forEach((y, i) => WB.arrow(1250, cy, SXr - 12, y + SH / 2, A('gives', 15) - 0.1 + i * 0.1, 0.3, { w: 4, head: 14 }));
+WB.text('a copy to every one', 1440, 700, A('every') - 0.2, { align: 'center', size: 44 });
+// inside one subscription: several workers compete
+const Z = F.group(Infinity);
+WB.fill(SXr + 4, WY[0] + 4, SW - 8, SH - 8, ins - 0.2, 0.4, 'var(--tint)', { opacity: 0.4 });
+Z.text('inside one subscription', 450, 120, ins + 0.2, { align: 'center', size: 48 });
+SC.dashLine(SXr - 10, WY[0] + 10, 880, 220, ins - 0.1, 0.5, Z.o({ w: 4, color: mu }));
+SC.tube(cy, A('subscription,') - 0.2, { x: qx, w: qw, parent: Z.g });
+WY.forEach((y, i) => SC.srv(WX, y, null, A('several') - 0.2 + i * 0.15, { sw: WW, sh: WH, w: 6, parent: Z.g }));
+WY.forEach((y, i) => WB.arrow(qx + qw + 8, cy, WX - 12, y + WH / 2, A('workers') + i * 0.1, 0.25, { w: 4, head: 14, parent: Z.g }));
+Z.text('compete', 450, 700, A('compete.') - 0.1, { align: 'center', size: 48, cls: 'accent' });
+// tickets
+const G1 = WB.group(); L.g.appendChild(G1); const G2 = WB.group(); Z.g.appendChild(G2); const G3 = WB.group();
+const qslot = (i) => qx + qw - 46 - i * 72;
+// left: three messages, each to one worker
+const lq = [0, 1, 2].map(() => SC.small(G1)), lt = A('message') - 0.3;
+// right: one message, a copy to each subscriber
+const rt = A('copy') - 0.2, rorig = SC.small(G3), rc = [0, 1, 2].map(() => SC.small(G3));
+// zoom: five messages shared among three workers
+const zq = [0, 1, 2, 3, 4, 5].map(() => SC.small(G2)), zt = A('several') + 0.3;
+const fadeOut = (g, t, t0) => { g.style.opacity = (+g.style.opacity) * (1 - prog(t, t0, 0.3)); };
+MARK.T = T; const MK = WB.group();
+MARK.hl(140, 60, 620, 200, A('last') + 0.1, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(WX - 10, WY[0] - 10, WW + 20, WY[2] + WH - WY[0] + 20, A('still') - 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  lq.forEach((g, i) => { const t0 = lt + i * 0.45, y = WY[i] + WH / 2;
+    SC.track(g, [[A('queue') - 0.1, qslot(i), cy, 0], [A('queue') + 0.1, qslot(i), cy, 1], [t0, qslot(i), cy, 1], [t0 + 0.5, WX - 40, y, 1], [t0 + 1.1, WX - 40, y, 0.0]], t); });
+  SC.track(rorig, [[tp, 1130, cy, 0], [tp + 0.2, 1130, cy, 1], [rt, 1130, cy, 1], [rt + 0.1, 1130, cy, 0]], t);
+  rc.forEach((g, i) => { const t0 = rt + i * 0.2, y = WY[i] + SH / 2;
+    SC.track(g, [[t0, 1130, cy, 0], [t0 + 0.05, 1130, cy, 1], [t0 + 0.6, SXr - 40, y, 1], [t0 + 1.4, SXr - 40, y, 1]], t); if (t < t0) g.style.opacity = 0; });
+  zq.forEach((g, i) => { const t0 = zt + i * 0.55, w = i % 3, y = WY[w] + WH / 2, slot = (k) => qslot(Math.max(0, k));
+    const pos = Math.max(0, i - zq.slice(0, i).filter((_, j) => t > zt + j * 0.55).length);
+    const ap = A('subscription,') + 0.2;
+    if (t < t0) { SC.place(g, slot(pos), cy, prog(t, ap, 0.3)); return; }
+    const p = prog(t, t0, 0.5, 'inOutCubic'); SC.place(g, slot(0) + (WX - 40 - slot(0)) * p, cy + (y - cy) * p, 1 - prog(t, t0 + 0.7, 0.3)); });
+}});
+</script></body></html>

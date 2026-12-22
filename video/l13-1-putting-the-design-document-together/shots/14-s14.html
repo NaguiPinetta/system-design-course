@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: to fit in fifteen minutes, cut. Lines the reader doesn't need are struck out. A twenty-row call map
+// becomes one line in the body, and the table moves to the appendix. Keep only the riskiest deep dives; say each
+// number once.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(1414);
+const T = NARR.words('s14').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+// ---- P1: cut
+const P1 = F.group(A('Replace') - 0.4);
+DRAW.doc(300, 220, 420, 580, 0.1, P1.o({ w: 7, lines: 0 }));
+const LY = [330, 400, 470, 540, 610, 680];
+LY.forEach((y, k) => WB.line(350, y, 640 - (k % 3) * 50, y, 0.4 + k * 0.08, 0.2, P1.o({ w: 5, color: mu })));
+DRAW.clock(1500, 360, 70, A('fifteen') - 0.4, P1.o({ w: 6 }));
+P1.text('15 min', 1500, 450, A('minutes,') - 0.2, { align: 'center', size: 46 });
+L.scissors(900, 330, 1.3, A('cut.') - 0.3, P1.o({ w: 6 }));
+[1, 3, 4].forEach((k, i) => WB.line(330, LY[k], 680, LY[k], A('anything') + i * 0.45, 0.3, P1.o({ w: 8, color: ac })));
+DRAW.person(1150, 780, A('reader') - 0.3, P1.o({ s: 1, w: 7 }));
+SC.tick(1260, 560, A('agree') - 0.1, P1.o({ w: 8, s: 1.2 }));
+DRAW.cross(1300, 660, 22, A('disagree') - 0.1, P1.o({ w: 8 }));
+P1.text('agree / disagree', 1440, 760, A('disagree') + 0.2, { align: 'center', size: 40, color: mu });
+// ---- P2: a table becomes one line; the table goes to the appendix
+const P2 = F.group(A('Keep') - 0.4);
+const tt = A('table') - 0.4, TG = WB.group(); P2.g.appendChild(TG);
+const G = L.grid(110, 300, [170, 170, 140], 66, 6, tt, { w: 6, d: 0.6, parent: TG });
+for (let j = 1; j <= 6; j++) for (let i = 0; i < 3; i++) L.scribble(G.x(i) + 24, G.cy(j), [110, 100, 80][i], tt + 0.6 + j * 0.06 + i * 0.03, { w: 3, parent: TG, dur: 0.15 });
+const tl = P2.text('call map · 20 rows', 350, 210, A('twenty-row') - 0.2, { align: 'center', size: 44 });
+WB.arrow(620, 450, 720, 450, A('conclusion.') - 0.3, 0.35, P2.o({ w: 6, head: 20 }));
+const lc = A('conclusion.') - 0.1;
+const card = WB.rect(740, 330, 640, 240, lc, 0.5, P2.o({ w: 6 })); card.setAttribute('fill', 'var(--ground)');
+P2.text('one line', 1060, 250, A('one', 30) - 0.1, { align: 'center', size: 46 });
+P2.text('every call has a timeout', 770, 360, A('Every') - 0.1, { size: 42, cps: 26 });
+P2.text('fits the time budget', 770, 460, A('fits') - 0.1, { size: 42, cps: 26 });
+SC.tick(1300, 500, A('budget.') - 0.1, P2.o({ w: 7 }));
+// appendix stack, right
+const ap = A('table', 40) - 0.4;
+for (let k = 3; k >= 0; k--) { const e = WB.rect(1500 + k * 14, 300 - k * 12, 300, 380, ap + (3 - k) * 0.08, 0.3, P2.o({ w: k ? 5 : 6 })); e.setAttribute('fill', 'var(--ground)'); }
+P2.text('appendix', 1660, 200, A('appendix.') - 0.2, { align: 'center', size: 46 });
+const mv = A('goes') - 0.1; P2.g.appendChild(TG);
+// ---- P3: keep the riskiest deep dives; each number once
+const kd = A('Keep') - 0.1, CXs = [200, 470, 740, 1010], RS = [0.9, 0.35, 0.75, 0.25];
+WB.text('deep dives', 640, 130, kd, { align: 'center', size: 50 });
+CXs.forEach((x, i) => { WB.rect(x, 230, 220, 300, kd + i * 0.15, 0.4, { w: 6 });
+  WB.rect(x + 30, 470 - 190 * RS[i], 40, 190 * RS[i], kd + 0.4 + i * 0.15, 0.25, { w: 5 });
+  L.scribble(x + 100, 300, 90, kd + 0.5 + i * 0.15, { w: 4 }); L.scribble(x + 100, 360, 70, kd + 0.6 + i * 0.15, { w: 4 }); });
+WB.text('risk', 160, 540, A('riskiest') - 0.1, { size: 38, color: mu });
+[1, 3].forEach((i, k) => DRAW.cross(CXs[i] + 110, 380, 90, A('dives.') + k * 0.2, { w: 9 }));
+[0, 2].forEach((i, k) => WB.fill(CXs[i] + 6, 236, 208, 288, A('riskiest') + 0.2 + k * 0.2, 0.4, 'var(--tint)', { opacity: 0.3 }));
+// say each number once: three # tags, two crossed
+const nt = A('say') - 0.3;
+WB.text('each number once', 1530, 130, nt, { align: 'center', size: 46 });
+[0, 1, 2].forEach((k) => L.tag(1400, 300 + k * 160, 240, '#', nt + 0.2 + k * 0.15, { w: 5, size: 50 }));
+[1, 2].forEach((k, i) => DRAW.cross(1520, 300 + k * 160, 40, A('number') + i * 0.2, { w: 8 }));
+SC.tick(1680, 300, A('once.') - 0.1, { w: 8, s: 1.2, color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(290, 210, 440, 600, A('need') + 0.2, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(740, 330, 640, 240, A('line.') + 0.2, { hold: 0.5, opacity: 0.42, parent: MK });
+MARK.hl(1490, 260, 330, 430, A('appendix.') + 0.9, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(820, 240, 800, 280, A('minutes,') + 0.3, { hold: 0.5, opacity: 0.29, parent: MK });
+MARK.hl(100, 290, 520, 480, A('Instead') + 0.1, { hold: 0.5, opacity: 0.26, parent: MK });
+MARK.hl(740, 330, 640, 240, A('and', 40) + 0.1, { hold: 0.4, opacity: 0.42, parent: MK });
+MARK.hl(100, 290, 520, 480, A('budget.') + 0.4, { hold: 0.4, opacity: 0.26, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  const p = prog(t, mv, 1.2, 'inOutCubic'), cx = 350, cy = 530, s = 1 - 0.6 * Math.sqrt(p);
+  TG.setAttribute('transform', `translate(${(cx + (1650 - cx) * p).toFixed(1)} ${(cy + (490 - cy) * p + 210 * Math.sin(Math.PI * p)).toFixed(1)}) scale(${s.toFixed(3)}) translate(${-cx} ${-cy})`);
+  TG.style.opacity = 1 - prog(t, mv + 0.8, 0.4);
+  tl.style.opacity = Math.min(+tl.style.opacity || 1, 1 - prog(t, mv - 0.2, 0.3));
+}});
+</script></body></html>

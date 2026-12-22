@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s06: every row has a primary key (the document id). Tables link by pointing at each other's keys: each chunk
+// says which document it belongs to. Asking for rows from two tables at once, matched on the key, is a join.
+WB.text('documents', 475, 110, 0.2, { align: 'center', size: 42, color: mu, dur: 0.4 });
+WB.text('chunks', 1445, 110, 0.5, { align: 'center', size: 42, color: mu, dur: 0.4 });
+const CW = [150, 220, 210, 190];
+const D = SC.table(90, 180, SC.DOCW, 60, 56, 4, { frame: 0.2, rows: 0.6, heads: 0.5, cells: 0.9 }, { fast: true, heads: SC.DOCCOLS, cells: SC.IDS.map((i) => [i, null, null, null]) });
+const C = SC.table(1060, 180, CW, 60, 56, 4, { frame: 0.5, rows: 0.9, heads: 0.8, cells: 1.2 }, { fast: true, heads: ['chunk', 'document', 'position', 'text'], cells: ['a', 'b', 'c', 'b'].map((i) => [null, i, null, null]) });
+// primary key: the id column
+const pk = A('primary');
+const c0 = D.col(0);
+WB.fill(c0.x + 3, c0.y + 3, c0.w - 6, c0.h - 6, pk - 0.1, 0.5, 'var(--tint)', { opacity: 0.3 });
+SC.key(110, 540, 0.8, pk + 0.2, { w: 6 });
+WB.text('primary key', 330, 510, A('key,', 0) - 0.1, { align: 'center', size: 46 });
+const vi = A('identifies');
+const cb = D.cell(1, 0);
+WB.circle(cb.x + cb.w / 2, cb.y + cb.h / 2, 38, vi - 0.2, 0.4, { ry: 28, w: 6, color: 'var(--accent)' });
+WB.text('one value, one row', 330, 570, A('like') - 0.2, { align: 'center', size: 36, color: mu });
+// tables are linked by pointing at each other's keys
+const li = A('linked');
+[[0, 0], [1, 1], [2, 2], [3, 1]].forEach(([r, d], k) => {
+  const y1 = C.rowY[r] + C.rh / 2, y2 = D.rowY[d] + D.rh / 2;
+  WB.arrow(1052, y1, 892, y2, li - 0.1 + k * 0.35, 0.35, { w: 5, head: 16 }); });
+const ck = A("other's");
+const cc0 = C.col(0);
+WB.fill(cc0.x + 3, cc0.y + 3, cc0.w - 6, cc0.h - 6, ck - 0.2, 0.5, 'var(--tint)', { opacity: 0.3 });
+// each chunk says which document it belongs to
+const be = A('says');
+const cc1 = C.col(1);
+WB.fill(cc1.x + 3, cc1.y + C.hh + 3, cc1.w - 6, cc1.h - C.hh - 6, be - 0.1, 0.5, 'var(--tint)', { opacity: 0.45 });
+WB.text('points to a document', 1650, 500, A('belongs') - 0.3, { align: 'center', size: 40, color: mu });
+// join: rows from two tables at once, matched on the key
+const jt = A('two');
+const J = SC.table(520, 640, [110, 260, 150, 260], 60, 56, 2, { frame: A('rows') - 0.2, rows: A('rows') + 0.3, heads: [A('rows') + 0.1, A('rows') + 0.4, jt + 0.2, jt + 0.5], cells: A('once,') },
+  { heads: ['id', 'title', 'chunk', 'text'], cells: [['b', null, null, null], ['b', null, null, null]] });
+WB.arrow(480, 480, 640, 630, jt - 0.2, 0.4, { w: 5, head: 18, color: mu });
+WB.arrow(1440, 480, 1200, 630, jt + 0.1, 0.4, { w: 5, head: 18, color: mu });
+const ma = A('matched');
+const jc = J.col(0);
+WB.fill(jc.x + 3, jc.y + J.hh + 3, jc.w - 6, jc.h - J.hh - 6, ma - 0.1, 0.4, 'var(--tint)', { opacity: 0.45 });
+WB.fill(c0.x + 3, D.rowY[1] + 3, c0.w - 6, D.rh - 6, ma + 0.2, 0.3, 'var(--tint)', { opacity: 0.4 });
+WB.text('join', 1560, 660, A('join.') - 0.3, { align: 'center', size: 90, cls: 'accent', dur: 0.4 });
+MARK.hl(c0.x, c0.y, c0.w, c0.h, A('id.') - 0.1, { hold: 0.8, opacity: 0.3 });
+MARK.hl(C.x, C.y, C.w, C.h, A('tables', 0) - 0.1, { hold: 0.6, opacity: 0.15 });
+MARK.hl(J.x, J.y, J.w, J.h, A('join.') + 0.5, { hold: 0.8, opacity: 0.25 });
+const MK = WB.group();
+MARK.hl(cc1.x, cc1.y, cc1.w, cc1.h, A('which') - 0.1, { hold: 1.0, opacity: 0.35, parent: MK });
+MARK.hl(jc.x, jc.y, jc.w, jc.h, A('key,', 46) - 0.4, { hold: 0.7, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+
+</script></body></html>

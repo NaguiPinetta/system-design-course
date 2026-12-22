@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s05: TCP labels each piece, the receiver confirms, a lost piece is sent again, the pieces are put back in order.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = S.mu, AC = 'var(--accent)';
+WB.rect(830, 60, 260, 110, 0.1, 0.4, { w: 6 });
+WB.text('TCP', 960, 72, 0.3, { align: 'center', size: 72, dur: 0.3 });
+const E = S.layer();
+S.ends(0.2, E, { d: 0.6, left: 'sender', right: 'receiver' });
+WB.arrow(440, 400, 1550, 400, 0.9, 0.6, { w: 4, color: mu, head: 16 });
+const cf = A('confirms');
+WB.arrow(1550, 480, 440, 480, cf - 0.4, 0.6, { w: 4, color: mu, head: 16 });
+// the sender keeps a copy of every piece (row under the laptop); each piece gets a label
+const NAMES = ['A', 'B', 'C', 'D'], CX = [150, 220, 290, 360], RY = 760, nb = A('numbers');
+const copy = NAMES.map((n, k) => S.packet(CX[k], RY, n, 0.8 + k * 0.15, { s: 0.85, labelAt: nb + k * 0.25 }));
+const fly = NAMES.map((n, k) => S.packet(CX[k], RY, n, 0.8 + k * 0.15, { s: 0.85, labelAt: nb + k * 0.25 }));
+const C2 = S.packet(CX[2], RY, 'C', 1.2, { s: 0.85, color: AC, labelAt: 1.4 });   // the copy sent again (shown when it leaves)
+// times
+const a = A('sends.'), TX = [1490, 1560, 1630, 1700];
+const dep = [a, a + 0.4, a + 0.8, a + 1.2];
+const route = (k, t0, slot) => [[t0, [CX[k], RY]], [t0 + 0.3, [440, 400]], [t0 + 1.3, [1550, 400]], [t0 + 1.7, [TX[slot], RY]]];
+const sw = A('time'), ag = A('again.'), bk = A('back');
+const KF = [route(0, dep[0], 0), route(1, dep[1], 1),
+  [[dep[2], [CX[2], RY]], [dep[2] + 0.3, [440, 400]], [dep[2] + 0.8, [760, 400]], [dep[2] + 1.4, [760, 760]]],
+  [...route(3, dep[3], 2), [bk - 0.2, [1630, RY]], [bk + 0.3, [1665, RY + 70]], [bk + 0.8, [1700, RY]]]];
+const KC = [...route(2, ag - 0.3, 3), [bk - 0.2, [1700, RY]], [bk + 0.3, [1665, RY - 80]], [bk + 0.8, [1630, RY]]];
+const X = S.layer(); DRAW.cross(760, 760, 30, dep[2] + 1.3, X.o({ color: AC }));
+// acknowledgements: ticks that travel back, then a tick lands on the copy
+const ackAt = [dep[0] + 1.9, dep[1] + 1.9, ag + 1.6, dep[3] + 1.9], ackK = [0, 1, 2, 3];
+const acks = ackK.map((k) => { const L = S.layer(); DRAW.tick(1500, 486, ackAt[k], L.o({ w: 6 })); return L; });
+ackK.forEach((k) => DRAW.tick(CX[k] - 18, RY - 66, ackAt[k] + 1.0, { w: 6 }));
+// the timer on the missing piece
+const SW = S.layer(), hand = S.stopwatch(290, 682, 28, sw - 0.5, SW.o({ w: 5 }));
+// the receiver's end: put back in order; same as what was sent
+const oe = A('other'), gR = S.glow(1440, 716, 310, 90), gS = S.glow(100, 716, 310, 90);
+WB.text('=', 960, 690, A('arrives.') - 0.3, { align: 'center', size: 96, dur: 0.2 });
+DRAW.tick(1775, 770, A('Complete,'), { w: 8 });
+WB.line(1450, 818, 1740, 818, A('order.', 40) - 0.2, 0.4, { w: 5 });
+const fl = A('told');
+const wn = S.warn(620, 826, 0.55, fl - 0.1, { w: 5, color: mu });
+WB.text('or: failed', 770, 800, fl + 0.1, { align: 'center', size: 42, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(230, 620, 140, 130, A('time'));   // the timer on the piece not confirmed in time
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const mv = (L, K) => { const [x, y] = keys(t, K); L.move(x - L.cx, y - L.cy); };
+  fly.forEach((L, k) => mv(L, KF[k]));
+  fly[2].set(1 - prog(t, dep[2] + 1.2, 0.5));
+  C2.set(t >= ag - 0.35 ? 1 : 0); mv(C2, KC);
+  copy.forEach((L, k) => L.set(t < dep[k] ? 0 : 0.45 + 0.55 * prog(t, A('What you') - 0.1, 0.5)));
+  SW.set(1 - prog(t, ag + 0.2, 0.4));
+  X.set(1 - prog(t, oe - 0.4, 0.5));
+  acks.forEach((L, k) => { const p = prog(t, ackAt[k], 1.0, 'inOutSine'); L.move(-1050 * p, 0); L.set(t < ackAt[k] || p >= 1 ? 0 : 1); });
+  hand.setAttribute('transform', `rotate(${(360 * prog(t, sw - 0.1, 1.2, 'linear')).toFixed(1)} 290 682)`);
+  gR.style.opacity = 0.3 * prog(t, oe - 0.2, 0.5) * (1 - 0.4 * prog(t, A('Complete,') + 1, 0.5));
+  gS.style.opacity = 0.3 * prog(t, A('What you') - 0.1, 0.5) * (1 - prog(t, fl - 0.5, 0.5));
+}});
+</script></body></html>

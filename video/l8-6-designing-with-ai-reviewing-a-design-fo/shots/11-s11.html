@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11 (cut from s10): last reply line, no caching, at risk, "cache generated answers". Right idea (tick),
+// unsafe detail (warning). The board dims; a cache keyed only by the question: one person asks and an answer is
+// stored; a second person asks the same question and gets that answer, built from a document they can't open
+// (padlock, cross). A good finding names the key: question + who may see.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, F = SC.fader();
+const an = A('An') - 0.3;
+const B = F.group(an, 0, 0.8);
+SC.board(-3, { d: 0.5, parent: B.g }).els.forEach((el) => B.k(el));
+SC.miniReply(4, 0.15);
+SC.finding('no caching', 'risk', A('no') - 0.1, A('at') - 0.1);
+WB.text('“cache generated answers”', SC.MR.hx, SC.MR.qy, A('Cache') - 0.1, { size: 46, color: mu, cps: 24 });
+// right idea, unsafe detail
+const ri = A('Right') - 0.1;
+DRAW.tick(1420, 110, ri, { w: 8 });
+WB.text('right idea', 1480, 78, ri + 0.3, { size: 46 });
+const un = A('unsafe') - 0.2;
+SC.warn(1440, 236, 0.6, un, { w: 6 });
+WB.text('unsafe detail', 1490, 196, un + 0.2, { size: 46 });
+// an answer depends on what the person may see
+const AX = 1420, AY = 450;
+DRAW.doc(AX, AY, 120, 150, an + 0.4, { w: 6 });
+WB.text('answer', AX + 60, AY + 160, an + 0.7, { align: 'center', size: 42 });
+const ps = A('person') - 0.3;
+SC.person(220, 660, ps, { s: 0.9 });
+SC.eye(220, 430, 90, A('see.') - 0.4, { w: 5 });
+// cache it only by the question
+const cq = A('Cache', 20) - 0.2;
+WB.rect(620, 440, 520, 190, cq, 0.5, { w: 7 });
+WB.text('cache', 880, 360, cq + 0.3, { align: 'center', size: 46 });
+SC.keyIcon(675, 500, 20, cq + 0.4, { w: 6, L: 70 });
+WB.text('question', 790, 472, A('question,') - 0.2, { size: 46 });
+WB.arrow(290, 540, 600, 520, A('question,') + 0.1, 0.4, { w: 5, head: 18 });
+WB.arrow(1150, 520, 1400, 520, A('question,') + 0.4, 0.3, { w: 5, head: 18 });
+// one person might get an answer built from documents they can't open
+const op = A('one') - 0.2;
+SC.person(220, 870, op, { s: 0.8 });
+SC.dashArrow(760, 640, 330, 790, A('get') - 0.2, 0.6, { w: 5 });
+DRAW.doc(470, 690, 64, 80, A('answer', 30) - 0.1, { w: 5 });
+const lk = A('documents') - 0.2;
+SC.padlock(590, 770, 0.6, lk, { w: 5 });
+DRAW.cross(502, 730, 46, A('open.') - 0.2, { w: 9, color: 'var(--accent)' });
+// a good finding names the key
+const nk = A('names') - 0.2;
+WB.text('+ who may see', 790, 545, nk, { size: 46, cls: 'accent' });
+MARK.T = T; const H_ = MARK.hl;
+const MK = WB.group();
+H_(205, 166, 560, 70, A('idea,') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+H_(1400, 180, 440, 100, A('detail.') - 0.1, { hold: 0.7, opacity: 0.4, parent: MK });
+H_(625, 445, 510, 180, A('key.') + 0.2, { hold: 0.9, opacity: 0.25 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

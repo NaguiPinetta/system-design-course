@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l03.js"></script><script>
+// s16: our pipeline as a container diagram, part by part; then its two paths, each needing a flow diagram.
+const { prog, life, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = 'var(--muted)', NS = 'http://www.w3.org/2000/svg';
+WB.text('our pipeline: container diagram', 960, 60, A('pipeline') - 0.2, { align: 'center', size: 60, cps: 26 });
+WB.line(560, 146, 1360, 146, A('container') + 0.3, 0.5, { w: 6, color: mu });
+L3.dashRect(90, 230, 1740, 530, A('diagram,') - 0.2, 1.4, { w: 5, color: mu });
+L3.pipeline(0, { times: { sources: A('sources,') - 0.2, ingestion: A('ingestion,') - 0.1, chunking: A('chunking,') - 0.1, embedding: A('embedding,') - 0.1,
+  index: A('index,') - 0.2, user: A('retrieval') - 0.6, retrieval: A('retrieval') - 0.1, answering: A('answering.') - 0.1 } });
+// one flow diagram per path
+const fl = A('flow');
+const flowIcon = (x, t0) => { [0, 60, 120].forEach((d, i) => L3.dashLine(x + 20 + d, 790, x + 20 + d, 870, t0 + i * 0.1, 0.3, { w: 4, color: mu, dash: 10, gap: 8 }));
+  WB.rect(x, 776, 160, 100, t0 - 0.2, 0.4, { w: 4 }); WB.arrow(x + 24, 810, x + 76, 810, t0 + 0.4, 0.2, { w: 4, head: 12 }); WB.arrow(x + 84, 840, x + 136, 840, t0 + 0.55, 0.2, { w: 4, head: 12 }); };
+flowIcon(200, A('one', 23) - 0.1); flowIcon(1000, A('each') - 0.1);
+WB.text('1', 170, 790, A('one', 23) + 0.3, { align: 'center', size: 40, dur: 0.15 }); WB.text('2', 970, 790, A('each') + 0.3, { align: 'center', size: 40, dur: 0.15 });
+// the two paths
+const da = A('document'), qa = A('question');
+WB.fill(104, 262, 1640, 210, da - 0.2, 0.7, 'var(--tint)', { opacity: 0.18 });
+WB.text('a document arriving', 390, 796, da, { size: 44 });
+WB.fill(440, 520, 1060, 210, qa - 0.2, 0.7, 'var(--tint)', { opacity: 0.18 });
+WB.text('a question being asked', 1190, 796, qa, { size: 44 });
+const doc = WB.group(); DRAW.doc(-24, -30, 48, 60, da - 0.2, { w: 4, parent: doc, lines: 2, color: 'var(--accent)' });
+const q = WB.group(); WB.circle(0, 0, 26, qa - 0.2, 0.3, { w: 5, parent: q, color: 'var(--accent)' });
+const qt = WB.text('?', 0, 0, qa, { align: 'center', size: 40, cls: 'accent', dur: 0.1 });
+// pointer highlights on the spoken word
+L3.hl(94, 234, 1732, 522, A('parts:'), { opacity: 0.12 });
+L3.hl(440, 520, 1060, 210, A('answering.') + 0.3, { opacity: 0.3 });
+L3.hl(150, 760, 420, 130, A('flow'), { opacity: 0.4 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); L3.marks(t);
+  const p = prog(t, da + 0.2, 2.2, 'inOutCubic'); doc.setAttribute('transform', `translate(${(190 + 1300 * p).toFixed(1)} 250)`); doc.style.opacity = life(t, da - 0.2, T + 1, 0.3);
+  const u = prog(t, qa + 0.3, 1.8, 'inOutCubic'), x = 640 + 690 * u, y = 520;
+  q.setAttribute('transform', `translate(${x.toFixed(1)} ${y})`); q.style.opacity = life(t, qa - 0.2, T + 1, 0.3);
+  qt.style.left = x + 'px'; qt.style.top = (y - 28) + 'px'; qt.style.opacity = q.style.opacity;
+} });
+</script></body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: when not to use it. Three panels: tiny steps (the queues cost more than the work); a person waiting
+// (every pipe adds delay: the clock hand jumps); all or nothing (two steps done, the last failed: splitting makes it harder).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(308);
+const T = NARR.words('s08').duration, mu = SC.mu, ac = 'var(--accent)';
+S10.strip(0.1, 3);
+SC.dashLine(645, 190, 645, 800, 0.9, 0.6, { w: 4, color: mu });
+SC.dashLine(1275, 190, 1275, 800, 1.3, 0.6, { w: 4, color: mu });
+// 1. tiny steps: tiny boxes, big queues, the queues cost more
+const ti = A('tiny,'), cq = A('cost');
+WB.text('tiny steps', 330, 200, A('steps') - 0.1, { align: 'center', size: 50 });
+const BX = [110, 300, 490], QX = [165, 355], CY = 450;
+BX.forEach((x, i) => WB.rect(x, CY - 20, 40, 40, ti - 0.3 + i * 0.15, 0.25, { w: 5 }));
+QX.forEach((x, i) => L3.pipe(x, CY - 30, 120, 60, A('queues') - 0.2 + i * 0.2, { n: 3 }));
+QX.forEach((x, i) => SC.coin(x + 60, 330, 44, cq - 0.1 + i * 0.2, { w: 6 }));
+BX.forEach((x, i) => WB.circle(x + 20, 360, 12, A('more') + i * 0.1, 0.2, { w: 4 }));
+WB.text('the queues cost more', 330, 540, A('than') - 0.1, { align: 'center', size: 42 });
+WB.text('than the work', 330, 600, A('work.') - 0.2, { align: 'center', size: 42, color: mu });
+// 2. a person waiting: every pipe adds delay
+const pw = A('person'), ev = A('every');
+WB.text('a person waiting', 960, 200, pw - 0.1, { align: 'center', size: 50 });
+DRAW.person(760, 680, pw - 0.2, { s: 0.95 });
+const hand = SC.clock(760, 380, 56, A('waiting,') - 0.3, { w: 6 });
+const PP = [850, 990, 1130];
+PP.forEach((x, i) => { L3.pipe(x, 560, 110, 56, ev - 0.2 + i * 0.35, { n: 3 });
+  WB.arrow(x - 34, 588, x - 6, 588, ev - 0.2 + i * 0.35, 0.15, { w: 5, head: 12 }); });
+WB.text('each pipe adds delay', 1000, 670, A('delay.') - 0.2, { align: 'center', size: 42 });
+// 3. all or nothing: two steps done, the last one failed
+const an = A('all'), sp = A('splitting');
+WB.text('all or nothing', 1590, 200, an - 0.2, { align: 'center', size: 50 });
+const SX = [1340, 1520, 1700];
+SX.forEach((x, i) => { WB.rect(x, 400, 120, 96, A('job') - 0.2 + i * 0.25, 0.35, { w: 7 });
+  if (i < 2) WB.arrow(x + 124, 448, SX[i + 1] - 6, 448, A('job') + i * 0.25, 0.2, { w: 5, head: 14 }); });
+DRAW.tick(SX[0] + 40, 440, sp - 0.2, { w: 8 }); DRAW.tick(SX[1] + 40, 440, sp + 0.1, { w: 8 });
+DRAW.cross(SX[2] + 60, 448, 32, sp + 0.5, { w: 9, color: ac });
+WB.text('half done?', 1590, 560, A('makes') - 0.1, { align: 'center', size: 46 });
+WB.text('harder', 1590, 640, A('harder.') - 0.1, { align: 'center', size: 50, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1320, 380, 520, 140, A('nothing,') + 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  let a = 0; PP.forEach((_, i) => (a += 70 * prog(t, ev + i * 0.35, 0.3, 'outBack')));
+  SC.spin(hand, 760, 380, a + 30 * prog(t, A('delay.'), 0.4, 'outBack'));
+} });
+</script></body></html>

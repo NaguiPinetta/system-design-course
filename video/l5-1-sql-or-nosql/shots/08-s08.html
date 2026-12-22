@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s08: ACID, the name of these guarantees: all or nothing; the data stays within its rules; changes at the
+// same time don't trip over each other; a confirmed change survives a crash.
+// a shield: the guarantees
+const sx = 330, sy0 = 520;
+WB.path(`M${sx} ${sy0} L${sx + 120} ${sy0 + 40} L${sx + 110} ${sy0 + 180} Q${sx + 80} ${sy0 + 260} ${sx} ${sy0 + 300} Q${sx - 80} ${sy0 + 260} ${sx - 110} ${sy0 + 180} L${sx - 120} ${sy0 + 40} Z`, 0.2, 0.8, { w: 7 });
+DRAW.tick(sx - 30, sy0 + 150, A('guarantees') + 0.2, { w: 9 });
+WB.text('guarantees', sx, sy0 + 320, A('name') - 0.3, { align: 'center', size: 40, color: mu });
+// product pages, with the name on them
+const pp = A('product');
+WB.rect(100, 130, 460, 300, pp - 0.3, 0.5, { w: 6 });
+WB.line(100, 180, 560, 180, pp + 0.1, 0.25, { w: 5 });
+[0, 1, 2].forEach((k) => WB.circle(126 + k * 26, 155, 7, pp + 0.2 + k * 0.05, 0.12, { w: 4 }));
+[0, 1].forEach((k) => SC.scrib(140, 220 + k * 34, 220 - k * 60, pp + 0.3 + k * 0.1));
+const ac = A('ACID.');
+WB.rect(180, 300, 300, 100, ac - 0.3, 0.4, { w: 5 });
+WB.text('ACID', 330, 304, ac - 0.1, { align: 'center', size: 72, cls: 'accent', dur: 0.4 });
+// the four rows: a letter, a picture, a short label
+const RY = [110, 300, 490, 680], LX = 760, IX = 860, TX = 1250;
+['A', 'C', 'I', 'D'].forEach((c, k) => WB.text(c, LX, RY[k] + 10, ac + 0.3 + k * 0.15, { align: 'center', size: 100, dur: 0.15 }));
+WB.line(680, 100, 680, 860, ac + 0.2, 0.6, { w: 4, color: mu });
+// A: all or nothing
+const a1 = A('All');
+WB.rect(IX, RY[0] + 30, 110, 110, a1 - 0.1, 0.35, { w: 6 }); WB.fill(IX + 4, RY[0] + 34, 102, 102, a1 + 0.2, 0.3, 'var(--tint)', { opacity: 0.5 });
+WB.text('or', IX + 160, RY[0] + 58, A('or') - 0.1, { align: 'center', size: 42, color: mu });
+SC.dashRect(IX + 210, RY[0] + 30, 110, 110, A('nothing.') - 0.2, 0.5, { w: 5, color: mu, dash: 16, gap: 10 });
+WB.text('all or nothing', TX, RY[0] + 56, a1 + 0.3, { size: 48 });
+// C: stays within its rules
+const c1 = A('stays');
+WB.rect(IX, RY[1] + 24, 320, 120, A('data') - 0.2, 0.5, { w: 7 });
+[[60, 50], [150, 90], [240, 60], [110, 30]].forEach(([dx, dy], k) => WB.circle(IX + dx, RY[1] + 24 + dy, 12, c1 + k * 0.15, 0.2, { w: 6 }));
+WB.text('stays within its rules', TX, RY[1] + 56, A('within') - 0.1, { size: 48 });
+// I: at the same time, no tripping over each other
+const i1 = A('Changes');
+WB.arrow(IX, RY[2] + 50, IX + 320, RY[2] + 50, i1 - 0.1, 0.6, { w: 6, head: 20 });
+WB.arrow(IX, RY[2] + 120, IX + 320, RY[2] + 120, A('same') - 0.2, 0.6, { w: 6, head: 20 });
+SC.dashLine(IX, RY[2] + 85, IX + 300, RY[2] + 85, A('time') - 0.1, 0.4, { w: 4, color: mu });
+WB.text("don't trip over each other", TX, RY[2] + 56, A('trip') - 0.3, { size: 46 });
+// D: once confirmed, it survives a crash
+const d1 = A('confirmed,');
+DRAW.db(IX + 80, RY[3] + 40, 140, 90, A('once') - 0.1, { w: 6 });
+DRAW.tick(IX + 56, RY[3] + 90, d1 - 0.1, { w: 7 });
+SC.bolt(IX + 260, RY[3] + 90, 1.3, A('crash.') - 0.4, { w: 6 });
+WB.text('survives a crash', TX, RY[3] + 56, A('survives') - 0.1, { size: 48 });
+MARK.hl(IX - 20, RY[3] + 10, 980, 170, A('crash.') + 0.4, { hold: 0.8, opacity: 0.3 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+
+</script></body></html>

@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s05: four kinds of signal cover most of it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = 'var(--muted)';
+WB.text('four kinds of signal', 960, 70, 0.3, { align: 'center', size: 64, cps: 26 });
+WB.line(680, 156, 1240, 156, A('signal') - 0.2, 0.5, { w: 5, color: mu });
+const t0 = A('Four') - 0.1, dt = Math.max(0.3, (A('signal') - t0) / 3);
+SC.SIG.forEach((s, i) => {
+  SC.sigIcon(i, SC.SX[i], 470, 1.7, t0 + i * dt, { w: 7 });
+  WB.text(s, SC.SX[i], 590, t0 + i * dt + 0.3, { align: 'center', size: 48 });
+});
+const cv = A('cover');
+WB.path('M240 340 Q240 290 300 290 L1680 290 Q1740 290 1740 340', cv - 0.2, 0.8, { w: 6 });
+WB.text('most of it', 960, 720, A('most') - 0.1, { align: 'center', size: 52, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+SC.SX.forEach((x, i) => MARK.hl(x - 190, 340, 380, 400, A('it.') - 0.2 + i * 0.35, { hold: 0.25, opacity: 0.33, parent: MK }));
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s21: a sensible default for a small team: one relational database to start; a specialised store only when
+// a clear need appears. Every extra store is one more thing to run and back up.
+[0, 1, 2].forEach((k) => SC.person(170 + k * 110, 770 - (k % 2) * 20, 0.2 + k * 0.25, { s: 0.75 }));
+WB.text('small team', 280, 790, A('team') - 0.2, { align: 'center', size: 42, color: mu });
+// one relational database to start
+const on = A('one', 0), st = A('start,');
+DRAW.db(700, 260, 320, 240, on - 0.2, { w: 8 });
+SC.tableIcon(590, 340, 220, 150, A('relational') - 0.1, null, { tint: true });
+WB.text('one relational database', 700, 560, A('database') - 0.3, { align: 'center', size: 48 });
+WB.arrow(450, 620, 530, 455, st - 0.4, 0.4, { w: 6, head: 20, color: mu });
+WB.text('start here', 700, 630, st - 0.1, { align: 'center', size: 40, color: mu });
+// a specialised store, only when a clear need appears
+const sp = A('specialised'), cn = A('clear'), ap = A('appears.');
+const ex = WB.group();
+SC.dashRect(1160, 250, 300, 260, sp - 0.2, 0.7, { w: 5, color: mu, parent: ex });
+const qm = WB.text('?', 1310, 320, A('only') - 0.1, { align: 'center', size: 80, color: mu, dur: 0.15 });
+WB.circle(1310, 150, 50, cn - 0.3, 0.4, { w: 7 });
+WB.text('!', 1310, 116, cn, { align: 'center', size: 64, dur: 0.15 });
+WB.text('clear need', 1510, 126, A('need') - 0.1, { size: 44 });
+DRAW.db(1310, 290, 260, 190, ap - 0.2, { w: 7 });
+// every extra store: one more thing to run and back up
+const ev = A('Every'), ru = A('run'), bk = A('back');
+const gl = SC.glow(1150, 240, 320, 300, WB.group(), 30);
+WB.text('one more thing', 1310, 570, A('more') - 0.3, { align: 'center', size: 44 });
+// run: a gear
+const gx = 1230, gy = 760;
+WB.circle(gx, gy, 44, ru - 0.3, 0.4, { w: 6 }); WB.circle(gx, gy, 15, ru - 0.1, 0.2, { w: 5 });
+for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; WB.line(gx + Math.cos(a) * 44, gy + Math.sin(a) * 44, gx + Math.cos(a) * 60, gy + Math.sin(a) * 60, ru + k * 0.03, 0.08, { w: 9 }); }
+WB.text('run', gx + 110, gy - 30, ru, { size: 44 });
+// back up: a copy
+DRAW.db(1640, 720, 110, 70, bk - 0.3, { w: 5 });
+WB.arrow(1450, 640, 1580, 700, bk - 0.4, 0.3, { w: 5, head: 16, color: mu });
+WB.text('back up', 1640, 820, A('up.') - 0.2, { align: 'center', size: 44 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  ex.style.opacity = 1 - prog(t, ap, 0.4);
+  qm.style.opacity = 1 - prog(t, ap - 0.2, 0.3);
+  gl.style.opacity = 0.3 * prog(t, ev - 0.1, 0.4) * (1 - prog(t, ev + 1.6, 0.4));
+} });
+
+</script></body></html>

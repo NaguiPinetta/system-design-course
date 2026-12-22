@@ -1,0 +1,564 @@
+1
+00:00:00,600 --> 00:00:02,220
+Think of the fuse box in a house.
+
+2
+00:00:03,131 --> 00:00:04,651
+It doesn't wait for a faulty
+
+3
+00:00:04,451 --> 00:00:06,491
+kettle to set the wiring on fire.
+
+4
+00:00:07,337 --> 00:00:08,737
+When too much current flows,
+
+5
+00:00:08,877 --> 00:00:11,517
+the switch trips, and that circuit goes dead.
+
+6
+00:00:12,322 --> 00:00:14,082
+The rest of the house keeps working.
+
+7
+00:00:14,939 --> 00:00:16,179
+Once the kettle is fixed,
+
+8
+00:00:16,439 --> 00:00:17,939
+someone flips the switch back.
+
+9
+00:00:18,774 --> 00:00:20,254
+And if the fault is still there,
+
+10
+00:00:20,434 --> 00:00:21,674
+it trips again at once.
+
+11
+00:00:23,267 --> 00:00:24,727
+Software borrowed that idea.
+
+12
+00:00:24,927 --> 00:00:26,007
+Michael Nygard's book,
+
+13
+00:00:26,067 --> 00:00:27,607
+Release It, made it famous.
+
+14
+00:00:28,614 --> 00:00:30,054
+It's called a circuit breaker.
+
+15
+00:00:31,567 --> 00:00:33,027
+Here's the problem it solves.
+
+16
+00:00:33,992 --> 00:00:35,592
+Retries handle brief faults.
+
+17
+00:00:35,932 --> 00:00:37,432
+But when a part is down for minutes,
+
+18
+00:00:37,532 --> 00:00:39,572
+every call waits for its time-out,
+
+19
+00:00:39,372 --> 00:00:40,872
+fails, and gets retried.
+
+20
+00:00:41,854 --> 00:00:44,414
+People stare at a spinner for twenty seconds,
+
+21
+00:00:44,554 --> 00:00:45,954
+then see an error.
+
+22
+00:00:46,721 --> 00:00:48,581
+Every waiting call holds a worker.
+
+23
+00:00:49,434 --> 00:00:52,314
+And all those extra calls land on the failing
+
+24
+00:00:52,114 --> 00:00:54,294
+part right when it's trying to recover.
+
+25
+00:00:55,833 --> 00:00:57,353
+The solution is a small piece
+
+26
+00:00:57,153 --> 00:00:59,033
+of logic in front of the call.
+
+27
+00:00:59,796 --> 00:01:01,896
+It works like a switch with three states.
+
+28
+00:01:04,100 --> 00:01:05,320
+Closed is normal.
+
+29
+00:01:05,560 --> 00:01:08,240
+Calls go through, and the breaker counts
+
+30
+00:01:08,040 --> 00:01:09,760
+the results over a recent window.
+
+31
+00:01:10,557 --> 00:01:11,937
+Say the last twenty seconds.
+
+32
+00:01:12,928 --> 00:01:14,548
+When failures reach a threshold,
+
+33
+00:01:14,768 --> 00:01:17,608
+say half of at least twenty calls, it trips.
+
+34
+00:01:19,767 --> 00:01:22,227
+Open means calls don't go through at all.
+
+35
+00:01:22,960 --> 00:01:25,420
+Every attempt fails at once, without waiting,
+
+36
+00:01:25,440 --> 00:01:27,220
+and the caller shows a fallback.
+
+37
+00:01:28,043 --> 00:01:30,283
+A reduced, but useful, answer.
+
+38
+00:01:31,150 --> 00:01:32,050
+No retries.
+
+39
+00:01:32,290 --> 00:01:35,730
+After a set time, say ten seconds, it moves on.
+
+40
+00:01:37,767 --> 00:01:39,347
+Half-open means a few trial
+
+41
+00:01:39,147 --> 00:01:40,207
+calls are let through.
+
+42
+00:01:41,069 --> 00:01:42,909
+Everyone else still gets the fallback.
+
+43
+00:01:43,728 --> 00:01:46,028
+If the trials succeed, the breaker closes.
+
+44
+00:01:46,985 --> 00:01:49,165
+If one fails, it opens again.
+
+45
+00:01:50,667 --> 00:01:51,667
+What does that change?
+
+46
+00:01:52,227 --> 00:01:54,787
+It turns a slow failure into a fast one.
+
+47
+00:01:55,566 --> 00:01:56,706
+A person who would have
+
+48
+00:01:56,506 --> 00:01:57,946
+waited twenty seconds for an
+
+49
+00:01:57,746 --> 00:01:59,686
+error gets something useful
+
+50
+00:01:59,486 --> 00:02:01,086
+in a fraction of a second.
+
+51
+00:02:02,106 --> 00:02:04,586
+And the failing part gets quiet time to recover,
+
+52
+00:02:04,386 --> 00:02:06,226
+because nobody's calling it.
+
+53
+00:02:07,533 --> 00:02:09,013
+When shouldn't you use one?
+
+54
+00:02:09,830 --> 00:02:12,310
+For calls to something local and fast.
+
+55
+00:02:13,268 --> 00:02:15,188
+When there's no sensible fallback.
+
+56
+00:02:16,034 --> 00:02:18,154
+And never as a replacement for retries.
+
+57
+00:02:19,069 --> 00:02:20,989
+Brief faults should still be retried,
+
+58
+00:02:21,169 --> 00:02:23,189
+or the breaker trips on every blip.
+
+59
+00:02:24,567 --> 00:02:25,507
+It has costs.
+
+60
+00:02:25,867 --> 00:02:26,927
+Settings to tune.
+
+61
+00:02:27,770 --> 00:02:30,510
+Trip too easily and you throw away good answers.
+
+62
+00:02:31,488 --> 00:02:33,788
+Trip too late and you protect nothing.
+
+63
+00:02:35,740 --> 00:02:37,580
+The open period can last a
+
+64
+00:02:37,380 --> 00:02:38,660
+little past the recovery.
+
+65
+00:02:39,508 --> 00:02:41,168
+And the state has to be on the dashboard,
+
+66
+00:02:40,968 --> 00:02:43,428
+because “the breaker is open” is
+
+67
+00:02:43,228 --> 00:02:44,768
+something the team must know.
+
+68
+00:02:46,200 --> 00:02:48,540
+How do retries and a breaker work together?
+
+69
+00:02:49,417 --> 00:02:50,937
+They ask different questions.
+
+70
+00:02:51,337 --> 00:02:53,977
+The retry asks, was this one failure brief?
+
+71
+00:02:54,817 --> 00:02:55,817
+The breaker asks,
+
+72
+00:02:56,077 --> 00:02:57,757
+is this part failing right now?
+
+73
+00:02:58,586 --> 00:03:00,946
+Every attempt, including each retry,
+
+74
+00:03:01,026 --> 00:03:02,246
+passes through the breaker,
+
+75
+00:03:02,366 --> 00:03:03,786
+so every failure is counted.
+
+76
+00:03:04,691 --> 00:03:05,631
+While it's closed,
+
+77
+00:03:05,831 --> 00:03:07,711
+brief faults get retried with backoff.
+
+78
+00:03:08,523 --> 00:03:10,723
+Once it opens, retries stop.
+
+79
+00:03:11,599 --> 00:03:13,739
+Retrying an open breaker is pointless.
+
+80
+00:03:14,749 --> 00:03:16,129
+The retry code should treat
+
+81
+00:03:15,929 --> 00:03:17,589
+“breaker open” like a
+
+82
+00:03:17,389 --> 00:03:18,249
+permanent fault,
+
+83
+00:03:18,309 --> 00:03:19,749
+and go straight to the fallback.
+
+84
+00:03:21,267 --> 00:03:23,647
+On a diagram, look for a little switch symbol,
+
+85
+00:03:23,447 --> 00:03:25,027
+or a note on the arrow.
+
+86
+00:03:25,846 --> 00:03:26,626
+Something like:
+
+87
+00:03:26,746 --> 00:03:28,046
+opens at fifty percent
+
+88
+00:03:27,846 --> 00:03:29,606
+failures over twenty seconds,
+
+89
+00:03:29,786 --> 00:03:31,946
+open ten seconds, three trial calls.
+
+90
+00:03:32,828 --> 00:03:34,488
+And look for a second,
+
+91
+00:03:34,288 --> 00:03:36,048
+dashed path to a fallback.
+
+92
+00:03:37,533 --> 00:03:38,373
+In our pipeline,
+
+93
+00:03:38,713 --> 00:03:40,333
+the question path needs two things.
+
+94
+00:03:41,280 --> 00:03:43,320
+Retrieval, from our own index.
+
+95
+00:03:44,313 --> 00:03:46,773
+And a written answer, from the model provider.
+
+96
+00:03:47,634 --> 00:03:49,494
+Retrieval usually still works
+
+97
+00:03:49,294 --> 00:03:50,774
+when the provider doesn't.
+
+98
+00:03:51,488 --> 00:03:53,148
+So the fallback is natural.
+
+99
+00:03:54,072 --> 00:03:55,412
+Show the search results,
+
+100
+00:03:55,212 --> 00:03:58,052
+without a written answer, with an honest line.
+
+101
+00:03:58,900 --> 00:03:59,680
+Something like:
+
+102
+00:03:59,760 --> 00:04:01,880
+written answers are unavailable right now,
+
+103
+00:04:02,100 --> 00:04:03,940
+here are the most relevant passages.
+
+104
+00:04:04,440 --> 00:04:06,660
+Fast, honest, useful.
+
+105
+00:04:08,167 --> 00:04:10,047
+The same idea works elsewhere.
+
+106
+00:04:10,986 --> 00:04:12,406
+If the vector store fails,
+
+107
+00:04:12,626 --> 00:04:14,126
+fall back to keyword search.
+
+108
+00:04:15,064 --> 00:04:16,904
+Weaker results, but results.
+
+109
+00:04:17,624 --> 00:04:19,864
+On the document path nobody's waiting,
+
+110
+00:04:20,084 --> 00:04:21,804
+so the fallback is to leave
+
+111
+00:04:21,604 --> 00:04:23,164
+messages in the queue and
+
+112
+00:04:22,964 --> 00:04:25,484
+pause the workers, instead of burning through
+
+113
+00:04:25,284 --> 00:04:27,424
+retries and filling the dead-letter queue.
+
+114
+00:04:28,900 --> 00:04:31,160
+And put the breaker's state on the dashboard.
+
+115
+00:04:32,103 --> 00:04:33,303
+“Open for more than five
+
+116
+00:04:33,103 --> 00:04:34,663
+minutes” is a good alert,
+
+117
+00:04:34,463 --> 00:04:35,823
+because it's a symptom.
+
+118
+00:04:36,283 --> 00:04:37,543
+People are getting fallbacks.
+
+119
+00:04:39,100 --> 00:04:40,240
+One more thing to notice.
+
+120
+00:04:41,194 --> 00:04:42,774
+A breaker reacts to results,
+
+121
+00:04:43,094 --> 00:04:45,634
+and results arrive only when calls finish.
+
+122
+00:04:46,627 --> 00:04:49,727
+If every call waits ten seconds for a time-out,
+
+123
+00:04:49,527 --> 00:04:51,067
+the breaker sees nothing at all
+
+124
+00:04:50,867 --> 00:04:52,247
+for those first ten seconds.
+
+125
+00:04:53,305 --> 00:04:55,145
+Then failures pile up,
+
+126
+00:04:54,945 --> 00:04:57,185
+and it opens a few seconds later.
+
+127
+00:04:58,047 --> 00:05:00,587
+Shorter time-outs make a breaker react faster.
+
+128
+00:05:01,466 --> 00:05:03,466
+And at the other end, if the provider
+
+129
+00:05:03,266 --> 00:05:05,506
+recovers just after the breaker opened,
+
+130
+00:05:05,766 --> 00:05:07,406
+people get fallbacks for up
+
+131
+00:05:07,206 --> 00:05:08,686
+to one more open period.
+
+132
+00:05:09,736 --> 00:05:11,436
+That's the price of the protection.
+
+133
+00:05:12,967 --> 00:05:14,327
+For your design document,
+
+134
+00:05:14,587 --> 00:05:17,247
+for each outside service on the question path,
+
+135
+00:05:17,647 --> 00:05:18,947
+write the breaker's settings,
+
+136
+00:05:19,247 --> 00:05:20,787
+the exact words of the fallback,
+
+137
+00:05:21,047 --> 00:05:22,567
+and how the team will know it opened.
+
+138
+00:05:24,033 --> 00:05:24,593
+Next:
+
+139
+00:05:24,793 --> 00:05:26,133
+how to stop one kind of
+
+140
+00:05:25,933 --> 00:05:27,413
+work from starving another.
+
+141
+00:05:28,353 --> 00:05:29,093
+The bulkhead.
+

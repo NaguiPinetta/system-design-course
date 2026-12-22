@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One front door: routing, offloading, aggregation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;   /* white-smoke */
+      --color-ink:     #2d3142;   /* jet-black */
+      --color-muted:   #4f5d75;   /* blue-slate */
+      --color-accent:  #eb6c36;   /* atomic-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Module 11</p>
+    <h1>One front door: routing, offloading, aggregation</h1>
+
+    <!-- Replace m11-gateway with a unique slug for this diagram before export. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="m11-gateway-title m11-gateway-desc">
+        <title id="m11-gateway-title">One front door: routing, offloading, aggregation</title>
+        <desc id="m11-gateway-desc">Three clients send HTTPS requests to one API gateway, which ends encryption, checks sign-in with the identity provider, limits rates and routes by path to the question and upload services; for the admin overview page it calls three services and returns one combined answer.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+
+          <!-- OPTIONAL: dot-pattern background. Uncomment the <pattern> and the second <rect> below if you want the dotted paper look. -->
+          <!--
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+          </pattern>
+          -->
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <!-- <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/> -->
+
+        <rect x="596" y="222" width="356" height="240" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.1)" stroke-width="0.8"/><rect x="608" y="226" width="216" height="12" rx="2" fill="#f5f5f5"/><text x="616" y="235" fill="rgba(45,49,66,0.55)" font-size="7" font-family="'Geist Mono', monospace" letter-spacing="0.14em">ADMIN · ONE PAGE NEEDS THREE SERVICES</text>
+<path d="M190,112.0 H270" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M190,232.0 H270" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M190,352.0 H270" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="212.5" y="90.0" width="35" height="12" rx="2" fill="#f5f5f5"/><text x="230.0" y="99.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">HTTPS</text>
+<rect x="197.5" y="364.0" width="65" height="12" rx="2" fill="#f5f5f5"/><text x="230.0" y="373.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ONE ADDRESS</text>
+<path d="M460,80.0 H620" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="525.0" y="60.0" width="30" height="12" rx="2" fill="#f5f5f5"/><text x="540.0" y="69.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">/ask</text>
+<path d="M460,164.0 H620" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="517.5" y="144.0" width="45" height="12" rx="2" fill="#f5f5f5"/><text x="540.0" y="153.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">/upload</text>
+<path d="M460,280.0 H620" fill="none" stroke="#eb6c36" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<path d="M460,350.0 H620" fill="none" stroke="#eb6c36" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<path d="M460,420.0 H620" fill="none" stroke="#eb6c36" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<rect x="498.0" y="260" width="84" height="12" rx="2" fill="#f5f5f5"/><text x="540.0" y="269" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">/admin/overview</text>
+<rect x="30" y="80" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="30" y="80" width="160" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#8b93a7" stroke-width="1"/>
+<rect x="38" y="86" width="36" height="12" rx="2" fill="transparent" stroke="#8b93a7" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="56.0" y="95" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CLIENT</text>
+<text x="110.0" y="116.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Chat app</text>
+<text x="110.0" y="131.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">web page</text>
+<rect x="30" y="200" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="30" y="200" width="160" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#8b93a7" stroke-width="1"/>
+<rect x="38" y="206" width="36" height="12" rx="2" fill="transparent" stroke="#8b93a7" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="56.0" y="215" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CLIENT</text>
+<text x="110.0" y="236.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Chat-tool bot</text>
+<text x="110.0" y="251.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">in the team chat</text>
+<rect x="30" y="320" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="30" y="320" width="160" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#8b93a7" stroke-width="1"/>
+<rect x="38" y="326" width="36" height="12" rx="2" fill="transparent" stroke="#8b93a7" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="56.0" y="335" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CLIENT</text>
+<text x="110.0" y="356.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Admin console</text>
+<text x="110.0" y="371.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">for operators</text>
+<rect x="270" y="40" width="190" height="400" rx="6" fill="#f5f5f5"/>
+<rect x="270" y="40" width="190" height="400" rx="6" fill="rgba(235,108,54,0.10)" stroke="#eb6c36" stroke-width="1"/>
+<rect x="278" y="46" width="58" height="12" rx="2" fill="transparent" stroke="#eb6c36" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="307.0" y="55" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API GATEWAY</text>
+<text x="365.0" y="244.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle"></text>
+<text x="365.0" y="259.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle"></text>
+<text x="365.0" y="104" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">One front door</text>
+<text x="365.0" y="120" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">all outside traffic</text>
+<text x="365.0" y="180" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ROUTES BY PATH</text>
+<text x="365.0" y="232" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ENDS TLS</text>
+<text x="365.0" y="284" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CHECKS SIGN-IN</text>
+<text x="365.0" y="336" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">LIMITS RATE</text>
+<text x="365.0" y="388" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">COMBINES ADMIN CALLS</text>
+<line x1="300" y1="144" x2="430" y2="144" stroke="#eb6c36" stroke-width="0.6" stroke-dasharray="3,3"/>
+<rect x="620" y="52" width="250" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="620" y="52" width="250" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="628" y="58" width="40" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="648.0" y="67" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SERVICE</text>
+<text x="745.0" y="84.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Question service</text>
+<text x="745.0" y="99.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">answers questions</text>
+<rect x="620" y="136" width="250" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="620" y="136" width="250" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="628" y="142" width="40" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="648.0" y="151" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SERVICE</text>
+<text x="745.0" y="168.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Upload service</text>
+<text x="745.0" y="183.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">takes new files</text>
+<rect x="620" y="252" width="250" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="620" y="252" width="250" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="628" y="258" width="40" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="648.0" y="267" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SERVICE</text>
+<text x="745.0" y="284.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Sources service</text>
+<text x="745.0" y="299.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">counts per source</text>
+<rect x="620" y="322" width="250" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="620" y="322" width="250" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="628" y="328" width="40" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="648.0" y="337" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SERVICE</text>
+<text x="745.0" y="354.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Jobs service</text>
+<text x="745.0" y="369.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">queue and failures</text>
+<rect x="620" y="392" width="250" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="620" y="392" width="250" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="628" y="398" width="40" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="648.0" y="407" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SERVICE</text>
+<text x="745.0" y="424.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Usage service</text>
+<text x="745.0" y="439.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">questions per day</text>
+<path d="M365.0,440 V490" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="429.0" y="452" width="65" height="12" rx="2" fill="#f5f5f5"/><text x="461.5" y="461" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CHECK TOKEN</text>
+<rect x="270" y="490" width="190" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="270" y="490" width="190" height="56" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="278" y="496" width="45" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<text x="300.5" y="505" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">IDENTITY</text>
+<text x="365.0" y="522.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Sign-in provider</text>
+<text x="365.0" y="537.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">issues tokens</text>
+<rect x="672.5" y="474" width="203" height="12" rx="2" fill="#f5f5f5"/><text x="774" y="483" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ONE ANSWER BACK, BUILT FROM THREE CALLS</text>
+<rect x="684.5" y="500" width="179" height="12" rx="2" fill="#f5f5f5"/><text x="774" y="509" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">RUN 2+ GATEWAY COPIES (LESSON 4.2)</text>
+<line x1="30" y1="578" x2="930" y2="578" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="30" y="594" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+<line x1="110" y1="591" x2="138" y2="591" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="146" y="594" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">request</text>
+<line x1="215.2" y1="591" x2="243.2" y2="591" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="251.2" y="594" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">sign-in check</text>
+<rect x="360.0" y="586" width="16" height="10" rx="2" fill="rgba(235,108,54,0.10)" stroke="#eb6c36"/>
+<text x="390.0" y="594" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">aggregated calls / the gateway</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

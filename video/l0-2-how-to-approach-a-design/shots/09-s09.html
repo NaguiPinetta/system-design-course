@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l02.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: the five steps are a loop, not a line; a deep dive sends you back; done = team accepts the remaining risks.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = 'var(--muted)';
+const loopG = WB.group(); loopG.parentNode.insertBefore(loopG, loopG.parentNode.firstChild);
+const S = L2.strip(-2, { done: [0, 1, 2, 3, 4] }); S.forEach((b) => L2.hl(b, -2));
+S.forEach((b) => WB.fill(b.x + 2, b.y + 2, b.w - 4, b.h - 4, -5, 0.1, 'var(--ground)', { opacity: 1, parent: b.L.g }));
+// not a straight line
+const sl = A('straight') - 0.2, NL = L2.layer();
+DRAW.arrow(180, 210, 1740, 210, sl, { parent: NL.g, dur: 0.6, w: 5 });
+DRAW.cross(960, 210, 34, A('line.') - 0.1, { parent: NL.g, w: 8 });
+// a loop: the boxes move onto an ellipse
+const CX = 960, CY = 500, RX = 560, RY = 270, ANG = [-90, -18, 54, 126, 198].map((d) => d * Math.PI / 180);
+const TG = ANG.map((a) => [CX + RX * Math.cos(a), CY + RY * Math.sin(a)]);
+const lp = A('loop.') - 0.6;
+for (let i = 0; i < 5; i++) { const a0 = ANG[i] + 0.36, a1 = ANG[(i + 1) % 5] + (i === 4 ? 2 * Math.PI : 0) - 0.36;
+  const pts = [...Array(13)].map((_, k) => { const a = a0 + (a1 - a0) * k / 12; return [CX + RX * Math.cos(a), CY + RY * Math.sin(a)]; });
+  WB.path(WB.roughD(pts, 1), lp + 1.0 + i * 0.25, 0.35, { w: 5, parent: loopG });
+  const [x2, y2] = pts[12], [x1, y1] = pts[11], an = Math.atan2(y2 - y1, x2 - x1);
+  WB.poly([[x2 - 20 * Math.cos(an - 0.45), y2 - 20 * Math.sin(an - 0.45)], [x2, y2], [x2 - 20 * Math.cos(an + 0.45), y2 - 20 * Math.sin(an + 0.45)]], lp + 1.35 + i * 0.25, 0.12, { w: 5, parent: loopG, amp: 0.3 }); }
+// the deep dive uncovers a missing requirement: what if a document is deleted?
+const C = L2.layer(), o = C.o, dl = A('document') - 0.4;
+C.text('!', TG[3][0] - 200, TG[3][1] - 50, A('uncovers') - 0.1, { align: 'center', size: 80, dur: 0.15 });
+DRAW.doc(900, 380, 110, 140, dl, { parent: C.g });
+DRAW.cross(955, 450, 50, A('deleted?') - 0.2, { parent: C.g, w: 8 });
+C.text('deleted?', 955, 540, A('deleted?') + 0.1, { align: 'center', size: 44 });
+const gb = A('back,') - 0.5;
+WB.path(`M ${TG[3][0] + 60} ${TG[3][1] - 60} C 640 520 600 330 ${TG[0][0] - 170} ${TG[0][1] + 40}`, gb, 0.7, o({ w: 7, color: 'var(--accent)' }));
+WB.poly([[TG[0][0] - 192, TG[0][1] + 52], [TG[0][0] - 165, TG[0][1] + 40], [TG[0][0] - 178, TG[0][1] + 66]], gb + 0.7, 0.15, o({ w: 7, color: 'var(--accent)', amp: 0.3 }));
+C.text('+ deleted docs', 960, 292, A('add') - 0.1, { align: 'center', size: 40, color: mu });
+// finished: the team agrees the remaining risks are acceptable (not every question answered)
+const F = L2.layer(), tm = A('team') - 0.3;
+[860, 960, 1060].forEach((x, k) => L2.person(x, 640, 0.75, tm + k * 0.15, { parent: F.g }));
+const ag = A('agrees') - 0.1;
+[860, 960, 1060].forEach((x, k) => DRAW.tick(x - 18, 470, ag + k * 0.15, { parent: F.g, w: 6 }));
+const rr = A('remaining') - 0.2;
+F.keep(L2.warn(740, 560, 0.6, rr, { parent: F.g })); F.keep(L2.warn(1180, 560, 0.6, rr + 0.2, { parent: F.g }));
+const ac = A('acceptable.') - 0.1;
+F.text('ok', 740, 610, ac, { align: 'center', size: 40 }); F.text('ok', 1180, 610, ac + 0.2, { align: 'center', size: 40 });
+const nq = A('every') - 0.3;
+WB.fill(750, 290, 420, 100, A('answer.') - 0.3, 0.5, 'var(--tint)', { opacity: 0.5, parent: F.g });
+WB.fill(700, 270, 560, 400, A('Not') - 0.1, 0.6, 'var(--tint)', { opacity: 0.15, parent: F.g });
+[[800, 330], [1120, 330], [960, 300]].forEach(([x, y], k) => F.text('?', x, y, nq + k * 0.3, { align: 'center', size: 72, color: mu, dur: 0.15 }));
+// motion mark: a light tint on the thing named, so the picture keeps moving through the pause (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(690, 470, 540, 190, A('risks'), { parent: F.g });  // "the remaining risks": the team and its two risks
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  L2.focus(S, 'all', t, 0.1, [0.45, 0.45, 0.45, 0.45, 1]);
+  const p = prog(t, lp, 1.0, 'inOutCubic');
+  S.forEach((b, i) => { let dx = (TG[i][0] - b.cx) * p, dy = (TG[i][1] - b.cy) * p;
+    const wob = i === 2 ? Math.sin((t - A('adjust.')) * 18) * 6 * (prog(t, A('adjust.') - 0.1, 0.1) - prog(t, A('adjust.') + 0.8, 0.3)) : 0;
+    b.L.xf(1, 0, 0, dx + wob, dy); });
+  NL.set(1 - prog(t, lp - 0.2, 0.4));
+  C.set(1 - prog(t, A('And a design') - 0.4, 0.5, 'inOutCubic'));
+}});
+</script></body></html>

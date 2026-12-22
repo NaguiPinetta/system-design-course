@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s05: a reverse proxy, the mirror of s04. The proxy sits on the servers' side (tinted, dashed boundary);
+// the person sees the proxy, not the servers behind it.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu;
+WB.text('reverse proxy', 960, 40, 0.2, { align: 'center', size: 72, cps: 20 });
+const PX = 880, PY = 400, PW = 250, PH = 220, SX = 1480, SY = [250, 450, 650], SW = 220, SH = 120;
+SC.person(260, 720, 0.3, { s: 1 });
+SC.proxy(PX, PY, PW, PH, 'proxy', A('proxy') - 0.4, { w: 8, fill: 0 });
+// the opposite: a flip arrow under the heading
+const op = A('opposite.');
+WB.path('M760 200 Q960 150 1160 200', op - 0.2, 0.5, { w: 6, color: 'var(--accent)' });
+WB.poly([[784, 176], [760, 200], [790, 214]], op + 0.3, 0.15, { w: 6, color: 'var(--accent)', amp: 0.3 });
+WB.poly([[1130, 214], [1160, 200], [1136, 176]], op + 0.35, 0.15, { w: 6, color: 'var(--accent)', amp: 0.3 });
+WB.arrow(330, 600, PX - 12, 540, op + 0.5, 0.4, { w: 6, head: 22 });
+// acts for the servers: the servers' side, tinted
+const ac = A('acts');
+SY.forEach((y, k) => DRAW.server(SX, y, SW, SH, ac - 0.3 + k * 0.2, { w: 7 }));
+SY.forEach((y, k) => WB.arrow(PX + PW + 10, PY + PH / 2 + (k - 1) * 30, SX - 14, y + SH / 2, ac + 0.3 + k * 0.12, 0.35, { w: 5, head: 18 }));
+WB.fill(846, 236, 984, 600, A('servers.') - 0.3, 0.8, 'var(--tint)', { opacity: 0.12 });
+SC.dashRect(840, 230, 996, 610, A('servers.') - 0.1, 1.0, { w: 4 });
+WB.text('servers', SX + SW / 2, 166, A('servers.') + 0.2, { align: 'center', size: 44 });
+// the person sees the proxy, not the servers
+const se = A('sees');
+SC.eye(260, 440, 0.8, se - 0.3, { w: 5 });
+SC.dashLine(320, 456, PX - 20, 470, se + 0.1, 0.5, { w: 5, color: mu });
+DRAW.tick(590, 400, A('proxy,', 14) - 0.1, { w: 8 });
+SC.dashLine(320, 420, SX - 20, 300, A('not') - 0.2, 0.7, { w: 4, color: mu });
+DRAW.cross(1300, 330, 30, A('servers', 17) - 0.1, { w: 9, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(SX - 20, SY[0] - 20, SW + 40, SY[2] + SH - SY[0] + 40, A('behind'), { opacity: 0.2, parent: MK });
+// requests flow through the proxy
+const dots = [...Array(5)].map(() => SC.dot(WB.group(), 11));
+const go = A('acts') + 0.6;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  dots.forEach((d, i) => { const ph = (t - go - i * 0.45) / 1.8, k = i % 3;
+    SC.along(d, [[330, 600], [PX - 12, 540], [PX + PW + 10, PY + PH / 2 + (k - 1) * 30], [SX - 14, SY[k] + SH / 2]], ph < 0 ? -1 : ph % 1); });
+}});
+</script></body></html>

@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: "why?" Then the queue board of this lesson is built (index, worker, queue with messages), and the
+// queue makes a promise (a seal above it) that the next scene spells out.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu;
+const H = WB.text('why?', 960, 70, 0.3, { align: 'center', size: 96, cps: 10 });
+WB.line(860, 200, 1060, 196, A('much?') - 0.1, 0.4, { w: 6, color: mu });
+const BD = SC.board({ index: A('matter') - 0.3, worker: A('Because') - 0.3, queue: A('reliable') - 0.3 }, {});
+const B = BD.B;
+WB.arrow(B.qx + B.qw + 20, B.qy, B.wx - B.wr - 20, B.wy, A('queue') - 0.2, 0.4, { w: 5 });
+WB.arrow(B.wx + B.wr + 20, B.wy, B.ix - B.iw / 2 - 20, B.wy, A('Because') + 0.3, 0.4, { w: 5 });
+// messages waiting in the queue
+const ENV = [0, 1, 2, 3].map(() => SC.env(null, 1.15));
+// the promise: a seal with a tick above the queue
+const pr = A('promise.');
+const SX = B.qx + B.qw / 2, SY = 290;
+WB.circle(SX, SY, 62, pr - 0.3, 0.45, { w: 7, color: 'var(--accent)' });
+WB.poly([[SX - 34, SY + 50], [SX - 50, SY + 130], [SX - 18, SY + 110], [SX - 4, SY + 140], [SX + 4, SY + 58]], pr + 0.1, 0.35, { w: 6, color: 'var(--accent)', amp: 0.6 });
+DRAW.tick(SX - 22, SY, pr + 0.4, { w: 7 });
+WB.text('promise', SX + 100, SY - 30, pr + 0.2, { size: 52 });
+// db contents: two chunks already inside
+const CK = [SC.chunk(null, 1.1), SC.chunk(null, 1.1)];
+MARK.T = T;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  H.style.marginTop = (-Math.sin(Math.PI * prog(t, A('much?') - 0.1, 0.5, 'linear')) * 24).toFixed(1) + 'px';
+  ENV.forEach((g, k) => { const [x, y] = BD.slots[4 - k]; SC.fly(g, t, A('reliable') + 0.2 + k * 0.18, 0.4, [x, y - 120], [x, y], {}); });
+  CK.forEach((g, k) => SC.place(g, B.ix, B.iy + 60 + k * 58, prog(t, A('matter') + 0.4 + k * 0.2, 0.3)));
+  SC.spin(BD.gearG, B, 40 * Math.max(0, t - A('Because')));
+}});
+</script></body></html>

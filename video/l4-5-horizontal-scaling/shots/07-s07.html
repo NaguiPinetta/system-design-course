@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s07: neither is right (a level balance: one big machine vs copies). Scaling up: the cheapest first step.
+// Scaling out: survives big or unpredictable traffic.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu;
+// the balance, level
+WB.line(860, 360, 1060, 360, 0.1, 0.3, { w: 7 });
+WB.line(960, 360, 960, 150, 0.3, 0.3, { w: 7 });
+WB.line(690, 150, 1230, 150, A('Neither') - 0.2, 0.5, { w: 8 });
+[[740, 0], [1180, 1]].forEach(([x, k]) => {
+  const t0 = A('one') - 0.2 + k * 0.2;
+  WB.line(x - 4, 150, x - 80, 270, t0, 0.2, { w: 4 }); WB.line(x + 4, 150, x + 80, 270, t0 + 0.05, 0.2, { w: 4 });
+  WB.path(`M${x - 100} 270 Q${x} 320 ${x + 100} 270`, t0 + 0.2, 0.3, { w: 6 });
+});
+DRAW.server(704, 214, 72, 54, A('right.') - 0.3, { w: 5 });
+[1126, 1166, 1206].forEach((x, k) => WB.rect(x - 16, 240, 32, 30, A('right.') - 0.1 + k * 0.12, 0.2, { w: 4 }));
+WB.text('neither is right', 960, 380, A('right.') + 0.1, { align: 'center', size: 44, color: mu });
+// left: scaling up, the cheapest first step
+const su = A('Scaling');
+WB.text('scaling up', 440, 470, su - 0.1, { align: 'center', size: 56 });
+WB.poly([[160, 810], [320, 810], [320, 730], [480, 730], [480, 650], [640, 650], [640, 570], [760, 570]], su + 0.4, 0.8, { w: 7, amp: 1 });
+const ch = A('cheapest');
+SC.person(240, 800, A('often') - 0.2, { s: 0.7 });
+const g1 = SC.glow(164, 740, 152, 66, WB.group(), 4);
+WB.text('cheapest', 560, 740, ch - 0.1, { size: 44 });
+WB.text('first step', 180, 826, A('first') - 0.2, { size: 40, color: mu });
+// right: scaling out survives big or unpredictable traffic
+const so = A('Scaling', 6);
+WB.text('scaling out', 1460, 470, so - 0.1, { align: 'center', size: 56 });
+SC.dashLine(960, 470, 960, 860, so - 0.3, 0.5, { w: 4, color: mu });
+[580, 690, 800].forEach((y, k) => DRAW.server(1600, y, 190, 80, so + 0.2 + k * 0.25, { w: 6 }));
+const sv = A('survive');
+const tr = [[1020, 760], [1060, 750], [1090, 700], [1110, 760], [1150, 740], [1180, 600], [1210, 750], [1260, 730], [1290, 640], [1320, 770], [1380, 720], [1420, 560], [1450, 740], [1500, 700]];
+WB.poly(tr, sv - 0.2, 1.8, { w: 6, amp: 0.4 });
+WB.line(1010, 800, 1520, 800, sv - 0.3, 0.4, { w: 4, color: mu });
+WB.text('traffic', 1260, 812, A('big') - 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(1520, 700, 1590, 700, A('traffic.') - 0.3, 0.3, { w: 6, head: 18 });
+const gs = [580, 690, 800].map((y) => SC.glow(1604, y + 4, 182, 72, WB.group()));
+const gp = SC.glow(1395, 550, 70, 200, WB.group());
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  g1.style.opacity = 0.35 * prog(t, A('first') - 0.1, 0.5);
+  gp.style.opacity = 0.3 * prog(t, A('unpredictable') + 0.2, 0.5);
+  gs.forEach((g, k) => (g.style.opacity = 0.3 * prog(t, A('traffic.') + 0.2 + k * 0.25, 0.4)));
+}});
+</script></body></html>

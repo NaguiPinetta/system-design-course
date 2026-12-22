@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = S.mu, F = S.fader();
+// Scene s04: ask for the data placement list back (a table from the robot), one row per kind of data, and one
+// rule: access pattern, consistency need and size come before the store (chips in that order; the table's
+// columns light up with them).
+const G = F.group();
+S.robot(1700, 110, 0.6, 0.3, { parent: G.g, speed: 1.5 });
+const pl = A('placement') - 0.4;
+S.page(100, 100, 1320, 380, pl, G.o({ w: 6, c: 60 }));
+G.text('data placement list', 720, 112, A('list') - 0.3, { align: 'center', size: 48, cps: 26 });
+WB.arrow(1580, 260, 1450, 260, A('back.') - 0.2, 0.4, G.o({ w: 8, head: 24 }));
+const COLS = [['kind of data', 130, 330], ['access', 470, 230], ['consistency', 710, 280], ['size', 1000, 160], ['store', 1170, 240]];
+const hd = A('back.') + 0.2;
+COLS.forEach(([s, x, w], k) => G.text(s, x + w / 2 - 10, 190, hd + k * 0.12, { align: 'center', size: 38, color: mu, dur: 0.3 }));
+WB.line(120, 250, 1400, 250, hd + 0.2, 0.4, G.o({ w: 4 }));
+COLS.slice(1).forEach(([s, x], k) => WB.line(x - 16, 180, x - 16, 466, hd + 0.3 + k * 0.08, 0.25, G.o({ w: 3, color: mu })));
+// one row per kind of data
+const KR = [['source files', A('One')], ['chunks', A('kind')], ['embeddings', A('data.', 10)]];
+KR.forEach(([s, t], k) => { const y = 262 + k * 68;
+  if (k) WB.line(120, y - 6, 1400, y - 6, t - 0.25, 0.3, G.o({ w: 3, color: mu }));
+  G.text(s, 140, y, t - 0.1, { size: 38 }); });
+// one rule: describe the access pattern, the consistency need and the size, before naming any store
+const ru = A('rule:') - 0.3;
+G.text('one rule', 100, 540, ru, { size: 56 });
+WB.line(100, 616, 300, 614, ru + 0.5, 0.3, G.o({ w: 5, color: mu }));
+G.text('describe', 100, 650, A('describe') - 0.1, { size: 40, color: mu });
+const CH = [['access pattern', A('access') - 0.1], ['consistency need', A('consistency') - 0.1], ['size', A('size,') - 0.1]];
+let x = 100;
+CH.forEach(([s, t], k) => { const c = S.chip(x, 770, s, t, G.o({ size: 46, w: 5 })); G.k(c.el); x += c.w + 70;
+  if (k < 2) WB.arrow(x - 62, 770, x - 10, 770, CH[k + 1][1] - 0.2, 0.2, G.o({ w: 5, head: 14 })); });
+const bf = A('before') - 0.1;
+WB.arrow(x - 50, 770, x + 90, 770, bf, 0.4, G.o({ w: 7, head: 22 }));
+G.text('before', x + 20, 690, bf + 0.1, { align: 'center', size: 40, color: mu });
+const sc = S.chip(x + 120, 770, 'store', A('naming') - 0.1, G.o({ size: 50, w: 6, color: 'var(--accent)' }));
+G.k(sc.el);
+// the table's columns light up with the rule
+const PU = S.pulser(), MK = WB.group();
+[[1, A('access')], [2, A('consistency')], [3, A('size,')], [4, A('store.')]].forEach(([k, t]) => {
+  const [, cx, w] = COLS[k]; PU.add(cx - 12, 182, w - 8, 284, t, k === 4 ? 1.2 : 0.7, 0.25, MK); });
+MG.scene({ duration: T, render(t) { WB.render(t); PU.apply(t); F.apply(t); }});
+</script></body></html>

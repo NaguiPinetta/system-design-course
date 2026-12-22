@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: why extraneous fetching happens. 1: a pile fetched, one picked (quick to write). 2: a record with
+// every field ticked, one kept for a later feature that may never come. 3: a search with no limit: ten results
+// today, a calendar of growth, a huge pile a year later.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(231);
+const T = NARR.words('s13').duration, mu = SC.mu;
+DRAW.title('why it happens', 0.2, { size: 60, y: 30 });
+// ---- 1: get everything, then pick
+const ge = A('get'), pk = A('pick,'), qk = A('quick');
+WB.text('get everything,', 140, 150, ge - 0.1, { size: 44 });
+WB.text('then pick', 470, 150, pk - 0.3, { size: 44 });
+DRAW.docs(160, 300, 90, 110, 6, ge, { w: 5 });
+WB.arrow(380, 320, 520, 320, pk - 0.1, 0.3, { w: 5, head: 18 });
+DRAW.doc(560, 270, 90, 110, pk + 0.1, { w: 6 });
+WB.fill(564, 274, 82, 102, pk + 0.4, 0.3, 'var(--tint)', { opacity: 0.4 });
+const hand = SC.stopwatch(780, 330, 44, qk - 0.4, { w: 5 });
+WB.text('quick to write', 780, 390, qk, { align: 'center', size: 40, color: mu });
+SC.dashLine(960, 150, 960, 470, A('People') - 0.6, 0.4, { w: 4, color: mu });
+// ---- 2: every field, just in case
+const pe = A('People'), ef = A('every'), ic = A('case'), lf = A('later');
+WB.text('every field', 1220, 150, ef - 0.1, { align: 'center', size: 44 });
+WB.rect(1060, 220, 320, 250, pe - 0.2, 0.45, { w: 6 });
+const FY = [260, 300, 340, 380, 420];
+FY.forEach((y, k) => { WB.line(1084, y, 1250 - (k % 2) * 40, y, pe + 0.2 + k * 0.08, 0.15, { w: 4, color: mu });
+  DRAW.tick(1300, y - 6, ef + 0.1 + k * 0.12, { w: 5 }); });
+WB.fill(1066, 366, 308, 30, A('needs') - 0.1, 0.4, 'var(--tint)', { opacity: 0.45 });
+SC.dashRect(1500, 240, 300, 150, lf - 0.2, 0.7, { w: 4 });
+WB.text('later feature?', 1650, 290, lf + 0.1, { align: 'center', size: 40 });
+SC.dashArrow(1500, 330, 1390, 380, A('needs') - 0.1, 0.3, { w: 4, head: 14 });
+WB.text('“in case”', 1650, 400, ic - 0.1, { align: 'center', size: 40, color: mu });
+// ---- 3: no limit
+const wo = A('without'), sr = A('search'), tn = A('ten'), td = A('today'), yr = A('year'), tt = A('thousand');
+SC.dashLine(100, 500, 1820, 500, wo - 0.6, 0.5, { w: 4, color: mu });
+WB.text('no limit', 960, 516, wo, { align: 'center', size: 46, cls: 'accent' });
+WB.rect(140, 560, 340, 64, sr - 0.3, 0.4, { w: 5 });
+WB.circle(440, 590, 16, sr, 0.2, { w: 4 }); WB.line(452, 602, 466, 616, sr + 0.15, 0.1, { w: 5 });
+for (let k = 0; k < 10; k++) WB.line(160, 650 + k * 20, 330 + ((k * 37) % 4) * 30, 650 + k * 20, tn - 0.2 + k * 0.05, 0.1, { w: 4, color: mu });
+WB.text('ten results', 590, 650, A('results') - 0.1, { align: 'center', size: 42 });
+WB.text('today', 590, 710, td - 0.1, { align: 'center', size: 42, color: mu });
+// a year: a calendar page flipping
+WB.rect(860, 600, 180, 170, A('after') - 0.4, 0.4, { w: 6 });
+WB.line(860, 640, 1040, 640, A('after') - 0.1, 0.2, { w: 5 });
+[900, 1000].forEach((x, k) => WB.line(x, 586, x, 614, A('after') + k * 0.05, 0.1, { w: 6 }));
+WB.text('a year of growth', 950, 790, yr - 0.2, { align: 'center', size: 40 });
+WB.arrow(730, 690, 845, 690, A('after') - 0.2, 0.3, { w: 5, head: 16 });
+WB.arrow(1060, 690, 1180, 690, A('growth.') - 0.3, 0.3, { w: 5, head: 16 });
+// the huge pile
+const PL = [];
+for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) PL.push([1220 + c * 80 + (r % 2) * 30, 850 - r * 50]);
+PL.forEach(([x, y], k) => DRAW.doc(x, y - 60, 70, 60, tt - 0.4 + k * 0.04, { w: 4, lines: 0, opaque: true }));
+WB.text('ten thousand', 1520, 552, tt - 0.1, { align: 'center', size: 46 });
+// day marks ticking on the calendar
+const DAYS = [...Array(12)].map((_, k) => ({ x: 885 + (k % 4) * 42, y: 670 + Math.floor(k / 4) * 32 }));
+DAYS.forEach((d, k) => WB.line(d.x - 10, d.y - 10, d.x + 10, d.y + 10, A('after') + 0.2 + k * ((A('growth.') - A('after')) / 12), 0.1, { w: 4, color: mu }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  SC.spin(hand, 780, 330, 360 * prog(t, qk, 0.8, 'outCubic'));
+}});
+</script></body></html>

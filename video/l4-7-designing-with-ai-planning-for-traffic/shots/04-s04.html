@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = S.mu, F = S.fader();
+// Scene s04: what you give the assistant: five cards (the busy-hour numbers, the parts and what they share,
+// the known limits, what is stateless, where people are), all pointing at the robot.
+const R = F.group();
+S.robot(1690, 230, 0.8, 0.2, { parent: R.g });
+WB.arrow(1440, 480, 1570, 480, A('give') - 0.2, 0.4, R.o({ w: 8, head: 26 }));
+R.text('you give it', 1690, 590, A('it.') - 0.3, { align: 'center', size: 46, color: mu });
+const C = F.group();
+const card = (x, y, w, h, label, t0) => { WB.rect(x, y, w, h, t0 - 0.3, 0.5, C.o({ w: 5 })); return C.text(label, x + w / 2, y + 14, t0, { align: 'center', size: 44, cps: 24 }); };
+// 1 the busy-hour numbers, from the estimation sheet
+const c1 = A('busy-hour') - 0.2;
+card(90, 100, 830, 390, 'busy-hour numbers', c1);
+const es = A('estimation') - 0.3;
+DRAW.doc(170, 200, 110, 140, es, { parent: C.g, w: 5 });
+C.text('estimation sheet', 228, 380, A('sheet.') - 0.2, { align: 'center', size: 34, color: mu });
+WB.arrow(300, 280, 360, 280, A('sheet.') + 0.3, 0.25, C.o({ w: 5, head: 16 }));
+const CX = [500, 770], RY = [190, 340];
+// questions per second: three arrows
+const q = A('Questions') - 0.2;
+[0, 1, 2].forEach((k) => WB.arrow(445, RY[0] + 14 + k * 20, 545, RY[0] + 14 + k * 20, q + k * 0.15, 0.2, C.o({ w: 4, head: 12 })));
+C.text('questions / s', CX[0], RY[0] + 80, q + 0.3, { align: 'center', size: 36 });
+// answer time: a stopwatch
+const at = A('answer') - 0.2;
+S.stopwatch(CX[1], RY[0] + 36, 30, at, C.o({ w: 5 }));
+C.text('answer time', CX[1], RY[0] + 80, at + 0.3, { align: 'center', size: 36 });
+// answers in progress: a little block of dots
+const ip = A('answers') - 0.2;
+[0, 1, 2, 3, 4, 5].forEach((k) => WB.circle(CX[0] - 50 + (k % 3) * 50, RY[1] + 18 + Math.floor(k / 3) * 34, 9, ip + k * 0.08, 0.12, C.o({ w: 5 })));
+C.text('in progress', CX[0], RY[1] + 70, ip + 0.4, { align: 'center', size: 36 });
+// the worst burst: a spike
+const wb = A('worst') - 0.2;
+WB.poly([[CX[1] - 80, RY[1] + 50], [CX[1] - 20, RY[1] + 50], [CX[1], RY[1] - 10], [CX[1] + 20, RY[1] + 50], [CX[1] + 80, RY[1] + 50]], wb, 0.5, C.o({ w: 6, amp: 0.4 }));
+C.text('worst burst', CX[1], RY[1] + 70, wb + 0.4, { align: 'center', size: 36 });
+// 2 the parts of the pipeline, and what they share
+const c2 = A('parts') - 0.2;
+card(960, 100, 440, 390, 'the parts', c2);
+const PX = [1050, 1180, 1310];
+PX.forEach((x, k) => WB.rect(x - 45, 190, 90, 64, A('pipeline,') - 0.4 + k * 0.2, 0.3, C.o({ w: 5 })));
+const sh = A('share.') - 0.3;
+DRAW.db(1180, 350, 110, 50, sh, { parent: C.g, w: 5 });
+PX.forEach((x, k) => WB.line(x, 258, 1180 + (k - 1) * 30, 338, sh + 0.3 + k * 0.1, 0.2, C.o({ w: 4, color: mu })));
+C.text('shared', 1252, 396, sh + 0.5, { size: 34, color: mu });
+// 3 the limits you know, especially the model provider's
+const c3 = A('limits') - 0.2;
+card(90, 530, 440, 340, 'known limits', c3);
+const mp = A('model') - 0.3;
+DRAW.cloud(390, 700, mp, { r: 1.3, w: 6, parent: C.g });
+WB.line(285, 640, 285, 770, A("provider's.") - 0.1, 0.25, C.o({ w: 9 }));
+[650, 705, 760].forEach((y, k) => WB.arrow(140, y + 5, 272, y + 5, A("provider's.") + 0.2 + k * 0.12, 0.2, C.o({ w: 4, head: 12, color: mu })));
+C.text('model provider', 330, 790, A("provider's.") + 0.3, { align: 'center', size: 36, color: mu });
+// 4 what is stateless, as far as you know
+const c4 = A('stateless,') - 0.2;
+card(570, 530, 380, 340, 'stateless?', c4);
+S.srv(735, 640, c4 + 0.3, { sw: 150, sh: 110, parent: C.g });
+C.text('?', 860, 620, A('far') - 0.1, { size: 90, color: mu, dur: 0.15 });
+C.text('as far as you know', 760, 790, A('you', 50) - 0.1, { align: 'center', size: 34, color: mu });
+// 5 and where people are
+const c5 = A('where') - 0.2;
+card(990, 530, 410, 340, 'where people are', c5);
+[1080, 1150, 1220].forEach((x, k) => S.mini(x, 820, 0.9, A('people') - 0.2 + k * 0.15, C.o({ w: 5 })));
+const pin = A('are.') - 0.2;
+WB.path(`M1320 760 C1280 720 1280 670 1320 660 C1360 670 1360 720 1320 760`, pin, 0.4, C.o({ w: 6 }));
+WB.circle(1320, 692, 12, pin + 0.35, 0.15, C.o({ w: 5 }));
+// motion marks
+MARK.T = T; const MK = WB.group();
+MARK.hl(640, 310, 260, 170, A('think') - 0.1, { hold: 0.8, opacity: 0.3, parent: MK });
+MARK.hl(90, 530, 440, 340, A('especially') - 0.1, { hold: 1.4, opacity: 0.3, parent: MK });
+const all = A('are.') + 0.6;
+[[90, 100, 830, 390], [960, 100, 440, 390], [90, 530, 440, 340], [570, 530, 380, 340], [990, 530, 410, 340]].forEach(([x, y, w, h], k) =>
+  C.tint(x + 4, y + 4, w - 8, h - 8, all + k * 0.12, 0.15, 0.35));
+// hold fixes (real voice): short tints on what is being said
+MARK.hl(960, 100, 440, 390, A('parts') + 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(980, 230, 420, 280, A('pipeline,') + 0.9, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

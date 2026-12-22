@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: a web app is files that are the same for every visitor: page skeleton, code, styles, icons, fonts.
+// When the application servers hand them out, they do the same dull work on every visit (files streaming out, a loop).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(2212);
+const T = NARR.words('s12').duration, mu = SC.mu, ac = 'var(--accent)';
+// a web app in a browser
+const inn = SC.win(120, 150, 560, 400, 0.3, { w: 6 });
+WB.rect(inn.x + 20, inn.y + 16, inn.w - 40, 50, 1.0, 0.3, { w: 4, color: mu });
+WB.rect(inn.x + 20, inn.y + 90, 150, 200, 1.2, 0.3, { w: 4, color: mu });
+WB.rect(inn.x + 200, inn.y + 90, inn.w - 220, 200, 1.4, 0.3, { w: 4, color: mu });
+WB.text('web app', 400, 570, A('app') - 0.2, { align: 'center', size: 46 });
+// made of files
+const fl = A('files') - 0.3;
+WB.arrow(700, 330, 800, 330, fl, 0.3, { w: 5, head: 18 });
+// the same for every visitor
+const VX = [1060, 1320, 1580], vs = A('every') - 0.4;
+VX.forEach((x, k) => { DRAW.person(x, 850, vs + k * 0.2, { s: 0.75 }); DRAW.doc(x + 40, 690, 50, 64, vs + 0.4 + k * 0.2, { w: 4, lines: 2 }); });
+WB.text('the same for everyone', 1320, 450, A('same') - 0.1, { align: 'center', size: 46, cls: 'accent' });
+// the files: page skeleton, code, styles, icons, fonts
+const IX = [880, 1110, 1330, 1540, 1740];
+const it = [A('page') - 0.3, A('code') - 0.3, A('Styles,') - 0.3, A('icons,') - 0.3, A('fonts.') - 0.3];
+const nm = ['page', 'code', 'styles', 'icons', 'fonts'];
+IX.forEach((x, i) => { SC.fileIcon(i, x, 270, 1, it[i], { w: 6 }); WB.text(nm[i], x, 350, it[i] + 0.3, { align: 'center', size: 40, color: mu }); });
+// application servers hand them out: the same dull work, every visit
+const sv = A('application') - 0.3;
+DRAW.server(170, 650, 300, 150, sv, { w: 7 });
+WB.text('app servers', 320, 812, sv + 0.4, { align: 'center', size: 42 });
+const ho = A('hand') - 0.2;
+const BEND = [-120, -170, -220];
+VX.forEach((x, k) => SC.arc(490, 690, x + 64, 678, BEND[k], ho + k * 0.15, 0.45, { w: 4, hl: 16, color: mu }));
+SC.loop(540, 800, 40, A('same', 30) - 0.3, { w: 6, color: ac });
+const TG = WB.group(), toks = [];
+for (let k = 0; k < 9; k++) toks.push(SC.fileTok(TG, { w: 34, h: 44 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(110, 130, 580, 400, A('code') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(370, 200, 520, 190, A('browser.') + 0.3, { hold: 0.6, opacity: 0.7, parent: MK });
+MARK.hl(560, 200, 900, 190, A('Styles,') + 0.2, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(370, 200, 1100, 190, A('icons,') + 0.4, { hold: 0.6, opacity: 0.5, parent: MK });
+MARK.hl(150, 630, 340, 240, A('dull') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(100, 130, 600, 500, A('made') - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  toks.forEach((g, k) => { const v = k % 3, t0 = ho + 0.6 + k * 0.6;
+    const p = prog(t, t0, 1.0, 'inOutSine'), [px, py] = SC.arcAt(490, 690, VX[v] + 64, 678, BEND[v], p);
+    SC.place(g, px, py, t < t0 || t > t0 + 1.15 ? 0 : 1); });
+}});
+</script></body></html>

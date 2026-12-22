@@ -1,0 +1,576 @@
+1
+00:00:00,600 --> 00:00:02,520
+Imagine you book a weekend away yourself.
+
+2
+00:00:03,494 --> 00:00:04,274
+A train ticket.
+
+3
+00:00:04,594 --> 00:00:05,074
+A hotel.
+
+4
+00:00:06,015 --> 00:00:06,635
+A concert.
+
+5
+00:00:07,175 --> 00:00:09,375
+Three companies, three separate bookings.
+
+6
+00:00:10,199 --> 00:00:12,739
+There's no button that books all three, or none.
+
+7
+00:00:14,767 --> 00:00:17,227
+Now say the concert sells out after
+
+8
+00:00:17,027 --> 00:00:18,767
+you've paid for the train and the hotel.
+
+9
+00:00:19,658 --> 00:00:21,418
+Nobody undoes those for you.
+
+10
+00:00:22,171 --> 00:00:24,531
+You cancel them yourself, one at a time.
+
+11
+00:00:25,374 --> 00:00:26,654
+Maybe you pay a fee.
+
+12
+00:00:27,447 --> 00:00:30,247
+And notice, cancelling isn't going back in time.
+
+13
+00:00:31,088 --> 00:00:32,908
+It's a new action that cancels
+
+14
+00:00:32,708 --> 00:00:33,928
+the effect of an old one.
+
+15
+00:00:35,367 --> 00:00:36,387
+That's this lesson.
+
+16
+00:00:37,833 --> 00:00:39,013
+Inside one database,
+
+17
+00:00:39,193 --> 00:00:41,113
+there's something called a transaction.
+
+18
+00:00:42,252 --> 00:00:43,692
+It groups several changes,
+
+19
+00:00:43,912 --> 00:00:46,452
+so either all of them happen, or none do.
+
+20
+00:00:47,237 --> 00:00:48,777
+If something fails halfway,
+
+21
+00:00:49,257 --> 00:00:50,977
+the database rolls it all back.
+
+22
+00:00:52,533 --> 00:00:54,893
+But lots of real work spans several services,
+
+23
+00:00:55,073 --> 00:00:56,293
+each with its own store.
+
+24
+00:00:57,123 --> 00:00:58,243
+The metadata store.
+
+25
+00:00:58,383 --> 00:00:59,443
+The access rules.
+
+26
+00:01:00,369 --> 00:01:01,349
+The vector index.
+
+27
+00:01:01,609 --> 00:01:02,729
+The keyword index.
+
+28
+00:01:03,828 --> 00:01:04,388
+A cache.
+
+29
+00:01:04,728 --> 00:01:06,528
+No transaction covers all of them.
+
+30
+00:01:07,290 --> 00:01:08,730
+So if step four fails,
+
+31
+00:01:09,070 --> 00:01:11,410
+steps one to three have already happened.
+
+32
+00:01:12,307 --> 00:01:13,307
+And you're left half-changed.
+
+33
+00:01:14,107 --> 00:01:15,967
+A document gone from one index,
+
+34
+00:01:15,767 --> 00:01:16,927
+but still in the other.
+
+35
+00:01:18,367 --> 00:01:20,407
+The first part of the answer is
+
+36
+00:01:20,207 --> 00:01:21,847
+the compensating transaction.
+
+37
+00:01:22,968 --> 00:01:24,648
+For every step that changes something,
+
+38
+00:01:24,888 --> 00:01:27,108
+write down how to undo its effect.
+
+39
+00:01:27,955 --> 00:01:29,715
+Add a rule, remove the rule.
+
+40
+00:01:30,444 --> 00:01:32,264
+Hide a source, unhide it.
+
+41
+00:01:33,050 --> 00:01:33,870
+Send an email?
+
+42
+00:01:34,150 --> 00:01:35,510
+You can't unsend it.
+
+43
+00:01:36,200 --> 00:01:38,020
+The best you can do is a second
+
+44
+00:01:37,820 --> 00:01:39,720
+email saying please ignore.
+
+45
+00:01:40,651 --> 00:01:43,211
+So compensation is rarely a perfect undo.
+
+46
+00:01:44,145 --> 00:01:45,985
+It gets you back to a sensible state,
+
+47
+00:01:46,085 --> 00:01:47,445
+not the exact old one.
+
+48
+00:01:48,900 --> 00:01:50,860
+The second part is the saga.
+
+49
+00:01:51,783 --> 00:01:53,303
+The idea comes from a database
+
+50
+00:01:53,103 --> 00:01:54,503
+paper in nineteen eighty-seven.
+
+51
+00:01:55,861 --> 00:01:59,101
+A saga is a planned sequence of small steps,
+
+52
+00:01:59,401 --> 00:02:01,101
+each committed in one service,
+
+53
+00:02:01,161 --> 00:02:04,201
+with a plan for what happens if any step fails.
+
+54
+00:02:05,767 --> 00:02:07,407
+Steps come in three kinds.
+
+55
+00:02:08,429 --> 00:02:10,289
+First, compensable steps.
+
+56
+00:02:10,729 --> 00:02:11,709
+They can be undone,
+
+57
+00:02:11,509 --> 00:02:13,509
+and their undo is written down.
+
+58
+00:02:14,376 --> 00:02:15,796
+If something later fails,
+
+59
+00:02:16,056 --> 00:02:18,936
+the saga runs those undos in reverse order.
+
+60
+00:02:21,000 --> 00:02:21,720
+Then the pivot.
+
+61
+00:02:22,080 --> 00:02:23,500
+The point of no return.
+
+62
+00:02:24,409 --> 00:02:26,789
+Once it succeeds, the saga will finish.
+
+63
+00:02:27,679 --> 00:02:29,079
+Put it as late as you can,
+
+64
+00:02:28,879 --> 00:02:30,339
+with checks in front of it.
+
+65
+00:02:32,467 --> 00:02:33,647
+Then retryable steps.
+
+66
+00:02:34,127 --> 00:02:35,307
+They're never undone.
+
+67
+00:02:36,182 --> 00:02:37,882
+They're retried until they work.
+
+68
+00:02:38,748 --> 00:02:40,368
+So they must be safe to repeat.
+
+69
+00:02:41,800 --> 00:02:43,200
+You can run a saga two ways,
+
+70
+00:02:43,420 --> 00:02:45,080
+and you met both in lesson ten point four.
+
+71
+00:02:46,315 --> 00:02:47,855
+Orchestrated, where one
+
+72
+00:02:47,655 --> 00:02:49,095
+coordinator runs the steps,
+
+73
+00:02:49,235 --> 00:02:51,895
+writes each one down, and decides when to undo.
+
+74
+00:02:52,817 --> 00:02:55,297
+You can always ask it where a run is.
+
+75
+00:02:56,117 --> 00:02:58,737
+Or choreographed, where each service
+
+76
+00:02:58,537 --> 00:03:00,557
+reacts to the previous step's event.
+
+77
+00:03:01,389 --> 00:03:02,569
+Fewer central parts,
+
+78
+00:03:02,749 --> 00:03:04,689
+but nobody holds the whole picture.
+
+79
+00:03:05,523 --> 00:03:07,523
+For more than a few steps, or anything about
+
+80
+00:03:07,323 --> 00:03:10,103
+access and deletion, pick the orchestrator.
+
+81
+00:03:11,533 --> 00:03:12,373
+Here's our pipeline.
+
+82
+00:03:12,833 --> 00:03:14,013
+The owner of an old wiki
+
+83
+00:03:13,813 --> 00:03:15,233
+asks for it to be removed.
+
+84
+00:03:15,733 --> 00:03:17,073
+That touches five places.
+
+85
+00:03:19,267 --> 00:03:20,467
+Step one.
+
+86
+00:03:20,267 --> 00:03:22,167
+Hide the source, so search skips it.
+
+87
+00:03:22,527 --> 00:03:23,967
+The undo is unhide.
+
+88
+00:03:25,933 --> 00:03:27,213
+Step two.
+
+89
+00:03:27,013 --> 00:03:28,593
+Remove its access rules.
+
+90
+00:03:29,531 --> 00:03:31,951
+The undo is to restore the saved rules.
+
+91
+00:03:34,167 --> 00:03:35,267
+Step three.
+
+92
+00:03:35,067 --> 00:03:37,007
+Delete its chunks from the vector index.
+
+93
+00:03:37,917 --> 00:03:38,777
+That's the pivot.
+
+94
+00:03:39,037 --> 00:03:40,377
+Putting them back would mean
+
+95
+00:03:40,177 --> 00:03:41,677
+embedding everything again.
+
+96
+00:03:42,496 --> 00:03:44,176
+So it waits for a grace period,
+
+97
+00:03:44,316 --> 00:03:46,356
+say seven days, and a final check.
+
+98
+00:03:47,182 --> 00:03:48,102
+No legal hold.
+
+99
+00:03:48,362 --> 00:03:49,622
+The owner hasn't cancelled.
+
+100
+00:03:51,767 --> 00:03:54,247
+Then steps four, five and six.
+
+101
+00:03:55,141 --> 00:03:56,761
+Delete from the keyword index.
+
+102
+00:03:57,843 --> 00:03:58,903
+Purge the caches.
+
+103
+00:03:59,443 --> 00:04:00,923
+Write the audit record and
+
+104
+00:04:00,723 --> 00:04:01,923
+mark the source removed.
+
+105
+00:04:02,841 --> 00:04:04,461
+Each one retried until done.
+
+106
+00:04:06,533 --> 00:04:09,533
+If the owner says “wrong wiki” on day three,
+
+107
+00:04:09,713 --> 00:04:11,713
+the coordinator runs the undos backwards.
+
+108
+00:04:12,744 --> 00:04:15,064
+Restore the rules, then unhide.
+
+109
+00:04:15,798 --> 00:04:18,358
+Nothing was deleted, so the undo is clean.
+
+110
+00:04:20,500 --> 00:04:23,060
+If the vector index is down on day eight,
+
+111
+00:04:22,860 --> 00:04:24,500
+the run just waits and retries.
+
+112
+00:04:25,442 --> 00:04:27,242
+It never puts deleted chunks back.
+
+113
+00:04:29,333 --> 00:04:30,733
+And look at what the order buys.
+
+114
+00:04:31,694 --> 00:04:33,854
+Steps one and two make the
+
+115
+00:04:33,654 --> 00:04:35,594
+content invisible within minutes.
+
+116
+00:04:36,529 --> 00:04:37,729
+So even a run that gets
+
+117
+00:04:37,529 --> 00:04:39,469
+stuck later leaks nothing.
+
+118
+00:04:41,000 --> 00:04:42,900
+When should you not use a saga?
+
+119
+00:04:43,819 --> 00:04:45,659
+When one store holds all the data.
+
+120
+00:04:46,489 --> 00:04:47,609
+Use its transaction.
+
+121
+00:04:47,849 --> 00:04:49,569
+When a half-done state is harmless
+
+122
+00:04:49,649 --> 00:04:51,109
+and the next run fixes it.
+
+123
+00:04:51,794 --> 00:04:52,614
+Just retry.
+
+124
+00:04:52,794 --> 00:04:54,674
+And when you can avoid undo altogether,
+
+125
+00:04:54,954 --> 00:04:56,214
+by writing the new version
+
+126
+00:04:56,014 --> 00:04:58,434
+next to the old one and switching at the end,
+
+127
+00:04:58,594 --> 00:04:59,394
+do that instead.
+
+128
+00:05:00,933 --> 00:05:02,633
+Because sagas cost something.
+
+129
+00:05:02,953 --> 00:05:05,453
+An undo to write and test for every step.
+
+130
+00:05:06,312 --> 00:05:07,192
+A state store.
+
+131
+00:05:07,452 --> 00:05:09,232
+Steps that must be safe to repeat.
+
+132
+00:05:10,006 --> 00:05:11,506
+And a window where others
+
+133
+00:05:11,306 --> 00:05:12,886
+can see the half-done state.
+
+134
+00:05:14,333 --> 00:05:15,133
+On a diagram,
+
+135
+00:05:15,453 --> 00:05:17,593
+look for a row of steps across services,
+
+136
+00:05:17,893 --> 00:05:20,033
+dashed arrows back to undo boxes,
+
+137
+00:05:20,313 --> 00:05:22,493
+and a step marked point of no return.
+
+138
+00:05:24,000 --> 00:05:25,340
+For your design document,
+
+139
+00:05:25,480 --> 00:05:27,640
+list every operation that touches more
+
+140
+00:05:27,440 --> 00:05:28,320
+than one store,
+
+141
+00:05:28,620 --> 00:05:31,100
+and write the saga for the most important one.
+
+142
+00:05:32,533 --> 00:05:35,453
+Next, how a system knows its parts are healthy.
+
+143
+00:05:36,291 --> 00:05:37,751
+And how to keep new content in
+
+144
+00:05:37,551 --> 00:05:39,751
+quarantine until it's proven safe.
+

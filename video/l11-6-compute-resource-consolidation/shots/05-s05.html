@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: what a compute unit is. Left: a unit running code (a turning gear). Right: three kinds (virtual
+// machine, container host, cluster), each with a coin and "z" while idle. Bottom: wrench, eye, again-arrow.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(501);
+const T = NARR.words('s05').duration, mu = 'var(--muted)';
+// the word
+WB.text('a word:', 130, 62, A('First,'), { size: 48, color: mu });
+WB.text('compute unit', 330, 46, A('compute') - 0.1, { size: 66 });
+WB.line(330, 130, 740, 130, A('unit') + 0.5, 0.4, { w: 6, color: mu });
+// a unit that runs your code
+const wu = A('whatever');
+L6.unit(130, 230, 520, 330, A('unit') - 0.2, { w: 8 });
+DRAW.doc(190, 320, 150, 190, wu - 0.1, { w: 5, lines: 3 });
+const GR = WB.group(); L4.gear(500, 420, 64, A('runs') - 0.1, { parent: GR, w: 6 });
+WB.arrow(352, 415, 412, 415, A('code.') - 0.2, 0.3, { w: 5, head: 16 });
+WB.text('runs your code', 390, 576, A('code.') - 0.1, { align: 'center', size: 44, color: mu });
+// three kinds
+const KX = [930, 1290, 1650], KY = 230, KW = 290, KH = 180;
+const vm = A('virtual'), ct = A('container'), cl = A('cluster.');
+L6.unit(KX[0] - KW / 2, KY, KW, KH, vm - 0.2);
+SC.dashRect(KX[0] - 95, KY + 64, 190, 96, vm + 0.3, 0.6, { w: 4 });
+WB.text('virtual machine', KX[0], KY + KH + 14, vm, { align: 'center', size: 40 });
+L6.unit(KX[1] - KW / 2, KY, KW, KH, ct - 0.2);
+[0, 1, 2].forEach((k) => WB.rect(KX[1] - 115 + k * 80, KY + 74, 66, 78, ct + 0.3 + k * 0.12, 0.3, { w: 5 }));
+WB.text('container host', KX[1], KY + KH + 14, ct, { align: 'center', size: 40 });
+const cp = [[KX[2] - 130, KY + 8], [KX[2] + 20, KY + 8], [KX[2] - 55, KY + 104]];
+WB.line(KX[2] - 20, KY + 50, KX[2] + 20, KY + 50, cl + 0.4, 0.2, { w: 4, color: mu }); WB.line(KX[2] - 75, KY + 78, KX[2] - 45, KY + 104, cl + 0.5, 0.2, { w: 4, color: mu }); WB.line(KX[2] + 75, KY + 78, KX[2] + 45, KY + 104, cl + 0.55, 0.2, { w: 4, color: mu });
+cp.forEach(([x, y], k) => L6.unit(x, y, 110, 70, cl - 0.3 + k * 0.15, { w: 5, hb: 24 }));
+WB.text('cluster', KX[2], KY + KH + 14, cl, { align: 'center', size: 40 });
+// each costs money, even idle
+const mo = A('money'), id = A('idle.');
+KX.forEach((x, k) => { SC.coin(x, 540, 40, A('costs') - 0.1 + k * 0.2, { w: 5 });
+  WB.text('z', x + 150, KY - 50, id - 0.1 + k * 0.15, { size: 46, color: mu, dur: 0.12 });
+  WB.text('z', x + 178, KY - 96, id + 0.15 + k * 0.15, { size: 56, color: mu, dur: 0.12 }); });
+// upkeep: patched, watched, kept running
+const UY = 760;
+L6.wrench(KX[0] - 30, UY + 30, 1.1, A('patched,') - 0.2);
+WB.text('patched', KX[0], UY + 54, A('patched,'), { align: 'center', size: 42 });
+L4.eye(KX[1], UY - 8, 110, A('watched,') - 0.2);
+WB.text('watched', KX[1], UY + 54, A('watched,'), { align: 'center', size: 42 });
+SC.again(KX[2], UY - 10, 38, A('kept') - 0.2, { w: 6 });
+WB.text('kept running', KX[2], UY + 54, A('running.') - 0.1, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(KX[0] - KW / 2 - 10, KY - 10, KX[2] - KX[0] + KW + 20, KH + 20, id + 0.7, { hold: 0.6, opacity: 0.18, parent: MK });
+MARK.hl(KX[0] - KW / 2, UY - 70, KX[2] - KX[0] + KW, 190, A('running.') + 0.5, { hold: 0.4, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const r0 = A('runs');
+  GR.setAttribute('transform', `rotate(${(Math.max(0, t - r0) * 40).toFixed(1)} 500 420)`);
+}});
+</script></body></html>

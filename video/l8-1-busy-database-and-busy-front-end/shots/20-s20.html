@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: the question service as a busy front end. A person uploads a long report. Version one: the service
+// turns it into text and embeds it in a worker slot (kettlebell) while the person waits; one 300-page file holds
+// a worker for a minute; ten uploads at the busy hour fill every slot and ordinary questions queue. Version two:
+// the file goes to storage, a job goes on the queue, document workers (gears) do the rest, and questions flow.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu;
+const F = SC.fader();
+const SX = 300, SY = 300, SW = 460, SH = 300;
+const sl = SC.svc(SX, SY, SW, SH, 3, 0.3, { w: 8, sh: 170 });
+WB.text('question service', SX + SW / 2, SY + SH + 14, 0.6, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(SX - 6, SY - 6, SW + 12, SH + 12, A('busy', 0) - 0.1, { hold: 1.0, opacity: 0.25, parent: MK });
+const PX = 140, PF = 640;
+const im = A('Imagine');
+SC.person(PX, PF, im - 0.2, { s: 0.85 });
+const v2 = A('Version', 56);
+// the report
+const up = A('upload');
+const REP = SC.token(WB.group(), 1.7);
+const V1 = F.group(v2 - 0.3, 0);
+V1.text('long report', PX + 20, 150, A('long') - 0.2, { align: 'center', size: 40 });
+SC.bubble(50, 330, 110, 70, A('ask') - 0.2, V1.o({ w: 5 }));
+V1.text('?', 105, 334, A('ask'), { align: 'center', size: 48, dur: 0.1 });
+const v1 = A('Version', 0);
+V1.text('version one', SX + SW / 2, 60, v1 - 0.1, { align: 'center', size: 52 });
+const c = (k) => [sl[k][0] + sl[k][2] / 2, sl[k][1] + sl[k][3] / 2 + 10];
+SC.kettle(...c(0), 0.7, A('turns') - 0.1, V1.o({ w: 5 }));
+const ws = A('waits.');
+const sand = SC.hourglass(248, 480, 34, ws - 0.4, V1.o({ w: 5 }));
+const tp = A('three-hundred-page');
+V1.text('300 pages', SX + SW / 2, 180, tp - 0.1, { align: 'center', size: 44 });
+const mn = A('minute.');
+const cs = SC.clock(880, 380, 50, mn - 0.4, V1.o({ w: 6 }));
+V1.text('a minute', 880, 444, mn, { align: 'center', size: 40 });
+const tn = A('Ten');
+for (let k = 0; k < 10; k++) DRAW.doc(830 + (k % 5) * 56, 110 + Math.floor(k / 5) * 74, 40, 54, tn - 0.3 + k * 0.08, V1.o({ w: 4, lines: 0 }));
+V1.text('busy hour', 940, 260, A('busy', 40) - 0.1, { align: 'center', size: 40, color: mu });
+SC.kettle(...c(1), 0.7, tn + 0.5, V1.o({ w: 5 }));
+SC.kettle(...c(2), 0.7, tn + 0.9, V1.o({ w: 5 }));
+const oq = A('ordinary', 0);
+const QW = [...Array(6)].map(() => SC.qToken(V1.g, 22));
+V1.text('questions wait', SX + SW / 2, 800, A('queue.', 0) - 0.2, { align: 'center', size: 40 });
+// ---- version two
+const V2 = F.group();
+V2.text('version two', SX + SW / 2, 60, v2 + 0.1, { align: 'center', size: 52 });
+const st = A('storage');
+SC.folder(1000, 150, 210, 150, st - 0.4, V2.o({ w: 6 }));
+V2.text('storage', 1105, 310, st, { align: 'center', size: 42 });
+WB.arrow(SX + SW + 20, 330, 985, 250, st - 0.6, 0.3, V2.o({ w: 5, head: 18 }));
+const qu = A('queue.', 60);
+const qs = SC.queue(1000, 470, 330, 96, 4, qu - 0.5, V2.o({ w: 6 }));
+V2.text('queue', 1165, 580, qu, { align: 'center', size: 42 });
+WB.arrow(SX + SW + 20, 500, 985, 518, A('job') - 0.2, 0.3, V2.o({ w: 5, head: 18 }));
+const dw = A('Document');
+const G1 = SC.gear(1580, 400, 44, dw - 0.3, { d: 0.5, parent: V2.g }), G2 = SC.gear(1580, 640, 44, dw, { d: 0.5, parent: V2.g });
+WB.arrow(1345, 505, 1515, 420, dw - 0.2, 0.3, V2.o({ w: 5, head: 18 }));
+WB.arrow(1345, 535, 1515, 620, dw, 0.3, V2.o({ w: 5, head: 18 }));
+V2.text('document workers', 1580, 730, dw + 0.2, { align: 'center', size: 42 });
+const nv = A('never');
+SC.tick(SX + SW + 20, SY - 60, A('notice.') - 0.1, V2.o({ w: 8 }));
+const KJ = SC.kbToken(V2.g, 0.8), QF = [...Array(4)].map(() => SC.qToken(V2.g, 20));
+MARK.hl(60, 110, 280, 620, A('long') - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(40, 300, 240, 480, A('ask') - 0.1, { hold: 0.5, parent: MK });
+MARK.hl(SX - 6, SY - 6, SW + 12, SH + 12, A('embeds') - 0.1, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(50, 400, 280, 400, A('waits.') - 0.1, { hold: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); SC.kbs(t); MARK.marks(t);
+  // the report travels from the person into the first slot; in version two, from the service to storage
+  const r0 = up - 0.1;
+  if (t < v2) SC.travel(REP, t, r0, r0 + 0.9, [PX + 40, 220], c(0), A('turns') - 0.1, 1.7);
+  else SC.travel(REP, t, st - 1.0, st - 0.2, [SX + SW / 2, SY + 60], [1105, 230], Infinity, 1.4);
+  sand(t, prog(t, ws, 6, 'linear'));
+  cs(360 * prog(t, mn, 1.5, 'inOutQuad'));
+  // ordinary questions line up under the service
+  QW.forEach((g, k) => { const s = oq - 0.2 + k * 0.25; if (t < s) { g.style.opacity = 0; return; }
+    SC.place(g, SX + SW - 40 - k * 74, 740, Math.min(1, (t - s) / 0.2)); });
+  // version two: the job rides to the queue, then to a worker
+  const j0 = A('job') - 0.1;
+  if (t < dw + 0.6) SC.travel(KJ, t, j0, j0 + 0.8, [SX + SW - 40, 470], qs[0], Infinity, 0.8);
+  else SC.travel(KJ, t, dw + 0.6, dw + 1.4, qs[0], [1580, 400], dw + 1.6, 0.8);
+  G1((t > dw + 1.4 ? t - dw - 1.4 : 0) * 150); G2((t > dw ? t - dw : 0) * -50);
+  // ordinary questions flow in and out quickly
+  QF.forEach((g, k) => { const s = A('Ordinary', 70) - 0.3 + k * 0.4, p = ((t - s) / 1.2) % 1; if (t < s) { g.style.opacity = 0; return; }
+    SC.place(g, PX + 60 + (SX + 40 - PX - 60) * Math.sin(Math.PI * p), 470 + k * 30 - 60, Math.min(1, (t - s) / 0.2)); });
+}});
+</script></body></html>

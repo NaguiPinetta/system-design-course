@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu; MARK.T = T;
+// Scene s11: the second cost, lost state. The sticky copy dies and its memory with it; its people move to another
+// copy that knows nothing about them: signed out, conversation gone.
+const hi = SC.ruleStrip(3, 0.2);
+WB.text('cost two: lost state', 80, 50, 0.3, { size: 64 });
+const copies = [{ x: 1080, y: 220, w: 260, h: 120 }, { x: 1080, y: 580, w: 260, h: 120 }];
+const bd = SC.board({ lb: 0.5, copies: [0.8, 1.0] }, { copies });
+const FD = SC.fader();
+// the sticky copy's memory: its people and a conversation
+const MA = FD.group(A('dies', 14) - 0.1, 0, 0.8);
+const ax = 1600, ay = 280;
+SC.memory(ax, ay, 210, 100, 1.2);
+[[1358, 300, 7], [1378, 288, 10]].forEach(([x, y, r], k) => WB.circle(x, y, r, 1.0 + k * 0.1, 0.15, { w: 4 }));
+[[1358, 660, 7], [1378, 648, 10]].forEach(([x, y, r], k) => WB.circle(x, y, r, 1.2 + k * 0.1, 0.15, { w: 4, color: mu }));
+[1500, 1560].forEach((x, k) => { WB.circle(x, ay - 22, 15, 1.6 + k * 0.15, 0.25, MA.o({ w: 4 })); WB.path(`M${x - 20} ${ay + 16} Q${x} ${ay - 8} ${x + 20} ${ay + 16}`, 1.7 + k * 0.15, 0.2, MA.o({ w: 4 })); });
+WB.rect(1620, ay - 46, 140, 34, 2.0, 0.3, MA.o({ w: 4 })); WB.rect(1640, ay + 4, 120, 34, 2.2, 0.3, MA.o({ w: 4 }));
+// the other copy's memory: empty
+const bx = 1600, by = 640;
+SC.memory(bx, by, 210, 100, 1.4, { color: mu });
+WB.text('?', bx, by - 52, A('nothing') - 0.1, { align: 'center', size: 80, dur: 0.2 });
+// requests: to the sticky copy until it dies, then to the other copy
+const di = A('dies', 9);
+const R = [];
+for (let t = 0.9; t < T - 0.8; t += 0.8) { if (t > di - 0.6 && t < A('moved') - 0.5) continue; R.push({ t, cost: 0.5, copy: t < di ? 0 : 1 }); }
+const F = SC.flow(bd, R, 'fixed');
+// dies
+DRAW.cross(1210, 280, 56, di - 0.1, { w: 10, color: 'var(--accent)' });
+WB.text('memory lost', ax, ay + 112, A('memory') - 0.1, { align: 'center', size: 40, color: mu });
+// moved to another copy
+const mv = A('moved');
+WB.path('M1360 300 C1470 380 1470 520 1360 600', mv - 0.2, 0.5, { w: 6 });
+WB.poly([[1372, 572], [1358, 602], [1392, 604]], mv + 0.3, 0.15, { w: 6, amp: 0.3 });
+// signed out; conversation gone
+const so = A('signed');
+WB.rect(160, 650, 80, 160, so - 0.4, 0.4, { w: 6 }); WB.circle(226, 734, 5, so - 0.1, 0.1, { w: 5 });
+WB.arrow(270, 732, 380, 732, so, 0.3, { w: 6, head: 18 });
+WB.text('signed out', 280, 812, so + 0.1, { align: 'center', size: 42 });
+const cg = A('conversation');
+SC.bubble(560, 660, 240, 100, cg - 0.3, { w: 5 });
+WB.line(600, 700, 760, 700, cg - 0.1, 0.2, { w: 4, color: mu }); WB.line(600, 730, 700, 730, cg, 0.2, { w: 4, color: mu });
+DRAW.cross(680, 710, 50, A('gone') - 0.1, { w: 9 });
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['second',null,70,40,620,100],['When',null,1070,210,280,140],['everything',null,1390,180,420,200],['memory',null,1390,180,420,200],['people',null,1480,230,120,100],['moved',null,1340,290,140,330],['another',null,1070,570,280,140],['knows',null,1390,560,420,200],['signed',null,150,640,250,220],['conversation',null,550,650,260,160],['gone',null,550,650,260,160]]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.marksRender(t, T); F.render(t); FD.apply(t);
+  bd.glows.forEach((g, i) => (g.style.opacity = 0.35 * F.busy(i, t)));
+  hi.style.opacity = 0.35;
+}});
+
+</script></body></html>

@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: the second pattern. A queue with a worker; an urgent ticket ("!") jumps to the front: priority queue.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(213);
+const T = NARR.words('s13').duration, mu = SC.mu, ac = 'var(--accent)';
+DRAW.title('the second pattern', 0.3, { size: 64, y: 70 });
+const QX = 480, QW = 820, CY = 470, pitch = 100, slot = (i) => QX + QW - 60 - i * pitch;
+SC.tube(CY, A('pattern') - 0.4, { x: QX, w: QW, h: 140 });
+SC.srv(1420, CY - 70, null, A('pattern'), { sw: 220, sh: 140, w: 7 });
+WB.arrow(QX + QW + 10, CY, 1405, CY, A('pattern') + 0.4, 0.25, { w: 5, head: 18 });
+const pq = A('priority');
+WB.text('priority queue', 960, 640, pq - 0.1, { align: 'center', size: 84, cls: 'accent', cps: 16 });
+const G = WB.group(), tk = [0, 1, 2, 3].map(() => SC.ticket(G, { w: 70, h: 90 }));
+const ur = SC.ticket(G, { w: 70, h: 90, label: '!', size: 56, ly: 20, color: ac, fill: 0.25 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const shift = prog(t, pq + 0.2, 0.6, 'inOutCubic');
+  tk.forEach((g, i) => { const t0 = A('pattern') + i * 0.12; SC.place(g, slot(i) - shift * pitch, CY, prog(t, t0, 0.3)); });
+  SC.track(ur, [[pq - 0.6, QX - 60, CY, 0], [pq - 0.3, QX + 40, CY, 1], [pq + 0.2, QX + 40, CY - 120, 1], [pq + 0.9, slot(0), CY - 120, 1], [pq + 1.3, slot(0), CY, 1]], t);
+}});
+</script></body></html>

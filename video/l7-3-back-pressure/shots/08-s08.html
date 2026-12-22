@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: answer two, a bounded queue that refuses (its card, top left). The board's queue gets a wall at its
+// entrance (the maximum length); when it is full, new work bounces back with "try later / 429 too many requests".
+// The queue and the wait stay capped (a lid over the hourglass). The cost moves to the producer: it keeps the
+// refused work, sends it again (dashed loop), or the change is lost (a falling page, crossed).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu, B = SC.QB;
+SC.card('refuse', 70, 50, 200, 150, 0.2, { w: 5 });
+WB.text('bounded queue that refuses', 300, 80, A('bounded') - 0.3, { size: 64, cps: 30 });
+const BD = SC.board({ tube: 0.5, docs: 0.8, gear: 1.0 }, { dur: 0.45 });
+const TOK = WB.group();
+const row = SC.qrow(TOK, 12, B.front, B.cy, B.step);
+const out = SC.stream(TOK, 3, 1290, B.cy, 1430, B.cy, 0.6, 1.4);
+// the maximum length: a wall at the entrance
+const mx = A('maximum');
+WB.line(B.tx, B.ty - 30, B.tx, B.ty + B.th + 30, mx - 0.1, 0.3, { w: 12 });
+WB.text('max length', B.tx + 20, 206, mx + 0.2, { size: 40, color: mu });
+// new work bounces back
+const fu = A('full,'), cl = A('clear');
+const bounce = SC.token(TOK, 1.5);
+const bb = (x, y, w, h, t0, o) => WB.poly([[x, y], [x + 30, y], [x - 10, y - 56], [x + 90, y], [x + w, y], [x + w, y + h], [x, y + h]], t0, 0.5, { w: 5, closed: true, amp: 1, ...o });
+bb(760, 520, 520, 160, cl - 0.3);
+WB.text('try later', 1020, 534, A('try') - 0.1, { align: 'center', size: 52 });
+WB.text('429 · too many requests', 1020, 604, A('four') - 0.1, { align: 'center', size: 40, cls: 'accent' });
+// capped: the wait too
+const cp = A('capped,'), wt = A('wait.');
+const sand = SC.hourglass(1180, 210, 46, cp - 0.3, { w: 6 });
+WB.line(1130, 150, 1230, 150, wt - 0.2, 0.3, { w: 10 });
+WB.text('capped', 1300, 186, cp, { size: 44 });
+// the cost moves to the producer
+const pr = A('producer.'), kp = A('keep'), ag = A('again.'), ls = A('lost.');
+WB.line(120, 470, 290, 470, pr - 0.2, 0.4, { w: 7, color: 'var(--accent)' });
+WB.text('producer', 205, 480, pr - 0.1, { align: 'center', size: 44 });
+WB.rect(110, 580, 170, 110, kp - 0.3, 0.4, { w: 6 });
+const kept = SC.token(TOK, 1.5);
+WB.text('keep', 195, 700, kp, { align: 'center', size: 40 });
+SC.arc(290, 600, 470, 440, -50, A('send') - 0.2, 0.6, { w: 5 });
+WB.text('send again', 300, 640, A('send'), { size: 40, color: mu });
+const fall = SC.token(TOK, 1.5);
+DRAW.cross(570, 820, 26, ls - 0.1, { w: 7 });
+WB.text('or lost', 610, 795, ls - 0.2, { size: 40 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(560, 290, 740, 150, cp - 0.2, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  if (BD.gear) SC.spin(BD.gear, t * 90);
+  const n = keys(t, [[0, 2], [1.2, 3], [fu + 0.2, 12, 'linear']]);
+  row.set(n); out(t, 1.4, T);
+  // one bounces off the wall, again and again
+  const cyc = 2.2, p = ((t - fu) / cyc) % 1, on = t > fu + 0.2;
+  const bx = p < 0.5 ? 330 + 170 * (p / 0.5) : 500 - 170 * ((p - 0.5) / 0.5), by = B.cy - (p < 0.5 ? 0 : 60 * Math.sin(Math.PI * (p - 0.5) / 0.5));
+  SC.place(bounce, bx, by, on ? Math.min(1, p * 8, (1 - p) * 8) : 0);
+  sand(t, 0.4 + 0.1 * Math.sin(t));
+  SC.place(kept, 195, 635, prog(t, kp + 0.2, 0.3));
+  const fp = ((t - ls + 0.4) / 1.6) % 1;
+  SC.place(fall, 570, 560 + 200 * fp * fp, t > ls - 0.4 ? Math.min(1, (1 - fp) * 3) : 0);
+}});
+</script></body></html>

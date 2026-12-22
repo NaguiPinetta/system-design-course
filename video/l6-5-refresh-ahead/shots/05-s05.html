@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the common rule. An entry's life bar (time left, as before) with its last fifth marked on the left. A
+// read lands in the last fifth: answered from the cache, and a fresh copy is fetched from the source behind the
+// scenes; the bar is full again. A second entry nobody reads runs out and expires. Then the other design: a fixed
+// list of the fifty most popular items, refreshed on a timer.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(105);
+const T = NARR.words('s05').duration, mu = SC.mu;
+const F = SC.fader();
+const PA = F.group(A('Some') - 0.3);
+const X0 = 300, W = 1200, cut = X0 + W / 5;
+// entry one
+const Y1 = 230, H = 70, b1 = A('A', 0) - 0.3;
+const bar1 = SC.life(X0, Y1, W, H, b1, { w: 5, parent: PA.g });
+[1, 2, 3, 4].forEach((k) => WB.line(X0 + (W * k) / 5, Y1 + 6, X0 + (W * k) / 5, Y1 + H - 6, A('rule:') - 0.2 + k * 0.1, 0.12, PA.o({ w: 3, color: mu })));
+PA.text('an entry', X0 + W + 30, Y1 + 10, A('entry') - 0.2, { size: 42, color: mu });
+const lf = A('last') - 0.2;
+SC.dashRect(X0 - 8, Y1 - 10, W / 5 + 16, H + 20, lf, 0.6, PA.o({ w: 5, color: 'var(--accent)' }));
+PA.text('last fifth', X0 + W / 10, Y1 + H + 18, A('fifth') - 0.1, { align: 'center', size: 42 });
+// the read, in the last fifth
+const rd = A('read') - 0.1;
+SC.person(X0 + 150, 205, rd, { s: 0.55, parent: PA.g });
+const an = A('answer') - 0.1;
+PA.text('answer from the cache', X0 + 200, 110, an, { size: 42 });
+// the cache and the source
+SC.cacheBox(X0, 450, 300, 170, A('cache,') - 0.4, PA.o({ label: false }));
+SC.card(X0 + 50, 485, 200, 100, A('cache,') - 0.2, PA.o({ w: 5 }));
+PA.text('cache', X0 + 150, 630, A('cache,') - 0.1, { align: 'center', size: 44 });
+const sx = 1350;
+PA.k(DRAW.db(sx, 460, 200, 150, A('fetch') - 0.3, PA.o({ w: 6, label: 'source', size: 44 })));
+const ft = A('fetch') - 0.1;
+SC.dashArrow(X0 + 320, 520, sx - 120, 520, ft, 0.6, PA.o({ w: 5, color: mu }));
+PA.text('fresh copy', (X0 + 320 + sx - 120) / 2, 440, A('fresh') - 0.1, { align: 'center', size: 42, color: mu });
+const BACK = [sx - 110, 580, X0 + 310, 580, 60], back = A('copy') + 0.1, full = A('scenes.') - 0.1;
+const tok = SC.cardTok(PA.g, 1.2);
+// entry two: nobody reads it near the end
+const Y2 = 760, b2 = A('Entries') - 0.3;
+const bar2 = SC.life(X0, Y2, W, H, b2, { w: 5, parent: PA.g });
+WB.line(cut, Y2 - 12, cut, Y2 + H + 12, b2 + 0.4, 0.2, PA.o({ w: 5, color: mu }));
+PA.text('nobody reads', X0 + W + 30, Y2 - 40, A('nobody') - 0.1, { size: 42, color: mu });
+const xp = A('expire.') - 0.1;
+DRAW.cross(X0 + 60, Y2 + H / 2, 40, xp, PA.o());
+PA.text('expires', X0 + W + 30, Y2 + 16, xp + 0.1, { size: 44 });
+// ---- the fixed list
+const PB = F.group();
+const fl = A('fixed') - 0.3;
+DRAW.doc(360, 150, 420, 600, fl, PB.o({ w: 7, lines: 0 }));
+PB.text('top 50', 545, 190, A('fifty') - 0.1, { align: 'center', size: 60 });
+const rows = [0, 1, 2, 3, 4, 5].map((k) => 330 + k * 66);
+rows.forEach((y, k) => WB.line(420, y, k % 2 ? 640 : 700, y, A('list') - 0.1 + k * 0.1, 0.15, PB.o({ w: 5, color: mu })));
+PB.text('most popular items', 570, 770, A('popular') - 0.1, { align: 'center', size: 44, color: mu });
+const tm = A('timer.') - 0.5;
+const hand = SC.wallClock(1340, 450, 130, A('refreshed') - 0.2, PB.o({ w: 7 }));
+SC.cycle(1340, 450, 175, tm, PB.o({ w: 5, color: mu }));
+PB.text('on a timer', 1340, 700, tm + 0.3, { align: 'center', size: 46 });
+const flash = rows.map((y) => SC.glow(410, y - 28, 320, 52, PB.g));
+MARK.T = T; const MK = WB.group();
+MARK.hl(X0 - 20, Y2 - 20, W + 40, H + 40, A('Entries') + 0.4, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // entry one: runs down into its last fifth, read, then full again; then runs down slowly
+  let f1 = 0.95 - 0.83 * prog(t, b1 + 0.4, rd - b1 - 0.2, 'linear');
+  if (t > full) f1 = 1 - 0.5 * prog(t, full, T - full, 'linear');
+  bar1(t < b1 + 0.4 ? 0 : f1, f1 < 0.2 ? 0.75 : 0.5);
+  const p = prog(t, back, full - back, 'inOutCubic'), [x, y] = SC.arcAt(...BACK, p);
+  SC.place(tok, x, y, t > back && t < full + 0.05 ? 1 : 0);
+  // entry two: runs out
+  const f2 = 0.5 - 0.5 * prog(t, b2 + 0.4, xp - b2 - 0.4, 'linear');
+  bar2(t < b2 + 0.4 ? 0 : f2, 0.5);
+  // the timer: hand turns, each refresh lights one row
+  hand((t - tm) / 3);
+  flash.forEach((el, k) => { const s = tm + 0.6 + k * 0.45, q = t - s; el.style.opacity = q > 0 && q < 0.9 ? 0.45 * Math.sin((q / 0.9) * Math.PI) : 0; });
+}});
+</script></body></html>

@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = S.mu, F = S.fader();
+// Scene s06: the reply (page on the left), line one: six questions a second, five seconds each, so thirty answers
+// in progress (a grid: five one-second columns of six dots). Good: that is Little's law.
+const rec = S.reply(F, { page: 0.2, rows: [A('Six') - 0.2, null, null, null, null] });
+const G = F.group();
+// that kind of prompt: the prompt goes in, the reply comes out
+const Pp = F.group(A('Six') - 0.6);
+const pr = A('reply') - 0.2;
+DRAW.doc(1300, 250, 170, 220, pr, { parent: Pp.g, w: 5 });
+Pp.text('prompt', 1385, 490, A('prompt.') - 0.3, { align: 'center', size: 44, color: mu });
+WB.arrow(1270, 360, 880, 360, A('prompt.') - 0.1, 0.5, Pp.o({ w: 7, head: 22 }));
+// six questions a second: the first column fills
+const sx = A('Six');
+const X0 = 1100, GAP = 80, YB = 640;
+G.text('6 / s', 945, 600, sx, { align: 'center', size: 56 });
+WB.arrow(1014, 640, 1066, 640, sx + 0.4, 0.2, G.o({ w: 5, head: 14 }));
+// five seconds per answer: an axis, then four more columns along it
+const fv = A('five') - 0.2;
+WB.arrow(1060, 700, 1480, 700, fv, 0.6, G.o({ w: 5, head: 18 }));
+G.text('5 s', 1270, 706, A('seconds') - 0.1, { align: 'center', size: 48 });
+const tc = (c) => (c === 0 ? sx + 0.3 : fv + 0.4 + c * 0.45);
+const D = S.dots(S.gridPts(X0, YB, GAP, tc, 0.06), 17, G.g);
+// so thirty answers in progress
+const th = A('thirty') - 0.2;
+WB.path(`M1500 220 Q1530 220 1530 260 L1530 400 Q1530 430 1555 430 Q1530 430 1530 460 L1530 620 Q1530 660 1500 660`, th, 0.6, G.o({ w: 5 }));
+G.text('30', 1640, 330, A('thirty'), { align: 'center', size: 110, dur: 0.25 });
+G.text('in progress', 1690, 470, A('progress.') - 0.2, { align: 'center', size: 46 });
+// good: that's Little's law (a tick on the reply's line)
+const gd = A('Good,') - 0.1;
+S.tick(744, S.rowY(0) + 60, gd, rec.R[0].G.o({ w: 8, s: 1, color: 'var(--accent)' }));
+const ll = A("Little's") - 0.2;
+const c = S.chip(1150, 832, "Little's law", ll, G.o({ size: 50, w: 5, fill: 0.25 })); G.k(c.el);
+G.text('rate × time', 1150 + c.w + 30, 804, A('law.') + 0.2, { size: 44, color: mu });
+MARK.T = T; const MK = WB.group();
+// hold fixes (real voice): short tints on what is being said
+MARK.hl(860, 300, 300, 400, A('second') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(1060, 300, 440, 420, A('hour,'), { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); D.render(t); F.apply(t); }});
+</script></body></html>

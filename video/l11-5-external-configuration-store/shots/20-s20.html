@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s20: for the design document: list every setting, its value, where it lives today, who reads it, and a label:
+// safe to change live, change only with a plan, or secret.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(2020);
+const T = NARR.words('s20').duration, mu = 'var(--muted)';
+// the design document
+const dd = A('design');
+const d0 = A('For') - 0.1;
+WB.poly([[110, 60], [1740, 60], [1810, 130], [1810, 870], [110, 870], [110, 60]], d0, 0.8, { w: 7, amp: 1.2 });
+WB.poly([[1740, 60], [1740, 130], [1810, 130]], d0 + 0.6, 0.2, { w: 5 });
+WB.text('design document', 180, 90, dd - 0.1, { size: 54, cps: 22 });
+// the table
+const HX = [190, 640, 900, 1210, 1450], HY = 220;
+const H = [['setting', A('setting')], ['value', A('value,')], ['lives today', A('lives')], ['read by', A('reads')], ['label', A('label.') - 0.1]];
+H.forEach(([s, t0], i) => WB.text(s, HX[i], HY, t0 - 0.15, { size: 44, color: mu }));
+WB.line(170, 290, 1720, 290, A('list') - 0.1, 0.5, { w: 5 });
+const RY = [320, 440, 560, 680], RN = ['top-k', 'model name', 'API key', '...'];
+const rl = A('pipeline');
+RN.forEach((s, i) => { WB.text(s, HX[0], RY[i], A('every') - 0.1 + i * 0.35, { size: 46, cps: 22 }); WB.line(170, RY[i] + 100, 1720, RY[i] + 100, rl + i * 0.15, 0.4, { w: 3, color: mu }); });
+[1, 2, 3].forEach((c) => RY.slice(0, 3).forEach((y, i) => WB.line(HX[c], y + 40, HX[c] + (c === 2 ? 200 : 150) - i * 20, y + 40, H[c][1] + 0.1 + i * 0.12, 0.2, { w: 5, color: mu })));
+// labels
+const L = [['safe live', A('Safe')], ['plan only', A('Change', 30)], ['secret', A('secret.')]];
+L.forEach(([s, t0], i) => { WB.rect(HX[4] - 10, RY[i] + 6, 280, 70, t0 - 0.2, 0.35, { w: 5 }); WB.text(s, HX[4] + 130, RY[i] + 12, t0, { align: 'center', size: 44, color: i === 2 ? 'var(--accent)' : undefined }); });
+WB.fill(HX[4] - 6, RY[0] + 10, 272, 62, A('live.') + 0.1, 0.3, 'var(--tint)', { opacity: 0.25 });
+WB.fill(HX[4] - 6, RY[1] + 10, 272, 62, A('plan.') + 0.1, 0.3, 'var(--tint)', { opacity: 0.25 });
+WB.fill(HX[4] - 6, RY[2] + 10, 272, 62, A('secret.') + 0.3, 0.3, 'var(--tint)', { opacity: 0.25 });
+WB.fill(HX[4] - 20, 210, 310, 590, A('give') - 0.1, 0.5, 'var(--tint)', { opacity: 0.12 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(620, 210, 560, 470, A('lives') - 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(HX[4] - 20, RY[2] - 6, 310, 110, A('secret.') + 0.8, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

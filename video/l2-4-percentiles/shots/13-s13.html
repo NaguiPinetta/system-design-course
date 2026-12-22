@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s13 (continues s12 after a cut): how often is the whole question slow?
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s13').duration, mu = S.mu, C = S.CH;
+// the end of s12, redrawn quickly
+S.chain([0, 0.05, 0.1, 0.15, 0.2], { person: 0, d: 0.4 });
+WB.text('?', 150, 236, 0.1, { align: 'center', size: 80, dur: 0.15 });
+WB.text('question path', 960, 70, 0.05, { align: 'center', size: 60, dur: 0.3 });
+WB.line(770, 150, 1150, 150, 0.2, 0.2, { w: 5, color: mu });
+const xr = C.x0 + 4 * C.dx + C.w;
+WB.line(C.x0, 330, xr, 330, 0.1, 0.3, { w: 5 });
+WB.line(C.x0, 330, C.x0, 356, 0.1, 0.05, { w: 5 }); WB.line(xr, 330, xr, 356, 0.35, 0.05, { w: 5 });
+WB.text('5 parts', C.cx(2), 250, 0.15, { align: 'center', size: 52, dur: 0.25 });
+const gl = [0, 1, 2, 3, 4].map((k) => S.glow(C.x0 + k * C.dx + 4, C.y + 4, C.w - 8, C.h - 8));
+[0, 1, 2, 3, 4].forEach((k) => WB.text('1 in 100', C.cx(k), C.y + C.h + 26, 0.2 + k * 0.05, { align: 'center', size: 44, dur: 0.05 }));
+WB.text('slow:', C.x0 - 30, C.y + C.h + 26, 0.15, { size: 44, color: mu, dur: 0.2 }).style.transform = 'translateX(-100%)';
+// the whole question
+const h0 = A('How'), w0 = A('whole');
+WB.line(C.x0, 690, xr, 690, h0 - 0.1, 0.8, { w: 6 });
+WB.line(C.x0, 690, C.x0, 664, h0 - 0.2, 0.12, { w: 6 }); WB.line(xr, 690, xr, 664, h0 + 0.6, 0.12, { w: 6 });
+WB.text('how often?', C.x0, 730, A('often') - 0.1, { size: 56 });
+WB.text('whole question', C.cx(2), 730, w0 - 0.1, { align: 'center', size: 56 });
+const sl = WB.text('slow?', xr, 730, A('slow?') - 0.1, { size: 64, cls: 'accent' }); sl.style.transform = 'translateX(-100%)';
+const all = S.glow(C.x0 - 14, C.y - 14, xr - C.x0 + 28, C.h + 28, null, 14);
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  gl.forEach((g) => (g.style.opacity = 0.3 * (1 - prog(t, w0 - 0.2, 0.5))));
+  all.style.opacity = 0.22 * prog(t, w0 - 0.1, 0.5);
+}});
+</script></body></html>

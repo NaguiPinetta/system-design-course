@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: chatty I/O. A: the errand board again (house, shop, the walker shuttling). B: as a sequence
+// diagram: a service and its store, many small request/reply zigzags one after another (left); one bigger call
+// that would do (right, one thick arrow and its reply, a tick).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s06').duration, mu = SC.mu;
+const F = SC.fader();
+DRAW.title('chatty I/O', 0.2, { size: 64, y: 40 });
+// ---- A: twenty trips to the shop
+const bT = A('task') - 0.6;
+const PA = F.group(bT, 0);
+const GY = 640;
+SC.house(420, GY, 260, 0.5, PA.o());
+SC.shop(1500, GY, 300, A('trips') - 0.4, PA.o());
+const W = SC.walker(0.9, { s: 0.9, parent: PA.g });
+SC.dashLine(600, GY + 20, 1320, GY + 20, A('trips') - 0.2, 0.6, PA.o({ w: 4, color: mu }));
+SC.tally(720, 260, 20, A('twenty') - 0.1, 0.09, PA.o({ h: 60 }));
+PA.text('twenty trips', 960, 350, A('trips'), { align: 'center', size: 48 });
+// ---- B: the sequence diagram
+const PB = F.group();
+const SX = 240, DX = 760, b0 = bT + 0.3;
+DRAW.box(SX - 120, 160, 240, 90, 'service', b0, PB.o({ size: 42 }));
+SC.store(DX, 160, 140, 64, null, b0 + 0.2, PB.o());
+PB.text('store', DX + 100, 180, b0 + 0.5, { size: 42 });
+SC.dashLine(SX, 256, SX, 860, b0 + 0.4, 0.5, PB.o({ w: 4, color: mu }));
+SC.dashLine(DX, 268, DX, 860, b0 + 0.5, 0.5, PB.o({ w: 4, color: mu }));
+const mk = A('many'), N = 8, step = 64, y0 = 300;
+const tEnd = A('another,') + 0.3;
+for (let k = 0; k < N; k++) { const t0 = mk - 0.3 + k * (tEnd - mk + 0.3) / N, y = y0 + k * step;
+  WB.arrow(SX + 6, y, DX - 6, y + 6, t0, 0.12, PB.o({ w: 4, head: 14 }));
+  WB.arrow(DX - 6, y + 26, SX + 6, y + 32, t0 + 0.14, 0.12, PB.o({ w: 4, head: 14, color: mu })); }
+PB.text('many small calls', 500, 870 - 60, A('small') - 0.2, { align: 'center', size: 40, cls: 'accent' });
+// the divider and one bigger call
+SC.dashLine(1040, 170, 1040, 860, A('where') - 0.3, 0.5, PB.o({ w: 4, color: mu }));
+const RX = 1220, RD = 1640, wh = A('one', 20) - 0.2;
+DRAW.box(RX - 120, 160, 240, 90, 'service', wh, PB.o({ size: 42 }));
+SC.store(RD, 160, 140, 64, null, wh + 0.2, PB.o());
+PB.text('store', RD + 100, 180, wh + 0.4, { size: 42 });
+SC.dashLine(RX, 256, RX, 520, wh + 0.4, 0.3, PB.o({ w: 4, color: mu }));
+SC.dashLine(RD, 268, RD, 520, wh + 0.4, 0.3, PB.o({ w: 4, color: mu }));
+const bg = A('bigger');
+WB.arrow(RX + 6, 380, RD - 8, 390, bg - 0.1, 0.35, PB.o({ w: 9, head: 26 }));
+WB.arrow(RD - 8, 440, RX + 8, 450, bg + 0.4, 0.35, PB.o({ w: 9, head: 26, color: mu }));
+PB.text('one bigger call', 1430, 560, A('call', 21) - 0.1, { align: 'center', size: 46 });
+DRAW.tick(1410, 680, A('do.') - 0.1, PB.o({ w: 9, color: 'var(--accent)' }));
+MARK.T = T;
+const TOK = SC.dot(PB.g, 11, 'var(--accent)');
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const p = (t - 0.9) / 0.7, k = Math.floor(p), f = Math.max(0, p - k), X0 = 600, X1 = 1320;
+  SC.place(W, k % 2 ? X1 + (X0 - X1) * f : X0 + (X1 - X0) * f, GY + SC.bob(f), t > 0.9 ? 1 : 0);
+  // a token runs the zigzag, one call after another
+  if (t < mk - 0.3 || t > T) TOK.style.opacity = 0;
+  else { const q = ((t - mk + 0.3) / 0.7) % N, kk = Math.floor(q), ff = q - kk, y = y0 + kk * step;
+    if (ff < 0.5) SC.setDot(TOK, SX + (DX - SX) * ff * 2, y + 3); else SC.setDot(TOK, DX - (DX - SX) * (ff - 0.5) * 2, y + 29); }
+}});
+</script></body></html>

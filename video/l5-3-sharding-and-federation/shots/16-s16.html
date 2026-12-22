@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: the simplest rule: hash, divide by the number of shards, keep the remainder. Change the number of shards
+// and the remainder changes for most keys: four shards to five moves about four records in five, while the system runs.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+WB.text('the simplest rule', 960, 46, 0.3, { align: 'center', size: 48, color: mu });
+// hash ÷ shards -> remainder -> shard
+const Y = 150, H = 90;
+DRAW.box(220, Y, 220, H, 'hash', A('take') - 0.2, { size: 46 });
+WB.text('÷', 500, Y + 6, A('divide') - 0.1, { align: 'center', size: 70, dur: 0.15 });
+DRAW.box(560, Y, 260, H, 'shards', A('number') - 0.3, { size: 46 });
+WB.arrow(850, Y + H / 2, 950, Y + H / 2, A('keep') - 0.3, 0.3, { w: 6, head: 20 });
+DRAW.box(970, Y, 300, H, 'remainder', A('remainder,') - 0.3, { size: 46 });
+WB.arrow(1300, Y + H / 2, 1400, Y + H / 2, A('remainder,') + 0.3, 0.3, { w: 6, head: 20 });
+DRAW.db(1500, Y + 10, 130, 60, A('remainder,') + 0.5, { w: 6 });
+WB.text('shard', 1650, Y + 14, A('remainder,') + 0.7, { size: 42, color: mu });
+// changing the number of shards changes the remainder
+MARK.T = T;
+MARK.hl(556, Y - 4, 268, H + 8, A('changing') - 0.1, { hold: 0.9, opacity: 0.3 });
+MARK.hl(966, Y - 4, 308, H + 8, A('changes') - 0.1, { hold: 0.9, opacity: 0.3 });
+// the records: 4 rows of 5
+const GX = [620, 780, 940, 1100, 1260], GY = [420, 510, 600, 690];
+const G = WB.group(), dots = [];
+GY.forEach((y, r) => GX.forEach((x, c) => { const d = document.createElementNS(NS, 'circle'); d.setAttribute('cx', x); d.setAttribute('cy', y); d.setAttribute('r', 22);
+  d.setAttribute('fill', 'none'); d.setAttribute('stroke', 'var(--ink)'); d.setAttribute('stroke-width', 6); d.style.opacity = 0; G.appendChild(d); dots.push({ d, r, c, x, y }); }));
+WB.text('records', 940, 334, A('remainder', 24) - 0.4, { align: 'center', size: 40, color: mu });
+// four shards to five
+const fo = A('four');
+WB.text('four shards', 270, 430, fo - 0.1, { align: 'center', size: 50 });
+WB.arrow(270, 510, 270, 580, A('five,') - 0.4, 0.3, { w: 6, head: 20 });
+WB.text('five', 270, 600, A('five,') - 0.1, { align: 'center', size: 50 });
+// about four in five move: in each row, four of the five
+const mv = A('about');
+const MOVE = (r, c) => c !== (r * 2 + 1) % 5;
+WB.text('about four in five', 1620, 440, A('records', 37) - 0.3, { align: 'center', size: 44 });
+WB.text('move', 1620, 500, A('move.') - 0.1, { align: 'center', size: 44, cls: 'accent' });
+// while the system runs
+const ru = A('runs.');
+const GR = WB.group(); SC.gear(1620, 700, 54, A('system') - 0.3, { w: 6, parent: GR });
+WB.text('running', 1620, 790, ru - 0.1, { align: 'center', size: 40, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const ap = A('remainder', 24) - 0.3;
+  dots.forEach(({ d, r, c, x, y }, i) => {
+    d.style.opacity = prog(t, ap + i * 0.05, 0.2);
+    const m = MOVE(r, c), on = prog(t, mv + (r * 5 + c) * 0.08, 0.2);
+    d.setAttribute('stroke', m && on > 0.5 ? 'var(--accent)' : 'var(--ink)');
+    if (m) d.setAttribute('fill', on > 0.5 ? 'var(--tint)' : 'none'), d.style.fillOpacity = 0.35;
+    // the moving records drift while the system runs
+    const w = m ? prog(t, A('most', 41) - 0.2, 0.6) : 0;
+    d.setAttribute('cx', (x + w * 16 * Math.sin(t * 3 + i)).toFixed(1)); d.setAttribute('cy', (y + w * 12 * Math.cos(t * 2.4 + i * 1.7)).toFixed(1));
+  });
+  GR.setAttribute('transform', `rotate(${(70 * Math.max(0, t - A('system') + 0.3)).toFixed(1)} 1620 700)`);
+}});
+</script></body></html>

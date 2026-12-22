@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13 (cut from s12): the body is for the reader with fifteen minutes; the appendix for the reviewer who
+// checks a number. The body states the conclusion and points to the evidence; the appendix holds it. The filled
+// kit pieces fly into the appendix.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(1200);
+const T = NARR.words('s13').duration, mu = SC.mu, ac = SC.ac;
+const bt = 0.02;
+DRAW.doc(300, 270, 380, 500, bt, { w: 7, lines: 4, dur: 0.3 });
+WB.text('body', 490, 160, bt + 0.1, { align: 'center', size: 60, dur: 0.2 });
+for (let k = 5; k >= 0; k--) { const e = WB.rect(1180 + k * 16, 270 - k * 14, 400, 500, bt + (5 - k) * 0.03, 0.2, { w: k ? 5 : 7 }); e.setAttribute('fill', 'var(--ground)'); }
+WB.text('appendix', 1420, 90, bt + 0.2, { align: 'center', size: 60, dur: 0.2 });
+WB.seed(1313); const TG = WB.group();
+// reader with fifteen minutes
+const rd = A('reader') - 0.4;
+DRAW.person(160, 770, rd, { s: 1, w: 7 });
+WB.text('reader', 160, 790, A('reader'), { align: 'center', size: 42 });
+DRAW.clock(160, 420, 60, A('fifteen') - 0.3, { w: 6 });
+WB.text('15 min', 160, 300, A('minutes.') - 0.2, { align: 'center', size: 44, cls: 'accent' });
+// reviewer who checks a number
+const rv = A('appendix') - 0.2;
+DRAW.person(1790, 770, rv, { s: 1, w: 7 });
+WB.text('reviewer', 1790, 790, A('reviewer'), { align: 'center', size: 42 });
+L.magnifier(1640, 560, 48, A('check') - 0.3, { w: 7 });
+WB.text('#', 1640, 524, A('number.') - 0.2, { align: 'center', size: 56 });
+// the rule: conclusion on the body, pointing to the evidence
+WB.text('conclusion', 330, 370, A('conclusion') - 0.2, { size: 46 });
+WB.fill(320, 370, 300, 64, A('conclusion') + 0.4, 0.4, 'var(--tint)', { opacity: 0.3 });
+SC.arc(690, 420, 1160, 420, -120, A('points') - 0.2, 0.7, { w: 5, color: mu });
+WB.text('evidence', 1380, 320, A('evidence.', 37) - 0.3, { align: 'center', size: 50 });
+WB.fill(1190, 280, 380, 480, A('holds') - 0.1, 0.5, 'var(--tint)', { opacity: 0.18, parent: TG });
+// filled kit pieces go there
+const KP = [[780, 520, 'callmap'], [970, 520, 'estimate'], [780, 660, 'decision'], [970, 660, 'monitor']];
+const kt = A('All') - 0.5, go = A('go') - 0.1;
+const KG = KP.map(([x, y, k], i) => { const g = WB.group(); L.kit(x, y, k, null, kt + i * 0.15, { w: 160, h: 110, d: 0.6, parent: g }); return g; });
+const kl = WB.text('kit pieces', 960, 800, kt + 0.3, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(320, 360, 340, 80, A('rule') + 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1170, 180, 500, 600, A('there.') + 0.5, { hold: 0.5, opacity: 0.22, parent: MK });
+MARK.hl(60, 260, 640, 570, A('reader') + 0.3, { hold: 0.5, opacity: 0.18, parent: MK });
+MARK.hl(1170, 180, 690, 650, A('appendix') + 0.3, { hold: 0.5, opacity: 0.15, parent: MK });
+MARK.hl(680, 250, 500, 250, A('evidence.') + 0.2, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(760, 500, 390, 290, A('kit') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  KG.forEach((g, i) => { const p = prog(t, go + i * 0.15, 0.8, 'inOutCubic'), [x, y] = KP[i];
+    const tx = (1380 - (x + 80)) * p, ty = (520 - (y + 55)) * p, s = 1 - 0.5 * p;
+    g.setAttribute('transform', `translate(${(x + 80 + tx).toFixed(1)} ${(y + 55 + ty).toFixed(1)}) scale(${s.toFixed(3)}) translate(${-(x + 80)} ${-(y + 55)})`);
+    g.style.opacity = 1 - prog(t, go + i * 0.15 + 0.6, 0.3); });
+  kl.style.opacity = 1 - prog(t, go + 0.9, 0.4);
+}});
+</script></body></html>

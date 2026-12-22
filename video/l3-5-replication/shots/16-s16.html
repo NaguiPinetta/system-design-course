@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16 (continues s15): last writer wins. Two changes with clocks; the later one is kept, the other is
+// silently lost. And the machines' clocks never agree perfectly.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = S5.mu;
+const R = S5.rules(-3, { d: 0.2 });
+// s15's right side, leaving
+const OLD = S5.layer(), PXS = [960, 1560];
+PXS.forEach((x, i) => { DRAW.db(x, 250, 210, 110, -3, OLD.o()); OLD.text('primary', x, 398, -3, { align: 'center', size: 42 }); DRAW.doc(x - 60, 520, 120, 150, -3, OLD.o({ w: 5, lines: 2 })); });
+WB.arrow(1080, 280, 1440, 280, -3, 0.2, OLD.o({ w: 5, head: 18 })); WB.arrow(1440, 340, 1080, 340, -3, 0.2, OLD.o({ w: 5, head: 18 }));
+OLD.text('same item', 1260, 570, -3, { align: 'center', size: 44 }); OLD.text('?', 1260, 680, -3, { align: 'center', size: 90 });
+WB.poly([[1285, 120], [1240, 190], [1290, 190], [1245, 260]], -3, 0.2, OLD.o({ w: 8, color: 'var(--accent)', amp: 0.5 }));
+const oT = [S5.token('circle', 22, OLD.g), S5.token('tri', 22, OLD.g)];
+// two changes, each with the time it was made
+const CX = [900, 1580], CY = 170, CW = 300, CH = 160;
+const CL = CX.map((x, i) => { const L = S5.layer(); WB.rect(x - CW / 2, CY, CW, CH, 0.6 + i * 0.3, 0.5, L.o()); return L; });
+const cT = [S5.token('circle', 26, CL[0].g), S5.token('tri', 26, CL[1].g)];
+const ck = A('change', 0) - 0.3;
+const clocks = CX.map((x, i) => S5.clockAt(x + 75, CY + 80, 48, 10, i ? 12 : 4, ck + i * 0.3, CL[i].o({ w: 5 })));
+const lt = A('latest') - 0.2;
+CL[0].text('earlier', CX[0], CY + CH + 14, lt, { align: 'center', size: 42, color: mu });
+CL[1].text('later', CX[1], CY + CH + 14, lt + 0.3, { align: 'center', size: 42 });
+// the later change is kept
+const kp = A('timestamp.') - 0.2;
+DRAW.db(1240, 520, 220, 110, kp - 0.3);
+WB.arrow(1520, 400, 1360, 520, kp, 0.4, { w: 6, head: 20 });
+DRAW.tick(1370, 470, kp + 0.4, { color: 'var(--accent)', w: 8 });
+const kT = S5.token('tri', 22);
+// the other change is silently lost
+const ls = A('lost.') - 0.4;
+S5.dashArrow(980, 400, 1120, 520, A('other') - 0.2, 0.4, { w: 5, color: mu });
+DRAW.cross(1050, 460, 26, ls, { w: 8 });
+WB.text('lost', 960, 520, ls + 0.2, { align: 'center', size: 46, color: mu });
+// clocks on different machines never agree perfectly
+const cm = A('clocks') - 0.2;
+const big = [800, 1680].map((x, i) => S5.clockAt(x, 760, 66, 10, i ? 3 : 0, cm + i * 0.3, { w: 6 }));
+WB.text('machine clocks', 1240, 800, A('machines') - 0.3, { align: 'center', size: 42, color: mu });
+WB.text('≠', 1240, 690, A('never') - 0.1, { align: 'center', size: 80, dur: 0.15 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-30 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(700, 140, 430, 420, A('other'), { opacity: 0.28, parent: MK });   // the other change is silently lost
+H_(700, 670, 1080, 210, A('agree'), { opacity: 0.22, parent: MK });   // machine clocks never agree
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  R.set(t, 0);
+  const of = 1 - prog(t, 0.2, 0.5); OLD.set(of);
+  oT[0].set(970, 615, of); oT[1].set(1570, 615, of);
+  cT[0].set(CX[0] - 60, CY + 80, prog(t, 0.9, 0.3)); cT[1].set(CX[1] - 60, CY + 80, prog(t, 1.2, 0.3));
+  CL[0].set(1 - 0.65 * prog(t, ls, 0.6));
+  S5.travel(kT, t, CX[1] - 60, CY + 80, 1240, 585, kp, 0.7, { arc: 30, show: kp });
+  // the machine clocks drift apart
+  const dr = Math.max(0, t - cm);
+  big[0].set(10, (dr * 2.0) % 60); big[1].set(10, (3 + dr * 2.6) % 60);
+}});
+</script></body></html>

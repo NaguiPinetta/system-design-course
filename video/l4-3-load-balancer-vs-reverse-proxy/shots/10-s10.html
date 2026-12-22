@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s10: job 4, checks at the door. A request without a token is refused; one with a valid token passes.
+// One caller sends many requests: a stopwatch at the door lets only some through (a rate limit). All of it
+// happens before anything reaches the services.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu;
+const gl = SC.jobStrip(3, 0.1);
+const PX = 720, PY = 340, PW = 280, PH = 280, SX = 1480, SY = [260, 460, 660], SW = 220, SH = 110;
+SC.proxy(PX, PY, PW, PH, 'proxy', 0.3, { w: 8 });
+SY.forEach((y, k) => DRAW.server(SX, y, SW, SH, 0.6 + k * 0.15, { w: 6 }));
+WB.text('services', SX + SW / 2, 190, 1.0, { align: 'center', size: 42, color: mu });
+const ck = A('check');
+SC.shield(PX + PW / 2, PY + 150, 1.2, ck - 0.2, { w: 7 });
+// refuse anything without a valid access token
+const rf = A('Refuse');
+const LB = [[260, 500], [PX - 14, 500]];
+WB.line(LB[0][0], LB[0][1], LB[1][0] - 60, LB[1][1], rf - 0.5, 0.4, { w: 4, color: mu });
+DRAW.cross(PX - 50, 500, 30, A('without') + 0.3, { w: 9, color: 'var(--accent)' });
+WB.text('no token', 300, 530, A('without'), { size: 40, color: mu });
+const vt = A('valid');
+SC.token(300, 380, 0.9, vt - 0.4, { w: 5 });
+WB.arrow(360, 390, PX - 14, 420, vt, 0.4, { w: 5, head: 18 });
+const TOK = WB.group(); SC.token(0, 0, 0.7, A('token.') + 0.1, { w: 5, parent: TOK });
+DRAW.tick(PX + PW + 20, 380, A('token.') + 1.0, { w: 8 });
+SY.forEach((y, k) => WB.arrow(PX + PW + 10, PY + PH / 2 + (k - 1) * 40, SX - 14, y + SH / 2, A('token.') + 0.8 + k * 0.1, 0.35, { w: 5, head: 18 }));
+// one caller, many requests per minute: a stopwatch at the door
+const lm = A('Limit');
+SC.person(200, 860, lm - 0.4, { s: 0.75 });
+WB.line(250, 740, PX - 14, 600, lm, 0.4, { w: 4, color: mu });
+SC.stopwatch(PX + PW + 90, PY + PH + 80, 0.9, A('per') - 0.3, { w: 6 });
+WB.text('per minute', PX + PW + 160, PY + PH + 50, A('minute.') - 0.3, { size: 42 });
+const rl = A('rate');
+WB.text('rate limit', PX + PW / 2, PY + PH + 30, rl - 0.2, { align: 'center', size: 48 });
+WB.line(PX + PW / 2 - 110, PY + PH + 96, PX + PW / 2 + 110, PY + PH + 96, A('limit.', 27) + 0.3, 0.4, { w: 7, color: 'var(--accent)' });
+// all before anything reaches the services: a door line, then the services highlighted
+const bf = A('before');
+SC.dashLine(1310, 200, 1310, 630, bf - 0.2, 0.6, { w: 5, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(200, 340, 520, 240, A('access') - 0.1, { opacity: 0.25, parent: MK, hold: 0.6 });
+MARK.hl(SX - 20, SY[0] - 20, SW + 40, SY[2] + SH - SY[0] + 40, A('reaches') - 0.1, { opacity: 0.25, parent: MK, hold: 1.2 });
+// moving requests
+const NO = SC.dot(WB.group(), 13, 'var(--muted)');
+const burst = [...Array(8)].map(() => SC.dot(WB.group(), 11));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  gl.style.opacity = 0.3 * prog(t, ck - 0.3, 0.5);
+  // the request without a token stops at the door
+  SC.along(NO, [LB[0], [PX - 80, 500]], t < rf - 0.2 ? -1 : prog(t, rf - 0.2, 1.0, 'inOutCubic'));
+  // the token rides into the proxy and on to a service
+  const p = prog(t, A('token.') + 0.2, 1.6, 'inOutSine'), path = [[380, 395], [PX - 14, 420], [PX + PW + 10, PY + 100], [SX - 14, SY[0] + SH / 2]];
+  const tmp = { setAttribute: (k, v) => (k === 'cx' ? (tmp.x = v) : (tmp.y = v)), style: {} };
+  SC.along(tmp, path, p); TOK.setAttribute('transform', `translate(${tmp.x} ${tmp.y})`);
+  TOK.style.opacity = t < A('token.') + 0.1 ? 0 : 1 - prog(t, A('token.') + 1.8, 0.3);
+  // the caller's burst: one in three gets through once the limit is on, the rest wait at the door
+  burst.forEach((d, i) => { const ph = (t - lm - 0.2 - i * 0.35) / 1.4, n = Math.floor(ph), f = ph - n;
+    if (ph < 0) { d.style.opacity = 0; return; }
+    const limited = t > A('per') - 0.2, pass = !limited || (n + i) % 3 === 0;
+    if (pass) SC.along(d, [[250, 740], [PX - 14, 600], [PX + PW + 10, PY + PH / 2 + 40], [SX - 14, SY[2] + SH / 2]], f);
+    else { SC.along(d, [[250, 740], [PX - 30, 610]], Math.min(1, f * 1.6)); d.style.opacity = f > 0.62 ? 1 - (f - 0.62) / 0.38 : 1; } });
+}});
+</script></body></html>

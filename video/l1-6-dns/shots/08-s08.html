@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s08: a long time to live (left half of the board; s09 fills the right half after a cut).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f); const N = (p, k) => S.nth('s08', p, k);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = S.mu;
+WB.line(960, 70, 960, 860, 0.1, 0.6, { w: 4, color: mu });
+const tc = A('change'), te = A('everyone.');
+const L = S.ttlSide(0, { label: 'long', span: 'a day', big: true, n: 1, look: 'fewer lookups', sw: te - 0.2, swDur: 1.4, dayLabel: 'can take a day' },
+  { head: A('long') - 0.3, clients: A('time') - 0.2, dns: A('day,', N('day', 1)) - 0.2, look: A('fewer') - 0.3, fast: A('faster') - 0.3,
+    change: tc - 0.1, oldArrow: tc - 0.4, day: A('day', N('day', 2)) - 0.2 }, { accentNew: true });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  L.sand(t, prog(t, A('day,', N('day', 1)), 2.0, 'inOutSine') * 0.15 + prog(t, tc, T - tc, 'linear') * 0.8);
+  L.old.style.opacity = 1 - 0.8 * prog(t, te + 0.4, 1.2);
+}});
+</script></body></html>

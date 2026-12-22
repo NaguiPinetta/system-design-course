@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s25. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s25', p, f);
+WB.init($('#stage')); WB.seed(251);
+const T = NARR.words('s25').duration, mu = 'var(--muted)', F = SC.fader();
+// Content search: A P. The cut-off side may miss the last ten minutes; most never notice; healed, changes applied.
+const zb = SC.zones(SC.before(['zA', 'zB', 'link', 'iA', 'iB', 'cut', 'clock']));
+const th = A('heals,') - 0.2;
+WB.circle(110, 112, 36, A('For') - 0.1, 0.4, { w: 7 }); WB.line(136, 138, 168, 170, A('For') + 0.25, 0.2, { w: 9 });
+WB.text('content search', 200, 74, A('content') - 0.1, { size: 56 });
+SC.tag('A P', 1450, 70, 260, A('A', 0) - 0.1, { fill: 0.25 });
+const gB = SC.glow(1074, 334, 692, 492, null, 4);
+// last ten minutes of changes, only in zone A
+[0, 1, 2].forEach((k) => SC.doc(220 + k * 22, 720 - k * 16, A('last') - 0.2 + k * 0.15, { fresh: true }));
+// the reader on the cut-off side, results missing the newest
+SC.person(1660, 820, A('reader') - 0.3, { s: 0.75 });
+WB.rect(1120, 700, 220, 110, A('miss') - 0.2, 0.4, { w: 5 });
+WB.line(1140, 728, 1300, 728, A('miss'), 0.2, { w: 4, color: mu }); WB.line(1140, 756, 1280, 756, A('miss') + 0.1, 0.2, { w: 4, color: mu });
+SC.dashLine(1140, 784, 1300, 784, A('minutes') - 0.1, 0.4, { w: 4, color: mu, dash: 14, gap: 10 });
+WB.arrow(1350, 760, 1600, 740, A('reader') + 0.2, 0.4, { w: 5, head: 16 });
+SC.person(1600, 490, A('Most') - 0.2, { s: 0.5 }); SC.person(1690, 490, A('people') - 0.1, { s: 0.5 });
+DRAW.tick(1720, 640, A('notice.') - 0.2, { w: 7 }); DRAW.tick(1625, 380, A('never') - 0.1, { w: 6 }); DRAW.tick(1715, 380, A('never') + 0.15, { w: 6 });
+// the link heals: changes flow across, the missing line fills in
+const J = F.group(th + 0.2, 0, 0.2);
+WB.line(905, 560, 1015, 560, th, 0.3, { w: 6 });
+const CL = F.group(th, 0, 0.5);
+const M = WB.group(); SC.doc(264, 688, -1, { fresh: true, parent: M });
+const m0 = A('missing') - 0.3;
+WB.line(1140, 784, 1300, 784, A('applied.') - 0.1, 0.3, { w: 6, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); zb.render(t);
+  if (t >= th + 0.2) zb.parts.cut.gapEl.style.opacity = 0, zb.op('cut', 0);
+  zb.op('clock', 1 - prog(t, th, 0.5));
+  gB.style.opacity = 0.12 * life(t, A('cut-off') - 0.2, th + 0.3, 0.4, 0.5);
+  const p = prog(t, m0, 1.4, 'inOutCubic');
+  M.setAttribute('transform', `translate(${(1110 * p).toFixed(1)} ${(-230 * p - 120 * Math.sin(Math.PI * p)).toFixed(1)})`);
+  M.style.opacity = t >= m0 && p < 1 ? 1 : 0;
+}});
+</script></body></html>

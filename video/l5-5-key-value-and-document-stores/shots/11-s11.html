@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: a document store, the next step up. Still a key, but the value is a document: named fields, lists,
+// nested parts. And it can look inside: find documents where source is wiki and status is failed.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const MK = WB.group();
+DRAW.title('document store', 0.3, { size: 72, y: 40 });
+const fi = A('Find');
+const PA = F.group(fi - 0.5, 0, 0.5);
+// the next step up
+const st = A('step');
+WB.poly([[90, 330], [260, 330], [260, 240], [430, 240]], st - 0.4, 0.6, PA.o({ w: 6, amp: 0.8 }));
+PA.text('key-value', 175, 340, st - 0.2, { align: 'center', size: 36, color: mu });
+PA.text('document', 345, 180, A('up.') - 0.2, { align: 'center', size: 38 });
+// still under a key; the value is a document
+const ke = A('key,');
+SC.tag(110, 470, 230, 86, ke - 0.4, PA.o({ w: 6, label: 'key', size: 44, G: PA }));
+WB.arrow(360, 513, 500, 513, A('but') - 0.2, 0.35, PA.o({ w: 6, head: 22 }));
+const dv = A('document.', 20);
+DRAW.doc(520, 420, 160, 200, A('value') - 0.1, { w: 6, parent: PA.g });
+PA.text('document', 600, 640, dv, { align: 'center', size: 44 });
+// the document, close up: named fields, a list, a nested part
+const re = A('record');
+SC.dashLine(680, 420, 900, 200, re - 0.4, 0.3, PA.o({ w: 3, color: mu }));
+SC.dashLine(680, 620, 900, 780, re - 0.3, 0.3, PA.o({ w: 3, color: mu }));
+WB.rect(900, 200, 900, 580, re - 0.2, 0.6, PA.o({ w: 6 }));
+const rows = [['source: wiki', A('named') - 0.1], ['status: failed', A('fields,') - 0.1], ['tags: [ …, … ]', A('lists') - 0.1], ['author:', A('nested') - 0.2]];
+rows.forEach(([s, t], k) => PA.text(s, 960, 240 + k * 110, t, { size: 52, cps: 24 }));
+const ne = A('nested');
+WB.rect(1150, 560, 560, 90, ne, 0.5, PA.o({ w: 5 }));
+PA.text('name: …', 1190, 574, ne + 0.3, { size: 46 });
+const nm = SC.glow(906, 236, 888, 210, PA.g);
+// it can look inside
+const lk = A('look');
+SC.eye(600, 300, 70, A('difference:') - 0.2, PA.o({ w: 7 }));
+const LG = F.group(fi - 0.5, 0, 0.5);
+SC.lens(0, 0, 60, A('can', 41) - 0.2, LG.o({ w: 8, color: 'var(--accent)' }));
+// find the documents where source is wiki and status is failed
+WB.rect(100, 170, 1720, 110, fi - 0.3, 0.6, { w: 6 });
+WB.text('find', 150, 192, fi, { size: 54 });
+WB.text('source: wiki', 340, 192, A('source') - 0.1, { size: 54, cps: 26 });
+WB.text('and', 730, 196, A('and', 54) - 0.1, { size: 46, color: mu });
+WB.text('status: failed', 850, 192, A('status') - 0.1, { size: 54, cps: 26 });
+const D = [['wiki', 'failed'], ['tickets', 'done'], ['wiki', 'done'], ['files', 'failed'], ['wiki', 'failed'], ['tickets', 'failed']];
+const CX = [140, 740, 1340], CY = [330, 600];
+const gl = [];
+D.forEach(([a, b], k) => { const x = CX[k % 3], y = CY[Math.floor(k / 3)], t = fi + 0.3 + k * 0.2;
+  gl.push(SC.glow(x + 4, y + 4, 432, 202, WB.group()));
+  SC.card(x, y, 440, 210, [['source: ' + a, t + 0.3], ['status: ' + b, t + 0.5]], t, null, { size: 44, top: 30, lh: 76, pad: 36 }); });
+const wk = A('wiki'), fl = A('failed.'), wo = A('works.');
+[0, 4].forEach((k, i) => DRAW.tick(CX[k % 3] + 370, CY[Math.floor(k / 3)] + 150, A('That') + i * 0.3, { w: 8 }));
+// hold-fix marks
+MARK.hl(660, 40, 600, 110, A('store', 0), { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  nm.style.opacity = 0.3 * prog(t, A('named') - 0.2, 0.4) * (1 - prog(t, A('which') + 0.2, 0.5));
+  // the lens sweeps the fields
+  const p = prog(t, lk - 0.4, 1.6, 'inOutQuad'), lx = 1350 + 250 * Math.sin(p * Math.PI * 2), ly = 320 + 260 * p;
+  LG.g.setAttribute('transform', `translate(${lx.toFixed(1)} ${ly.toFixed(1)})`);
+  // wiki cards light up, then only the failed ones stay
+  gl.forEach((g, k) => { const isW = D[k][0] === 'wiki', isF = D[k][1] === 'failed';
+    g.style.opacity = isW ? 0.28 * prog(t, wk - 0.1, 0.4) * (isF ? 1 + 0.5 * prog(t, fl - 0.2, 0.4) : 1 - prog(t, fl - 0.2, 0.4)) : 0; });
+} });
+</script></body></html>

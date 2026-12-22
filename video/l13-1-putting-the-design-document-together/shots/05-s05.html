@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: notes and kit pieces -> one short, readable plan (the design document). Not a scrapbook (a messy pasted
+// page, crossed out): an argument, five linked steps: the job, what it must do, the design, why, what could go wrong.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(505);
+const T = NARR.words('s05').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader(); const out = A('argument.') - 0.6;
+const G1 = F.group(out);
+// left: notes and kit pieces, quickly
+[0, 1, 2].forEach((k) => DRAW.doc(110 + k * 110, 200 + (k % 2) * 30, 90, 116, 0.1 + k * 0.12, G1.o({ w: 5, lines: 2, opaque: true })));
+[0, 1].forEach((k) => L.kit(130 + k * 170, 420, ['callmap', 'decision'][k], null, 0.4 + k * 0.15, G1.o({ w: 150, h: 120, d: 0.6 })));
+G1.text('notes + kit', 290, 580, 0.6, { align: 'center', size: 44 });
+WB.arrow(520, 400, 680, 400, A('made') - 0.2, 0.4, G1.o({ w: 6, head: 20 }));
+// the design document: one short page
+const dt = A('design') - 0.2;
+DRAW.doc(720, 170, 300, 400, dt, G1.o({ w: 7, lines: 4 }));
+G1.text('design document', 870, 600, A('document') - 0.1, { align: 'center', size: 46 });
+G1.text('short', 870, 680, A('short,') - 0.1, { align: 'center', size: 40, color: mu });
+G1.text('readable', 870, 730, A('readable'), { align: 'center', size: 40, color: mu });
+// key idea: a bulb
+L.bulb(1520, 210, 1.1, A('key') - 0.3, G1.o({ w: 6 }));
+G1.text('key idea', 1520, 300, A('idea.') - 0.2, { align: 'center', size: 44 });
+// not a scrapbook: a page of pasted bits, crossed out
+const sb = A('scrapbook') - 0.3;
+WB.rect(1330, 400, 380, 330, sb, 0.5, G1.o({ w: 6 }));
+[[1350, 420, 150, 110, -6], [1520, 430, 170, 90, 5], [1360, 560, 120, 150, 4], [1500, 545, 190, 80, -4], [1510, 640, 140, 70, 7]].forEach(([x, y, w, h, r], k) => {
+  const e = WB.rect(x, y, w, h, sb + 0.3 + k * 0.15, 0.25, G1.o({ w: 4 })); e.setAttribute('transform', `rotate(${r} ${x + w / 2} ${y + h / 2})`); });
+WB.line(1560, 470, 1640, 520, sb + 1.0, 0.2, G1.o({ w: 3, color: mu })); WB.circle(1420, 630, 26, sb + 1.1, 0.2, G1.o({ w: 3, color: mu }));
+G1.text('scrapbook', 1520, 744, A('scrapbook'), { align: 'center', size: 44 });
+DRAW.cross(1520, 565, 150, A('everything') - 0.2, G1.o({ w: 10, color: ac }));
+// an argument: five linked steps
+const at = A('argument.') - 0.2;
+WB.text('an argument', 960, 80, at, { align: 'center', size: 64 });
+WB.line(780, 166, 1140, 166, at + 0.5, 0.4, { w: 5, color: mu });
+const CX = [230, 590, 950, 1310, 1670], CY = 510, BW = 300, BH = 260;
+const steps = [['the job', A('job.') - 0.3], ['must do', A('must') - 0.3], ['the design', A('design.', 30) - 0.3], ['why', A('why.') - 0.3], ['what could go wrong', A('wrong.', 30) - 0.7]];
+steps.forEach(([s, t0], i) => {
+  WB.rect(CX[i] - BW / 2 + 10, CY - BH / 2, BW - 20, BH, t0, 0.45, { w: 6 });
+  WB.text(s, CX[i], CY + BH / 2 + 18, t0 + 0.3, { align: 'center', size: i === 4 ? 40 : 44 });
+  if (i) WB.arrow(CX[i - 1] + BW / 2 - 6, CY, CX[i] - BW / 2 + 6, CY, t0 - 0.15, 0.25, { w: 6, head: 18 });
+});
+const ic = steps.map((s) => s[1] + 0.35);
+// job: a person with a target
+DRAW.person(CX[0] - 40, CY + 90, ic[0], { s: 0.85, w: 6 });
+WB.circle(CX[0] + 60, CY - 10, 42, ic[0] + 0.3, 0.3, { w: 5 }); WB.circle(CX[0] + 60, CY - 10, 16, ic[0] + 0.5, 0.2, { w: 5 });
+L.checklist(CX[1] - 80, CY - 60, 160, 3, ic[1], { w: 5, gap: 56 });
+// design: three boxes and arrows
+[[-90, -50], [10, -50], [10, 50]].forEach(([dx, dy], k) => WB.rect(CX[2] + 40 + dx - 34, CY + dy - 26, 68, 52, ic[2] + k * 0.12, 0.2, { w: 5 }));
+WB.arrow(CX[2] - 14, CY - 50, CX[2] + 14, CY - 50, ic[2] + 0.4, 0.12, { w: 4, head: 12 }); WB.arrow(CX[2] + 50, CY - 22, CX[2] + 50, CY + 22, ic[2] + 0.45, 0.12, { w: 4, head: 12 });
+L.balance(CX[3], CY - 4, 0.9, ic[3], { w: 5 });
+SC.warn(CX[4], CY - 4, 0.95, ic[4], { w: 6 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(700, 160, 340, 420, A('readable') + 0.6, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(CX[2] - BW / 2 + 14, CY - BH / 2 + 4, BW - 28, BH - 8, A('design.', 30) + 0.5, { hold: 0.4, opacity: 0.6, parent: MK });
+MARK.hl(1380, 90, 280, 270, A('key') + 0.3, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(CX[4] - BW / 2 + 14, CY - BH / 2 + 4, BW - 28, BH - 8, A('wrong.', 30) + 0.2, { hold: 0.5, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: a question to the documents table; without an index the database reads every row (full table
+// scan). Fine with a hundred rows, slow with ten million asked thousands of times a day.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu, R = SC.ROWS;
+// you ask
+SC.person(250, 760, 0.1, { s: 1, w: 7 });
+const ak = A('ask');
+SC.bubble(70, 250, 400, 120, ak - 0.3, { w: 5 });
+WB.text('wiki +', 270, 262, A('wiki') - 0.1, { align: 'center', size: 46 });
+WB.text('failed?', 270, 312, A('failed,') - 0.1, { align: 'center', size: 46 });
+// the documents table
+const db = A('database');
+const G = SC.table(640, 180, [300, 300], ['source', 'status'], 7, 80, db - 0.1, { hh: 80 });
+WB.text('documents', 940, 90, db + 0.3, { align: 'center', size: 50 });
+const fd = A('find');
+SC.cells(G, R, fd - 0.4, 0.16, { size: 40 });
+// without help: read every row and check each one
+const rd = A('reads');
+const bar = SC.glow(644, 0, 592, 76, WB.group(), 4);
+const ch = A('checks'), per = (A('called') - rd) / 7;
+const match = (i) => R[i][0] === 'wiki' && R[i][1] === 'failed';
+R.forEach((r, i) => { const y = G.rowY(i) + 40, t0 = rd + (i + 0.6) * per;
+  if (match(i)) DRAW.tick(1262, y, t0, { w: 7 });
+  else DRAW.cross(1282, y, 14, t0, { w: 5, color: mu }); });
+// full table scan
+const fu = A('full');
+WB.text('full table scan', 1630, 130, fu - 0.1, { align: 'center', size: 52 });
+WB.arrow(1350, 260, 1350, 810, fu + 0.2, 0.7, { w: 6, head: 22 });
+// a hundred rows: nobody cares
+const hu = A('hundred');
+WB.rect(1420, 260, 110, 80, hu - 0.3, 0.4, { w: 5 });
+[0, 1].forEach((k) => WB.line(1420, 287 + k * 27, 1530, 287 + k * 27, hu + k * 0.1, 0.15, { w: 3, color: mu }));
+WB.text('100 rows', 1560, 270, hu - 0.1, { size: 44 });
+DRAW.tick(1760, 300, A('nobody'), { w: 7 });
+// ten million rows
+const tm = A('ten');
+WB.rect(1420, 380, 110, 220, tm - 0.3, 0.5, { w: 6 });
+for (let k = 1; k < 9; k++) WB.line(1420, 380 + k * 24.4, 1530, 380 + k * 24.4, tm + 0.1 + k * 0.05, 0.1, { w: 3, color: mu });
+WB.text('10 million', 1560, 420, tm, { size: 46 });
+WB.text('rows', 1560, 476, A('rows,', 47), { size: 46 });
+// asked thousands of times a day
+const th = A('thousands');
+[[1430, 640], [1480, 660], [1530, 680]].forEach(([x, y], k) => SC.bubble(x, y, 80, 44, th - 0.4 + k * 0.2, { w: 4, dur: 0.25 }));
+WB.text('thousands', 1640, 636, th + 0.1, { size: 44 });
+WB.text('a day', 1640, 690, A('day,') - 0.1, { size: 44 });
+// the most common reason a database feels slow
+const sl = A('slow.');
+SC.stopwatch(1480, 810, 40, A('common') - 0.2, { w: 6 });
+WB.text('slow', 1640, 770, sl - 0.2, { size: 56, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(640, 180, 600, 80, A('documents') - 0.1, { hold: 1.2, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // pass one: row by row, then a second slow pass for "feels slow"
+  let on = 0, y = G.rowY(0) + 2;
+  if (t >= rd && t < rd + 7 * per + 0.4) { const i = Math.min(6, Math.floor((t - rd) / per)); y = G.rowY(i) + 2; on = 1 - prog(t, rd + 7 * per, 0.4); }
+  const r2 = A('reason');
+  if (t >= r2) { const p = (t - r2) / 0.9; y = G.rowY(Math.floor(p) % 7) + 2; on = prog(t, r2, 0.2); }
+  bar.setAttribute('y', y); bar.style.opacity = 0.4 * on;
+}});
+</script></body></html>

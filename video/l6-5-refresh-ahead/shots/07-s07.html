@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: what it costs. The cache guesses (?) and refreshes; the source does the full work (turning gear) and
+// sends a copy back; nobody asks for it (empty dashed spot), so the work was for nothing. Below: a database row
+// (one small coin, nobody cares) against a model call (the star; coins keep piling up).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(107);
+const T = NARR.words('s07').duration, mu = SC.mu, S = SC.CS;
+const NS = 'http://www.w3.org/2000/svg';
+DRAW.title('what it costs', 0.3, { size: 64 });
+const [x0, y0, w0, h0] = [180, 220, 320, 200];
+SC.cacheBox(x0, y0, w0, h0, 1.0, { label: false });
+WB.text('cache', x0 + w0 / 2, y0 + h0 + 10, 1.2, { align: 'center', size: 44 });
+const CARD = WB.group();
+SC.card(x0 + 50, y0 + 40, 220, 120, 1.3, { w: 5, parent: CARD });
+const g0 = A('Wrong') - 0.2;
+WB.text('guess?', x0 + w0 + 40, y0 - 20, g0, { size: 48 });
+// the refresh: full work at the source
+const sx = 1500, sy = 230;
+DRAW.db(sx, sy, 220, 160, A('source.') - 1.2, { w: 6, label: 'source', size: 44 });
+const rf = A('refresh') - 0.2;
+SC.dashArrow(x0 + w0 + 20, 320, sx - 140, 320, rf, 0.6, { w: 5, color: mu });
+WB.text('refresh', (x0 + w0 + sx - 120) / 2, 255, rf + 0.2, { align: 'center', size: 42, color: mu });
+const gear = WB.group(), gx = 1740, gy = 250, wk = A('full') - 0.1;
+WB.circle(gx, gy, 34, wk, 0.3, { w: 6, parent: gear });
+[...Array(8)].forEach((_, k) => { const a = (k * Math.PI) / 4; WB.line(gx + Math.cos(a) * 36, gy + Math.sin(a) * 36, gx + Math.cos(a) * 52, gy + Math.sin(a) * 52, wk + 0.2 + k * 0.03, 0.08, { w: 7, parent: gear }); });
+WB.text('full work', gx, 310, A('work', 12) - 0.1, { align: 'center', size: 40 });
+const back = A('source.') + 0.1;
+const tok = SC.cardTok(null, 1.2), BK = [sx - 130, 390, x0 + w0 + 20, 390, 50];
+// nobody asks again
+const nb = A('nobody', 0) - 0.2;
+SC.dashRect(x0 + w0 + 60, 430, 130, 130, nb, 0.6, { w: 4, color: mu });
+WB.text('?', x0 + w0 + 125, 455, nb + 0.4, { align: 'center', size: 64, color: mu });
+WB.text('nobody asks', x0 + w0 + 220, 470, A('asks') - 0.1, { size: 44 });
+const nt = A('nothing.') - 0.3;
+DRAW.cross(x0 + w0 / 2, y0 + h0 / 2, 60, nt, { w: 8 });
+WB.text('wasted', x0 + w0 + 220, 530, nt + 0.1, { size: 44, color: mu });
+// below: a database row against a model call
+WB.line(120, 620, 1800, 620, A('Reading') - 0.5, 0.6, { w: 4, color: mu });
+const rd = A('Reading') - 0.2;
+DRAW.db(270, 680, 130, 90, rd, { w: 6 });
+WB.text('database row', 360, 670, rd + 0.3, { size: 46 });
+SC.coin(400, 800, 26, A('Nobody', 30) - 0.3, { w: 5 });
+WB.text('nobody cares', 450, 770, A('Nobody', 30) - 0.1, { size: 42, color: mu });
+const mc = A('model') - 0.2;
+SC.star(1000, 740, 70, mc, { w: 7, color: 'var(--accent)' });
+WB.text('model call', 1090, 670, mc + 0.2, { size: 46 });
+WB.text('adds up', 1090, 760, A('adds') - 0.1, { size: 46 });
+const ad = A('That', 35) - 0.1, coins = [];
+for (let k = 0; ad + k * 0.3 < T - 0.6 && k < 10; k++) { const x = 1440 + (k % 5) * 76, y = 830 - Math.floor(k / 5) * 90;
+  SC.coin(x, y - 20, 30, ad + k * 0.3, { w: 5 }); }
+MARK.T = T; const MK = WB.group();
+MARK.hl(x0 - 20, y0 - 20, w0 + 40, h0 + 40, A('Wrong') + 0.3, { hold: 1.0, parent: MK });
+MARK.hl(sx - 130, sy - 40, 450, 230, A('work', 12) + 0.3, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  gear.setAttribute('transform', `rotate(${(Math.max(0, t - wk) * 120).toFixed(1)} ${gx} ${gy})`);
+  const p = prog(t, back, 1.0, 'inOutCubic'), [x, y] = SC.arcAt(...BK, p);
+  SC.place(tok, x, y, t > back && t < back + 1.05 ? 1 : 0);
+  CARD.style.opacity = 1 - 0.6 * prog(t, nt, 0.6);
+}});
+</script></body></html>

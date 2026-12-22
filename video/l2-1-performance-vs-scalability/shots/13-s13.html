@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s13: scalability includes cost. "Ten times the load?" is half the question; "for how much?" is the other half.
+// A bill that grows with the load is fine; a bill that grows much faster is a warning sign.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+WB.text('scalability', 860, 50, A('scalability') - 0.1, { align: 'center', size: 64 });
+WB.text('+ cost', 1150, 50, A('cost.') - 0.2, { align: 'center', size: 64, cls: 'accent' });
+// ---- phase A: the two halves of the question
+const PA = F.group(A('If', 0) - 0.4, 0, 0.5);
+PA.text('×10 load?', 790, 360, A('ten', 0) - 0.2, { align: 'center', size: 60 });
+SC.crowd(700, 640, 4, 60, 0.55, A('load?”', 0) - 0.3, 0.1, PA.o({ w: 5 }));
+const half = (sgn, t0) => WB.path(WB.roughD([...Array(21)].map((_, k) => { const a = -Math.PI / 2 + sgn * Math.PI * k / 20; return [960 + 360 * Math.cos(a), 500 + 360 * Math.sin(a)]; }), 2), t0, 0.7, PA.o({ w: 7 }));
+half(-1, A('half', 0) - 0.3);
+WB.line(960, 140, 960, 860, A('question.') - 0.2, 0.4, PA.o({ w: 4, color: mu }));
+half(1, A('half', 15) - 0.3);
+PA.text('how much?', 1130, 360, A('how') - 0.2, { align: 'center', size: 60 });
+SC.coins(1130, 620, 4, A('much?', 0) - 0.2, PA.o({ s: 1.3 }));
+// ---- phase B: load vs bill
+const b0 = A('If', 0) - 0.1, OX = 260, OY = 810;
+WB.arrow(OX, OY, OX, 150, b0, 0.5, { w: 6, head: 22 });
+WB.arrow(OX, OY, 1140, OY, b0 + 0.3, 0.5, { w: 6, head: 22 });
+WB.text('bill', OX - 70, 130, b0 + 0.4, { align: 'center', size: 48 });
+WB.text('load', 1200, 770, b0 + 0.6, { align: 'center', size: 48 });
+// roughly ten times the bill for ten times the questions
+WB.path(WB.roughD([...Array(9)].map((_, k) => { const u = k / 8; return [OX + 800 * u, OY - 500 * u]; }), 1), A('means') - 0.3, 1.0, { w: 7 });
+const gx = OX + 700, gy = OY - 500 * 700 / 800;
+for (let i = 0; i < 6; i++) WB.line(gx, OY - i * 66, gx, OY - i * 66 - 36, A('ten', 20) - 0.3 + i * 0.05, 0.06, { w: 4, color: mu });
+for (let i = 0; i < 10; i++) WB.line(OX + i * 70, gy, OX + i * 70 + 40, gy, A('bill,', 0) - 0.6 + i * 0.04, 0.06, { w: 4, color: mu });
+WB.text('×10', gx, OY + 14, A('ten', 15) - 0.1, { align: 'center', size: 44 });
+WB.text('×10', OX - 70, gy - 28, A('bill,', 0) - 0.2, { align: 'center', size: 44 });
+WB.text('usually fine', 1480, 280, A('usually') - 0.2, { align: 'center', size: 52 });
+DRAW.tick(1640, 300, A('fine.') + 0.1, { w: 8 });
+// a bill that grows much faster than the load
+WB.path(WB.roughD([...Array(17)].map((_, k) => { const u = k / 16; return [OX + 600 * u, OY - 640 * Math.pow(u, 2.6)]; }), 1), A('grows') - 0.2, 1.4, { w: 8, color: ac });
+SC.warn(1480, 520, 1.1, A('warning') - 0.3, {});
+WB.text('warning sign', 1480, 590, A('sign,') - 0.2, { align: 'center', size: 52 });
+// even if the system technically keeps up
+DRAW.server(1340, 720, 180, 110, A('system') - 0.3, { w: 6 });
+DRAW.tick(1560, 760, A('keeps') - 0.1, { w: 8 });
+WB.text('keeps up', 1700, 750, A('up.') - 0.3, { align: 'center', size: 44 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1300, 270, 380, 90, A('that', 30));   // ten times the bill: usually fine
+H_(680, 170, 220, 460, A('much', 40));   // the bill grows much faster than the load
+H_(1330, 710, 200, 130, A('technically'));   // the system technically keeps up
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

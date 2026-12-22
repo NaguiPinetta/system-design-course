@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: every request goes through the load balancer (it lights up as each one passes); it fails (a bolt);
+// everything stops (requests pile up in front, the copies sit idle); a single point of failure.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, B = SC.B;
+const F = SC.fader();
+const R = SC.board(F, { people: 0.1, lb: 0.3, copies: 0.5, links: 0.9, label: 1.3 });
+// every request goes through it
+const ev = A('Every');
+const gl = SC.glow(B.lb.x + 4, B.lb.y + 4, B.lb.w - 8, B.lb.h - 8, R.lbG.g);
+const th = WB.text('through', B.lc, B.lb.y + B.lb.h + 20, A('through') - 0.1, { align: 'center', size: 44, color: mu });
+// it fails
+const fl = A('fails?');
+const BO = F.group();
+SC.bolt(B.lc, B.ay, 1.1, fl - 0.3, BO.o({ w: 9 }));
+R.lbG.then(fl + 0.1, 0.45, 0.4);
+// everything stops: requests stop in front of it, the copies go quiet
+const es = A('Everything');
+R.copy.forEach((C, k) => C.then(es + k * 0.1, 0.35, 0.5)); R.link.forEach((L, k) => L.then(es + k * 0.1, 0.2, 0.5));
+const TR = SC.traffic(WB.group(), { t0: 0.8, t1: T - 0.9, period: 0.42, route: (i, te) => (te > fl - 0.3 ? -1 : i % 4) });
+const ST = WB.text('stops', 540, 400, es + 0.1, { align: 'center', size: 46, color: mu });
+// a single point of failure
+const sp = A('single');
+WB.text('single point of failure', B.lc, 290, sp - 0.3, { align: 'center', size: 60, cls: 'accent' });
+WB.circle(B.lc, B.ay, 220, sp + 0.4, 0.7, { ry: 130, w: 6, amp: 3 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); TR.render(t);
+  // a pulse on the box each time a request passes, until it fails
+  const ph = ((t - 0.8 - 0.5) % 0.42 + 0.42) % 0.42;
+  gl.style.opacity = t > ev - 0.2 && t < fl ? 0.25 + 0.25 * Math.exp(-ph * 10) : 0;
+  th.style.opacity = 1 - prog(t, fl, 0.4);
+} });
+</script></body></html>

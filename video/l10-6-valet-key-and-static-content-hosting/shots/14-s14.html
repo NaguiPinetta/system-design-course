@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: static hosting is not for per-person pages or anything behind a permission check (both crossed).
+// Its costs, in three columns: a second deploy kept in step with the first; caching rules (or people see an old
+// version); and the CORS rule when the app lives at a different address from the API.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(2414);
+const T = NARR.words('s14').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+SC.rack(130, 50, 120, 120, 0.2, { d: 0.6, n: 2 });
+// (A) not for: per-person pages, permission checks
+const co = A('costs.') - 0.4;
+const PA = F.group(co - 0.2);
+PA.text('not for', 960, 60, 0.4, { align: 'center', size: 64 });
+const pp = A('differs') - 0.4;
+DRAW.doc(420, 300, 260, 340, pp, { w: 7, lines: 0, parent: PA.g });
+DRAW.person(550, 520, pp + 0.4, { s: 0.8, parent: PA.g });
+WB.line(460, 580, 640, 580, pp + 0.8, 0.2, { w: 5, color: mu, parent: PA.g });
+PA.text('per person', 550, 680, A('person,') - 0.2, { align: 'center', size: 46 });
+DRAW.cross(550, 470, 150, A('person,') + 0.2, { w: 10, parent: PA.g });
+const pc = A('permission') - 0.4;
+SC.lock(1370, 450, 2.2, pc, { w: 7, parent: PA.g });
+PA.text('permission check', 1370, 680, A('check.') - 0.2, { align: 'center', size: 46 });
+DRAW.cross(1370, 450, 150, A('check.') + 0.2, { w: 10, parent: PA.g });
+// (B) costs
+WB.text('costs', 960, 60, co, { align: 'center', size: 64 });
+WB.line(860, 146, 1060, 146, co + 0.4, 0.3, { w: 5, color: mu });
+[640, 1280].forEach((x, k) => WB.line(x, 250, x, 800, A('second') - 0.6 + k * 0.1, 0.4, { w: 4, color: mu }));
+// 1: a second way to deploy, in step with the first
+const dp = A('deploy,') - 0.4;
+WB.arrow(130, 360, 380, 360, A('second') - 0.2, 0.35, { w: 6, head: 20 });
+DRAW.server(400, 300, 200, 120, A('second'), { w: 6 });
+WB.arrow(130, 580, 380, 580, dp, 0.35, { w: 6, head: 20 });
+DRAW.db(500, 530, 200, 110, dp + 0.2, { w: 6 });
+WB.text('deploy', 250, 290, A('way') - 0.1, { align: 'center', size: 40, color: mu });
+WB.text('deploy', 250, 600, dp + 0.2, { align: 'center', size: 40, color: mu });
+const sp = A('step') - 0.4;
+SC.dashLine(200, 380, 200, 560, sp, 0.4, { w: 4 });
+SC.dashLine(300, 380, 300, 560, sp + 0.1, 0.4, { w: 4 });
+WB.text('in step', 360, 720, A('step') - 0.1, { align: 'center', size: 48 });
+// 2: caching rules, or people see an old version
+const cr = A('Caching') - 0.4;
+SC.cdn(960, 360, 2.2, cr, { w: 6 });
+WB.text('caching rules', 960, 470, A('rules') - 0.2, { align: 'center', size: 42 });
+const ol = A('old') - 0.6;
+DRAW.person(860, 800, A('people') - 0.3, { s: 0.9 });
+DRAW.doc(940, 610, 100, 125, ol, { w: 5, lines: 2 });
+WB.text('old', 990, 740, A('old') - 0.1, { align: 'center', size: 40, cls: 'accent' });
+SC.warn(1160, 670, 0.8, A('version.') - 0.1, { w: 6 });
+// 3: the browser rule CORS, when the app lives at a different address
+const br = A('browser') - 0.4;
+SC.win(1360, 250, 240, 170, br, { w: 6 });
+WB.text('app', 1480, 330, br + 0.4, { align: 'center', size: 40 });
+DRAW.box(1370, 600, 220, 110, 'API', A('API') - 0.4, { w: 6, size: 44 });
+const cs = A('CORS,') - 0.3;
+WB.line(1480, 425, 1480, 470, cs - 0.3, 0.2, { w: 5 });
+WB.arrow(1480, 534, 1480, 592, cs + 0.3, 0.25, { w: 5, head: 18 });
+WB.rect(1410, 470, 140, 64, cs, 0.35, { w: 6 });
+WB.text('CORS', 1480, 475, cs + 0.2, { align: 'center', size: 40, cls: 'accent' });
+DRAW.tick(1575, 500, A('set') - 0.1, { w: 7 });
+WB.text('two addresses', 1480, 740, A('different') - 0.2, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1350, 240, 260, 190, A('lives') - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1360, 590, 240, 130, A('address.') + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(110, 280, 510, 380, A('first.') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

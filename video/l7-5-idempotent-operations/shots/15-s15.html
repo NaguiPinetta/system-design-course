@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: the worker's steps in our pipeline as a flow, with the four tool icons from s08 at the top lighting
+// up where each is used. Row 1: fetch, hash, check record, "same?" -> done, stop. Row 2: chunk, embed, upsert,
+// remove extras, write record, say done. A message token walks the steps. Then crashes, the retry loop: it
+// overwrites (upsert) or skips (same hash).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu;
+WB.text('in our pipeline', 70, 50, 0.2, { size: 64, cps: 20 });
+// the four tools, top right
+const TX = [1150, 1340, 1530, 1720], KINDS = ['key', 'upsert', 'hash', 'done'];
+const TG = TX.map((x, k) => { SC.tool(KINDS[k], x, 110, 0.55, A('all') - 0.3 + k * 0.2, { w: 5 }); return SC.glow(x - 80, 40, 160, 140); });
+const BW = 250, BH = 110, Y1 = 260, Y2 = 590;
+const box = (x, y, label, t0, o = {}) => { WB.rect(x, y, BW, BH, t0, 0.4, { w: 6 }); WB.text(label, x + BW / 2, y + BH / 2 - (o.size || 42) * 0.62, t0 + 0.2, { align: 'center', size: o.size || 42 }); return SC.glow(x + 5, y + 5, BW - 10, BH - 10); };
+const S = {};
+S.fetch = [70, Y1, box(70, Y1, 'fetch', A('Fetch') - 0.2)];
+WB.arrow(320, Y1 + 55, 355, Y1 + 55, A('compute') - 0.3, 0.15, { w: 5, head: 14 });
+S.hash = [360, Y1, box(360, Y1, 'hash', A('compute') - 0.2)];
+WB.arrow(610, Y1 + 55, 645, Y1 + 55, A('Check') - 0.3, 0.15, { w: 5, head: 14 });
+S.check = [650, Y1, box(650, Y1, 'check record', A('Check') - 0.2, { size: 38 })];
+const DX = 1085, DY = Y1 + 55;
+WB.arrow(900, DY, 965, DY, A('Same') - 0.4, 0.2, { w: 5, head: 14 });
+WB.poly([[DX, DY - 80], [DX + 115, DY], [DX, DY + 80], [DX - 115, DY]], A('Same') - 0.3, 0.45, { w: 6, closed: true, amp: 1 });
+WB.text('same?', DX, DY - 26, A('hash?', 20) - 0.2, { align: 'center', size: 40 });
+const GD = SC.glow(DX - 70, DY - 40, 140, 80);
+WB.arrow(DX + 120, DY, 1375, DY, A('Say', 0) - 0.3, 0.25, { w: 5, head: 16 });
+WB.text('yes', 1260, DY - 64, A('Say', 0) - 0.2, { align: 'center', size: 38, color: mu });
+S.stop = [1380, Y1, box(1380, Y1, 'done, stop', A('Say', 0) - 0.1)];
+// row 2
+const ot = A('Otherwise');
+WB.poly([[DX, DY + 82], [DX, 480], [195, 480], [195, Y2 - 6]], ot - 0.3, 0.7, { w: 5, amp: 0.8 });
+WB.poly([[181, Y2 - 22], [195, Y2 - 4], [209, Y2 - 22]], ot + 0.4, 0.12, { w: 5, amp: 0.3 });
+WB.text('no', DX + 30, DY + 90, ot - 0.2, { size: 38, color: mu });
+const R2 = [['chunk', A('chunk,', 0)], ['embed', A('embed,')], ['upsert', A('upsert')], ['remove extras', A('Remove')], ['write record', A('Write')], ['say done', A('say', 50)]];
+R2.forEach(([label, t0], k) => { const x = 70 + k * 300;
+  if (k) WB.arrow(x - 50, Y2 + 55, x - 4, Y2 + 55, t0 - 0.3, 0.15, { w: 5, head: 14 });
+  S['r' + k] = [x, Y2, box(x, Y2, label, t0 - 0.2, { size: label.length > 8 ? 36 : 42 })]; });
+WB.text('by doc + chunk #', 70 + 2 * 300 + BW / 2, Y2 + BH + 12, A('document', 30) - 0.2, { align: 'center', size: 36, color: mu });
+WB.text('no longer there', 70 + 3 * 300 + BW / 2, Y2 + BH + 12, A('longer') - 0.3, { align: 'center', size: 36, color: mu });
+// crashes and the retry loop
+const cr = A('Crash');
+SC.bolt(645, Y2 - 40, 0.5, cr - 0.1, { w: 6 });
+SC.bolt(1245, Y2 - 40, 0.5, A('anywhere,') - 0.1, { w: 6 });
+SC.bolt(335, Y1 - 40, 0.5, A('anywhere,') + 0.3, { w: 6 });
+const rt = A('retry');
+WB.path(WB.roughD([[1545, Y2 + BH + 8], [1545, 820], [40, 820], [40, Y1 + 55], [64, Y1 + 55]], 1.2), rt - 0.4, 1.0, { w: 6, color: 'var(--accent)' });
+WB.poly([[48, Y1 + 41], [66, Y1 + 55], [48, Y1 + 69]], rt + 0.6, 0.12, { w: 6, color: 'var(--accent)', amp: 0.3 });
+WB.text('retry', 330, 748, rt, { align: 'center', size: 44, cls: 'accent' });
+WB.text('overwrites', 70 + 2 * 300 + BW / 2, Y2 - 64, A('overwrites') - 0.1, { align: 'center', size: 38 });
+WB.text('skips', 1510, Y1 - 60, A('skips') - 0.1, { align: 'center', size: 40 });
+DRAW.tick(1660, Y1 + 34, A('finished.') - 0.2, { w: 8 });
+// a message token walks the steps
+const TOKEN = SC.env(null, 0.9);
+const C = (k) => [S[k][0] + BW / 2, S[k][1] - 26];
+const PATH = [[A('Fetch'), C('fetch')], [A('compute'), C('hash')], [A('Check'), C('check')], [A('Same'), [DX, DY - 110]], [A('Say', 0), C('stop')],
+  [A('Otherwise'), [DX, DY - 110]], [A('chunk,', 0), C('r0')], [A('embed,'), C('r1')], [A('upsert'), C('r2')], [A('Remove'), C('r3')], [A('Write'), C('r4')], [A('say', 50), C('r5')]];
+MARK.T = T;
+MARK.hl(1380, Y1, BW, BH, A('finished.') + 0.4, { hold: 1.0 });
+// hold fixes (real voice): short tints on what the voice names; MK is the last group so tints sit on top
+const MK = WB.group(); const H = (x, y, w, h, t) => MARK.hl(x, y, w, h, t, { hold: 0.6, parent: MK });
+H(940, 560, 320, 360, A('chunks', 40));   // remove extras
+H(900, 690, 460, 260, A('no', 40));   // no longer there
+H(640, 500, 360, 330, A('adding,', 0) + 0.1);   // overwrites instead of adding
+H(1360, 170, 360, 330, A('skips', 0) + 0.3);   // skips: done, stop
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // token position: last stop reached, gliding 0.4 s to the next
+  let pos = null;
+  for (let i = 0; i < PATH.length; i++) { const [ti, p] = PATH[i]; if (t >= ti - 0.4) { const prev = i ? PATH[i - 1][1] : p, q = prog(t, ti - 0.4, 0.4, 'inOutCubic');
+    pos = [prev[0] + (p[0] - prev[0]) * q, prev[1] + (p[1] - prev[1]) * q]; } }
+  if (pos && t < A('Crash') - 0.2) SC.place(TOKEN, pos[0], pos[1], 1); else TOKEN.style.opacity = pos ? 1 - prog(t, A('Crash') - 0.2, 0.3) : 0;
+  // glows: the step being said, and the tool it uses
+  const lit = { fetch: [A('Fetch')], hash: [A('compute')], check: [A('Check')], stop: [A('Say', 0), A('skips') + 0.1], r0: [A('chunk,', 0)], r1: [A('embed,')], r2: [A('upsert'), A('overwrites')], r3: [A('Remove')], r4: [A('Write')], r5: [A('say', 50)] };
+  Object.entries(lit).forEach(([k, ts]) => (S[k][2].style.opacity = 0.4 * SC.flash(t, ts, 1.2)));
+  GD.style.opacity = 0.45 * SC.flash(t, [A('Same'), A('skips') - 0.3], 1.0);
+  TG[2].style.opacity = 0.4 * SC.flash(t, [A('compute')], 1.4);
+  TG[0].style.opacity = 0.4 * SC.flash(t, [A('Check')], 1.4);
+  TG[1].style.opacity = 0.4 * SC.flash(t, [A('upsert'), A('overwrites')], 1.4);
+  TG[3].style.opacity = 0.4 * SC.flash(t, [A('Write')], 1.4);
+}});
+</script></body></html>

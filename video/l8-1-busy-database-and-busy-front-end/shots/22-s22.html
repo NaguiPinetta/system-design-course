@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s22: next, two antipatterns: how much we ask for (one request bringing back a huge pile of documents) and
+// how often (many small requests, one after another).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(221);
+const T = NARR.words('s22').duration, mu = SC.mu;
+WB.text('next', 960, 70, 0.2, { align: 'center', size: 64 });
+WB.arrow(1030, 110, 1130, 110, 0.6, 0.3, { w: 6, head: 20 });
+const tw = A('two');
+DRAW.box(220, 230, 640, 560, null, tw - 0.3, { w: 7 });
+DRAW.box(1060, 230, 640, 560, null, tw, { w: 7 });
+// how much: one arrow, a tall pile of documents
+const mc = A('much');
+SC.person(360, 620, mc - 0.5, { s: 0.8 });
+WB.arrow(430, 480, 560, 480, mc - 0.3, 0.3, { w: 6, head: 20 });
+for (let k = 0; k < 6; k++) DRAW.doc(610 + k * 10, 560 - k * 46, 90, 110, mc - 0.1 + k * 0.12, { w: 5, lines: k === 5 ? 3 : 0, opaque: true });
+WB.text('how much', 540, 680, mc, { align: 'center', size: 48 });
+// how often: many small arrows in a row
+const of = A('often.');
+SC.person(1200, 620, A('how', 6) - 0.4, { s: 0.8 });
+const AR = [0, 1, 2, 3, 4].map((k) => WB.arrow(1280, 330 + k * 50, 1560, 330 + k * 50, of - 0.4 + k * 0.15, 0.2, { w: 5, head: 16 }));
+WB.text('how often', 1380, 680, of, { align: 'center', size: 48 });
+const DT = [0, 1, 2].map(() => SC.dot(WB.group(), 12));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  DT.forEach((d, k) => { const s = of + 0.4 + k * 0.3, p = ((t - s) / 0.9) % 1; if (t < s) { d.style.opacity = 0; return; }
+    SC.placeDot(d, 1290 + 260 * p, 330 + ((k * 2) % 5) * 50, 1); });
+}});
+</script></body></html>

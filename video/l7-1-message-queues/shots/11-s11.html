@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: order. One consumer: tickets 1 and 2 finish in order. Two consumers: 2 finishes before 1 (1 is a
+// long document; or its worker crashed and it was retried). Then: does order matter? Per document: an old
+// version must never overwrite a newer one (crossed). Later, without strict order.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, Q = SC.Q, ac = 'var(--accent)';
+const F = SC.fader();
+const endB = A('So') - 0.5;
+// ---- phases A and B: the queue, consumers, a row of finished tickets
+const G = F.group(endB, 0, 0.6);
+SC.warn(150, 150, 0.8, 0.1, { w: 6, parent: G.g });
+G.text('order', 300, 120, A('order.') - 0.2, { size: 60 });
+SC.queueBox(A('With') - 1.0, { parent: G.g, d: 0.7 });
+const CX = 1620, C1 = 230, C2 = 470, H1 = [1545, C1 + 55], H2 = [1545, C2 + 55];
+SC.srv(CX, C1, null, A('consumer,') - 0.4, { sw: 200, sh: 110, w: 7, parent: G.g });
+const sv = A('several,');
+SC.srv(CX, C2, null, sv - 0.3, { sw: 200, sh: 110, w: 7, parent: G.g });
+const GO = F.group(A('several,') - 0.3, 0, 0.3);
+GO.text('one consumer', 960, 260, A('one', 5) - 0.1, { align: 'center', size: 44, color: mu });
+const RX = [1560, 1700], RY = 740;
+G.text('finished:', 1250, 714, A('out') - 0.3, { size: 40, color: mu });
+WB.line(1500, 820, 1780, 820, A('out') - 0.3, 0.4, G.o({ w: 5, color: mu }));
+const sev = A('several,');
+G.text('several consumers', 960, 260, sev, { align: 'center', size: 44, color: mu });
+const cr = A('crashed');
+DRAW.cross(CX + 100, C1 + 55, 50, cr - 0.1, G.o({ color: ac, w: 8 }));
+SC.again(1440, 220, 40, A('retried.') - 0.5, G.o({ w: 6 }));
+// ---- tickets (keyframes: [t, x, y, op, scale])
+const TK = WB.group(); G.g.appendChild(TK);
+const tA = [SC.ticket(TK, { label: '1', size: 56, ly: 18 }), SC.ticket(TK, { label: '2', size: 56, ly: 18 })];
+const tB = [SC.ticket(TK, { label: '1', size: 56, ly: 18 }), SC.ticket(TK, { label: '2', size: 56, ly: 18 })];
+const q0 = A('With') - 0.4, s0 = SC.slotX(0), s1 = SC.slotX(1), cy = Q.cy;
+const o1 = A('come') - 0.2, o2 = A('went') - 0.2;
+const KA = [
+  [[q0, s0, cy, 0], [q0 + 0.3, s0, cy, 1], [o1, s0, cy, 1], [o1 + 0.5, ...H1, 1, 0.85], [o1 + 1.3, ...H1, 1, 0.85], [o1 + 1.8, RX[0], RY, 1, 0.8], [sv - 0.4, RX[0], RY, 1, 0.8], [sv, RX[0], RY, 0, 0.8]],
+  [[q0, s1, cy, 0], [q0 + 0.3, s1, cy, 1], [o1, s1, cy, 1], [o1 + 0.5, s0, cy, 1], [o2, s0, cy, 1], [o2 + 0.5, ...H1, 1, 0.85], [o2 + 1.0, ...H1, 1, 0.85], [o2 + 1.5, RX[1], RY, 1, 0.8], [sv - 0.4, RX[1], RY, 1, 0.8], [sv, RX[1], RY, 0, 0.8]],
+];
+const m2 = A('Message') - 0.6, fin2 = A('before') - 0.6, lg = A('long'), fin1 = A('document,') + 0.4;
+const KB = [
+  [[sv, s0, cy, 0], [sv + 0.3, s0, cy, 1], [m2, s0, cy, 1], [m2 + 0.5, ...H1, 1, 0.85], [lg - 0.2, ...H1, 1, 0.85], [lg + 0.4, H1[0] - 10, H1[1] + 10, 1, 1.4], [fin1, H1[0] - 10, H1[1] + 10, 1, 1.4], [fin1 + 0.5, RX[1], RY, 1, 0.8]],
+  [[sv + 0.2, s1, cy, 0], [sv + 0.5, s1, cy, 1], [m2 + 0.3, s1, cy, 1], [m2 + 0.9, ...H2, 1, 0.85], [fin2, ...H2, 1, 0.85], [fin2 + 0.5, RX[0], RY, 1, 0.8]],
+];
+// ---- phase C: does order matter? per document; old must never overwrite new
+const dm = A('does');
+WB.text('does order matter?', 960, 90, dm - 0.2, { align: 'center', size: 64, cls: 'accent', cps: 22 });
+WB.line(680, 180, 1240, 180, A('here?') + 0.2, 0.5, { w: 5, color: mu });
+const pl = A('pipeline,');
+const GD = F.group(A('An') - 0.4, 0, 0.5);
+DRAW.doc(470, 300, 170, 210, pl - 0.3, { w: 6, parent: GD.g });
+DRAW.doc(1280, 300, 170, 210, pl, { w: 6, parent: GD.g });
+const pd = A('per');
+GD.text('per document', 960, 380, pd - 0.1, { align: 'center', size: 48 });
+WB.circle(555, 405, 140, pd + 0.2, 0.5, { w: 5, color: mu, parent: GD.g, amp: 3 });
+WB.circle(1365, 405, 140, pd + 0.4, 0.5, { w: 5, color: mu, parent: GD.g, amp: 3 });
+// one document: the newer version is in it; the old one must not overwrite it
+const an = A('An');
+DRAW.doc(875, 290, 170, 210, an - 0.1, { w: 7 });
+WB.text('newer', 960, 520, A('newer') - 0.1, { align: 'center', size: 44 });
+const TC = WB.group(), tOld = SC.ticket(TC, { w: 110, h: 80, label: 'old', size: 40, ly: 14 });
+const ow = A('overwrite');
+WB.arrow(620, 560, 850, 440, ow - 0.1, 0.4, { w: 6, head: 20 });
+DRAW.cross(735, 500, 44, A('one.', 70) - 0.3, { w: 9 });
+const lt = A('later,');
+WB.text('later', 1400, 330, lt - 0.3, { size: 52 });
+WB.arrow(1540, 370, 1700, 370, lt + 0.1, 0.4, { w: 6, head: 20 });
+WB.text('without strict order', 1480, 440, A('without') - 0.1, { align: 'center', size: 44, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1500, 690, 300, 150, A('finish') - 0.2, { hold: 1.0, parent: MK });
+MARK.hl(1500, 690, 300, 150, A('retried.') + 0.3, { hold: 0.6, parent: MK });
+MARK.hl(860, 270, 200, 300, A('must') - 0.1, { hold: 0.7, parent: MK });
+// hold fix: two short tints on "honest warning about order"
+MARK.hl(100, 90, 460, 200, A('warning') - 0.1, { hold: 0.3, parent: MK });
+MARK.hl(100, 90, 460, 200, A('about') + 0.5, { hold: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  tA.forEach((g, i) => SC.track(g, KA[i], t));
+  tB.forEach((g, i) => SC.track(g, KB[i], t));
+  // phase C ticket: the old version waits by the arrow
+  SC.place(tOld, 560, 610, prog(t, A('old') - 0.3, 0.3));
+}});
+</script></body></html>

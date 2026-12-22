@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s19: the document path is mostly about scalability: keeping up with new and changed documents, full rebuilds
+// as the collection grows. Each document is cleaned, chunked and embedded on its own, so the work scales out.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+// the strip again (same layout as s18), drawn quickly
+const t0 = 0.2, at = { sources: t0, collect: t0 + 0.2, clean: t0 + 0.35, chunk: t0 + 0.5, embed: t0 + 0.65, index: t0 + 0.8, vec: t0 + 0.95,
+  retrieve: t0 + 1.1, ask: t0 + 1.2, answer: t0 + 1.3, ret: t0 + 1.4, qLabel: t0 + 1.4, docLabel: A('document', 0) - 0.1 };
+const S = STRIP.make(at, { sub: false });
+const Q = ['qLabel', 'retrieve', 'answer', 'ask', 'ret'];
+['collect', 'clean', 'chunk', 'embed'].forEach((n, k) => S.tint(n, A('path') - 0.1 + k * 0.12));
+WB.text('scalability', 610, 340, A('scalability.') - 0.3, { align: 'center', size: 56, cls: 'accent' });
+// keeping up with new and changed documents: documents arrive from below
+const ND = [0, 1, 2, 3].map((k) => { const g = SC.holder(); DRAW.doc(-30, -38, 60, 76, A('new') - 0.6 + k * 0.5, { w: 4, lines: 2, parent: g }); return g; });
+// a full rebuild as the collection grows: more sources, a long stopwatch
+const PB = F.group(A('good') - 0.4, 0.25, 0.6);
+const hand = SC.stopwatch(1300, 470, 54, A('long') - 0.3, PB.o());
+PB.text('full rebuild', 1300, 540, A('rebuild') - 0.2, { align: 'center', size: 44 });
+WB.path(`M 300 420 C 600 520, 900 520, 1190 420`, A('full') - 0.2, 0.8, PB.o({ w: 4, color: mu }));
+// each document on its own: three independent lanes
+const LY = [640, 730, 820], CX = [520, 740, 960];
+LY.forEach((y, k) => { const tl = A('each') - 0.3 + k * 0.25;
+  DRAW.doc(260, y - 34, 52, 66, tl, { w: 4, lines: 2 });
+  WB.arrow(330, y, 430, y, tl + 0.3, 0.2, { w: 4, head: 14 }); });
+['clean', 'chunk', 'embed'].forEach((lab, c) => { const tc = A(['cleaned,', 'chunked', 'embedded'][c]) - 0.3;
+  LY.forEach((y, k) => { WB.rect(CX[c] - 90, y - 30, 180, 60, tc + k * 0.1, 0.3, { w: 5 });
+    WB.text(lab, CX[c], y - 23, tc + 0.2 + k * 0.1, { align: 'center', size: 34 });
+    if (c < 2) WB.arrow(CX[c] + 94, y, CX[c + 1] - 94, y, tc + 0.3 + k * 0.1, 0.15, { w: 4, head: 12 }); }); });
+// it splits naturally, so it can scale out
+LY.forEach((y, k) => { WB.arrow(1054, y, 1150, y, A('splits') - 0.1 + k * 0.1, 0.2, { w: 4, head: 14 });
+  DRAW.server(1160, y - 34, 130, 68, A('naturally,') - 0.2 + k * 0.15, { w: 4 }); });
+WB.text('scale out', 1500, 700, A('scale') - 0.2, { align: 'center', size: 60, cls: 'accent' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1150, 600, 150, 260, A('so', 45));   // so it can scale out: the machines
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  S.op(Q, 1 - 0.7 * prog(t, A('document', 0) - 0.2, 0.6));
+  // new and changed documents float up into the sources
+  ND.forEach((g, k) => { const f = prog(t, A('new') - 0.4 + k * 0.5, 1.2, 'inOutCubic');
+    SC.move(g, 150 + (k % 2 ? 40 : -30), 640 - 180 * f); g.style.opacity = (t > A('new') - 0.6 + k * 0.5 ? 1 : 0) * (1 - prog(t, A('new') + 0.7 + k * 0.5, 0.3)); });
+  SC.turn(hand, 420 * prog(t, A('long'), 4.0, 'linear'), 1300, 470);
+  // the collection grows: the sources pile swells
+  const gr = 1 + 0.18 * prog(t, A('collection') - 0.2, 0.8, 'outBack');
+  S.parts.sources.g.setAttribute('transform', `translate(150 270) scale(${gr.toFixed(3)}) translate(-150 -270)`);
+}});
+</script></body></html>

@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: when priority doesn't help. A: every ticket is "!", it only adds rules (a growing pile of rule books).
+// B: a slow system: the queue keeps growing; priority only picks who waits; more workers (capacity) drain it.
+// C: the catch: an old bulk ticket and a new urgent ticket for the same document; the new one is handled first, the old
+// one last and undoes it; a version check in front of the document turns the old one away.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(217);
+const T = NARR.words('s17').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+WB.text('when it doesn’t help', 960, 40, 0.3, { align: 'center', size: 56, color: mu });
+const pB = A('system') - 0.6, pC = A('One') - 0.4;
+const plainT = (G, o = {}) => SC.ticket(G, { w: 60, h: 78, ...o }), urgT = (G, o = {}) => SC.ticket(G, { w: 60, h: 78, label: '!', size: 44, ly: 16, color: ac, fill: 0.25, ...o });
+const take = (g, x0, y0, tx, ty, t0, t, d = 0.5) => { const p = prog(t, t0, d, 'inOutCubic'); SC.place(g, x0 + (tx - x0) * p, y0 + (ty - y0) * p, 1 - prog(t, t0 + d - 0.1, 0.3)); };
+// ======== A: everything urgent
+const PA = F.group(pB, 0, 0.5);
+const ev = A('everything');
+SC.tube(400, 0.6, { x: 260, w: 1000, h: 120, parent: PA.g });
+PA.text('equally urgent', 760, 490, A('equally') - 0.1, { align: 'center', size: 48 });
+const ar = A('adds');
+[0, 1, 2].forEach((k) => SC.book(1440 + k * 14, 440 - k * 70, 240, 64, ar + 0.3 * k, { parent: PA.g }));
+PA.text('more rules', 1570, 520, A('rules.') - 0.1, { align: 'center', size: 48 });
+const GA = WB.group(); PA.g.appendChild(GA);
+const tA = [...Array(9)].map(() => urgT(GA));
+// ======== B: too slow
+const PB = F.group(pC, 0, 0.5);
+const CYB = 430, QX = 220, QW = 1000, slB = (i) => QX + QW - 46 - i * 72;
+SC.tube(CYB, pB + 0.3, { x: QX, w: QW, h: 120, parent: PB.g });
+const W0 = [1380, CYB - 60];
+SC.srv(W0[0], W0[1], null, pB + 0.5, { sw: 200, sh: 120, w: 7, parent: PB.g });
+WB.arrow(QX + QW + 10, CYB, W0[0] - 14, CYB, pB + 0.8, 0.2, PB.o({ w: 5, head: 18 }));
+const sl = A('slow,');
+const SL = F.group(A('Fix') - 0.2, 0, 0.3);
+SL.text('too slow', W0[0] + 100, W0[1] - 110, sl - 0.1, { align: 'center', size: 44 });
+const cl = SC.clock(W0[0] + 260, CYB, 30, sl, { w: 5, parent: SL.g });
+const ww = A('waits.');
+PB.text('who waits', QX + QW / 2, CYB + 80, ww - 0.3, { align: 'center', size: 44 });
+const fx = A('Fix'), cp = A('capacity');
+[[W0[0], CYB - 260], [W0[0], CYB + 140]].forEach(([x, y], k) => { SC.srv(x, y, null, fx + 0.1 + 0.3 * k, { sw: 200, sh: 120, w: 7, parent: PB.g });
+  WB.arrow(QX + QW + 10, CYB - 10 + 20 * k, x - 14, y + 60, fx + 0.4 + 0.3 * k, 0.25, PB.o({ w: 5, head: 18 })); });
+PB.text('capacity first', 760, 640, cp - 0.1, { align: 'center', size: 52 });
+WB.line(600, 716, 920, 716, A('first.') + 0.1, 0.3, PB.o({ w: 6 }));
+const msgs = [], N = 16; for (let k = 0; k < N; k++) msgs.push({ arr: pB + 0.8 + k * 0.33, leave: Infinity });
+let lt = pB + 1.8; for (let k = 0; k < N; k++) { if (lt < fx + 0.6) { msgs[k].leave = lt; lt += 1.6; } else { lt = Math.max(lt, fx + 0.6); msgs[k].leave = lt; lt += 0.18; } }
+const qs = SC.qsim(msgs, { slotX: slB, entry: QX + 20, cy: CYB, dIn: 0.5 });
+const GB = WB.group(); PB.g.appendChild(GB);
+const tB = msgs.map((m, k) => (k === 9 ? urgT(GB) : plainT(GB)));
+// ======== C: old bulk vs new urgent, same document
+const CU = 300, CL = 560, QX3 = 300, QW3 = 700, DX = 1560, DY = 320;
+const c0 = pC + 0.4;
+SC.tube(CU, c0, { x: QX3, w: QW3, h: 120 });
+SC.tube(CL, c0 + 0.2, { x: QX3, w: QW3, h: 120 });
+WB.text('urgent', 180, CU - 28, c0 + 0.2, { align: 'center', size: 44 });
+WB.text('bulk', 180, CL - 28, c0 + 0.4, { align: 'center', size: 44 });
+DRAW.doc(DX, DY, 180, 230, A('document,') - 0.4, { w: 6, lines: 2 });
+WB.text('document', DX + 90, DY + 246, A('document,') - 0.1, { align: 'center', size: 40 });
+SC.dashLine(QX3 + QW3 + 10, CU, DX - 10, DY + 80, A('same') - 0.2, 0.4, { w: 4, color: mu });
+SC.dashLine(QX3 + QW3 + 10, CL, DX - 10, DY + 160, A('same') + 0.1, 0.4, { w: 4, color: mu });
+const hn = A('document,') + 0.7, hl = A('last'), un = A('undo'), vc = A('Version');
+const NW = F.group(un, 0, 0.2).then(vc + 0.3, 1, 0.3), OL = F.group(vc, 0, 0.3);
+NW.text('new', DX + 90, DY + 140, hn + 0.5, { align: 'center', size: 48 });
+OL.text('old', DX + 90, DY + 140, un, { align: 'center', size: 48 });
+const XG = F.group(vc - 0.1, 0, 0.3);
+DRAW.cross(DX + 240, DY + 40, 34, un + 0.2, { w: 8, color: ac, parent: XG.g });
+// version check gate in front of the document
+const GX = 1330;
+WB.rect(GX, 210, 60, 420, vc, 0.5, { w: 6 });
+WB.text('version check', GX + 30, 650, A('checks,') + 0.1, { align: 'center', size: 44 });
+WB.text('module 7', GX + 30, 720, A('module') - 0.1, { align: 'center', size: 40, color: mu });
+const XR = F.group(A('that.') + 0.2, 0, 0.4);
+DRAW.cross(GX - 60, CL - 110, 28, A('guard') + 0.6, { w: 7, parent: XR.g });
+DRAW.tick(DX + 230, DY + 40, A('that.') + 0.2, { s: 0.8, w: 8 });
+const GC = WB.group();
+const oldT = plainT(GC, { w: 96, h: 100, label: 'old', size: 36, ly: 30 }), oldT2 = plainT(GC, { w: 96, h: 100, label: 'old', size: 36, ly: 30 });
+const newT = urgT(GC, { w: 96, h: 100, label: 'new', size: 36, ly: 30 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(QX, CYB - 60, QW, 120, A('decides') - 0.1, { hold: 0.6, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  tA.forEach((g, i) => SC.place(g, 1200 - i * 100, 400, prog(t, ev + 0.12 * i, 0.3)));
+  SC.spin(cl, W0[0] + 260, CYB, 60 * Math.max(0, Math.min(t, fx) - sl));
+  tB.forEach((g, i) => { const q = qs(i, t);
+    if (!q.out) return SC.place(g, q.x, CYB, q.x < QX + 10 ? 0 : q.op);
+    const L = msgs[i].leave, k = L > fx ? i % 3 : 1, ty = [CYB - 200, CYB, CYB + 200][k];
+    const p = prog(t, L, 0.45, 'inOutCubic'); SC.place(g, slB(0) + (W0[0] + 60 - slB(0)) * p, CYB + (ty - CYB) * p, 1 - prog(t, L + 0.35, 0.25)); });
+  // C
+  const fr = QX3 + QW3 - 60, o0 = A('old', 36), n0 = A('new', 41);
+  if (t < hl) SC.track(oldT, [[o0 - 0.3, QX3 + 40, CL, 0], [o0, QX3 + 80, CL, 1], [o0 + 0.8, fr, CL, 1]], t); else take(oldT, fr, CL, DX + 90, DY + 115, hl, t, 0.8);
+  if (t < o0 - 0.3) oldT.style.opacity = 0;
+  if (t < hn) SC.track(newT, [[n0 - 0.3, QX3 + 40, CU, 0], [n0, QX3 + 80, CU, 1], [n0 + 0.8, fr, CU, 1]], t); else take(newT, fr, CU, DX + 90, DY + 115, hn, t, 0.8);
+  if (t < n0 - 0.3) newT.style.opacity = 0;
+  // replay with the version check: the old ticket reaches the gate and is turned away
+  const r0 = vc + 0.4, g0 = A('guard');
+  SC.track(oldT2, [[r0, fr, CL, 0], [r0 + 0.3, fr, CL, 1], [g0, fr, CL, 1], [g0 + 0.5, GX - 60, CL - 20, 1], [g0 + 0.8, GX - 60, CL - 20, 1], [g0 + 1.3, GX - 160, CL + 40, 0]], t);
+  if (t < r0) oldT2.style.opacity = 0;
+}});
+</script></body></html>

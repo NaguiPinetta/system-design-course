@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13 (cut from s12): the question path: the four signals for the whole service, then a timer on each step.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = 'var(--muted)';
+const P = S.pipe({ qLabel: 0, person: 0, access: 0.05, embed: 0.1, search: 0.15, fetch: 0.2, model: 0.25, answer: 0.3,
+  dLabel: 0, sources: 0, queue: 0.05, workers: 0.1, dembed: 0.15, index: 0.2 }, { d: 0.3, fast: true });
+const pl = WB.text('our pipeline', 1500, 470, 0, { align: 'center', size: 56, color: mu, dur: 0.2 });
+// the four signals for the service as a whole
+const fs = A('four');
+WB.rect(30, 196, 1856, 196, A('whole.') - 0.5, 0.8, { w: 6, amp: 3, color: mu });
+const SD = [460, 560, 660, 760].map((x, i) => S.dial(x, 146, 30, fs - 0.2 + i * 0.15, { w: 4, ticks: 0, d: 0.5 }));
+WB.text('four signals', 820, 118, A('signals') - 0.1, { size: 40 });
+// time each step inside one question: a timeline
+const te = A('time');
+WB.line(250, 810, 1820, 810, te - 0.2, 0.6, { w: 5, color: mu });
+WB.text('time', 1700, 820, te + 0.3, { size: 38, color: mu });
+WB.text('one question', 130, 404, A('one') - 0.1, { align: 'center', size: 38, color: mu });
+const STEP = [['access', 'access', 260, 360], ['embed', 'Embedding', 360, 480], ['search', 'Search.', 480, 700], ['fetch', 'Fetching', 700, 800], ['model', 'model,', 800, 1720]];
+const HANDS = [];
+STEP.forEach(([n, w, x0, x1], k) => { const t0 = A(w), y = 540 + k * 52, cx = S.PQ.cx(k) - (k === 4 ? 40 : 0);
+  WB.text(n, 236, y - 12, t0 - 0.1, { size: 36 }).style.transform = 'translateX(-100%)';
+  if (k < 4) WB.line(x0, y + 10, x1, y + 10, t0, 0.4, { w: 26, amp: 0.4 });
+  HANDS.push([S.stopwatch(cx, 418, 28, t0 - 0.3, { w: 4 }), cx, t0]); });
+// the model, timed twice: until the first words, and until the answer is complete
+const mo = A('model,'), fw = A('first'), cp = A('complete.');
+HANDS.push([S.stopwatch(S.PQ.cx(4) + 40, 418, 28, A('twice.') - 0.2, { w: 4 }), S.PQ.cx(4) + 40, A('twice.')]);
+const MY = 540 + 4 * 52 + 10;
+WB.line(800, MY, 1060, MY, fw - 0.4, 0.6, { w: 26, amp: 0.4 });
+WB.line(1060, MY, 1720, MY, A('answer') - 0.4, 1.0, { w: 26, amp: 0.4, color: mu });
+S.dashLine(1060, 470, 1060, 800, fw, 0.4, { w: 6, color: 'var(--accent)' });
+WB.text('first words', 1080, 474, A('words') - 0.1, { size: 42, cls: 'accent' });
+S.dashLine(1720, 470, 1720, 800, cp - 0.4, 0.4, { w: 6 });
+WB.text('complete', 1700, 474, cp - 0.2, { size: 42 }).style.transform = 'translateX(-100%)';
+MARK.T = T; const MK = WB.group();
+MARK.hl(S.PQ.boxes[4][2] - 10, 220, 250, 150, mo - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const d = 1 - prog(t, 0.6, 0.6, 'inOutCubic'); P.D.set(d); pl.style.opacity = d;
+  SD.forEach((g, i) => g.set(0.3 + 0.12 * i + 0.05 * Math.sin(t * (2 + i))));
+  HANDS.forEach(([h, cx, t0]) => h.setAttribute('transform', `rotate(${(Math.max(0, t - t0) * 120) % 360} ${cx} 418)`));
+}});
+</script></body></html>

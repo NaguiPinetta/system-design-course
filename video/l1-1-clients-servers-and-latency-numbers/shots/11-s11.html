@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(107);
+const T = NARR.words('s11').duration, mu = 'var(--muted)';
+const Hd = S.layer(); S.ladderHead(-2, Hd, 0.25);
+const lm = A('language');
+const LD = S.ladder(5, { rows: [-2, -2, -2, -2, lm - 0.1], timeAt: [-2, -2, -2, -2, A('about') - 0.1], grow: [0.2, 0.2, 0.2, 0.2, 1.6], fast: [true, true, true, true] });
+// or more: the bar keeps going
+const om = A('or');
+WB.arrow(1772, 748, 1846, 748, om - 0.1, 0.35, { w: 7, color: 'var(--accent)', head: 20 });
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(80, 680, 640, 120, A('paragraph?')); H_(1150, 30, 500, 100, A('scale,')); H_(80, 680, 640, 120, A('century,'));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  LD.update(t, S.logLerp(S.LADDER.rows[3].sec, S.LADDER.rows[4].sec, prog(t, LD.rows[4].t0 + 0.1, 1.6, 'inOutCubic')));
+}});
+</script></body></html>

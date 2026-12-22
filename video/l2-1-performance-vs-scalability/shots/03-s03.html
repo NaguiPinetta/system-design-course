@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s03: scalability = what happens when the work grows. Ten times the people: does the system keep up, and at what cost?
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu, ac = 'var(--accent)';
+DRAW.title('scalability', 0.3, { size: 72 });
+// the same system box as in "performance"
+const SB = WB.group(), sy = A('what', 0) - 0.2;
+WB.rect(760, 290, 400, 500, sy, 0.6, { w: 7, parent: SB });
+const sl = WB.text('system', 960, 306, sy + 0.4, { align: 'center', size: 48 });
+// the work grows: items pile up in front of it
+const w0 = A('work') - 0.3, YT = 560;
+const toks = [0, 1, 2, 3, 4, 5].map((k) => SC.token(690 - k * 84, YT, 56, w0 + k * 0.14));
+WB.arrow(724, YT, 750, YT, w0 + 0.2, 0.15, { w: 5, head: 14 });
+// ten times as many people
+DRAW.person(420, 450, A('If') - 0.1, { s: 0.65, w: 5 });
+const P = [[160, 450], [290, 450], [550, 450], [680, 450], [160, 820], [290, 820], [420, 820], [550, 820], [680, 820]];
+P.forEach(([x, y], k) => DRAW.person(x, y, A('ten') + k * 0.12, { s: 0.65, w: 5 }));
+WB.text('×10', 420, 150, A('times') - 0.1, { align: 'center', size: 72, cls: 'accent', dur: 0.3 });
+// does the system keep up?
+const qk = WB.text('?', 960, 470, A('keep', 0) - 0.1, { align: 'center', size: 160, dur: 0.2 });
+// and what does it cost to make it keep up?
+const c0 = A('cost');
+SC.coins(1660, 740, 5, c0 - 0.2, { s: 1.6 });
+WB.text('cost?', 1660, 470, c0 - 0.1, { align: 'center', size: 64, cls: 'accent' });
+WB.rect(1230, 390, 220, 300, A('make') - 0.2, 0.5, { w: 6, color: mu });
+WB.text('+', 1340, 470, A('make') + 0.2, { align: 'center', size: 96, color: mu, dur: 0.2 });
+WB.arrow(1460, 540, 1570, 600, A('keep', 25) - 0.1, 0.35, { w: 5, head: 18, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // the box strains while the crowd arrives, then the question hangs
+  const sh = Math.sin(t * 31) * 7 * (prog(t, A('does', 0), 0.3) - prog(t, A('up?', 0) + 0.4, 0.4));
+  SB.setAttribute('transform', `translate(${sh.toFixed(1)} 0)`); sl.style.translate = `${sh.toFixed(1)}px 0`;
+  qk.style.opacity = 1 - 0.6 * prog(t, A('cost') - 0.3, 0.5);
+  // queued items jostle while the crowd waits
+  const j = prog(t, A('questions,'), 0.3) * (1 - prog(t, A('up?', 0) + 0.4, 0.3));
+  toks.forEach((g, k) => SC.move(g, 0, Math.sin(t * 6 + k * 1.7) * 6 * j));
+}});
+</script></body></html>

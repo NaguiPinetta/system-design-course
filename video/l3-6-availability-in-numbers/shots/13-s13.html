@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s13: parts in parallel. Two copies can each do the job; the request fails only when both fail at the same
+// time, so the chances of failure multiply. The two copies come back in s14, s16 and s17.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = S.mu;
+const PX = 170, FX = 480, CY = 400, BX = 760, BW = 300, BH = 130, Y1 = 200, Y2 = 470, JX = 1340, OX = 1600;
+const c1 = Y1 + BH / 2, c2 = Y2 + BH / 2;
+WB.text('in parallel', 960, 50, A('parallel,') - 0.4, { align: 'center', size: 64, cps: 22 });
+WB.line(790, 132, 1130, 132, A('parallel,') + 0.2, 0.4, { w: 5, color: mu });
+DRAW.person(PX, CY + 100, 0.1, { s: 1 });
+WB.line(PX + 50, CY, FX, CY, 0.5, 0.3, { w: 5 });
+const cp = A('copies'), pl = A('parallel,') + 0.4;
+WB.line(FX, CY, BX - 10, c1, pl, 0.3, { w: 5 }); WB.line(FX, CY, BX - 10, c2, pl + 0.15, 0.3, { w: 5 });
+WB.rect(BX, Y1, BW, BH, pl + 0.3, 0.5, { w: 6 }); WB.rect(BX, Y2, BW, BH, pl + 0.5, 0.5, { w: 6 });
+WB.text('copy', BX + BW / 2, Y1 + BH / 2 - 30, cp - 0.2, { align: 'center', size: 48 }); WB.text('copy', BX + BW / 2, Y2 + BH / 2 - 30, cp + 0.1, { align: 'center', size: 48 });
+WB.line(BX + BW + 10, c1, JX, CY, pl + 0.9, 0.3, { w: 5 }); WB.line(BX + BW + 10, c2, JX, CY, pl + 1.0, 0.3, { w: 5 });
+WB.arrow(JX, CY, OX, CY, pl + 1.3, 0.3, { w: 5, head: 18 });
+// it works the other way: a swap sign by the heading
+const ow = A('other');
+WB.arrow(1250, 92, 1350, 92, ow - 0.2, 0.25, { w: 5, head: 16 }); WB.arrow(1350, 112, 1250, 112, ow + 0.1, 0.25, { w: 5, head: 16 });
+// each can do the job
+const jb = A('job,');
+DRAW.tick(BX + BW - 60, Y1 - 30, jb - 0.4, { w: 7 }); DRAW.tick(BX + BW - 60, Y2 - 30, jb - 0.1, { w: 7 });
+// the request: top copy fails, it goes through the bottom copy
+const rq = A('request'), fl = A('fails'), bo = A('both');
+DRAW.cross(BX + BW / 2, c1, 50, fl - 0.1, { w: 8 });
+const R2 = [[PX + 50, CY], [FX, CY], [BX - 10, c2], [BX + BW + 10, c2], [JX, CY], [OX, CY]];
+const dot = S.dot(0, 0, 16);
+WB.text('works', OX + 80, CY - 34, rq + 2.3, { size: 48 });
+// both at the same time: the request fails
+DRAW.cross(BX + BW / 2, c2, 50, bo, { w: 8 });
+const st = A('same');
+S.stopwatch(1190, 690, 46, st - 0.4, { w: 5 });
+WB.text('same time', 1260, 650, st - 0.1, { size: 44, color: mu });
+const wk = S.layer();
+WB.line(OX + 70, CY - 6, OX + 220, CY - 6, st + 0.4, 0.3, wk.o({ w: 6 }));
+WB.text('fails', OX + 80, CY + 40, st + 0.6, { size: 48, cls: 'accent' });
+// multiply the chances of failure
+const ml = A('multiply');
+WB.text('chance of failure', 400, 700, ml - 0.2, { align: 'center', size: 44, color: mu });
+WB.text('down × down', 400, 760, A('chances') - 0.1, { align: 'center', size: 64, cps: 14 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // walk the dot along the bottom route
+  const u = prog(t, rq, 2.2, 'inOutQuad');
+  const L = R2.slice(1).map((p, i) => Math.hypot(p[0] - R2[i][0], p[1] - R2[i][1])), tot = L.reduce((a, b) => a + b);
+  let d = u * tot, i = 0; while (i < L.length - 1 && d > L[i]) { d -= L[i]; i++; }
+  const f = Math.min(1, d / L[i]);
+  dot.setAttribute('cx', R2[i][0] + (R2[i + 1][0] - R2[i][0]) * f); dot.setAttribute('cy', R2[i][1] + (R2[i + 1][1] - R2[i][1]) * f);
+  dot.style.opacity = prog(t, rq - 0.1, 0.2) * (1 - prog(t, rq + 2.3, 0.3));
+}});
+</script></body></html>

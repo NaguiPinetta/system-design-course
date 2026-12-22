@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 11 · Queue and back pressure</title>
+<style>
+  :root {
+    --paper: #f5f5f5; --panel: #ffffff; --ink: #2d3142; --muted: #4f5d75; --soft: #8b93a7;
+    --rule: rgba(45,49,66,0.14); --accent: #eb6c36; --accent-tint: rgba(235,108,54,0.10);
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); }
+  body { font-family: var(--sans); color: var(--ink); overflow-x: hidden; }
+  header { padding: 20px 24px 12px; border-bottom: 1px solid var(--rule); }
+  .eyebrow { font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 900px; line-height: 1.45; }
+  main { padding: 16px 24px 32px; display: grid; gap: 18px; max-width: 1100px; }
+  .group { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+  h2 { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; margin-bottom: 12px; }
+  .ctl label, .ctl .lbl { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 4px; }
+  .ctl output { font: 600 13px var(--mono); color: var(--accent); white-space: nowrap; }
+  input[type=range] { width: 100%; accent-color: var(--accent); touch-action: pan-y; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; touch-action: manipulation; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button.burst { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  button.on { border-color: var(--accent); background: var(--accent-tint); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 4px 0 10px; }
+  .stat { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; background: var(--paper); min-width: 0; }
+  .stat .k { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { font: 600 18px var(--mono); margin-top: 2px; overflow-wrap: anywhere; }
+  .stat.bad .v { color: var(--accent); }
+  .chartbox { position: relative; width: 100%; height: 220px; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 500 11px var(--mono); color: var(--muted); margin-top: 6px; }
+  .key i { display: inline-block; width: 18px; height: 0; vertical-align: middle; margin-right: 6px; border-top: 2px solid var(--ink); }
+  .key i.src { border-top: 2px dashed var(--muted); }
+  .key i.max { border-top: 1.5px dashed var(--accent); }
+  .key i.wk { border-top: 2px solid var(--accent); }
+  .workers { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .workers span { width: 16px; height: 16px; border-radius: 3px; border: 1.5px solid var(--muted); }
+  .workers span.busy { background: var(--muted); }
+  .workers span.start { border-style: dashed; border-color: var(--accent); }
+  .note { font-size: 14px; line-height: 1.5; color: var(--ink); margin-top: 10px; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+  .log { font: 12px/1.6 var(--mono); color: var(--muted); max-height: 160px; overflow-y: auto; overflow-wrap: anywhere; }
+  .log div.bad { color: var(--accent); }
+  @media (max-width: 760px) {
+    header { padding: 16px; }
+    main { padding: 16px; }
+    .group { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Lab 11 · Module 7 · Simulator</div>
+  <h1>Queue and back pressure</h1>
+  <p>Changed documents (the producers) arrive in a queue. Embedding workers (the consumers) take them one at a time. Make the producers faster than the consumers, press the burst button, and compare four ways of handling the overload. All numbers are examples. The random draws come from a fixed seed, so the same settings give the same stream of documents every time you press Start again.</p>
+</header>
+<main>
+  <section class="group">
+    <h2>Producers and consumers</h2>
+    <div class="controls">
+      <div class="ctl">
+        <label for="rate">Changed documents arriving per second <output id="rateOut"></output></label>
+        <input id="rate" type="range" min="1" max="30" step="1" value="5">
+      </div>
+      <div class="ctl">
+        <label for="nw">Embedding workers at the start <output id="nwOut"></output></label>
+        <input id="nw" type="range" min="1" max="16" step="1" value="4">
+      </div>
+      <div class="ctl">
+        <label for="speed">Documents per second, per worker <output id="speedOut"></output></label>
+        <input id="speed" type="range" min="0.5" max="4" step="0.5" value="2">
+      </div>
+      <div class="ctl">
+        <label for="limit">Embedding service limit, documents per second <output id="limitOut"></output></label>
+        <input id="limit" type="range" min="5" max="60" step="1" value="24">
+      </div>
+      <div class="ctl">
+        <label for="qmax">Max queue length <output id="qmaxOut"></output></label>
+        <input id="qmax" type="range" min="100" max="5000" step="100" value="1000">
+      </div>
+    </div>
+    <div class="controls">
+      <div class="ctl">
+        <div class="lbl">When the queue gets long</div>
+        <div class="row" id="strats">
+          <button data-s="none" class="on">Do nothing</button>
+          <button data-s="bound">Bounded queue: refuse</button>
+          <button data-s="slow">Slow the producers</button>
+          <button data-s="add">Add workers</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="lbl">Burst</div>
+        <div class="row"><button class="burst" id="burst">10,000 documents change at once</button></div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="ctl">
+        <div class="lbl">Time <output id="clock">0:00</output></div>
+        <div class="row">
+          <button class="primary" id="play">Run</button>
+          <button id="skip1">Skip 1 min</button>
+          <button id="skip10">Skip 10 min</button>
+          <button id="reset">Start again</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="lbl">Speed while running</div>
+        <div class="row" id="speeds">
+          <button data-x="1">1×</button>
+          <button data-x="10" class="on">10×</button>
+          <button data-x="60">60×</button>
+        </div>
+      </div>
+    </div>
+    <p class="hint">Changing the strategy or the number of workers starts again from zero with the same stream of documents, so you can compare fairly. The other sliders change live. "Max queue length" is where the bounded queue refuses and where slowed producers pause; with "Add workers" it is the length at which a new worker is started.</p>
+  </section>
+
+  <section class="group">
+    <h2>Right now</h2>
+    <div class="stats">
+      <div class="stat" id="qBox"><div class="k">In the queue</div><div class="v" id="sQ"></div></div>
+      <div class="stat" id="oldBox"><div class="k">Oldest waiting</div><div class="v" id="sOld"></div></div>
+      <div class="stat"><div class="k">Average wait, last min</div><div class="v" id="sWait"></div></div>
+      <div class="stat"><div class="k">Done per second</div><div class="v" id="sDone"></div></div>
+      <div class="stat" id="srcBox"><div class="k">Held at the source</div><div class="v" id="sSrc"></div></div>
+      <div class="stat" id="refBox"><div class="k">Refused (total)</div><div class="v" id="sRef"></div></div>
+    </div>
+    <div class="chartbox"><canvas id="chart" aria-label="Queue length over time"></canvas></div>
+    <div class="key"><span><i></i>in the queue</span><span id="kSrc"><i class="src"></i>held at the source</span><span id="kMax"><i class="max"></i>max queue length</span><span id="kWk"><i class="wk"></i>workers (right scale)</span></div>
+    <div class="hint" id="wkLine"></div>
+    <div class="workers" id="workers"></div>
+    <p class="note" id="story"></p>
+    <p class="hint">Each worker embeds one document at a time; a document takes about 1 ÷ (documents per second, per worker) seconds, give or take half. Filled squares are busy workers, outlined squares idle ones, dashed orange squares workers still starting (20 seconds, example). All workers together can never go faster than the embedding service limit: past it, the service answers "too many requests" (status 429, Lesson 1.3) and workers wait. "Oldest waiting" is how long ago the oldest unfinished change happened: how stale search is right now.</p>
+  </section>
+
+  <section class="group">
+    <h2>What happened</h2>
+    <div class="log" id="log" aria-live="polite"></div>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var SEED = 20261208, DT = 0.1, BURST = 10000, STARTUP = 20, CHECK = 10, IDLE_DROP = 60, MAXW = 32;
+  var $ = function (id) { return document.getElementById(id); };
+  function num(id) { return parseFloat($(id).value); }
+
+  function rng(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  var S, strategy = 'none', mult = 10;
+  function reset() {
+    var n = num('nw');
+    S = {
+      t: 0, rand: rng(SEED), next: 0,
+      q: [], qh: 0,            // queue of change times (head index qh)
+      src: [], sh: 0,          // held at the source (slowed producers)
+      workers: [], refused: 0, started: [], done: [], hist: [], log: [],
+      nextCheck: CHECK, idleFor: 0, peak: 0, limited: false, base: n
+    };
+    for (var i = 0; i < n; i++) S.workers.push({ left: 0, busy: false, ready: 0, startT: 0 });
+    S.next = expo();
+    addLog('Start: ' + n + ' workers, strategy "' + name(strategy) + '".');
+    sample();
+    render();
+  }
+  function name(s) { return s === 'none' ? 'do nothing' : s === 'bound' ? 'bounded queue: refuse' : s === 'slow' ? 'slow the producers' : 'add workers'; }
+  function expo() { return -Math.log(1 - S.rand()) / num('rate'); }
+  function qlen() { return S.q.length - S.qh; }
+  function slen() { return S.src.length - S.sh; }
+  function addLog(msg, bad) { S.log.unshift({ t: S.t, msg: msg, bad: !!bad }); if (S.log.length > 80) S.log.pop(); }
+  function compact() {
+    if (S.qh > 5000) { S.q = S.q.slice(S.qh); S.qh = 0; }
+    if (S.sh > 5000) { S.src = S.src.slice(S.sh); S.sh = 0; }
+  }
+
+  var refusedSinceLog = 0;
+  function arrive(t0) {
+    var max = num('qmax');
+    if (strategy === 'bound' && qlen() >= max) { S.refused++; refusedSinceLog++; return; }
+    if (strategy === 'slow' && (qlen() >= max || slen() > 0)) { S.src.push(t0); return; }
+    S.q.push(t0);
+  }
+
+  function burst() {
+    var before = S.refused;
+    for (var i = 0; i < BURST; i++) arrive(S.t);
+    var ref = S.refused - before; refusedSinceLog -= ref;
+    addLog('Burst: ' + BURST.toLocaleString('en-US') + ' documents changed at once.' +
+      (ref ? ' ' + ref.toLocaleString('en-US') + ' were refused: the queue was full.' : '') +
+      (strategy === 'slow' && slen() ? ' ' + slen().toLocaleString('en-US') + ' are held at the source until there is room.' : ''), true);
+    sample(); render();
+  }
+
+  function readyWorkers() { return S.workers.filter(function (w) { return w.ready <= S.t; }); }
+
+  function step() {
+    S.t = Math.round((S.t + DT) * 1000) / 1000;
+    S.next -= DT;
+    while (S.next <= 0) { arrive(S.t + S.next); S.next += expo(); }
+    // slowed producers: send held documents as room appears
+    if (strategy === 'slow') { var max = num('qmax'); while (slen() > 0 && qlen() < max) { S.q.push(S.src[S.sh++]); } }
+    // workers pick up documents
+    var speed = num('speed'), limit = num('limit');
+    var ready = readyWorkers();
+    var busyN = ready.filter(function (w) { return w.busy; }).length + Math.min(qlen(), ready.filter(function (w) { return !w.busy; }).length);
+    var factor = busyN ? Math.min(1, limit / (busyN * speed)) : 1;
+    var wasLimited = S.limited; S.limited = factor < 0.999;
+    if (S.limited && !wasLimited) addLog('The embedding service limit (' + limit + ' a second) is reached: extra workers get "too many requests" and wait.', true);
+    ready.forEach(function (w) {
+      var budget = DT * factor;
+      while (budget > 1e-9) {
+        if (!w.busy) {
+          if (qlen() === 0) break;
+          var t0 = S.q[S.qh++];
+          w.busy = true; w.left = (1 / speed) * (0.5 + S.rand());
+          S.started.push({ t: S.t, wait: Math.max(0, S.t - t0) });
+        }
+        var use = Math.min(budget, w.left);
+        w.left -= use; budget -= use;
+        if (w.left <= 1e-9) { w.busy = false; S.done.push(S.t); }
+      }
+    });
+    // autoscaling
+    if (S.t >= S.nextCheck - 1e-9) {
+      S.nextCheck += CHECK;
+      if (strategy === 'add') autoscale();
+      if (refusedSinceLog > 0) { addLog(refusedSinceLog + ' documents refused in the last ' + CHECK + ' s: the queue is full. The producer must try again later.', true); refusedSinceLog = 0; }
+    }
+    if (strategy === 'add') {
+      if (qlen() === 0) S.idleFor += DT; else S.idleFor = 0;
+    }
+    var cut = S.t - 60;
+    while (S.started.length && S.started[0].t < cut) S.started.shift();
+    while (S.done.length && S.done[0] < S.t - 10) S.done.shift();
+    if (Math.abs(S.t - Math.round(S.t)) < 1e-6) sample();
+    compact();
+  }
+
+  function autoscale() {
+    var max = num('qmax');
+    var cap = Math.min(MAXW, S.base * 4);
+    if (qlen() >= max && S.workers.length < cap) {
+      S.workers.push({ left: 0, busy: false, ready: S.t + STARTUP, startT: S.t });
+      addLog('Queue at ' + qlen().toLocaleString('en-US') + ': starting worker ' + S.workers.length + ' (ready in ' + STARTUP + ' s).');
+      if (S.workers.length === cap) addLog('Reached the most workers allowed in this lab (' + cap + ', four times the start).');
+    } else if (S.idleFor >= IDLE_DROP && S.workers.length > S.base) {
+      for (var i = S.workers.length - 1; i >= 0; i--) {
+        if (!S.workers[i].busy) { S.workers.splice(i, 1); break; }
+      }
+      S.idleFor = 0;
+      addLog('Queue empty for a minute: stopping one worker (' + S.workers.length + ' left).');
+    }
+  }
+
+  function sample() {
+    var q = qlen(); if (q > S.peak) S.peak = q;
+    S.hist.push({ t: S.t, q: q, s: slen(), w: S.workers.length });
+  }
+
+  function oldest() {
+    var o = null;
+    if (slen() > 0) o = S.src[S.sh];
+    else if (qlen() > 0) o = S.q[S.qh];
+    return o == null ? 0 : S.t - o;
+  }
+  function dur(sec) {
+    if (sec < 60) return sec.toFixed(sec < 10 ? 1 : 0) + ' s';
+    var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+    if (m < 60) return m + ' min ' + (s < 10 ? '0' : '') + s + ' s';
+    return Math.floor(m / 60) + ' h ' + (m % 60) + ' min';
+  }
+  function clock(sec) { var m = Math.floor(sec / 60), s = Math.floor(sec % 60); return m + ':' + (s < 10 ? '0' : '') + s; }
+  function fmtN(n) { return Math.round(n).toLocaleString('en-US'); }
+
+  function metrics() {
+    var w = S.started.length ? S.started.reduce(function (a, b) { return a + b.wait; }, 0) / S.started.length : 0;
+    var win = Math.min(10, S.t) || 1;
+    return { q: qlen(), src: slen(), old: oldest(), wait: w, done: S.done.length / win, refused: S.refused };
+  }
+
+  function render() {
+    $('rateOut').textContent = $('rate').value + ' a second';
+    $('nwOut').textContent = $('nw').value;
+    $('speedOut').textContent = $('speed').value;
+    $('limitOut').textContent = $('limit').value + ' a second';
+    $('qmaxOut').textContent = fmtN(num('qmax'));
+    $('clock').textContent = clock(S.t);
+    var m = metrics();
+    $('sQ').textContent = fmtN(m.q);
+    $('sOld').textContent = dur(m.old);
+    $('sWait').textContent = dur(m.wait);
+    $('sDone').textContent = m.done.toFixed(1);
+    $('sSrc').textContent = strategy === 'slow' ? fmtN(m.src) : 'n/a';
+    $('sRef').textContent = strategy === 'bound' ? fmtN(m.refused) : 'n/a';
+    $('qBox').classList.toggle('bad', m.q > num('qmax'));
+    $('oldBox').classList.toggle('bad', m.old > 300);
+    $('srcBox').classList.toggle('bad', strategy === 'slow' && m.src > 0);
+    $('refBox').classList.toggle('bad', strategy === 'bound' && m.refused > 0);
+    var ready = readyWorkers(), busyN = ready.filter(function (w) { return w.busy; }).length;
+    var starting = S.workers.length - ready.length;
+    $('wkLine').textContent = 'Workers: ' + ready.length + ' ready (' + busyN + ' busy)' + (starting ? ', ' + starting + ' starting' : '') +
+      '. Most they can do together right now: ' + Math.min(ready.length * num('speed'), num('limit')).toFixed(1) + ' documents a second' +
+      (ready.length * num('speed') > num('limit') ? ' (capped by the embedding service limit).' : '.');
+    var box = $('workers'); box.textContent = '';
+    S.workers.forEach(function (w) {
+      var e = document.createElement('span');
+      e.className = w.ready > S.t ? 'start' : (w.busy ? 'busy' : '');
+      box.appendChild(e);
+    });
+    $('kSrc').hidden = strategy !== 'slow'; $('kMax').hidden = strategy === 'none'; $('kWk').hidden = strategy !== 'add';
+    $('story').textContent = story(m);
+    var log = $('log'); log.textContent = '';
+    S.log.forEach(function (l) { var e = document.createElement('div'); if (l.bad) e.className = 'bad'; e.textContent = clock(l.t) + '  ' + l.msg; log.appendChild(e); });
+    draw();
+    window.__lab11 = { t: S.t, m: m, workers: S.workers.length, ready: ready.length, peak: S.peak, strategy: strategy, limited: S.limited };
+  }
+
+  function story(m) {
+    if (S.t < 5 && m.q === 0) return 'Press Run, or Skip 1 min, and watch the queue. Then try a burst, or raise the arrival rate above what the workers can do.';
+    var cap = Math.min(readyWorkers().length * num('speed'), num('limit'));
+    var rate = num('rate');
+    var over = rate > cap;
+    var t = '';
+    if (strategy === 'none') {
+      if (m.q > 50) {
+        t = 'Nothing pushes back: the queue absorbs everything. Nothing is lost, but search gets staler: the oldest change has been waiting ' + dur(m.old) + '. ';
+        if (over) t += 'Arrivals (' + rate + ' a second) are above what the workers can do (' + cap.toFixed(1) + ' a second), so the queue grows and will never empty on its own.';
+        else t += 'Workers can do ' + cap.toFixed(1) + ' a second against ' + rate + ' arriving, so the queue shrinks by about ' + (cap - rate).toFixed(1) + ' a second: at this pace it is empty in about ' + dur(m.q / (cap - rate)) + '.';
+      } else {
+        t = 'The workers keep up: the queue stays short and changes reach the index within seconds. ';
+        if (over) t += 'But arrivals (' + rate + ' a second) are now above what the workers can do (' + cap.toFixed(1) + ' a second), so the queue will start to grow.';
+      }
+    } else if (strategy === 'bound') {
+      if (m.refused > 0) t = 'The bounded queue stays at or under its limit and the wait stays capped, but ' + fmtN(m.refused) + ' documents were refused. Someone has to send them again later, or those changes never reach search. ';
+      else t = 'The queue has not hit its limit yet, so nothing has been refused. ';
+    } else if (strategy === 'slow') {
+      if (m.src > 0) t = 'The producers are paused: ' + fmtN(m.src) + ' changes are held at the source until the queue has room. The queue stays bounded, nothing is lost, but the waiting has only moved: the oldest change has been waiting ' + dur(m.old) + '. ';
+      else t = 'The queue is under its limit, so the producers send at full speed. ';
+    } else {
+      var starting = S.workers.length - readyWorkers().length;
+      if (starting) t = 'New workers are starting; until they are ready the queue keeps growing. ';
+      if (S.limited) t += 'More workers no longer help: together they hit the embedding service limit of ' + num('limit') + ' a second. Adding capacity only works up to the slowest shared part. ';
+      else if (m.q > 50) t += 'Workers are being added while the queue is long. ';
+      else t += 'The queue is short. Extra workers are stopped after the queue has been empty for a minute. ';
+    }
+    return t;
+  }
+
+  // chart
+  var cv = $('chart');
+  function draw() {
+    var r = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H) return;
+    if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
+    var c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, W, H);
+    c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+    var L = 46, R = 30, T = 10, B = 24, pw = W - L - R, ph = H - T - B;
+    var hist = S.hist, n = hist.length;
+    var tmax = Math.max(60, S.t);
+    var showMax = strategy !== 'none';
+    var ymaxRaw = 10;
+    for (var i = 0; i < n; i++) { ymaxRaw = Math.max(ymaxRaw, hist[i].q, hist[i].s); }
+    if (showMax) ymaxRaw = Math.max(ymaxRaw, num('qmax') * 1.1);
+    var ymax = niceMax(ymaxRaw);
+    var wmax = Math.max(8, Math.ceil(Math.max.apply(null, hist.map(function (h) { return h.w; }).concat([1])) / 4) * 4);
+    c.font = '10px ui-monospace, Menlo, monospace'; c.fillStyle = '#4f5d75'; c.strokeStyle = 'rgba(45,49,66,0.10)'; c.lineWidth = 1;
+    for (var g = 0; g <= 4; g++) {
+      var y = T + ph - ph * g / 4;
+      c.beginPath(); c.moveTo(L, y); c.lineTo(L + pw, y); c.stroke();
+      c.textAlign = 'right'; c.fillText(short(ymax * g / 4), L - 6, y + 3);
+      if (strategy === 'add') { c.textAlign = 'left'; c.fillText(String(Math.round(wmax * g / 4)), L + pw + 4, y + 3); }
+    }
+    c.textAlign = 'center';
+    for (var k = 0; k <= 4; k++) { var tx = L + pw * k / 4; c.fillText(clock(tmax * k / 4), tx, H - 8); }
+    function X(t) { return L + pw * t / tmax; }
+    function Y(v) { return T + ph - ph * Math.min(v, ymax) / ymax; }
+    function YW(v) { return T + ph - ph * v / wmax; }
+    var stepN = Math.max(1, Math.floor(n / (pw * 1.5)));
+    if (showMax) { c.save(); c.setLineDash([5, 4]); c.strokeStyle = '#eb6c36'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(L, Y(num('qmax'))); c.lineTo(L + pw, Y(num('qmax'))); c.stroke(); c.restore(); }
+    if (strategy === 'add') line(function (h) { return YW(h.w); }, '#eb6c36', 1.5, null);
+    if (strategy === 'slow') line(function (h) { return Y(h.s); }, '#4f5d75', 1.5, [5, 4]);
+    line(function (h) { return Y(h.q); }, '#2d3142', 2, null);
+    function line(fy, col, lw, dash) {
+      c.save(); c.strokeStyle = col; c.lineWidth = lw; if (dash) c.setLineDash(dash); c.beginPath();
+      for (var j = 0; j < n; j += stepN) { var h = hist[j]; if (j === 0) c.moveTo(X(h.t), fy(h)); else c.lineTo(X(h.t), fy(h)); }
+      if (n) { var lh = hist[n - 1]; c.lineTo(X(lh.t), fy(lh)); }
+      c.stroke(); c.restore();
+    }
+  }
+  function niceMax(v) { var p = Math.pow(10, Math.floor(Math.log10(v))); var m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+  function short(v) { return v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + 'k' : String(Math.round(v)); }
+
+  var playing = false, last = 0;
+  function frame(now) {
+    if (!playing) return;
+    var el = Math.min(0.25, (now - last) / 1000); last = now;
+    var steps = Math.round(el * mult / DT);
+    for (var i = 0; i < steps; i++) step();
+    render();
+    requestAnimationFrame(frame);
+  }
+  function setPlaying(p) {
+    playing = p; $('play').textContent = p ? 'Pause' : 'Run';
+    if (p) { last = performance.now(); requestAnimationFrame(frame); }
+  }
+  function advance(sec) { for (var i = 0; i < Math.round(sec / DT); i++) step(); render(); }
+
+  $('play').addEventListener('click', function () { setPlaying(!playing); });
+  $('skip1').addEventListener('click', function () { advance(60); });
+  $('skip10').addEventListener('click', function () { advance(600); });
+  $('reset').addEventListener('click', function () { reset(); });
+  $('burst').addEventListener('click', burst);
+  $('strats').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    Array.prototype.forEach.call($('strats').children, function (x) { x.classList.toggle('on', x === b); });
+    strategy = b.getAttribute('data-s'); reset();
+  });
+  $('speeds').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    Array.prototype.forEach.call($('speeds').children, function (x) { x.classList.toggle('on', x === b); });
+    mult = parseFloat(b.getAttribute('data-x'));
+  });
+  $('nw').addEventListener('input', function () { reset(); });
+  ['rate', 'speed', 'limit', 'qmax'].forEach(function (id) { $(id).addEventListener('input', render); });
+  $('rate').addEventListener('change', function () { addLog('Arrival rate set to ' + $('rate').value + ' a second.'); render(); });
+  window.addEventListener('resize', draw);
+  window.__lab11api = {
+    advance: advance, burst: burst, reset: reset,
+    setStrategy: function (s) { var b = document.querySelector('#strats [data-s="' + s + '"]'); b.click(); },
+    set: function (id, v) { $(id).value = v; $(id).dispatchEvent(new Event('input')); }
+  };
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s17: for your design document, a checklist: every shared resource on the question path; which workloads share
+// it; the pools you'd propose; what happens to each workload when its pool is full.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(1717);
+const T = NARR.words('s17').duration, mu = SC.mu, ac = SC.ac;
+DRAW.doc(130, 220, 220, 290, 0.2, { w: 7, lines: 4 });
+WB.text('design document', 240, 540, A('design') - 0.1, { align: 'center', size: 44 });
+const Y = [200, 350, 500, 650], X = 560;
+const rows = [['every shared resource', A('list')], ['which workloads share it', A('which')], ["the pools you'd propose", A('pools')], ['when its pool is full', A('what')]];
+rows.forEach(([s, t0], i) => { WB.rect(X - 80, Y[i] + 14, 46, 46, t0 - 0.3, 0.3, { w: 5 });
+  WB.text(s, X, Y[i], t0, { size: 52, cps: 26 }); });
+WB.text('on the question path', X, Y[0] + 70, A('question') - 0.3, { size: 36, color: mu });
+// small icons at the right of each row
+const IX = 1500;
+SC.pool(IX - 90, Y[0] + 4, 3, 1, 60, 60, A('resource') - 0.1, { w: 5 });
+DRAW.person(IX - 30, Y[1] + 76, A('workloads') - 0.1, { s: 0.42, w: 5 }); DRAW.docs(IX + 30, Y[1] + 18, 36, 46, 2, A('workloads') + 0.2, { w: 4 });
+SC.pool(IX - 110, Y[2] + 4, 2, 1, 50, 60, A('propose,') - 0.3, { w: 5 }); SC.pool(IX + 10, Y[2] + 4, 2, 1, 50, 60, A('propose,') - 0.1, { w: 5 });
+const fu = A('full.');
+SC.pool(IX - 90, Y[3] + 4, 3, 1, 60, 60, A('happens') - 0.1, { w: 5 });
+const FD = WB.group(), fd = SC.popDots(FD, [0, 1, 2].map((k) => [IX - 60 + k * 60, Y[3] + 34]), 14);
+SC.hourglass(IX + 150, Y[3] + 34, 24, fu - 0.2, { w: 4 });
+// ticks
+[A('which') - 0.4, A('the', 12) - 0.2, A('and') - 0.1, fu + 0.3].forEach((t0, i) => SC.tick(X - 76, Y[i] + 28, t0, { w: 7, color: i === 3 ? ac : 'var(--ink)' }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(460, Y[3] - 10, 1220, 100, fu + 0.6, { hold: 0.5, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  fd.show(t, [0, 1, 2].map((k) => A('each') + k * 0.2));
+}});
+</script></body></html>

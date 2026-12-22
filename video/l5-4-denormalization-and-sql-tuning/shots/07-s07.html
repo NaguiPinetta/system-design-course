@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: indexes are not free. A new row means the table and every index are written: six indexes, seven
+// pieces of work. A table written all day (job history) gets slow writes; indexes also take space.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu;
+WB.text('index everything?', 100, 60, 0.4, { size: 60, cps: 26 });
+// the table in the middle
+const G = SC.table(760, 300, [200, 200], ['', ''], 4, 60, 0.6, { hh: 60, sp: 0.7 });
+// six indexes around it
+const ev = A('everything?');
+const IX = [230, 360, 490, 1240, 1370, 1500];
+IX.forEach((x, k) => { const t0 = ev - 0.6 + k * 0.15;
+  WB.rect(x, 340, 90, 220, t0, 0.35, { w: 5 });
+  [0, 1, 2].forEach((j) => WB.line(x + 16, 380 + j * 50, x + 74, 380 + j * 50, t0 + 0.25 + j * 0.05, 0.1, { w: 3, color: mu })); });
+// not free: a price tag
+const fr = A('free.');
+SC.tag(1440, 70, 330, 90, A('aren\'t') - 0.3, { w: 6 });
+WB.text('not free', 1625, 82, fr - 0.3, { align: 'center', size: 50 });
+// every time a row is written
+const rw = A('row');
+SC.doc(800, 110, A('Every') - 0.1, { dw: 80, dh: 100, lines: 3 });
+WB.arrow(840, 220, 840, 292, rw, 0.3, { w: 6, head: 18 });
+const wr = A('written,');
+WB.rect(760, 600, 400, 60, wr - 0.1, 0.4, { w: 6 });
+const newRow = SC.glow(764, 603, 392, 54, WB.group(), 4);
+// every index has to be updated too
+const up = A('updated');
+const IXc = IX.map((x) => x + 45);
+IXc.forEach((cx, k) => { const left = cx < 960, t0 = A('every', 15) + k * 0.22;
+  WB.arrow(left ? 750 : 1170, 630, left ? cx + 40 : cx - 40, 570, t0, 0.35, { w: 4, head: 14, color: mu }); });
+const ixT = IX.map((x) => SC.glow(x + 4, 344, 82, 212, WB.group(), 4));
+// six indexes, seven pieces of work
+const si = A('Six');
+WB.text('6 indexes', 300, 690, si - 0.1, { align: 'center', size: 48 });
+WB.arrow(450, 722, 560, 722, A('means') - 0.1, 0.3, { w: 6, head: 18 });
+WB.text('7 pieces of work', 820, 690, A('seven') - 0.1, { align: 'center', size: 48 });
+const pc = A('pieces');
+for (let k = 0; k < 7; k++) WB.line(700 + k * 38, 780, 700 + k * 38, 840, pc + k * 0.15, 0.12, { w: 7, color: k ? 'var(--ink)' : 'var(--accent)' });
+// a table written all day, like job history
+const jh = A('job');
+WB.text('job history', 1060, 222, jh - 0.1, { size: 44, color: mu });
+const dots = [0, 1].map(() => SC.dot(WB.group(), 10));
+const wd = A('written', 39);
+// too many indexes make the writes slow
+const sw = A('slow.');
+SC.stopwatch(1310, 790, 42, A('writes') - 0.4, { w: 6 });
+WB.text('slow writes', 1380, 750, sw - 0.3, { size: 46 });
+// they take space as well
+const sp = A('space');
+WB.rect(1700, 620, 110, 230, sp - 0.4, 0.4, { w: 6 });
+WB.text('space', 1755, 560, sp - 0.1, { align: 'center', size: 46 });
+const bar = SC.glow(1704, 624, 102, 222, WB.group(), 4);
+MARK.T = T; const MK = WB.group();
+MARK.hl(680, 650, 320, 210, A('every', 30) - 0.2, { hold: 0.9, opacity: 0.3, parent: MK });
+MARK.hl(760, 300, 400, 300, A('table', 19) - 0.2, { hold: 0.7, opacity: 0.2, parent: MK });
+MARK.hl(760, 300, 400, 360, A('table', 37) - 0.2, { hold: 0.9, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  newRow.style.opacity = 0.45 * prog(t, wr + 0.2, 0.3);
+  ixT.forEach((g, k) => { const t0 = A('every', 15) + k * 0.22 + 0.3;
+    g.style.opacity = 0.45 * (prog(t, t0, 0.25) - 0.6 * prog(t, t0 + 0.6, 0.4)) + 0.15 * prog(t, sp, 0.6); });
+  // rows arriving all day
+  dots.forEach((d, i) => { const p = (((t - wd) / 0.8 + i / 2) % 1 + 1) % 1;
+    d.setAttribute('cx', 840); d.setAttribute('cy', 225 + p * 70); d.style.opacity = t > wd ? 1 : 0; });
+  // the space bar fills from the bottom
+  const f = 0.15 + 0.8 * prog(t, sp, Math.max(1, T - sp - 0.5), 'inOutSine');
+  bar.setAttribute('y', 624 + 222 * (1 - f)); bar.setAttribute('height', 222 * f); bar.style.opacity = 0.5 * prog(t, sp - 0.1, 0.3);
+}});
+</script></body></html>

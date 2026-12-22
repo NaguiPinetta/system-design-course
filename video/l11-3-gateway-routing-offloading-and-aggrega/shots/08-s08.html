@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s08: the solution: the four edge jobs done once, inside the gateway door; the five services are left plain.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(808);
+const T = NARR.words('s08').duration, mu = SC.mu, ac = SC.ac;
+SC.strip(1, 0.05, { d: 0.2 });
+WB.arrow(120, 490, 410, 490, 0.1, 0.3, { w: 6, head: 20 });
+SC.door(420, 230, 300, 520, 0.2, { dur: 0.4 });
+const RY = [170, 310, 450, 590, 730];
+RY.forEach((y, k) => { SC.sbox(1240, y, 280, 104, 'service', 0.3 + k * 0.1, { w: 6, size: 40, dur: 0.3, tdur: 0.25 });
+  WB.arrow(730, 490, 1230, y + 52, 0.6 + k * 0.08, 0.3, { w: 4, head: 16, color: mu }); });
+// the jobs, once, in the door
+const on = A('once,');
+const IP = [[520, 410], [630, 410], [520, 590], [630, 590]];
+SC.JOBS.forEach((f, j) => { WB.seed(8100 + j); f(IP[j][0], IP[j][1], 0.8, A('do') - 0.2 + j * 0.2, { w: 5 }); });
+WB.seed(809);
+WB.text('once', 570, 780, on, { align: 'center', size: 48, cls: 'accent' });
+const gw = A('gateway.');
+RY.forEach((y, k) => SC.tick(1560, y + 50, gw - 0.2 + k * 0.1, { w: 7 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(430, 240, 280, 500, gw + 0.4, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

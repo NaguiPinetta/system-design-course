@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the problem with one shared deployment: ceilings, one blast radius, failures that hit everyone, data that must stay.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration; MARK.T = T;
+const F = SC.fader(), mu = 'var(--muted)', ac = 'var(--accent)', NS = 'http://www.w3.org/2000/svg';
+WB.text('deployment stamps', 960, 34, A("It's") - 0.1, { align: 'center', size: 72, cps: 18 });
+WB.line(700, 128, 1220, 128, A('stamps') + 0.2, 0.5, { w: 6, color: mu });
+SC.warn(1560, 100, 0.7, A('problem') - 0.3, { w: 6 });
+// one shared deployment
+const BX = 280, BYY = 240, BW = 680, BH = 310, CX = 620;
+WB.rect(BX, BYY, BW, BH, A('One shared') - 0.2, 0.7, { w: 7 });
+WB.text('one shared deployment', CX, BYY + 12, A('shared') + 0.1, { align: 'center', size: 42 });
+[310, 530, 750].forEach((x, k) => WB.rect(x, 330, 180, 70, A('deployment', 8) + k * 0.15, 0.3, { w: 5 }));
+[420, 820].forEach((cx, k) => DRAW.db(cx, 440, 130, 50, A('deployment', 8) + 0.4 + k * 0.15, { w: 5 }));
+// limits money doesn't remove; every store, every account has a ceiling (right column)
+const R1 = F.group(A('And everything') - 0.4);
+R1.k(SC.coin(1300, 230, 56, A('money') - 0.3, { parent: R1.g }));
+SC.cross(1300, 230, 70, A('remove') - 0.1, { w: 8, parent: R1.g });
+R1.text('limits', 1520, 196, A('limits') - 0.1, { size: 48 });
+DRAW.db(1380, 430, 170, 100, A('store') - 0.3, { w: 6, parent: R1.g });
+R1.text('store', 1380, 580, A('store'), { align: 'center', size: 42, color: mu });
+const fillDb = SC.glow(1300, 420, 160, 130, R1.g, 6);
+WB.rect(1560, 420, 220, 130, A('account') - 0.3, 0.45, { w: 6, parent: R1.g });
+WB.circle(1610, 470, 18, A('account'), 0.2, { w: 5, parent: R1.g }); WB.line(1650, 460, 1750, 460, A('account') + 0.15, 0.15, { w: 4, parent: R1.g }); WB.line(1650, 500, 1720, 500, A('account') + 0.25, 0.15, { w: 4, parent: R1.g });
+R1.text('account', 1670, 580, A('account') + 0.1, { align: 'center', size: 42, color: mu });
+const fillAc = SC.glow(1564, 424, 212, 122, R1.g, 6);
+SC.dashLine(1260, 392, 1800, 392, A('ceiling') - 0.3, 0.5, { w: 7, color: ac, parent: R1.g });
+R1.text('ceiling', 1530, 320, A('ceiling'), { align: 'center', size: 42, color: mu });
+// one blast radius, the people it reaches
+const ring = document.createElementNS(NS, 'ellipse');
+Object.entries({ cx: CX, cy: 530, rx: 560, ry: 340, fill: 'var(--tint)' }).forEach(([k, v]) => ring.setAttribute(k, v)); ring.style.opacity = 0;
+WB.group().appendChild(ring);
+WB.circle(CX, 530, 560, A('blast') - 0.3, 0.9, { ry: 340, w: 7, color: ac, amp: 4 });
+WB.text('blast radius', CX, 600, A('radius') + 0.1, { align: 'center', size: 44 });
+const PX = [...Array(10)].map((_, k) => 290 + k * 75);
+PX.forEach((x, k) => DRAW.person(x, 800, A('people') - 0.3 + k * 0.08, { s: 0.5, w: 5 }));
+S.bolt(CX, 470, 0.7, A('single') - 0.1, { w: 7 });
+// one bad release, one overloaded store, one regional outage (right column again)
+const R2 = F.group(A('On top') - 0.3);
+DRAW.doc(1270, 240, 100, 130, A('bad') - 0.3, { w: 6, parent: R2.g, lines: 2 });
+S.bolt(1395, 320, 0.6, A('release') - 0.1, { w: 6, parent: R2.g });
+R2.text('bad release', 1450, 250, A('release'), { size: 42 });
+DRAW.db(1320, 450, 110, 70, A('overloaded') - 0.3, { w: 6, parent: R2.g });
+[0, 1, 2].forEach((k) => WB.line(1290 + k * 30, 440, 1280 + k * 30 + k * 4, 400 - k * 6, A('overloaded') + 0.2 + k * 0.08, 0.15, { w: 5, parent: R2.g }));
+R2.text('overloaded store', 1420, 450, A('overloaded') + 0.1, { size: 42 });
+DRAW.cloud(1320, 690, A('regional') - 0.3, { r: 0.9, w: 6, parent: R2.g });
+SC.cross(1320, 690, 34, A('outage') - 0.1, { w: 7, parent: R2.g });
+R2.text('regional outage', 1420, 650, A('outage'), { size: 42 });
+// everyone's hit
+const HIT = F.group(A('On top') - 0.3);
+PX.forEach((x, k) => SC.cross(x, 760, 20, A('hit') - 0.4 + k * 0.05, { w: 6, parent: HIT.g }));
+// some data has to stay in a particular region
+const R3 = WB.group();
+DRAW.doc(1360, 340, 130, 170, A('data') - 0.3, { w: 6, parent: R3 });
+SC.padlock(1490, 500, 0.9, A('stay') - 0.2, { w: 6, parent: R3 });
+S.pin(1620, 400, 1.3, A('region') - 0.4, { w: 6, parent: R3 });
+S.region(1260, 250, 520, 400, 'region', A('particular') - 0.2, { parent: R3 });
+WB.arrow(1640, 560, 1720, 730, A('region') + 0.6, 0.35, { w: 6, head: 18, parent: R3 });
+SC.cross(1683, 652, 26, A('region') + 1.1, { w: 7, parent: R3 });
+const MK = WB.group();
+const TT = (t0, x, y, w, h, hold = 0.6) => MARK.hl(x, y, w, h, t0, { hold, opacity: Math.min(0.45, 66000 / (w * h)), parent: MK });
+TT(A("That's") + 0.2, 250, 560, 760, 110);
+TT(A('radius') + 0.5, 280, 240, 680, 310);
+TT(A('stamps') + 0.3, 640, 20, 640, 130);
+TT(A('problem') + 0.2, 1180, 20, 600, 150);
+TT(A('shared') + 0.4, 280, 240, 680, 310);
+TT(A('limits') + 0.2, 1230, 160, 520, 140);
+TT(A('ceiling') + 0.3, 1250, 300, 560, 110);
+TT(A('everything') + 0.1, 280, 240, 680, 310);
+TT(A('people') + 0.6, 250, 690, 760, 130);
+TT(A('single') + 0.4, 280, 240, 680, 310);
+TT(A('bad') + 0.2, 1250, 230, 560, 150);
+TT(A('overloaded') + 0.3, 1250, 390, 560, 140);
+TT(A('outage') + 0.1, 1250, 620, 560, 130);
+TT(A('data') + 0.3, 1260, 250, 520, 400);
+MARK.hl(250, 690, 760, 130, A('everyone\'s') + 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(1270, 260, 500, 380, A('region') + 1.5, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); S.render(t); F.apply(t);
+  const fd = prog(t, A('store') + 0.1, 0.9, 'inOutCubic'), fa = prog(t, A('account') + 0.3, 0.8, 'inOutCubic');
+  fillDb.style.opacity = 0.4 * fd; fillDb.setAttribute('y', 550 - 130 * fd); fillDb.setAttribute('height', 130 * fd);
+  fillAc.style.opacity = 0.4 * fa; fillAc.setAttribute('y', 546 - 122 * fa); fillAc.setAttribute('height', 122 * fa);
+  ring.style.opacity = 0.1 * prog(t, A('blast') + 0.4, 0.6);
+  MARK.marks(t);
+}});
+</script></body></html>

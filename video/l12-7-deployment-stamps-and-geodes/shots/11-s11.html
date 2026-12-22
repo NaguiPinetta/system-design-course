@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: every geode needs the data, so the data is copied to every region.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration; MARK.T = T;
+const mu = 'var(--muted)', ac = 'var(--accent)';
+GEO.regions(0, { d: 0.4 }); [0, 1, 2].forEach((i) => { GEO.people(i, 0.15 + i * 0.1, { d: 0.4 }); GEO.nodeAt(i, 0.2 + i * 0.1); });
+DRAW.box(560, 110, 800, 110, 'global load balancer', 0.1, { w: 7, size: 50 });
+[0, 1, 2].forEach((i) => SC.dashLine(960 + (i - 1) * 300, 226, GEO.cx(i), 326, 0.4 + i * 0.08, 0.2, { w: 4, color: mu }));
+// every geode needs the data: a store in each region
+[0, 1, 2].forEach((i) => GEO.storeAt(i, A('needs') - 0.3 + i * 0.25));
+const qs = [0, 1, 2].map((i) => { const [c] = GEO.store(i); return WB.text('?', c + 104, 420, A('data') - 0.2 + i * 0.12, { align: 'center', size: 64 }); });
+const fills = [0, 1, 2].map((i) => { const [c, y, w, h] = GEO.store(i); return SC.glow(c - w / 2 + 4, y + 8, w - 8, h + 6, null, 6); });
+// copied to every region: two-way arrows between the stores, copies travel
+const stop = (i) => { const [c, y] = GEO.store(i); return [c, y - 26]; };
+const links = [[0, 1], [1, 2]];
+links.forEach(([a, b], k) => { const [x1, y1] = stop(a), [x2, y2] = stop(b);
+  SC.arc(x1 + 10, y1, x2 - 10, y2, -90, A('copied') - 0.2 + k * 0.3, 0.5, { w: 5 });
+  SC.arc(x2 - 10, y2, x1 + 10, y1, -90, A('every', 7) - 0.1 + k * 0.3, 0.5, { w: 5, color: mu }); });
+const dots = links.map(() => S.dot(WB.group(), 13, ac));
+const MK = WB.group();
+const TT = (t0, x, y, w, h, hold = 0.6) => MARK.hl(x, y, w, h, t0, { hold, opacity: Math.min(0.45, 66000 / (w * h)), parent: MK });
+TT(A('data') + 0.3, 290, 380, 1420, 120);
+MARK.hl(GEO.RG[0] + 230, 360, 1450, 170, A('region') + 0.2, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); S.render(t);
+  const q = 1 - prog(t, A('So') - 0.1, 0.4); qs.forEach((e) => (e.style.opacity = q));
+  fills[0].style.opacity = 0.35 * prog(t, A('So') - 0.1, 0.4);
+  links.forEach(([a, b], k) => { const [x1, y1] = stop(a), [x2, y2] = stop(b), s0 = A('copied') + 0.2 + k * 0.5;
+    const P = [...Array(21)].map((_, j) => SC.arcAt(x1 + 10, y1, x2 - 10, y2, -90, j / 20));
+    S.along(dots[k], P, prog(t, s0, 0.8, 'inOutSine'));
+    fills[b].style.opacity = 0.35 * prog(t, s0 + 0.8, 0.3); });
+  MARK.marks(t);
+}});
+</script></body></html>

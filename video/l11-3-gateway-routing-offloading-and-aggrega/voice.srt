@@ -1,0 +1,588 @@
+1
+00:00:00,600 --> 00:00:03,000
+A big hospital has one main entrance.
+
+2
+00:00:03,953 --> 00:00:06,433
+At the desk, visitors show who they are,
+
+3
+00:00:06,473 --> 00:00:09,073
+get a badge, and are told which ward to go to.
+
+4
+00:00:09,844 --> 00:00:11,704
+Sometimes a visitor needs a
+
+5
+00:00:11,504 --> 00:00:13,104
+summary from three departments.
+
+6
+00:00:14,117 --> 00:00:15,657
+The desk phones all three
+
+7
+00:00:15,457 --> 00:00:16,897
+and hands back one sheet.
+
+8
+00:00:17,789 --> 00:00:20,109
+And the departments can move floors without
+
+9
+00:00:19,909 --> 00:00:21,789
+anyone changing the address on the letters.
+
+10
+00:00:23,367 --> 00:00:25,367
+That desk is an API gateway.
+
+11
+00:00:26,867 --> 00:00:28,047
+You've met it before.
+
+12
+00:00:28,507 --> 00:00:30,027
+In lesson four point three,
+
+13
+00:00:29,827 --> 00:00:31,947
+we called it a reverse proxy.
+
+14
+00:00:32,822 --> 00:00:35,062
+It ends encryption, routes by path,
+
+15
+00:00:35,162 --> 00:00:36,642
+and checks requests at the door.
+
+16
+00:00:37,436 --> 00:00:40,516
+An API gateway is a reverse proxy
+
+17
+00:00:40,316 --> 00:00:42,616
+built for programs calling an API,
+
+18
+00:00:42,416 --> 00:00:44,736
+with extras like sign-in checks
+
+19
+00:00:44,536 --> 00:00:46,576
+and rate limits for each caller.
+
+20
+00:00:48,033 --> 00:00:50,053
+Today we don't re-teach those jobs.
+
+21
+00:00:50,962 --> 00:00:52,122
+We name the three patterns
+
+22
+00:00:51,922 --> 00:00:53,182
+a gateway carries out.
+
+23
+00:00:53,402 --> 00:00:54,082
+Routing.
+
+24
+00:00:54,442 --> 00:00:55,182
+Offloading.
+
+25
+00:00:55,362 --> 00:00:56,222
+And aggregation.
+
+26
+00:00:57,667 --> 00:00:58,587
+Gateway routing.
+
+27
+00:00:58,907 --> 00:00:59,627
+The problem:
+
+28
+00:00:59,707 --> 00:01:01,387
+a client needs several services.
+
+29
+00:01:02,409 --> 00:01:04,549
+If it calls each one at its own address,
+
+30
+00:01:04,809 --> 00:01:06,449
+every client has to know them all.
+
+31
+00:01:07,266 --> 00:01:09,626
+And moving a service breaks every client.
+
+32
+00:01:11,133 --> 00:01:11,913
+The solution:
+
+33
+00:01:12,173 --> 00:01:14,253
+one address for all outside traffic.
+
+34
+00:01:15,083 --> 00:01:17,843
+The gateway reads each request and forwards it.
+
+35
+00:01:18,521 --> 00:01:21,181
+Slash ask goes to the question service.
+
+36
+00:01:22,111 --> 00:01:24,511
+Slash upload goes to the upload service.
+
+37
+00:01:25,445 --> 00:01:28,085
+Behind the door, services can move, split,
+
+38
+00:01:28,105 --> 00:01:30,465
+or get a new version, and clients never notice.
+
+39
+00:01:31,339 --> 00:01:32,619
+It's also the routing point
+
+40
+00:01:32,959 --> 00:01:34,319
+a strangler fig needs,
+
+41
+00:01:34,119 --> 00:01:35,439
+from the last lesson.
+
+42
+00:01:36,867 --> 00:01:38,127
+Gateway offloading.
+
+43
+00:01:38,387 --> 00:01:39,147
+The problem:
+
+44
+00:01:39,287 --> 00:01:41,387
+every service needs the same jobs at the edge.
+
+45
+00:01:42,293 --> 00:01:43,073
+End the encryption.
+
+46
+00:01:43,473 --> 00:01:44,813
+Check the sign-in token.
+
+47
+00:01:45,666 --> 00:01:46,866
+Apply rate limits.
+
+48
+00:01:47,086 --> 00:01:48,546
+Cap the size of uploads.
+
+49
+00:01:49,541 --> 00:01:51,781
+Done in each service, they're done five
+
+50
+00:01:51,581 --> 00:01:53,801
+different ways, and some of them wrong.
+
+51
+00:01:55,333 --> 00:01:56,053
+The solution:
+
+52
+00:01:56,193 --> 00:01:57,753
+do them once, at the gateway.
+
+53
+00:01:59,300 --> 00:02:01,420
+But here's the line you must not cross.
+
+54
+00:02:02,461 --> 00:02:04,141
+The gateway can check who you are.
+
+55
+00:02:04,928 --> 00:02:06,308
+It can't decide what you
+
+56
+00:02:06,108 --> 00:02:07,408
+may see inside the data.
+
+57
+00:02:08,217 --> 00:02:09,397
+Whether this person may
+
+58
+00:02:09,197 --> 00:02:10,857
+read this chunk is decided
+
+59
+00:02:10,657 --> 00:02:11,997
+by the retrieval service,
+
+60
+00:02:11,797 --> 00:02:13,457
+filtering by permission.
+
+61
+00:02:14,396 --> 00:02:17,296
+And offloading only works if nothing can reach
+
+62
+00:02:17,096 --> 00:02:19,396
+the services without going through the door.
+
+63
+00:02:20,833 --> 00:02:21,913
+Gateway aggregation.
+
+64
+00:02:22,193 --> 00:02:22,833
+The problem:
+
+65
+00:02:22,893 --> 00:02:25,033
+one screen needs data from several services.
+
+66
+00:02:26,020 --> 00:02:27,560
+Our admin overview page
+
+67
+00:02:27,360 --> 00:02:28,900
+wants documents per source,
+
+68
+00:02:28,940 --> 00:02:31,080
+failed jobs, and questions per day.
+
+69
+00:02:31,805 --> 00:02:32,625
+Three services.
+
+70
+00:02:33,045 --> 00:02:34,705
+If the browser calls each one,
+
+71
+00:02:34,905 --> 00:02:37,785
+that's three round trips over a slow network.
+
+72
+00:02:38,656 --> 00:02:41,456
+Chatty input and output, from module eight.
+
+73
+00:02:42,867 --> 00:02:43,567
+The solution:
+
+74
+00:02:43,847 --> 00:02:45,327
+the browser sends one request.
+
+75
+00:02:46,358 --> 00:02:47,638
+The gateway calls the three
+
+76
+00:02:47,438 --> 00:02:48,938
+services at the same time,
+
+77
+00:02:49,038 --> 00:02:50,858
+inside the fast internal network,
+
+78
+00:02:51,118 --> 00:02:52,418
+and sends back one answer.
+
+79
+00:02:53,867 --> 00:02:54,487
+Two catches.
+
+80
+00:02:54,887 --> 00:02:57,827
+The answer is only as fast as the slowest call.
+
+81
+00:02:58,577 --> 00:03:00,157
+And one failing service
+
+82
+00:02:59,957 --> 00:03:01,597
+shouldn't break the whole page.
+
+83
+00:03:02,538 --> 00:03:04,058
+So decide in advance.
+
+84
+00:03:04,398 --> 00:03:07,158
+Say, after two seconds, show the two counts
+
+85
+00:03:06,958 --> 00:03:09,338
+you have and mark usage as unavailable.
+
+86
+00:03:10,767 --> 00:03:11,747
+Now the honest part.
+
+87
+00:03:12,187 --> 00:03:13,527
+What does a gateway cost?
+
+88
+00:03:15,167 --> 00:03:17,187
+It's one more hop on every request.
+
+89
+00:03:18,157 --> 00:03:19,717
+It's a single point of failure.
+
+90
+00:03:20,688 --> 00:03:22,688
+If it's down, everything is down.
+
+91
+00:03:23,614 --> 00:03:25,494
+So it runs as at least two copies,
+
+92
+00:03:25,614 --> 00:03:26,814
+behind a load balancer.
+
+93
+00:03:27,639 --> 00:03:29,139
+It can become a bottleneck,
+
+94
+00:03:28,939 --> 00:03:30,739
+for traffic, and for people,
+
+95
+00:03:30,879 --> 00:03:32,419
+when every team's change
+
+96
+00:03:32,219 --> 00:03:33,579
+waits for the gateway team.
+
+97
+00:03:34,405 --> 00:03:35,605
+And it attracts work.
+
+98
+00:03:36,025 --> 00:03:38,885
+A few lines of business logic added “just here”,
+
+99
+00:03:39,065 --> 00:03:41,545
+and soon the front door is a second application.
+
+100
+00:03:41,785 --> 00:03:42,705
+Keep it thin.
+
+101
+00:03:44,167 --> 00:03:45,227
+Here's a quick test.
+
+102
+00:03:45,427 --> 00:03:46,367
+Ending encryption?
+
+103
+00:03:47,317 --> 00:03:47,857
+Gateway.
+
+104
+00:03:48,017 --> 00:03:49,417
+Checking the sign-in token?
+
+105
+00:03:50,331 --> 00:03:50,831
+Gateway.
+
+106
+00:03:51,211 --> 00:03:52,711
+A rate limit for each person?
+
+107
+00:03:53,601 --> 00:03:54,141
+Gateway.
+
+108
+00:03:54,381 --> 00:03:56,041
+Combining three admin counts?
+
+109
+00:03:57,028 --> 00:03:59,368
+Gateway, as long as it only combines.
+
+110
+00:04:00,424 --> 00:04:02,864
+But removing chunks a person may not read?
+
+111
+00:04:03,680 --> 00:04:05,140
+That's the retrieval service.
+
+112
+00:04:05,460 --> 00:04:07,520
+Choosing which chunks go to the model?
+
+113
+00:04:08,356 --> 00:04:09,296
+A service again.
+
+114
+00:04:09,716 --> 00:04:11,036
+If your gateway list grows
+
+115
+00:04:10,836 --> 00:04:12,176
+beyond those first four,
+
+116
+00:04:12,376 --> 00:04:13,596
+it's turning into an application.
+
+117
+00:04:15,233 --> 00:04:16,733
+When don't you need one?
+
+118
+00:04:17,476 --> 00:04:19,536
+If there's one service behind one address,
+
+119
+00:04:19,816 --> 00:04:21,776
+a plain reverse proxy is enough.
+
+120
+00:04:23,300 --> 00:04:25,820
+On a diagram, look for one box
+
+121
+00:04:25,620 --> 00:04:27,460
+that every outside arrow enters,
+
+122
+00:04:27,800 --> 00:04:29,140
+with many arrows leaving it,
+
+123
+00:04:29,340 --> 00:04:30,460
+each labelled with a path.
+
+124
+00:04:31,418 --> 00:04:33,818
+And an identity provider connected to that box,
+
+125
+00:04:33,978 --> 00:04:35,198
+not to every service.
+
+126
+00:04:36,800 --> 00:04:38,700
+In our pipeline, the gateway gives
+
+127
+00:04:38,500 --> 00:04:40,600
+one address to the question API,
+
+128
+00:04:41,200 --> 00:04:44,180
+the upload API and the admin API,
+
+129
+00:04:44,540 --> 00:04:46,040
+with admin reachable only
+
+130
+00:04:45,840 --> 00:04:46,840
+from the office network.
+
+131
+00:04:47,937 --> 00:04:50,057
+It ends encryption, checks sign-in
+
+132
+00:04:49,997 --> 00:04:51,597
+with the company's identity provider,
+
+133
+00:04:51,857 --> 00:04:53,937
+limits each person to, say,
+
+134
+00:04:53,977 --> 00:04:55,157
+thirty questions a minute,
+
+135
+00:04:55,377 --> 00:04:56,857
+and refuses huge uploads.
+
+136
+00:04:57,985 --> 00:04:59,005
+Internal calls,
+
+137
+00:04:59,305 --> 00:05:01,285
+like a worker writing to the index,
+
+138
+00:05:01,525 --> 00:05:03,165
+don't go out and back through it.
+
+139
+00:05:04,500 --> 00:05:07,060
+For your design document, draw the front door.
+
+140
+00:05:07,842 --> 00:05:10,282
+Each route, the jobs done at the gateway,
+
+141
+00:05:10,602 --> 00:05:12,622
+any combined request with its time limit,
+
+142
+00:05:12,942 --> 00:05:14,242
+and how many copies run.
+
+143
+00:05:15,667 --> 00:05:16,187
+Next:
+
+144
+00:05:16,427 --> 00:05:17,407
+when a chat app,
+
+145
+00:05:17,607 --> 00:05:20,427
+a chat-tool bot and an admin console want
+
+146
+00:05:20,227 --> 00:05:21,887
+such different things that each
+
+147
+00:05:21,687 --> 00:05:23,407
+deserves a backend of its own.
+

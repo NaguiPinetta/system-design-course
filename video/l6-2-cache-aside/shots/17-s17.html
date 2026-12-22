@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: the exercise. A page with a trace of six events (rows with "?" for hit or miss), a thirty-minute time
+// to live (hourglass), one document change (one row marked). You find one stale answer, and what removing it costs.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f); const Ak = (p, k) => SC.nth('s17', p, k);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu;
+// the page
+DRAW.doc(150, 110, 640, 760, 0.1, { w: 7, lines: 0 });
+WB.text('the trace', 470, 140, A('trace') - 0.2, { align: 'center', size: 56 });
+const sx = A('Six');
+const RY = (k) => 280 + k * 92;
+[0, 1, 2, 3, 4, 5].forEach((k) => { const t0 = sx - 0.2 + k * 0.15;
+  WB.line(200, RY(k) + 70, 740, RY(k) + 70, t0, 0.25, { w: 3, color: mu });
+  if (k !== 3) { WB.line(230, RY(k) + 36, 520, RY(k) + 36, t0 + 0.1, 0.25, { w: 4, color: mu }); WB.text('?', 640, RY(k) - 4, t0 + 0.3, { align: 'center', size: 48, dur: 0.15 }); } });
+WB.text('six events', 930, 560, A('events,') - 0.1, { align: 'center', size: 40, color: mu });
+// one document change: row four
+const dc = A('document');
+DRAW.doc(240, RY(3) - 4, 50, 64, dc - 0.3, { w: 4 });
+WB.path(`M${310} ${RY(3) + 34} q14 -20 28 0 t28 0 t28 0`, dc, 0.35, { w: 6, color: 'var(--accent)' });
+WB.text('change', 450, RY(3) - 2, dc + 0.2, { size: 40 });
+// the time to live
+const tl = A('time');
+const sand = SC.hourglass(1100, 300, 90, tl - 0.6, { w: 6 });
+WB.text('30 min', 1100, 410, A('thirty-minute') - 0.1, { align: 'center', size: 48 });
+WB.text('time to live', 1100, 470, tl + 0.2, { align: 'center', size: 40, color: mu });
+// one stale answer
+const st = A('stale');
+const stale = SC.cardTok(null, 120, 160);
+WB.text('one stale answer', 1560, 470, st - 0.2, { align: 'center', size: 44, cls: 'accent' });
+// what it costs to remove it
+const cs = A('costs');
+SC.coin(1240, 700, 48, cs - 0.2, { w: 6 });
+WB.text('?', 1330, 650, cs + 0.3, { size: 56, dur: 0.15 });
+SC.trash(1620, 820, 1.0, A('remove') - 0.3, { w: 6 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(190, RY(3) - 20, 560, 100, dc - 0.1, { hold: 1.2, parent: MK });
+// hold fixes (real voice): tints on what is named
+MARK.hl(190, 260, 560, 560, A('find') - 0.1, { hold: 0.7, opacity: 0.3, parent: MK });
+MARK.hl(1460, 190, 220, 300, A('stale') + 0.2, { hold: 0.7, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  sand(t, prog(t, tl, T - tl - 0.3, 'linear') * 0.6);
+  const wob = Math.sin(t * 8) * 5 * prog(t, st + 0.3, 0.2) * (1 - prog(t, A('remove'), 0.2));
+  const p = prog(t, A('remove'), 0.9, 'inOutQuad'), [x, y] = SC.arcAt(1560, 290, 1620, 740, -120, p);
+  SC.place(stale, x + wob, y, prog(t, st - 0.3, 0.3) * (1 - prog(t, A('remove') + 0.8, 0.2)), 1 - 0.5 * p);
+}});
+</script></body></html>

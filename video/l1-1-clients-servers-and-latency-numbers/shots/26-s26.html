@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s26. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s26', p, f);
+WB.init($('#stage')); WB.seed(126);
+const T = NARR.words('s26').duration, mu = 'var(--muted)';
+const nx = A('Next:');
+WB.text('next', 960, 50, nx - 0.1, { align: 'center', size: 64 });
+WB.line(860, 136, 1060, 136, nx + 0.4, 0.4, { w: 5, color: mu });
+// one part calls another
+const pa = A('part'), ca = A('calls');
+DRAW.box(220, 380, 340, 170, 'one part', pa - 0.3, {});
+DRAW.box(1300, 380, 340, 170, 'another', A('another,') - 0.3, {});
+const CALL = [[566, 465], [1240, 465]];
+WB.arrow(...CALL[0], ...CALL[1], ca - 0.1, 0.6, { w: 6, head: 22 });
+WB.text('calls', 900, 392, ca + 0.1, { align: 'center', size: 44, color: mu });
+// what exactly is it calling?
+const wh = A('exactly');
+const Q = WB.text('?', 1240, 236, wh - 0.1, { align: 'center', size: 110, dur: 0.15 });
+// that's an API: the door on the front of the other part
+const ap = A('API.');
+WB.rect(1250, 400, 50, 130, ap - 0.4, 0.4, { w: 6, color: 'var(--accent)' });
+WB.fill(1254, 404, 42, 122, ap - 0.1, 0.4, 'var(--tint)', { opacity: 0.5 });
+const AP = WB.text('API', 1275, 600, ap - 0.1, { align: 'center', size: 96, cls: 'accent', dur: 0.4 });
+const d = S.dot(14);
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  Q.style.opacity = 1 - prog(t, ap - 0.5, 0.4);
+  const u = (t - ca - 0.4) % 1.6;
+  d.set(...S.along(CALL, u / 1.0), t > ca + 0.4 && u < 1.0);
+}});
+</script></body></html>

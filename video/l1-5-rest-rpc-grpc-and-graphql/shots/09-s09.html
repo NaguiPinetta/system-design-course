@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s09: the style matters for two reasons. Performance (many small calls vs one query; text vs compact binary,
+// on a busy path) and who can use the API (browsers and partners call REST easily; gRPC needs more setup).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = S.mu, L = S.layer();
+L.text('why the style matters', 960, 50, A('matters') - 0.2, { align: 'center', size: 60 });
+WB.line(960, 170, 960, 860, A('reasons.') - 0.2, 0.7, L.o({ w: 4, color: mu }));
+// ---- 1: performance
+const pf = A('performance:');
+L.text('performance', 480, 156, pf - 0.2, { align: 'center', size: 52 });
+// many small calls
+const mn = A('many');
+WB.rect(140, 260, 90, 120, mn - 0.4, 0.3, L.o({ w: 5 }));
+WB.seed(92); DRAW.server(550, 260, 110, 120, mn - 0.3, L.o({ w: 5 }));
+const AY = [276, 298, 320, 342, 364];
+AY.forEach((y, k) => WB.arrow(240, y, 540, y, mn + k * 0.15, 0.2, L.o({ w: 4, head: 12 })));
+L.text('many calls', 690, 290, A('calls') - 0.1, { size: 42 });
+// one query
+const on = A('one');
+WB.rect(140, 440, 90, 120, on - 0.4, 0.3, L.o({ w: 5 }));
+WB.seed(93); DRAW.server(550, 440, 110, 120, on - 0.3, L.o({ w: 5 }));
+WB.arrow(240, 500, 540, 500, A('GraphQL') - 0.1, 0.3, L.o({ w: 6, head: 18 }));
+L.text('one query', 690, 470, A('query') - 0.1, { size: 42 });
+// readable text vs compact binary
+const rd = A('readable');
+WB.seed(94); S.readable(140, 630, 200, 130, rd - 0.3, L.o({ w: 5, lines: 4 }));
+L.text('text', 240, 770, rd + 0.1, { align: 'center', size: 40, color: mu });
+WB.seed(95); S.packed(420, 665, 100, 60, A('compact') - 0.2, L.o({ w: 5 }));
+L.text('binary', 470, 770, A('binary') - 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(352, 695, 408, 695, A('compact') - 0.4, 0.2, L.o({ w: 5, head: 14 }));
+// real time on a busy path
+const ct = A('cost');
+const sw = S.stopwatch(760, 690, 58, ct - 0.4, L.o({ w: 6 }));
+L.text('real time', 760, 770, A('time') - 0.1, { align: 'center', size: 40, cls: 'accent' });
+const bz = A('busy');
+const traffic = AY.map((y, k) => S.dot(8, 'var(--ink)', L.g));
+L.text('busy path', 395, 384, bz - 0.1, { align: 'center', size: 40, color: mu });
+// ---- 2: who can use it
+const wh = A('who');
+L.text('who can use it', 1420, 156, wh - 0.2, { align: 'center', size: 52 });
+WB.seed(96); DRAW.server(1620, 320, 190, 250, A('use') - 0.2, L.o({ w: 6 }));
+const br = A('browser');
+S.win(1080, 280, 230, 150, br - 0.3, L.o({ w: 5 }));
+L.text('browser', 1195, 440, br + 0.1, { align: 'center', size: 40, color: mu });
+WB.seed(97); S.building(1130, 500, 130, 150, A('partner') - 0.3, L.o({ w: 5 }));
+L.text('partner', 1195, 656, A('partner') + 0.1, { align: 'center', size: 40, color: mu });
+const re = A('REST easily.');
+WB.arrow(1320, 360, 1600, 400, re - 0.3, 0.35, L.o({ w: 5, head: 16 }));
+WB.arrow(1270, 570, 1600, 500, re - 0.1, 0.35, L.o({ w: 5, head: 16 }));
+S.tag('REST', 1460, 290, re - 0.1, L, { size: 40 });
+DRAW.tick(1440, 590, A('easily.') - 0.1, L.o({ w: 7 }));
+// gRPC needs more setup
+const gs = A('gRPC');
+S.tag('gRPC', 1170, 790, gs - 0.2, L, { size: 40 });
+WB.arrow(1260, 790, 1600, 790, gs + 0.1, 0.35, L.o({ w: 5, head: 16 }));
+S.wrench(1430, 790, 0.9, A('setup.') - 0.4, L.o({ w: 6, color: 'var(--accent)' }));
+L.text('more setup', 1700, 820, A('more') - 0.1, { align: 'center', size: 40 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(560, 50, 800, 100, A('practice,'));   // why the style matters
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  sw.setAttribute('transform', `rotate(${(Math.max(0, t - ct) * 200).toFixed(1)} 760 690)`);
+  traffic.forEach((d, k) => { const p = ((t - bz) * 0.8 + k * 0.37) % 1; d.set(250 + p * 280, AY[k], t > bz); });
+}});
+</script></body></html>

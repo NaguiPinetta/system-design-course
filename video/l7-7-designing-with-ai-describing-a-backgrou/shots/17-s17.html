@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17 (cut from s16): the last three checklist lines, one after another. Throughput: workers x speed as a
+// bar that hits the shared limit. Missed events: an event that never arrives, and a sweep that catches it. Alerts
+// and owner: an oldest-message alert (bell + clock), a dead-letter alert (bell + dead-letter box), an owner.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu, F = SC.fader();
+SC.clipboard(-3, 5, { skip: [5, 6, 7] });
+WB.text('checklist', 792, 64, -3, { size: 44, color: mu, dur: 0.1 });
+const as = A('Ask'), an = A('And', 0);
+const L5 = SC.clipLine(5, 0.3, as - 0.6), L6 = SC.clipLine(6, as - 0.1, an - 0.6), L7 = SC.clipLine(7, an - 0.1, T - 1.2);
+// ---- throughput, capped by the shared limit
+const P1 = F.group(as - 0.5, 0, 0.5);
+const rc = Math.min(0.5, A('throughput') - 0.5);
+WB.line(960, 700, 1760, 700, rc, 0.4, P1.o({ w: 5 }));
+P1.text('workers × speed', 1200, 715, A('throughput') - 0.1, { align: 'center', size: 44 });
+const bar = SC.glow(1110, 300, 180, 400, P1.g, 4);
+WB.rect(1110, 300, 180, 400, A('yourself,') - 0.3, 0.5, P1.o({ w: 6 }));
+const cp = A('capped') - 0.3;
+WB.line(1000, 440, 1760, 440, cp, 0.5, P1.o({ w: 8, color: 'var(--accent)' }));
+P1.text('shared limit', 1560, 370, A('shared') - 0.1, { align: 'center', size: 44, cls: 'accent' });
+WB.fill(1114, 304, 172, 132, A('limit.') - 0.1, 0.4, 'var(--tint)', { opacity: 0.55, parent: P1.g });
+DRAW.cross(1200, 370, 30, A('limit.') + 0.2, P1.o({ w: 7 }));
+// ---- an event that never arrives: what catches it?
+const P2 = F.group(an - 0.5, 0, 0.5);
+const ev = A('event') - 0.3;
+DRAW.doc(920, 220, 100, 130, as + 0.1, P2.o({ w: 6 }));
+P2.text('source', 970, 360, as + 0.3, { align: 'center', size: 40, color: mu });
+SC.dashArrow(1040, 285, 1300, 285, ev, 0.5, P2.o({ w: 5 }));
+SC.env(1320, 255, 80, 56, ev + 0.4, P2.o({ w: 5, color: mu }));
+P2.text('?', 1450, 230, A('never') - 0.2, { align: 'center', size: 90, dur: 0.15 });
+DRAW.server(1620, 230, 150, 110, ev + 0.2, P2.o({ w: 6 }));
+const ca = A('catches') - 0.3;
+SC.magnifier(1100, 560, 60, ca, P2.o({ w: 7 }));
+[0, 1, 2, 3].forEach((k) => DRAW.doc(1260 + k * 120, 510, 80, 104, ca + 0.3 + k * 0.15, P2.o({ w: 4, lines: 2 })));
+P2.text('what catches it?', 1380, 680, ca + 0.4, { align: 'center', size: 44 });
+const sweep = SC.glow(1250, 500, 100, 124, P2.g, 6);
+// ---- alerts and an owner
+const oa = A('oldest-message') - 0.3, da = A('dead-letter') - 0.3, ow = A('owner.') - 0.3;
+SC.bell(1010, 210, 0.9, oa);
+WB.circle(1110, 330, 40, oa + 0.3, 0.35, { w: 6 }); WB.line(1110, 330, 1110, 302, oa + 0.6, 0.12, { w: 5 }); WB.line(1110, 330, 1132, 330, oa + 0.7, 0.12, { w: 5 });
+WB.text('oldest message', 1060, 400, oa + 0.2, { align: 'center', size: 42 });
+SC.bell(1360, 210, 0.9, da);
+SC.dashRect(1420, 300, 140, 60, da + 0.3, 0.4, { w: 4, color: mu });
+WB.text('dead letters', 1400, 400, da + 0.2, { align: 'center', size: 42 });
+SC.person(1700, 370, ow, { s: 0.85 });
+WB.text('owner', 1700, 400, ow + 0.3, { align: 'center', size: 42 });
+
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  // the bar rises to workers x speed (past the limit)
+  bar.style.opacity = 0.3 * prog(t, A('yourself,'), 0.5);
+  const h = 400 * prog(t, A('yourself,'), 1.0, 'outCubic'); bar.setAttribute('y', 700 - h); bar.setAttribute('height', h);
+  // each line's tint goes as the next line starts
+  L5.hl.style.opacity = 0.3 * (1 - prog(t, as - 0.3, 0.4)); L6.hl.style.opacity = 0.3 * (1 - prog(t, an - 0.3, 0.4));
+  // the sweep passes over the pages
+  const p = prog(t, ca + 0.9, 2.0, 'inOutCubic'); sweep.setAttribute('x', 1250 + 360 * p); sweep.style.opacity = t > ca + 0.9 && p < 1 ? 0.35 : 0;
+}});
+</script></body></html>

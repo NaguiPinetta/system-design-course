@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingestion that can safely run twice</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;   /* white-smoke */
+      --color-ink:     #2d3142;   /* jet-black */
+      --color-muted:   #4f5d75;   /* blue-slate */
+      --color-accent:  #eb6c36;   /* atomic-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flowchart · Module 7</p>
+    <h1>Ingestion that can safely run twice</h1>
+
+    <!-- Replace m07-idempotent-ingestion with a unique slug for this diagram before export. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="m07-idempotent-ingestion-title m07-idempotent-ingestion-desc">
+        <title id="m07-idempotent-ingestion-title">Ingestion that can safely run twice</title>
+        <desc id="m07-idempotent-ingestion-desc">A changed document becomes a job message with its content hash; the worker skips it if the processed record already has that hash, otherwise chunks, embeds and upserts, writes the record last and acknowledges; a crash puts the message back for a later retry, and after too many tries it is set aside in a dead-letter queue.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+
+          <!-- OPTIONAL: dot-pattern background. Uncomment the <pattern> and the second <rect> below if you want the dotted paper look. -->
+          <!--
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+          </pattern>
+          -->
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <!-- <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/> -->
+
+        <path d="M188,106 H270" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="214.0" y="86" width="30" height="12" rx="2" fill="#f5f5f5"/><text x="229.0" y="95" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SEND</text>
+<path d="M434,106 H516" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="460.0" y="86" width="30" height="12" rx="2" fill="#f5f5f5"/><text x="475.0" y="95" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">TAKE</text>
+<path d="M680,106 H762" fill="none" stroke="#eb6c36" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<rect x="693.5" y="86" width="55" height="12" rx="2" fill="#f5f5f5"/><text x="721.0" y="95" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">YES: SKIP</text>
+<path d="M598.0,142 V240" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="588.0" y="185.0" width="20" height="12" rx="2" fill="#f5f5f5"/><text x="598.0" y="194.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">NO</text>
+<path d="M680,276 H762" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="706.0" y="256" width="30" height="12" rx="2" fill="#f5f5f5"/><text x="721.0" y="265" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">THEN</text>
+<path d="M844.0,240 V142" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="829.0" y="185.0" width="30" height="12" rx="2" fill="#f5f5f5"/><text x="844.0" y="194.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">THEN</text>
+<path d="M516,276 H434" fill="none" stroke="#eb6c36" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+<rect x="457.5" y="256" width="35" height="12" rx="2" fill="#f5f5f5"/><text x="475.0" y="265" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CRASH</text>
+<path d="M352.0,240 V142" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="305.0" y="185.0" width="94" height="12" rx="2" fill="#f5f5f5"/><text x="352.0" y="194.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">BACK IN THE QUEUE</text>
+<path d="M270,276 H188" fill="none" stroke="#eb6c36" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+<rect x="192.0" y="282" width="74" height="12" rx="2" fill="#f5f5f5"/><text x="229.0" y="291" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">AFTER N TRIES</text>
+<rect x="24" y="70" width="164" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="24" y="70" width="164" height="72" rx="6" fill="rgba(79,93,117,0.10)" stroke="#8b93a7" stroke-width="1"/>
+<rect x="32" y="76" width="36" height="12" rx="2" fill="transparent" stroke="#8b93a7" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="50.0" y="85" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SOURCE</text>
+<text x="106.0" y="110.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Document changed</text>
+<text x="106.0" y="125.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">doc 42 was edited</text>
+<rect x="270" y="70" width="164" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="270" y="70" width="164" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<line x1="424" y1="80" x2="424" y2="132" stroke="#2d3142" stroke-width="0.8" opacity="0.6"/>
+<line x1="416" y1="80" x2="416" y2="132" stroke="#2d3142" stroke-width="0.8" opacity="0.6"/>
+<line x1="408" y1="80" x2="408" y2="132" stroke="#2d3142" stroke-width="0.8" opacity="0.6"/>
+<rect x="278" y="76" width="32" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="294.0" y="85" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">QUEUE</text>
+<text x="352.0" y="110.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Job message</text>
+<text x="352.0" y="125.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">doc id + hash</text>
+<rect x="516" y="70" width="164" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="516" y="70" width="164" height="72" rx="6" fill="rgba(235,108,54,0.10)" stroke="#eb6c36" stroke-width="1"/>
+<rect x="524" y="76" width="32" height="12" rx="2" fill="transparent" stroke="#eb6c36" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="540.0" y="85" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CHECK</text>
+<text x="598.0" y="110.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Done with this hash?</text>
+<text x="598.0" y="125.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">look in processed record</text>
+<rect x="762" y="70" width="164" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="762" y="70" width="164" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="770" y="76" width="58" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="799.0" y="85" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">ACKNOWLEDGE</text>
+<text x="844.0" y="110.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Message deleted</text>
+<text x="844.0" y="125.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">the job is finished</text>
+<rect x="24" y="240" width="164" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="24" y="240" width="164" height="72" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="32" y="246" width="58" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<text x="61.0" y="255" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DEAD-LETTER</text>
+<text x="106.0" y="280.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Set aside</text>
+<text x="106.0" y="295.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">a person looks at it</text>
+<rect x="270" y="240" width="164" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="270" y="240" width="164" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="278" y="246" width="32" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="294.0" y="255" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">RETRY</text>
+<text x="352.0" y="280.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Try again later</text>
+<text x="352.0" y="295.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">wait longer each time</text>
+<rect x="516" y="240" width="164" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="516" y="240" width="164" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="524" y="246" width="27" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="537.5" y="255" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WORK</text>
+<text x="598.0" y="280.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Chunk and embed</text>
+<text x="598.0" y="295.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">upsert chunks by key</text>
+<rect x="762" y="240" width="164" height="72" rx="6" fill="#f5f5f5"/>
+<path d="M762,248 A82.0,8 0 0,1 926,248 V304 A82.0,8 0 0,1 762,304 Z" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<path d="M762,248 A82.0,8 0 0,0 926,248" fill="none" stroke="#4f5d75" stroke-width="1"/>
+<rect x="770" y="258" width="36" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="788.0" y="267" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">RECORD</text>
+<text x="844.0" y="282.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Processed record</text>
+<text x="844.0" y="297.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">doc id + hash, written last</text>
+<line x1="30" y1="378" x2="930" y2="378" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="30" y="394" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+<line x1="110" y1="391" x2="138" y2="391" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="146" y="394" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">normal path</text>
+<line x1="237.6" y1="391" x2="265.6" y2="391" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="273.6" y="394" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">failure path</text>
+<rect x="376.79999999999995" y="386" width="16" height="10" rx="2" fill="rgba(235,108,54,0.10)" stroke="#eb6c36"/>
+<text x="406.79999999999995" y="394" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">the check that makes it safe to repeat</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

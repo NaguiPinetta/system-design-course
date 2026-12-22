@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s09: signal four, the audit log: who did what, when, to what; kept so it can't be changed; read after something goes wrong.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = 'var(--muted)';
+SC.strip(0.2, 3, { hiAt: A('audit') - 0.1 });
+// the log: a table with four columns
+const rc = A('record');
+const X = [120, 330, 760, 960, 1220], Y0 = 230, RH = 82, YR = [312, 394, 476, 558, 640];
+WB.rect(X[0], Y0, X[4] - X[0], 492, rc - 0.3, 0.8, { w: 6 });
+WB.line(X[0], 304, X[4], 304, rc + 0.3, 0.4, { w: 5 });
+const hd = [['who', A('who')], ['did what', A('did')], ['when', A('when,')], ['to what', A('to')]];
+hd.forEach(([s, t], i) => { WB.text(s, (X[i] + X[i + 1]) / 2, 242, t - 0.1, { align: 'center', size: 42 });
+  if (i) WB.line(X[i], Y0, X[i], 722, t - 0.3, 0.4, { w: 4, color: mu }); });
+// rows
+const head = (x, y, t) => { WB.circle(x, y - 8, 12, t, 0.15, { w: 4 }); WB.path(`M${x - 20} ${y + 26} Q${x} ${y - 2} ${x + 20} ${y + 26}`, t + 0.08, 0.15, { w: 4 }); };
+const rows = [['sign-in', A('sign-ins,')], ['permission change', A('permission')], ['source added', A('added')], ['source removed', A('removed,')], ['question', A('question,')]];
+rows.forEach(([s, t], r) => { const y = YR[r];
+  head((X[0] + X[1]) / 2, y + 30, t - 0.4);
+  WB.text(s, X[1] + 24, y + 12, t - 0.1, { size: 38 });
+  WB.line(X[2] + 30, y + 40, X[3] - 30, y + 40, t + 0.3, 0.2, { w: 4, color: mu });
+  if (r < 4) WB.line(X[3] + 30, y + 40, X[4] - 60, y + 40, t + 0.4, 0.2, { w: 4, color: mu });
+  if (r < 4) WB.line(X[0] + 10, y + 74, X[4] - 10, y + 74, t + 0.5, 0.3, { w: 3, color: mu }); });
+const wa = A('who', 30);
+WB.fill(X[0] + 4, YR[4] + 4, X[1] - X[0] - 8, 74, wa - 0.1, 0.4, 'var(--tint)', { opacity: 0.35 });
+const du = A('documents');
+DRAW.docs(X[3] + 40, YR[4] + 22, 40, 50, 3, du - 0.2, { w: 4 });
+WB.fill(X[3] + 4, YR[4] + 4, X[4] - X[3] - 8, 74, A('used.') - 0.1, 0.4, 'var(--tint)', { opacity: 0.35 });
+// kept so it can't be quietly changed or deleted
+const kp = A('Kept');
+SC.lock(1440, 300, 1.4, kp - 0.2, { w: 6 });
+WB.text('kept', 1440, 384, kp + 0.2, { align: 'center', size: 40 });
+const ch = A('changed');
+WB.line(1580, 330, 1650, 250, ch - 0.3, 0.25, { w: 7 }); WB.poly([[1572, 342], [1576, 324], [1590, 336], [1572, 342]], ch - 0.05, 0.15, { w: 5, amp: 0.3 });
+DRAW.cross(1612, 296, 36, ch + 0.2, { w: 6 });
+const dl = A('deleted.');
+WB.poly([[1730, 270], [1740, 350], [1800, 350], [1810, 270]], dl - 0.3, 0.3, { w: 6, closed: true, amp: 0.6 });
+WB.line(1720, 262, 1820, 262, dl - 0.05, 0.15, { w: 6 });
+DRAW.cross(1770, 306, 36, dl + 0.2, { w: 6 });
+// read after something goes wrong
+const rd = A('read');
+SC.magnifier(870, 500, 80, rd - 0.3, { w: 8 });
+// who could have seen this document last month?
+const wh = A('Who', 50);
+DRAW.doc(1360, 520, 120, 160, A('document', 50) - 0.3, { w: 6 });
+WB.text('?', 1520, 520, A('seen') - 0.1, { size: 110 });
+const lm = A('last');
+WB.rect(1640, 540, 170, 150, lm - 0.3, 0.5, { w: 6 });
+WB.line(1640, 584, 1810, 584, lm, 0.2, { w: 5 });
+[0, 1, 2].forEach((r) => [0, 1, 2, 3].forEach((c) => WB.circle(1670 + c * 37, 612 + r * 28, 4, lm + 0.2 + (r * 4 + c) * 0.03, 0.08, { w: 5 })));
+WB.text('who?', 1580, 740, wh - 0.1, { align: 'center', size: 56, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(X[0] + 4, 310, X[1] - X[0] - 8, 410, A('month?') + 0.4, { hold: 0.7, opacity: 0.35, parent: MK });
+MARK.hl(X[0], 300, X[4] - X[0], 420, A('goes') - 0.1, { hold: 0.5, opacity: 0.15, parent: MK });
+MARK.hl(X[0], 600, X[4] - X[0], 130, A('asked') - 0.05, { hold: 0.6, opacity: 0.36, parent: MK });   // hold fix: the question row
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

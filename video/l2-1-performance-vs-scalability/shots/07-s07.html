@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s07: more work arrives at one machine; there are two broad moves: up and out.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu, ac = 'var(--accent)';
+// one machine (the same drawing grows in s08 and multiplies in s09)
+DRAW.server(860, 450, 200, 140, A('system') - 0.4, { w: 7 });
+WB.text('system', 960, 610, A('system') + 0.1, { align: 'center', size: 44 });
+// more work arrives
+const w0 = A('more') - 0.4;
+DRAW.docs(380, 480, 100, 124, 4, w0, { w: 5 });
+WB.arrow(560, 520, 840, 520, A('work,') - 0.1, 0.4, { w: 6, head: 22 });
+const ld = WB.group();
+WB.line(600, 470, 800, 470, A('work,') + 0.2, 0.3, { w: 4, color: mu, parent: ld }); WB.line(600, 570, 800, 570, A('work,') + 0.3, 0.3, { w: 4, color: mu, parent: ld });
+// two broad moves: up and out
+WB.text('two moves', 960, 70, A('two') - 0.3, { align: 'center', size: 64 });
+WB.arrow(960, 430, 960, 210, A('two') - 0.1, 0.5, { w: 8, head: 30 });
+WB.text('up', 1010, 270, A('two') + 0.3, { size: 60, cls: 'accent' });
+WB.arrow(1080, 520, 1450, 520, A('broad') - 0.1, 0.5, { w: 8, head: 30 });
+WB.text('out', 1265, 420, A('broad') + 0.3, { align: 'center', size: 60, cls: 'accent' });
+[0, 1, 2].forEach((k) => DRAW.server(1490, 340 + k * 130, 200, 110, A('moves.') - 0.4 + k * 0.2, { w: 5, color: mu }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // the incoming work flows (speed lines slide toward the machine)
+  const f = ((t - A('work,')) * 120) % 60;
+  ld.setAttribute('transform', `translate(${t > A('work,') ? f.toFixed(1) : 0} 0)`);
+}});
+</script></body></html>

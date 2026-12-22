@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s18: next lesson. Before any call, a program has to find the server: DNS.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = S.mu, L = S.layer();
+L.text('next', 960, 50, A('Next:') - 0.2, { align: 'center', size: 64 });
+WB.line(860, 140, 1060, 140, A('Next:') + 0.3, 0.3, L.o({ w: 5, color: mu }));
+// a program that wants to call
+const bf = A('before');
+WB.seed(182); DRAW.laptop(130, 380, 300, 190, bf - 0.4, L.o({ w: 7 }));
+L.text('program', 280, 616, A('program') - 0.1, { align: 'center', size: 44 });
+S.dashLine(460, 470, 760, 470, A('calls') - 0.2, 0.6, L.o({ w: 5, color: mu }));
+L.text('?', 590, 330, A('happen,') - 0.2, { size: 110, dur: 0.2 });
+// many servers: which one?
+const fd = A('find');
+const SV = [[1300, 230], [1600, 290], [1360, 560], [1640, 620]];
+SV.forEach(([x, y], k) => { WB.seed(190 + k); DRAW.server(x, y, 150, 120, fd - 0.6 + k * 0.15, L.o({ w: 5 })); });
+const mg = S.layer(L); S.magnifier(0, 0, 44, fd, mg.o({ w: 7 }));
+// DNS: the signpost that points to the right one
+const dn = A('DNS.');
+WB.line(960, 564, 960, 820, dn - 0.5, 0.3, L.o({ w: 8 }));
+WB.poly([[840, 440], [1080, 440], [1130, 500], [1080, 560], [840, 560], [840, 440]], dn - 0.4, 0.5, L.o({ w: 7, amp: 1 }));
+L.text('DNS', 960, 456, dn - 0.1, { align: 'center', size: 72, cls: 'accent', dur: 0.3 });
+WB.arrow(1140, 520, 1350, 600, dn + 0.3, 0.35, L.o({ w: 6, head: 20, color: 'var(--accent)' }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // the magnifier wanders over the servers while "find the server" is said, then leaves for the signpost
+  const P = [[1250, 330], [1560, 380], [1320, 680], [1600, 720]];
+  const u = Math.max(0, t - fd), k = Math.min(3, Math.floor(u / 0.45)), f = prog(t, fd + k * 0.45, 0.4, 'inOutCubic');
+  const a = P[Math.max(0, k - 1)], b = P[k], p = k === 0 ? 1 : f;
+  mg.g.setAttribute('transform', `translate(${(a[0] + (b[0] - a[0]) * p).toFixed(1)} ${(a[1] + (b[1] - a[1]) * p).toFixed(1)})`);
+  mg.g.style.opacity = 1 - prog(t, dn - 0.5, 0.4);
+}});
+</script></body></html>

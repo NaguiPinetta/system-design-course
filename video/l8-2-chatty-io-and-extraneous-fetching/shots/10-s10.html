@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: the fixes for chatty I/O, three columns. 1 batch: a list of twenty chunk ids goes in one thick call,
+// one parcel comes back; the store has a batch form. 2 store together: two things used together, kept in two
+// stores, move into one. 3 at the same time: three independent calls leave together (tokens move in step).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s10').duration, mu = SC.mu;
+DRAW.title('the fix', 0.2, { size: 64, y: 30 });
+[650, 1270].forEach((x, k) => SC.dashLine(x, 170, x, 860, A('If') - 0.6 + k * (A('And', 30) - A('If')), 0.5, { w: 4, color: mu }));
+// ---- 1: batch
+const bt = A('batch.'), gv = A('Give'), tw = A('twenty'), oc = A('one');
+WB.text('batch', 360, 160, bt - 0.2, { align: 'center', size: 54 });
+WB.line(290, 228, 430, 228, bt + 0.2, 0.3, { w: 5, color: mu });
+DRAW.box(100, 300, 200, 120, 'service', gv - 0.4, { size: 42 });
+SC.store(530, 300, 150, 100, 'store', gv - 0.2, {});
+SC.idCard(130, 490, 150, 230, 10, tw - 0.3, { w: 5 });
+WB.text('twenty chunks', 205, 730, A('chunks,') - 0.1, { align: 'center', size: 40 });
+WB.arrow(205, 486, 205, 432, tw + 0.3, 0.2, { w: 5, head: 16 });
+WB.arrow(310, 330, 440, 330, oc - 0.2, 0.35, { w: 9, head: 24, color: 'var(--accent)' });
+WB.text('one call', 375, 250, A('call.') - 0.1, { align: 'center', size: 40, cls: 'accent' });
+WB.arrow(440, 392, 310, 392, A('call.') + 0.3, 0.35, { w: 9, head: 24, color: mu });
+const PAR = SC.parcel(null, 64, 46);
+const ms = A('Most'), bf = A('batch', 20);
+WB.rect(400, 520, 220, 70, bf - 0.3, 0.35, { w: 5 });
+WB.text('batch form', 510, 532, bf - 0.1, { align: 'center', size: 38 });
+DRAW.tick(540, 640, A('exactly') - 0.1, { w: 7 });
+// ---- 2: store together
+const th = A('things'), ug = A('used'), sg = A('store', 30);
+SC.store(800, 300, 130, 90, null, th - 0.3, {});
+SC.store(1120, 300, 130, 90, null, th, {});
+DRAW.doc(772, 410, 56, 70, th, { w: 5 });
+WB.poly([[1088, 445], [1108, 420], [1156, 420], [1156, 470], [1108, 470]], th + 0.3, 0.35, { w: 5, closed: true, amp: 0.6 });
+WB.circle(1110, 445, 5, th + 0.6, 0.1, { w: 4 });
+WB.path('M832 500 Q960 570 1088 490', ug - 0.2, 0.5, { w: 5, color: mu });
+WB.text('used together', 960, 540, ug, { align: 'center', size: 38, color: mu });
+WB.text('store together', 960, 160, sg - 0.3, { align: 'center', size: 54 });
+WB.line(860, 228, 1060, 228, sg + 0.3, 0.3, { w: 5, color: mu });
+SC.store(960, 640, 200, 120, null, sg, {});
+DRAW.doc(890, 686, 50, 62, sg + 0.4, { w: 5 });
+WB.poly([[972, 717], [990, 694], [1036, 694], [1036, 740], [990, 740]], sg + 0.6, 0.35, { w: 5, closed: true, amp: 0.6 });
+WB.arrow(820, 590, 870, 640, sg - 0.1, 0.25, { w: 5, head: 16 }); WB.arrow(1100, 590, 1050, 640, sg, 0.25, { w: 5, head: 16 });
+DRAW.tick(1110, 790, A('together.', 33) - 0.1, { w: 7 });
+// ---- 3: at the same time
+const sp = A('separate,'), dp = A('depend'), sa = A('same');
+DRAW.box(1310, 430, 180, 110, 'service', A('calls', 37) - 0.3, { size: 40 });
+const TY = [300, 485, 670];
+TY.forEach((y, k) => SC.srv(1660, y - 50, null, sp - 0.3 + k * 0.2, { sw: 150, sh: 100 }));
+TY.forEach((y, k) => WB.arrow(1500, 485 + (k - 1) * 40, 1650, y, dp - 0.2 + k * 0.15, 0.3, { w: 5, head: 16 }));
+WB.text('no waiting on each other', 1570, 780, dp, { align: 'center', size: 36, color: mu });
+WB.text('at the same time', 1570, 160, sa - 0.4, { align: 'center', size: 54 });
+WB.line(1460, 228, 1680, 228, sa + 0.2, 0.3, { w: 5, color: mu });
+const TOK = TY.map(() => SC.dot(null, 12));
+MARK.T = T;
+const MK = WB.group();
+MARK.hl(400, 520, 220, 70, A('form', 23), { hold: 0.6, parent: MK });
+MARK.hl(100, 290, 600, 140, A('this.', 26) - 0.1, { hold: 0.6, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the batch reply: one parcel back to the service
+  const pr = prog(t, A('call.') + 0.4, 0.9, 'inOutSine');
+  SC.place(PAR, 440 - 130 * pr, 392 - 30, pr > 0 && pr < 1 ? 1 : 0);
+  // three calls in step
+  TOK.forEach((d, k) => { const q = ((t - sa) / 1.2) % 1; const on = t > sa;
+    SC.setDot(d, 1500 + 150 * q, 485 + (k - 1) * 40 + (TY[k] - 485 - (k - 1) * 40) * q, on ? 1 : 0); });
+}});
+</script></body></html>

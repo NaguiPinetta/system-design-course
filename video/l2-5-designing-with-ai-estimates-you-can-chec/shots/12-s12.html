@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s12 (cut from s11): checklist row 2: do the units work out at every step? Units cancel line by line.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = S.mu;
+const F = S.fader();
+const { G } = S.ckFrame(F, 1, { labelAt: A('units') - 0.3, hiAt: A('Do') - 0.2, tickAt: A('step?') + 0.9 });
+// step 1: pages x words per page = words
+const t1 = A('Do') - 0.1;
+const L1 = S.seq(G, 980, 280, [['pages', t1], ['×', t1 + 0.25], ['words', t1 + 0.35], ['/', t1 + 0.6], ['page', t1 + 0.65], ['=', t1 + 0.95], ['words', t1 + 1.05]]);
+// step 2: words x tokens per word = tokens
+const t2 = A('work') - 0.1;
+const L2 = S.seq(G, 980, 480, [['words', t2], ['×', t2 + 0.25], ['tokens', t2 + 0.35], ['/', t2 + 0.65], ['word', t2 + 0.7], ['=', t2 + 1.0], ['tokens', t2 + 1.1]]);
+// the units cancel
+const ot = A('out') - 0.1;
+S.strike(L1[0], ot, G.o({ w: 7 })); S.strike(L1[4], ot + 0.2, G.o({ w: 7 }));
+const ev = A('every') - 0.1;
+S.strike(L2[0], ev, G.o({ w: 7 })); S.strike(L2[4], ev + 0.2, G.o({ w: 7 }));
+// a tick at every step
+S.tick(L1[6].offsetLeft + L1[6].offsetWidth + 30, 310, ev + 0.5, G.o({ w: 8 }));
+S.tick(L2[6].offsetLeft + L2[6].offsetWidth + 30, 510, ev + 0.9, G.o({ w: 8 }));
+// and so on down the sheet
+[680, 760].forEach((y, k) => WB.line(980, y, 1500 - k * 120, y, A('step?') + 0.2 + k * 0.25, 0.4, G.o({ w: 5, color: mu })));
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s23: the index has one writer (ingestion) and many readers; several index replicas serve search. Their
+// lag adds to the freshness delay: measure it and include it in the freshness requirement.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(231);
+const T = NARR.words('s23').duration, mu = S5.mu;
+const tg = WB.group();
+const IX = 640, IY = 220, IW = 210, IH = 115, RX = 1110, RY = [140, 290, 440], RW = 170, RH = 70;
+// the index
+DRAW.db(IX, IY, IW, IH, 0.2);
+WB.text('index', IX, IY + IH + 38, A('index,', 0) - 0.1, { align: 'center', size: 46 });
+// one writer: ingestion
+const ow = A('one') - 0.3;
+DRAW.box(70, 230, 260, 100, 'ingestion', ow, { w: 6, size: 42 });
+WB.text('one writer', 200, 346, A('ingestion,') - 0.1, { align: 'center', size: 38, color: mu });
+WB.arrow(340, 280, IX - IW / 2 - 14, 280, ow + 0.4, 0.35, { w: 5, head: 18 });
+// many readers
+const mr = A('many') - 0.3;
+const RDX = [1570, 1730];
+RY.forEach((y, r) => RDX.forEach((x, k) => DRAW.person(x, y + 100, mr + r * 0.2 + k * 0.1, { s: 0.55, w: 5 })));
+WB.text('many readers', 1650, 600, A('readers.') - 0.1, { align: 'center', size: 40, color: mu });
+const LONG = S5.layer();
+WB.arrow(IX + IW / 2 + 14, 270, 1500, 270, mr + 0.5, 0.4, LONG.o({ w: 5, head: 18 }));
+// several index replicas serve search
+const sr = A('Several') - 0.3;
+RY.forEach((y, i) => { DRAW.db(RX, y, RW, RH, sr + i * 0.2);
+  WB.arrow(IX + IW / 2 + 14, 280, RX - RW / 2 - 12, y + 38, sr + 0.3 + i * 0.15, 0.3, { w: 5, head: 16 });
+  WB.arrow(RX + RW / 2 + 12, y + 38, 1500, y + 38, A('serve') - 0.2 + i * 0.15, 0.3, { w: 5, head: 16 }); });
+WB.text('index replicas', RX, 54, A('replicas') - 0.1, { align: 'center', size: 42 });
+WB.text('search', 1650, 54, A('search.') - 0.2, { align: 'center', size: 42, color: mu });
+// their lag adds to the freshness delay
+const fd = A('freshness', 0) - 0.4, BX0 = 300, BX1 = 1080, BX2 = 1380, BY = 700, BH = 64;
+WB.text('freshness delay', 690, 616, fd + 0.2, { align: 'center', size: 46 });
+WB.rect(BX0, BY, BX1 - BX0, BH, A('lag') + 0.3, 0.6, { w: 6 });
+const lg = A('lag') - 0.2;
+const ad = A('adds') + 0.1;
+WB.rect(BX1, BY, BX2 - BX1, BH, ad, 0.5, { w: 6 });
+WB.fill(BX1 + 4, BY + 4, BX2 - BX1 - 8, BH - 8, ad + 0.4, 0.5, 'var(--tint)', { opacity: 0.45 });
+WB.text('lag', (BX1 + BX2) / 2, BY + 4, ad + 0.4, { align: 'center', size: 44 });
+const lagGlow = RY.map((y) => S5.glow(RX - RW / 2 - 8, y - 30, RW + 16, RH + 56));
+// measure it: ruler ticks and a stopwatch
+const ms = A('measure') - 0.2;
+[0, 1, 2, 3, 4].forEach((k) => WB.line(BX1 + k * 75, BY - 26, BX1 + k * 75, BY - 6, ms + k * 0.08, 0.12, { w: 4 }));
+const hand = S5.stopwatch(BX2 + 110, BY + 32, 40, ms + 0.2, { w: 5 });
+// include it in the freshness requirement
+const rq = A('requirement.') - 0.6;
+WB.poly([[BX0, BY + BH + 14], [BX0, BY + BH + 30], [BX2, BY + BH + 30], [BX2, BY + BH + 14]], A('include') - 0.2, 0.6, { w: 6, color: 'var(--accent)', amp: 0.6 });
+WB.text('freshness requirement', (BX0 + BX2) / 2, BY + BH + 40, rq, { align: 'center', size: 44 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  LONG.set(1 - prog(t, sr, 0.5));
+  lagGlow.forEach((g, i) => (g.style.opacity = 0.3 * prog(t, lg + i * 0.1, 0.3) * (1 - prog(t, ms, 0.5))));
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - ms - 0.4) * 90).toFixed(1)} ${BX2 + 110} ${BY + 32})`);
+}});
+</script></body></html>

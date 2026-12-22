@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s06: what's new since module 8. There: the noisy neighbour (a house with a thin wall) and a polite "limits?".
+// The bulkhead makes the limit structural: a brick wall between the question pool and the re-index pool; no
+// asking, the re-index can't touch the question capacity. Then two timelines: a circuit breaker reacts after
+// failures, a bulkhead contains the damage from the first second.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(606);
+const T = NARR.words('s06').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+const clr = A('unlike') - 0.5;
+// ---- module 8: the noisy neighbour
+const H = F.group(clr, 0, 0.6);
+const m8 = A('module');
+H.text('module 8', 480, 60, m8 - 0.5, { align: 'center', size: 56 });
+WB.poly([[240, 300], [480, 190], [720, 300]], 0.3, 0.5, H.o({ w: 7, amp: 0.8 }));
+WB.rect(240, 300, 480, 320, 0.6, 0.6, H.o({ w: 7 }));
+SC.dashLine(480, 306, 480, 614, A('There,') - 0.3, 0.5, H.o({ w: 4, color: mu }));
+const no = A('noisy');
+WB.rect(290, 470, 90, 130, A('described') - 0.2, 0.4, H.o({ w: 6 })); WB.circle(335, 515, 22, A('described') + 0.1, 0.2, H.o({ w: 5 })); WB.circle(335, 570, 12, A('described') + 0.2, 0.15, H.o({ w: 4 }));
+[0, 1, 2, 3, 4].forEach((k) => WB.path(`M${400 + k * 34} ${470 + k * 4} Q${420 + k * 34} ${530} ${400 + k * 34} ${590 - k * 4}`, no - 0.2 + k * 0.12, 0.2, H.o({ w: 5 })));
+DRAW.person(630, 610, A('neighbor') - 0.3, H.o({ s: 0.8, w: 6 }));
+H.text('noisy neighbor', 480, 640, A('neighbor') + 0.1, { align: 'center', size: 46 });
+const li = A('limits.');
+SC.bubble(760, 320, 230, 90, li - 0.4, H.o({ w: 5 }));
+H.text('limits?', 875, 336, li - 0.1, { align: 'center', size: 46 });
+// ---- the bulkhead: structural
+const B = F.group(clr, 0, 0.6);
+const bh = A('bulkhead');
+B.text('bulkhead', 1450, 60, bh - 0.2, { align: 'center', size: 56 });
+DRAW.person(1130, 360, A('question') - 0.4, B.o({ s: 0.7, w: 6 }));
+WB.arrow(1180, 300, 1290, 300, A('question') - 0.1, 0.3, B.o({ w: 5, head: 16 }));
+const QC = SC.pool(1300, 255, 3, 1, 90, 90, A('question') - 0.2, B.o({ w: 7 }));
+B.text('question path', 1435, 176, A('path') - 0.1, { align: 'center', size: 40 });
+DRAW.docs(1080, 540, 70, 86, 3, A('re-index') - 0.5, B.o({ w: 5 }));
+WB.arrow(1190, 575, 1290, 575, A('re-index') - 0.1, 0.3, B.o({ w: 5, head: 16 }));
+const RC = SC.pool(1300, 530, 5, 1, 90, 90, A('re-index') - 0.2, B.o({ w: 7 }));
+B.text('re-index', 1525, 632, A('re-index') + 0.2, { align: 'center', size: 40 });
+SC.wall(1070, 400, 770, 66, A('structural.') - 0.4, B.o({ w: 7, color: ac }));
+// no asking to be polite
+const po = A('polite.');
+SC.bubble(1600, 230, 230, 90, A('ask') - 0.3, B.o({ w: 5 }));
+B.text('please?', 1715, 246, A('ask'), { align: 'center', size: 44 });
+SC.cross(1715, 275, 50, po, B.o({ w: 8 }));
+// capacity the re-index can't touch
+const cp = A('capacity');
+const QF = SC.glow(1304, 259, 262, 82, B.g); B.g.appendChild(QF);
+const BD = WB.group(); B.g.appendChild(BD); const bump = SC.dot(BD, 15);
+SC.cross(1480, 478, 18, A('touch.') - 0.1, B.o({ w: 6 }));
+// ---- timelines: breaker vs bulkhead
+const Y1 = 400, Y2 = 620;
+const TL = (y, t0) => { WB.arrow(520, y, 1760, y, t0, 0.6, { w: 5, head: 18 }); };
+const un = A('unlike');
+WB.text('circuit breaker', 300, Y1 - 40, A('circuit') - 0.2, { align: 'center', size: 46 });
+TL(Y1, un);
+const fa = A('failures,');
+[720, 840, 960].forEach((x, k) => SC.cross(x, Y1, 22, fa - 0.5 + k * 0.18, { w: 7 }));
+const dmg1 = WB.fill(640, Y1 - 60, 420, 120, fa + 0.1, 0.6, 'var(--tint)', { opacity: 0.3 });
+const BK = SC.breaker(1160, Y1, A('reacts') - 0.3, { w: 6 });
+WB.text('reacts', 1160, Y1 + 58, A('reacts') + 0.1, { align: 'center', size: 40, color: mu });
+WB.text('time', 1740, Y1 + 20, un + 0.5, { align: 'center', size: 38, color: mu });
+const bk = A('bulkhead', 30);
+WB.text('bulkhead', 300, Y2 - 40, bk - 0.2, { align: 'center', size: 46 });
+TL(Y2, bk - 0.3);
+WB.line(560, Y2 - 70, 560, Y2 + 70, bk + 0.1, 0.3, { w: 12, color: ac, amp: 0.4 });
+const co = A('contains');
+[720, 840, 960].forEach((x, k) => SC.cross(x, Y2, 22, co - 0.2 + k * 0.15, { w: 7 }));
+WB.rect(640, Y2 - 48, 380, 96, co + 0.3, 0.5, { w: 5 });
+WB.text('first second', 560, Y2 + 76, A('first') - 0.3, { align: 'center', size: 38, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1060, 160, 780, 230, A('capacity') + 0.7, { hold: 0.5, opacity: 0.36, parent: MK });
+MARK.hl(1060, 470, 780, 190, A('can\'t') - 0.1, { hold: 0.6, opacity: 0.44, parent: MK });
+MARK.hl(250, 306, 460, 308, A('noisy') - 0.2, { hold: 0.5, opacity: 0.18, parent: MK });
+MARK.hl(560, Y2 - 70, 480, 140, A('second.') + 0.4, { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  QF.style.opacity = 0.35 * prog(t, cp - 0.2, 0.5) * (1 - prog(t, clr, 0.6));
+  // a re-index call tries to climb into the question pool and bounces off the wall
+  const p = prog(t, A('re-index', 30) - 0.1, 1.3, 'linear');
+  SC.along(bump, [[1480, 530], [1480, 476], [1480, 530]], p);
+  BK.setAttribute('transform', `rotate(${-28 * prog(t, A('reacts') + 0.3, 0.4, 'outBack')} 1120 ${Y1})`);
+}});
+</script></body></html>

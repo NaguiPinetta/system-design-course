@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: a trick, replay three bad days against the assistant's own plan. Left: the three days (the model
+// provider slow at the busy hour; ingestion silently stopped on a Friday evening; a tool calling in a loop at one
+// in the morning). Right: a grid asked for each day: which signal shows it first, which alert fires, who wakes.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu;
+// a trick: ask the assistant, against its own plan
+const tr = A('trick.') - 0.6;
+WB.text('a trick:', 100, 60, tr, { size: 58 });
+const as = A('assistant') - 0.4;
+SC.bot(1080, 110, 1.0, as, { w: 6 });
+const op = A('own') - 0.3;
+DRAW.doc(1200, 40, 110, 140, op, { w: 5 });
+WB.arrow(1140, 110, 1190, 110, op + 0.2, 0.15, { w: 4, head: 12 });
+const rp = A('replay') - 0.2;
+WB.text('replay three bad days', 320, 60, rp, { size: 58, cps: 22 });
+WB.line(320, 134, 900, 134, A('days') + 0.2, 0.5, { w: 5, color: mu });
+const CY = [350, 540, 730];
+const lab = (k, s, sub, t0, t1) => { WB.text(s, 320, CY[k] - 52, t0, { size: 46 }); WB.text(sub, 320, CY[k] + 4, t1, { size: 38, color: mu }); };
+// 1 the model provider gets slow at the busy hour
+const mp = A('model') - 0.3;
+DRAW.cloud(170, CY[0], mp, { r: 1.2, w: 6 });
+SC.hourglass(282, CY[0] + 30, 24, A('slow') - 0.3, { w: 4 });
+lab(0, 'provider slow', 'at the busy hour', mp + 0.3, A('busy') - 0.1);
+// 2 ingestion silently stops on a Friday evening
+const ig = A('Ingestion') - 0.3, st = A('stops') - 0.3;
+DRAW.doc(100, CY[1] - 50, 70, 90, ig, { w: 5, lines: 0 });
+WB.arrow(180, CY[1], 220, CY[1], ig + 0.3, 0.15, { w: 4, head: 12 });
+WB.rect(225, CY[1] - 35, 70, 70, ig + 0.4, 0.3, { w: 5 });
+[245, 275].forEach((x, k) => WB.line(x, CY[1] - 18, x, CY[1] + 18, st + k * 0.1, 0.12, { w: 7 }));
+lab(1, 'ingestion stops', 'Friday evening', ig + 0.3, A('Friday') - 0.1);
+// 3 a tool calls the pipeline in a loop at one in the morning
+const tl = A('tool') - 0.3, lp = A('loop') - 0.3, om = A('one', 40) - 0.3;
+SC.loop(150, CY[2], 40, lp, { w: 6 });
+WB.circle(260, CY[2], 38, om, 0.35, { w: 5 });
+WB.line(260, CY[2], 260, CY[2] - 26, om + 0.3, 0.12, { w: 5 }); WB.line(260, CY[2], 276, CY[2] - 20, om + 0.4, 0.12, { w: 5 });
+lab(2, 'tool in a loop', 'one in the morning', tl, om + 0.2);
+// the grid: which signal first, which alert, who wakes
+const fe = A('each') - 0.4, CX = [1130, 1420, 1710], HD = [['first signal?', A('signal') - 0.3], ['which alert?', A('alert') - 0.3], ['who wakes?', A('who') - 0.3]];
+WB.rect(990, 250, 860, 580, fe, 0.6, { w: 6 });
+[445, 635].forEach((y, k) => WB.line(990, y, 1850, y, fe + 0.3 + k * 0.1, 0.3, { w: 4, color: mu }));
+[1275, 1565].forEach((x, k) => WB.line(x, 250, x, 830, fe + 0.4 + k * 0.1, 0.3, { w: 4, color: mu }));
+[0, 1, 2].forEach((k) => WB.arrow(880, CY[k], 980, CY[k], fe + 0.2 + k * 0.15, 0.2, { w: 5, head: 16 }));
+HD.forEach(([s, t0], c) => { WB.text(s, CX[c], 180, t0, { align: 'center', size: 42 });
+  [0, 1, 2].forEach((k) => WB.text('?', CX[c], CY[k] - 46, t0 + 0.3 + k * 0.2, { align: 'center', size: 64, dur: 0.12 })); });
+const wk = A('woken') - 0.2;
+[0, 1, 2].forEach((k) => SC.person(CX[2] + 90, CY[k] + 50, wk + k * 0.15, { s: 0.5, w: 5 }));
+WB.circle(CX[2], 205, 150, wk + 0.3, 0.5, { ry: 44, w: 6, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group(), H_ = MARK.hl;
+H_(90, 270, 800, 540, A('one,', 40) + 0.1, { hold: 0.5, opacity: 0.15, parent: MK });
+H_(995, 255, 270, 570, A('signal') + 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+H_(90, 270, 800, 160, A('hour.') - 0.2, { hold: 0.5, opacity: 0.15, parent: MK });
+H_(90, 460, 800, 160, A('evening.') - 0.2, { hold: 0.5, opacity: 0.15, parent: MK });
+H_(90, 650, 800, 160, A('morning.') - 0.1, { hold: 0.5, opacity: 0.15, parent: MK });
+H_(1575, 255, 270, 570, A('up?') + 0.4, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s03: one works, one waits. The front desk on the left, the back office on the right: the second person
+// keeps a copy of the book, checks the desk every few minutes, and walks out to take over when it stays empty.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu;
+const F = SC.fader();
+// the rooms
+const R = F.group();
+WB.rect(140, 240, 1640, 560, 0.1, 0.9, R.o({ w: 7 }));
+WB.line(1000, 240, 1000, 560, 0.7, 0.3, R.o({ w: 7 }));
+R.text('front desk', 570, 258, 0.5, { align: 'center', size: 44 });
+const bo = A('back');
+R.text('back office', 1390, 258, bo - 0.2, { align: 'center', size: 44 });
+const bgl = SC.glow(1006, 246, 768, 548, R.g); 
+// person A works at the desk (leaves later)
+const PA = F.group(A('empty') - 0.1, 0, 0.8);
+const w0 = A('works');
+SC.person(360, 800, A('one', 0) - 0.2, PA.o({ s: 1.1, w: 7 }));
+PA.text('works', 360, 500, w0, { align: 'center', size: 42, color: mu });
+// person B waits in the back office (moves to the desk later)
+const PB = F.group(); const wB = PB.text('waits', 1300, 500, A('waits.'), { align: 'center', size: 42, color: mu });
+SC.person(1300, 800, A('one', 5) - 0.1, PB.o({ s: 1.1, w: 7 }));
+const D = F.group();
+const dk = WB.rect(440, 680, 420, 120, A('first,') - 0.1, 0.5, D.o({ w: 7 })); dk.setAttribute('fill', 'var(--ground)');
+SC.phone(780, 636, w0 + 0.2, D.o());
+// a small table with the copy of the book
+const tb = WB.rect(1460, 690, 240, 110, A('keeps') - 0.3, 0.4, D.o({ w: 6 })); tb.setAttribute('fill', 'var(--ground)');
+const cp = A('copy');
+SC.book(500, 610, 130, 64, cp - 0.3, D.o({ lines: 2 }));
+SC.book(1515, 616, 130, 64, cp + 0.1, D.o({ lines: 2 }));
+D.text('copy', 1580, 540, cp + 0.4, { align: 'center', size: 40, color: mu });
+// kept up to date: a dashed line and changes travelling along it
+const ud = A('up');
+SC.dashArrow(650, 585, 1500, 585, ud - 0.4, 0.8, D.o({ w: 4, color: mu }));
+const dots = [0, 1, 2].map(() => SC.dot(D.g, 11));
+// checks every few minutes: the clock on the wall, a look towards the desk, a tick
+const ck = A('every');
+WB.circle(1640, 380, 52, A('checks') - 0.2, 0.45, D.o({ w: 6 }));
+const CH = WB.group(); D.g.appendChild(CH);
+WB.line(1640, 380, 1640, 340, A('checks') + 0.2, 0.2, { w: 6, parent: CH }); WB.line(1640, 380, 1668, 380, A('checks') + 0.3, 0.2, { w: 5, parent: D.g });
+const LK = F.group(A('If') - 0.2, 0);
+SC.dashArrow(1250, 660, 900, 660, A('front', 30) - 0.4, 0.6, LK.o({ w: 5 }));
+DRAW.tick(380, 410, A('staffed.') - 0.1, LK.o({ w: 7 }));
+// too long: the desk is empty, the clock runs
+const em = A('empty');
+const E = F.group(A('take') - 0.1, 0);
+WB.circle(360, 648, 34, em + 0.3, 0.35, E.o({ w: 4, color: mu }));
+SC.dashLine(360, 690, 360, 790, em + 0.5, 0.4, E.o({ w: 4, color: mu }));
+E.text('?', 420, 520, em + 0.6, { size: 64, color: mu, dur: 0.2 });
+const tl = A('too');
+WB.circle(1640, 380, 76, tl - 0.1, 0.5, D.o({ w: 6, color: 'var(--accent)', amp: 3 }));
+// they walk out and take over
+const wk = A('walk'), tk = A('take');
+const glowDesk = SC.glow(150, 470, 760, 324, R.g);
+PB.text('takes over', 360, 470, tk + 0.4, { align: 'center', size: 46, cls: 'accent' });
+const ringA = F.group(); SC.rings(780, 636, tk + 1.0, ringA.o({ w: 5 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  bgl.style.opacity = 0.18 * prog(t, bo - 0.3, 0.5) * (1 - prog(t, A('checks') - 0.2, 0.6));
+  glowDesk.style.opacity = 0.2 * prog(t, tk, 0.6);
+  // changes copied across, staggered
+  dots.forEach((d, i) => { const p = prog(t, ud - 0.1 + i * 0.6, 1.2, 'inOutQuad');
+    d.setAttribute('cx', 650 + 840 * p); d.setAttribute('cy', 585); d.style.opacity = p > 0 && p < 1 ? 1 : 0; });
+  // the minute hand turns (every few minutes, then a long wait)
+  const a = 360 * (prog(t, ck, 1.6, 'inOutCubic') + prog(t, A('staffed.') + 0.2, 1.2, 'inOutCubic') + 2 * prog(t, em, 2.0, 'inOutCubic'));
+  CH.setAttribute('transform', `rotate(${a.toFixed(1)} 1640 380)`);
+  // B walks out to the desk; the "waits" label leaves first
+  const p = prog(t, wk - 0.1, 1.5, 'inOutCubic'), dx = -940 * p, bob = -Math.abs(Math.sin(p * Math.PI * 5)) * 12;
+  PB.g.setAttribute('transform', `translate(${dx.toFixed(1)} ${bob.toFixed(1)})`);
+  wB.style.translate = `${dx.toFixed(1)}px 0px`; wB.style.opacity = 1 - prog(t, wk - 0.4, 0.4);
+}});
+</script></body></html>

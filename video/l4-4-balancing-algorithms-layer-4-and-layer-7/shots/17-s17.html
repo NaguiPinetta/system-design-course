@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu; MARK.T = T;
+// Scene s17: a layer seven load balancer opens the envelope and reads the letter: routes app and question requests
+// to different services, uses cookies, retries a failed request on another copy, limits each user. It is the reverse
+// proxy from the last lesson; the cost is more work per request.
+WB.text('layer 7 load balancer', 80, 50, 0.3, { size: 64 });
+// the open envelope with the letter out
+const op = A('opens'), rd = A('reads');
+SC.envelope(110, 360, 320, 180, 0.6, { w: 6, open: true });
+WB.rect(160, 220, 220, 230, op - 0.1, 0.4, { w: 5 });
+[0, 1, 2, 3].forEach((k) => WB.line(190, 260 + k * 34, k === 3 ? 290 : 350, 260 + k * 34, rd - 0.2 + k * 0.12, 0.2, { w: 4, color: mu }));
+SC.lens(330, 330, 44, rd + 0.2, { w: 6 });
+// the balancer
+WB.rect(640, 330, 220, 120, 0.8, 0.45, { w: 7 });
+WB.text('layer 7', 750, 462, 1.1, { align: 'center', size: 42 });
+WB.arrow(440, 390, 630, 390, 1.0, 0.35, { w: 5, head: 18, color: mu });
+// two services
+const ap = A('app'), qs = A('question');
+DRAW.box(1220, 160, 300, 100, 'app', ap - 0.3, { w: 6, size: 44 });
+WB.arrow(870, 360, 1210, 215, ap, 0.4, { w: 5, head: 18 });
+WB.text('questions', 1370, 330, qs - 0.1, { align: 'center', size: 44 });
+WB.rect(1220, 390, 300, 90, qs - 0.3, 0.4, { w: 6 }); WB.rect(1220, 510, 300, 90, qs - 0.1, 0.4, { w: 6 });
+WB.arrow(870, 410, 1210, 435, qs + 0.2, 0.4, { w: 5, head: 18 });
+WB.text('different services', 1690, 220, A('different') - 0.1, { align: 'center', size: 40, color: mu });
+// cookies
+const ck = A('cookies');
+SC.cookie(700, 270, 30, ck - 0.3, { w: 5 }); DRAW.tick(744, 268, ck + 0.2, { w: 6 });
+// retry on another copy
+const rt = A('retry');
+DRAW.cross(1370, 435, 26, A('failed') - 0.1, { w: 8 });
+WB.path('M1530 440 C1620 450 1620 545 1530 555', rt - 0.1, 0.5, { w: 6, color: 'var(--accent)' });
+WB.poly([[1546, 538], [1528, 556], [1552, 566]], rt + 0.35, 0.15, { w: 6, color: 'var(--accent)', amp: 0.3 });
+WB.text('retry', 1690, 470, rt + 0.1, { align: 'center', size: 44 });
+// limit each user
+const lm = A('limit');
+SC.person(160, 850, lm - 0.4, { s: 0.7 });
+const nd = DRAW.gauge(330, 820, 70, lm - 0.1, { w: 6 });
+WB.text('limit per user', 330, 834, lm + 0.4, { align: 'center', size: 40 });
+// the reverse proxy from the last lesson
+const rp = A('reverse');
+WB.text('= reverse proxy', 750, 530, rp - 0.1, { align: 'center', size: 48 });
+// the cost: more work per request (an hourglass on the balancer)
+const co = A('cost');
+WB.poly([[960, 640], [1060, 640], [1010, 700], [1060, 760], [960, 760], [1010, 700], [960, 640]], co - 0.2, 0.6, { w: 6, amp: 0.6 });
+WB.text('more work per request', 1120, 674, A('work') - 0.2, { size: 48 });
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['services',null,1210,150,320,460],['request',null,1210,380,320,110],['doing',null,620,320,240,140],['last',null,620,520,260,70],['layer',1,70,40,700,100],['opens',null,100,200,340,350],['reads',null,150,210,240,250],['letter',null,150,210,240,250],['send',null,630,320,240,140],['app',null,1210,150,320,120],['question',null,1210,380,320,230],['different',null,1560,200,280,70],['use',null,670,230,120,80],['cookies',null,670,230,120,80],['retry',null,1520,430,140,140],['failed',null,1210,380,320,110],['another',null,1210,500,320,110],['limit',null,110,690,320,180],['user',null,110,690,320,180],['reverse',null,620,520,260,70],['proxy',null,620,520,260,70],['lesson',null,620,320,240,140],['load',49,620,320,240,140],['cost',null,940,620,140,160],['work',null,940,620,700,160],['per',null,1100,660,560,80]]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.marksRender(t, T);
+  nd.setAttribute('transform', `rotate(${(30 + 60 * prog(t, lm + 0.6, 0.8)).toFixed(1)} 330 820)`);
+}});
+
+</script></body></html>

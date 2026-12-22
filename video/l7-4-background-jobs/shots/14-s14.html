@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: two more things to watch: a long job (a bar with checkpoint flags, s15) and runs that overlap
+// (two overlapping bars, s16).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, SC.from('s14', f));
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu;
+SC.eye(960, 200, 1.4, 0.2, { w: 7 });
+DRAW.title('two more things', A('more') - 0.4, { y: 300, size: 60, cps: 30 });
+// long jobs
+const th = A('things');
+const fill = SC.bar(220, 560, 640, 80, th - 0.3, { w: 6 });
+[360, 500, 640].forEach((x, k) => SC.flag(x, 560, 0.8, th + 0.1 + k * 0.15, { w: 5 }));
+WB.text('long jobs', 540, 680, th + 0.2, { align: 'center', size: 48 });
+// overlapping runs
+const wa = A('watch.');
+SC.runBar(1060, 1560, 520, 60, wa - 0.4, 0.4, {});
+SC.runBar(1360, 1760, 600, 60, wa - 0.1, 0.4, {});
+WB.text('overlapping runs', 1410, 680, wa + 0.2, { align: 'center', size: 48 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  fill(t, prog(t, th, T - th - 0.2, 'linear') * 0.85);
+}});
+</script></body></html>

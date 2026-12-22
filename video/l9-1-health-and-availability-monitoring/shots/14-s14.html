@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14 (cut from s13): the SLO card lights up; below it, a target hit at 99.5%, a proposal the team agrees
+// (three people, ticks), and a stone tablet ("law of nature") crossed out.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage'));
+const T = NARR.words('s14').duration, mu = SC.mu, F = SC.fader();
+const G = SC.slBoard({ box: [0, 0.05, 0.1], txt: [0.05, 0.1, 0.15], ic: [0.1, 0.15, 0.2] }, F, 0.3);
+G[1].keys[0] = [-1, 0.3, 0.01]; G[2].keys[0] = [-1, 0.3, 0.01];
+// s13's details, already there, leave
+WB.seed(13);
+const OLD = F.group(0.15, 0, 0.5);
+const t1 = SC.glow(SC.CARD.x[0] + 4, SC.CARD.y + 4, SC.CARD.w - 8, SC.CARD.h - 8, OLD.g); t1.style.opacity = 0.35;
+SC.dashArrow(460, 380, 460, 450, -2, 0.3, OLD.o({ w: 4, color: mu }));
+OLD.k(WB.text('measurement', 460, 456, -2, { align: 'center', size: 52 }));
+WB.line(330, 680, 950, 680, -2, 0.4, OLD.o({ w: 7 }));
+OLD.k(WB.text('all questions', 640, 694, -2, { align: 'center', size: 50 }));
+OLD.k(WB.text('answered without an error', 640, 594, -2, { align: 'center', size: 50 }));
+WB.rect(1210, 470, 376, 330, -2, 0.5, OLD.o({ w: 6 })); WB.line(1210, 540, 1586, 540, -2, 0.25, OLD.o({ w: 5 }));
+[1300, 1496].forEach((x) => WB.line(x, 450, x, 490, -2, 0.12, OLD.o({ w: 6 })));
+for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) WB.circle(1258 + c * 56, 579 + r * 46, 9, -2, 0.08, OLD.o({ w: 5 }));
+OLD.k(WB.text('thirty days', 1398, 810, -2, { align: 'center', size: 46 }));
+WB.seed(14);
+// the SLO card lights, the SLI card dims
+const so = A('S');
+G[0].then(so - 0.2, 0.3); G[1].then(so - 0.2, 1);
+const tint = SC.glow(SC.CARD.x[1] + 4, SC.CARD.y + 4, SC.CARD.w - 8, SC.CARD.h - 8);
+// your target for it: a big target with an arrow in it
+const tg = A('target');
+SC.target(400, 610, 130, tg - 0.4, { w: 7 });
+WB.arrow(640, 450, 418, 600, tg + 0.2, 0.35, { w: 7, head: 26 });
+WB.line(640, 450, 680, 410, tg + 0.5, 0.1, { w: 6 }); WB.line(640, 450, 690, 450, tg + 0.55, 0.1, { w: 6 });
+WB.text('target', 400, 760, tg, { align: 'center', size: 48 });
+// say, 99.5%
+const nn = A('ninety-nine');
+WB.text('99.5%', 900, 470, nn - 0.1, { align: 'center', size: 110, cls: 'accent', cps: 6 });
+// a proposal the team agrees
+const pr = A('proposal'), tm = A('team'), ag = A('agrees.');
+SC.dashRect(740, 640, 320, 90, pr - 0.3, 0.6, { w: 4, color: mu });
+WB.text('proposal', 900, 652, pr, { align: 'center', size: 48 });
+[1190, 1290, 1390].forEach((x, k) => { DRAW.person(x, 860, tm - 0.3 + k * 0.15, { s: 0.75, w: 6 }); SC.tick(x - 20, 660, ag - 0.1 + k * 0.15, { w: 6, s: 0.8 }); });
+// not a law of nature: a stone tablet, crossed out
+const lw = A('law'), na = A('nature.');
+WB.path('M1560 820 L1560 560 A80 80 0 0 1 1720 560 L1720 820 Z', lw - 0.5, 0.6, { w: 6 });
+[0, 1, 2, 3].forEach((k) => WB.line(1590, 590 + k * 50, 1690, 590 + k * 50, lw - 0.1 + k * 0.08, 0.12, { w: 4, color: mu }));
+WB.text('law of nature', 1640, 830, lw + 0.1, { align: 'center', size: 38, color: mu });
+SC.cross(1640, 680, 90, na - 0.1, { w: 9 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(596, 392, 608, 285, A('percent.') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1475, 353, 329, 527, na + 0.5, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  tint.style.opacity = 0.35 * prog(t, so - 0.1, 0.4);
+}});
+</script></body></html>

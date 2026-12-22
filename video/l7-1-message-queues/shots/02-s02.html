@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (cut from s01): the same kitchen. The waiter never walks to the stove to wait (dashed trip, clock,
+// crossed out); the cook never runs to the dining room to ask (dashed trip, "?", crossed out). The rail sits
+// between them: on a quiet night it holds one ticket; a coach party fills it, and the cooks work through it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(102);
+const T = NARR.words('s02').duration, mu = SC.mu, K = SC.K, ac = 'var(--accent)';
+const F = SC.fader();
+const kb = SC.kitchen(F, { rail: 0, railLabel: 0.15, room: 0.05, stove: 0.1, cooks: 0.1, waiter: 0.05 }, { d: 0.35 });
+const WX = K.waiter[0] - 110;   // the waiter stands by the tables (end of s01)
+// ---- the waiter never waits at the stove
+const G1 = F.group(A('A', 11) - 0.2);
+const st = A('stands');
+SC.dashArc(WX + 40, 640, 1650, 600, -920, st - 0.2, 0.9, G1.o({ w: 5 }));
+const wt = A('waiting');
+const hand1 = SC.clock(1745, 330, 52, wt - 0.2, G1.o({ w: 6 }));
+WB.line(1665, 330, 1565, 330, wt + 0.3, 0.2, G1.o({ w: 4, color: mu })); WB.line(1670, 300, 1590, 280, wt + 0.4, 0.2, G1.o({ w: 4, color: mu }));
+const di = A('dish.');
+DRAW.cross(1010, 172, 38, di - 0.3, G1.o({ color: ac }));
+// ---- the cook never runs into the dining room
+const G2 = F.group(A('The', 23) - 0.3);
+const ru = A('runs');
+SC.dashArc(1390, 640, 300, 668, -920, ru - 0.2, 0.9, G2.o({ w: 5 }));
+const as = A('asking');
+SC.bubble(70, 300, 170, 120, as - 0.2, G2.o({ w: 5 }));
+G2.text('?', 155, 310, as + 0.2, { align: 'center', size: 80, dur: 0.2 });
+DRAW.cross(910, 172, 38, A('make.') - 0.3, G2.o({ color: ac }));
+// ---- the rail sits between them
+const G3 = F.group(A('coach') - 0.4);
+const bt = A('between');
+WB.arrow(WX + 110, 700, 590, 500, bt - 0.2, 0.4, G3.o({ w: 5, head: 18 }));
+WB.arrow(1330, 500, 1340, 650, bt + 0.2, 0.4, G3.o({ w: 5, head: 18 }));
+// quiet night: a moon
+const qn = A('quiet');
+WB.path('M250 170 A70 70 0 1 0 330 290 A56 56 0 1 1 250 170', qn - 0.1, 0.6, G3.o({ w: 6 }));
+G3.text('quiet', 260, 340, A('night') - 0.1, { align: 'center', size: 40, color: mu });
+// coach party: a crowd walks in
+const G4 = F.group(Infinity);
+const cp = A('coach');
+[0, 1, 2, 3, 4, 5].forEach((k) => SC.person(60 + k * 58, 430, cp - 0.2 + k * 0.12, G4.o({ s: 0.55, w: 5 })));
+G4.text('coach party', 210, 240, A('party') - 0.1, { align: 'center', size: 40, color: mu });
+// tickets: one hangs; it goes on the quiet night; the crowd fills the rail; the cooks work through it
+const TK = WB.group(), tk = [];
+const fill0 = A('fills') - 0.6;
+const msgs = [{ arr: -5, leave: Infinity }];
+for (let k = 0; k < 5; k++) msgs.push({ arr: fill0 + k * 0.35 + 0.5, leave: Infinity });
+const lv = [A('cooks', 40) - 0.2, A('work', 40) + 0.3, A('it.', 49) + 0.2, A('it.', 49) + 1.0];
+lv.forEach((t0, k) => (msgs[k].leave = t0));
+msgs.forEach(() => tk.push(SC.ticket(TK)));
+const qs = SC.qsim(msgs, { cy: SC.railY, entry: 560, dIn: 0.6 });
+const hand = [WX + 90, 700], COOK = K.cooks.map(([x, y]) => [x - 80, y - 130]), POT = [1745, 590];
+MARK.T = T; const MK = WB.group();
+MARK.hl(560, 340, 800, 200, A('rail', 23) - 0.1, { hold: 1.2, parent: MK });
+MARK.hl(560, 340, 800, 200, A('empty.') - 0.1, { hold: 0.8, parent: MK });
+MARK.hl(560, 340, 800, 200, A('up,') - 0.1, { hold: 0.8, parent: MK });
+const ghost = WB.group(); ghost.style.opacity = 0;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  SC.shift(kb.W, -110, 0);
+  SC.spin(hand1, 1745, 330, 200 * Math.max(0, t - wt));
+  tk.forEach((g, i) => {
+    const m = msgs[i], q = qs(i, t);
+    if (t < m.arr) {   // flying from the waiter's hand to the rail
+      if (t < m.arr - 0.5) return SC.place(g, 0, 0, 0);
+      const p = prog(t, m.arr - 0.5, 0.5, 'inOutCubic'), [x, y] = SC.arcAt(hand[0], hand[1], 560, SC.railY, -200, p);
+      return SC.place(g, x, y, Math.min(1, p * 4), 0.8 + 0.2 * p);
+    }
+    if (!q.out) return SC.place(g, q.x, q.y, i === 0 ? 1 : q.op);
+    const c = COOK[i % 2], p = prog(t, m.leave, 0.6, 'inOutCubic'), p2 = prog(t, m.leave + 0.8, 0.5, 'inOutCubic');
+    SC.place(g, q.x + (c[0] - q.x) * p + (POT[0] - c[0]) * p2, q.y + (c[1] - q.y) * p + (POT[1] - c[1]) * p2, 1 - p2, 1 - 0.3 * p - 0.4 * p2);
+  });
+}});
+</script></body></html>

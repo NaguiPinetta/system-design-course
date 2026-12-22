@@ -1,0 +1,106 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the definition (do it twice = do it once: same result box), then four examples in a 2 x 2 grid,
+// idempotent on the left, not on the right: set status (stays "indexed"), add one to a count (tally grows),
+// save chunk as 42-3 (one slot, written twice, still one), add a new row (two identical rows).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu;
+const F = SC.fader();
+// ---- phase A: the definition
+const fadeA = A('“Set') - 0.6;
+const PA = F.group(fadeA, 0);
+SC.gear(960, 250, 70, 0.3, PA.o({ w: 6 }));
+PA.text('idempotent', 960, 60, A('idempotent', 0) - 0.3, { align: 'center', size: 72, cps: 22 });
+const tw = A('twice', 0);
+PA.text('twice', 470, 330, tw - 0.3, { align: 'center', size: 56 });
+WB.arrow(880, 290, 640, 380, A('doing', 0) - 0.1, 0.4, PA.o({ w: 5 }));
+[430, 510].forEach((x, k) => WB.arrow(x, 420, x, 510, tw + k * 0.35, 0.3, PA.o({ w: 6, head: 22 })));
+const RES = (x, t0) => { WB.rect(x, 530, 320, 220, t0, 0.5, PA.o({ w: 6 })); DRAW.doc(x + 110, 570, 100, 140, t0 + 0.3, PA.o({ w: 5 }));
+  WB.fill(x + 6, 536, 308, 208, t0 + 0.5, 0.4, 'var(--tint)', { opacity: 0.3, parent: PA.g }); };
+RES(310, tw + 0.5);
+const se = A('same', 0);
+RES(1290, se + 0.1);
+[615, 670].forEach((y, k) => WB.line(890, y, 1030, y, se - 0.15 + k * 0.15, 0.2, PA.o({ w: 10, color: 'var(--accent)' })));
+PA.text('once', 1450, 330, A('once.') - 0.3, { align: 'center', size: 56 });
+WB.arrow(1040, 290, 1280, 380, A('as', 10) - 0.1, 0.4, PA.o({ w: 5 }));
+WB.arrow(1450, 420, 1450, 510, A('once.') + 0.1, 0.3, PA.o({ w: 6, head: 22 }));
+// ---- phase B: four examples
+const PB = F.group();
+const st = A('“Set');
+SC.dashLine(950, 150, 950, 860, st - 0.4, 0.6, PB.o({ w: 4, color: mu }));
+SC.dashLine(90, 505, 1830, 505, st - 0.2, 0.6, PB.o({ w: 4, color: mu }));
+const verdict = (x, ok, t0, label) => { if (ok) DRAW.tick(x, 92, t0, PB.o({ w: 7 })); else DRAW.cross(x + 20, 90, 22, t0, PB.o({ w: 7 }));
+  PB.text(label, x + 66, 60, t0 + 0.1, { size: 56 }); };
+// cell 1: set status
+PB.text('set status', 120, 160, st - 0.1, { size: 48 });
+DRAW.doc(130, 250, 110, 150, st + 0.2, PB.o({ w: 5 }));
+const S1 = [300, 270, 440, 100];
+WB.rect(...S1, A('status') - 0.2, 0.4, PB.o({ w: 6 }));
+const g1 = SC.glow(S1[0] + 5, S1[1] + 5, S1[2] - 10, S1[3] - 10, PB.g);
+PB.text('indexed', S1[0] + S1[2] / 2, S1[1] + 20, A('indexed”:', 0) - 0.1, { align: 'center', size: 48 });
+const set2 = A('idempotent.', 10) - 0.5;
+SC.again(820, 320, 36, set2 - 0.3, PB.o({ w: 5 }));
+verdict(360, true, A('idempotent.', 10) - 0.1, 'idempotent');
+// cell 2: add one to the count
+const ad = A('“Add', 0);
+PB.text('add one to count', 1040, 160, ad - 0.1, { size: 48 });
+const S2 = [1040, 270, 600, 110];
+WB.rect(...S2, ad + 0.1, 0.4, PB.o({ w: 6 }));
+const tal = [ad + 0.4, ad + 0.5, ad + 0.6, A('one') + 0.1, A('documents”:') + 0.1];
+SC.tally(1100, 290, 70, tal, PB.o({ w: 5 }));
+SC.again(1720, 325, 36, A('documents”:') - 0.4, PB.o({ w: 5 }));
+const g2 = SC.glow(S2[0] + 5, S2[1] + 5, S2[2] - 10, S2[3] - 10, PB.g);
+verdict(1320, false, A('not.', 0) - 0.1, 'not');
+// cell 3: save chunk under the name 42-3
+const sv = A('“Save');
+PB.text('save chunk', 120, 530, sv - 0.1, { size: 48 });
+const SL = [[160, 680], [380, 680], [600, 680]];
+SL.forEach(([x, y], k) => WB.rect(x, y, 200, 110, A('document', 10) - 0.2 + k * 0.15, 0.35, PB.o({ w: k === 2 ? 6 : 4, color: k === 2 ? 'var(--ink)' : mu })));
+PB.text('42-3', 700, 615, A('forty-two', 39) - 0.1, { align: 'center', size: 48 });
+const g3 = SC.glow(605, 685, 190, 100, PB.g);
+const CK3 = [SC.chunk(PB.g, 1.4), SC.chunk(PB.g, 1.4)];
+const sv1 = A('three', 40) + 0.1, sv2 = sv1 + 0.7;
+SC.again(860, 735, 34, sv2 - 0.2, PB.o({ w: 5 }));
+// cell 4: add chunk three as a new row
+const a4 = A('“Add', 30);
+PB.text('add new row', 1040, 530, a4 - 0.1, { size: 48 });
+const RX = 1080, RW = 620, RH = 62, RY = [600, 662, 724, 786];
+WB.rect(RX, 600, RW, 124, a4 + 0.1, 0.45, PB.o({ w: 5 }));
+WB.line(RX, 662, RX + RW, 662, a4 + 0.4, 0.25, PB.o({ w: 4, color: mu }));
+const rowTok = (mark) => SC.chunk(PB.g, 1.0, { mark });
+const R0 = [rowTok('circle'), rowTok('tri')];
+const nr1 = A('row”:'), nr2 = A('twice,', 40) - 0.1;
+const NEWR = [rowTok('square'), rowTok('square')];
+WB.rect(RX, 724, RW, 62, nr1 - 0.1, 0.3, PB.o({ w: 5 }));
+WB.rect(RX, 786, RW, 62, nr2 - 0.1, 0.3, PB.o({ w: 5 }));
+const sp = A('same', 40);
+WB.rect(RX - 14, 714, RW + 28, 144, sp - 0.1, 0.5, PB.o({ w: 6, color: 'var(--accent)', amp: 1.5 }));
+PB.text('same passage twice', 1650, 536, sp + 0.3, { align: 'center', size: 38, color: mu });
+const g4 = SC.glow(RX + 4, 728, RW - 8, 116, PB.g);
+// a tick or a cross beside each example's title, on its verdict
+DRAW.tick(380, 185, A('idempotent.', 10) + 0.2, PB.o({ w: 6 }));
+DRAW.cross(1450, 190, 18, A('not.', 0) + 0.2, PB.o({ w: 6 }));
+DRAW.tick(380, 555, A('idempotent.', 40) - 0.1, PB.o({ w: 6 }));
+DRAW.cross(1330, 560, 18, A('not.', 40) - 0.1, PB.o({ w: 6 }));
+MARK.T = T;
+MARK.hl(600, 680, 200, 110, A('twice.', 60) + 0.6, { hold: 1.0, parent: PB.g });
+// hold fixes (real voice): short tints on what the voice names; MK is the last group so tints sit on top
+const MK = WB.group(); const H = (x, y, w, h, t) => MARK.hl(x, y, w, h, t, { hold: 0.6, parent: MK });
+H(700, 40, 520, 300, A('idempotent', 0));   // the word and its gear
+H(760, 150, 400, 320, A('when', 0));   // when doing it twice
+H(140, 600, 700, 220, A('three', 40) + 0.65);   // the 42-3 slot, written twice (pause)
+H(100, 510, 800, 160, A('three', 40) + 1.85);   // save chunk: idempotent
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // cell 1: the field is set twice; it flashes, the value stays
+  g1.style.opacity = 0.5 * SC.flash(t, [A('indexed”:', 0) + 0.1, set2 + 0.2], 0.5);
+  g2.style.opacity = 0.4 * SC.flash(t, [A('one') + 0.1, A('documents”:') + 0.1], 0.5);
+  // cell 3: the chunk is written twice into the same slot
+  CK3.forEach((g, k) => { const t0 = k ? sv2 : sv1; const p = SC.fly(g, t, t0, 0.45, [700, 540], [700, 735], { tEnd: k ? T + 1 : sv2 + 0.4 }); });
+  g3.style.opacity = 0.45 * SC.flash(t, [sv1 + 0.45, sv2 + 0.45], 0.6);
+  // cell 4: two rows already there, then the same new row twice
+  R0.forEach((g, k) => SC.place(g, RX + 70, RY[k] + RH / 2, prog(t, a4 + 0.4 + k * 0.15, 0.3)));
+  NEWR.forEach((g, k) => SC.fly(g, t, k ? nr2 : nr1, 0.5, [RX + 70, RY[2 + k] - 150], [RX + 70, RY[2 + k] + RH / 2], {}));
+  g4.style.opacity = 0.35 * prog(t, sp, 0.4);
+}});
+</script></body></html>

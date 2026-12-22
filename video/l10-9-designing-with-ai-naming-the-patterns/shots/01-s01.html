@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: pattern names are useful. A laptop asks a "work" box for something, then keeps asking a "status" box
+// "done?" (a dot goes back and forth): that whole picture is one name tag, "asynchronous request-reply". A long
+// paragraph (a page of lines) shrinks to that tag; a person who knows the pattern also knows its cost (price tag).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = L.mu, F = S9.fader(), G = F.group();
+DRAW.title('pattern names', 0.2, { size: 60, y: 40, cps: 16 });
+// ---- the picture: laptop, status, work
+const st = A('status') - 0.4;
+DRAW.laptop(150, 220, 200, 130, st - 0.4, { w: 6 });
+DRAW.box(800, 230, 240, 110, 'status', st, { w: 6 });
+DRAW.box(1420, 230, 240, 110, 'work', A('follows') - 0.2, { w: 6 });
+S9.arc(360, 236, 1412, 250, -120, A('follows'), 0.5, { w: 5 });
+const as = A('asynchronous') - 0.2;
+WB.arrow(366, 286, 790, 286, as, 0.3, { w: 5, head: 16 });
+WB.arrow(790, 318, 366, 318, as + 0.3, 0.3, { w: 5, head: 16 });
+WB.text('done?', 578, 334, as + 0.4, { align: 'center', size: 40, color: mu });
+const dotG = WB.group(), dt = S9.dot(dotG, 13, 'var(--accent)');
+// ---- the name tag
+const tg = A('request-reply') - 0.5;
+const tagEl = L.nameTag(G, 'asynchronous request-reply', 650, 450, A('asynchronous') + 0.4, { size: 46, w: 640, color: 'var(--accent)', lw: 6 });
+// ---- five words vs a paragraph
+const fw = A('Five') - 0.2;
+WB.text('five words', 990, 560, fw, { align: 'center', size: 40, color: mu });
+const pg = A('paragraph.') - 0.6;
+DRAW.doc(150, 560, 330, 300, pg, { w: 6, lines: 0 });
+for (let k = 0; k < 8; k++) WB.line(180, 620 + k * 28, 180 + (k % 3 === 2 ? 170 : 250), 620 + k * 28, pg + 0.3 + k * 0.08, 0.12, { w: 4, color: mu });
+WB.text('a paragraph', 315, 500, pg + 0.2, { align: 'center', size: 40, color: mu });
+WB.arrow(500, 680, 700, 540, A('paragraph.') + 0.2, 0.35, { w: 5, head: 18 });
+// ---- anyone who knows the pattern knows its cost
+const an = A('anyone') - 0.2;
+DRAW.person(1700, 860, an, { s: 0.95, w: 6 });
+S9.dashLine(1690, 686, 1610, 548, A('knows') - 0.1, 0.4, { w: 4, color: mu, dash: 14, gap: 10 });
+const co = A('costs.') - 0.5;
+WB.line(1290, 520, 1330, 610, co, 0.2, { w: 4 });
+WB.poly([[1300, 640], [1340, 610], [1480, 610], [1480, 700], [1340, 700], [1300, 670]], co + 0.15, 0.4, { w: 6, closed: true, amp: 0.8 });
+SC.coin(1410, 655, 30, co + 0.4, { w: 5 });
+WB.text('cost', 1390, 712, co + 0.5, { align: 'center', size: 40 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(140, 210, 1540, 180, A('request-reply') + 0.9, { hold: 0.6, opacity: 0.12, parent: MK });
+MARK.hl(1280, 590, 580, 280, A('costs.') + 0.4, { hold: 0.7, opacity: 0.3, parent: MK });
+MARK.hl(640, 440, 660, 90, T - 1.9, { hold: 0.6, opacity: 0.3, parent: MK });
+const p0 = as + 0.5, p1 = A('anyone') - 0.3;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // the "done?" dot: back and forth while the client keeps asking
+  const u = Math.max(0, t - p0), ph = (u / 1.6) % 1, x = ph < 0.5 ? 380 + 400 * (ph * 2) : 780 - 400 * ((ph - 0.5) * 2), y = ph < 0.5 ? 286 : 318;
+  SC.place(dt, x, y, t < p0 ? 0 : 1 - prog(t, p1, 0.4));
+}});
+</script></body></html>

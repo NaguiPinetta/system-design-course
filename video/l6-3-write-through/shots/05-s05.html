@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: write-through. The board: app, cache (the desk), database (the shelves). The new card goes app ->
+// cache -> database, both get the new value (tinted), a tick on each, and only then "OK" comes back to the app.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, SC.from('s05', f));
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu, B = SC.TB;
+MARK.T = T;
+WB.text('write-through', 960, 40, A("That's") - 0.2, { align: 'center', size: 72, cps: 16 });
+WB.line(730, 132, 1190, 132, A('write-through.') + 0.5, 0.5, { w: 6, color: mu });
+const ev = A('Every');
+SC.board({ app: ev - 0.4 }, {});
+SC.board({ cache: A('cache') - 0.4 }, { sub: true });
+SC.board({ db: A('database') - 0.5 }, { sub: true });
+// the write travels: app -> cache -> database
+const g0 = A('goes') - 0.2, g1 = A('cache') + 0.3, g2 = A('and', 0) + 0.1, g3 = A('database') + 0.4;
+WB.arrow(...B.a1, g0 - 0.1, 0.5, { w: 6, head: 20 });
+WB.arrow(...B.a2, g2 - 0.1, 0.5, { w: 6, head: 20 });
+SC.tint(B.cc, g1); SC.tint(B.dc, g3);
+const G = WB.group(), tok = SC.cardTok(G, 100, 64, true);
+// together
+const tg = A('together,');
+WB.fill(740, 200, 1040, 380, tg - 0.2, 0.6, 'var(--tint)', { opacity: 0.12 });
+WB.text('together', 1290, 236, tg - 0.1, { align: 'center', size: 44, color: mu });
+// confirmed only when both have it: ticks, then OK back to the app
+const cf = A('confirmed');
+SC.tick(1100, 300, A('both') - 0.1); SC.tick(1735, 300, A('have') - 0.1);
+const OK = [1540, 680, 330, 600, 190];
+SC.arc(...OK, cf - 0.1, 0.9, { w: 6, color: 'var(--accent)', dash: true });
+WB.text('OK', 930, 770, cf + 0.4, { align: 'center', size: 56, cls: 'accent' });
+MARK.hl(760, 290, 340, 220, A('both') - 0.2, { hold: 0.8, opacity: 0.3 });
+MARK.hl(1480, 280, 270, 230, A('have') - 0.1, { hold: 0.8, opacity: 0.3 });
+MARK.hl(780, 740, 300, 110, A('it.') + 0.3, { hold: 0.9, opacity: 0.4 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  if (t >= g0 && t < g2) SC.travel(tok, t, g0, g1, B.appC, B.ccC);
+  else if (t >= g2 && t < g3 + 0.25) { SC.travel(tok, t, g2, g3, B.ccC, B.dcC); tok.style.opacity = 1 - prog(t, g3, 0.25); }
+  else tok.style.opacity = 0;
+}});
+</script></body></html>

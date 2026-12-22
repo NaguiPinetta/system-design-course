@@ -1,0 +1,556 @@
+1
+00:00:00,600 --> 00:00:02,640
+Back to the bank from the last lesson.
+
+2
+00:00:03,451 --> 00:00:05,571
+The person at the entrance needs a
+
+3
+00:00:05,371 --> 00:00:07,091
+rule for sending customers to windows.
+
+4
+00:00:09,367 --> 00:00:11,527
+“Next window in turn” is simple.
+
+5
+00:00:12,381 --> 00:00:14,841
+“The window with the shortest line” is smarter.
+
+6
+00:00:15,715 --> 00:00:17,975
+“Always the same window for the same customer,
+
+7
+00:00:18,115 --> 00:00:19,995
+because that cashier knows your
+
+8
+00:00:19,795 --> 00:00:21,535
+file” is something else again.
+
+9
+00:00:22,310 --> 00:00:23,810
+Each rule works well sometimes,
+
+10
+00:00:23,610 --> 00:00:25,430
+and badly other times.
+
+11
+00:00:26,306 --> 00:00:28,606
+Load balancers use exactly these rules.
+
+12
+00:00:29,006 --> 00:00:30,006
+They just have names.
+
+13
+00:00:31,633 --> 00:00:33,353
+The first is round robin.
+
+14
+00:00:34,186 --> 00:00:36,566
+Send each request to the next copy in turn.
+
+15
+00:00:37,733 --> 00:00:40,149
+One, two, three, four, then back to one.
+
+16
+00:00:40,848 --> 00:00:41,488
+It's simple.
+
+17
+00:00:41,888 --> 00:00:42,848
+It's fair by count.
+
+18
+00:00:43,724 --> 00:00:46,064
+It needs no information at all.
+
+19
+00:00:47,467 --> 00:00:48,147
+Its weakness?
+
+20
+00:00:48,647 --> 00:00:50,207
+It counts requests, not work.
+
+21
+00:00:51,065 --> 00:00:52,465
+If some requests take ten
+
+22
+00:00:52,265 --> 00:00:53,545
+times longer than others,
+
+23
+00:00:53,805 --> 00:00:56,185
+one copy can draw a few slow ones in a row.
+
+24
+00:00:57,191 --> 00:00:58,291
+It builds a queue,
+
+25
+00:00:58,091 --> 00:00:59,811
+while its neighbours sit idle.
+
+26
+00:01:01,300 --> 00:01:03,280
+Weighted round robin is the same idea,
+
+27
+00:01:03,480 --> 00:01:05,160
+but bigger copies get more turns.
+
+28
+00:01:06,157 --> 00:01:08,557
+If one copy has twice the capacity,
+
+29
+00:01:08,797 --> 00:01:10,317
+it gets two requests for
+
+30
+00:01:10,117 --> 00:01:11,337
+every one the other gets.
+
+31
+00:01:12,900 --> 00:01:14,800
+Next, least connections.
+
+32
+00:01:15,060 --> 00:01:17,280
+Send each request to the copy with the
+
+33
+00:01:17,080 --> 00:01:19,460
+fewest requests in progress right now.
+
+34
+00:01:20,245 --> 00:01:21,385
+This one adapts.
+
+35
+00:01:21,565 --> 00:01:23,105
+A copy that's busy with a slow
+
+36
+00:01:22,905 --> 00:01:24,805
+request gets fewer new ones.
+
+37
+00:01:25,648 --> 00:01:27,328
+For traffic where some requests
+
+38
+00:01:27,128 --> 00:01:28,788
+are much heavier than others,
+
+39
+00:01:29,048 --> 00:01:31,148
+it usually does better than round robin.
+
+40
+00:01:32,533 --> 00:01:33,713
+Then there's hashing.
+
+41
+00:01:33,913 --> 00:01:35,233
+Take something about the request,
+
+42
+00:01:35,393 --> 00:01:36,413
+like the user's ID,
+
+43
+00:01:36,493 --> 00:01:37,533
+turn it into a number,
+
+44
+00:01:37,653 --> 00:01:39,013
+and use that to pick a copy.
+
+45
+00:01:40,046 --> 00:01:42,566
+Same user, same copy, every time.
+
+46
+00:01:44,067 --> 00:01:45,407
+Why would you want that?
+
+47
+00:01:46,246 --> 00:01:47,106
+For sticky sessions.
+
+48
+00:01:47,646 --> 00:01:49,746
+If a copy keeps something about a person
+
+49
+00:01:49,546 --> 00:01:51,406
+in its own memory, like a half-finished
+
+50
+00:01:51,446 --> 00:01:53,826
+conversation, then every request from
+
+51
+00:01:53,626 --> 00:01:55,566
+that person has to go back to that copy.
+
+52
+00:01:56,543 --> 00:01:58,483
+Load balancers often do this with
+
+53
+00:01:58,283 --> 00:01:59,903
+a cookie that names the copy.
+
+54
+00:02:01,333 --> 00:02:03,353
+Sticky sessions have two costs.
+
+55
+00:02:05,000 --> 00:02:06,700
+The first is uneven load.
+
+56
+00:02:07,531 --> 00:02:09,611
+Some people ask far more than others.
+
+57
+00:02:10,575 --> 00:02:12,815
+If a heavy user, or a busy tool,
+
+58
+00:02:12,615 --> 00:02:14,155
+is stuck to one copy,
+
+59
+00:02:14,615 --> 00:02:16,935
+that copy is overloaded while others are quiet.
+
+60
+00:02:18,021 --> 00:02:20,181
+And the load balancer isn't allowed to help.
+
+61
+00:02:21,667 --> 00:02:23,167
+The second is lost state.
+
+62
+00:02:23,878 --> 00:02:25,178
+When a sticky copy dies,
+
+63
+00:02:25,478 --> 00:02:27,778
+everything in its memory dies with it.
+
+64
+00:02:28,458 --> 00:02:30,398
+Its people get moved to another copy,
+
+65
+00:02:30,578 --> 00:02:32,058
+which knows nothing about them.
+
+66
+00:02:32,802 --> 00:02:33,682
+They're signed out,
+
+67
+00:02:33,482 --> 00:02:35,762
+or their conversation is gone.
+
+68
+00:02:37,267 --> 00:02:38,427
+So a rule of thumb.
+
+69
+00:02:39,233 --> 00:02:41,233
+Least connections when the work varies a lot.
+
+70
+00:02:41,967 --> 00:02:44,247
+Round robin when requests are similar.
+
+71
+00:02:45,128 --> 00:02:47,468
+And avoid sticky sessions unless
+
+72
+00:02:47,268 --> 00:02:48,568
+you really have no choice.
+
+73
+00:02:49,494 --> 00:02:51,514
+Next lesson shows the usual way out.
+
+74
+00:02:53,067 --> 00:02:54,947
+One warning about least connections.
+
+75
+00:02:55,918 --> 00:02:57,218
+A copy that has crashed,
+
+76
+00:02:57,318 --> 00:02:58,698
+but still accepts connections
+
+77
+00:02:58,498 --> 00:03:00,078
+and fails them instantly,
+
+78
+00:03:00,438 --> 00:03:02,218
+has almost nothing in progress.
+
+79
+00:03:03,231 --> 00:03:05,391
+So it looks like the least busy copy,
+
+80
+00:03:05,191 --> 00:03:07,051
+and gets more and more traffic.
+
+81
+00:03:07,917 --> 00:03:09,477
+Health checks are what stop that.
+
+82
+00:03:10,833 --> 00:03:12,213
+Now, layers.
+
+83
+00:03:12,373 --> 00:03:14,633
+Network traffic is described in layers,
+
+84
+00:03:14,773 --> 00:03:16,073
+and two matter here.
+
+85
+00:03:18,133 --> 00:03:20,233
+Layer four is the transport layer.
+
+86
+00:03:21,027 --> 00:03:22,107
+TCP connections,
+
+87
+00:03:22,347 --> 00:03:24,407
+described by addresses and port numbers.
+
+88
+00:03:25,300 --> 00:03:27,420
+Layer seven is the application layer.
+
+89
+00:03:28,218 --> 00:03:31,238
+The HTTP request itself, with its path,
+
+90
+00:03:31,578 --> 00:03:33,138
+its headers, its cookies.
+
+91
+00:03:34,800 --> 00:03:36,480
+A layer four load balancer
+
+92
+00:03:36,280 --> 00:03:38,040
+looks only at the outside,
+
+93
+00:03:38,340 --> 00:03:40,200
+like reading the address on an envelope.
+
+94
+00:03:41,075 --> 00:03:43,475
+It picks a copy for each connection and
+
+95
+00:03:43,275 --> 00:03:45,415
+forwards the bytes without reading them.
+
+96
+00:03:46,220 --> 00:03:47,820
+It's fast, simple,
+
+97
+00:03:48,120 --> 00:03:49,720
+and works for any kind of traffic.
+
+98
+00:03:50,589 --> 00:03:52,969
+But it can't route by path, can't read cookies,
+
+99
+00:03:53,249 --> 00:03:55,049
+and can't see separate requests
+
+100
+00:03:54,849 --> 00:03:56,569
+inside one long connection.
+
+101
+00:03:58,100 --> 00:04:00,020
+A layer seven load balancer opens
+
+102
+00:03:59,820 --> 00:04:01,800
+the envelope and reads the letter.
+
+103
+00:04:02,615 --> 00:04:04,755
+It can send app requests and question
+
+104
+00:04:04,555 --> 00:04:06,355
+requests to different services.
+
+105
+00:04:07,333 --> 00:04:08,233
+It can use cookies.
+
+106
+00:04:08,833 --> 00:04:11,213
+It can retry a failed request on another copy,
+
+107
+00:04:11,013 --> 00:04:12,333
+and limit each user.
+
+108
+00:04:13,129 --> 00:04:15,589
+That's the reverse proxy from the last lesson,
+
+109
+00:04:15,769 --> 00:04:16,829
+doing load balancing.
+
+110
+00:04:17,687 --> 00:04:19,667
+The cost is more work per request.
+
+111
+00:04:21,267 --> 00:04:22,547
+Many systems use both.
+
+112
+00:04:22,907 --> 00:04:25,107
+Layer four at the very front for speed,
+
+113
+00:04:25,247 --> 00:04:27,227
+then a few layer seven proxies
+
+114
+00:04:27,027 --> 00:04:28,107
+doing the clever routing.
+
+115
+00:04:29,633 --> 00:04:32,333
+In our pipeline, questions vary a lot in cost.
+
+116
+00:04:33,274 --> 00:04:34,954
+A short question with a short
+
+117
+00:04:34,754 --> 00:04:36,714
+answer might take a second or two.
+
+118
+00:04:37,472 --> 00:04:39,832
+A question that pulls many chunks and asks
+
+119
+00:04:39,632 --> 00:04:42,192
+for a long summary takes much longer.
+
+120
+00:04:43,043 --> 00:04:44,323
+That's exactly where least
+
+121
+00:04:44,123 --> 00:04:45,903
+connections beats round robin.
+
+122
+00:04:47,300 --> 00:04:50,200
+Also, if answers stream back word by word,
+
+123
+00:04:50,440 --> 00:04:52,220
+each question holds a connection
+
+124
+00:04:52,020 --> 00:04:53,600
+open for the whole answer.
+
+125
+00:04:54,450 --> 00:04:55,850
+Least connections sees that.
+
+126
+00:04:56,370 --> 00:04:57,730
+Round robin doesn't.
+
+127
+00:04:59,167 --> 00:05:00,967
+And conversation history will tempt
+
+128
+00:05:00,767 --> 00:05:02,347
+someone towards sticky sessions.
+
+129
+00:05:03,301 --> 00:05:04,041
+Resist.
+
+130
+00:05:04,141 --> 00:05:06,181
+Keep the history in a shared store instead.
+
+131
+00:05:07,733 --> 00:05:08,993
+Try it in lab seven.
+
+132
+00:05:09,915 --> 00:05:11,755
+Set heavy questions to twenty percent,
+
+133
+00:05:11,555 --> 00:05:13,575
+and compare round robin,
+
+134
+00:05:13,615 --> 00:05:15,815
+least connections and sticky by user
+
+135
+00:05:15,615 --> 00:05:17,355
+on the same stream of questions.
+
+136
+00:05:18,933 --> 00:05:19,473
+Next:
+
+137
+00:05:19,713 --> 00:05:21,653
+how to grow a service by adding copies,
+
+138
+00:05:21,873 --> 00:05:23,053
+and which parts of our
+
+139
+00:05:22,853 --> 00:05:24,533
+pipeline refuse to be copied.
+

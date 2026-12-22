@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: where you are now: our pipeline (the course strip); every lesson's design note appears in a row below;
+// one question about the pipeline, answered in writing. Then the strip gives way to the kit pieces: call map,
+// estimation sheet, decision log, monitoring plan.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(404);
+const T = NARR.words('s04').duration, mu = SC.mu, ac = SC.ac;
+const n = ['docLabel', 'qLabel', 'sources', 'collect', 'clean', 'chunk', 'embed', 'index', 'vec', 'retrieve', 'ask', 'answer', 'ret'];
+const S = STRIP.make(Object.fromEntries(n.map((k, i) => [k, 0.2 + i * 0.14])), { d: 0.55 });
+const out = A('Every', 10) - 0.5;
+// design notes: a row of small pages, one per lesson
+const NX = (k) => 110 + k * 132, NY = 640;
+for (let k = 0; k < 13; k++) DRAW.doc(NX(k), NY, 84, 108, A('lesson') - 0.3 + k * 0.17, { w: 5, lines: 2, opaque: true });
+WB.text('design notes', 960, 778, A('design') - 0.1, { align: 'center', size: 46 });
+// one question about the pipeline: one note lifts, a question bubble at the index
+const qk = 6, qt = A('One') - 0.1;
+const NQ = WB.group();
+WB.fill(NX(qk) - 10, NY - 12, 104, 132, qt, 0.4, 'var(--tint)', { opacity: 0.45 });
+const F = SC.fader();
+const QB = F.group(out);
+SC.bubble(1140, 420, 120, 96, A('question') - 0.1, QB.o({ w: 5 }));
+QB.text('?', 1200, 420, A('question') + 0.2, { align: 'center', size: 72, cls: 'accent' });
+SC.dashArrow(NX(qk) + 42, NY - 20, 1170, 560, A('pipeline,') - 0.2, 0.5, QB.o({ w: 4, color: mu }));
+[0, 1].forEach((k) => WB.line(NX(qk) + 14, NY + 40 + k * 22, NX(qk) + 70, NY + 40 + k * 22, A('answered') + k * 0.3, 0.3, { w: 4 }));
+SC.tick(NX(qk) + 100, NY - 30, A('writing.') - 0.1, { w: 6 });
+// kit pieces, where the strip was
+const KX = [190, 610, 1030, 1450], KY = 150;
+const kits = [['callmap', 'call map', A('call')], ['estimate', 'estimation sheet', A('estimation')], ['decision', 'decision log', A('decision')], ['monitor', 'monitoring plan', A('monitoring')]];
+WB.text('kit pieces', 960, 64, A('kit') - 0.3, { align: 'center', size: 52 });
+WB.line(830, 132, 1090, 132, A('kit') + 0.2, 0.3, { w: 4, color: mu });
+kits.forEach(([k, s, t0], i) => L.kit(KX[i], KY + 40, k, s, t0 - 0.4, { w: 280, h: 210, size: 40 }));
+const kmod = A('module') - 0.2;
+[0, 1, 2, 3].forEach((i) => SC.dashRect(KX[i], KY + 40, 280, 210, kmod + i * 0.12, 0.4, { w: 3, color: mu }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(80, 620, 1760, 150, A('lesson') + 2.4, { hold: 0.4, opacity: 0.18, parent: MK });
+MARK.hl(KX[3] - 10, KY + 30, 300, 230, A('monitoring') + 0.9, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(260, 180, 1160, 150, A('answered') + 0.3, { hold: 0.5, opacity: 0.37, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  S.op(n, 1 - prog(t, out, 0.6, 'inOutCubic'));
+}});
+</script></body></html>

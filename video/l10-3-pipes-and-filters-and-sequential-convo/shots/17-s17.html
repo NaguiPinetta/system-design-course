@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: the solution. Each message carries a group key (the document id). The queue hands one group's messages
+// in order to one worker at a time (lane A, padlocked); different groups run side by side. Then: convoys of trucks,
+// each in line, many driving at once.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(317);
+const T = NARR.words('s17').duration, mu = SC.mu, ac = 'var(--accent)', F = SC.fader();
+S10.strip(0.1, 1);
+const pc = A('Picture'), BD = F.group(pc - 0.5, 0, 0.6);
+// the group key on a message
+const gk = A('group');
+const TG0 = WB.group(); BD.g.appendChild(TG0);
+const big = L3.tag(TG0, 'key: doc A', { w: 250, h: 80, size: 42 });
+BD.text('group key = document id', 450, 150, A('document') - 0.2, { size: 44 });
+// lanes, one worker per group
+const LY = { A: 300, B: 450, C: 600 }, LX = 640, LW = 520, WX = 1320;
+['A', 'B', 'C'].forEach((d, k) => { L3.pipe(LX, LY[d], LW, 100, 0.3 + k * 0.15, { n: 0, fill: 0.1, parent: BD.g, ...BD.o() });
+  BD.text('doc ' + d, 540, LY[d] + 22, 0.5 + k * 0.15, { align: 'center', size: 46 }); });
+const qh = A('queue'), dg = A('Different');
+['A', 'B', 'C'].forEach((d, k) => { const t0 = k ? dg - 0.4 + k * 0.2 : qh;
+  S10.worker(WX, LY[d] + 10, 180, 80, t0, BD.o({ w: 6 }));
+  WB.arrow(LX + LW + 8, LY[d] + 50, WX - 10, LY[d] + 50, t0 + 0.2, 0.25, BD.o({ w: 5, head: 16 })); });
+BD.text('in order', LX + LW / 2, 236, A('order,') - 0.1, { align: 'center', size: 44 });
+S10.lock(WX + 240, LY.A + 30, 0.9, A('worker') - 0.2, BD.o({ color: ac }));
+BD.text('one at a time', WX + 90, LY.A - 64, A('time.') - 0.5, { align: 'center', size: 42, cls: 'accent' });
+BD.text('side by side', WX + 90, LY.C + 110, A('side') - 0.1, { align: 'center', size: 44 });
+// messages: lane A drains one at a time from "hands out"; lanes B and C start at "Different groups"
+const L = { A: 3, B: 2, C: 2 }, TG = WB.group(); BD.g.appendChild(TG);
+const msgs = [];
+['A', 'B', 'C'].forEach((d) => { const t0 = d === 'A' ? A('hands') : dg + (d === 'B' ? 0.1 : 0.5), per = d === 'A' ? 1.5 : 1.3;
+  for (let j = 0; j < L[d]; j++) msgs.push({ d, j, leave: t0 + j * per, per, g: L3.tag(TG, d, { w: 80, h: 70, size: 42 }) }); });
+// convoys of trucks
+const CG = [0, 1, 2].map(() => WB.group());
+const RY = [330, 520, 710];
+['A', 'B', 'C'].forEach((d, k) => { WB.line(100, RY[k] + 100, 1820, RY[k] + 100, pc + 0.1 + k * 0.15, 0.6, { w: 4, color: mu });
+  for (let j = 0; j < 3; j++) L3.truck(160 + j * 200, RY[k], A('convoys') - 0.4 + k * 0.25 + j * 0.1, { s: 0.8, parent: CG[k], label: d, size: 40, w: 5 }); });
+const tl = []; document.querySelectorAll('.wb-text').forEach((el, i, all) => { if (i >= all.length - 9) tl.push(el); });
+WB.text('each convoy stays in line', 1300, 190, A('stays') - 0.3, { align: 'center', size: 46 });
+WB.text('many at once', 1300, 250, A('many') - 0.1, { align: 'center', size: 46 });
+const SP = [180, 140, 220];
+MARK.T = T; const MK = WB.group();
+// freeze fixes
+MARK.hl(600, 280, 580, 440, A('message') - 0.05, { hold: 0.7, opacity: 0.35, parent: MK });
+MARK.hl(140, RY[0] - 20, 620, 130, A('Each convoy') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  SC.place(big, 280, 182, prog(t, gk - 0.3, 0.3) * (1 - prog(t, pc - 0.5, 0.6)));
+  msgs.forEach((m) => { const before = msgs.filter((o) => o.d === m.d && o.j < m.j);
+    let x = LX + LW - 60 - m.j * 120; before.forEach((o) => (x += 120 * prog(t, o.leave, 0.4, 'inOutCubic')));
+    let y = LY[m.d] + 50, op = prog(t, 0.6 + m.j * 0.1, 0.3);
+    if (t >= m.leave) { const p = prog(t, m.leave, 0.4, 'inOutCubic'); x = LX + LW - 60 + (WX + 90 - (LX + LW - 60)) * p; op *= 1 - prog(t, m.leave + m.per - 0.3, 0.25); }
+    SC.place(m.g, x, y, op); });
+  CG.forEach((g, k) => { const dx = SP[k] * Math.max(0, t - A('convoys')) * 0.55; g.setAttribute('transform', `translate(${Math.min(dx, 1000).toFixed(1)} 0)`);
+    tl.slice(k * 3, k * 3 + 3).forEach((el) => (el.style.translate = `${Math.min(dx, 1000).toFixed(1)}px 0px`)); });
+} });
+</script></body></html>

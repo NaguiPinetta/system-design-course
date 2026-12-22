@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s10: the estimate comes back (a reply page, right); run a quick checklist (the clipboard, left,
+// which s11-s17 fill in one row at a time).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = S.mu;
+const F = S.fader(), G = F.group(), Gd = F.group();
+// the estimate comes back: a reply page from the assistant
+S.robot(1830, 40, 0.45, A('When') - 0.2, { head: true, parent: G.g });
+const dp = A('estimate') - 0.3;
+DRAW.doc(1000, 200, 760, 640, dp, { parent: G.g, lines: 0 });
+[340, 460, 580, 700].forEach((y, k) => WB.line(1060, y, 1300 - (k % 2) * 50, y, dp + 0.5 + k * 0.15, 0.3, G.o({ w: 5, color: mu })));
+WB.arrow(1800, 160, 1700, 250, A('back,') - 0.3, 0.35, G.o({ w: 6, head: 20 }));
+// run a quick checklist
+const ck = A('run') - 0.3;
+S.checklist(G, Gd, ck, 0, { d: 0.9 });
+G.text('a quick checklist', 450, 40, A('checklist.') - 0.3, { align: 'center', size: 56, cps: 20 });
+WB.arrow(860, 520, 980, 520, A('checklist.') + 0.6, 0.35, G.o({ w: 6, head: 20, color: mu }));
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

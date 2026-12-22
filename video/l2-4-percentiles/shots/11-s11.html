@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s11: a surprise. The tail gets worse when one request touches many parts.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = S.mu;
+DRAW.person(250, 640, 0.2, { s: 1.4 });
+const bang = WB.text('!', 360, 250, A('surprises') - 0.1, { size: 140, cls: 'accent', dur: 0.15 });
+WB.text('surprise', 250, 680, A('something') , { align: 'center', size: 44, color: mu });
+// the tail gets worse
+const X0 = 600, X1 = 1800, BY = 480, H = 300;
+WB.line(X0 - 20, BY + 6, X1 + 20, BY + 6, A('Now') , 0.6, { w: 5, color: mu });
+S.tail(X0, X1, BY, H, A('The') - 0.6, 1.4, { w: 7 });
+WB.text('tail', 1500, BY + 20, A('tail') , { align: 'center', size: 48 });
+const worse = [...Array(61)].map((_, k) => { const u = k / 60; return [X0 + (X1 - X0) * u, BY - H * (S.tailF(u) + 0.32 * Math.exp(-1.4 * u) * Math.min(1, Math.max(0, (u - 0.08) / 0.12)))]; });
+WB.path(WB.roughD(worse.slice(8), 0.6), A('worse') - 0.1, 1.2, { w: 7, color: 'var(--accent)' });
+WB.text('worse', 1240, BY - 200, A('worse') + 0.2, { size: 52 });
+WB.arrow(1240, BY - 120, 1200, BY - 66, A('worse') + 0.7, 0.25, { w: 5, head: 16 });
+// one request touches many parts
+const BX = (k) => 640 + k * 230, Y = 640;
+const parts = A('many');
+for (let k = 0; k < 5; k++) { WB.rect(BX(k), Y, 170, 110, parts - 0.6 + k * 0.15, 0.35, { w: 6 });
+  if (k < 4) WB.arrow(BX(k) + 176, Y + 55, BX(k + 1) - 6, Y + 55, parts - 0.3 + k * 0.15, 0.2, { w: 5, head: 14 }); }
+WB.text('many parts', 1210, 790, A('parts.') , { align: 'center', size: 44, color: mu });
+const dotEl = S.dot(0, 0, 18, null, 'var(--ink)');
+const r0 = A('request');
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  bang.style.marginTop = (-Math.sin(Math.PI * prog(t, A('surprises') + 0.1, 0.4, 'linear')) * 30).toFixed(1) + 'px';
+  const p = prog(t, r0 + 0.3, T - r0 - 1.0, 'inOutSine');
+  dotEl.setAttribute('cx', (520 + (BX(4) + 85 - 520) * p).toFixed(1)); dotEl.setAttribute('cy', Y + 55);
+  dotEl.style.opacity = prog(t, r0 - 0.1, 0.3);
+}});
+</script></body></html>

@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: why primary-replica is simple: one order of changes from one place, so no conflicts. And it is
+// good for lots of reads: more readers arrive, just add replicas.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = S5.mu;
+const PX = 330, PY = 270, PW = 230, PH = 120, RX = 1000, SL = [140, 330, 520, 710], RW = 170, RH = 70;
+const tg = WB.group();
+// the board: primary and two replicas
+DRAW.db(PX, PY, PW, PH, 0.2);
+WB.text('primary', PX, PY + PH + 40, 0.6, { align: 'center', size: 44 });
+const rep = (i, t0) => { DRAW.db(RX, SL[i], RW, RH, t0); WB.arrow(PX + PW / 2 + 14, PY + 70, RX - RW / 2 - 14, SL[i] + 38, t0 + 0.2, 0.4, { w: 5, head: 18 }); };
+rep(1, 0.5); rep(2, 0.7);
+WB.text('replicas', RX, 44, 0.9, { align: 'center', size: 42, color: mu });
+WB.text('simple', PX, 50, A('simple') - 0.1, { align: 'center', size: 60, cps: 16 });
+// one order of changes: a single line of changes out of the primary
+const oc = A('order') - 0.4;
+S5.dashLine(PX, PY + PH + 100, PX, 600, oc - 0.3, 0.3, { w: 4, color: mu });
+const TP = [[200, 650], [330, 650], [460, 650]], KINDS = ['circle', 'square', 'tri'];
+const tape = KINDS.map((k) => S5.token(k, 22, tg));
+WB.arrow(230, 650, 296, 650, oc + 0.5, 0.2, { w: 4, head: 12 }); WB.arrow(360, 650, 426, 650, oc + 0.8, 0.2, { w: 4, head: 12 });
+WB.text('one order', 330, 684, A('changes,') - 0.1, { align: 'center', size: 42 });
+// decided in one place
+const op = A('place,') - 0.5;
+WB.circle(PX, PY + 90, 190, op, 0.7, { ry: 150, w: 7, amp: 4, color: 'var(--accent)' });
+// no conflicts
+const nc = A('no') - 0.2;
+DRAW.tick(180, 800, nc, { w: 8 });
+WB.text('no conflicts', 240, 774, nc + 0.2, { size: 48 });
+// lots of reads: readers arrive
+const RDX = [1560, 1740];
+const reader = (row, t0) => { const y = SL[row] + 130;
+  RDX.forEach((x, k) => DRAW.person(x, y, t0 + k * 0.15, { s: 0.6, w: 5 }));
+  WB.arrow(RX + RW / 2 + 14, SL[row] + 38, 1500, SL[row] + 38, t0 - 0.1, 0.3, { w: 5, head: 16 }); };
+const lr = A('lots') - 0.3;
+reader(1, lr); reader(2, lr + 0.4);
+const busy = [1, 2].map((i) => S5.glow(RX - RW / 2 - 6, SL[i] - 30, RW + 12, RH + 66));
+// just add replicas (more readers come with them)
+const ad = A('add') - 0.3;
+rep(0, ad); rep(3, ad + 0.3);
+reader(0, A('replicas.') + 0.1); reader(3, A('replicas.') + 0.4);
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-30 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(110, 150, 440, 380, A('place,'), { opacity: 0.3, parent: MK });   // decided in one place: the primary
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  tape.forEach((tk, i) => { const t1 = oc + i * 0.3; S5.travel(tk, t, PX, PY + PH * 0.6, TP[i][0], TP[i][1], t1, 0.6, { show: t1 }); });
+  // the two replicas look busy under lots of reads, then calm down when replicas are added
+  busy.forEach((g, i) => (g.style.opacity = (0.15 + 0.15 * Math.sin((t - lr) * 7 + i)) * prog(t, lr + 0.5, 0.4) * (1 - prog(t, ad + 0.6, 0.6))));
+}});
+</script></body></html>

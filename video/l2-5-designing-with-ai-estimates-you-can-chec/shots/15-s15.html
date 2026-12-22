@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s15 (cut from s14): checklist row 5: nothing planned close to full; busy systems get slow long
+// before they are full (a gauge, then waiting time against how full).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = S.mu;
+const F = S.fader();
+const { G } = S.ckFrame(F, 4, { labelAt: A('close') - 0.6, hiAt: A('Did') - 0.2, tickAt: A('full.', 10) + 0.8 });
+// run close to full: a gauge whose needle climbs
+const GX = 1130, GY = 470, R = 150;
+const ndl = DRAW.gauge(GX, GY, R, A('plan') - 0.4, G.o({ w: 7 }));
+G.text('full', GX + R + 24, GY - 50, A('full?', 0) - 0.2, { size: 44 });
+G.text('how full?', GX, GY + 30, A('anything') - 0.1, { align: 'center', size: 44, color: mu });
+// busy systems get slow long before they are full: wait against how full
+const PX = 1380, PY = 700, PW = 420, PH = 420;
+const bs = A('busy') - 0.4;
+WB.arrow(PX, PY, PX + PW + 20, PY, bs, 0.5, G.o({ w: 5, head: 18 }));
+WB.arrow(PX, PY, PX, PY - PH - 20, bs + 0.2, 0.5, G.o({ w: 5, head: 18 }));
+G.text('how full', PX + PW / 2, PY + 12, bs + 0.4, { align: 'center', size: 40, color: mu });
+G.text('slow', PX - 20, PY - PH - 70, A('slow') - 0.2, { size: 44 });
+const pts = [...Array(21)].map((_, k) => { const x = k / 20 * 0.92; return [PX + x * PW, PY - Math.min(PH, 18 / Math.max(0.04, 1 - x) - 18) - 6]; });
+WB.path(WB.roughD(pts.slice(0, 13), 1), A('get') - 0.1, 0.7, G.o({ w: 7 }));
+WB.path(WB.roughD(pts.slice(12), 1), A('slow') + 0.1, 0.6, G.o({ w: 8, color: 'var(--accent)' }));
+// full, far to the right: a dashed line
+const fl = A('before') - 0.2;
+S.dashLine(PX + PW, PY, PX + PW, PY - PH + 40, fl, 0.5, G.o({ w: 5, color: mu, dash: 18, gap: 12 }));
+G.text('full', PX + PW, PY - PH - 10, A('full.', 10) - 0.3, { align: 'center', size: 40, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  const a = keys(t, [[0, 0], [A('run') - 0.2, 0], [A('full?', 0), 132, 'inOutCubic'], [A('Remember,'), 132], [A('Remember,') + 0.6, 124]]);
+  ndl.setAttribute('transform', `rotate(${a.toFixed(1)} ${GX} ${GY})`);
+}});
+</script></body></html>

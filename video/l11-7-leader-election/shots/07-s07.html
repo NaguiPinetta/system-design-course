@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s07: the lease: a record in a shared, reliable store ("copy B is leader until 2:00:30"). The store allows an
+// all-or-nothing step: write only if nobody holds it, so two copies can never both win.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(107);
+const T = NARR.words('s07').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// the two copies that will race, on the right
+const BY = 620, CY = 760, QX = 1500, QW = 260, QH = 110;
+WB.rect(QX, BY, QW, QH, 0.35, 0.5, { w: 7 }); WB.text('B', QX + QW / 2, BY + 14, 0.6, { align: 'center', size: 64, dur: 0.2 });
+WB.rect(QX, CY, QW, QH, 0.6, 0.5, { w: 7 }); WB.text('C', QX + QW / 2, CY + 14, 0.85, { align: 'center', size: 64, dur: 0.2 });
+L.title('lease', A('lease.') - 0.3, { y: 50, size: 72 });
+// the record
+DRAW.doc(820, 210, 560, 300, A('record') - 0.2, { lines: 0, w: 7 });
+// the shared, reliable store
+DRAW.db(440, 330, 320, 210, A('shared,') - 0.3, { w: 7 });
+WB.text('shared store', 440, 596, A('shared,') + 0.1, { align: 'center', size: 46 });
+SC.shield(440, 470, 1.0, A('reliable') - 0.1, { w: 6 });
+SC.dashLine(612, 400, 812, 360, A('store') - 0.1, 0.4, { w: 5, color: mu });
+// what it says
+const C1 = F.group(A('The', 26) - 0.3);
+C1.text('leader: B', 870, 250, A('copy') + 0.1, { size: 64 });
+C1.text('until 2:00:30', 870, 360, A('until') - 0.1, { size: 56, cps: 14 });
+const TO = L.torch(C1.g, A('leader') - 0.2, { w: 6, beam: 120 });
+L.tplace(TO, 1220, 292, 0, 0.9);
+// all-or-nothing
+WB.text('all or nothing', 440, 660, A('all-or-nothing') - 0.1, { align: 'center', size: 50, cls: 'accent', cps: 20 });
+SC.padlock(440, 800, 0.9, A('step.') - 0.1, { w: 5 });
+// write this, only if nobody holds it
+const C2 = F.group(A('holds') + 0.75, 0, 0.3);
+C2.text('nobody', 1100, 270, A('nobody') - 0.2, { align: 'center', size: 60, color: mu });
+WB.text('leader: B', 870, 250, A('it.', 37) + 0.4, { size: 64 });
+const TB = SC.ticket(null, { w: 70, h: 88, label: 'B', size: 44 }), TC = SC.ticket(null, { w: 70, h: 88, label: 'C', size: 44 });
+SC.tick(1440, BY + 40, A('never') - 0.1, { w: 8 });
+SC.cross(1460, CY + 50, 30, A('both') - 0.1, { w: 8, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(420, 310, 360, 260, A('all-or-nothing') + 0.4, { hold: 0.6, opacity: 0.75, parent: MK });
+MARK.hl(820, 210, 560, 300, A('only') + 0.05, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(420, 310, 360, 260, A('it.') + 0.2, { hold: 0.6, opacity: 0.75, parent: MK });
+MARK.hl(QX - 70, BY - 20, QW + 140, CY + QH - BY + 40, A('never') + 0.05, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(820, 210, 560, 300, A('seconds.') + 0.4, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(820, 210, 560, 300, A('win.') + 0.2, { hold: 0.4, opacity: 0.25, parent: MK });
+MARK.hl(1400, 740, 380, 150, A('win.') + 0.6, { hold: 0.3, opacity: 0.3, parent: MK });
+const wb = A('Write') - 0.1, wc = A('two', 40) - 0.2;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  TO.beam.style.opacity = (0.5 * prog(t, A('leader') + 0.3, 0.3)).toFixed(3);
+  // B's write lands in the record (only once nobody holds it)
+  const pb = prog(t, wb, 1.3, 'inOutCubic'), bx = QX - 50 + (1100 - QX + 50) * pb, byy = BY + 55 + (430 - BY - 55) * pb;
+  SC.place(TB, bx, byy, prog(t, wb - 0.1, 0.2) * (1 - prog(t, A('it.', 37) + 0.3, 0.3)));
+  // C's write arrives later and bounces back
+  const go = prog(t, wc, 0.8, 'inOutCubic'), back = prog(t, wc + 0.9, 0.6, 'inOutCubic');
+  const f = go * (1 - back) * 0.85, shake = Math.sin(t * 40) * 6 * (prog(t, wc + 0.75, 0.1) - prog(t, wc + 0.95, 0.1));
+  SC.place(TC, QX - 50 + (1150 - QX + 50) * f + shake, CY + 55 + (440 - CY - 55) * f, prog(t, wc - 0.1, 0.2) * (1 - prog(t, wc + 1.4, 0.3)));
+}});
+</script></body></html>

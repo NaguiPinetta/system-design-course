@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s05: the bakery. One loaf takes forty minutes (performance). On a holiday the queue reaches the street,
+// though the baker is no slower: more work than one baker can do (scalability).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+// the bakery and its one good baker
+const b0 = A('bakery') - 0.5;
+SC.shop(120, 180, 520, 460, b0, {});
+WB.text('bakery', 380, 90, b0 + 0.6, { align: 'center', size: 56 });
+const BK = WB.group();
+SC.baker(500, 630, A('baker.', 0) - 0.6, { s: 0.9, w: 6, parent: BK });
+// one loaf: dough -> oven -> shelf, forty minutes
+const Y = 330;
+SC.shelf(1350, 390, 210, A('loaf') - 0.3, {});
+SC.loaf(1455, 356, 0.9, A('loaf') - 0.1, {});
+const SWg = WB.group();
+const hand = SC.stopwatch(1730, Y, 64, A('takes') - 0.1, { parent: SWg });
+WB.text('40 min', 1730, Y + 86, A('forty') - 0.1, { align: 'center', size: 48 });
+SC.dough(860, Y + 20, 0.9, A('dough') - 0.2, {});
+WB.arrow(940, Y + 20, 1036, Y + 20, A('dough') + 0.2, 0.25, { w: 5, head: 16 });
+SC.oven(1050, 250, 180, 170, A('to', 10) - 0.3, {});
+WB.arrow(1240, Y + 20, 1336, Y + 20, A('shelf.') - 0.1, 0.25, { w: 5, head: 16 });
+// that is its performance
+WB.line(800, 492, 1800, 492, A('That', 0) - 0.2, 0.6, { w: 4, color: mu });
+WB.text('performance', 1300, 500, A('performance.') - 0.2, { align: 'center', size: 60, cls: 'accent' });
+// a quiet Tuesday: two customers, both get bread
+const TU = F.group(A('On', 25) - 0.6, 0, 0.5);
+TU.text('quiet Tuesday', 1300, 610, A('quiet') - 0.1, { align: 'center', size: 52 });
+[790, 950].forEach((x, k) => { const t0 = A('everyone') - 0.3 + k * 0.3;
+  DRAW.person(x, 840, t0, TU.o({ s: 0.8, w: 6 }));
+  SC.loaf(x + 54, 738, 0.38, A('bread.') - 0.3 + k * 0.2, TU.o({ w: 4 })); });
+// a holiday morning: the queue reaches the street
+const HO = F.group(Infinity);
+const HL = F.group(A('scalability') - 0.7, 0, 0.4);
+const hl = HL.text('holiday morning', 1300, 610, A('holiday') - 0.1, { align: 'center', size: 52 });
+const q0 = A('queue') - 0.3;
+for (let k = 0; k < 11; k++) DRAW.person(720 + k * 110, 845, q0 + k * 0.11, HO.o({ s: 0.6, w: 5 }));
+WB.line(60, 868, 1860, 868, A('street.') - 0.2, 0.8, HO.o({ w: 5, color: mu }));
+// the baker is not any slower: same forty minutes
+DRAW.tick(1812, Y + 10, A('slower') - 0.1, { w: 7 });
+// simply more work than one baker can do: orders pile up
+const o0 = A('more', 50) - 0.3;
+for (let k = 0; k < 6; k++) WB.rect(180, 600 - k * 26, 150, 20, o0 + k * 0.22, 0.2, { w: 4 });
+[[555, 470, 590, 455], [560, 500, 598, 500], [555, 530, 590, 545]].forEach(([x1, y1, x2, y2], k) =>
+  WB.line(x1, y1, x2, y2, A('baker', 50) - 0.1 + k * 0.1, 0.12, { w: 4, color: mu }));
+// that is a scalability problem
+WB.text('scalability', 1300, 600, A('scalability') - 0.2, { align: 'center', size: 60, cls: 'accent' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(400, 300, 200, 340, A('any', 40));   // the baker, not any slower than on Tuesday
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the stopwatch runs the same on both days
+  SC.turn(hand, 360 * prog(t, A('takes'), 3.0, 'inOutSine') + 360 * prog(t, A('slower') - 0.6, 1.4, 'inOutSine'), 1730, Y);
+  const pulse = 1 + 0.12 * Math.sin(Math.PI * prog(t, A('slower') - 0.6, 0.8, 'linear'));
+  SWg.setAttribute('transform', `translate(1730 ${Y}) scale(${pulse.toFixed(3)}) translate(-1730 ${-Y})`);
+}});
+</script></body></html>

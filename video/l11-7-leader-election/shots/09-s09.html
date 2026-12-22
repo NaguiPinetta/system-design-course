@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s09: the leader dies: it stops renewing; within one lease length (30 s) the lease expires; a follower claims it
+// and takes over. Half-done work is picked up again, so the task records its progress and is safe to repeat.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(109);
+const T = NARR.words('s09').duration, mu = 'var(--muted)', B = L.B, NS = 'http://www.w3.org/2000/svg';
+const BD = L.board(0.1);
+const F = SC.fader();
+const HB = F.group(A('expires.') + 0.1, 0, 0.5);
+HB.k(L.holder('B', 0.5));
+const TO = L.torch(null, 0.4, { w: 6 });
+// the task on the right, with a progress bar
+WB.arrow(...L.toWork('B'), 0.5, 0.4, { w: 6, head: 20 });
+L.work(null, 0.6);
+WB.text('task', B.wx + B.ww / 2, B.wy + 12, 0.8, { align: 'center', size: 48, dur: 0.2 });
+WB.rect(B.wx + 30, B.wy + 88, B.ww - 60, 36, 0.9, 0.3, { w: 4 });
+const PG = document.createElementNS(NS, 'rect');
+Object.entries({ x: B.wx + 34, y: B.wy + 92, width: 0, height: 28, rx: 3, fill: 'var(--tint)' }).forEach(([k, v]) => PG.setAttribute(k, v));
+PG.style.opacity = 0.6; WB.group().appendChild(PG);
+// the leader dies, stops renewing
+SC.cross(L.TS('B')[0] - 150, L.cy('B'), 52, A('dies?') - 0.2, { w: 9, color: 'var(--accent)' });
+SC.cross(620, 448, 20, A('renewing.') - 0.1, { w: 7 });
+WB.text('30 s', 620, 720, A('thirty') - 0.1, { align: 'center', size: 44 });
+// a follower claims it and takes over
+L.holder('A', A('claims') + 0.6);
+const TKA = SC.ticket(null, { w: 56, h: 70, label: 'A', size: 36, ly: 12 });
+// picked up again
+SC.arc(B.x + B.w + 8, L.cy('A'), B.wx + 120, B.wy - 8, -60, A('picked') - 0.3, 0.6, { w: 6 });
+// record progress, safe to repeat
+WB.rect(B.rx, B.ry, B.rw, B.rh, A('record') - 0.3, 0.5, { w: 6 });
+WB.text('progress', B.rx + 34, B.ry + 14, A('progress,') - 0.4, { size: 46 });
+SC.tick(B.rx + 36, B.ry + 112, A('progress,') - 0.1, { w: 6, s: 0.8 });
+WB.line(B.rx + 90, B.ry + 114, B.rx + 270, B.ry + 114, A('progress,'), 0.3, { w: 4, color: mu });
+SC.again(B.rx + B.rw - 80, B.ry + B.rh / 2, 44, A('safe') - 0.2, { w: 6 });
+SC.tick(B.rx + B.rw - 100, B.ry + B.rh / 2, A('repeat.') + 0.1, { w: 7, s: 0.8 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(B.kx - 10, B.ky - 10, 560, 200, A('expires.') + 0.05, { hold: 0.6, opacity: 0.6, parent: MK });
+MARK.hl(B.kx - 10, B.ky - 10, B.kw + 20, B.kh + 20, A('length,') - 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(B.wx - 10, B.wy - 10, B.ww + 20, B.wh + 20, A('again.') + 0.6, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(B.wx + 20, B.wy + 80, (B.ww - 40) / 2, 52, A('half') - 0.1, { hold: 0.7, opacity: 0.4, parent: MK });
+MARK.hl(B.rx - 10, B.ry - 10, B.rw + 20, B.rh + 20, A('repeat.') + 0.5, { hold: 0.5, opacity: 0.25, parent: MK });
+const die = A('dies?') - 0.2, claim = A('claims') - 0.3, over = A('takes') - 0.2, exp = A('expires.');
+const along = (n, p) => { const [x1, y1, x2, y2] = L.toStore[n]; return [x1 - 30 + (x2 - x1 + 50) * p, y1 + (y2 - y1) * p]; };
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // lease: full until the leader dies, then drains to empty at "expires"
+  const lv = t < die ? 1 - Math.max(0, t - 0.8) / 12 : (1 - (die - 0.8) / 12) * (1 - prog(t, die + 1.0, exp - die - 1.0, 'linear'));
+  const nl = t >= claim + 0.8 ? 1 - (t - claim - 0.8) / 40 : lv;
+  L.bar(BD.card, nl * prog(t, 0.6, 0.4));
+  BD.card.fill.style.opacity = 0.55 + 0.4 * Math.sin(Math.PI * prog(t, exp, 0.8));
+  BD.dim('B', 1 - 0.55 * prog(t, die, 0.5));
+  // progress: half done before the leader dies, then picked up again by A
+  const pr = 0.5 * prog(t, 1.0, die - 1.0, 'linear') + 0.45 * prog(t, A('again.') - 0.1, T - A('again.'), 'linear');
+  PG.setAttribute('width', (pr * (B.ww - 68)).toFixed(1));
+  const pa = prog(t, claim, 0.8, 'inOutCubic'), [ax, ay] = along('A', pa);
+  SC.place(TKA, ax, ay, prog(t, claim - 0.1, 0.15) * (1 - prog(t, claim + 0.8, 0.2)));
+  const pt = prog(t, over, 0.8, 'inOutCubic'), [bx, by] = L.TS('B'), [qx, qy] = L.TS('A');
+  L.tplace(TO, bx + (qx - bx) * pt, by + (qy - by) * pt - Math.sin(Math.PI * pt) * 60, 0, L.TSC);
+  TO.beam.style.opacity = (0.5 * prog(t, 0.7, 0.3) * (1 - prog(t, die, 0.4)) + 0.5 * prog(t, over + 0.7, 0.3)).toFixed(3);
+}});
+</script></body></html>

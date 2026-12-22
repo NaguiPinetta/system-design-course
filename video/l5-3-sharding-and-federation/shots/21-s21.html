@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21: next lesson. Before splitting anything, make one database much faster: indexes, query plans, and when to
+// copy data on purpose.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = SC.mu, F = SC.fader();
+SC.title(null, 'next', 0.2, { size: 64, y: 46 });
+// before splitting anything: the split, crossed out
+const sp = A('splitting');
+const SPL = F.group(A('make') - 0.3, 0, 0.5);
+DRAW.db(400, 320, 180, 150, 0.6, SPL.o({ w: 6 })); DRAW.db(640, 320, 180, 150, 0.9, SPL.o({ w: 6 }));
+SC.dashLine(520, 250, 520, 530, sp - 0.3, 0.4, SPL.o({ w: 5, color: mu }));
+DRAW.cross(520, 400, 120, A('anything,') - 0.1, SPL.o({ w: 10, color: 'var(--accent)' }));
+// one database, much faster
+const mk = A('make');
+DRAW.db(520, 300, 320, 220, mk - 0.1, { w: 8 });
+WB.text('one database', 520, 600, A('one') - 0.1, { align: 'center', size: 46 });
+const SL = WB.group();
+[0, 1, 2].forEach((k) => WB.line(140, 370 + k * 60, 300 - k * 30, 370 + k * 60, A('faster.') - 0.3 + k * 0.12, 0.2, { w: 6, color: mu, parent: SL }));
+WB.text('much faster', 520, 670, A('faster.') - 0.1, { align: 'center', size: 46, cls: 'accent' });
+// three topics
+const RY = [230, 450, 670], IX = 1150, LX = 1280;
+const ix = A('Indexes,');
+WB.rect(IX - 50, RY[0] - 60, 100, 130, ix - 0.3, 0.4, { w: 6 });
+[0, 1, 2].forEach((k) => WB.rect(IX + 50, RY[0] - 50 + k * 38, 22, 28, ix - 0.05 + k * 0.08, 0.12, { w: 4 }));
+WB.text('indexes', LX, RY[0] - 30, ix, { size: 52 });
+const qp = A('query');
+WB.rect(IX - 30, RY[1] - 70, 60, 40, qp - 0.3, 0.25, { w: 5 });
+[-1, 1].forEach((s, k) => { WB.line(IX, RY[1] - 30, IX + s * 50, RY[1] + 20, qp - 0.1 + k * 0.1, 0.15, { w: 4 }); WB.rect(IX + s * 50 - 30, RY[1] + 20, 60, 40, qp + 0.05 + k * 0.1, 0.2, { w: 5 }); });
+WB.text('query plans', LX, RY[1] - 30, qp + 0.1, { size: 52 });
+const cp = A('copy');
+SC.doc(IX - 90, RY[2] - 40, cp - 0.3, { dw: 60, dh: 76 });
+WB.arrow(IX - 20, RY[2], IX + 20, RY[2], cp, 0.2, { w: 5, head: 14 });
+SC.doc(IX + 30, RY[2] - 40, cp + 0.15, { dw: 60, dh: 76 });
+WB.text('copy data on purpose', LX, RY[2] - 30, A('data') - 0.2, { size: 52 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  SL.setAttribute('transform', `translate(${(-14 * Math.sin(t * 5) * prog(t, A('faster.'), 0.4)).toFixed(1)} 0)`);
+}});
+</script></body></html>

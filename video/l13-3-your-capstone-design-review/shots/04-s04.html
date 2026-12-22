@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s04: what "hold up" means, four rows with an icon each (as Lesson 0.1's five questions): requirements you can
+// test, numbers you can check, choices with their costs written down, a plan for when things go wrong; the design
+// page on the right ticks one row per line.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(104);
+const T = NARR.words('s04').duration, mu = SC.mu, ac = SC.ac;
+const Y = [130, 320, 510, 700], IX = 230, TX = 380;
+const rows = [['requirements you can test', A('Requirements')], ['numbers you can check', A('Numbers')],
+  ['choices with their costs', A('Choices')], ['a plan for when things go wrong', A('plan')]];
+// the design page on the right
+const dp = SC.docPage(1440, 140, 380, 620, 0.2, { w: 6, lines: 0, d: 0.7 });
+const RY = [440, 530, 620, 710];
+// icons
+const t0 = rows.map((r) => r[1]);
+L.checklist(IX - 60, Y[0] + 30, 120, 3, t0[0] - 0.35, { gap: 32, ticks: false });
+DRAW.tick(IX - 56, Y[0] + 62, A('test.') + 0.05, { w: 5 });
+L.icon('estimate', IX, Y[1] + 60, 0.75, t0[1] - 0.3, (e = {}) => ({ w: 5, ...e }));
+SC.magnifier(IX + 60, Y[1] + 40, 26, A('check.') - 0.1, { w: 5 });
+L.balance(IX - 10, Y[2] + 60, 0.8, t0[2] - 0.35, { w: 5 });
+SC.coin(IX + 90, Y[2] + 90, 22, A('costs') - 0.1, { w: 5 });
+SC.warn(IX, Y[3] + 60, 0.75, A('when') - 0.4, { w: 6, color: ac });
+rows.forEach(([s, t], i) => {
+  WB.text(s, TX, Y[i] + 30, t, { size: 56, cps: 22, cls: i === 3 ? 'accent' : '' });
+  WB.line(1490, RY[i], 1700 - (i % 2) * 60, RY[i], t + 0.3, 0.3, { w: 4, color: mu });
+  DRAW.tick(1720, RY[i] - 4, t + 0.9, { w: 6 });
+});
+WB.text('written down', 1050, Y[2] + 110, A('written') - 0.1, { size: 40, color: mu });
+SC.pencil(1000, Y[2] + 140, 0.6, A('written') - 0.2, { w: 5 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(140, Y[0] + 10, 1000, 120, A('test.') + 0.5, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(140, Y[1] + 10, 1000, 120, A('check.') + 0.5, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(140, Y[2] + 10, 1000, 120, A('down.') + 0.4, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(140, Y[3] + 10, 1100, 120, A('wrong.') + 0.6, { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

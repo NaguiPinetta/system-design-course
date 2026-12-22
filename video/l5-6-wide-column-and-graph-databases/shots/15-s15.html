@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: the question and answer log looks like a wide-column case (written once; read by person and time, or
+// by day). But check the size: example 6,000 questions a day, a year is about 2 million rows; a relational table
+// handles that; wide-column earns its place at hundreds of millions of rows.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu, F = SC.fader();
+const out = A('But') - 0.3;
+const P = F.group(out);
+// ---- the log
+P.text('question & answer log', 960, 50, 0.5, { align: 'center', size: 60, cps: 26 });
+SC.person(190, 560, 0.7, { s: 0.8, w: 6, parent: P.g });
+SC.bubble(250, 220, 150, 84, A('question', 0) - 0.2, P.o({ w: 5 }));
+P.text('?', 305, 222, A('question', 0) + 0.1, { size: 64, dur: 0.2 });
+const lg = A('log');
+WB.arrow(430, 400, 590, 400, lg - 0.2, 0.3, P.o({ w: 6, head: 20 }));
+const LX = 620, CW = [250, 290, 190], RY = (i) => 250 + i * 72;
+const row = (i, t0) => { let x = LX; CW.forEach((w, k) => { WB.rect(x, RY(i), w, 60, t0 + k * 0.1, 0.25, P.o({ w: 5 }));
+  WB.line(x + 24, RY(i) + 30, x + w - 40 - (i % 2) * 30, RY(i) + 30, t0 + 0.2 + k * 0.1, 0.15, P.o({ w: 4, color: mu })); x += w + 8; }); };
+[0, 1, 2, 3].forEach((i) => row(i, lg - 0.1 + i * 0.2));
+const hx = [LX + 125, LX + 258 + 145, LX + 556 + 95];
+P.text('question', hx[0], 180, A('question', 10) - 0.1, { align: 'center', size: 42 });
+P.text('answer', hx[1], 180, A('answer', 10) - 0.1, { align: 'center', size: 42 });
+P.text('rating', hx[2], 180, A('rating') - 0.1, { align: 'center', size: 42 });
+// a wide-column case?
+const wc = A('wide-column', 0);
+SC.tag(1520, 220, 300, 70, wc - 0.3, P.o({ w: 5 }));
+P.text('wide-column?', 1690, 226, wc, { align: 'center', size: 40 });
+// written once: a new row
+const wr = A('written');
+row(4, wr - 0.2);
+const gW = SC.glow(LX - 6, RY(4) - 6, 760, 72, P.g);
+P.text('written once', 1520, RY(4) + 4, wr + 0.1, { size: 44 });
+// read by person and time, or by day
+const rd = A('read');
+SC.lens(700, 720, 30, rd - 0.2, P.o({ w: 6 }));
+P.text('person · time', 760, 690, A('person') - 0.1, { size: 44 });
+SC.lens(1150, 720, 30, A('or') - 0.2, P.o({ w: 6 }));
+P.text('day', 1210, 690, A('day.', 0) - 0.1, { size: 44 });
+// at large scale: textbook
+const ls = A('large');
+P.text('large scale', 1640, 640, ls - 0.1, { align: 'center', size: 44, color: mu });
+SC.book(1640, 790, 1.1, A('textbook.') - 0.4, P.o({ w: 6 }));
+DRAW.tick(1745, 830, A('textbook.') + 0.4, P.o({ w: 8 }));
+// ---- check the size first
+const ch = A('check');
+DRAW.title('check the size first', ch - 0.1, { y: 50, size: 60 });
+const ex = A('example');
+DRAW.doc(140, 190, 150, 190, ex - 0.4, { w: 6, lines: 4 });
+WB.text('estimation sheet', 215, 395, A('estimation') - 0.1, { align: 'center', size: 38, color: mu, cps: 26 });
+WB.text('example: 6,000 questions a day', 380, 200, A('six') - 0.2, { size: 52, cps: 22 });
+WB.text('a year ≈ 2 million rows', 380, 290, A('year') - 0.2, { size: 52, cps: 22 });
+// the size line: 2 million near the start, hundreds of millions far along
+const ax = A('two');
+WB.arrow(140, 640, 1800, 640, A('year') + 0.3, 1.0, { w: 6, head: 24, color: mu });
+WB.line(290, 610, 290, 670, ax - 0.1, 0.2, { w: 8 });
+WB.text('2 million', 290, 680, ax + 0.1, { align: 'center', size: 44 });
+const nr = A('normal');
+DRAW.db(290, 470, 120, 80, nr - 0.3, { w: 6 });
+WB.text('relational table', 380, 470, A('relational') - 0.1, { size: 44 });
+DRAW.tick(720, 500, A('easily.') - 0.1, { w: 9 });
+const hu = A('hundreds');
+const gH = SC.glow(1380, 612, 380, 56, WB.group());
+WB.text('hundreds of millions', 1570, 680, hu - 0.1, { align: 'center', size: 46, cls: 'accent', cps: 24 });
+const wcs = A('wide-column', 60);
+SC.wrow(1400, 440, '', 3, wcs - 0.2, { kw: 90, cw: 70, h: 50, w: 5 }); SC.wrow(1400, 500, '', 4, wcs, { kw: 90, cw: 70, h: 50, w: 5 });
+WB.text('wide-column', 1570, 370, A('store', 60) - 0.1, { align: 'center', size: 44 });
+const gT = SC.glow(1396, 436, 330, 118, WB.group());
+MARK.T = T; const MK = WB.group(); const HL = (x, y, w, h, t0, o = {}) => MARK.hl(x, y, w, h, t0, { hold: 0.3, parent: MK, ...o });   // hold-fix pointer tints
+HL(660, 670, 480, 100, A('time,') - 0.25);
+HL(1110, 670, 260, 100, A('day.', 0) - 0.15);
+HL(130, 180, 170, 240, A('example') - 0.1);
+HL(130, 380, 330, 70, A('sheet,') - 0.25);
+HL(220, 420, 600, 110, A('table', 50) - 0.25);
+HL(640, 440, 160, 120, A('easily.') - 0.6);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  gW.style.opacity = 0.3 * prog(t, wr, 0.4);
+  gH.style.opacity = 0.4 * prog(t, hu - 0.2, 1.8);
+  gT.style.opacity = 0.3 * prog(t, A('rows.', 70) + 0.1, 0.5);
+}});
+</script></body></html>

@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: two more things (cards at the top). 1: a time to live. After, say, 24 hours the key disappears on
+// its own. Perfect for locks, sessions and temporary results.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const MK = WB.group();
+// two cards: this scene fills the first; s10 the second
+WB.rect(240, 70, 640, 110, 0.3, 0.5, { w: 6 });
+SC.dashRect(1040, 70, 640, 110, A('more') - 0.1, 0.6, { w: 5, color: mu });
+WB.text('?', 1360, 84, A('things') - 0.1, { align: 'center', size: 60, color: mu });
+const tl = A('time');
+WB.text('time to live', 560, 86, tl - 0.1, { align: 'center', size: 60 });
+// a key with a timer
+const K = F.group();
+SC.tag(140, 330, 260, 90, A('Many') - 0.1, K.o({ w: 6, label: 'key', size: 46, G: K }));
+SC.stopwatch(500, 380, 52, tl - 0.2, { w: 7 });
+// after, say, 24 hours, it disappears on its own
+const af = A('After,');
+WB.arrow(580, 380, 1560, 380, af - 0.2, 0.7, { w: 6, head: 24 });
+WB.line(600, 360, 600, 400, af - 0.2, 0.15, { w: 5 });
+WB.text('now', 600, 420, af + 0.1, { align: 'center', size: 40, color: mu });
+const h = A('twenty-four');
+WB.line(1500, 360, 1500, 400, h - 0.3, 0.15, { w: 5 });
+WB.text('say, 24 hours', 1500, 420, h - 0.1, { align: 'center', size: 46 });
+const di = A('disappears');
+K.move(af + 0.5, 1230, -110, h + 0.4 - af).then(di - 0.1, 0, 0.6);
+[[-60, -50], [0, -70], [60, -50], [-70, 10], [70, 10]].forEach(([dx, dy], k) =>
+  WB.line(1500 + dx * 0.4, 265 + dy * 0.4, 1500 + dx, 265 + dy, di + 0.2 + k * 0.05, 0.15, { w: 5, color: mu }));
+WB.text('gone', 1700, 236, A('own.') - 0.2, { align: 'center', size: 44, color: mu });
+// perfect for locks, sessions and temporary results
+const lo = A('locks,');
+SC.lock(500, 620, lo - 0.3, { w: 6 });
+WB.text('locks', 500, 720, lo, { align: 'center', size: 44 });
+const se = A('sessions');
+DRAW.laptop(870, 560, 200, 130, se - 0.3, { w: 6 });
+DRAW.person(970, 680, se, { s: 0.55, w: 5 });
+WB.text('sessions', 970, 740, se + 0.2, { align: 'center', size: 44 });
+const te = A('temporary');
+DRAW.doc(1380, 560, 110, 140, te - 0.3, { w: 5 });
+DRAW.clock(1500, 680, 34, te + 0.1, { w: 5 });
+WB.text('temporary results', 1440, 740, A('results.') - 0.2, { align: 'center', size: 44 });
+MARK.hl(360, 540, 1300, 260, A('results.') + 0.5, { hold: 1.0, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

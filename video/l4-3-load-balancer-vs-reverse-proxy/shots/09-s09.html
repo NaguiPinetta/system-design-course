@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s09: job 3, cache and compress. A file comes once from the server; the proxy keeps copies and hands the
+// same file to everyone; a response is squeezed smaller before it is sent.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu;
+const gl = SC.jobStrip(2, 0.1);
+const PX = 760, PY = 340, PW = 300, PH = 250, SX = 1440, SYY = 400, SW = 240, SH = 130;
+const FY = [380, 600, 820];
+FY.forEach((y, k) => SC.person(220, y, 0.2 + k * 0.15, { s: 0.6 }));
+SC.proxy(PX, PY, PW, PH, 'proxy', 0.4, { w: 8 });
+DRAW.server(SX, SYY, SW, SH, 0.6, { w: 7 });
+WB.arrow(PX + PW + 10, PY + 120, SX - 14, SYY + 60, 0.9, 0.4, { w: 5, head: 18 });
+// cache: copies kept inside the proxy
+const ca = A('cache');
+SC.copies(PX + PW / 2 - 10, PY + 150, 1.2, ca - 0.2, { w: 6 });
+// compress: two arrows squeezing inward below the proxy
+const cp = A('compress.');
+WB.arrow(PX + 20, 700, PX + 110, 700, cp - 0.2, 0.3, { w: 6, head: 20 });
+WB.arrow(PX + PW - 20, 700, PX + PW - 110, 700, cp - 0.1, 0.3, { w: 6, head: 20 });
+// keep copies of files that are the same for everyone
+const kp = A('Keep');
+const FILE = WB.group(); DRAW.doc(-30, -38, 60, 76, kp - 0.6, { w: 5, lines: 2, parent: FILE, opaque: true });
+const ev = A('everyone,');
+FY.forEach((y, k) => WB.arrow(PX - 12, PY + 100 + k * 50, 300, y - 70, A('same') - 0.2 + k * 0.15, 0.4, { w: 5, head: 18 }));
+const give = FY.map(() => { const g = WB.group(); DRAW.doc(-22, -28, 44, 56, A('same') + 0.2, { w: 4, lines: 2, parent: g, opaque: true }); return g; });
+FY.forEach((y, k) => DRAW.tick(130, y - 120, ev + 0.2 + k * 0.15, { w: 7 }));
+// shrink responses before sending them
+const sh = A('shrink');
+const BIG = WB.group(); DRAW.doc(-40, -50, 80, 100, sh - 0.6, { w: 6, lines: 3, parent: BIG, opaque: true });
+MARK.T = T; const MK = WB.group();
+MARK.hl(PX - 20, PY - 20, PW + 40, PH + 40 + 140, A('them.') + 0.1, { opacity: 0.2, parent: MK, hold: 1.0 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  gl.style.opacity = 0.3 * prog(t, A('cache') - 0.3, 0.5);
+  // the file comes once from the server to the proxy
+  const f = prog(t, kp - 0.3, 1.2, 'inOutCubic');
+  FILE.setAttribute('transform', `translate(${(SX - 40 - (SX - 40 - (PX + PW - 50)) * f).toFixed(1)} ${(SYY + 60 + (PY + 175 - SYY - 60) * f).toFixed(1)})`);
+  FILE.style.opacity = t < kp - 0.6 ? 0 : 1 - prog(t, A('same') - 0.3, 0.4);
+  // the same copy goes to everyone
+  give.forEach((g, k) => { const p = prog(t, A('same') + 0.1 + k * 0.15, 1.0, 'inOutCubic');
+    const x0 = PX - 30, y0 = PY + 100 + k * 50, x1 = 340, y1 = FY[k] - 80;
+    g.setAttribute('transform', `translate(${(x0 + (x1 - x0) * p).toFixed(1)} ${(y0 + (y1 - y0) * p).toFixed(1)})`);
+    g.style.opacity = t < A('same') + 0.1 ? 0 : 1 - prog(t, sh - 0.8, 0.4); });
+  // a response squeezed, then sent to the middle person
+  const s = 1.3 - 0.75 * prog(t, sh, 0.9, 'inOutCubic'), m = prog(t, A('sending') - 0.1, 1.0, 'inOutCubic');
+  const bx = PX + PW / 2 + (330 - PX - PW / 2) * m, by = 700 + (FY[1] - 80 - 700) * m;
+  BIG.setAttribute('transform', `translate(${bx.toFixed(1)} ${by.toFixed(1)}) scale(${s.toFixed(3)})`);
+}});
+</script></body></html>

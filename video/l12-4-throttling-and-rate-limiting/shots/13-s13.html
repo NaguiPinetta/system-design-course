@@ -1,0 +1,111 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s13: in our pipeline. The model provider stays at the top right. A: each signed-in person gets a quota (a small
+// bucket), each connected tool its own key and a bigger one; access control knows who's asking, so the quota follows
+// the person. B: when the provider is the bottleneck, batch tools get search results only, people keep written
+// answers. C: embedding workers and the re-index share one paced allowance with a slice for questions. D: a 429
+// from the provider means pacing is wrong or the limit changed: it goes on the dashboard.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(1413);
+const T = NARR.words('s13').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+DRAW.title('in our pipeline', 0.2, { size: 60, y: 40 });
+const PX = 1620, PY = 280;
+TR.provider(PX, PY, 0.4, { r: 2.2, w: 7, size: 40 });
+// ---- A: quotas per person and per tool, following the person
+const wb = A('When');
+const PA = F.group(wb - 0.5, 0, 0.6);
+const sp = A('signed-in');
+DRAW.person(150, 380, sp - 0.2, PA.o({ s: 0.75, w: 6 }));
+DRAW.person(370, 380, sp + 0.1, PA.o({ s: 0.75, w: 6 }));
+const qa = A('quota,');
+TR.bucket(240, 300, 80, 64, qa - 0.2, PA.o({ w: 5, dur: 0.35 }));
+TR.bucket(460, 300, 80, 64, qa + 0.1, PA.o({ w: 5, dur: 0.35 }));
+PA.text('quota each', 350, 140, qa + 0.2, { align: 'center', size: 40, color: mu });
+const tl = A('tool');
+SC.gear(150, 620, 1.1, tl - 0.3, PA.o({ w: 6 }));
+const ky = A('key');
+WB.circle(250, 620, 22, ky - 0.2, 0.25, PA.o({ w: 6 })); WB.line(272, 620, 350, 620, ky, 0.2, PA.o({ w: 6 }));
+WB.line(330, 620, 330, 642, ky + 0.15, 0.1, PA.o({ w: 6 })); WB.line(346, 620, 346, 638, ky + 0.2, 0.1, PA.o({ w: 6 }));
+PA.text('own key', 300, 680, ky + 0.1, { align: 'center', size: 40, color: mu });
+const bg = A('bigger');
+TR.bucket(470, 540, 150, 130, bg - 0.3, PA.o({ w: 6, dur: 0.45 }));
+PA.text('bigger', 470, 700, bg, { align: 'center', size: 40, color: mu });
+// access control knows who's asking
+const ac0 = A('Access');
+SC.idCard(700, 400, 260, 150, ac0 - 0.2, PA.o({ w: 6 }));
+PA.text('access control', 830, 570, ac0 + 0.1, { align: 'center', size: 44 });
+WB.arrow(520, 330, 690, 430, A('already') - 0.2, 0.35, PA.o({ w: 4, head: 18, color: mu }));
+WB.arrow(560, 600, 690, 520, A('already'), 0.35, PA.o({ w: 4, head: 18, color: mu }));
+SC.eye(830, 330, 0.8, A('knows') - 0.1, PA.o({ w: 5 }));
+WB.arrow(970, 470, 1400, 330, A('asking,') - 0.1, 0.5, PA.o({ w: 4, head: 18, color: mu }));
+// the quota follows the person
+const fp = A('follows');
+SC.arc(760, 396, 470, 372, -120, fp - 0.2, 0.6, PA.o({ w: 5 }));
+WB.fill(422, 304, 76, 58, fp + 0.3, 0.4, 'var(--tint)', { opacity: 0.5, parent: PA.g });
+// ---- B: the provider is the bottleneck
+const PB = F.group(A('The', 51) - 0.4, 0, 0.6);
+SC.funnel(1260, 170, 190, 220, wb - 0.2, PB.o({ w: 6 }));
+PB.text('bottleneck', 1260, 410, A('bottleneck,') - 0.1, { align: 'center', size: 42 });
+WB.arrow(1290, 330, 1440, 300, A('bottleneck,') + 0.3, 0.3, PB.o({ w: 4, head: 18 }));
+const bt = A('batch');
+SC.gear(170, 300, 1.1, bt - 0.3, PB.o({ w: 6 }));
+SC.card(320, 200, 520, 200, bt - 0.1, PB.o({ w: 6 }));
+WB.circle(370, 246, 18, A('search') - 0.2, 0.25, PB.o({ w: 5 })); WB.line(383, 259, 398, 274, A('search'), 0.1, PB.o({ w: 6 }));
+[0, 1, 2].forEach((k) => WB.line(420, 250 + k * 44, 780 - k * 70, 250 + k * 44, A('results') - 0.1 + k * 0.12, 0.25, PB.o({ w: 4, color: mu })));
+PB.text('search results only', 580, 410, A('only,') - 0.1, { align: 'center', size: 42 });
+const pk = A('people');
+DRAW.person(170, 780, pk - 0.3, PB.o({ s: 0.8, w: 6 }));
+SC.card(320, 540, 520, 270, pk - 0.1, PB.o({ w: 6 }));
+[0, 1].forEach((k) => WB.line(360, 580 + k * 40, 760 - k * 90, 580 + k * 40, pk + 0.2 + k * 0.12, 0.25, PB.o({ w: 4, color: mu })));
+SC.card(350, 670, 460, 116, A('written') - 0.3, PB.o({ w: 5, fill: 0.3 }));
+PB.text('written answer', 580, 702, A('written') - 0.1, { align: 'center', size: 42 });
+// ---- C: one paced allowance shared by the embedding workers and the re-index, a slice for questions
+const em = A('embedding');
+[220, 330, 440].forEach((y, k) => SC.worker(200, y, 1.2, em - 0.3 + k * 0.12, { w: 6 }));
+WB.text('embedding workers', 200, 500, A('workers') - 0.1, { align: 'center', size: 40 });
+const ri = A('re-index');
+TR.retry(200, 660, 44, ri - 0.2, { w: 6 });
+WB.text('re-index', 200, 730, ri + 0.1, { align: 'center', size: 40 });
+const BX = 760, BY = 300;
+[220, 330, 440].forEach((y, k) => WB.line(250, y, 640, 420, A('share') - 0.3 + k * 0.08, 0.35, { w: 3, color: mu }));
+WB.line(260, 650, 650, 470, A('share') - 0.1, 0.35, { w: 3, color: mu });
+TR.bucket(BX, BY, 260, 220, A('share') - 0.2, { w: 7 });
+WB.text('one paced allowance', BX, 196, A('paced') - 0.1, { align: 'center', size: 44 });
+WB.arrow(900, 400, 1430, 320, A('allowance,') + 0.1, 0.5, { w: 4, head: 18 });
+const sl = A('slice');
+WB.line(830, 306, 822, 514, sl - 0.2, 0.3, { w: 10, color: ac, amp: 0.3 });
+const SG = WB.group(); WB.fill(830, 314, 50, 196, sl + 0.1, 0.4, 'var(--tint)', { opacity: 0.45, parent: SG });
+const qs = A('questions.');
+SC.bubble(720, 690, 240, 90, qs - 0.4, { w: 5 });
+WB.text('questions', 840, 704, qs, { align: 'center', size: 40 });
+WB.arrow(860, 680, 850, 530, qs + 0.2, 0.3, { w: 4, head: 18 });
+// ---- D: a 429 from the provider: pacing wrong, or the limit changed: on the dashboard
+const st = A('still');
+const CG = WB.group(), c4 = TR.chip(CG, '429', { size: 42, w: 130, color: ac });
+WB.text('pacing wrong?', 1110, 520, A('pacing') - 0.1, { align: 'center', size: 40, color: mu });
+TR.limitTag(PX, 470, 'limit changed?', A('limit') - 0.3, { tw: 300, size: 38 });
+const db = A('dashboard.');
+const D = TR.dashboard(1260, 610, 520, 210, A('That', 83) - 0.2, { w: 6 });
+WB.path(WB.roughD([[1290, 780], [1360, 770], [1430, 775], [1500, 760], [1560, 700], [1610, 765], [1700, 760], [1750, 770]], 0.6), A('belongs') - 0.1, 0.8, { w: 5 });
+WB.text('dashboard', 1110, 606, db - 0.1, { align: 'center', size: 44 });
+WB.circle(1560, 700, 26, db + 0.3, 0.35, { w: 5 });
+MARK.T = T; const MK = WB.group();
+// hold tints (inspector: area x opacity >= 65 000)
+MARK.hl(1380, 140, 480, 330, 1.0, { hold: 0.6, opacity: 0.42, parent: MK });
+MARK.hl(50, 120, 560, 260, 2.7, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(50, 500, 560, 260, 4.4, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(50, 500, 560, 260, 6.1, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(660, 290, 340, 430, 7.6, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(660, 290, 340, 430, 9.3, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(50, 120, 560, 260, 10.9, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(700, 280, 300, 520, 24.3, { hold: 0.6, opacity: 0.42, parent: MK });
+MARK.hl(1380, 140, 480, 330, 26.0, { hold: 0.6, opacity: 0.42, parent: MK });
+MARK.hl(950, 380, 380, 380, 27.8, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(1400, 440, 440, 330, 29.6, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(1240, 590, 560, 260, db + 0.8, { hold: 0.6, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const p = prog(t, A('answers', 70) - 0.2, 0.8, 'inOutQuad');
+  TR.place(c4, 1430 + (1060 - 1430) * p, 330 + (450 - 330) * p, prog(t, A('answers', 70) - 0.2, 0.2), 1);
+}});
+</script></body></html>

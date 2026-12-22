@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: what improper instantiation looks like. (1) Three calls as time bars: the same set-up chunk in front of
+// each, even the tiny one. (2) The outside service gets a new connection line (with a padlock) for nearly every
+// request. (3) Under load the service's ports fill up one by one, and it runs out (warning).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(114);
+const T = NARR.words('s14').duration, mu = SC.mu;
+DRAW.title("what you'll see", 0.15);
+// 1. a fixed extra delay on every call
+const fx = A('fixed'), ev = A('every'), ti = A('tiny');
+WB.text('set-up', 300, 170, A('extra') - 0.1, { align: 'center', size: 42, color: mu });
+const WORK = [460, 200, 36], TR = [fx - 0.3, ev - 0.1, ti - 0.2];
+WORK.forEach((w, k) => { const y = 240 + k * 80, t0 = TR[k];
+  WB.text('call', 190, y - 4, t0, { align: 'center', size: 40 });
+  WB.rect(230, y, 140, 50, t0 + 0.1, 0.35, { w: 5 });
+  WB.fill(234, y + 4, 132, 42, t0 + 0.35, 0.3, 'var(--tint)', { opacity: 0.55 });
+  WB.rect(370, y, w, 50, t0 + 0.4, 0.3, { w: 5 }); });
+WB.text('work', 700, 170, ev + 0.2, { align: 'center', size: 42, color: mu });
+// 2. the outside service sees a new connection for nearly every request
+const os = A('outside');
+DRAW.box(1520, 220, 330, 220, 'outside service', os - 0.2, { size: 40 });
+const nc = A('new');
+const RY = [210, 270, 330, 390, 450];
+const REQ = RY.map(() => SC.token(WB.group(), 1.3));
+RY.forEach((y, k) => { const t0 = nc - 0.3 + k * 0.4;
+  WB.line(1120, y, 1510, 330 + (y - 330) * 0.4, t0 + 0.2, 0.35, { w: 4, color: mu });
+  if (k % 2 === 0) SC.padlock(1330, y + (330 + (y - 330) * 0.4 - y) / 2 - 2, 0.38, t0 + 0.4, { w: 3 }); });
+// 3. under load: out of connections and ports
+const ld = A('load,');
+DRAW.box(620, 590, 340, 230, 'service', ld - 0.4, { size: 44 });
+const PY = [600, 645, 690, 735, 780];
+PY.forEach((y, k) => WB.rect(968, y - 16, 34, 34, ld + 0.1 + k * 0.08, 0.15, { w: 4, amp: 0.3 }));
+const ro = A('run');
+const PF = PY.map((y) => WB.fill(970, y - 14, 30, 30, 0, 0.01, 'var(--tint)', { opacity: 0 }));
+WB.text('ports', 1030, 665, A('ports') - 0.1, { size: 44 });
+SC.warn(1330, 700, 1.1, A('out') - 0.2, { w: 7, color: 'var(--accent)' });
+WB.text('run out', 1330, 780, A('out') + 0.1, { align: 'center', size: 46, cls: 'accent' });
+const LQ = [0, 1, 2, 3, 4, 5, 6].map(() => SC.token(WB.group(), 1.4));
+// motion marks
+MARK.T = T; const MK = WB.group();
+MARK.hl(225, 230, 150, 210, A('delay') - 0.1, { hold: 1.0, parent: MK });
+MARK.hl(950, 570, 70, 230, A('ports') + 0.2, { hold: 1.0, parent: MK });
+MARK.hl(1530, 200, 320, 260, A('request.') + 0.1, { hold: 0.7, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  REQ.forEach((g, k) => SC.fly(g, t, nc - 0.5 + k * 0.4, nc - 0.2 + k * 0.4, [1080, RY[k]], [1090, RY[k]]));
+  // requests pile up, ports fill one by one
+  LQ.forEach((g, k) => SC.fly(g, t, ld - 0.3 + k * 0.35, ld + 0.2 + k * 0.35, [80, 700], [560 - k * 60, 700]));
+  PF.forEach((el, k) => { el.style.clipPath = 'none'; el.style.opacity = 0.7 * prog(t, ro - 0.6 + k * 0.6, 0.3); });
+}});
+</script></body></html>

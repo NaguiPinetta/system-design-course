@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s07: a page is about 500 words; models read tokens; 3 words make about 4 tokens; 1,000 words ≈ 1,300 tokens.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu;
+const C = SC.conv(-3);
+// a page of plain prose
+const pg = A('page') - 0.2;
+WB.rect(120, 300, 300, 400, pg, 0.6, { w: 7 });
+for (let k = 0; k < 9; k++) WB.line(150, 350 + k * 36, k === 8 ? 300 : 390, 350 + k * 36, pg + 0.5 + k * 0.12, 0.2, { w: 4, color: mu });
+WB.text('≈ 500 words', 270, 720, A('five') - 0.1, { align: 'center', size: 52 });
+// a language model reads and writes tokens
+const M = SC.layer(), lm = A('Language') - 0.1;
+SC.robot(1180, 470, 1.3, lm, M.o());
+M.text('language model', 1180, 580, lm + 0.3, { align: 'center', size: 44 });
+const rd = A('read');
+SC.blocks(600, 440, 5, 64, 56, rd - 0.1, 0.08, M.o());
+WB.arrow(930, 468, 1080, 468, rd + 0.3, 0.3, M.o({ w: 5, head: 18 }));
+const wr = A('write');
+WB.arrow(1280, 468, 1430, 468, wr - 0.1, 0.3, M.o({ w: 5, head: 18 }));
+SC.blocks(1450, 440, 4, 64, 56, wr + 0.1, 0.08, M.o());
+M.text('tokens', 760, 520, A('tokens,') - 0.1, { align: 'center', size: 44, color: mu });
+M.text('tokens', 1570, 520, A('tokens,') + 0.1, { align: 'center', size: 44, color: mu });
+// three words over four tokens: a token is about three quarters of a word
+const W = SC.layer(), tk = A('token') - 0.2, X0 = 640, WD = 1080;
+W.text('words', X0 - 30, 300, tk, { size: 44, color: mu, align: 'center' });
+[0, 1, 2].forEach((k) => WB.rect(X0 + 60 + k * WD / 3, 290, WD / 3 - 14, 80, tk + k * 0.15, 0.3, W.o({ w: 6 })));
+const qt = A('three');
+W.text('tokens', X0 - 30, 440, qt - 0.3, { size: 44, color: mu, align: 'center' });
+[0, 1, 2, 3].forEach((k) => { WB.rect(X0 + 60 + k * WD / 4, 430, WD / 4 - 14, 80, qt - 0.3 + k * 0.15, 0.3, W.o({ w: 6 }));
+  WB.fill(X0 + 64 + k * WD / 4, 434, WD / 4 - 22, 72, qt + 0.1 + k * 0.15, 0.3, 'var(--tint)', { opacity: 0.3, parent: W.g }); });
+const tq = W.text('1 token ≈ ¾ word', X0 + 60 + WD / 2, 540, A('quarters') - 0.2, { align: 'center', size: 52 });
+W.text('≈ 4 characters', X0 + 60 + WD / 2, 610, A('four') - 0.1, { align: 'center', size: 52, color: mu });
+// so a thousand words is about thirteen hundred tokens
+const so = A('thousand');
+const L1 = WB.text('1,000 words', 760, 740, so - 0.1, { align: 'center', size: 64 });
+WB.arrow(980, 780, 1160, 780, A('is', 35) - 0.1, 0.4, { w: 6, head: 22 });
+const L2 = WB.text('≈ 1,300 tokens', 1420, 740, A('thirteen') - 0.1, { align: 'center', size: 64, cls: 'accent' });
+SC.under(L2, A('tokens.', 38) + 0.7, { color: 'var(--accent)', w: 6 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); C.apply(t, 2, 0.3);
+  M.set(1 - prog(t, tk - 0.6, 0.5, 'inOutCubic'));
+}});
+</script></body></html>

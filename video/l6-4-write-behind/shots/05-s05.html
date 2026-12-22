@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: two timelines. Write-through: save to the cache, then to the database, and only then the OK (a bracket
+// over both saves). Write-behind: save to the cache, the OK at once (bracket over one save, the fast one), the
+// database save comes later (dashed orange bar).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu;
+const X0 = 560, Y1 = 250, Y2 = 540, H = 90, CW = 200, DW = 520;
+const bracket = (x1, x2, y, t0) => WB.poly([[x1, y], [x1, y - 22], [x2, y - 22], [x2, y]], t0, 0.5, { w: 5, color: mu, amp: 0.6 });
+// row headers
+WB.text('write-through', 90, Y1 + 18, A('Compare') - 0.2, { size: 50 });
+WB.text('write-behind', 90, Y2 + 18, A('Compare') + 0.4, { size: 50 });
+// write-through
+const wt = A('write-through');
+WB.rect(X0, Y1, CW, H, wt - 0.2, 0.4, { w: 6 }); WB.text('cache', X0 + CW / 2, Y1 + 18, wt, { align: 'center', size: 40 });
+const th = A('There');
+WB.rect(X0 + CW + 20, Y1, DW, H, th - 0.3, 0.5, { w: 6 }); WB.text('database', X0 + CW + 20 + DW / 2, Y1 + 18, th, { align: 'center', size: 40 });
+const ok1 = A('OK');
+SC.okBubble(X0 + CW + DW + 60, Y1 - 10, ok1 - 0.2, { right: false });
+const bo = A('both');
+bracket(X0, X0 + CW + 20 + DW, Y1 - 16, bo - 0.3);
+// write-behind
+const he = A('Here');
+WB.rect(X0, Y2, CW, H, he - 0.2, 0.4, { w: 6 }); WB.text('cache', X0 + CW / 2, Y2 + 18, he, { align: 'center', size: 40 });
+const on = A('one.', 0);
+bracket(X0, X0 + CW, Y2 - 16, A('waits') - 0.1);
+SC.okBubble(X0 + CW + 80, Y2 - 10, on - 0.2, { cls: 'accent' });
+const fa = A('fast');
+WB.circle(X0 + CW / 2, Y2 + H / 2, 128, fa - 0.2, 0.5, { w: 6, ry: 72, amp: 3 });
+const lt = fa + 0.8;
+SC.dashRect(X0 + CW + 320, Y2, DW, H, lt, 0.9, { w: 5, color: 'var(--accent)' });
+WB.text('database, later', X0 + CW + 320 + DW / 2, Y2 + 18, lt + 0.5, { align: 'center', size: 40, color: mu });
+// time axis
+WB.arrow(X0, 760, 1800, 760, A('Compare') + 0.2, 0.8, { w: 5, head: 20, color: mu });
+WB.text('time', 1740, 780, A('Compare') + 0.8, { align: 'center', size: 40, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(X0 - 10, Y1 - 10, CW + DW + 40, H + 20, bo + 0.1, { hold: 0.9, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

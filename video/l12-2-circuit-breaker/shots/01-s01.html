@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the fuse box. A house; a fuse panel with three knife switches; a wire from each to a kettle, a lamp and
+// a TV, with current dots flowing. The kettle's switch trips, its circuit goes dead, the rest keeps working; the
+// switch is flipped back after a fix, and trips again at once when the fault is still there.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = S12.mu, ac = 'var(--accent)';
+const F = SC.fader();
+// the house
+WB.poly([[150, 340], [960, 96], [1770, 340]], 0.15, 0.9, { w: 7, amp: 1.2 });
+WB.poly([[220, 300], [220, 860], [1700, 860], [1700, 300]], 0.6, 0.9, { w: 7, amp: 1 });
+// the fuse panel
+const fb = A('fuse') - 0.1;
+WB.rect(300, 370, 330, 460, fb, 0.6, { w: 7 });
+WB.fill(304, 374, 322, 452, fb + 0.4, 0.5, 'var(--tint)', { opacity: 0.12 });
+WB.text('fuse box', 465, 300, fb + 0.3, { align: 'center', size: 46 });
+const RY = [455, 605, 755], SW = RY.map((y, k) => S12.sw(450, y, 120, A('house.') - 0.3 + k * 0.25, { stub: 44, bc: k === 0 ? ac : null }));
+// wires, one group per circuit (the kettle's circuit dims when it goes dead)
+const C = RY.map(() => F.group());
+const w0 = A('It') - 0.4;
+RY.forEach((y, k) => { WB.line(560, y, 1330, y, w0 + k * 0.2, 0.6, { w: 6, parent: C[k].g }); WB.circle(1336, y, 8, w0 + 0.6 + k * 0.2, 0.15, { w: 5, parent: C[k].g }); });
+// the devices: lamp, TV, then the faulty kettle
+const bulb = S12.lamp(1460, 690, 0.6, A('doesn\'t') - 0.1, { parent: C[1].g });
+S12.tv(1380, 700, 170, 100, A('wait') - 0.1, { parent: C[2].g });
+S12.kettle(1470, 505, 0.75, A('kettle') - 0.3, { parent: C[0].g });
+C[0].text('kettle', 1470, 318, A('kettle') + 0.2, { align: 'center', size: 42 });
+// it doesn't wait for a fire: a flame on the wire, crossed out
+const FL = F.group(A('When') - 0.3);
+S12.flame(950, 445, 0.8, A('wiring') - 0.1, { parent: FL.g, color: mu });
+DRAW.cross(950, 405, 46, A('fire.') + 0.15, { parent: FL.g, w: 8 });
+// the rest of the house keeps working: the lamp lights, the TV shows a picture
+S12.rays(bulb[0], bulb[1] - 10, 56, A('keeps') - 0.2, { parent: C[1].g });
+WB.poly([[1400, 780], [1440, 740], [1470, 765], [1530, 715]], A('working.') - 0.2, 0.3, { w: 5, parent: C[2].g, amp: 0.5 });
+// once fixed: a tick by the kettle; someone flips the switch back (a curved arrow)
+const FX = F.group(A('fault') - 0.2);
+DRAW.tick(1580, 470, A('fixed,') - 0.1, { parent: FX.g, w: 8 });
+const FP = F.group(A('fault') - 0.2);
+SC.arc(600, 330, 520, 420, -40, A('someone') - 0.1, 0.4, { w: 5, color: mu, parent: FP.g });
+// the fault is still there: a bolt on the kettle
+S12.bolt(1600, 450, 0.7, A('fault') + 0.1, { color: ac, w: 6, parent: C[0].g });
+// current: dots running along each wire
+const TK = WB.group(), dots = RY.map(() => [0, 1, 2, 3, 4, 5].map(() => S11.token(TK, { r: 8 })));
+const trip1 = A('trips,') - 0.15, back = A('flips') + 0.2, trip2 = A('trips', 58) - 0.1;
+const live = (t) => !((t >= trip1 && t < back) || t >= trip2);
+MARK.T = T; const MK = WB.group();
+MARK.hl(300, 530, 1300, 300, A('rest') - 0.1, { hold: 0.7, opacity: 0.15, parent: MK });
+MARK.hl(300, 380, 1400, 150, A('once.', 60) + 0.2, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  S12.lever(SW[0], [[0, 0], [trip1, -34], [back, 0], [trip2, -34]], t, 0.3);
+  const dead = 1 - 0.7 * (prog(t, A('dead.') - 0.6, 0.5) - prog(t, back + 0.1, 0.4) + prog(t, trip2 + 0.2, 0.4));
+  C[0].keys = [[Infinity, 0, 0]]; F.apply(t);
+  C[0].g.style.opacity = dead; C[0].els.forEach((el) => (el.style.opacity = dead));
+  const s0 = w0 + 0.9;
+  dots.forEach((row, k) => row.forEach((g, i) => {
+    if (t < s0 || (k === 0 && !live(t))) { SC.place(g, 0, 0, 0); return; }
+    const cl = (a, b) => Math.max(0, Math.min(t, b) - a), extra = k === 0 ? 1.6 * cl(A('current') - 0.2, trip1) : 0;
+    const ph = (((t - s0 + extra) * 0.22 + i / 6) % 1);
+    SC.place(g, 572 + ph * 750, RY[k], Math.min(1, (t - s0) * 3, ph * 8, (1 - ph) * 8));
+  }));
+}});
+</script></body></html>

@@ -1,0 +1,102 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: check what comes back. The checklist clipboard (Lessons 9.6 / 11.8) on the left, eight lines written
+// as they are read and ticked; on the right one picture per line, cleared before the next: count the retry layers
+// (stacked retry arrows, tally marks); a breaker with a plan for when it is open; a retry that is safe to repeat
+// (retry arrow and key, Lesson 12.1); timeouts that fit inside the person's wait; a failure that ends with what the
+// person sees; access that fails closed (padlock); a saga for removing a source (steps with undo boxes, Lesson
+// 12.5); protection sized to the risk (a balance: shield and bolt).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = N.mu, F = S9.fader();
+Object.assign(S9.CL, { rows: 8, y0: 210, dy: 84 });
+S9.CL_LABELS.splice(0, S9.CL_LABELS.length, 'count retry layers', 'breaker: open plan', 'safe to repeat', 'timeouts fit the wait',
+  'ends with what person sees', 'access fails closed', 'saga for multi-step', 'size matches risk');
+S9.clipboard(0.2, 0, { skip: [0, 1, 2, 3, 4, 5, 6, 7] });
+const L0 = [A('Count'), A('Does'), A('Is'), A('Do'), A('Does', 42), A('Does', 51), A('Do', 55), A('And', 65)];
+const TK = [A('call.'), A('open?'), A('repeat?'), A('wait?'), A('sees?'), A('closed?'), A('saga?'), A('risk?')];
+const LN = L0.map((t, k) => S9.clipLine(k, t + 0.1, TK[k]));
+const OFF = [...L0.slice(1).map((t) => t - 0.3), T + 1];
+const grp = (k) => F.group(k < 7 ? L0[k + 1] - 0.4 : Infinity, 0, 0.4);
+// 0. a review comes back: check it
+const G0 = F.group(L0[0] - 0.4, 0, 0.4);
+DRAW.doc(1200, 260, 260, 330, A('review') - 0.3, G0.o({ w: 6, lines: 4 }));
+WB.arrow(1580, 420, 1480, 420, A('back,') - 0.4, 0.3, G0.o({ w: 6, head: 20 }));
+S9.bot(1680, 420, 1.2, A('review') - 0.2, G0.o({ w: 6 }));
+S9.magnifier(1300, 460, 70, A('check') - 0.3, G0.o({ w: 7 }));
+// 1. count the retry layers
+const G1 = grp(0), o1 = G1.o, c1 = L0[0] - 0.1;
+[940, 1240, 1540].forEach((x, k) => WB.rect(x, 380, 200, 90, c1 + k * 0.15, 0.3, o1({ w: 6 })));
+[1150, 1450].forEach((x, k) => WB.arrow(x, 425, x + 82, 425, c1 + 0.3 + k * 0.15, 0.15, o1({ w: 5, head: 14 })));
+N.retry(1190, 320, 30, A('retry') - 0.3, { w: 6, parent: G1.g }); N.retry(1490, 320, 30, A('retry'), { w: 6, parent: G1.g });
+N.retry(1490, 236, 30, A('layers') - 0.1, { w: 6, parent: G1.g });
+[0, 1, 2].forEach((k) => WB.line(1290 + k * 34, 540, 1290 + k * 34, 620, A('layers') + 0.2 + k * 0.25, 0.15, o1({ w: 7 })));
+G1.text('every call', 1390, 660, A('every') - 0.1, { align: 'center', size: 42, color: mu });
+// 2. every breaker has a plan for when it is open
+const G2 = grp(1), c2 = A('breaker') - 0.3;
+const S = N.breaker(980, 340, 300, 180, c2, { fill: 0.15, parent: G2.g });
+WB.arrow(1290, 430, 1460, 430, A('plan') - 0.3, 0.25, G2.o({ w: 5, head: 18 }));
+S9.dashRect(1480, 370, 260, 120, A('plan') - 0.2, 0.5, G2.o({ w: 5, color: mu }));
+G2.text('plan', 1610, 400, A('plan') + 0.1, { align: 'center', size: 48 });
+G2.text('open', 1130, 560, A('open?') - 0.1, { align: 'center', size: 42, color: mu });
+// 3. every retry is safe to repeat
+const G3 = grp(2);
+N.retry(1100, 430, 64, A('retry', 25) - 0.3, { w: 7, parent: G3.g });
+N.key(1260, 430, 1.4, A('safe') - 0.3, G3.o({ w: 6 }));
+G3.text('safe to repeat', 1380, 540, A('repeat?') - 0.2, { align: 'center', size: 44 });
+// 4. timeouts fit inside the person's wait
+const G4 = grp(3), c4 = A('timeouts') - 0.3;
+M.stopwatch(950, 500, 1.0, c4, G4.o({ w: 6 }));
+[[1020, 1220], [1220, 1440], [1440, 1620]].forEach(([a, b], k) => { WB.rect(a, 470, b - a, 56, c4 + 0.2 + k * 0.25, 0.3, G4.o({ w: 5 }));
+  WB.fill(a + 3, 473, b - a - 6, 50, c4 + 0.35 + k * 0.25, 0.3, 'var(--tint)', { opacity: 0.3, parent: G4.g }); });
+const wt = A('time') - 0.2;
+WB.line(1020, 400, 1720, 400, wt, 0.4, G4.o({ w: 6 }));
+[1020, 1720].forEach((x, k) => WB.line(x, 380, x, 420, wt + k * 0.35, 0.12, G4.o({ w: 6 })));
+G4.text('the wait', 1370, 320, A('person') - 0.2, { align: 'center', size: 44 });
+DRAW.person(1790, 560, A('person') - 0.1, { s: 0.7, w: 6, parent: G4.g });
+DRAW.tick(1650, 500, A('wait?') - 0.1, G4.o({ w: 7 }));
+// 5. every failure ends with what the person sees
+const G5 = grp(4);
+S9.bolt(1000, 470, 1.3, A('failure') - 0.3, G5.o({ w: 8 }));
+WB.arrow(1070, 470, 1290, 470, A('end') - 0.2, 0.3, G5.o({ w: 6, head: 20 }));
+DRAW.person(1380, 580, A('person', 47) - 0.4, { s: 0.9, w: 6, parent: G5.g });
+S9.bubble(1460, 280, 280, 140, A('what', 46) - 0.2, G5.o({ w: 5 }));
+M.eye(1600, 350, 110, A('sees?') - 0.3, G5.o({ w: 6 }));
+// 6. access fails closed
+const G6 = grp(5);
+S9.padlock(1380, 470, 2.2, A('access') - 0.2, G6.o({ w: 8, color: 'var(--accent)' }));
+G6.text('fail closed', 1380, 590, A('closed?') - 0.2, { align: 'center', size: 46, cls: 'accent' });
+// 7. a saga for removing a source
+const G7 = grp(6), c7 = A('multi-step') - 0.3;
+G7.text('removing a source', 1390, 180, A('removing') - 0.1, { align: 'center', size: 46 });
+const SX = [960, 1260, 1560], NM = ['hide', 'delete', 'purge'];
+SX.forEach((x, k) => { WB.rect(x, 330, 230, 100, c7 + k * 0.3, 0.35, G7.o({ w: 6 })); G7.text(NM[k], x + 115, 354, c7 + 0.2 + k * 0.3, { align: 'center', size: 42 });
+  if (k) WB.arrow(x - 64, 380, x - 8, 380, c7 + k * 0.3 - 0.1, 0.15, G7.o({ w: 5, head: 14 })); });
+const sg = A('saga?') - 0.4;
+[0, 1].forEach((k) => { S9.dashRect(SX[k], 540, 230, 90, sg + k * 0.2, 0.4, G7.o({ w: 4, color: mu }));
+  WB.arrow(SX[k] + 115, 440, SX[k] + 115, 530, sg + k * 0.2, 0.2, G7.o({ w: 4, head: 12, color: mu }));
+  G7.text('undo', SX[k] + 115, 562, sg + 0.2 + k * 0.2, { align: 'center', size: 40, color: mu }); });
+G7.text('saga', 1675, 560, A('saga?') - 0.1, { align: 'center', size: 52 });
+// 8. the size of the protection matches the size of the risk
+const G8 = grp(7), c8 = A('size') - 0.3, BG = WB.group(), PX = 1370, PY = 470;
+WB.poly([[PX - 50, PY + 120], [PX, PY + 6], [PX + 50, PY + 120]], c8, 0.35, { w: 6, closed: true });
+WB.line(PX - 330, PY, PX + 330, PY, c8 + 0.3, 0.4, { w: 8, parent: BG });
+S9.shield(PX - 250, PY - 60, 1.2, A('protection') - 0.3, { w: 6, parent: BG });
+S9.bolt(PX + 250, PY - 60, 1.0, A('size', 74) - 0.2, { w: 7, parent: BG });
+WB.text('protection', PX - 250, PY + 80, A('protection'), { align: 'center', size: 42 });
+WB.text('risk', PX + 250, PY + 80, A('risk?') - 0.2, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1240, 210, 340, 300, A('layers') + 0.8, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(960, 320, 340, 220, A('open?') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1000, 300, 700, 300, A('repeat?') + 0.3, { hold: 0.4, opacity: 0.25, parent: MK });
+MARK.hl(1000, 450, 650, 100, A('wait?') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1440, 260, 320, 180, A('sees?') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(940, 520, 560, 130, A('saga?') + 0.4, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(1000, 360, 740, 260, A('risk?') + 0.4, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  LN.forEach((Ln, k) => S9.lineOut(Ln, t, OFF[k]));
+  S.set(-38 * prog(t, A('open?') - 0.4, 0.3, 'outBack'));
+  const a = -9 * prog(t, A('protection'), 0.4, 'outBack') + 9 * prog(t, A('match') - 0.1, 0.6, 'outBack');
+  BG.setAttribute('transform', `rotate(${a.toFixed(2)} ${PX} ${PY})`);
+}});
+</script></body></html>

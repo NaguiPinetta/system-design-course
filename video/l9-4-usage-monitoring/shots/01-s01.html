@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: a new café near an office; the owner checks the machine and the queue, then three things each evening.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = L94.mu;
+// the street
+WB.line(80, 782, 1840, 782, 0.15, 0.7, { w: 6, color: mu });
+// the café: front, awning, sign, door, window
+const c0 = Math.min(0.35, A('café') - 0.5);
+WB.rect(160, 420, 560, 362, c0, 0.6, { w: 7 });
+WB.poly([[140, 420], [180, 360], [700, 360], [740, 420]], c0 + 0.4, 0.4, { w: 7, closed: true, amp: 1 });
+[0, 1, 2, 3, 4, 5].forEach((k) => WB.line(220 + k * 88, 362, 200 + k * 92, 418, c0 + 0.6 + k * 0.05, 0.12, { w: 5 }));
+WB.fill(186, 366, 508, 50, c0 + 0.7, 0.5, 'var(--tint)', { opacity: 0.3 });
+WB.text('café', 440, 262, A('café') - 0.1, { align: 'center', size: 72 });
+const op = A('opens');
+WB.rect(590, 590, 100, 192, op - 0.4, 0.4, { w: 6 }); WB.circle(608, 690, 6, op - 0.1, 0.12, { w: 5 });
+const tag = WB.group(); WB.line(612, 606, 640, 584, op, 0.12, { w: 4, parent: tag }); WB.line(668, 606, 640, 584, op + 0.05, 0.12, { w: 4, parent: tag });
+WB.rect(600, 606, 80, 44, op + 0.1, 0.3, { w: 4, parent: tag });
+const openT = WB.text('open', 640, 604, op + 0.25, { align: 'center', size: 36, dur: 0.3 });
+const win = { x: 200, y: 470, w: 350, h: 240 };
+WB.rect(win.x, win.y, win.w, win.h, op - 0.2, 0.5, { w: 6 });
+// the office
+const of = A('office');
+WB.rect(1400, 180, 360, 602, of - 0.3, 0.6, { w: 7 });
+const offWin = [];
+for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) { const x = 1440 + c * 110, y = 220 + r * 100;
+  WB.rect(x, y, 70, 60, of + 0.1 + (r * 3 + c) * 0.04, 0.15, { w: 4 }); offWin.push([x, y]); }
+WB.rect(1540, 712, 80, 70, of + 0.8, 0.2, { w: 5 });
+// the owner, inside the window
+const ow = A('owner');
+L94.person(470, 512, 0.8, ow - 0.1, { w: 6 });
+// the coffee machine, and it works
+const cm = A('coffee');
+WB.rect(240, 540, 110, 130, cm - 0.2, 0.4, { w: 6 }); WB.line(270, 600, 320, 600, cm + 0.15, 0.15, { w: 5 });
+WB.line(295, 600, 295, 622, cm + 0.25, 0.1, { w: 5 });
+WB.poly([[280, 640], [284, 668], [306, 668], [310, 640]], cm + 0.35, 0.2, { w: 5, closed: true, amp: 0.4 });
+[284, 300].forEach((x, k) => WB.poly([[x, 532], [x - 8, 516], [x + 4, 498]], cm + 0.5 + k * 0.1, 0.15, { w: 4, color: mu }));
+DRAW.tick(372, 520, A('works') + 0.1, { w: 7 });
+// the queue moves
+const qm = A('queue');
+const Q = WB.group();
+[0, 1, 2].forEach((k) => L94.person(880 + k * 110, 594, 0.98, qm - 0.3 + k * 0.15, { w: 6, parent: Q }));
+WB.arrow(850, 566, 730, 566, A('moves') - 0.25, 0.3, { w: 5, head: 18 });
+DRAW.tick(1150, 650, A('moves') + 0.3, { w: 7 });
+// every evening: moon, lights on
+const ev = A('Every');
+L94.moon(1300, 118, 44, ev - 0.1, { w: 6 });
+WB.fill(win.x + 4, win.y + 4, win.w - 8, win.h - 8, ev + 0.2, 0.6, 'var(--tint)', { opacity: 0.22 });
+offWin.forEach(([x, y], n) => { if ((n * 7) % 3 === 0) WB.fill(x + 3, y + 3, 64, 54, ev + 0.3 + n * 0.03, 0.3, 'var(--tint)', { opacity: 0.35 }); });
+// she looks at three things: a notepad with three boxes
+const lk = A('looks'), th = A('three');
+WB.rect(840, 150, 400, 380, lk - 0.2, 0.5, { w: 6 });
+[0, 1, 2, 3].forEach((k) => WB.circle(900 + k * 90, 150, 13, lk + 0.2 + k * 0.06, 0.15, { w: 5, amp: 0.6 }));
+const RY = [222, 332, 442];
+RY.forEach((y, k) => { WB.rect(890, y, 50, 50, th - 0.15 + k * 0.25, 0.3, { w: 5, color: 'var(--accent)' });
+  WB.line(970, y + 26, 1190, y + 26, th + 0.1 + k * 0.25, 0.3, { w: 4, color: mu }); });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1400, 180, 360, 602, A('office') + 0.9, { hold: 0.5, opacity: 0.15, parent: MK });
+MARK.hl(win.x, win.y, win.w, win.h, A('check') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(850, 210, 380, 300, A('things') + 0.4, { hold: 0.7, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the queue steps forward
+  const mv = 40 * prog(t, A('moves') - 0.2, 0.8, 'inOutCubic');
+  Q.setAttribute('transform', `translate(${-mv} 0)`);
+  // the open tag swings once
+  const sw = Math.sin((t - op) * 7) * 8 * (1 - prog(t, op, 1.6, 'linear')) * (t > op ? 1 : 0);
+  tag.setAttribute('transform', `rotate(${sw.toFixed(2)} 640 584)`); openT.style.transform = `translateX(-50%) rotate(${sw.toFixed(2)}deg)`; openT.style.transformOrigin = '50% -20px';
+}});
+</script></body></html>

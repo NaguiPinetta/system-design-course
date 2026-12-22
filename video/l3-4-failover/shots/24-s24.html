@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s24: the language model, if it's an outside service, is beyond our control. Is there a fallback? And what
+// does the chat say if nothing answers?
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s24', p, f);
+WB.init($('#stage')); WB.seed(241);
+const T = NARR.words('s24').duration, mu = SC.mu;
+const at = STRIP.before(SC.PIPE); at.llm = -3;
+const S = SC.pipe(at);
+const keep = ['llm', 'answer', 'ask', 'ret', 'retrieve'];
+// outside: a dashed fence around the model
+const ou = A('outside');
+SC.dashRect(1530, 600, 320, 230, ou - 0.3, 1.0, { w: 5, color: mu });
+WB.text('outside', 1400, 660, ou + 0.1, { align: 'center', size: 44 });
+WB.text('not ours', 1400, 720, A('control.') - 0.2, { align: 'center', size: 40, color: mu });
+// a fallback?
+const fb = A('fallback?');
+SC.dashRect(1000, 640, 260, 110, fb - 0.6, 0.8, { w: 5 });
+WB.text('fallback?', 1130, 666, fb - 0.1, { align: 'center', size: 44 });
+SC.dashArrow(1470, 524, 1200, 634, fb - 0.3, 0.5, { w: 5 });
+// what does the chat say if nothing answers?
+const ch = A('chat');
+SC.bubble(520, 590, 320, 150, ch - 0.3, { w: 6 });
+WB.text('…?', 680, 610, A('say') - 0.1, { align: 'center', size: 80, dur: 0.3 });
+WB.text('chat', 600, 800, ch + 0.2, { align: 'center', size: 40, color: mu });
+DRAW.cross(1700, 705, 50, A('nothing') - 0.1, { w: 9, color: 'var(--accent)' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-29 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(440, 540, 520, 330, A('say', 0), { opacity: 0.3, parent: MK });   // what does the chat say
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.focus(S, keep, prog(t, 0.3, 0.6));
+}});
+</script></body></html>

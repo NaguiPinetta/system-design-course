@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the two good rows. Left half, the access check row (ticked): a short timeout (stopwatch), no retry
+// when denied (the slashed retry arrow, Lesson 12.1), and when the check is down (box with a bolt) the person is
+// refused and told ("no answer" bubble); that is failing closed (padlock, accent). Right half, the vector index row
+// (ticked): it fails (bolt), the answer comes from keyword search only (second store, magnifier), and the person is
+// told results may be less complete.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = N.mu;
+// small reply with the two rows tinted
+const m = N.MR, d0 = 0.1;
+DRAW.doc(m.x, m.y, m.w, m.h, d0, { w: 5, lines: 0 });
+for (let i = 0; i < 5; i++) { const yy = m.y + 34 + i * 17;
+  if (i < 2) WB.fill(m.x + 8, yy - 8, m.w - 20, 16, (i ? A('vector') - 0.3 : A('access') - 0.3), 0.3, 'var(--tint)', { opacity: 0.6 });
+  WB.line(m.x + 14, yy, m.x + m.w - 22, yy, d0 + 0.25 + i * 0.04, 0.1, { w: 3, color: i < 2 ? 'var(--ink)' : mu }); }
+WB.line(960, 230, 960, 860, A('vector') - 0.6, 0.5, { w: 4, color: mu });
+// ---- access check
+WB.text('access check', 220, 76, A('access') - 0.1, { size: 56, cps: 26 });
+DRAW.tick(580, 112, A('good.') - 0.1, { w: 8 });
+const st = A('short') - 0.3;
+M.stopwatch(170, 300, 1.1, st, { w: 6 });
+WB.text('short timeout', 250, 266, A('timeout.') - 0.1, { size: 44 });
+const nr = A('No') - 0.2;
+N.noRetry(170, 450, 38, nr, { w: 6, tSlash: A('denied.') - 0.3 });
+WB.text('denied: no retry', 250, 418, A('denied.') - 0.2, { size: 44 });
+const dn = A('down,') - 0.4;
+WB.rect(100, 600, 220, 110, A('check', 10) - 0.3, 0.4, { w: 6 });
+WB.text('check', 210, 626, A('check', 10) - 0.1, { align: 'center', size: 42 });
+S9.bolt(320, 600, 1.0, dn, { w: 7 });
+WB.arrow(340, 655, 440, 655, A('refuse') - 0.3, 0.25, { w: 5, head: 16 });
+DRAW.person(510, 760, A('refuse') - 0.2, { s: 0.85, w: 6 });
+S9.bubble(570, 540, 320, 100, A('say') - 0.4, { w: 5 });
+WB.text('no answer', 730, 562, A('say') - 0.1, { align: 'center', size: 42 });
+const fc = A('failing') - 0.3;
+S9.padlock(760, 330, 1.5, fc, { w: 7, color: 'var(--accent)' });
+WB.text('fail closed', 760, 400, A('closed.') - 0.1, { align: 'center', size: 44, cls: 'accent' });
+// ---- vector index
+WB.text('vector index', 1080, 76, A('vector') - 0.1, { size: 56, cps: 26 });
+DRAW.tick(1430, 112, A('too.') - 0.1, { w: 8 });
+const vf = A('If', 38) - 0.3;
+DRAW.db(1150, 260, 170, 90, vf - 0.2, { w: 6 });
+S9.bolt(1330, 250, 0.9, A('fails,') - 0.2, { w: 7 });
+WB.arrow(1345, 320, 1490, 320, A('answer', 41) - 0.3, 0.3, { w: 5, head: 16 });
+DRAW.db(1600, 260, 170, 90, A('keyword') - 0.4, { w: 6 });
+S9.magnifier(1585, 300, 26, A('search') - 0.3, { w: 5 });
+WB.text('keyword search only', 1600, 400, A('only,') - 0.3, { align: 'center', size: 42 });
+WB.arrow(1600, 470, 1510, 560, A('tell') - 0.4, 0.25, { w: 5, head: 16 });
+DRAW.person(1130, 810, A('tell') - 0.2, { s: 0.85, w: 6 });
+S9.bubble(1200, 590, 560, 150, A('results') - 0.4, { w: 5 });
+WB.text('results may be', 1480, 600, A('results') - 0.1, { align: 'center', size: 42 });
+WB.text('less complete', 1480, 660, A('less') - 0.2, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(100, 230, 420, 120, A('timeout.') + 0.4, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(100, 390, 520, 120, A('denied.') + 0.4, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(90, 520, 820, 300, A('so.') + 0.4, { hold: 0.4, opacity: 0.25, parent: MK });
+MARK.hl(620, 230, 300, 230, A('closed.') + 0.4, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1100, 230, 700, 220, A('only,') + 0.2, { hold: 0.4, opacity: 0.3, parent: MK });
+MARK.hl(1060, 560, 760, 280, A('complete.') + 0.3, { hold: 0.5, opacity: 0.2, parent: MK });
+// pacing tints (short marks where only thin strokes move)
+MARK.hl(70, 55, 880, 170, 1.3, { hold: 0.4, opacity: 0.43, parent: MK });
+MARK.hl(90, 540, 520, 290, 8.4, { hold: 0.4, opacity: 0.43, parent: MK });
+MARK.hl(1060, 50, 780, 180, 14.6, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1100, 230, 740, 200, 16.9, { hold: 0.4, opacity: 0.44, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

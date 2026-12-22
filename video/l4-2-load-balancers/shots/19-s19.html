@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: the design document. On the page: the load balancer drawn in front of the question service (with its
+// copies), then three lines to write: what the health check tests, how long a dead copy may still get traffic,
+// what takes over if the load balancer itself fails.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu;
+// the page
+const X0 = 300, Y0 = 70, W = 1320, H = 800, c = 80;
+WB.poly([[X0, Y0], [X0 + W - c, Y0], [X0 + W, Y0 + c], [X0 + W, Y0 + H], [X0, Y0 + H], [X0, Y0]], 0.1, 0.8, { w: 7 });
+WB.poly([[X0 + W - c, Y0], [X0 + W - c, Y0 + c], [X0 + W, Y0 + c]], 0.8, 0.2, { w: 5 });
+WB.text('design document', 960, 96, A('design') - 0.2, { align: 'center', size: 52 });
+WB.line(770, 168, 1150, 168, A('document,') + 0.2, 0.4, { w: 5, color: mu });
+// the load balancer in front of the question service
+const dr = A('draw');
+SC.lb(430, 220, 300, 130, dr, { w: 6 });
+WB.arrow(320, 285, 420, 285, dr + 0.4, 0.3, { w: 5, head: 16 });
+const fr = A('front');
+[2, 1].forEach((k) => { WB.seed(1910 + k); const r = WB.rect(960 + k * 16, 220 - k * 14, 360, 130, fr - 0.4 + (2 - k) * 0.15, 0.4, { w: 5, color: mu }); r.setAttribute('fill', 'var(--ground)'); });
+WB.seed(1913); const qr = WB.rect(960, 220, 360, 130, fr - 0.1, 0.5, { w: 6 }); qr.setAttribute('fill', 'var(--ground)');
+WB.text('question service', 1140, 256, A('question') - 0.1, { align: 'center', size: 44 });
+WB.arrow(738, 285, 952, 285, fr + 0.2, 0.35, { w: 5, head: 18 });
+// three lines to write
+const RY = [440, 580, 720];
+const rows = [[A('health') - 0.4, 'what it tests'], [A('long') - 0.4, 'how long'], [A('takes') - 0.4, 'what takes over']];
+rows.forEach(([t0, s], k) => {
+  const y = RY[k]; WB.seed(1920 + k);
+  WB.rect(420, y - 26, 52, 52, t0 - 0.3, 0.3, { w: 5 });
+  if (k === 0) SC.heart(560, y, 0.9, t0, { w: 5 });
+  if (k === 1) SC.stopwatch(560, y + 4, 30, t0, { w: 5 });
+  if (k === 2) { WB.rect(520, y - 30, 80, 26, t0, 0.25, { w: 4 }); WB.rect(520, y + 6, 80, 26, t0 + 0.15, 0.25, { w: 4 }); }
+  WB.text(s, 640, y - 30, t0 + 0.3, { size: 48 });
+  SC.dashLine(1040, y + 16, 1480, y + 16, t0 + 0.7, 0.5, { w: 4, color: mu });
+  DRAW.tick(426, y - 4, rows[k + 1] ? rows[k + 1][0] - 0.5 : A('fails.') + 0.1, { w: 7 });
+});
+SC.bolt(560, RY[2] - 17, 0.32, A('itself') - 0.1, { w: 6, color: 'var(--accent)' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses
+MARK.T = T; const MK = WB.group();
+MARK.hl(400, 395, 1100, 110, A('write') - 0.1, { opacity: 0.45, parent: MK, hold: 1.8 });   // what it tests
+MARK.hl(420, 210, 320, 150, A('itself') - 0.1, { opacity: 0.45, parent: MK, hold: 1.2 });   // the load balancer itself
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

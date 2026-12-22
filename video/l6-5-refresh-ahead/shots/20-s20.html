@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: the design note. A page of the design document with two entries: what is worth refreshing ahead
+// (with the cost of one refresh and how often it is used), and what happens to cached results when the index is
+// rebuilt. A pencil writes the lines.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(120);
+const T = NARR.words('s20').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+DRAW.doc(420, 70, 1080, 790, 0.2, { w: 7, lines: 0 });
+WB.text('design document', 960, 100, A('design') - 0.2, { align: 'center', size: 60 });
+WB.line(720, 178, 1200, 178, A('document,') + 0.2, 0.4, { w: 5, color: mu });
+// entry one
+const nm = A('name') - 0.2;
+WB.rect(500, 238, 44, 44, nm, 0.3, { w: 5 });
+WB.text('worth refreshing ahead', 570, 222, A('worth') - 0.2, { size: 52 });
+const cs = A('cost') - 0.3;
+SC.coin(605, 360, 28, cs, { w: 5 });
+WB.text('cost of one refresh', 680, 330, cs + 0.2, { size: 44 });
+WB.line(1120, 370, 1380, 370, A('refresh') + 0.1, 0.5, { w: 4, color: mu });
+const ho = A('how') - 0.3;
+SC.trio(600, 470, 0.6, ho, { w: 4 });
+WB.text('how often used', 680, 420, ho + 0.2, { size: 44 });
+WB.line(1000, 460, 1380, 460, A('used.') - 0.1, 0.5, { w: 4, color: mu });
+// entry two
+const wr = A('write') - 0.2;
+WB.rect(500, 568, 44, 44, wr, 0.3, { w: 5 });
+WB.text('when the index is rebuilt', 570, 552, A('happens') - 0.3, { size: 52 });
+const ix = A('index') - 0.3;
+WB.rect(580, 670, 80, 60, ix, 0.3, { w: 4 });
+[1, 2].forEach((k) => { WB.line(580 + k * 27, 670, 580 + k * 27, 730, ix + 0.2, 0.08, { w: 3 }); WB.line(580, 670 + k * 20, 660, 670 + k * 20, ix + 0.25, 0.08, { w: 3 }); });
+WB.text('cached results?', 690, 660, A('cached') - 0.2, { size: 44 });
+WB.line(1030, 700, 1380, 700, A('rebuilt.') - 0.1, 0.7, { w: 4, color: mu });
+WB.line(690, 780, 1250, 780, A('rebuilt.') + 0.8, 0.9, { w: 4, color: mu });
+// the pencil
+const pen = document.createElementNS(NS, 'g'); WB.group().appendChild(pen);
+const pp = document.createElementNS(NS, 'path');
+pp.setAttribute('d', 'M0 0 L14 -40 L60 -190 L84 -182 L38 -32 Z M14 -40 L38 -32'); pp.setAttribute('fill', 'var(--ground)');
+pp.setAttribute('stroke', 'var(--accent)'); pp.setAttribute('stroke-width', 5); pp.setAttribute('stroke-linejoin', 'round'); pen.appendChild(pp);
+const STOPS = [[nm, 560, 260], [A('worth'), 1000, 260], [A('cost'), 1120, 370], [A('used.'), 1380, 460], [A('write'), 560, 590], [A('rebuilt.'), 1380, 700], [A('rebuilt.') + 1.6, 1250, 780], [T, 1300, 790]];
+MARK.T = T; const MK = WB.group();
+MARK.hl(480, 210, 960, 290, A('worth') + 0.6, { hold: 0.8, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  let x = STOPS[0][1], y = STOPS[0][2];
+  for (let i = 0; i < STOPS.length - 1; i++) { const [a, x1, y1] = STOPS[i], [b, x2, y2] = STOPS[i + 1];
+    if (t >= a) { const p = prog(t, a, Math.max(0.3, b - a), 'inOutCubic'); x = x1 + (x2 - x1) * p; y = y1 + (y2 - y1) * p; } }
+  pen.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); pen.style.opacity = t > nm ? 1 : 0;
+}});
+</script></body></html>

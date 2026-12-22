@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: textbook cases against. Left: embedding workers (a queue that grows, workers added, a bursty
+// load chart). Right: the question service with people waiting. Then both are put on the shared unit: the
+// big import slows the dashboard (hourglass), a runaway clean-up fills the disk, people stop getting answers.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(1501);
+const T = NARR.words('s15').duration, mu = 'var(--muted)';
+const F = SC.fader();
+const pu = A('Put');
+const PA = F.group(pu - 0.5, 0, 0.6);
+// ---- embedding workers
+const ew = A('embedding'), qs = A('question'), ag = A('against.');
+PA.text('embedding workers', 480, 160, ew - 0.2, { align: 'center', size: 50 });
+const QX = (k) => 380 - k * 58, qg = A('grows.');
+const FL = [];
+for (let k = 0; k < 6; k++) { const t0 = k < 3 ? ew + 0.2 + k * 0.12 : qg - 0.4 + (k - 3) * 0.15;
+  WB.rect(QX(k), 300, 48, 60, t0, 0.25, PA.o({ w: 5 })); }
+PA.text('queue', 290, 372, ew + 0.6, { align: 'center', size: 38, color: mu });
+WB.arrow(445, 330, 540, 330, ew + 0.6, 0.3, PA.o({ w: 5, head: 16 }));
+const aw = A('adding');
+[0, 1, 2, 3].forEach((k) => S10.worker(570, 230 + k * 82, 230, 64, k < 2 ? ew + 0.7 + k * 0.15 : aw - 0.1 + (k - 2) * 0.25, PA.o({ w: 5 })));
+const bu = A('bursty');
+L6.chart(110, 440, 380, 130, [[0, 0.1], [0.12, 0.15], [0.2, 0.95], [0.28, 0.1], [0.45, 0.2], [0.55, 1], [0.62, 0.15], [0.8, 0.25], [0.9, 0.85], [1, 0.2]], A('heavy,') - 0.2, PA.o({ w: 5, dur: 1.0 }));
+PA.text('bursty load', 300, 584, bu, { align: 'center', size: 40, color: mu });
+WB.arrow(850, 560, 850, 250, A('scale') - 0.2, 0.5, PA.o({ w: 6, head: 20 }));
+PA.text('scales alone', 850, 584, A('own,') - 0.2, { align: 'center', size: 40, color: mu });
+// ---- question service
+PA.text('question service', 1420, 160, qs - 0.1, { align: 'center', size: 50 });
+DRAW.server(1520, 280, 260, 140, qs + 0.2, PA.o({ w: 6 }));
+const pw = A('people'), rq = A('request.');
+[1120, 1220, 1320].forEach((x, k) => DRAW.person(x, 470, pw - 0.4 + k * 0.15, PA.o({ s: 0.6, w: 6 })));
+WB.arrow(1370, 360, 1505, 350, A('waiting') - 0.1, 0.35, PA.o({ w: 5, head: 16 }));
+S10.hourglass(1220, 540, 0.6, rq - 0.4, PA.o({ w: 5 }));
+PA.text('waiting', 1220, 584, rq - 0.1, { align: 'center', size: 40, color: mu });
+// textbook cases against
+L6.noEntry(860, 175, 30, ag - 0.6, PA.o({ w: 6, color: 'var(--accent)' }));
+L6.noEntry(1720, 185, 30, ag - 0.3, PA.o({ w: 6, color: 'var(--accent)' }));
+// ---- on the shared unit
+const UX = 420, UY = 190, UW = 1000, UH = 640;
+L6.unit(UX, UY, UW, UH, pu - 0.1, { w: 8, hb: 56 });
+WB.text('shared unit', UX + 110, UY + 4, pu + 0.2, { size: 42 });
+const RY = (k) => UY + 80 + k * 108;
+const HK = ['change detector', 'dashboard refresh', 'old-file clean-up'];
+HK.forEach((s, k) => DRAW.box(UX + 50, RY(k), 420, 76, s, pu + 0.1 + k * 0.15, { w: 5, fill: 0.35, size: 38 }));
+// the two newcomers fly in (one from each side)
+const C1 = F.group(), C2 = F.group(), ei = A('either');
+L6.job(0, 0, 420, 76, null, ei - 0.4, C1.o({ w: 6, d: 0.5 })); C1.text('embedding worker', 210, 10, ei - 0.3, { align: 'center', size: 38, dur: 0.3 });
+L6.job(0, 0, 420, 76, null, ei - 0.2, C2.o({ w: 6, d: 0.5 })); C2.text('question service', 210, 10, ei - 0.1, { align: 'center', size: 38, dur: 0.3 });
+const heavy = WB.fill(UX + 53, RY(3) + 3, 414, 70, A('import') - 0.3, 0.5, 'var(--accent)', { opacity: 0.5 });
+// the import slows the dashboard
+const sl = A('slows');
+S10.hourglass(UX + 520, RY(1) + 38, 0.6, sl - 0.2, { w: 5 });
+WB.text('slow', UX + 580, RY(1) + 8, sl + 0.2, { size: 40, color: mu });
+// a runaway clean-up fills the disk
+DRAW.db(UX + 830, UY + 120, 170, 250, A('worse,') - 0.3, { w: 6 });
+WB.text('disk', UX + 830, UY + 400, A('worse,'), { align: 'center', size: 40, color: mu });
+const NS = 'http://www.w3.org/2000/svg', lvl = document.createElementNS(NS, 'rect');
+Object.entries({ x: UX + 748, width: 164, fill: 'var(--tint)', rx: 4 }).forEach(([k, v]) => lvl.setAttribute(k, v)); lvl.style.opacity = 0.55;
+document.querySelector('svg').insertBefore(lvl, document.querySelector('svg').firstChild);
+// people stop getting answers
+const sp = A('stop');
+WB.arrow(UX + UW - 470, RY(4) + 38, 1560, RY(4) + 38, ei + 1.2, 0.4, { w: 5, head: 18 });
+[1620, 1720, 1810].forEach((x, k) => DRAW.person(x, RY(4) + 100, A('people', 60) - 0.3 + k * 0.12, { s: 0.6, w: 6 }));
+DRAW.cross(1500, RY(4) + 38, 30, sp - 0.1, { w: 8 });
+[1620, 1720, 1810].forEach((x, k) => WB.text('?', x, RY(4) - 130, A('answers.') - 0.2 + k * 0.15, { align: 'center', size: 60, dur: 0.15 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(UX + 4, UY + 60, UW - 8, UH - 64, A('runaway') + 0.2, { hold: 0.6, opacity: 0.11, parent: MK });
+MARK.hl(UX + 4, UY + 60, UW - 8, UH - 64, A('answers.') + 0.8, { hold: 0.4, opacity: 0.12, parent: MK });
+MARK.hl(UX + 40, RY(1) - 8, 640, 92, A('dashboard.') + 0.2, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const p1 = prog(t, ei - 0.1, 1.0, 'inOutCubic'), p2 = prog(t, ei + 0.2, 1.0, 'inOutCubic');
+  SC.shift(C1, -460 + (UX + 50 + 460) * p1, RY(3));
+  SC.shift(C2, 1900 + (UX + 50 - 1900) * p2, RY(4));
+  const h = 240 * prog(t, A('fills') - 0.3, 1.6, 'inOutCubic'); lvl.setAttribute('y', UY + 362 - h); lvl.setAttribute('height', h);
+  heavy.style.opacity = 0.35 + 0.2 * Math.sin(Math.max(0, t - A('import')) * 6);
+}});
+</script></body></html>

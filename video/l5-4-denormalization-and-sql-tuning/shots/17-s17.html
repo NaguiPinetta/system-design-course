@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: in our pipeline, each retrieved chunk carries a copy of its access group (a tag with a lock), so
+// the check needs no join. When a source's access changes, every chunk's copy must follow fast; a stale one leaks.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu;
+// our pipeline: retrieval
+DRAW.box(80, 400, 280, 120, 'retrieve', 0.2, { w: 7, size: 48 });
+WB.text('copy on purpose', 100, 60, A('copying') - 0.3, { size: 56, cps: 26 });
+// retrieval returns chunks
+const rc = A('returns');
+const CX = [470, 630, 790, 950], CY = 390;
+WB.arrow(370, 460, 455, 460, rc - 0.3, 0.3, { w: 6, head: 20 });
+CX.forEach((x, k) => SC.doc(x, CY, rc + k * 0.2, { dw: 110, dh: 140, lines: 3, w: 5 }));
+WB.text('chunks', 770, 640, A('chunks,') - 0.1, { align: 'center', size: 44, color: mu });
+// checked against what the person may read
+const ck = A('checked');
+SC.dashLine(1180, 300, 1180, 700, ck - 0.2, 0.6, { w: 6, dash: 20, gap: 14 });
+WB.text('check', 1180, 230, ck, { align: 'center', size: 46 });
+const pe = A('person');
+SC.person(1560, 690, pe - 0.4, { s: 1, w: 7 });
+WB.text('may read', 1560, 710, A('may') - 0.1, { align: 'center', size: 42, color: mu });
+SC.lock(1660, 470, 0.9, A('read.') - 0.3, { w: 6 });
+// every chunk carries a copy of its access group: a tag with a lock
+const ca = A('carries');
+CX.forEach((x, k) => { const t0 = ca - 0.2 + k * 0.2;
+  WB.line(x + 55, CY + 142, x + 55, 556, t0, 0.15, { w: 4 });
+  SC.tag(x, 556, 120, 56, t0 + 0.1, { w: 5 });
+  SC.lock(x + 72, 574, 0.42, A('access') - 0.2 + k * 0.12, { w: 4 }); });
+// the check needs no join: chunks pass the check
+const nj = A('join.');
+WB.text('no join', 1180, 720, nj - 0.2, { align: 'center', size: 46 });
+const dots = CX.map(() => SC.dot(WB.group(), 11));
+// a source's access changes: every chunk must be updated, fast
+const sc = A('source\'s');
+SC.doc(760, 90, sc - 0.3, { dw: 80, dh: 100, lines: 2, w: 5 });
+WB.text('source', 600, 112, sc - 0.1, { size: 42, color: mu });
+SC.tag(860, 112, 120, 56, sc + 0.1, { w: 5 });
+const chg = A('changes,');
+const lk2 = WB.group();
+SC.lock(932, 130, 0.42, chg - 0.2, { w: 4, parent: lk2 });
+const gSrc = SC.glow(864, 116, 112, 48, WB.group(), 4);
+const up = A('updated,');
+CX.forEach((x, k) => WB.arrow(880, 200, x + 55, CY - 6, A('every', 40) - 0.2 + k * 0.15, 0.35, { w: 4, head: 14, color: mu }));
+const gTag = CX.map((x) => SC.glow(x + 24, 560, 92, 48, WB.group(), 4));
+SC.stopwatch(1050, 140, 38, A('fast.') - 0.4, { w: 6 });
+WB.text('fast', 1110, 110, A('fast.') - 0.1, { size: 46 });
+// a stale copy here is a leak
+const st = A('stale');
+WB.circle(CX[3] + 60, 584, 86, st - 0.1, 0.5, { ry: 46, w: 7, color: 'var(--accent)' });
+const lk = A('leak.');
+WB.text('leak', 1280, 360, lk - 0.1, { size: 56, cls: 'accent' });
+const leak = SC.dot(WB.group(), 13);
+MARK.T = T; const MK = WB.group();
+MARK.hl(850, 80, 320, 130, A('fast.') - 0.6, { hold: 0.8, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // chunks pass the check towards the person
+  const on = t > nj - 0.6 && t < sc - 0.3;
+  dots.forEach((d, k) => { const p = (((t - (nj - 0.6)) / 1.6 + k * 0.25) % 1 + 1) % 1;
+    d.setAttribute('cx', 1080 + p * 380); d.setAttribute('cy', 460 + 40 * Math.sin(k)); d.style.opacity = on ? 1 : 0; });
+  gSrc.style.opacity = 0.45 * prog(t, chg - 0.2, 0.3);
+  // three tags follow, the last one is missed
+  gTag.forEach((g, k) => (g.style.opacity = k < 3 ? 0.45 * prog(t, up - 0.2 + k * 0.3, 0.3) : 0));
+  // the stale chunk slips past the check
+  const p = prog(t, lk - 0.4, 1.4, 'inOutSine');
+  leak.setAttribute('cx', CX[3] + 120 + p * (1480 - CX[3] - 120)); leak.setAttribute('cy', 470 - 20 * Math.sin(p * Math.PI));
+  leak.style.opacity = p > 0 && p < 1 ? 1 : (p >= 1 ? 1 : 0);
+}});
+</script></body></html>

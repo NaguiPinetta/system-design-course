@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12 (cut from s11): checklist line one, add or replace. A step that writes into the index; a second run
+// either adds (two copies, a cross) or replaces (one copy, a tick). Words to look for: insert, append, add. Each
+// needs a stable key or a check. The right side clears at the end; the line keeps its tick.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, F = SC.fader();
+SC.clipboard(-3, 0, { skip: [0] });
+WB.text('checklist', 792, 64, -3, { size: 44, color: mu, dur: 0.1 });
+const LINE = SC.clipLine(0, 0.3, T - 1.2);
+const R = F.group(T - 0.8, 0, 0.6);
+// a step that writes
+const wr = A('writes,') - 0.3;
+WB.rect(900, 150, 220, 90, A('step') - 0.2, 0.4, R.o());
+R.text('step', 1010, 166, A('step'), { align: 'center', size: 44 });
+WB.arrow(1130, 195, 1300, 195, wr, 0.3, R.o({ w: 5, head: 18 }));
+DRAW.db(1400, 150, 180, 90, wr + 0.2, R.o());
+WB.rect(1370, 190, 60, 36, wr + 0.6, 0.2, R.o({ w: 4, amp: 0.4 }));
+// a second run: add, or replace?
+const sr = A('second') - 0.3, ad = A('add,', 0) - 0.2, rp = A('replace?') - 0.2;
+WB.arrow(1010, 250, 1010, 330, sr, 0.25, R.o({ w: 5, head: 16 }));
+R.text('second run', 1010, 340, sr + 0.1, { align: 'center', size: 42, color: mu });
+DRAW.db(1150, 450, 180, 110, ad - 0.1, R.o());
+[0, 1].forEach((k) => WB.rect(1100 + k * 40, 500 + k * 30, 60, 36, ad + 0.3 + k * 0.2, 0.2, R.o({ w: 4, amp: 0.4 })));
+WB.fill(1143, 533, 54, 30, ad + 0.6, 0.3, 'var(--tint)', { opacity: 0.6, parent: R.g });
+R.text('add', 1150, 600, ad, { align: 'center', size: 46 });
+DRAW.cross(1270, 520, 22, ad + 0.7, R.o({ w: 7 }));
+DRAW.db(1600, 450, 180, 110, rp - 0.1, R.o());
+WB.rect(1570, 510, 60, 36, rp + 0.3, 0.2, R.o({ w: 4, amp: 0.4 }));
+R.text('replace', 1600, 600, rp, { align: 'center', size: 46 });
+DRAW.tick(1700, 510, rp + 0.6, R.o({ w: 7 }));
+// words to look for
+const lk = A('Look') - 0.2;
+SC.magnifier(900, 730, 40, lk, R.o({ w: 6 }));
+[['insert', A('insert,') - 0.2, 1060], ['append', A('append,') - 0.2, 1290], ['add', A('add.', 15) - 0.2, 1490]].forEach(([s, t0, x]) => {
+  WB.rect(x - 90, 700, 180, 70, t0 - 0.1, 0.3, R.o({ w: 4, amp: 0.6 }));
+  R.text(s, x, 708, t0, { align: 'center', size: 42 }); });
+// a stable key or a check
+const sk = A('stable') - 0.3;
+SC.keyIcon(1060, 830, 22, sk, R.o({ w: 6, L: 80 }));
+R.text('stable key', 1190, 800, sk + 0.2, { size: 42 });
+DRAW.tick(1500, 830, A('check.') - 0.3, R.o({ w: 8 })); R.text('check', 1560, 800, A('check.') - 0.1, { size: 42 });
+MARK.T = T; const H_ = MARK.hl;
+H_(960, 680, 640, 110, A('Each') - 0.1, { hold: 0.7, opacity: 0.25 });
+H_(870, 660, 740, 160, A('like') - 0.1, { hold: 0.5, opacity: 0.3 });
+H_(870, 660, 740, 160, A('append,') + 0.2, { hold: 0.5, opacity: 0.3 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); SC.lineOut(LINE, t, T); }});
+</script></body></html>

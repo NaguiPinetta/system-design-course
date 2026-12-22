@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s20: next, lesson 11.5: the external configuration store; settings shouldn't be locked inside each program.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(2020);
+const T = NARR.words('s20').duration, mu = 'var(--muted)';
+WB.text('next', 960, 50, 0.2, { align: 'center', size: 48, color: mu });
+WB.text('lesson 11.5', 960, 110, A('lesson') - 0.1, { align: 'center', size: 72 });
+const cs = A('external') - 0.3;
+WB.rect(740, 250, 440, 200, cs, 0.5, { w: 7 });
+[0, 1, 2].forEach((k) => { const y = 300 + k * 50, kx = 820 + ((k * 130 + 60) % 260);
+  WB.line(790, y, 1130, y, cs + 0.3 + k * 0.1, 0.2, { w: 5, color: mu }); WB.circle(kx, y, 13, cs + 0.45 + k * 0.1, 0.15, { w: 5, amp: 0.4 }); });
+WB.text('external configuration store', 960, 470, A('configuration') - 0.2, { align: 'center', size: 50 });
+const PX = [400, 960, 1520], pg = A('settings') - 0.3;
+PX.forEach((x, i) => { WB.rect(x - 140, 620, 280, 190, pg + i * 0.2, 0.45, { w: 7 }); WB.text('program', x, 628, pg + 0.3 + i * 0.2, { align: 'center', size: 40, color: mu }); });
+const lk = A('locked') - 0.3;
+PX.forEach((x, i) => SC.padlock(x, 752, 0.6, lk + i * 0.15, { w: 5 }));
+PX.forEach((x, i) => SC.cross(x, 745, 36, A('inside') + i * 0.15, { w: 7, color: 'var(--accent)' }));
+const ar = A('program.') + 0.1;
+PX.forEach((x, i) => WB.arrow(960 + (x - 960) * 0.3, 540, x, 612, ar + i * 0.15, 0.3, { w: 5, head: 18 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(740, 100, 440, 100, A('eleven') - 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(740, 250, 440, 200, ar + 0.7, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(760, 40, 400, 80, 0.5, { hold: 0.3, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

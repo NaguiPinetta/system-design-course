@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = S.mu, F = S.fader();
+// Scene s13: a trick: ask the assistant to walk one permission change through its design. Ana leaves the
+// support team (she steps out of the team box); a walker follows the change through every store that holds a copy
+// of permissions (a clock at each) until her next question can't see support documents. Every copy and every
+// delay shows up.
+const G = F.group(), PU = S.pulser();
+S.bulb(120, 110, 0.75, 0.3, G.o({ w: 6 }));
+G.text('a trick', 180, 74, A('trick.') - 0.4, { size: 56 });
+S.robot(1700, 60, 0.45, A('assistant') - 0.5, { parent: G.g, speed: 1.5 });
+G.text('walk one permission change', 960, 80, A('walk') - 0.2, { align: 'center', size: 48, color: mu, cps: 28 });
+// the design: the stores that hold permissions, and the walk path under them
+const PY = 620, SX = [620, 1000, 1380];
+const ds = A('through') - 0.6;
+[['rel', 'permissions'], ['vec', 'vector copy'], ['cache', 'cache']].forEach(([k, s], i) =>
+  G.k(S.store(SX[i], 340, k, ds + i * 0.35, { parent: G.g, sw: 150, sh: 100, label: s, size: 38 })));
+S.dashLine(330, PY, 1720, PY, A('design.') - 0.2, 0.9, G.o({ w: 4, color: mu }));
+// Ana in the support team; she leaves it
+const fr = A('From') - 0.2;
+WB.rect(80, 260, 250, 300, fr, 0.5, G.o({ w: 5 }));
+G.text('support team', 205, 270, fr + 0.3, { align: 'center', size: 34, color: mu });
+const AN = WB.group(); G.g.appendChild(AN);
+S.mini(0, 0, 1.3, A('Ana') - 0.3, { parent: AN, w: 6 });
+const anl = G.text('Ana', 0, 0, A('Ana') - 0.1, { align: 'center', size: 40 });
+const lv = A('leaves') - 0.1;
+// the walk: a dot from the start of the path to her next question, a clock at each store as it passes
+const w0 = A('to', 19) - 0.2, w1 = A('documents') - 0.2;
+const dot = document.createElementNS(S.NS, 'circle'); dot.setAttribute('r', 16); dot.setAttribute('fill', 'var(--accent)'); dot.style.opacity = 0; G.g.appendChild(dot);
+const px = (t) => 330 + (1720 - 330) * prog(t, w0, w1 - w0, 'linear');
+SX.forEach((x, i) => { const tc = w0 + (x - 330) / (1720 - 330) * (w1 - w0);
+  WB.line(x, 560, x, PY - 14, tc - 0.3, 0.2, G.o({ w: 4, color: mu }));
+  DRAW.clock(x, 720, 34, tc, { parent: G.g, w: 5 }); });
+// her next question can't see support documents any more
+const nq = A('next') - 0.3;
+S.mini(1560, 866, 1.3, nq, G.o({ w: 6 }));
+G.text('?', 1626, 690, A('question') - 0.1, { size: 64, dur: 0.15 });
+DRAW.doc(1660, 330, 120, 150, A('question') - 0.2, { parent: G.g, w: 5 });
+G.text('support docs', 1720, 500, A('documents') - 0.1, { align: 'center', size: 36, color: mu });
+DRAW.cross(1720, 405, 56, A('see') - 0.1, G.o({ w: 8, color: 'var(--accent)' }));
+// every copy, every delay
+const ec = A('copy,') - 0.2;
+[1, 2].forEach((i) => PU.add(SX[i] - 110, 320, 220, 230, ec + (i - 1) * 0.3, 1.0, 0.25, G.g));
+const ed = A('delay,') - 0.2;
+SX.forEach((x, i) => PU.add(x - 50, 670, 100, 100, ed + i * 0.25, 0.9, 0.35, G.g));
+PU.add(320, PY - 30, 1420, 60, A('walk.', 30) - 0.3, 0.8, 0.22, G.g);
+MG.scene({ duration: T, render(t) { WB.render(t); PU.apply(t); F.apply(t);
+  const f = prog(t, lv, 1.2, 'inOutCubic'), ax = 205 + 0 * f, ay = 545 + 315 * f;
+  AN.setAttribute('transform', `translate(${(205 + 60 * Math.sin(Math.PI * f)).toFixed(1)} ${ay.toFixed(1)})`);
+  anl.style.left = (205 + 60 * Math.sin(Math.PI * f) + 70) + 'px'; anl.style.top = (ay - 120) + 'px';
+  dot.setAttribute('cx', px(t).toFixed(1)); dot.setAttribute('cy', PY); dot.style.opacity = t > w0 - 0.1 && t < w1 + 0.6 ? 1 : 0;
+}});
+</script></body></html>

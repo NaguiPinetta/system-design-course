@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: you need every page of a thick manual that mentions refunds.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu;
+// you
+SC.person(260, 760, 0.1, { s: 1, w: 7 });
+const nd = A('need');
+SC.bubble(110, 230, 330, 110, nd - 0.2, { w: 5 });
+WB.text('refunds?', 275, 248, A('refunds.') - 0.3, { align: 'center', size: 50 });
+// the manual: a thick book
+const mn = A('nine-hundred-page');
+SC.book(700, 220, 380, 520, A('every') - 0.3, { w: 8 });
+WB.text('manual', 912, 380, A('manual') - 0.2, { align: 'center', size: 60 });
+WB.text('900 pages', 912, 770, mn, { align: 'center', size: 48, color: mu });
+// every page that mentions refunds: a spread of pages, a few marked
+const me = A('mentions');
+const PX = [1300, 1440, 1580], PY = [220, 420];
+const pages = [];
+PX.forEach((x, i) => PY.forEach((y, j) => pages.push([x, y])));
+pages.forEach(([x, y], k) => SC.page(x, y, 110, 150, me - 0.6 + k * 0.12, { w: 5 }));
+const hit = [1, 2, 5];
+const tints = hit.map((k) => SC.glow(pages[k][0] + 4, pages[k][1] + 4, 102, 142, WB.group(), 4));
+WB.arrow(1110, 480, 1270, 480, me - 0.8, 0.35, { w: 6, head: 20 });
+const rf = A('refunds.');
+hit.forEach((k, i) => WB.line(pages[k][0] + 16, pages[k][1] + 70, pages[k][0] + 94, pages[k][1] + 70, rf + 0.2 + i * 0.3, 0.2, { w: 7 }));
+SC.magnifier(1600, 700, 46, rf + 1.2, { w: 6 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  tints.forEach((g, i) => (g.style.opacity = 0.4 * prog(t, rf + 0.1 + i * 0.3, 0.4)));
+}});
+</script></body></html>

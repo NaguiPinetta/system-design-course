@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s06: the heartbeat. A server sends small regular signals to a monitor; a trace records each beat.
+// Several beats in a row go missing, and the server is declared failed.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu;
+// the server and the monitor (an eye on a box)
+SC.srv(220, 300, 'server', 0.1, { sw: 240, sh: 170, w: 7, size: 44 });
+const mo = A('notice') - 0.4;
+WB.rect(1460, 300, 240, 170, mo, 0.5, { w: 7 });
+WB.path(`M1500 385 Q1580 325 1660 385 Q1580 445 1500 385`, mo + 0.4, 0.4, { w: 6 });
+WB.circle(1580, 385, 20, mo + 0.7, 0.2, { w: 6 });
+WB.text('monitor', 1580, 482, mo + 0.5, { align: 'center', size: 44 });
+const Q = WB.text('?', 1720, 230, A('failed?', 0) - 0.3, { size: 80, color: mu, dur: 0.2 });
+// the line the beats travel along
+SC.dashLine(480, 385, 1440, 385, A('With') - 0.2, 0.8, { w: 4, color: mu });
+// the heart on the server
+const hb = A('heartbeat.');
+const H = WB.group(); SC.heart(0, 0, 1, hb - 0.4, { w: 6, parent: H });
+H.setAttribute('transform', 'translate(340 240)');
+const say = A("I'm");
+SC.bubble(520, 150, 260, 80, say - 0.4, { w: 5 });
+const bubEl = document.querySelector('svg').lastChild, BUB = WB.group(); BUB.appendChild(bubEl);
+const alive = WB.text("I'm alive", 650, 160, say - 0.1, { align: 'center', size: 44 });
+// the trace: a flat line drawn at clock speed, one blip per beat, gaps where beats go missing
+const X = (t) => 300 + (t - hb) * 112;
+const tr0 = hb + 0.2;
+WB.text('heartbeats', 120, 560, A('regular') - 0.2, { size: 40, color: mu });
+WB.path(WB.roughD([[X(tr0), 700], [X(T), 700]], 1), tr0, T - tr0, { w: 5, color: mu, ease: 'linear' });
+const P = 1.15, stop = A('several') - 0.4, beats = [], missing = [];
+for (let tb = hb + 0.5; tb < T - 0.4; tb += P) (tb < stop ? beats : missing).push(tb);
+beats.forEach((tb) => { const x = X(tb + 1.0);
+  WB.poly([[x - 26, 700], [x - 12, 670], [x, 740], [x + 12, 630], [x + 26, 700]], tb + 1.0, 0.2, { w: 6, amp: 0.4 }); });
+const mi = missing.slice(0, 4);
+mi.forEach((tb, k) => { const x = X(tb + 1.0); WB.text('?', x, 610, tb + 1.0, { align: 'center', size: 56, color: mu, dur: 0.15 }); });
+// travelling hearts, one per beat
+const flying = beats.map(() => { const g = WB.group(); const el = SC.heartShape(g); return el; });
+// declared failed
+const df = A('declared');
+DRAW.cross(340, 385, 80, A('failed.', 30) - 0.2, { w: 11, color: 'var(--accent)' });
+WB.text('failed', 520, 420, A('failed.', 30), { size: 60, cls: 'accent' });
+WB.text('!', 1580, 200, df, { align: 'center', size: 80, dur: 0.15 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  Q.style.opacity = 1 - prog(t, hb + 1.0, 0.4);
+  // the heart beats in time with each send, and stops when the beats stop
+  const ph = beats.reduce((m, tb) => Math.max(m, 1 - Math.min(1, Math.abs(t - tb) / 0.18)), 0);
+  H.setAttribute('transform', `translate(340 240) scale(${(1 + 0.25 * ph).toFixed(3)})`);
+  H.style.opacity = 1 - 0.6 * prog(t, stop + 0.6, 0.6);
+  flying.forEach((el, i) => { const p = prog(t, beats[i], 1.0, 'linear');
+    el.setAttribute('transform', `translate(${(480 + 960 * p).toFixed(1)} 385) scale(0.8)`); el.style.opacity = p > 0 && p < 1 ? 1 : 0; });
+  const bo = 1 - prog(t, stop + 0.6, 0.6); alive.style.opacity = bo; BUB.style.opacity = bo;
+}});
+</script></body></html>

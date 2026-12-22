@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s12: "What happens to a question when the model provider is slow for two minutes?" opens a conversation; the author
+// may have an answer that isn't written down; then the finding is small: write it in the document.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(112);
+const T = NARR.words('s12').duration, mu = SC.mu, ac = SC.ac;
+// top: a question on its way to the model provider
+const tq = A('question');
+SC.person(170, 420, A('What') - 0.1, { s: 0.9 });
+WB.arrow(230, 300, 330, 300, tq - 0.2, 0.3, { w: 5, head: 16 });
+SC.sbox(340, 250, 200, 100, 'answer', tq, { w: 6, size: 42 });
+WB.arrow(550, 300, 650, 300, tq + 0.3, 0.3, { w: 5, head: 16 });
+const tm = A('model');
+DRAW.cloud(780, 300, tm - 0.3, { r: 1.5, w: 6 });
+WB.text('model provider', 780, 360, tm, { align: 'center', size: 42 });
+const ts = A('slow');
+const hand = SC.stopwatch(1090, 300, 52, ts - 0.4, { w: 6 });
+WB.text('2 minutes', 1090, 372, A('two') - 0.1, { align: 'center', size: 42 });
+WB.text('?', 1330, 200, A('minutes?') - 0.1, { align: 'center', size: 180 });
+const QG = WB.group(), qd = SC.dot(QG, 14, 'var(--accent)');
+// bottom: the conversation
+WB.line(90, 470, 1830, 470, A('opens') - 0.5, 0.5, { w: 4, color: mu });
+const to = A('opens');
+SC.person(220, 850, to - 0.4, { s: 1.0 });
+WB.text('reviewer', 220, 856, to - 0.2, { align: 'center', size: 40, color: mu });
+SC.person(760, 850, to - 0.2, { s: 1.0 });
+WB.text('author', 760, 856, to, { align: 'center', size: 40, color: mu });
+SC.bubble(280, 520, 150, 110, to - 0.1, { w: 5 }); WB.text('?', 355, 524, to + 0.1, { align: 'center', size: 80 });
+SC.bubble(560, 540, 150, 100, A('conversation.') + 0.1, { w: 5, right: true });
+[0, 1].forEach((k) => WB.line(585, 570 + k * 30, 685 - k * 30, 570 + k * 30, A('conversation.') + 0.3 + k * 0.1, 0.12, { w: 4 }));
+SC.arc(440, 700, 640, 700, 30, A('conversation.') + 0.4, 0.4, { w: 5 });
+// the author has an answer
+const ta = A('answer');
+SC.thought(890, 560, 80, 54, 790, 640, A('author') - 0.2, { w: 5 });
+SC.tick(870, 562, ta, { w: 7, s: 0.9 });
+// ... that just isn't written down
+const tw = A('written');
+SC.docPage(1100, 510, 250, 340, A('just') - 0.3, { w: 6, d: 0.6, lines: 0 });
+const LY = [690, 740, 790];
+WB.line(1130, LY[0], 1320, LY[0], A('just'), 0.2, { w: 4, color: mu });
+SC.dashLine(1130, LY[1], 1300, LY[1], tw - 0.1, 0.4, { w: 4, color: ac, dash: 14, gap: 12 });
+WB.line(1130, LY[2], 1260, LY[2], A('down.'), 0.2, { w: 4, color: mu });
+// then the finding is small
+const tsm = A('small.');
+SC.sticky(1460, 560, 1.3, A('finding') - 0.3, { w: 5 });
+WB.text('small', 1535, 720, tsm - 0.1, { align: 'center', size: 46 });
+// write it in the document
+const tdoc = A('document.');
+WB.line(1130, LY[1] + 4, 1310, LY[1] + 4, A('Write') - 0.1, 0.5, { w: 6 });
+SC.tick(1320, LY[1] + 4, tdoc, { w: 7, s: 0.8 });
+MARK.T = T; const MK = WB.group();
+SC.tint(1100, 510, 250, 340, A('written') + 0.4, MK);
+SC.tint(140, 220, 440, 220, A('when') + 0.3, MK);
+SC.tint(150, 500, 700, 380, A('conversation.') + 0.7, MK);
+SC.tint(1440, 540, 200, 240, A('small.') + 0.3, MK);
+MARK.hl(1100, 510, 250, 340, tdoc + 0.6, { hold: 0.6, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  const p = prog(t, tq + 0.1, 2.2, 'inOutCubic');
+  if (t < to + 0.5) SC.along(qd, [[230, 300], [440, 300], [700, 300], [740, 300]], Math.min(p, 0.999)); else qd.style.opacity = 0;
+  if (t < tq) qd.style.opacity = 0;
+  hand.setAttribute('transform', `rotate(${(240 * prog(t, ts - 0.1, 1.6, 'linear')).toFixed(1)} 1090 300)`); } });
+</script></body></html>

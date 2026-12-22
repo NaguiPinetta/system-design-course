@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s09: each part gets its own attention later: the question each group of parts raises; the table on the page.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s09').duration, I = STRIP.ICON, mu = 'var(--muted)';
+// the end of s08, already drawn: whole strip, frame, support band
+const SUPP = ['meta', 'queue', 'monitor', 'acl'];
+const S = STRIP.make(STRIP.before(STRIP.ALL));
+const FR = WB.group();
+WB.rect(44, 40, 1832, 512, -3, 1, { w: 5, color: 'var(--accent)', amp: 3, parent: FR });
+[0, 1, 2].forEach((k) => DRAW.tick(372, 600 + k * 34, -3, { w: 5, parent: S.parts.meta.g }));
+WB.seed(91);
+const lt = A('later.');
+const PH = [];
+// a card: icon drawn by fn, a short label
+const card = (P, x, label, t0, icon) => { icon(x, t0); P.k(WB.text(label, x + 120, 690, t0 + 0.2, { size: 44 })); };
+const GROUPS = [
+  { parts: ['collect', 'clean'], t: A('Collecting'), out: A('Chunking') - 0.4, cards: [
+    ['keeping up with changes', A('keeping'), (x, t, o) => { DRAW.clock(x + 40, 712, 40, t, o); }],
+    ['source slow or down?', A('source') - 0.2, (x, t, o) => { DRAW.doc(x, 664, 76, 96, t, o); DRAW.cross(x + 38, 712, 22, t + 0.5, { ...o, w: 7 }); }]] },
+  { parts: ['chunk', 'embed'], t: A('Chunking'), out: A('The', 49) - 0.4, cards: [
+    ['how much work?', A('how', 38), (x, t, o) => { DRAW.docs(x - 6, 690, 64, 80, 3, t, { ...o, w: 4 }); }],
+    ['redo it safely', A('redo'), (x, t, o) => { WB.circle(x + 40, 712, 38, t, 0.6, { ...o, turns: 0.8, amp: 1.5 }); WB.poly([[x + 70, 668], [x + 80, 694], [x + 54, 696]], t + 0.55, 0.2, { ...o, amp: 0.4 }); }]] },
+  { parts: ['index'], t: A('index', 50) - 0.2, out: A('Retrieving') - 0.4, cards: [
+    ['which store?', A('which', 55), (x, t, o) => { DRAW.db(x + 40, 676, 70, 64, t, { ...o, w: 5 }); }],
+    ['how big?', A('big,'), (x, t, o) => { WB.rect(x + 10, 700, 40, 40, t, 0.3, o); WB.rect(x + 50, 660, 50, 80, t + 0.2, 0.3, o); }],
+    ['how fresh?', A('fresh.'), (x, t, o) => { DRAW.clock(x + 40, 712, 40, t, o); }]] },
+  { parts: ['retrieve', 'answer'], t: A('Retrieving'), out: A('The', 77) - 0.4, cards: [
+    ['speed', A('speed,'), (x, t, o) => { I.stopwatch(x + 40, 716, 38, t, o); }],
+    ['reuse', A('reuse,'), (x, t, o) => { WB.circle(x + 40, 712, 38, t, 0.6, { ...o, turns: 0.8, amp: 1.5 }); WB.poly([[x + 70, 668], [x + 80, 694], [x + 54, 696]], t + 0.55, 0.2, { ...o, amp: 0.4 }); }],
+    ['slow model?', A('model'), (x, t, o) => { WB.rect(x, 676, 84, 70, t, 0.4, o); I.stopwatch(x + 104, 690, 20, t + 0.3, { ...o, w: 5 }); }]] },
+];
+const tints = [];
+GROUPS.forEach((G) => {
+  const P = STRIP.phase(G.out, PH);
+  G.parts.forEach((n) => tints.push([S.tint(n, G.t - 0.2, { opacity: 0.4, parent: P.g }), P]));
+  const n = G.cards.length, W = n === 2 ? 860 : 580;
+  G.cards.forEach(([label, t0, icon], i) => card(P, 100 + i * W, label, t0, (x, t) => icon(x, t - 0.2, P.o({ w: 6 }))));
+});
+// the table on this page: which module covers which part
+const PT = STRIP.phase(T - 0.7, PH), ot = PT.o;
+const tb = A('table');
+const TX = 560, TY = 600, CW = [260, 120, 120, 120, 120];
+WB.rect(TX, TY, 740, 260, tb - 0.2, 0.6, ot({ w: 5 }));
+[650, 702, 754, 806].forEach((y, k) => WB.line(TX, y, TX + 740, y, tb + 0.3 + k * 0.08, 0.2, ot({ w: 3, color: mu })));
+[TX + 260, TX + 380, TX + 500, TX + 620].forEach((x, k) => WB.line(x, k === 0 ? TY : TY + 50, x, TY + 260, tb + 0.5 + k * 0.08, 0.2, ot({ w: 3, color: mu })));
+PT.k(WB.text('part', TX + 130, TY + 2, A('page') - 0.2, { size: 38, align: 'center' }));
+PT.k(WB.text('module', TX + 500, TY + 2, A('module') - 0.2, { size: 38, align: 'center' }));
+[[0, 1], [1, 2], [2, 3], [3, 0]].forEach(([r, c], k) => DRAW.tick(TX + 296 + c * 120, TY + 78 + r * 52, A('covers') + k * 0.25, ot({ w: 5 })));
+[0, 1, 2, 3].forEach((r) => WB.line(TX + 30, TY + 78 + r * 52, TX + 200 - r * 20, TY + 78 + r * 52, A('part,') - 0.2 + r * 0.1, 0.15, ot({ w: 4, color: mu })));
+const wb = A('way');
+WB.path('M1310 720 C1500 700 1560 640 1560 572', wb - 0.3, 0.5, ot({ w: 5, color: 'var(--accent)' }));
+WB.poly([[1544, 590], [1560, 568], [1578, 592]], wb + 0.2, 0.15, ot({ w: 5, color: 'var(--accent)', amp: 0.4 }));
+STRIP.hl(950, 640, 560, 140, A('or', 29), { hold: 0.9, opacity: 0.25 });
+STRIP.hl(726, 188, 430, 124, A('raise', 34) - 0.1, { hold: 0.9, opacity: 0.3 });
+STRIP.hl(90, 640, 500, 140, A('is,', 42) + 0.3, { hold: 0.7, opacity: 0.3 });
+STRIP.hl(950, 640, 560, 140, A('safely.') - 0.1, { hold: 0.6, opacity: 0.3 });
+STRIP.hl(1194, 154, 212, 192, A('raises', 51), { hold: 0.8, opacity: 0.5 });
+STRIP.hl(90, 640, 500, 140, A('question', 53), { hold: 0.6, opacity: 0.3 });
+STRIP.hl(1444, 188, 204, 344, A('answering', 64) + 0.1, { hold: 0.8, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); STRIP.marks(t);
+  STRIP.fade(t, PH);
+  const s = 1 - prog(t, lt - 0.8, 0.8, 'inOutCubic');
+  S.op(SUPP, s); FR.style.opacity = s;
+  if (S.parts.monitor.needle) S.parts.monitor.needle.setAttribute('transform', 'rotate(70 1170 728)');
+  // the parts being talked about stay dark; the rest step back
+  const on = GROUPS.find((G) => t >= G.t - 0.3 && t < G.out + 0.3);
+  const active = on ? on.parts : null;
+  const dimAll = prog(t, A('Collecting') - 0.4, 0.5) * (1 - prog(t, A('The', 77) - 0.3, 0.5));
+  ['docLabel', 'qLabel', 'sources', 'collect', 'clean', 'chunk', 'embed', 'index', 'vec', 'retrieve', 'ask', 'answer', 'ret'].forEach((n) => {
+    const isOn = active && (active.includes(n) || (n === 'vec' && active.includes('index')));
+    S.op(n, isOn ? 1 : 1 - 0.6 * dimAll); });
+}});
+</script></body></html>

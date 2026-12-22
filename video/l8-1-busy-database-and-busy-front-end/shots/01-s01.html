@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the kitchen. A restaurant awning and counter, the head chef (hat) with her own pot, the proud owner
+// on the left. He sends her everything: an arc from him to her, small job cards (potatoes, napkins, till) land
+// above her one by one, and a clock at noon for lunchtime.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu, K = KIT.K;
+const F = SC.fader();
+const R = KIT.kitchen({ awning: A('busy') - 0.1, counter: 0.2, chef: A('head') - 0.3, pot: A('chef.') + 0.2, owner: A('owner') - 0.2,
+  heart: A('proud') - 0.1, arc: A('sending') - 0.2, c0: A('Peeling') - 0.1, c1: A('Folding') - 0.1, c2: A('Counting') - 0.1, clock: A('lunchtime.') - 0.3 }, F);
+// small parcels fly along the arc from the owner to the chef while he sends "everything"
+const TOK = [0, 1, 2].map(() => SC.token(R.base.g, 1.1));
+const fly0 = A('everything.') - 0.2;
+const pr = A('restaurant');
+MARK.T = T; const MK = WB.group();
+MARK.hl(700, 330, 320, 430, A('one') - 0.1, { hold: 1.0, opacity: 0.25, parent: MK });   // the one head chef
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); SC.kbs(t); MARK.marks(t);
+  TOK.forEach((g, k) => { const p = ((t - fly0 - k * 0.55) / 1.6); const pp = p - Math.floor(p);
+    const [x, y] = SC.arcAt(420, 560, 690, 470, -170, pp), on = t > fly0 + k * 0.55 && t < T - 0.4;
+    SC.place(g, x, y, on ? Math.min(1, pp * 6, (1 - pp) * 6) : 0); });
+  // the chef bobs a little each time a card lands
+  const bob = [A('Peeling'), A('Folding'), A('Counting')].reduce((s, a) => s + Math.sin(Math.PI * prog(t, a + 0.3, 0.35, 'linear')) * 10, 0);
+  SC.shift(R.chef, 0, bob);
+  if (R.clockSpin) R.clockSpin(360 * prog(t, A('lunchtime.') + 0.2, 1.5, 'inOutQuad'));
+}});
+</script></body></html>

@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: the design document. A page with a table: one row per outside call on the question path (a small cloud
+// each), then a column per question as it is asked: blocks? how long? once or every time? Cells hold "?".
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(120);
+const T = NARR.words('s20').duration, mu = SC.mu;
+DRAW.title('design document', 0.15);
+DRAW.doc(130, 190, 1670, 670, 0.5, { w: 6, lines: 0 });
+const X = [190, 560, 870, 1180, 1620], Y = [250, 350, 480, 610, 740];
+const ls = A('list');
+WB.line(X[0], Y[1], X[4], Y[1], ls - 0.6, 0.5, { w: 5 });
+[2, 3].forEach((r, k) => WB.line(X[0], Y[r], X[4], Y[r], ls - 0.3 + k * 0.15, 0.4, { w: 3, color: mu }));
+[1, 2, 3].forEach((c, k) => WB.line(X[c], Y[0] - 10, X[c], Y[4], ls - 0.2 + k * 0.1, 0.4, { w: 3, color: mu }));
+WB.text('outside call', (X[0] + X[1]) / 2, 262, ls - 0.1, { align: 'center', size: 44 });
+const qp = A('question');
+[0, 1, 2].forEach((r) => DRAW.cloud((X[0] + X[1]) / 2, (Y[r + 1] + Y[r + 2]) / 2 + 4, A('outside') - 0.1 + r * 0.35, { r: 0.9, w: 5 }));
+WB.text('on the question path', (X[0] + X[1]) / 2 + 40, 770, qp - 0.2, { align: 'center', size: 40, color: mu });
+const COLS = [['blocks?', A('block?')], ['how long?', A('long')], ['once or every time?', A('once,') - 0.3]];
+COLS.forEach(([h, t0], c) => { const cx = (X[c + 1] + X[c + 2]) / 2;
+  WB.text(h, cx, 262, t0 - 0.3, { align: 'center', size: c === 2 ? 40 : 44, cls: c === 2 ? 'accent' : '' });
+  [0, 1, 2].forEach((r) => WB.text('?', cx, (Y[r + 1] + Y[r + 2]) / 2 - 38, t0 + 0.2 + r * 0.25, { align: 'center', size: 64, dur: 0.12 })); });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1180, 240, 440, 100, A('connection', 1), { hold: 0.5, parent: MK }); // hold fix: the header as it is read
+MARK.hl(1180, 250, 440, 490, A('every', 1) + 0.1, { hold: 1.0, parent: MK });
+MARK.hl(190, 350, 370, 390, A('path.') - 0.1, { hold: 0.7, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

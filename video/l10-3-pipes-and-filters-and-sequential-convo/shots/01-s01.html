@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the laundry. Washer, dryer, folding table, baskets between; bars for forty minutes, an hour, ten.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(301);
+const T = NARR.words('s01').duration, mu = SC.mu, LD = L3.LD;
+WB.text('a laundry', 960, 36, A('Think') - 0.1, { align: 'center', size: 68, cps: 16 });
+WB.line(820, 124, 1100, 124, A('laundry.') + 0.2, 0.4, { w: 5, color: mu });
+L3.laundry({ w: A('washer,') - 0.2, b1: A('baskets'), dr: A('dryer,') - 0.2, b2: A('baskets') + 0.25, tb: A('folding') - 0.2 });
+WB.text('washer', LD.wx + LD.W / 2, 570, A('washer,'), { align: 'center', size: 46 });
+WB.text('dryer', LD.dx + LD.W / 2, 570, A('dryer,'), { align: 'center', size: 46 });
+WB.text('folding table', LD.tx + LD.tw / 2, 584, A('folding'), { align: 'center', size: 46 });
+WB.text('basket', LD.b1, 512, A('baskets') + 0.2, { align: 'center', size: 40, color: mu });
+WB.text('basket', LD.b2, 512, A('baskets') + 0.45, { align: 'center', size: 40, color: mu });
+// how long each step takes: a bar per step, lengths in proportion (40 : 60 : 10)
+const BY = 800, U = 7;
+const bar = (cx, mins, t0, label) => { const x = cx - mins * U / 2; WB.rect(x, BY, mins * U, 46, t0, 0.4, { w: 5 }); WB.fill(x + 3, BY + 3, mins * U - 6, 40, t0 + 0.3, 0.6, 'var(--tint)', { opacity: 0.35 });
+  return WB.text(label, cx, BY - 70, t0 + 0.2, { align: 'center', size: 46 }); };
+bar(LD.wx + LD.W / 2, 40, A('Washing') - 0.1, '40 min');
+bar(LD.dx + LD.W / 2, 60, A('Drying') - 0.1, 'an hour');
+bar(LD.tx + LD.tw / 2, 10, A('Folding takes') - 0.1, '10 min');
+MARK.T = T; const MK = WB.group();
+MARK.hl(LD.dx - 110, 716, 480, 150, A('ten.') + 0.6, { hold: 0.7, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

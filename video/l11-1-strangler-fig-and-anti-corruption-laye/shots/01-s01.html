@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: a town, a river, the old bridge carrying cars. Nobody closes it; a new bridge is built beside it,
+// lanes open one by one and the cars move over; after a while the old bridge comes down.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = SC.mu;
+const F = SC.fader(), G = F.group(Infinity);
+const B = SC.bridge({ town: 0.3, river: A('new', 0) - 0.2, trees: A('bridge.', 0) - 0.1, old: A('old', 0) - 0.2, cars: A('carries') - 0.1,
+  closed: A('closes') - 0.3, cross: A('year.') + 0.1, new: A('build') - 0.1, eng: A('engineers') - 0.2,
+  open: [A('open') + 0.1, A('another.') - 0.1, A('lane by lane') - 0.1], down: A('comes') - 0.2 }, { G, T });
+// "nothing has gone wrong for a while": a clock whose hand turns, then a tick
+const cl = A('nothing'), CX = 1690, CY = 800;
+WB.circle(CX, CY, 48, cl - 0.3, 0.4, { w: 6 });
+const hand = WB.group(); WB.line(CX, CY, CX, CY - 34, cl, 0.2, { w: 5, parent: hand });
+DRAW.tick(CX + 70, CY - 6, A('while,') + 0.1, { w: 8 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(520, 250, 880, 200, A('last') - 0.1, { hold: 0.7, opacity: 0.3, parent: MK });
+MARK.hl(80, 150, 330, 740, A('town') + 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t); B.update(t);
+  hand.setAttribute('transform', `rotate(${(360 * prog(t, cl + 0.2, 2.2, 'inOutSine')).toFixed(1)} ${CX} ${CY})`);
+} });
+</script></body></html>

@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: today's two, mirror images. The database (cylinder) on the left, the front end (service with worker
+// slots) on the right, a dashed mirror line between. Both get the kettlebell (heavy work) in the wrong place.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu;
+const G = WB.group(), o = (e = {}) => ({ w: 7, parent: G, ...e });
+SC.db(480, 360, 320, 300, 0.3, o());
+WB.text('database', 480, 730, 0.7, { align: 'center', size: 48 });
+SC.svc(1260, 320, 380, 340, 3, 0.7, o());
+WB.text('front end', 1450, 730, 1.1, { align: 'center', size: 48 });
+const mr = A('mirror');
+SC.dashLine(960, 140, 960, 820, mr - 0.2, 0.6, { w: 5, color: mu });
+SC.arc(860, 200, 1060, 200, -60, mr + 0.3, 0.4, { w: 5, color: mu });
+SC.arc(1060, 220, 860, 220, 50, mr + 0.6, 0.4, { w: 5, color: mu });
+// heavy work, in the wrong place
+const hv = A('heavy');
+SC.kettle(480, 540, 1.1, hv - 0.2, o({ w: 6 }));
+SC.kettle(1450, 590, 0.75, hv + 0.1, o({ w: 6 }));
+const wr = A('wrong');
+WB.circle(480, 510, 120, wr - 0.1, 0.5, o({ w: 6, color: 'var(--accent)', amp: 3 }));
+WB.circle(1450, 560, 100, wr + 0.25, 0.5, o({ w: 6, color: 'var(--accent)', amp: 3 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); SC.kbs(t);
+  // both drawings lean a little under the weight
+  const s = Math.sin(Math.PI * prog(t, hv + 0.2, 0.6, 'linear')) * 8;
+  G.setAttribute('transform', `translate(0 ${s.toFixed(1)})`);
+}});
+</script></body></html>

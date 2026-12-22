@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s03: a protocol is an agreed format: who speaks first, what a message looks like, what each part means; readable text.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = H.mu;
+const F = H.fader();
+// heading
+WB.text('protocol', 640, 60, A('protocol,') - 0.2, { align: 'center', size: 76, cps: 16 });
+WB.text('=', 900, 66, A('means', 5) - 0.1, { align: 'center', size: 64, color: mu, dur: 0.2 });
+WB.text('an agreed format', 1230, 72, A('agreed') - 0.1, { align: 'center', size: 60, cps: 20 });
+WB.line(1000, 160, 1460, 160, A('format.') + 0.2, 0.5, { w: 7, color: 'var(--accent)' });
+// two speakers
+const S = F.group(A('spread') - 0.4);
+const p0 = A('Who') - 0.5;
+DRAW.person(250, 700, p0, S.o({ s: 1.2 }));
+DRAW.person(1670, 700, p0 + 0.3, S.o({ s: 1.2 }));
+const w0 = A('speaks') - 0.1;
+H.bubble(110, 230, 300, 120, 250, 440, w0, S.o());
+[0, 1].forEach((k) => WB.line(140, 270 + k * 40, 370 - k * 80, 270 + k * 40, w0 + 0.5 + k * 0.1, 0.2, S.o({ w: 4, color: mu })));
+S.k(WB.text('first', 260, 160, A('first.') - 0.1, { align: 'center', size: 44, cls: 'accent' }));
+H.bubble(1520, 230, 300, 120, 1670, 440, A('first.') + 0.5, S.o({ color: mu }));
+[0, 1].forEach((k) => WB.line(1550, 270 + k * 40, 1780 - k * 80, 270 + k * 40, A('first.') + 1.0 + k * 0.1, 0.2, S.o({ w: 4, color: mu })));
+// the message: a card with four slots
+const m0 = A('message') - 0.3;
+const CX = 700, CY = 260, CW = 380, RH = [100, 100, 100, 130];
+WB.rect(CX, CY, CW, RH.reduce((a, b) => a + b), m0, 0.6, { w: 7 });
+let yy = CY; const RY = [];
+RH.forEach((h, i) => { RY.push(yy + h / 2); if (i) WB.line(CX + 8, yy, CX + CW - 8, yy, m0 + 0.5 + i * 0.15, 0.25, { w: 4 }); yy += h; });
+// what each part means: a short meaning per slot
+const pm = A('part', 19) - 0.2;
+const MEAN = ['action', 'about what', 'extra info', 'content'];
+const MT = F.group(A('readable') - 0.3, 0.35);
+MEAN.forEach((str, i) => { const t0 = pm + i * 0.35;
+  WB.arrow(CX + CW + 110, RY[i], CX + CW + 20, RY[i], t0, 0.25, MT.o({ w: 5, head: 16, color: mu }));
+  MT.k(WB.text(str, CX + CW + 126, RY[i] - 28, t0 + 0.15, { size: 42 })); });
+// readable text: the slots fill with words, a magnifier reads them
+const r0 = A('readable') - 0.2;
+const TXT = [['GET', 48], ['/search', 44], ['Accept: json', 40], ['{ question }', 40]];
+TXT.forEach(([str, sz], i) => WB.text(str, CX + 30, RY[i] - sz * 0.62, r0 + 0.1 + i * 0.3, { size: sz }));
+const MG2 = F.group(A('spread') - 0.2);
+H.magnifier(888, 512, 72, A('text,') - 0.2, MG2.o({ w: 7 }));
+// spread widely: copies of the message all over the board
+const s0 = A('spread') - 0.1;
+const SP = [[150, 240], [330, 520], [130, 720], [470, 740], [1500, 250], [1700, 420], [1480, 600], [1720, 700], [1260, 740], [1700, 130]];
+SP.forEach(([x, y], i) => H.mini(x, y, 110, 90, 3, s0 + i * 0.12, { w: 5 }));
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); } });
+</script></body></html>

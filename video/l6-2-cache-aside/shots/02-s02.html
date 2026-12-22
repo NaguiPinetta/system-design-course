@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (cut from s01, same board): a visitor asks; the librarian glances at the desk. Card there: she reads it
+// out. Not there: she walks to the shelves, finds the answer, gives it, and on the way back writes a new card and
+// puts it in the empty place. Next time, it is there.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f); const Ak = (p, k) => SC.nth('s02', p, k);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu, F = SC.fader();
+const LG = WB.group();
+SC.libBoard({ lib: -3, cards: -3, shelf: -3 }, { libG: LG });
+WB.text('answer cards', 650, 370, -3, { align: 'center', size: 42, color: mu });
+const libLbl = WB.text('librarian', 1010, 700, -3, { align: 'center', size: 42 });
+SC.dashRect(1110, 505, 100, 130, -3, 0.6, { w: 4, color: mu });
+// the visitor and the question
+const q = A('question');
+SC.person(220, 840, q - 0.5, { s: 1.2, w: 7 });
+SC.bubble(130, 430, 180, 110, q + 0.1, { w: 6 });
+WB.text('?', 220, 440, q + 0.5, { align: 'center', size: 72, dur: 0.2 });
+// the glance at the desk
+const gl = A('glances');
+const G1 = F.group(Ak('If', 1) - 0.3);
+SC.dashArrow(975, 440, 690, 470, gl - 0.1, 0.6, G1.o({ w: 4, color: mu }));
+// case 1: the card is there, she reads it out
+const c1 = A('card', 0);
+DRAW.tick(570, 470, c1 + 0.1, G1.o({ w: 7 }));
+const rd = A('reads');
+SC.bubble(1080, 270, 240, 110, rd - 0.2, G1.o({ w: 6 }));
+[0, 1].forEach((k) => WB.line(1110, 305 + k * 36, 1110 + (k ? 120 : 180), 305 + k * 36, rd + 0.3 + k * 0.2, 0.25, G1.o({ w: 4, color: mu })));
+// case 2: not there
+const nt = Ak('If', 1);
+const G2 = F.group(A('writes') - 0.3, 0, 0.4);
+DRAW.cross(1160, 570, 30, A('not,') - 0.1, G2.o({ w: 7 }));
+const wk = A('walks'), fd = A('finds'), gv = A('gives'), bk = A('way'), wr = A('writes'), pt = A('puts');
+// the book she finds, and the answer she gives
+const ans = SC.cardTok(null, 70, 90);
+// the new card she writes, in the empty place
+SC.cardD(1110, 505, 100, 130, wr, { w: 6, color: 'var(--accent)' });
+// next time: the same question, the card is there
+const nx = A('Next');
+SC.bubble(130, 430, 180, 110, nx - 0.1, { w: 7 });
+DRAW.tick(1135, 460, Ak('there', 1) - 0.2, { w: 7 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(520, 490, 260, 160, gl + 0.2, { hold: 1.0, parent: MK });           // the desk she glances at
+MARK.hl(1610, 380, 180, 190, fd - 0.1, { hold: 1.0, parent: MK });          // the book on the shelf
+MARK.hl(1090, 485, 140, 170, pt - 0.1, { hold: 1.2, parent: MK });          // the new card on the desk
+// hold fixes (real voice): tints on what is named
+MARK.hl(520, 480, 260, 170, A('card', 0) - 0.05, { hold: 0.7, parent: MK });
+MARK.hl(1060, 250, 290, 160, A('reads') + 0.1, { hold: 0.7, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // she walks to the shelves and back
+  const go = prog(t, wk - 0.1, 1.4, 'inOutSine'), back = prog(t, bk - 0.4, 1.4, 'inOutSine');
+  const dx = 300 * (go - back), bob = Math.abs(Math.sin((t - wk) * 9)) * 8 * ((go > 0 && go < 1) || (back > 0 && back < 1) ? 1 : 0);
+  LG.setAttribute('transform', `translate(${dx.toFixed(1)} ${(-bob).toFixed(1)})`);
+  libLbl.style.translate = `${dx.toFixed(1)}px 0px`;
+  // the answer: from the shelf, to her, then over the desk to the visitor
+  const a0 = fd + 0.2, a1 = gv - 0.1;
+  let x = 1700, y = 470, op = 0;
+  if (t >= a0 && t < a1) { const p = prog(t, a0, a1 - a0); x = 1700 - 300 * p; y = 470 - 40 * p; op = 1; }
+  else if (t >= a1) { const p = prog(t, a1, 1.0, 'inOutQuad'); [x, y] = SC.arcAt(1400, 430, 330, 500, -320, p); op = 1 - prog(t, a1 + 1.0, 0.3); }
+  SC.place(ans, x, y, op);
+}});
+</script></body></html>

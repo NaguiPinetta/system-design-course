@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s14: the real lesson: not all settings are equal (three settings, three different risk gauges).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(1414);
+const T = NARR.words('s14').duration, mu = 'var(--muted)';
+WB.text('the real lesson', 960, 30, A('And') - 0.1, { align: 'center', size: 68, cps: 18 });
+WB.line(730, 128, 1190, 128, A('lesson.') - 0.1, 0.4, { w: 6, color: 'var(--accent)' });
+const CX = [400, 960, 1520], N = ['top-k', 'model name', 'chunk size'], LV = [0.12, 0.95, 0.5];
+CX.forEach((x, k) => SC.svc(x - 210, 230, 420, 120, N[k], A('real') - 0.3 + k * 0.25, { size: 48 }));
+const no = A('Not');
+const G = CX.map((x, k) => SC.risk(x, 640, 130, no - 0.4 + k * 0.25, { w: 6 }));
+const eq = A('equal.');
+WB.text('≠', 680, 560, eq - 0.1, { align: 'center', size: 80, color: mu, dur: 0.2 });
+WB.text('≠', 1240, 560, eq + 0.1, { align: 'center', size: 80, color: mu, dur: 0.2 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(240, 480, 1440, 220, eq + 0.9, { hold: 0.4, opacity: 0.16, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  G.forEach((g, k) => SC.lvl(g, CX[k], 640, LV[k] * prog(t, eq - 0.3 + k * 0.15, 0.8, 'outBack'))); } });
+</script></body></html>

@@ -1,0 +1,564 @@
+1
+00:00:00,600 --> 00:00:02,300
+Picture a small town that gives
+
+2
+00:00:02,100 --> 00:00:04,040
+every club its own building.
+
+3
+00:00:04,955 --> 00:00:06,195
+One hall for the choir.
+
+4
+00:00:07,113 --> 00:00:08,573
+One for the chess club.
+
+5
+00:00:09,357 --> 00:00:10,477
+One for the book group.
+
+6
+00:00:11,291 --> 00:00:13,611
+Each building sits empty most of the week.
+
+7
+00:00:14,483 --> 00:00:15,643
+And each one needs heating,
+
+8
+00:00:15,923 --> 00:00:17,863
+a caretaker, and someone with the key.
+
+9
+00:00:19,333 --> 00:00:21,433
+Or the town builds one community centre,
+
+10
+00:00:21,233 --> 00:00:22,613
+with a booking sheet.
+
+11
+00:00:23,443 --> 00:00:24,823
+Choir on Monday.
+
+12
+00:00:25,023 --> 00:00:26,103
+Chess on Wednesday.
+
+13
+00:00:26,977 --> 00:00:27,797
+Books on Friday.
+
+14
+00:00:28,017 --> 00:00:28,877
+Far less heating.
+
+15
+00:00:29,177 --> 00:00:30,137
+One caretaker.
+
+16
+00:00:32,200 --> 00:00:34,440
+The catch comes when the choir has a concert,
+
+17
+00:00:34,240 --> 00:00:36,340
+and wants the hall every evening.
+
+18
+00:00:37,867 --> 00:00:38,827
+That's this lesson.
+
+19
+00:00:39,147 --> 00:00:40,927
+Compute resource consolidation.
+
+20
+00:00:42,633 --> 00:00:43,673
+First, a word.
+
+21
+00:00:44,193 --> 00:00:46,533
+A compute unit is whatever runs your code.
+
+22
+00:00:47,332 --> 00:00:48,472
+A virtual machine.
+
+23
+00:00:48,832 --> 00:00:49,812
+A container host.
+
+24
+00:00:50,674 --> 00:00:51,354
+A cluster.
+
+25
+00:00:51,574 --> 00:00:53,914
+Each one costs money even when it's idle.
+
+26
+00:00:54,731 --> 00:00:56,671
+And each one has to be patched,
+
+27
+00:00:56,591 --> 00:00:58,051
+watched, and kept running.
+
+28
+00:00:59,533 --> 00:01:00,393
+Here's the problem.
+
+29
+00:01:00,693 --> 00:01:03,213
+A pipeline grows small jobs one at a time.
+
+30
+00:01:03,998 --> 00:01:05,958
+Each one gets its own compute unit,
+
+31
+00:01:05,978 --> 00:01:08,278
+because that was the easiest way to deploy it.
+
+32
+00:01:09,068 --> 00:01:10,228
+Soon there are a dozen.
+
+33
+00:01:11,194 --> 00:01:12,994
+Most are busy a few minutes a day,
+
+34
+00:01:12,794 --> 00:01:14,254
+and idle the rest.
+
+35
+00:01:15,048 --> 00:01:16,768
+You pay for all that idle time.
+
+36
+00:01:17,643 --> 00:01:19,383
+And every unit needs its own updates,
+
+37
+00:01:19,643 --> 00:01:21,523
+its own monitoring, its own alerts.
+
+38
+00:01:23,100 --> 00:01:25,340
+The solution is the community centre.
+
+39
+00:01:26,303 --> 00:01:27,623
+Group jobs that fit together
+
+40
+00:01:27,423 --> 00:01:28,903
+onto one shared unit,
+
+41
+00:01:28,963 --> 00:01:31,363
+so its capacity gets used through the day.
+
+42
+00:01:32,152 --> 00:01:34,112
+The jobs stay separate pieces of code.
+
+43
+00:01:34,939 --> 00:01:36,239
+Each keeps its own schedule,
+
+44
+00:01:36,679 --> 00:01:38,199
+its own logs, its own alerts.
+
+45
+00:01:39,124 --> 00:01:40,324
+They just share a host.
+
+46
+00:01:41,833 --> 00:01:43,813
+So what makes jobs good neighbours?
+
+47
+00:01:44,759 --> 00:01:46,099
+They're busy at different times.
+
+48
+00:01:46,994 --> 00:01:48,474
+They need similar resources.
+
+49
+00:01:48,774 --> 00:01:50,554
+They change at a similar pace.
+
+50
+00:01:51,467 --> 00:01:53,207
+They have similar security needs.
+
+51
+00:01:54,148 --> 00:01:56,328
+And nobody is sitting there waiting on them.
+
+52
+00:01:57,733 --> 00:01:58,913
+When not to consolidate?
+
+53
+00:01:59,513 --> 00:02:01,973
+When a job's load is large or unpredictable.
+
+54
+00:02:03,144 --> 00:02:05,204
+When it has to scale on its own.
+
+55
+00:02:06,070 --> 00:02:07,650
+When people feel every delay.
+
+56
+00:02:08,591 --> 00:02:10,771
+When security needs are very different.
+
+57
+00:02:12,300 --> 00:02:14,320
+And it always costs something.
+
+58
+00:02:15,258 --> 00:02:16,078
+Contention:
+
+59
+00:02:16,158 --> 00:02:18,038
+jobs fight over the same processor,
+
+60
+00:02:18,178 --> 00:02:19,798
+memory, disk and network.
+
+61
+00:02:20,661 --> 00:02:22,761
+One heavy job becomes the noisy
+
+62
+00:02:22,751 --> 00:02:24,441
+neighbour from lesson eight point four.
+
+63
+00:02:25,678 --> 00:02:26,458
+Shared fate:
+
+64
+00:02:26,258 --> 00:02:27,998
+if the host goes down,
+
+65
+00:02:28,118 --> 00:02:30,098
+or one job fills the disk,
+
+66
+00:02:30,358 --> 00:02:32,178
+everything on it stops together.
+
+67
+00:02:33,055 --> 00:02:33,955
+Coupled scaling:
+
+68
+00:02:34,095 --> 00:02:36,495
+you can only add capacity for the whole group.
+
+69
+00:02:37,263 --> 00:02:38,403
+And coupled releases:
+
+70
+00:02:38,803 --> 00:02:40,223
+restarting for one job's
+
+71
+00:02:40,023 --> 00:02:41,383
+update interrupts the rest.
+
+72
+00:02:42,800 --> 00:02:44,540
+On a diagram, you'll see one
+
+73
+00:02:44,340 --> 00:02:46,160
+compute box with several small
+
+74
+00:02:45,960 --> 00:02:47,560
+job boxes inside it,
+
+75
+00:02:47,700 --> 00:02:49,260
+each with a schedule next to it.
+
+76
+00:02:50,142 --> 00:02:51,962
+Real diagrams often show both.
+
+77
+00:02:52,780 --> 00:02:54,620
+A shared host for the small jobs.
+
+78
+00:02:55,503 --> 00:02:58,003
+Dedicated ones for the heavy and the sensitive.
+
+79
+00:02:59,500 --> 00:03:01,720
+So the pattern is really a trade.
+
+80
+00:03:02,260 --> 00:03:04,180
+Efficiency against isolation.
+
+81
+00:03:05,800 --> 00:03:08,780
+In our pipeline, say we've grown these jobs,
+
+82
+00:03:09,000 --> 00:03:10,780
+each on its own small machine.
+
+83
+00:03:11,638 --> 00:03:13,618
+A change detector for small sources,
+
+84
+00:03:13,418 --> 00:03:14,878
+every fifteen minutes.
+
+85
+00:03:15,791 --> 00:03:18,151
+A dashboard refresh, every five minutes.
+
+86
+00:03:19,069 --> 00:03:21,489
+A clean-up of old files, every night.
+
+87
+00:03:22,389 --> 00:03:24,369
+A broken-link checker, once a week.
+
+88
+00:03:25,177 --> 00:03:27,357
+A freshness report, every morning.
+
+89
+00:03:28,867 --> 00:03:29,927
+Each one is light.
+
+90
+00:03:30,267 --> 00:03:32,107
+Each runs for seconds or minutes.
+
+91
+00:03:33,052 --> 00:03:34,572
+The same team owns them.
+
+92
+00:03:35,391 --> 00:03:37,031
+Nobody waits on any of them.
+
+93
+00:03:37,837 --> 00:03:39,337
+Together they'd keep one small
+
+94
+00:03:39,137 --> 00:03:41,337
+machine busy a few minutes an hour.
+
+95
+00:03:42,160 --> 00:03:43,380
+That's a textbook case.
+
+96
+00:03:43,820 --> 00:03:45,960
+Put them on one shared housekeeping unit.
+
+97
+00:03:46,740 --> 00:03:48,040
+Five machines become one.
+
+98
+00:03:48,260 --> 00:03:50,380
+Five sets of patches and alerts become one.
+
+99
+00:03:51,767 --> 00:03:52,907
+Now the embedding workers,
+
+100
+00:03:52,707 --> 00:03:54,627
+and the question service.
+
+101
+00:03:55,613 --> 00:03:56,933
+Textbook cases against.
+
+102
+00:03:57,513 --> 00:03:58,733
+The workers have heavy,
+
+103
+00:03:58,533 --> 00:04:00,173
+bursty load, and they need to
+
+104
+00:03:59,973 --> 00:04:01,013
+scale on their own,
+
+105
+00:04:01,013 --> 00:04:02,553
+adding workers when the queue grows.
+
+106
+00:04:03,648 --> 00:04:05,348
+The question service has people
+
+107
+00:04:05,148 --> 00:04:06,988
+waiting on every request.
+
+108
+00:04:07,940 --> 00:04:09,520
+Put either one on the shared unit,
+
+109
+00:04:09,560 --> 00:04:12,280
+and the first big import slows the dashboard.
+
+110
+00:04:13,159 --> 00:04:16,099
+Or worse, a runaway clean-up fills the disk,
+
+111
+00:04:16,479 --> 00:04:18,139
+and people stop getting answers.
+
+112
+00:04:19,733 --> 00:04:22,133
+Three guard rails make the shared unit safe.
+
+113
+00:04:23,014 --> 00:04:25,694
+A limit on processor and memory for each job,
+
+114
+00:04:25,774 --> 00:04:27,254
+so one can't take everything.
+
+115
+00:04:28,137 --> 00:04:31,657
+Separate logs, metrics and alerts for each job,
+
+116
+00:04:31,877 --> 00:04:33,677
+so a failure shows up by name.
+
+117
+00:04:34,532 --> 00:04:36,312
+And the usual guard against two
+
+118
+00:04:36,112 --> 00:04:38,072
+runs of the same job overlapping.
+
+119
+00:04:39,900 --> 00:04:41,120
+And here's some good news.
+
+120
+00:04:42,079 --> 00:04:44,099
+Unlike most patterns, this one is mostly
+
+121
+00:04:43,899 --> 00:04:46,679
+about where code runs, not how it's written.
+
+122
+00:04:47,491 --> 00:04:48,951
+So you can change your mind.
+
+123
+00:04:49,723 --> 00:04:51,623
+If one housekeeping job grows heavy,
+
+124
+00:04:51,863 --> 00:04:53,283
+move it out to its own unit.
+
+125
+00:04:54,164 --> 00:04:56,464
+If a dedicated job turns out to be tiny,
+
+126
+00:04:56,704 --> 00:04:57,464
+move it in.
+
+127
+00:04:58,242 --> 00:05:00,982
+That only works if each job was built
+
+128
+00:05:00,782 --> 00:05:03,022
+as a separate piece in the first place.
+
+129
+00:05:04,567 --> 00:05:06,307
+Notice that “it's background
+
+130
+00:05:06,107 --> 00:05:07,787
+work” is not the test.
+
+131
+00:05:08,677 --> 00:05:11,517
+Load, timing, scaling and security are.
+
+132
+00:05:12,933 --> 00:05:15,733
+For your design document, list every job,
+
+133
+00:05:15,853 --> 00:05:17,853
+where it runs, how busy it is,
+
+134
+00:05:17,933 --> 00:05:18,973
+and who waits on it.
+
+135
+00:05:19,646 --> 00:05:20,966
+Then say which ones share,
+
+136
+00:05:21,046 --> 00:05:22,906
+which stay apart, and why.
+
+137
+00:05:24,400 --> 00:05:24,980
+Next:
+
+138
+00:05:25,220 --> 00:05:26,920
+three copies of a scheduler,
+
+139
+00:05:26,720 --> 00:05:28,840
+and a nightly re-index that
+
+140
+00:05:28,640 --> 00:05:30,040
+must start exactly once.
+
+141
+00:05:31,017 --> 00:05:32,657
+How do they agree who's in charge?
+

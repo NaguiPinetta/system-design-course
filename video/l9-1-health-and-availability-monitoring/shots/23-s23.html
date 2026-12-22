@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s23: back to the question stairs from s04. "is it working?" is ticked; the person climbs to the next
+// step, "fast enough?" (stopwatch), and the top one, "out of room?" (a box filling up).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s23').duration, mu = SC.mu, F = SC.fader(), G = F.group();
+SC.stairs(0, G, 0.5);
+const PG = WB.group(); DRAW.person(170, 840, 0.1, { s: 0.75, w: 7, parent: PG });
+const tint = SC.glow(264, 684, 452, 152); tint.style.opacity = 0.35;
+const [x0, y0] = SC.STEP(0), [x1, y1] = SC.STEP(1), [x2, y2] = SC.STEP(2);
+const Q1 = F.group(A('fast') - 0.5, 0, 0.3), Q2 = F.group(A('about') - 0.5, 0, 0.3);
+Q1.k(WB.text('?', x1 + 230, y1 - 110, 0.3, { align: 'center', size: 80, color: mu, dur: 0.2 }));
+Q2.k(WB.text('?', x2 + 230, y2 - 110, 0.5, { align: 'center', size: 80, color: mu, dur: 0.2 }));
+WB.text('is it working?', x0 + 230, y0 - 230, 0.2, { align: 'center', size: 60, cps: 30 });
+SC.tick(x0 + 420, y0 - 210, A('Next:') - 0.1, { w: 8 });
+// next: is it fast enough?
+const fa = A('fast');
+WB.text('fast enough?', x1 + 230, y1 - 230, fa - 0.3, { align: 'center', size: 60, cls: 'accent', cps: 20 });
+SC.stopwatch(x1 + 340, y1 - 70, 44, fa + 0.3, { w: 6 });
+// is it about to run out of room?
+const ru = A('run'), ro = A('room?');
+WB.text('out of room?', x2 + 230, y2 - 230, ru - 0.4, { align: 'center', size: 60, cls: 'accent', cps: 20 });
+WB.rect(x2 + 170, y2 - 140, 120, 120, ro - 0.6, 0.4, { w: 6 });
+const fill = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+Object.entries({ x: x2 + 176, width: 108, fill: 'var(--tint)', rx: 4 }).forEach(([k, v]) => fill.setAttribute(k, v)); WB.group().appendChild(fill);
+MARK.T = T; const MK = WB.group();
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the person: already on the first step, climbs to the second
+  const p = prog(t, A('Next:') + 0.2, 0.9, 'inOutCubic'), hop = Math.sin(Math.PI * p) * 50;
+  PG.setAttribute('transform', `translate(${(150 + 540 * p).toFixed(1)} ${(-160 - 170 * p - hop).toFixed(1)})`);
+  tint.style.opacity = 0.35 * (1 - prog(t, A('Next:') + 0.2, 0.6));
+  const h = 108 * prog(t, ro - 0.3, 2.0, 'inOutCubic') * 0.95;
+  fill.setAttribute('y', (y2 - 26 - h).toFixed(1)); fill.setAttribute('height', h.toFixed(1)); fill.style.opacity = 0.5;
+}});
+</script></body></html>

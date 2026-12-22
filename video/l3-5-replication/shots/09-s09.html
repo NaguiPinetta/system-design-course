@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: a note on words. Older documents use the old names; the ideas are the same (same drawings);
+// the course uses the current terms.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = S5.mu;
+const Y = [300, 560];
+WB.text('a note on words', 960, 46, 0.3, { align: 'center', size: 60, cps: 20 });
+WB.line(760, 136, 1160, 136, 1.0, 0.4, { w: 5, color: mu });
+// older documents
+const od = A('Older') - 0.2;
+DRAW.doc(90, 250, 170, 220, od, { w: 6 });
+WB.text('older documents', 175, 490, A('documents') - 0.1, { align: 'center', size: 38, color: mu });
+// the old names
+const OLD = [WB.text('master-slave', 560, Y[0], A('master-slave') - 0.2, { align: 'center', size: 54 }),
+  WB.text('master-master', 560, Y[1], A('master-master') - 0.2, { align: 'center', size: 54 })];
+// the ideas are the same: the same drawings
+const id = A('ideas') - 0.2;
+const icon1 = (x, y, t0) => { DRAW.db(x - 90, y, 90, 50, t0, { w: 5 }); DRAW.db(x + 90, y - 40, 70, 38, t0 + 0.2, { w: 5 }); DRAW.db(x + 90, y + 60, 70, 38, t0 + 0.3, { w: 5 });
+  WB.arrow(x - 40, y + 20, x + 50, y - 12, t0 + 0.4, 0.2, { w: 4, head: 12 }); WB.arrow(x - 40, y + 40, x + 50, y + 76, t0 + 0.5, 0.2, { w: 4, head: 12 }); };
+const icon2 = (x, y, t0) => { DRAW.db(x - 95, y, 90, 50, t0, { w: 5 }); DRAW.db(x + 95, y, 90, 50, t0 + 0.2, { w: 5 });
+  WB.arrow(x - 45, y + 16, x + 45, y + 16, t0 + 0.4, 0.2, { w: 4, head: 12 }); WB.arrow(x + 45, y + 46, x - 45, y + 46, t0 + 0.5, 0.2, { w: 4, head: 12 }); };
+icon1(1640, Y[0] + 4, id); icon2(1640, Y[1] + 4, id + 0.4);
+WB.text('=', 900, Y[0] - 6, A('same.') - 0.3, { align: 'center', size: 72, dur: 0.15 });
+WB.text('=', 900, Y[1] - 6, A('same.') - 0.1, { align: 'center', size: 72, dur: 0.15 });
+// the current terms
+const ct = A('course') - 0.2;
+WB.text('this course', 1230, 180, ct, { align: 'center', size: 40, color: mu });
+WB.text('primary-replica', 1230, Y[0], ct + 0.3, { align: 'center', size: 54 });
+WB.text('multi-primary', 1230, Y[1], ct + 0.6, { align: 'center', size: 54 });
+const st = A('current') - 0.3;
+[0, 1].forEach((i) => WB.line(380, Y[i] + 34, 740, Y[i] + 34, st + i * 0.2, 0.3, { w: 6, color: mu }));
+DRAW.tick(1210, Y[0] + 100, A('terms.') - 0.3, { color: 'var(--accent)', w: 8 }); DRAW.tick(1210, Y[1] + 100, A('terms.'), { color: 'var(--accent)', w: 8 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-30 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(280, 250, 560, 430, A('replication.'), { opacity: 0.21, parent: MK });   // the old names
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  OLD.forEach((el, i) => (el.style.opacity = 1 - 0.55 * prog(t, st + i * 0.2, 0.5)));
+}});
+</script></body></html>

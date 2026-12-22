@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s14: our pipeline: almost every hop uses TCP (HTTP APIs, database, index, model provider).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = S.mu;
+const P = S.layer();
+const pl = A('pipeline?');
+S.pipe({ chat: 0.6, api: 1.2, idx: 1.8, dbx: 2.2, mdl: 2.6 }, P);
+P.text('our pipeline', 870, 210, pl - 0.6, { align: 'center', size: 56 });
+WB.line(730, 290, 1010, 290, pl + 0.2, 0.4, P.o({ w: 5, color: mu }));
+// almost everything uses TCP
+const al = A('Almost'), tc = A('TCP.');
+WB.rect(90, 650, 260, 110, al - 0.2, 0.5, { w: 6 });
+WB.text('TCP', 220, 662, tc - 0.2, { align: 'center', size: 72, cls: 'accent', dur: 0.3 });
+WB.text('almost every hop', 220, 776, tc + 0.3, { align: 'center', size: 40, color: mu });
+// the hops, each tagged as it is named
+const ap = A('HTTP'), db = A('database'), ix = A('index,'), md = A('model');
+S.hops({ api: ap - 0.3, dbx: db - 0.3, idx: ix - 0.3, mdl: md - 0.3 }, P);
+S.tcpTags({ api: ap + 0.1, dbx: db + 0.1, idx: ix + 0.1, mdl: md + 0.1 }, P);
+P.text('HTTP API', 545, 466, A('APIs,') , { align: 'center', size: 38, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(90, 650, 260, 110, A('uses'));   // TCP
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

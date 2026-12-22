@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: both work. Two people at the front desk taking calls; one leaves, the other carries on (busier);
+// they keep talking so they never book the same slot twice.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu;
+const F = SC.fader();
+const LX = 500, RX = 1420;
+// floor and the two people
+const BG = F.group();
+WB.line(160, 800, 1760, 800, 0.1, 0.7, BG.o({ w: 6, color: mu }));
+const PL = F.group(), PR = F.group();
+SC.person(LX, 800, A('both', 0) - 0.3, PL.o({ s: 1.1, w: 7 }));
+SC.person(RX, 800, A('both', 0) + 0.0, PR.o({ s: 1.1, w: 7 }));
+const wk = A('work.');
+PL.text('works', LX, 520, wk - 0.1, { align: 'center', size: 42, color: mu });
+const rWorks = PR.text('works', RX, 520, wk + 0.2, { align: 'center', size: 42, color: mu });
+// the front desk
+const D = F.group();
+const dk = WB.rect(600, 680, 720, 120, A('Two') - 0.1, 0.6, D.o({ w: 7 })); dk.setAttribute('fill', 'var(--ground)');
+D.text('front desk', 960, 716, A('front') - 0.1, { align: 'center', size: 40, color: mu });
+SC.phone(700, 636, A('people') - 0.1, D.o()); SC.phone(1220, 636, A('people') + 0.2, D.o());
+// calls come in along two routes
+const tc = A('taking');
+SC.dashArrow(240, 300, 650, 584, tc - 0.4, 0.6, D.o({ w: 4, color: mu }));
+SC.dashArrow(1680, 300, 1270, 584, tc - 0.2, 0.6, D.o({ w: 4, color: mu }));
+D.text('calls', 240, 220, tc, { align: 'center', size: 42 }); D.text('calls', 1680, 220, tc + 0.2, { align: 'center', size: 42 });
+// one leaves: the right-hand calls are redirected to the left person
+const lv = A('leaves,'), car = A('carries'), back = A('They', 0);
+const RD = F.group(back - 0.2, 0);
+SC.dashArrow(1640, 330, 760, 590, car - 0.4, 0.8, RD.o({ w: 5, color: 'var(--accent)' }));
+// busier, but still working
+const bz = A('Busier,');
+const BZ = F.group(back - 0.2, 0);
+[[LX + 60, 600, LX + 96, 576], [LX + 66, 636, LX + 104, 630], [LX - 60, 600, LX - 96, 576]].forEach(([a, b, c, d], k) => WB.line(a, b, c, d, bz - 0.2 + k * 0.1, 0.15, BZ.o({ w: 5 })));
+BZ.text('busier', 300, 600, bz, { align: 'center', size: 46 });
+DRAW.tick(270, 700, A('working.') - 0.1, BZ.o({ w: 7 }));
+// they keep talking: bubbles and a two-way arrow over the desk
+const kt = A('talking,');
+const TK = F.group();
+SC.bubble(LX + 40, 420, 120, 70, A('keep') - 0.2, TK.o({ w: 5 }));
+SC.bubble(RX - 160, 420, 120, 70, A('keep') + 0.1, TK.o({ w: 5 }));
+SC.dashArrow(LX + 180, 470, RX - 180, 470, kt - 0.1, 0.6, TK.o({ w: 5 }));
+SC.dashArrow(RX - 180, 500, LX + 180, 500, kt + 0.3, 0.6, TK.o({ w: 5 }));
+// the shared book of slots: one slot taken, a second booking stopped
+const bk = A('book'), sm = A('same');
+WB.rect(820, 120, 280, 240, bk - 0.3, 0.5, TK.o({ w: 6 }));
+[0, 1, 2].forEach((k) => WB.line(830, 180 + k * 60, 1090, 180 + k * 60, bk + k * 0.08, 0.2, TK.o({ w: 4, color: mu })));
+TK.text('slots', 960, 64, bk, { align: 'center', size: 40, color: mu });
+const slotGlow = SC.glow(824, 244, 272, 52, TK.g, 4);
+WB.arrow(LX + 20, 410, 812, 270, sm - 0.2, 0.4, TK.o({ w: 5, head: 18 }));
+DRAW.tick(930, 248, sm + 0.2, TK.o({ w: 6 }));
+WB.arrow(RX - 20, 410, 1108, 270, A('twice.') - 0.4, 0.4, TK.o({ w: 5, head: 18 }));
+DRAW.cross(1250, 340, 30, A('twice.'), TK.o({ w: 9, color: 'var(--accent)' }));
+// moving calls
+const dotsL = [0, 1, 2].map(() => SC.dot(D.g, 11)), dotsR = [0, 1, 2].map(() => SC.dot(D.g, 11));
+const along = (d, x1, y1, x2, y2, p) => { d.setAttribute('cx', x1 + (x2 - x1) * p); d.setAttribute('cy', y1 + (y2 - y1) * p); };
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-29 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(560, 600, 800, 210, A('desk,', 0), { opacity: 0.3, parent: MK });   // at the front desk
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the right person walks off and comes back
+  const out = prog(t, lv - 0.1, 0.9, 'inOutCubic') * (1 - prog(t, back - 0.1, 0.9, 'inOutCubic'));
+  const dx = 260 * out;
+  PR.g.setAttribute('transform', `translate(${dx.toFixed(1)} 0)`); PR.g.style.opacity = 1 - out;
+  rWorks.style.translate = `${dx.toFixed(1)}px 0px`; rWorks.style.opacity = 1 - out;
+  slotGlow.style.opacity = 0.35 * prog(t, sm - 0.2, 0.5);
+  // calls: left route always, right route to the right person, or redirected while they are away
+  const on = t > tc + 0.2 && t < kt - 0.3;
+  dotsL.forEach((d, i) => { const p = ((t - tc - 0.2 + i * 0.5) / 1.5) % 1; d.style.opacity = on ? 1 : 0; along(d, 240, 300, 650, 584, p); });
+  const away = t > car - 0.3 && t < back - 0.2;
+  dotsR.forEach((d, i) => { const p = ((t - tc - 0.2 + i * 0.5) / 1.5) % 1; d.style.opacity = on && !(t > lv && t < car - 0.3) ? 1 : 0;
+    if (away) along(d, 1640, 330, 760, 590, p); else along(d, 1680, 300, 1270, 584, p); });
+}});
+</script></body></html>

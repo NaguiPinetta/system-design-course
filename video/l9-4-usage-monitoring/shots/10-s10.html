@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: the no-answer rate: what a rise can mean; the unanswered questions by topic are a gift to content owners.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = L94.mu, PH = [];
+const t0 = Math.min(0.3, A('no-answer') - 0.4);
+L94.badge('helps', t0);
+WB.text('no-answer rate', 960, 50, A('no-answer') - 0.2, { align: 'center', size: 64 });
+WB.line(760, 134, 1160, 134, A('rate.') + 0.2, 0.4, { w: 5, color: mu });
+const qb = A('questions');
+const PA = L94.phase(qb - 0.6, PH), o = PA.o;
+// the pipeline said it couldn't find anything
+const hw = A('How'), cf = A("couldn't");
+DRAW.box(140, 250, 300, 120, '', hw - 0.1, o({ w: 6 }));
+PA.k(WB.text('pipeline', 290, 280, hw + 0.2, { align: 'center', size: 46 }));
+L94.bubble(500, 210, 360, 110, cf - 0.3, o({ w: 5, tail: 'left' }));
+PA.k(WB.text('no answer', 680, 232, cf, { align: 'center', size: 46 }));
+// if it rises
+const rs = A('rises,');
+L94.axes(1100, 190, 680, 280, rs - 0.6, o({ w: 5, color: mu }));
+L94.series([[1120, 440], [1220, 430], [1320, 436], [1420, 420], [1520, 390], [1620, 330], [1740, 250]], rs - 0.2, 1.0, o({ w: 7, color: 'var(--accent)' }));
+// three possible causes
+const ms = A('missing,'), se = A('search'), sr = A('source');
+WB.rect(130, 540, 1660, 330, ms - 0.7, 0.6, o({ w: 4, color: mu }));
+// content missing: two pages and a dashed gap
+DRAW.doc(230, 590, 90, 110, ms - 0.4, o({ w: 5, lines: 2 }));
+DRAW.doc(340, 590, 90, 110, ms - 0.25, o({ w: 5, lines: 2 }));
+[0, 1, 2, 3, 4].forEach((k) => { const pts = [[450, 590], [540, 590], [540, 700], [450, 700], [450, 590]];
+  const a = pts[k], b = pts[k + 1]; if (b) WB.line(a[0] + (b[0] - a[0]) * 0.2, a[1] + (b[1] - a[1]) * 0.2, a[0] + (b[0] - a[0]) * 0.8, a[1] + (b[1] - a[1]) * 0.8, ms + k * 0.08, 0.12, o({ w: 5 })); });
+PA.k(WB.text('?', 495, 610, ms + 0.4, { align: 'center', size: 56 }));
+PA.k(WB.text('content missing', 385, 750, ms, { align: 'center', size: 44 }));
+// search got worse: a lens with a downward arrow
+L94.lens(900, 640, 50, se - 0.2, o({ w: 7 }));
+WB.arrow(1030, 590, 1030, 700, A('worse,') - 0.2, 0.35, o({ w: 6, head: 20 }));
+PA.k(WB.text('search worse', 960, 750, se + 0.1, { align: 'center', size: 44 }));
+// a source stopped being collected: the arrow from the source is cut
+DRAW.docs(1300, 610, 60, 76, 2, sr - 0.3, o({ w: 5 }));
+WB.line(1400, 650, 1470, 650, sr + 0.1, 0.2, o({ w: 5 })); WB.line(1530, 650, 1580, 650, sr + 0.2, 0.2, o({ w: 5 }));
+WB.poly([[1564, 636], [1584, 650], [1564, 664]], sr + 0.35, 0.12, o({ w: 5, amp: 0.4 }));
+DRAW.box(1590, 610, 150, 80, '', sr + 0.3, o({ w: 5 }));
+PA.k(WB.text('collect', 1665, 622, sr + 0.4, { align: 'center', size: 36 }));
+DRAW.cross(1500, 650, 22, A('stopped') - 0.1, o({ w: 7 }));
+PA.k(WB.text('source stopped', 1520, 750, sr + 0.2, { align: 'center', size: 44 }));
+// the questions behind it, grouped by topic
+const gr = A('grouped'), tp = A('topic,');
+const QB = [[170, 300], [300, 260], [210, 420], [350, 400], [250, 540], [380, 560]];
+QB.forEach(([x, y], k) => { WB.seed(1010 + k); L94.bubble(x, y, 110, 66, qb + 0.1 + k * 0.12, { w: 4, text: '?', size: 40 }); });
+WB.arrow(520, 470, 610, 470, gr - 0.2, 0.3, { w: 5, head: 16 });
+const TY = [270, 430, 590];
+TY.forEach((y, k) => { WB.poly([[640, y + 40], [670, y], [880, y], [880, y + 80], [670, y + 80]], gr + k * 0.2, 0.4, { w: 5, closed: true, amp: 1 });
+  WB.circle(672, y + 40, 7, gr + 0.3 + k * 0.2, 0.12, { w: 4, amp: 0.4 }); });
+WB.text('topic', 775, TY[1] + 16, tp - 0.1, { align: 'center', size: 40 });
+// a gift to content owners
+const gf = A('gift'), ow = A('owners.');
+WB.arrow(910, 470, 1010, 470, gf - 0.4, 0.3, { w: 5, head: 16 });
+L94.gift(1150, 390, 180, gf - 0.2, { w: 7, color: 'var(--accent)' });
+WB.arrow(1290, 470, 1420, 470, ow - 0.4, 0.3, { w: 5, head: 16 });
+L94.person(1560, 300, 1.15, ow - 0.4, { w: 6 });
+WB.text('content owners', 1560, 534, ow - 0.1, { align: 'center', size: 44 });
+// a list of what people need that nobody has written down
+const ls = A('list'), wd = A('written');
+WB.rect(960, 660, 560, 210, ls - 0.3, 0.5, { w: 6 });
+[0, 1, 2].forEach((k) => { WB.rect(1000, 680 + k * 62, 40, 40, ls + 0.1 + k * 0.2, 0.25, { w: 4 });
+  WB.line(1070, 702 + k * 62, k === 2 ? 1320 : 1470, 702 + k * 62, ls + 0.2 + k * 0.2, 0.3, { w: 4, color: mu }); });
+WB.text('not written yet', 1700, 720, wd - 0.2, { align: 'center', size: 40, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(560, 30, 800, 150, A('rate.') + 0.25, { hold: 0.6, opacity: 0.42, parent: MK });
+MARK.hl(964, 664, 552, 202, A('need') + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(200, 560, 380, 250, ms + 0.6, { hold: 0.5, opacity: 0.25, parent: PA.g });
+MARK.hl(800, 560, 320, 250, se + 0.7, { hold: 0.5, opacity: 0.25, parent: PA.g });
+MARK.hl(1280, 560, 480, 250, sr + 0.8, { hold: 0.5, opacity: 0.25, parent: PA.g });
+MARK.hl(1440, 290, 260, 300, ow + 0.4, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1080, 360, 140, 200, gf + 0.4, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(964, 664, 552, 202, wd + 0.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); L94.fade(t, PH); }});
+</script></body></html>

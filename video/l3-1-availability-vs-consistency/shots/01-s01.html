@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s01: a team keeps its opening hours on two whiteboards, one by the front door, one in the back office.
+// The two boards (S.boards) stay on the board through s04; s02 continues this drawing after a cut.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = S.mu;
+// the team, between where the boards will stand
+const TM = S.layer();
+[950, 1010, 1070].forEach((x, k) => S.person(x, 640, A('Imagine') - 0.2 + k * 0.25, TM.o({ s: 0.6, w: 6 })));
+// opening hours: a clock above the team
+const ck = S.clock(1010, 330, 56, A('opening') - 0.2, TM.o({ w: 6 }));
+// two whiteboards; the front one by the door, the other in the back office
+const tw = A('whiteboards.');
+const BD = S.boards(0, { tF: tw - 0.5, tB: tw + 0.1, tDoor: A('front') - 0.3, tFL: A('door.') - 0.1, tBL: A('back') - 0.1 });
+// highlight each board as it is named
+const gF = S.glow(304, 224, 532, 392, BD.L.g), gB = S.glow(1184, 224, 532, 392, BD.L.g);
+// the back office: a desk with a laptop
+const DK = S.layer(); const dk = A('office.') + 0.3;
+WB.line(1300, 800, 1620, 800, dk, 0.4, DK.o({ w: 7 }));
+WB.line(1330, 800, 1330, 870, dk + 0.3, 0.15, DK.o({ w: 6 })); WB.line(1590, 800, 1590, 870, dk + 0.35, 0.15, DK.o({ w: 6 }));
+DRAW.laptop(1400, 730, 110, 60, dk + 0.6, DK.o({ w: 5 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const a = keys(t, [[A('opening'), 0], [A('two') , 300]]);
+  ck.turn(t, a);
+  gF.style.opacity = 0.25 * prog(t, A('front') - 0.2, 0.5) * (1 - prog(t, A('back') - 0.2, 0.5));
+  gB.style.opacity = 0.25 * prog(t, A('back') - 0.1, 0.5) * (1 - prog(t, T - 1.2, 0.6));
+}});
+</script></body></html>

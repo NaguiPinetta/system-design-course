@@ -1,0 +1,540 @@
+1
+00:00:00,600 --> 00:00:02,920
+A food truck sells out every lunchtime.
+
+2
+00:00:03,729 --> 00:00:05,309
+The owner has two choices.
+
+3
+00:00:07,033 --> 00:00:08,073
+Buy a bigger truck,
+
+4
+00:00:07,873 --> 00:00:10,833
+with a bigger grill and two more cooks inside.
+
+5
+00:00:11,772 --> 00:00:13,312
+Or buy three more trucks
+
+6
+00:00:13,112 --> 00:00:14,532
+just like the first one,
+
+7
+00:00:14,632 --> 00:00:16,312
+and park them side by side.
+
+8
+00:00:18,367 --> 00:00:19,827
+The bigger truck is simpler.
+
+9
+00:00:20,685 --> 00:00:23,565
+One truck, one menu, one set of keys.
+
+10
+00:00:24,454 --> 00:00:26,994
+The extra trucks can grow almost without limit,
+
+11
+00:00:27,154 --> 00:00:29,794
+and if one breaks down, the others keep selling.
+
+12
+00:00:30,644 --> 00:00:32,404
+But now someone has to spread
+
+13
+00:00:32,204 --> 00:00:33,564
+the orders across trucks.
+
+14
+00:00:34,468 --> 00:00:37,328
+And every truck needs exactly the same recipes.
+
+15
+00:00:38,967 --> 00:00:41,207
+Those are the two ways to scale a system.
+
+16
+00:00:42,700 --> 00:00:44,780
+Vertical scaling, or scaling up,
+
+17
+00:00:44,580 --> 00:00:47,000
+means giving one machine more power.
+
+18
+00:00:47,813 --> 00:00:50,993
+More processors, more memory, faster disks.
+
+19
+00:00:51,883 --> 00:00:53,603
+Nothing in the design changes.
+
+20
+00:00:54,555 --> 00:00:55,515
+But there's a ceiling,
+
+21
+00:00:55,815 --> 00:00:57,435
+the biggest machine you can buy.
+
+22
+00:00:58,263 --> 00:01:00,503
+The price climbs steeply near the top.
+
+23
+00:01:01,338 --> 00:01:02,638
+And it's still one machine.
+
+24
+00:01:03,581 --> 00:01:05,581
+If it fails, everything stops.
+
+25
+00:01:07,167 --> 00:01:09,447
+Horizontal scaling, or scaling out,
+
+26
+00:01:09,247 --> 00:01:10,667
+means adding more machines,
+
+27
+00:01:10,967 --> 00:01:13,027
+each running a copy of the same service,
+
+28
+00:01:12,827 --> 00:01:14,387
+with a load balancer in front.
+
+29
+00:01:15,426 --> 00:01:16,726
+There's no fixed ceiling.
+
+30
+00:01:17,206 --> 00:01:19,246
+One machine failing is survivable.
+
+31
+00:01:20,038 --> 00:01:21,858
+You can add copies when it's busy
+
+32
+00:01:21,658 --> 00:01:23,638
+and remove them when it's quiet.
+
+33
+00:01:24,457 --> 00:01:25,817
+The cost is complexity.
+
+34
+00:01:26,177 --> 00:01:27,937
+Something has to spread the work,
+
+35
+00:01:28,177 --> 00:01:30,397
+and the copies have to be interchangeable.
+
+36
+00:01:31,867 --> 00:01:32,927
+Neither one is right.
+
+37
+00:01:33,267 --> 00:01:35,947
+Scaling up is often the cheapest first step.
+
+38
+00:01:36,726 --> 00:01:38,866
+Scaling out is how services survive
+
+39
+00:01:38,666 --> 00:01:40,686
+big or unpredictable traffic.
+
+40
+00:01:42,233 --> 00:01:44,473
+So what makes copies interchangeable?
+
+41
+00:01:45,244 --> 00:01:46,724
+In lesson one point three
+
+42
+00:01:46,524 --> 00:01:48,624
+we said HTTP is stateless.
+
+43
+00:01:49,461 --> 00:01:51,321
+Each request carries everything
+
+44
+00:01:51,121 --> 00:01:52,381
+needed to handle it.
+
+45
+00:01:53,134 --> 00:01:54,614
+A service is stateless in the
+
+46
+00:01:54,414 --> 00:01:56,434
+same way when no copy keeps
+
+47
+00:01:56,234 --> 00:01:57,814
+anything about a person in its
+
+48
+00:01:57,614 --> 00:01:59,094
+own memory between requests.
+
+49
+00:02:00,767 --> 00:02:02,867
+Then any copy can answer any request.
+
+50
+00:02:03,845 --> 00:02:06,265
+The load balancer can use any rule it likes.
+
+51
+00:02:07,230 --> 00:02:09,670
+And a copy that dies takes nothing with it.
+
+52
+00:02:11,000 --> 00:02:12,580
+A service that keeps a person's
+
+53
+00:02:12,380 --> 00:02:14,780
+conversation in memory is stateful.
+
+54
+00:02:15,486 --> 00:02:18,306
+And that forces sticky sessions, with the uneven
+
+55
+00:02:18,106 --> 00:02:19,646
+load and lost sessions we
+
+56
+00:02:19,446 --> 00:02:20,626
+saw in the last lesson.
+
+57
+00:02:22,033 --> 00:02:23,433
+State doesn't disappear, though.
+
+58
+00:02:23,633 --> 00:02:24,353
+It moves.
+
+59
+00:02:25,375 --> 00:02:27,115
+Conversation history goes
+
+60
+00:02:26,915 --> 00:02:28,175
+into a shared database.
+
+61
+00:02:29,218 --> 00:02:32,458
+Sign-in travels with each request, as a token.
+
+62
+00:02:33,278 --> 00:02:35,418
+Uploaded files go into shared storage.
+
+63
+00:02:36,342 --> 00:02:37,922
+The copies become like food
+
+64
+00:02:37,722 --> 00:02:39,522
+trucks with identical recipes.
+
+65
+00:02:40,495 --> 00:02:41,555
+Any of them will do.
+
+66
+00:02:42,386 --> 00:02:44,326
+The shared store now matters a lot,
+
+67
+00:02:44,566 --> 00:02:46,446
+and it has to be built not to fail.
+
+68
+00:02:47,933 --> 00:02:49,473
+Once copies are interchangeable,
+
+69
+00:02:49,653 --> 00:02:51,213
+you can let the platform add them
+
+70
+00:02:51,013 --> 00:02:52,833
+automatically when things get busy,
+
+71
+00:02:53,113 --> 00:02:54,773
+and remove them when it's quiet.
+
+72
+00:02:55,766 --> 00:02:57,266
+That's called autoscaling.
+
+73
+00:02:57,546 --> 00:02:58,346
+Two warnings.
+
+74
+00:02:59,353 --> 00:03:01,033
+New copies take time to start,
+
+75
+00:03:01,113 --> 00:03:02,933
+so autoscaling reacts to a rush,
+
+76
+00:03:03,093 --> 00:03:04,233
+it doesn't prevent one.
+
+77
+00:03:05,020 --> 00:03:07,020
+If you know the rush comes at nine on Monday,
+
+78
+00:03:07,140 --> 00:03:08,720
+start the copies before nine.
+
+79
+00:03:09,728 --> 00:03:12,268
+And autoscaling adds copies of your service.
+
+80
+00:03:13,176 --> 00:03:14,856
+Not capacity to the things
+
+81
+00:03:14,656 --> 00:03:15,856
+your service depends on.
+
+82
+00:03:17,300 --> 00:03:19,680
+That last point is the heart of this lesson.
+
+83
+00:03:20,495 --> 00:03:22,255
+Copies of a stateless service are easy.
+
+84
+00:03:23,091 --> 00:03:24,831
+The hard limits sit behind it.
+
+85
+00:03:26,167 --> 00:03:28,767
+In our pipeline, two things don't copy easily.
+
+86
+00:03:30,867 --> 00:03:32,487
+The first is the index.
+
+87
+00:03:33,494 --> 00:03:34,934
+Every question searches it.
+
+88
+00:03:35,134 --> 00:03:36,874
+Ten copies of the question service
+
+89
+00:03:36,674 --> 00:03:38,414
+send it ten times the searches.
+
+90
+00:03:39,386 --> 00:03:41,946
+A small index often fits on one machine,
+
+91
+00:03:42,086 --> 00:03:43,146
+which you can scale up,
+
+92
+00:03:43,306 --> 00:03:44,366
+and you can add read-only
+
+93
+00:03:44,366 --> 00:03:45,806
+copies to share the searching.
+
+94
+00:03:46,885 --> 00:03:48,325
+Splitting a big index across
+
+95
+00:03:48,125 --> 00:03:50,065
+machines is real work.
+
+96
+00:03:50,878 --> 00:03:52,478
+We'll get to it in module five.
+
+97
+00:03:54,133 --> 00:03:56,153
+The second is the model provider.
+
+98
+00:03:57,027 --> 00:03:58,707
+The language model and the embedding
+
+99
+00:03:58,507 --> 00:04:00,727
+service usually allow a fixed number
+
+100
+00:04:00,527 --> 00:04:01,767
+of requests per minute,
+
+101
+00:04:01,807 --> 00:04:03,227
+and sometimes a fixed
+
+102
+00:04:03,027 --> 00:04:04,687
+number in progress at once.
+
+103
+00:04:05,809 --> 00:04:07,289
+Remember Little's law.
+
+104
+00:04:07,829 --> 00:04:10,389
+If at most twenty answers may be in progress,
+
+105
+00:04:10,709 --> 00:04:12,229
+and each takes five seconds,
+
+106
+00:04:12,389 --> 00:04:13,849
+the answer step delivers at
+
+107
+00:04:13,649 --> 00:04:15,649
+most four answers a second.
+
+108
+00:04:16,668 --> 00:04:18,308
+However many copies you run.
+
+109
+00:04:19,733 --> 00:04:22,293
+So to raise that ceiling, you don't add copies.
+
+110
+00:04:23,278 --> 00:04:24,758
+You ask the provider for more.
+
+111
+00:04:25,617 --> 00:04:28,057
+Or use a second provider or region.
+
+112
+00:04:28,927 --> 00:04:30,407
+Or make each answer cheaper,
+
+113
+00:04:30,667 --> 00:04:33,087
+with shorter prompts, fewer chunks, or caching.
+
+114
+00:04:34,567 --> 00:04:36,027
+And watch the shared allowance.
+
+115
+00:04:37,024 --> 00:04:39,264
+A big ingestion run uses the same
+
+116
+00:04:39,064 --> 00:04:40,444
+embedding limit as questions.
+
+117
+00:04:41,422 --> 00:04:42,942
+Scale out the document workers,
+
+118
+00:04:43,202 --> 00:04:45,042
+and you might starve the people asking.
+
+119
+00:04:46,600 --> 00:04:48,680
+Here's a quick way to check your own numbers.
+
+120
+00:04:49,593 --> 00:04:51,113
+Say six questions a second
+
+121
+00:04:50,913 --> 00:04:52,273
+at the busiest minute,
+
+122
+00:04:52,393 --> 00:04:53,573
+five seconds per answer.
+
+123
+00:04:54,407 --> 00:04:56,347
+That's thirty answers in progress.
+
+124
+00:04:57,389 --> 00:04:59,709
+Keep each copy of the question service under
+
+125
+00:04:59,769 --> 00:05:02,469
+seventy percent, and five copies are plenty.
+
+126
+00:05:03,325 --> 00:05:05,845
+But if the provider allows twenty in progress,
+
+127
+00:05:06,325 --> 00:05:08,225
+a third of the answers still wait.
+
+128
+00:05:09,078 --> 00:05:10,998
+The copies were never the problem.
+
+129
+00:05:12,533 --> 00:05:15,273
+For your design document, make two lists.
+
+130
+00:05:16,227 --> 00:05:18,067
+What scales out by adding copies.
+
+131
+00:05:19,078 --> 00:05:21,738
+And what doesn't, with the limit that stops it,
+
+132
+00:05:21,538 --> 00:05:23,538
+and your plan for when traffic doubles.
+
+133
+00:05:25,167 --> 00:05:25,707
+Next:
+
+134
+00:05:26,127 --> 00:05:28,447
+how to divide the application itself into parts,
+
+135
+00:05:28,667 --> 00:05:30,547
+and how those parts find each other.
+

@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l03.js"></script><script>
+// s02: no official rulebook -> many diagrams share one small vocabulary (the strip) -> a diagram's own key comes first.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = 'var(--muted)', F = L3.fader();
+// no official notation: a rulebook, crossed out
+const BK = F.group(A('But') - 0.3);
+const b0 = A('no');
+WB.rect(760, 260, 400, 520, b0 - 0.5, 0.8, BK.o({ w: 8 }));
+WB.line(810, 262, 810, 778, b0, 0.3, BK.o({ w: 6 }));
+BK.k(WB.text('official', 985, 380, A('official') - 0.1, { align: 'center', size: 56 }));
+BK.k(WB.text('notation', 985, 450, A('official') + 0.3, { align: 'center', size: 56 }));
+[0, 1, 2].forEach((k) => WB.line(870, 590 + k * 44, 1100 - k * 50, 590 + k * 44, A('official') + 0.6 + k * 0.12, 0.25, BK.o({ w: 4, color: mu })));
+DRAW.cross(960, 520, 220, A('notation.') + 0.1, { w: 10, parent: BK.g });
+// most diagrams: three thumbnails that share the same few shapes
+const TH = F.group(A('And') - 0.3);
+const th = (x, t0, v) => { const o = TH.o({ w: 5 });
+  WB.rect(x, 340, 440, 360, t0, 0.5, TH.o({ w: 4, color: mu }));
+  if (v === 0) { WB.rect(x + 40, 400, 130, 80, t0 + 0.3, 0.3, o); WB.arrow(x + 180, 440, x + 260, 440, t0 + 0.5, 0.2, { ...o, head: 16 }); DRAW.db(x + 340, 410, 110, 60, t0 + 0.6, { parent: TH.g, w: 5 });
+    WB.rect(x + 40, 570, 130, 80, t0 + 0.8, 0.3, o); WB.arrow(x + 105, 560, x + 105, 490, t0 + 1.0, 0.2, { ...o, head: 16 }); }
+  if (v === 1) { DRAW.person(x + 70, 520, t0 + 0.3, { s: 0.6, parent: TH.g, w: 5 }); WB.arrow(x + 110, 450, x + 190, 450, t0 + 0.5, 0.2, { ...o, head: 16 });
+    WB.rect(x + 200, 410, 140, 80, t0 + 0.6, 0.3, o); L3.dashArrow(x + 270, 500, x + 270, 580, t0 + 0.8, 0.3, { ...o, head: 16, dash: 14, gap: 10 }); DRAW.db(x + 270, 600, 110, 50, t0 + 1.0, { parent: TH.g, w: 5 }); }
+  if (v === 2) { WB.rect(x + 30, 420, 110, 80, t0 + 0.3, 0.3, o); WB.arrow(x + 145, 460, x + 180, 460, t0 + 0.5, 0.2, { ...o, head: 14 }); L3.queue(x + 185, 435, 150, 50, 4, t0 + 0.6, o);
+    WB.arrow(x + 340, 460, x + 375, 460, t0 + 0.8, 0.2, { ...o, head: 14 }); L3.dashRect(x + 20, 560, 400, 110, t0 + 0.9, 0.5, { ...o, w: 4, dash: 16, gap: 10 }); WB.rect(x + 160, 585, 120, 60, t0 + 1.1, 0.3, o); }
+};
+const md = A('most');
+th(160, md - 0.2, 0); th(740, md + 0.4, 1); th(1320, md + 1.0, 2);
+// the same small vocabulary: the strip (stays for the whole vocabulary section)
+const LG = L3.legend(A('same') - 0.1, -1, { dt: 0.14 });
+const ln = A('learn');
+WB.fill(210, 66, 1500, 140, ln - 0.1, 0.9, 'var(--tint)', { opacity: 0.2 });
+WB.text('our vocabulary', 960, 228, ln + 0.1, { align: 'center', size: 44, color: mu });
+// a diagram with its own key: read the key first
+const DG = F.group(); const o = DG.o();
+const kd = A('diagram', 18);
+WB.rect(320, 320, 1280, 540, kd - 0.3, 0.7, DG.o({ w: 4, color: mu }));
+WB.rect(420, 380, 210, 100, kd, 0.4, o); DG.k(WB.text('app', 525, 404, kd + 0.2, { align: 'center', size: 40 }));
+WB.arrow(640, 430, 780, 430, kd + 0.4, 0.25, DG.o({ w: 5, head: 18 }));
+WB.rect(790, 380, 210, 100, kd + 0.5, 0.4, o); DG.k(WB.text('search', 895, 404, kd + 0.7, { align: 'center', size: 40 }));
+WB.arrow(1010, 430, 1150, 430, kd + 0.8, 0.25, DG.o({ w: 5, head: 18 }));
+DRAW.db(1250, 395, 160, 80, kd + 0.9, { parent: DG.g });
+WB.rect(420, 640, 210, 100, kd + 1.1, 0.4, o); DG.k(WB.text('ingest', 525, 664, kd + 1.3, { align: 'center', size: 40 }));
+L3.dashArrow(640, 680, 1180, 520, A('own') - 0.1, 0.6, DG.o({ w: 5, head: 18 }));
+const ky = A('key,');
+WB.rect(1180, 620, 360, 210, ky - 0.6, 0.5, DG.o({ w: 5 }));
+DG.k(WB.text('key', 1360, 626, ky - 0.3, { align: 'center', size: 40 }));
+WB.line(1210, 720, 1310, 720, ky - 0.1, 0.25, DG.o({ w: 5 })); DG.k(WB.text('live', 1330, 694, ky, { size: 38, color: mu }));
+L3.dashLine(1210, 790, 1310, 790, ky + 0.1, 0.25, DG.o({ w: 5, dash: 14, gap: 10 })); DG.k(WB.text('nightly', 1330, 764, ky + 0.2, { size: 38, color: mu }));
+const ch = A('check');
+WB.circle(1360, 726, 230, A('always') - 0.1, 0.7, { ry: 136, w: 7, amp: 4, color: 'var(--accent)' });
+WB.text('read first', 900, 740, ch, { align: 'center', size: 48, cls: 'accent' });
+WB.arrow(1010, 774, 1110, 760, A('first.') + 0.1, 0.3, { w: 5, head: 18 });
+// pointer highlights on the spoken word
+L3.hl(320, 320, 1280, 540, A('check'), { opacity: 0.12 });
+L3.hl(1180, 620, 360, 210, A('first.') + 0.3, { opacity: 0.4, hold: 0.8 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); L3.marks(t); } });
+</script></body></html>

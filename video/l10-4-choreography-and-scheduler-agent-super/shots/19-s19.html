@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: the scheduler in our pipeline. (A) A rebuild of 50,000 documents: count the rows that are not
+// finished. (B) The supervisor, checking every few minutes, finds the run stuck in embed for half an hour and
+// retries it. (C) After five failures it marks it failed and tells a person. (D) That record is Module 7's
+// processed record, grown into a full picture of every run.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// ---- A: the rebuild
+const PA = F.group(A('And the') - 0.3);
+const rb = A('rebuild');
+DRAW.docs(170, 330, 150, 190, 4, A('full') - 0.3, { w: 6, parent: PA.g });
+PA.text('50,000 documents', 290, 580, A('fifty') - 0.1, { align: 'center', size: 50 });
+const GA = L4.grid(820, 200, [380, 300], 76, 6, A('documents') - 0.2, { parent: PA.g });
+PA.text('run', GA.cx(0), 212, A('documents') + 0.3, { align: 'center', size: 40, color: mu });
+PA.text('finished?', GA.cx(1), 212, A('documents') + 0.4, { align: 'center', size: 40, color: mu });
+const UNF = [2, 5];
+for (let j = 1; j <= 6; j++) {
+  WB.line(GA.cx(0) - 110, GA.cy(j), GA.cx(0) + 110, GA.cy(j), A('documents') + 0.4 + j * 0.08, 0.15, { w: 4, color: mu, parent: PA.g });
+  if (!UNF.includes(j)) DRAW.tick(GA.cx(1) - 20, GA.cy(j) - 4, A('Count') - 0.6 + j * 0.1, { w: 6, parent: PA.g });
+  else { WB.fill(GA.x(0) + 4, GA.y(j) + 4, 672, 68, A('finished') - 0.3, 0.4, 'var(--tint)', { opacity: 0.35, parent: PA.g });
+    WB.circle(GA.cx(1), GA.cy(j), 18, A('Count') - 0.6 + j * 0.1, 0.25, { w: 5, parent: PA.g }); }
+}
+PA.text('count: ?', 1640, 380, A('rows') - 0.1, { align: 'center', size: 56 });
+SC.arc(1560, 470, GA.x(2) + 20, GA.cy(2), 30, A('rows') + 0.4, 0.4, PA.o({ w: 5 }));
+SC.arc(1560, 470, GA.x(2) + 20, GA.cy(5), -30, A('rows') + 0.6, 0.4, PA.o({ w: 5 }));
+// ---- B and C: the stuck run
+const PB = F.group(A('That record') - 0.3);
+const sv = A('supervisor');
+L4.supervisor(sv - 0.4, { fill: 0.25, parent: PB.g }).forEach((e) => PB.k(e));
+// (supervisor() draws at SB.vx...; here it sits bottom left, so it is moved)
+const CK = SC.clock(1720, 755, 56, A('checking') - 0.2, { w: 6, parent: PB.g });
+const GB = L4.grid(220, 300, [300, 260, 300, 340], 84, 1, A('finds') - 0.4, { parent: PB.g });
+['run', 'step', 'status', 'attempts'].forEach((h, i) => PB.text(h, GB.cx(i), 312, A('finds') + i * 0.1, { align: 'center', size: 40, color: mu }));
+WB.line(GB.cx(0) - 90, GB.cy(1), GB.cx(0) + 90, GB.cy(1), A('run') - 0.2, 0.2, { w: 4, color: mu, parent: PB.g });
+PB.text('embed', GB.cx(1), 400, A('embed') - 0.1, { align: 'center', size: 50 });
+const stuck = PB.text('stuck', GB.cx(2), 400, A('stuck') - 0.1, { align: 'center', size: 50 });
+const failed = PB.text('failed', GB.cx(2), 400, A('failed') - 0.1, { align: 'center', size: 50, cls: 'accent' });
+SC.dashArrow(SB_vx(), 690, GB.cx(2), GB.y(2) + 14, A('finds') - 0.2, 0.5, { w: 5, head: 18, parent: PB.g });
+function SB_vx() { return L4.SB.vx + L4.SB.vw / 2; }
+const HG = F.group(A('retries') + 0.6);
+S10.hourglass(1600, 350, 1.2, A('stuck') + 0.2, { w: 6, parent: HG.g });
+HG.text('half an hour', 1600, 440, A('half') - 0.1, { align: 'center', size: 46 });
+const RT = A('retries');
+SC.again(GB.cx(3), GB.cy(1), 32, RT - 0.2, { w: 6, hl: 14, parent: HG.g });
+// C: five failures, failed, tell a person
+const fv = A('five');
+const XG = WB.group(); PB.g.appendChild(XG);
+[0, 1, 2, 3, 4].forEach((k) => DRAW.cross(GB.cx(3) - 120 + k * 60, GB.cy(1), 16, fv - 0.2 + k * 0.15, { w: 6, parent: XG }));
+const tp = A('tells');
+DRAW.person(170, 840, tp - 0.3, { s: 1.0, w: 6, parent: PB.g });
+L4.bell(290, 600, 1.1, tp - 0.4, { w: 6, ring: true, parent: PB.g });
+SC.arc(GB.cx(2) - 60, GB.y(2) + 14, 360, 600, 60, tp - 0.6, 0.5, { w: 5, parent: PB.g });
+// ---- D: the processed record grows into the full picture
+const th = A('That record'), pr = A('processed'), gr = A('grown');
+const CARD = WB.group();
+L4.clipboard(220, 330, 220, 250, th - 0.1, { lines: 2, w: 6, parent: CARD });
+WB.text('processed record', 330, 600, pr - 0.2, { align: 'center', size: 46 });
+WB.text('module 7', 330, 660, A('module') - 0.1, { align: 'center', size: 42, color: mu });
+WB.arrow(500, 450, 700, 450, gr - 0.4, 0.4, { w: 6, head: 22 });
+const GD = L4.grid(760, 230, [250, 250, 250, 250], 76, 6, gr - 0.1, { d: 0.8 });
+['step', 'status', 'attempts', 'deadline'].forEach((h, i) => WB.text(h, GD.cx(i), 242, gr + 0.4 + i * 0.1, { align: 'center', size: 40 }));
+for (let j = 1; j <= 6; j++) [0, 1, 2, 3].forEach((i) => WB.line(GD.cx(i) - 60, GD.cy(j), GD.cx(i) + 60, GD.cy(j), A('full picture') + j * 0.12 + i * 0.03, 0.12, { w: 4, color: mu }));
+WB.text('every run', 1260, 780, A('every run') - 0.1, { align: 'center', size: 50 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1150, 650, 720, 210, A('checking') - 0.1, { hold: 0.7, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  SC.spin(CK, 1720, 755, 720 * prog(t, A('checking'), 4, 'linear'));
+  stuck.style.opacity *= 1 - prog(t, A('failed') - 0.3, 0.3);
+}});
+</script></body></html>

@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: why bother? The queue board again; the queue separates the two sides (dashed walls either side).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(112);
+const T = NARR.words('s12').duration, mu = SC.mu, Q = SC.Q, B = SC.B, ac = 'var(--accent)';
+SC.queueBox(0.1, { d: 0.7 });
+SC.producer(0.3, { d: 0.7 });
+const CX = 1580, CY = 405;
+SC.srv(CX, CY, 'consumer', 0.5, { sw: 230, sh: 130, w: 7 });
+WB.arrow(B.px + B.pw + 8, 465, Q.x - 14, 465, 0.8, 0.3, { w: 5, head: 18 });
+WB.arrow(Q.x + Q.w + 14, 465, CX - 14, 465, 0.9, 0.3, { w: 5, head: 18 });
+const wb = A('bother');
+WB.text('why bother?', 960, 110, wb - 0.3, { align: 'center', size: 72, cps: 18 });
+const sp = A('separates');
+SC.dashLine(495, 300, 495, 680, sp - 0.4, 0.5, { w: 6, color: ac });
+SC.dashLine(1450, 300, 1450, 680, sp - 0.1, 0.5, { w: 6, color: ac });
+WB.text('separates things', 960, 640, sp + 0.2, { align: 'center', size: 56, cps: 20 });
+const TK = WB.group(), tk = [0, 1, 2].map(() => SC.ticket(TK));
+MARK.T = T; const MK = WB.group();
+MARK.hl(Q.x - 10, Q.y - 10, Q.w + 20, Q.h + 20, A('queue') - 0.1, { hold: 0.8, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  tk.forEach((g, i) => SC.place(g, SC.slotX(i), Q.cy, prog(t, 0.4 + i * 0.15, 0.3)));
+}});
+</script></body></html>

@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: the gap, on a time line. Health checks (hearts) at a steady beat; the copy dies between two checks;
+// it fails the next checks and comes off the list; in between, requests still reach it and fail. The gap depends
+// on how often the checks run and how many failures in a row count as down: every 2 s, 2 in a row, roughly
+// 2 to 4 s (the moment of death slides between two checks, the gap stretches and shrinks).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+const F = SC.fader();
+const AY = 520, X = [300, 600, 900, 1200, 1500];
+// the time line and the checks
+WB.arrow(160, AY, 1780, AY, 0.1, 0.8, { w: 6, head: 22 });
+WB.text('time', 1720, AY + 20, 0.7, { align: 'center', size: 40, color: mu });
+X.forEach((x, k) => { WB.line(x, AY - 16, x, AY + 16, 0.5 + k * 0.2, 0.15, { w: 6 }); SC.heart(x, AY - 56, 0.75, 0.6 + k * 0.2, { w: 5, color: mu }); });
+WB.text('health checks', 250, AY + 110, A('checks,', 0) - 0.3, { align: 'center', size: 42, color: mu });
+// the gap: a tinted band from the moment it dies to the moment it is taken off the list
+const GT = WB.group(); const gap = SC.glow(420, AY - 190, 480, 100, GT, 6);
+const gp = A('gap.', 0);
+const GL = F.group(A('some') - 0.3, 0);
+GL.text('gap', 660, AY - 172, gp - 0.1, { align: 'center', size: 50 });
+// the copy dies
+const di = A('dies');
+const BO = WB.group();
+SC.bolt(0, 0, 0.55, di - 0.3, { w: 7, parent: BO });
+const dl = WB.text('dies', 420, AY + 24, di, { align: 'center', size: 40 });
+// it fails enough checks: crosses at the next two checks, then off the list
+const fe = A('fails');
+const RS = F.group();
+DRAW.tick(280, AY + 54, 1.3, RS.o({ w: 6 }));
+DRAW.cross(600, AY + 54, 18, fe - 0.1, RS.o({ w: 7 })); DRAW.cross(900, AY + 54, 18, A('checks,', 10) - 0.2, RS.o({ w: 7 }));
+const OF = F.group();
+OF.text('off the list', 1080, 330, A('checks,', 10) + 0.1, { align: 'center', size: 42 });
+WB.arrow(1030, 386, 914, AY - 20, A('checks,', 10) + 0.4, 0.3, OF.o({ w: 5, head: 16 }));
+// requests in the gap still go to it, and fail
+const sr = A('some');
+const FL = F.group(A('Check') - 0.3, 0);
+[470, 560, 650, 740, 830].forEach((x, k) => { const d = SC.dot(FL.g, 13, 'var(--accent)'); d.setAttribute('cx', x); d.setAttribute('cy', AY - 140); d.dataset.t = sr + k * 0.55; });
+// how long is it?
+const Q = F.group(A('Check') + 3.5, 0);
+const q = Q.text('?', 660, 190, A('long') - 0.1, { align: 'center', size: 96, dur: 0.15 });
+// two settings: how often the checks run, how many failures in a row
+const tw = A('two', 20);
+WB.text('two settings', 1360, 690, tw - 0.1, { align: 'center', size: 46 });
+WB.line(1220, 750, 1500, 750, tw + 0.4, 0.3, { w: 5, color: mu });
+const ho = A('often');
+SC.dashLine(600, AY + 90, 600, 720, ho - 0.4, 0.3, { w: 4, color: mu }); SC.dashLine(900, AY + 90, 900, 720, ho - 0.3, 0.3, { w: 4, color: mu });
+WB.arrow(620, 700, 885, 700, ho - 0.1, 0.3, { w: 5, head: 16 }); WB.arrow(880, 700, 615, 700, ho + 0.1, 0.3, { w: 5, head: 16 });
+WB.text('how often', 750, 716, A('checks', 30) - 0.1, { align: 'center', size: 42 });
+const hm = A('many');
+WB.circle(750, AY + 54, 210, hm - 0.1, 0.6, { ry: 46, w: 5, color: mu });
+WB.text('how many in a row', 1360, 560, A('row', 40) - 0.4, { align: 'center', size: 42 });
+WB.arrow(1170, 590, 975, AY + 60, A('row', 40) + 0.2, 0.35, { w: 5, head: 16 });
+WB.text('down', 1360, 610, A('down.') - 0.1, { align: 'center', size: 40, color: mu });
+// the example: every 2 s, 2 in a row, roughly 2 to 4 s
+WB.text('every 2 s', 750, 776, A('seconds,', 40) - 0.3, { align: 'center', size: 44 });
+WB.text('2 in a row', 1360, 780, A('failures,', 55) - 0.3, { align: 'center', size: 44 });
+const rg = A('roughly');
+WB.text('≈ 2 to 4 s', 660, 210, rg - 0.1, { align: 'center', size: 60, cls: 'accent' });
+const sl = rg + 1.2;
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses
+MARK.T = T; const MK = WB.group();
+MARK.hl(400, AY - 200, 560, 300, A('requests', 22) - 0.1, { opacity: 0.35, parent: MK, hold: 0.8 });   // requests in the gap
+MARK.hl(560, AY + 20, 380, 90, A('fail.', 28) - 0.1, { opacity: 0.45, parent: MK, hold: 0.8 });   // and fail
+MARK.hl(560, 740, 380, 100, A('every', 55) - 0.1, { opacity: 0.45, parent: MK, hold: 0.9 });   // every 2 s
+MARK.hl(1180, 740, 360, 100, A('failures,', 60) - 0.1, { opacity: 0.45, parent: MK, hold: 0.9 });   // 2 in a row
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the moment of death slides between two checks after "roughly"
+  const s = t < sl ? 0 : 0.5 - 0.5 * Math.cos((t - sl) * 2.2);   // 0..1
+  const dx = (t < sl ? 420 : 330 + 240 * s);
+  BO.setAttribute('transform', `translate(${dx.toFixed(1)} ${AY})`);
+  dl.style.translate = `${(dx - 420).toFixed(1)}px 0`; dl.style.opacity = 1 - prog(t, sl - 0.6, 0.4);
+  gap.setAttribute('x', dx); gap.setAttribute('width', 900 - dx);
+  gap.style.opacity = 0.4 * prog(t, gp - 0.2, 0.5);
+  FL.g.querySelectorAll('circle').forEach((d) => { d.style.opacity = t > +d.dataset.t ? 1 : 0; });
+} });
+</script></body></html>

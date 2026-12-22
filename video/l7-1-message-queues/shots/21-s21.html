@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21: Lab 11. A browser window: press the burst button; a long line of tickets (10,000 documents) fills
+// the queue; four workers calmly chew through it (the line shortens); nothing breaks (tick); search is stale for
+// a while (magnifier with a clock).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s21').duration, mu = SC.mu, ac = 'var(--accent)';
+// the lab window
+WB.rect(140, 110, 1640, 760, 0.1, 0.7, { w: 7 });
+WB.line(140, 180, 1780, 180, 0.6, 0.4, { w: 5 });
+[0, 1, 2].forEach((k) => WB.circle(180 + k * 34, 145, 10, 0.7 + k * 0.05, 0.15, { w: 4 }));
+WB.text('lab 11', 960, 118, A('lab') - 0.1, { align: 'center', size: 48 });
+// the burst button and a pointer
+const pr = A('Press'), bu = A('burst');
+WB.rect(220, 280, 240, 100, pr - 0.6, 0.5, { w: 6 });
+WB.text('burst', 340, 300, bu - 0.1, { align: 'center', size: 52, cls: 'accent' });
+const ptr = WB.group();
+WB.poly([[0, 0], [0, 56], [14, 42], [26, 66], [36, 60], [24, 38], [44, 38], [0, 0]], 0, 0.01, { w: 4, parent: ptr });
+const ring = WB.group();
+WB.circle(0, 0, 40, 0, 0.01, { w: 5, parent: ring, color: ac });
+// the queue and four workers
+const QX = 540, QW = 700, QY = 400;
+SC.queueBox(bu + 0.2, { x: QX, y: QY, w: QW, h: 130, d: 0.7 });
+const tn = A('ten');
+WB.text('10,000 documents', QX + QW / 2, 560, tn - 0.1, { align: 'center', size: 48 });
+const fw = A('four');
+const WY = [230, 360, 490, 620];
+WY.forEach((y, k) => SC.srv(1380, y, null, fw - 0.3 + k * 0.15, { sw: 180, sh: 92, w: 6 }));
+WB.text('4 workers', 1470, 730, A('workers') - 0.1, { align: 'center', size: 44 });
+const nb = A('Nothing');
+DRAW.tick(1115, 262, nb + 0.4, { w: 9 });
+WB.text('nothing breaks', 960, 250, nb, { align: 'center', size: 44 });
+// search is stale for a while
+const se = A('Search');
+WB.circle(330, 650, 56, se - 0.3, 0.4, { w: 7 });
+WB.line(370, 690, 430, 750, se, 0.2, { w: 9 });
+WB.text('search', 330, 760, se + 0.1, { align: 'center', size: 44 });
+const stl = A('stale');
+const hand = SC.clock(560, 690, 46, stl - 0.3, { w: 6 });
+WB.text('stale for a while', 620, 660, stl, { size: 48, color: mu });
+// tickets: a long line that slowly shortens, and tickets flowing to the workers
+const TK = WB.group(), NT = 14, tq = [...Array(NT)].map(() => SC.ticket(TK, { w: 40, h: 56 }));
+const fl = [...Array(8)].map(() => SC.ticket(TK, { w: 40, h: 56 }));
+MARK.T = T; const MK = WB.group();
+// hold fix: "lab eleven" (the title bar), then "see this happen" (the window)
+MARK.hl(150, 115, 1620, 62, A('eleven,'), { hold: 0.3, parent: MK });
+MARK.hl(150, 190, 1620, 670, A('happen.'), { hold: 0.4, opacity: 0.08, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // pointer glides to the button and clicks
+  const pp = prog(t, pr - 0.3, 0.8, 'inOutCubic');
+  ptr.setAttribute('transform', `translate(${(700 - 360 * pp).toFixed(1)} ${(700 - 360 * pp).toFixed(1)})`);
+  ptr.style.opacity = prog(t, pr - 0.5, 0.2) * (1 - prog(t, fw, 0.4));
+  ring.setAttribute('transform', `translate(340 330) scale(${(0.5 + prog(t, bu, 0.5)).toFixed(2)})`);
+  ring.style.opacity = t > bu ? 1 - prog(t, bu, 0.6) : 0;
+  // the line fills on the burst and shortens slowly
+  const shown = NT * prog(t, bu + 0.4, 1.0) - 7 * prog(t, fw + 0.5, T - fw - 1.5, 'linear');
+  tq.forEach((g, k) => { const x = QX + QW - 30 - k * 48, vis = Math.max(0, Math.min(1, shown - k));
+    SC.place(g, x, QY + 65, vis); });
+  // a steady trickle from the front of the line to the workers
+  fl.forEach((g, k) => { const per = 2.4, t0 = fw + 0.4 + k * (per / 2);
+    const p = ((t - t0) % (per * 4) + per * 4) % (per * 4) / per;
+    if (t < t0 || p > 1) return SC.place(g, 0, 0, 0);
+    const y = WY[k % 4] + 46, x = QX + QW + 10 + (1360 - QX - QW - 10) * p;
+    SC.place(g, x, QY + 65 + (y - QY - 65) * p, Math.min(1, p * 5, (1 - p) * 5)); });
+  SC.spin(hand, 560, 690, 120 * Math.max(0, t - stl));
+}});
+</script></body></html>

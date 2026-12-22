@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s04: one request, one response, between a client and a server.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = H.mu;
+H.ends(0.1, { d: 0.7 });
+const r0 = A('request') - 0.3, s0 = A('response.') - 0.3;
+WB.arrow(500, 420, 1480, 420, r0, 0.6, { w: 7, head: 24 });
+WB.text('request', 990, 330, r0 + 0.2, { align: 'center', size: 56 });
+WB.arrow(1480, 560, 500, 560, s0, 0.6, { w: 7, head: 24 });
+WB.text('response', 990, 590, s0 + 0.2, { align: 'center', size: 56 });
+const m1 = H.mini(0, 0, 110, 90, 4, r0 + 0.1, { w: 5 }), m2 = H.mini(0, 0, 110, 90, 3, s0 + 0.1, { w: 5 });
+WB.fill(0, 0, 110, 90, r0 + 0.3, 0.3, 'var(--tint)', { opacity: 0.3, parent: m1 });
+WB.fill(0, 0, 110, 90, s0 + 0.3, 0.3, 'var(--tint)', { opacity: 0.3, parent: m2 });
+// one exchange: a heading and a brace over the pair
+WB.text('one exchange', 990, 120, A('exchange') - 0.1, { align: 'center', size: 60, color: mu });
+WB.poly([[560, 250], [560, 220], [1420, 220], [1420, 250]], A('one', 3) - 0.1, 0.6, { w: 5, color: mu, amp: 1 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const a = prog(t, r0 + 0.2, 1.4, 'inOutCubic'), b = prog(t, s0 + 0.2, 1.4, 'inOutCubic');
+  m1.setAttribute('transform', `translate(${(530 + 760 * a).toFixed(1)} 290)`);
+  m2.setAttribute('transform', `translate(${(1290 - 760 * b).toFixed(1)} 600)`);
+  m2.style.opacity = b > 0 ? 1 : 0;
+}});
+</script></body></html>

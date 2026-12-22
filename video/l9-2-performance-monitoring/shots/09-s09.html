@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: throughput is finished traffic; on the document path the gap between them is the story.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = 'var(--muted)';
+// traffic in, throughput out
+const t0 = A('Throughput');
+WB.rect(820, 230, 280, 170, t0 - 0.3, 0.5, { w: 7 });
+WB.text('system', 960, 286, t0, { align: 'center', size: 46 });
+WB.line(260, 315, 800, 315, A('traffic') - 0.3, 0.5, { w: 4, color: mu });
+WB.text('traffic', 520, 220, A('traffic') - 0.1, { align: 'center', size: 48 });
+WB.line(1120, 315, 1660, 315, A('finished.') - 0.4, 0.5, { w: 4, color: mu });
+WB.poly([[1640, 297], [1664, 315], [1640, 333]], A('finished.'), 0.15, { w: 4, color: mu, amp: 0.4 });
+WB.text('throughput', 1400, 220, t0 + 0.1, { align: 'center', size: 48, cls: 'accent' });
+const IN = [...Array(8)].map(() => S.dot(0, 315, 12, null)), OUT = [...Array(8)].map(() => S.dot(0, 315, 12, null));
+// questions answered per minute, documents processed per hour
+const qa = A('Questions'), dp = A('Documents');
+WB.text('?', 1166, 352, qa - 0.1, { align: 'center', size: 48, dur: 0.15 }); DRAW.tick(1188, 384, A('answered') - 0.1, { w: 5 });
+WB.text('answered per minute', 1250, 360, A('answered'), { size: 38 });
+DRAW.doc(1160, 462, 44, 54, dp - 0.2, { w: 5, lines: 2 });
+WB.text('processed per hour', 1250, 466, A('processed'), { size: 38 });
+
+// ---- the two paths
+WB.line(960, 560, 960, 860, A('On') - 0.4, 0.5, { w: 4, color: mu });
+const qp = A('question'), dq = A('document', 20);
+WB.text('question path', 480, 540, qp - 0.1, { align: 'center', size: 46 });
+WB.rect(380, 620, 200, 120, qp + 0.2, 0.4, { w: 6 });
+WB.arrow(140, 680, 370, 680, qp + 0.5, 0.3, { w: 9, head: 22 });
+WB.arrow(590, 680, 820, 680, qp + 0.7, 0.3, { w: 9, head: 22 });
+WB.text('in', 250, 610, qp + 0.6, { align: 'center', size: 40, color: mu });
+WB.text('out', 700, 610, qp + 0.8, { align: 'center', size: 40, color: mu });
+const ma = A('match');
+WB.text('=', 480, 770, ma - 0.1, { align: 'center', size: 80, dur: 0.15 });
+WB.text('match', 530, 790, ma + 0.1, { size: 40, color: mu });
+WB.text('document path', 1440, 540, dq - 0.1, { align: 'center', size: 46 });
+WB.rect(1440, 620, 200, 120, dq + 0.3, 0.4, { w: 6 });
+WB.arrow(1010, 680, 1160, 680, dq + 0.5, 0.3, { w: 18, head: 30 });
+WB.text('in', 1080, 610, dq + 0.6, { align: 'center', size: 40, color: mu });
+WB.arrow(1650, 680, 1830, 680, A('waits') - 0.1, 0.3, { w: 4, head: 16 });
+WB.text('out', 1740, 610, A('waits'), { align: 'center', size: 40, color: mu });
+const qu = A('queue,');
+const JOBS = [...Array(6)].map((_, k) => WB.rect(1180 + (k % 3) * 82, k < 3 ? 690 : 620, 64, 56, qu - 0.6 + k * 0.25, 0.2, { w: 5 }));
+WB.text('queue', 1290, 760, qu - 0.1, { align: 'center', size: 40 });
+const gp = A('gap');
+WB.line(1170, 820, 1830, 820, gp - 0.2, 0.4, { w: 6, color: 'var(--accent)' });
+WB.text('the gap', 1500, 824, gp, { size: 44, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1000, 590, 860, 180, A('whole') - 0.2, { hold: 0.7, opacity: 0.3, parent: MK });
+MARK.hl(90, 590, 760, 180, ma - 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+// documents processed per hour, under the throughput line
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const on = prog(t, A('traffic') + 0.2, 0.4), on2 = prog(t, A('finished.'), 0.4);
+  IN.forEach((d, k) => { const x = 260 + ((t * 200 + k * 68) % 540); d.setAttribute('cx', x.toFixed(1)); d.style.opacity = on * Math.min(1, (800 - x) / 50); });
+  OUT.forEach((d, k) => { const x = 1120 + ((t * 200 + k * 68) % 540); d.setAttribute('cx', x.toFixed(1)); d.style.opacity = on2 * Math.min(1, (1660 - x) / 50, (x - 1120) / 40); });
+}});
+</script></body></html>

@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = S.mu, F = S.fader();
+// Scene s02 (cut from s01): the paragraph skips what you give up and when to change your mind;
+// a decision without its trade-off is just an opinion with good formatting.
+const B = S.askBoard(F, -1);
+B.Y.then(A('But') - 0.1, 0, 0.6);
+const L = F.group(A('decision') - 0.6);
+// the part that matters most: missing
+const s1 = A('often') - 0.1;
+S.dashRect(110, 200, 560, 290, s1, 0.8, L.o({ w: 5, dash: 20, gap: 12 }));
+const q1 = L.text('?', 390, 260, A('matters') - 0.1, { align: 'center', size: 120, dur: 0.15 });
+S.dashLine(680, 340, 840, 600, A('most.') - 0.1, 0.5, L.o({ w: 5, color: 'var(--accent)', dash: 16, gap: 10 }));
+// what you give up
+const gu = A('give') - 0.3;
+L.text('what you give up', 390, 216, gu, { align: 'center', size: 44, cps: 22 });
+S.balance(390, 330, 0.9, gu + 0.4, L.o({ w: 6 }));
+// when you should change your mind
+const cm = A('when') - 0.3;
+S.dashRect(110, 540, 560, 290, cm - 0.2, 0.8, L.o({ w: 5, dash: 20, gap: 12 }));
+L.text('when to change your mind', 390, 556, cm + 0.2, { align: 'center', size: 42, cps: 24 });
+const ch = A('change') - 0.2;
+WB.path('M300 790 L300 700 C300 640 480 640 480 700 L480 730', ch, 0.6, L.o({ w: 7 }));
+WB.poly([[458, 712], [480, 744], [502, 712]], ch + 0.6, 0.2, L.o({ w: 7, amp: 0.4 }));
+// clear the board: decision - trade-off = opinion
+const clr = A('decision') - 0.6;
+B.G.then(clr, 0, 0.6);
+const E = F.group();
+const d0 = A('decision') - 0.1;
+WB.rect(110, 440, 400, 170, d0, 0.5, E.o({ w: 6 }));
+E.text('decision', 310, 492, d0 + 0.3, { align: 'center', size: 56 });
+const wo = A('without') - 0.1;
+WB.line(560, 525, 620, 525, wo, 0.2, E.o({ w: 8 }));
+const tr = A('trade-off') - 0.2;
+S.dashRect(670, 440, 400, 170, tr, 0.6, E.o({ w: 5, dash: 20, gap: 12 }));
+E.text('trade-off', 870, 492, tr + 0.3, { align: 'center', size: 56, color: mu });
+DRAW.cross(870, 525, 70, A('is', 12) + 0.1, E.o({ w: 9, color: 'var(--accent)' }));
+const eq = A('just') - 0.1;
+WB.line(1120, 510, 1180, 510, eq, 0.15, E.o({ w: 8 })); WB.line(1120, 542, 1180, 542, eq + 0.15, 0.15, E.o({ w: 8 }));
+const op = A('opinion') - 0.2;
+WB.rect(1230, 440, 440, 170, op, 0.5, E.o({ w: 6 }));
+const opEl = E.text('opinion', 1450, 492, op + 0.3, { align: 'center', size: 56 });
+// ... with good formatting
+const gf = A('good') - 0.2;
+WB.rect(1210, 420, 480, 210, gf, 0.5, E.o({ w: 4, color: mu }));
+E.tint(1234, 444, 432, 162, gf + 0.4, 0.25, 0.6);
+E.text('with good formatting', 1450, 670, gf + 0.2, { align: 'center', size: 46, color: mu, cps: 24 });
+const star = (x, y, t0) => { WB.line(x - 20, y, x + 20, y, t0, 0.12, E.o({ w: 5 })); WB.line(x, y - 20, x, y + 20, t0 + 0.1, 0.12, E.o({ w: 5 }));
+  WB.line(x - 12, y - 12, x + 12, y + 12, t0 + 0.2, 0.1, E.o({ w: 4 })); WB.line(x + 12, y - 12, x - 12, y + 12, t0 + 0.28, 0.1, E.o({ w: 4 })); };
+star(1180, 395, gf + 0.6); star(1725, 395, gf + 0.9); star(1725, 650, gf + 1.2);
+S.ring(opEl, A('formatting.') + 0.9, E.o({ w: 6, px: 40, py: 18 }));
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t);
+  q1.style.opacity = (1 - prog(t, A('give') - 0.5, 0.4)) * (1 - prog(t, clr, 0.6));
+}});
+</script></body></html>

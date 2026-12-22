@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: first honest thing. The formula assumes copies fail separately. Same room, same power, same faulty
+// update: they fail together, and the real number is much closer to one copy.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = S.mu;
+const st = S.strip(0, A('independently.') - 0.6);
+const M = S.layer();
+const cp = A('copies', 0);
+DRAW.server(560, 360, 220, 150, 0.4, M.o());
+DRAW.server(1140, 360, 220, 150, 0.7, M.o());
+M.text('copy', 670, 224, cp - 0.1, { align: 'center', size: 44, color: mu });
+M.text('copy', 1250, 224, cp + 0.1, { align: 'center', size: 44, color: mu });
+// fail separately: one cross, then the other, each fading
+const X1 = S.layer(M.g), X2 = S.layer(M.g);
+DRAW.cross(670, 435, 50, A('assumes') - 0.1, X1.o({ w: 8 }));
+DRAW.cross(1250, 435, 50, A('separately.') - 0.1, X2.o({ w: 8 }));
+// same room, same power, same faulty update
+const rm = A('room,');
+S.dashLine(440, 300, 1480, 300, rm - 0.5, 0.4, M.o({ w: 4, color: mu })); S.dashLine(1480, 300, 1480, 600, rm - 0.1, 0.3, M.o({ w: 4, color: mu }));
+S.dashLine(1480, 600, 440, 600, rm + 0.2, 0.4, M.o({ w: 4, color: mu })); S.dashLine(440, 600, 440, 300, rm + 0.6, 0.3, M.o({ w: 4, color: mu }));
+M.text('same room', 960, 540, rm, { align: 'center', size: 44 });
+const pw = A('power');
+S.bolt(960, 730, 1, pw - 0.3, M.o({ w: 6 }));
+WB.line(930, 700, 670, 520, pw + 0.1, 0.35, M.o({ w: 4 })); WB.line(990, 700, 1250, 520, pw + 0.2, 0.35, M.o({ w: 4 }));
+M.text('same power', 1020, 710, pw + 0.1, { size: 44 });
+const up = A('update,');
+DRAW.doc(1590, 340, 120, 150, up - 0.7, M.o({ w: 5 }));
+DRAW.cross(1650, 470, 18, up - 0.1, M.o({ w: 6 }));
+M.text('same update', 1650, 510, up, { align: 'center', size: 44 });
+S.dashArrow(1580, 420, 1372, 435, up + 0.2, 0.4, M.o({ w: 4, head: 16 }));
+S.dashArrow(1580, 342, 800, 350, up + 0.4, 0.6, M.o({ w: 4, head: 16 }));
+// fail together
+const tg = A('together.');
+DRAW.cross(670, 435, 56, tg - 0.3, M.o({ w: 9, color: 'var(--accent)' }));
+DRAW.cross(1250, 435, 56, tg - 0.3, M.o({ w: 9, color: 'var(--accent)' }));
+// the real number: a scale from one copy to two independent copies
+const R = S.layer(), th = A('Then');
+WB.line(460, 560, 1460, 560, th + 0.4, 0.6, R.o({ w: 6 }));
+WB.line(460, 535, 460, 585, th + 0.3, 0.15, R.o({ w: 6 })); WB.line(1460, 535, 1460, 585, th + 0.9, 0.15, R.o({ w: 6 }));
+R.text('one copy', 460, 610, th + 0.5, { align: 'center', size: 48 });
+R.text('two independent copies', 1460, 610, th + 1.0, { align: 'center', size: 48 });
+const ptr = WB.group(); R.g.appendChild(ptr);
+WB.poly([[0, 0], [-22, -40], [22, -40], [0, 0]], A('real') - 0.1, 0.3, { w: 6, parent: ptr, color: 'var(--ink)' });
+const pl = R.text('real', 0, 400, A('number') - 0.1, { align: 'center', size: 52 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-31 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(500, 200, 920, 360, A('they'), { hold: 1.0, opacity: 0.17, parent: MK });   // the two copies failing separately
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  st.g.style.opacity = 0.3 * prog(t, A('independently.') - 0.2, 0.5);
+  X1.set(1 - prog(t, A('assumes') + 1.0, 0.4)); X2.set(1 - prog(t, A('separately.') + 1.0, 0.4));
+  M.set(1 - prog(t, th - 0.2, 0.6, 'inOutCubic'));
+  const px = 1460 - 860 * prog(t, A('closer') - 0.2, 1.4, 'inOutCubic');
+  ptr.setAttribute('transform', `translate(${px.toFixed(1)} 530)`); pl.style.left = px + 'px';
+}});
+</script></body></html>

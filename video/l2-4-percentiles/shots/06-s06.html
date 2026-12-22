@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s06 (continues s05 after a cut): p50, the median. Half the requests faster, half slower; the typical experience.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = S.mu, R = S.REQ;
+// the sorted row, redrawn quickly
+S.baseline(0, { d: 0.3 }); S.bars(0.02, 0.45, { d: 0.12 });
+WB.text('fastest', 120, 790, 0.1, { size: 44, color: mu, dur: 0.25 });
+WB.text('slowest', 1800, 790, 0.2, { size: 44, color: mu, dur: 0.25 }).style.transform = 'translateX(-100%)';
+// the middle position
+const mx = (R.x(49) + R.x(50)) / 2;
+S.marker(mx, 190, R.base, A('fiftieth') - 0.2, { w: 6 });
+WB.text('p50', mx, 96, A('p') - 0.1, { align: 'center', size: 72, cls: 'accent', dur: 0.4 });
+WB.text('= median', mx + 80, 112, A('median.') - 0.1, { size: 56 });
+// half faster, half slower
+const gl = S.glow(R.x0 - 14, 380, mx - R.x0 + 4, R.base - 380), gr = S.glow(mx + 10, 380, R.x(99) - mx + 4, R.base - 380);
+WB.text('half faster', (R.x0 + mx) / 2, 420, A('faster,') - 0.2, { align: 'center', size: 56 });
+WB.text('half slower', mx + 330, 420, A('slower.') - 0.2, { align: 'center', size: 56 });
+WB.arrow(650, 505, 410, 505, A('faster,') + 0.4, 0.3, { w: 5, head: 16, color: mu });
+WB.arrow(mx + 200, 505, mx + 460, 505, A('slower.') + 0.4, 0.3, { w: 5, head: 16, color: mu });
+// the typical experience
+const ty = A('typical'), mtop = R.top(49.5);
+WB.line(mx, R.base, mx, mtop, A('It') - 0.1, 0.3, { w: R.w + 2, amp: 0.4, color: 'var(--accent)' });
+S.dashLine(mx - 20, mtop, 100, mtop, ty - 0.2, 0.7, { w: 5, color: mu });
+WB.text('typical', 130, mtop - 70, ty + 0.2, { size: 52 });
+DRAW.tick(330, mtop - 50, A('experience.') + 0.5, { w: 7 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  gl.style.opacity = 0.28 * prog(t, A('Half', 11) - 0.1, 0.5) * (1 - 0.5 * prog(t, A('It') - 0.2, 0.6));
+  gr.style.opacity = 0.12 * prog(t, A('half', 12) - 0.1, 0.5) * (1 - 0.5 * prog(t, A('It') - 0.2, 0.6));
+}});
+</script></body></html>

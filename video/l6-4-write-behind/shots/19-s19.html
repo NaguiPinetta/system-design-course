@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: what OK means here. Left: a big OK bubble; not "saved" (database crossed), just "the cache has it";
+// the people who rely on it (arrows up). Right: name the data, the window, and why losing it is acceptable
+// (ticked boxes); if not, use write-through or a queue.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu;
+// ---- OK means
+const rm = A('Remember');
+SC.bubble(110, 110, 280, 150, rm - 0.2, { w: 7 });
+WB.text('OK', 250, 120, A('OK', 0) - 0.2, { align: 'center', size: 96, cls: 'accent' });
+const ns = A('Not');
+DRAW.db(520, 120, 90, 60, ns - 0.3, { w: 5 });
+DRAW.cross(520, 160, 40, ns + 0.1, { w: 7 });
+WB.text('not saved', 600, 125, A('saved.') - 0.1, { size: 46 });
+const ch = A('cache');
+WB.rect(475, 290, 90, 70, ch - 0.4, 0.3, { w: 5 });
+DRAW.tick(495, 325, ch + 0.2, { w: 6 });
+WB.text('the cache has it', 600, 285, ch - 0.1, { size: 46 });
+const ev = A('Everyone');
+[170, 300, 430].forEach((x, k) => { SC.person(x, 760, ev - 0.2 + k * 0.2, { s: 0.75 });
+  WB.arrow(x, 560, 250 + (x - 300) * 0.3, 310, A('relies') - 0.1 + k * 0.15, 0.3, { w: 4, head: 14, color: mu }); });
+WB.line(930, 140, 930, 860, A('If') - 0.6, 0.6, { w: 4, color: mu });
+// ---- name the data, the window, the reason
+const nm = A('name');
+WB.text('can you name', 1000, 130, nm - 0.3, { size: 48 });
+const ROW = [['the data', A('data,')], ['the window', A('window,', 0)], ['why losing it is acceptable', A('why')]];
+ROW.forEach(([s, t0], k) => { const y = 240 + k * 100; WB.rect(1000, y + 6, 48, 48, t0 - 0.3, 0.3, { w: 5 });
+  WB.text(s, 1080, y, t0 - 0.1, { size: 44 }); DRAW.tick(1004, y + 8, t0 + 0.5, { w: 6 }); });
+const us = A('use');
+WB.text('if not:', 1000, 560, us - 0.3, { size: 44, color: mu });
+WB.rect(1000, 660, 380, 110, A('write-through') - 0.2, 0.4, { w: 6 });
+WB.text('write-through', 1190, 685, A('write-through'), { align: 'center', size: 46 });
+WB.text('or', 1440, 685, A('or', 40) - 0.1, { align: 'center', size: 42, color: mu });
+WB.rect(1500, 660, 320, 110, A('queue') - 0.3, 0.4, { w: 6 });
+WB.text('a queue', 1660, 685, A('queue') - 0.1, { align: 'center', size: 46 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(460, 110, 440, 270, A('difference.') - 0.2, { hold: 1.0, opacity: 0.3, parent: MK });
+MARK.hl(980, 640, 860, 150, A('instead.') + 0.1, { hold: 1.0, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

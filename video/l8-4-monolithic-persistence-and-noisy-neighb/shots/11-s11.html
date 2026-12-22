@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: symptoms seen from outside. Top lane: a quiet user's slowness spikes while their own requests stay
+// steady. Bottom lane: someone else's busy times; dashed lines show they line up. Right: a caller who sent one
+// request gets "too many requests".
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu;
+const X0 = 330, X1 = 1290, Y1 = 330, Y2 = 690, BUMPS = [640, 1040];
+WB.line(X0, Y1, X1, Y1, 0.2, 0.6, { w: 5, color: mu });
+WB.line(X0, Y2, X1, Y2, 0.4, 0.6, { w: 5, color: mu });
+SC.person(180, Y1, 0.8, { s: 0.75 });
+SC.person(180, Y2, 1.1, { s: 0.75 });
+// some users get slow
+const us = A('users');
+WB.text('a user', 180, Y1 + 10, us - 0.2, { align: 'center', size: 40 });
+const sl = A('slow', 0);
+const c1 = [...Array(49)].map((_, k) => { const x = X0 + k * 20; let b = 0; BUMPS.forEach((m) => (b += Math.exp(-Math.pow((x - m) / 45, 2)))); return [x, Y1 - 30 - 150 * b]; });
+WB.path(WB.roughD(c1, 1), sl - 0.1, 1.3, { w: 6 });
+WB.text('slow', BUMPS[0] - 90, 120, sl + 0.4, { align: 'center', size: 44 });
+WB.text('slow', BUMPS[1] - 90, 120, sl + 0.9, { align: 'center', size: 44 });
+// ...while what they do stays steady
+const dg = A('doing.');
+[...Array(16)].forEach((_, k) => WB.line(X0 + 30 + k * 60, Y1 + 18, X0 + 30 + k * 60, Y1 + 50, dg - 1.2 + k * 0.06, 0.1, { w: 4, color: mu }));
+// someone else's busy times, lined up
+const lu = A('line');
+SC.dashLine(BUMPS[0], 150, BUMPS[0], Y2 - 6, lu - 0.2, 0.6, { w: 4, color: mu });
+SC.dashLine(BUMPS[1], 150, BUMPS[1], Y2 - 6, lu + 0.1, 0.6, { w: 4, color: mu });
+const se = A('someone');
+WB.text('someone else', 200, Y2 + 10, se - 0.1, { align: 'center', size: 40 });
+const bz = A('busy');
+const busy = WB.group();
+BUMPS.forEach((m, k) => { WB.path(`M${m - 110} ${Y2} C${m - 70} ${Y2} ${m - 70} ${Y2 - 170} ${m} ${Y2 - 170} C${m + 70} ${Y2 - 170} ${m + 70} ${Y2} ${m + 110} ${Y2}`, bz - 0.2 + k * 0.3, 0.6, { w: 6, parent: busy });
+  WB.fill(m - 80, Y2 - 160, 160, 156, bz + 0.3 + k * 0.3, 0.5, 'var(--tint)', { opacity: 0.35, parent: busy }); });
+WB.text('busy', 840, Y2 - 130, bz + 0.3, { align: 'center', size: 44 });
+// a caller who sent hardly anything gets "too many requests"
+const ca = A('callers');
+SC.person(1480, 800, ca - 0.2, { s: 0.85 });
+DRAW.server(1680, 590, 140, 100, ca + 0.2, { w: 6 });
+const se2 = A('sent');
+const req = SC.dot(WB.group(), 11);
+WB.line(1530, 700, 1670, 650, se2 - 0.1, 0.3, { w: 4, color: mu });
+const tm = A('“too');
+SC.bubble(1400, 300, 440, 170, tm - 0.4, { w: 6, right: true, dur: 0.4 });
+WB.text('too many', 1620, 310, tm - 0.05, { align: 'center', size: 48, cls: 'accent' });
+WB.text('requests', 1620, 375, A('requests”') - 0.1, { align: 'center', size: 48, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+// hold fixes (real voice): the user's lane, their steady use, then the error bubble and the caller
+MARK.hl(X0, 110, X1 - X0, 240, A('nothing') + 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(X0, Y1 - 10, X1 - X0, 130, A('doing.') - 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(1390, 220, 460, 260, A('requests”') - 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(1400, 560, 440, 330, A('errors.') + 0.2, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(BUMPS[0] - 70, 120, 140, 580, lu + 0.6, { hold: 1.0, parent: MK, opacity: 0.25 });
+MARK.hl(BUMPS[1] - 70, 120, 140, 580, lu + 0.9, { hold: 1.0, parent: MK, opacity: 0.25 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = prog(t, se2 + 0.2, 0.8, 'inOutQuad');
+  SC.placeDot(req, 1530 + 140 * p, 700 - 50 * p, p > 0 && p < 1 ? 1 : 0);
+}});
+</script></body></html>

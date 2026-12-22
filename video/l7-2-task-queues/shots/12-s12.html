@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: two lanes. A short fast lane above, a long bulk lane below (full of rebuild tasks). The policy fix goes
+// into the fast lane. Workers on the right check the fast lane first (solid arrows); the bulk lane feeds them too
+// (dashed); one worker serves only the fast lane. Simple to see (an eye) and to watch (a gauge).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu;
+MARK.T = T;
+WB.text('two lanes', 160, 66, A('two') - 0.3, { size: 64 });
+const FL = [640, 220, 420, 100], BL = [160, 500, 900, 100];
+const fl = A('fast', 0);
+SC.queue(...FL, 3, fl - 0.3, { w: 6 });
+WB.text('fast lane', FL[0] + FL[2] / 2, FL[1] - 64, fl, { align: 'center', size: 48, cls: 'accent' });
+const bl = A('bulk');
+SC.queue(...BL, 1, bl - 0.3, { w: 6 });
+WB.text('bulk lane', BL[0] + BL[2] / 2, BL[1] + BL[3] + 14, bl, { align: 'center', size: 48 });
+WB.text('single changes', FL[0] + FL[2] / 2, FL[1] + FL[3] + 14, A('single') - 0.1, { align: 'center', size: 40, color: mu });
+WB.text('big jobs', BL[0] + BL[2] / 2, BL[1] + BL[3] + 70, A('big') - 0.1, { align: 'center', size: 40, color: mu });
+const BCH = [...Array(16)].map(() => SC.chip(WB.group(), 1.1));
+const FX = SC.chip(WB.group(), 1.4, { tint: true });
+// workers
+const WX = 1340, WY = [150, 390, 630], WW = 300, WH = 110;
+const wo = A('Workers', 0) - 0.3;
+const SL = WY.map((y, k) => SC.worker(WX, y, WW, WH, 2, wo + k * 0.15, { w: 6 })[0]);   // first slot of each worker
+const ck = A('check');
+WY.forEach((y, k) => WB.arrow(FL[0] + FL[2] + 16, FL[1] + 50, WX - 18, y + WH / 2, ck - 0.1 + k * 0.12, 0.35, { w: 5, head: 18 }));
+WB.text('first', 1150, 150, A('first,') - 0.1, { align: 'center', size: 44 });
+[1, 2].forEach((k) => SC.dashArrow(BL[0] + BL[2] + 16, BL[1] + 50, WX - 18, WY[k] + WH / 2 + 20, A('or') - 0.2 + k * 0.15, 0.4, { w: 4, color: mu }));
+const fw = A('few');
+const gl = SC.glow(WX - 8, WY[0] - 8, WW + 16, WH + 16);
+WB.text('fast only', WX + WW / 2, WY[0] - 66, A('only') - 0.1, { align: 'center', size: 44 });
+// simple to see, simple to watch
+const se = A('see,') - 0.3;
+WB.path('M200 790 Q300 710 400 790 Q300 870 200 790 Z', se, 0.5, { w: 6 });
+WB.circle(300, 790, 26, se + 0.4, 0.25, { w: 6 });
+const wa = A('watch.') - 0.3;
+const nd = DRAW.gauge(620, 840, 80, wa - 0.2, { w: 6 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  BCH.forEach((g, k) => SC.place(g, BL[0] + BL[2] - 34 - k * 54, BL[1] + 50, prog(t, bl + k * 0.04, 0.2)));
+  // the fix: into the fast lane, then straight to the first worker
+  const p1 = prog(t, fl + 0.3, 0.7, 'outQuad'), p2 = prog(t, ck + 0.4, 0.8, 'inOutQuad');
+  const xa = FL[0] - 20 + (FL[0] + FL[2] - 50 - FL[0] + 20) * p1, ya = FL[1] + 50;
+  SC.place(FX, xa + (SL[0][0] - xa) * p2, ya + (SL[0][1] - ya) * p2, t > fl + 0.3 ? 1 : 0);
+  gl.style.opacity = 0.3 * prog(t, fw - 0.2, 0.4);
+  nd.setAttribute('transform', `rotate(${(40 * prog(t, wa + 0.5, 1.0) + 8 * Math.sin(Math.max(0, t - wa - 1.5) * 3)).toFixed(1)} 620 840)`);
+}});
+</script></body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s16: the question service (retrieve + answer, dashed) is the obvious place. It takes a question, finds the
+// chunks in the index, calls the model. Below, zoomed in: the whole company asks at once, a load balancer spreads
+// the questions over several copies; one crashes, the others carry on, people barely notice.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu;
+const at = STRIP.before(SC.PIPE); at.llm = -3;
+const S = SC.pipe(at);
+const keep = ['retrieve', 'answer', 'ask', 'ret', 'qLabel', 'llm', 'index', 'vec'];
+// the question service
+SC.dashRect(1440, 184, 210, 352, 0.3, 1.0, { w: 4 });
+WB.text('question service', 1270, 430, A('service') - 0.2, { align: 'center', size: 44, cls: 'accent' });
+// takes a question, finds the chunks, calls the model
+const tq = S.tint('ask', A('takes') - 0.1), tr = S.tint('retrieve', A('finds') - 0.1), ti = S.tint('index', A('chunks,') - 0.2);
+MARK.T = T; const MK = WB.group();
+MARK.hl(1560, 620, 280, 180, A('model.') - 0.2, { opacity: 0.3, parent: MK, hold: 0.8 });   // the model
+// zoomed in below: the whole company asks at once
+const wc = A('whole');
+const Z = WB.group(), zo = (e = {}) => ({ w: 6, parent: Z, ...e });
+[170, 260, 350].forEach((x, k) => { WB.seed(1610 + k); SC.person(x, 840, wc - 0.2 + k * 0.2, zo({ s: 0.72 })); });
+WB.seed(1620); SC.person(215, 700, wc + 0.4, zo({ s: 0.6 })); SC.person(305, 700, wc + 0.55, zo({ s: 0.6 }));
+const lbT = A('asks') - 0.2;
+SC.lb(500, 660, 290, 130, lbT, zo());
+WB.arrow(400, 725, 490, 725, lbT + 0.3, 0.3, zo({ w: 6, head: 18 }));
+// several copies share the work
+const sv = A('several');
+const CY = [600, 700, 800];
+CY.forEach((y, k) => { WB.seed(1630 + k); DRAW.box(1000, y - 35, 300, 70, 'copy', sv - 0.2 + k * 0.2, zo({ size: 38 }));
+  WB.arrow(796, 725, 992, y, sv + 0.3 + k * 0.1, 0.3, zo({ w: 5, head: 16 })); });
+SC.dashLine(1440, 536, 1304, 565, sv - 0.4, 0.3, zo({ w: 4, color: mu })); SC.dashLine(1650, 536, 1650, 600, sv - 0.3, 0.2, { w: 4, color: mu, parent: Z });
+SC.dashLine(1650, 600, 1304, 835, sv - 0.1, 0.4, zo({ w: 4, color: mu }));
+// one crashes; people barely notice
+const cr = A('crashes,');
+DRAW.cross(1150, 700, 46, cr - 0.1, zo({ w: 9 }));
+const bn = A('barely');
+DRAW.tick(420, 620, bn - 0.1, zo({ w: 8 }));
+const TR = SC.traffic(WB.group(), { t0: sv + 0.4, t1: T - 0.9, period: 0.36, from: [404, 725], via: [645, 725], to: (k) => [990, CY[k]],
+  route: (i, te) => { const av = te > cr ? [0, 2] : [0, 1, 2]; return av[i % av.length]; } });
+MARK.hl(1430, 174, 230, 372, A('obvious') - 0.1, { opacity: 0.4, parent: MK, hold: 1.4 });   // the obvious place
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); TR.render(t);
+  SC.focus(S, keep, prog(t, 0.1, 0.6));
+  [tq, tr, ti].forEach((el) => (el.style.opacity = 0.3 * (1 - prog(t, A('When') - 0.3, 0.6))));
+} });
+</script></body></html>

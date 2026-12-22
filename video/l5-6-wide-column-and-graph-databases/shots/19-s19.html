@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: for the design document: log rows per day and how long we keep them; how our permission groups nest,
+// and whether we follow the links at question time or flatten them ahead of time.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu;
+// the design document, filling up line by line
+DRAW.doc(110, 170, 300, 400, 0.4, { w: 7, lines: 0 });
+WB.text('design document', 260, 600, A('document,') - 0.3, { align: 'center', size: 44, cps: 26 });
+const line = (k, t0) => WB.line(150, 270 + k * 70, k % 2 ? 330 : 370, 270 + k * 70, t0, 0.4, { w: 5, color: mu });
+// 1 log rows per day; how long we keep them
+const lr = A('log');
+[0, 1, 2].forEach((r) => SC.wrow(520, 140 + r * 48, '', 2 + r % 2, lr - 0.4 + r * 0.1, { kw: 90, cw: 64, h: 38, w: 4 }));
+WB.text('log rows a day: ?', 860, 150, A('write') - 0.3, { size: 50, cps: 24 });
+line(0, A('day') + 0.1);
+const kp = A('keep');
+DRAW.clock(600, 340, 50, A('long') - 0.4, { w: 6 });
+WB.text('kept for: ?', 860, 306, kp - 0.2, { size: 50 });
+line(1, A('them.', 0) + 0.1);
+// 2 how the permission groups nest
+const ne = A('nest,');
+WB.rect(520, 410, 300, 210, A('permission') - 0.3, 0.4, { w: 6 });
+WB.rect(555, 450, 200, 135, A('groups') - 0.2, 0.35, { w: 5 });
+WB.rect(590, 490, 110, 70, ne - 0.3, 0.3, { w: 5 });
+SC.person(645, 552, ne, { s: 0.3, w: 4 });
+WB.text('how groups nest', 860, 480, ne - 0.1, { size: 50 });
+line(2, ne + 0.6);
+// 3 follow the links at question time, or flatten ahead of time
+const fo = A('follow');
+[[560, 690], [560, 770], [560, 850]].forEach(([x, y], k) => { WB.circle(x, y - 10, 14, fo - 0.3 + k * 0.12, 0.2, { w: 5 }); });
+SC.string(560, 826, 560, 774, fo + 0.1, { w: 7, sag: 0, color: 'var(--accent)', dur: 0.3 }); SC.string(560, 746, 560, 694, fo + 0.4, { w: 7, sag: 0, color: 'var(--accent)', dur: 0.3 });
+WB.text('follow at question time', 610, 720, A('question') - 0.4, { size: 46, cps: 24 });
+WB.text('or', 1140, 720, A('or') - 0.1, { align: 'center', size: 50, color: mu });
+const fl = A('flatten');
+WB.rect(1200, 700, 90, 110, fl - 0.3, 0.35, { w: 5 });
+[0, 1, 2].forEach((k) => WB.line(1215, 730 + k * 26, 1275, 730 + k * 26, fl + k * 0.08, 0.12, { w: 4, color: mu }));
+WB.text('flatten ahead of time', 1310, 720, fl + 0.1, { size: 46, cps: 24 });
+line(3, A('time.', 30) + 0.1);
+const gD = SC.glow(116, 176, 288, 388, WB.group());
+MARK.T = T; const MK = WB.group(); const HL = (x, y, w, h, t0, o = {}) => MARK.hl(x, y, w, h, t0, { hold: 0.3, parent: MK, ...o });   // hold-fix pointer tints
+HL(110, 170, 300, 400, A('design') - 0.05);
+HL(130, 590, 280, 70, A('estimate') - 0.1);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); gD.style.opacity = 0.25 * prog(t, A('time.', 30) + 0.5, 0.6); }});
+</script></body></html>

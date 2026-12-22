@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s06: what does a reverse proxy do? Useful even in front of one single server: it takes on the chores
+// (the five job icons appear above it) that every service needs, so no service repeats them (their own copies
+// are crossed out).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu;
+const F = SC.fader();
+WB.text('what does it do?', 960, 30, A('what') - 0.4, { align: 'center', size: 72, cps: 22 });
+const PX = 700, PY = 400, PW = 300, PH = 240, SX = 1380, SY = [200, 420, 640], SW = 240, SH = 130;
+SC.person(200, 720, 0.2, { s: 1 });
+SC.proxy(PX, PY, PW, PH, 'reverse proxy', A('reverse') - 0.4, { w: 8 });
+WB.arrow(270, 620, PX - 12, 560, A('proxy') + 0.2, 0.4, { w: 6, head: 22 });
+const Q = F.group(A('interesting') - 0.3, 0);
+Q.text('?', PX + PW / 2, PY + 80, A('do?') - 0.3, { align: 'center', size: 110, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(PX - 20, PY - 20, PW + 40, PH + 40, A('interesting') - 0.1, { opacity: 0.3, parent: MK, hold: 1.2 });
+// one single server
+const sg = A('single');
+DRAW.server(SX, SY[1], SW, SH, sg - 0.4, { w: 7 });
+WB.arrow(PX + PW + 10, PY + PH / 2, SX - 14, SY[1] + SH / 2, sg, 0.4, { w: 6, head: 20 });
+// the chores: five job icons above the proxy
+const ch = A('chores');
+const IX = [590, 720, 850, 980, 1110];
+IX.forEach((x, k) => { WB.seed(4000 + k * 31); SC.ICONS[k](x, 280, 0.9, ch - 0.6 + k * 0.22, { w: 5 }); });
+WB.seed(66);
+// every service: two more services, each with its own copy of a chore
+const ev = A('every');
+[0, 2].forEach((k, i) => { DRAW.server(SX, SY[k], SW, SH, ev - 0.3 + i * 0.25, { w: 7 });
+  WB.arrow(PX + PW + 10, PY + PH / 2 + (k - 1) * 40, SX - 14, SY[k] + SH / 2, ev + 0.1 + i * 0.2, 0.4, { w: 6, head: 20 }); });
+const nd = A('needs,');
+SY.forEach((y, k) => SC.lock(SX + SW + 80, y + SH / 2 - 8, 0.6, nd - 0.3 + k * 0.2, { w: 5, color: mu }));
+const rp = A('repeat.');
+SY.forEach((y, k) => DRAW.cross(SX + SW + 80, y + SH / 2, 44, rp - 0.4 + k * 0.15, { w: 8 }));
+MARK.hl(520, 210, 660, 150, rp + 0.4, { opacity: 0.3, parent: MK, hold: 1.0 });
+// requests keep flowing through the proxy
+const dots = [...Array(4)].map(() => SC.dot(WB.group(), 12));
+const go = A('useful') - 0.2;
+DRAW.tick(PX + PW / 2 - 20, PY + 140, A('useful'), { w: 8 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  dots.forEach((d, i) => { const ph = (t - go - i * 0.55) / 2.2, n = Math.floor(ph), k = t > ev + 0.6 ? [1, 0, 2][(n + i) % 3] : 1;
+    SC.along(d, [[270, 620], [PX - 12, 560], [PX + PW + 10, PY + PH / 2 + (k - 1) * (k === 1 ? 0 : 40)], [SX - 14, SY[k] + SH / 2]], ph < 0 ? -1 : ph - n); });
+}});
+</script></body></html>

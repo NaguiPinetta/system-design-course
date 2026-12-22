@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: the trade. A balance: one shared unit (efficiency) on the left pan, three separate units
+// (isolation) on the right. It tips one way, then the other, then settles.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(1201);
+const T = NARR.words('s12').duration, mu = 'var(--muted)';
+WB.text('a trade', 960, 90, A('really') - 0.2, { align: 'center', size: 72 });
+const TOP = 300, HALF = 420, LX = 960 - HALF, RX = 960 + HALF;
+const b = L6.balance(960, TOP, HALF, A('So') - 0.1);
+const ef = A('Efficiency'), is = A('isolation.');
+// under the left pan: one shared unit, three jobs
+L6.unit(LX - 130, TOP + 136, 260, 150, ef - 0.4, { w: 6, hb: 30, parent: b.L, d: 0.7 });
+[0, 1, 2].forEach((k) => L6.job(LX - 105 + k * 72, TOP + 186, 60, 70, null, ef - 0.1 + k * 0.1, { w: 4, parent: b.L, d: 0.6 }));
+// under the right pan: three units, one job each
+[0, 1, 2].forEach((k) => { const x = RX - 150 + k * 104;
+  L6.unit(x, TOP + 136, 92, 150, is - 0.5 + k * 0.12, { w: 5, hb: 30, parent: b.R, d: 0.6 });
+  L6.job(x + 16, TOP + 186, 60, 70, null, is - 0.2 + k * 0.12, { w: 4, parent: b.R, d: 0.6 }); });
+const lE = WB.text('efficiency', LX, TOP + 300, ef, { align: 'center', size: 54 });
+const lI = WB.text('isolation', RX, TOP + 300, is, { align: 'center', size: 54 });
+WB.text('against', 960, TOP + 310, A('against') - 0.05, { align: 'center', size: 42, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(LX - 200, TOP + 130, 2 * HALF + 400, 270, is + 1.0, { hold: 0.3, opacity: 0.12, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const d = keys(t, [[0, 0], [ef + 0.2, 0], [ef + 0.8, -7], [is, -7], [is + 0.6, 7], [is + 1.3, 7], [is + 2.0, 0]]);
+  L6.tilt(b, d);
+  const dy = Math.sin(d * Math.PI / 180) * HALF;
+  lE.style.translate = `0px ${(-dy).toFixed(1)}px`; lI.style.translate = `0px ${dy.toFixed(1)}px`;
+}});
+</script></body></html>

@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: the chat app itself is static: built once per release, uploaded to storage, served through the edge.
+// Monday morning at nine: the crowd's page loads go to the edge; the question service gets only questions.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(2717);
+const T = NARR.words('s17').duration, mu = SC.mu, ac = 'var(--accent)';
+// the chat app is static
+const inn = SC.win(90, 170, 300, 200, 0.3, { w: 6 });
+[0, 1, 2].forEach((k) => WB.line(inn.x + 20, inn.y + 30 + k * 34, inn.x + (k === 2 ? 150 : 250), inn.y + 30 + k * 34, 0.9 + k * 0.12, 0.2, { w: 4, color: mu }));
+WB.text('chat app', 240, 390, A('chat') - 0.2, { align: 'center', size: 44 });
+WB.text('static', 240, 446, A('static.') - 0.2, { align: 'center', size: 44, cls: 'accent' });
+// built once per release, uploaded to storage, served through the edge
+const bu = A('Built') - 0.3;
+WB.arrow(400, 270, 500, 270, bu, 0.25, { w: 5, head: 18 });
+DRAW.box(510, 205, 230, 130, 'build', bu + 0.1, { w: 6 });
+WB.text('once per release', 625, 350, A('once') - 0.1, { align: 'center', size: 38, color: mu });
+const up = A('uploaded') - 0.3;
+WB.arrow(750, 270, 860, 270, up, 0.25, { w: 5, head: 18 });
+DRAW.db(980, 210, 210, 110, up + 0.1, { w: 6, label: 'storage' });
+const se = A('served') - 0.3;
+WB.arrow(1100, 270, 1250, 270, se, 0.3, { w: 5, head: 18 });
+SC.cdn(1460, 270, 2.2, se + 0.3, { w: 7 });
+WB.text('edge', 1460, 360, A('edge.') - 0.2, { align: 'center', size: 46 });
+// nine on Monday morning
+const mo = A('nine') - 0.3;
+SC.calendar(110, 560, 230, 200, mo, { w: 6 });
+WB.text('Monday', 225, 620, A('Monday') - 0.1, { align: 'center', size: 42 });
+WB.text('9 am', 225, 680, A('morning,') - 0.1, { align: 'center', size: 42 });
+// the edge takes the rush
+const ru = A('rush,') - 0.8;
+const PX = [470, 560, 650, 740, 830];
+PX.forEach((x, k) => DRAW.person(x, 860, ru + k * 0.1, { s: 0.65 }));
+WB.arrow(880, 650, 1360, 360, A('takes') - 0.2, 0.4, { w: 6, head: 22 });
+const DG = WB.group();
+const S = [0, 1, 2].map((k) => SC.stream(DG, [[890 + k * 10, 660 - k * 26], [1350 + k * 10, 380 - k * 26]], 5, A('takes') + 0.3 + k * 0.15, T + 1, { per: 1.0, r: 8 }));
+// the question service sees only questions
+const qs = A('question') - 0.4;
+DRAW.server(1380, 620, 300, 140, qs, { w: 7 });
+WB.text('question service', 1530, 775, qs + 0.3, { align: 'center', size: 42 });
+WB.arrow(900, 760, 1360, 690, A('sees') - 0.3, 0.4, { w: 5, head: 20 });
+const QT = WB.group(), qtok = [0, 1].map(() => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('r', 26); c.setAttribute('fill', 'var(--ground)'); c.setAttribute('stroke', 'var(--ink)'); c.setAttribute('stroke-width', 5); g.appendChild(c);
+  const tx = document.createElementNS('http://www.w3.org/2000/svg', 'text'); tx.setAttribute('y', 13); tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('font-size', 38); tx.setAttribute('font-weight', 700); tx.setAttribute('fill', 'var(--ink)'); tx.style.fontFamily = 'var(--hand)'; tx.textContent = '?'; g.appendChild(tx);
+  g.style.opacity = 0; QT.appendChild(g); return g; });
+const q0 = A('only') - 0.2;
+MARK.T = T; const MK = WB.group();
+MARK.hl(80, 160, 320, 220, A('itself') - 0.1, { hold: 0.6, opacity: 0.72, parent: MK });
+MARK.hl(1360, 600, 340, 230, A('questions.') + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); S.forEach((f) => f(t));
+  qtok.forEach((g, k) => { const t0 = q0 + k * 1.1; SC.track(g, [[t0, 920, 755, 0], [t0 + 0.1, 920, 755, 1], [t0 + 1.0, 1350, 695, 1], [t0 + 1.2, 1380, 690, 0]], t); });
+}});
+</script></body></html>

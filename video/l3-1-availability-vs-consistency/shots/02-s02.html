@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: the manager changes Saturday on the back-office board, is called away, and a customer reads the old
+// hours at the front door. Continues s01 after a cut (its end state is drawn before t = 0).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = S.mu;
+const R0 = -3;   // redraw time of the previous scene's drawing
+// the team and the clock from s01: two leave, the middle one is the manager
+const TM = S.layer(), MG1 = S.layer();
+[930, 1090].forEach((x, k) => S.person(x, 660, R0, TM.o({ s: 0.75, w: 6 })));
+const ck = S.clock(1010, 330, 56, R0, TM.o({ w: 6 })); ck.turn(0, 360);
+S.person(1010, 660, R0, MG1.o({ s: 0.75, w: 6 }));
+const BD = S.boards(R0);
+const DK = S.layer();
+WB.line(1300, 800, 1620, 800, R0, 0.4, DK.o({ w: 7 }));
+WB.line(1330, 800, 1330, 870, R0, 0.15, DK.o({ w: 6 })); WB.line(1590, 800, 1590, 870, R0, 0.15, DK.o({ w: 6 }));
+DRAW.laptop(1400, 730, 110, 60, R0, DK.o({ w: 5 }));
+// Monday: a calendar page above the gap
+const CA = S.layer(), mo = A('Monday,');
+WB.rect(930, 80, 160, 130, mo - 0.3, 0.45, CA.o({ w: 6 }));
+WB.line(930, 116, 1090, 116, mo, 0.2, CA.o({ w: 6 }));
+CA.text('Mon', 1010, 128, mo + 0.1, { align: 'center', size: 48 });
+// she changes the Saturday hours on the back board
+const sB = BD.B.sat, sF = BD.F.sat;
+const gB = S.glow(sB[0], sB[1], sB[2], sB[3], BD.L.g), gF = S.glow(sF[0], sF[1], sF[2], sF[3], BD.L.g);
+const mk = WB.group();
+WB.path(WB.roughD([[1330, 500], [1370, 470], [1410, 500], [1450, 470], [1490, 500], [1530, 470]], 1), A('hours', 0) + 0.1, 0.6, { w: 6, color: 'var(--accent)', parent: mk });
+// a phone call
+const PH = S.layer(MG1.g);
+S.phone(950, 540, 0.7, A('phone') - 0.2, PH.o({ w: 5 }));
+S.rings(950, 540, 0.7, A('call,') - 0.1, PH.o());
+// the update that never happened: back -> front, crossed
+const UP = S.layer(), up = A('updating');
+S.dashArrow(1170, 600, 850, 600, up - 0.2, 0.6, UP.o({ w: 5, color: mu, head: 18 }));
+S.cross(1010, 600, 26, A('front', 18) + 0.1, UP.o({ w: 8, color: 'var(--accent)' }));
+// a customer comes to the door and reads the old hours
+const CU = S.layer(), cu = A('customer');
+S.person(165, 800, cu - 0.2, CU.o({ s: 0.9, w: 7 }));
+S.dashArrow(200, 650, 330, 520, A('reads') - 0.1, 0.5, CU.o({ w: 5, color: mu, head: 16 }));
+CU.text('old', 560, 462, A('old') - 0.1, { align: 'center', size: 48 });
+CU.text('new', 1440, 520, A('board.') + 0.1, { align: 'center', size: 40, color: mu });
+CU.text('?', 150, 480, A('hours.', 30) + 0.7, { align: 'center', size: 72, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-26 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(1170, 210, 560, 420, A('back-office'), { opacity: 0.25 });   // the Saturday hours on the back-office board
+H_(290, 210, 560, 420, A('front', 18), { opacity: 0.25 });   // before updating the front one
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  TM.set(1 - prog(t, A('manager') - 0.4, 0.6));
+  CA.set(1);
+  // the manager walks to the back board, then out
+  const mx = keys(t, [[A('manager') - 0.2, 0], [A('changes') + 0.2, 110], [A('walks'), 110], [A('walks') + 1.4, 900]]);
+  MG1.set(1 - prog(t, A('walks') + 0.6, 0.8), `translate(${mx.toFixed(1)} 0)`);
+  // the back board's Saturday changes: the clock hands turn
+  const a = keys(t, [[A('hours', 0) - 0.1, 0], [A('hours', 0) + 0.8, 150]]);
+  BD.B.clock.turn(t, a, a * 0.6);
+  gB.style.opacity = 0.3 * prog(t, A('Saturday') - 0.2, 0.5);
+  gF.style.opacity = 0.3 * prog(t, A('old') - 0.3, 0.5);
+}});
+</script></body></html>

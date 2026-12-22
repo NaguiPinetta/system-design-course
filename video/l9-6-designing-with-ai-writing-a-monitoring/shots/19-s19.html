@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: now try it yourself. Lab 14: build a dashboard (tiles) and a set of alerts (bells) for the pipeline;
+// play the same three incidents from s17 against it (provider slow, ingestion stopped, tool in a loop); see what
+// you caught (tick), what you missed (cross) and how much noise you made (a bell ringing hard).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu;
+SC.person(150, 860, 0.2, { s: 0.9 });
+WB.text('your turn', 150, 600, A('yourself.') - 0.4, { align: 'center', size: 44, color: mu });
+const lb = A('lab') - 0.2;
+DRAW.title('Lab 14', lb, { size: 72, y: 50, cps: 10 });
+// a dashboard: four tiles
+const db = A('dashboard') - 0.3;
+WB.rect(320, 210, 680, 400, db, 0.6, { w: 7 });
+[[340, 230], [670, 230], [340, 420], [670, 420]].forEach(([x, y], k) => { const t0 = db + 0.4 + k * 0.15;
+  WB.rect(x, y, 310, 170, t0, 0.3, { w: 4, color: mu });
+  if (k === 3) DRAW.gauge(x + 155, y + 130, 80, t0 + 0.2, { w: 4 });
+  else SC.chart(x + 25, y + 25, 260, 120, [[0, 0.3 + k * 0.1], [0.25, 0.5], [0.5, 0.35 + k * 0.1], [0.75, 0.6], [1, 0.45]], t0 + 0.2, { w: 4, dur: 0.4 }); });
+WB.text('dashboard', 660, 625, db + 0.3, { align: 'center', size: 44 });
+// a set of alerts
+const al = A('alerts') - 0.3;
+[0, 1, 2].forEach((k) => SC.bell(1110, 280 + k * 120, 0.8, al + k * 0.15, { w: 5 }));
+WB.text('alerts', 1110, 625, al + 0.3, { align: 'center', size: 44 });
+// for the pipeline: three parts under the dashboard
+const pp = A('pipeline,') - 0.4;
+[0, 1, 2].forEach((k) => { WB.rect(380 + k * 190, 720, 120, 70, pp + k * 0.15, 0.3, { w: 5 });
+  if (k) WB.arrow(380 + k * 190 - 66, 755, 380 + k * 190 - 8, 755, pp + k * 0.15, 0.15, { w: 4, head: 12 }); });
+WB.arrow(620, 712, 620, 690, pp + 0.5, 0.2, { w: 5, head: 14 });
+// the same three incidents, played against it
+const pl = A('play') - 0.3, IY = [250, 420, 590], IX = 1500;
+DRAW.cloud(IX, IY[0], pl, { r: 0.9, w: 5 }); SC.hourglass(IX + 80, IY[0] + 20, 20, pl + 0.2, { w: 4 });
+DRAW.doc(IX - 60, IY[1] - 40, 56, 72, pl + 0.3, { w: 4, lines: 0 }); WB.rect(IX + 20, IY[1] - 28, 56, 56, pl + 0.4, 0.25, { w: 4 });
+[IX + 38, IX + 58].forEach((x, k) => WB.line(x, IY[1] - 14, x, IY[1] + 14, pl + 0.5 + k * 0.05, 0.1, { w: 6 }));
+SC.loop(IX - 20, IY[2], 30, pl + 0.6, { w: 5 }); WB.circle(IX + 60, IY[2], 30, pl + 0.7, 0.3, { w: 4 });
+WB.line(IX + 60, IY[2], IX + 60, IY[2] - 20, pl + 0.9, 0.1, { w: 4 }); WB.line(IX + 60, IY[2], IX + 72, IY[2] - 15, pl + 0.95, 0.1, { w: 4 });
+WB.text('three incidents', 1620, 680, A('incidents') - 0.3, { align: 'center', size: 44 });
+const ag = A('against') - 0.3;
+IY.forEach((y, k) => WB.arrow(IX - 110, y, 1190, 300 + k * 120, ag + k * 0.15, 0.3, { w: 5, head: 16 }));
+// caught, missed, noise
+const cg = A('caught,') - 0.3, ms = A('missed,') - 0.3, nz = A('noise') - 0.3;
+DRAW.tick(940, 800, cg, { w: 8 }); WB.text('caught', 1000, 770, cg + 0.2, { size: 46 });
+DRAW.cross(1280, 800, 22, ms, { w: 8 }); WB.text('missed', 1325, 770, ms + 0.2, { size: 46 });
+SC.bell(1590, 790, 0.7, nz, { w: 5, ring: true, color: 'var(--accent)' });
+WB.text('noise', 1650, 770, nz + 0.3, { size: 46, cls: 'accent' });
+MARK.T = T; const MK = WB.group(), H_ = MARK.hl;
+H_(330, 700, 520, 110, A('pipeline,') + 0.4, { hold: 0.6, opacity: 0.4, parent: MK });
+H_(1380, 200, 300, 450, A('then') + 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+H_(920, 740, 240, 90, cg + 0.3, { hold: 0.5, opacity: 0.3, parent: MK });
+H_(1250, 740, 250, 90, ms + 0.3, { hold: 0.5, opacity: 0.3, parent: MK });
+H_(1540, 740, 230, 100, A('made.') + 0.2, { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

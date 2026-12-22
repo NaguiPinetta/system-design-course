@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: write the "done" mark last. Top: the processed record (document, hash, done) and the rule: all chunks
+// into the index, then the record. Lane 1 (done last): a crash after two chunks leaves no record; the next try
+// writes all chunks again (upserts: same slots) and then the record. Lane 2 (done first): record, one chunk,
+// crash; the next try sees "done" and skips: the document is only half in the index.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu;
+SC.badge('done', 'done mark last', 0.3);
+const TOK = [];   // [group, x, y, tIn, flashes]
+const slots = (x, y, t0, n, sw = 70, sh = 56, gap = 12) => { const c = [];
+  for (let k = 0; k < 3; k++) { const xx = x + k * (sw + gap); WB.rect(xx, y - sh / 2, sw, sh, t0 + k * 0.08, 0.25, { w: 5, color: mu }); c.push([xx + sw / 2, y]); }
+  return c; };
+const put = (c, tIn, sc = 0.8, fl = []) => { const g = SC.chunk(null, sc); TOK.push([g, c[0], c[1], tIn, fl]); return g; };
+const mini = (x, y, t0, o = {}) => { if (o.empty) SC.dashRect(x, y - 45, 130, 90, t0, 0.5, { w: 4, color: mu });
+  else { WB.rect(x, y - 45, 130, 90, t0, 0.35, { w: 6 }); DRAW.tick(x + 44, y + 2, t0 + 0.3, { w: 7 }); } };
+// ---- top: the processed record and the rule
+const kp = A('Keep');
+WB.text('processed record', 1360, 150, A('processed') - 0.2, { align: 'center', size: 48 });
+WB.rect(1080, 220, 560, 200, kp - 0.1, 0.5, { w: 6 });
+DRAW.doc(1120, 250, 100, 140, A('document,', 0) - 0.3, { w: 5 });
+SC.fingerprint(1360, 320, 56, A('hash,') - 0.3, { w: 5 });
+DRAW.tick(1520, 320, A('done.', 10) - 0.2, { w: 9 });
+WB.text('document', 1170, 425, A('document,', 0) - 0.1, { align: 'center', size: 36, color: mu });
+WB.text('hash', 1360, 425, A('hash,') - 0.1, { align: 'center', size: 36, color: mu });
+WB.text('done', 1540, 425, A('done.', 10) - 0.1, { align: 'center', size: 36, color: mu });
+const wo = A('Write', 10);
+const TOP = slots(330, 320, wo - 0.3, 3, 110, 86, 16);
+WB.text('index', 510, 380, wo + 0.1, { align: 'center', size: 40, color: mu });
+const ch = A('chunks');
+TOP.forEach((c, k) => put(c, A('all') + k * 0.35, 1.2));
+WB.arrow(720, 320, 1065, 320, A('in.', 0) - 0.3, 0.4, { w: 6 });
+WB.text('then', 890, 250, A('in.', 0) - 0.1, { align: 'center', size: 44 });
+const RG = SC.glow(1084, 224, 552, 192);
+SC.dashLine(60, 480, 1860, 480, A('If') - 0.4, 0.6, { w: 4, color: mu });
+// ---- lane 1: done last, crash before the record
+const Y1 = 590;
+WB.text('done last', 70, Y1 - 30, A('If') - 0.2, { size: 44 });
+const L1a = slots(300, Y1, A('If'), 3);
+[0, 1].forEach((k) => put(L1a[k], A('the', 27) + k * 0.3));
+SC.bolt(570, Y1, 0.55, A('crashes') - 0.1, { w: 6 });
+mini(630, Y1, A('before') - 0.1, { empty: true });
+const nt = A('next', 0);
+WB.arrow(790, Y1, 920, Y1, nt - 0.2, 0.3, { w: 5 });
+WB.text('next try', 855, Y1 - 88, nt, { align: 'center', size: 40, color: mu });
+const G1 = SC.glow(630, Y1 - 45, 130, 90);
+WB.text('no record', 695, Y1 + 56, A('no') - 0.1, { align: 'center', size: 38, color: mu });
+const L1b = slots(960, Y1, A('does') - 0.3, 3);
+const ag = A('again,');
+put(L1b[0], A('work') - 0.1, 0.8, [A('upserts.') - 0.4]); put(L1b[1], A('work') + 0.25, 0.8, [A('upserts.') - 0.1]); put(L1b[2], ag, 0.8);
+SC.upsertIcon(1295, Y1 + 4, 0.55, A('because') - 0.2, { w: 5 });
+WB.text('upserts', 1295, Y1 + 56, A('upserts.') - 0.1, { align: 'center', size: 38, color: mu });
+mini(1390, Y1, A('safely,') - 0.1);
+WB.text('safe', 1560, Y1 - 30, A('upserts.') + 0.3, { size: 48 });
+SC.dashLine(60, 700, 1860, 700, A('Write', 40) - 0.4, 0.6, { w: 4, color: mu });
+// ---- lane 2: done first
+const Y2 = 800;
+const wf = A('Write', 40);
+WB.text('done first', 70, Y2 - 30, wf - 0.1, { size: 44 });
+mini(300, Y2, A('first,') - 0.3);
+const L2a = slots(470, Y2, A('first,'), 3);
+put(L2a[0], A('first,') + 0.3);
+SC.bolt(740, Y2, 0.55, A('crash,') - 0.1, { w: 6 });
+const nt2 = A('next', 50);
+WB.arrow(790, Y2, 920, Y2, nt2 - 0.2, 0.3, { w: 5 });
+WB.text('next try', 855, Y2 - 78, nt2, { align: 'center', size: 40, color: mu });
+const G2 = SC.glow(300, Y2 - 45, 130, 90);
+WB.text('sees done, skips', 960, Y2 - 36, A('sees', 50) - 0.1, { size: 38 });
+SC.arc(960, Y2 + 26, 1290, Y2 + 26, 40, A('skips') - 0.2, 0.5, { w: 5 });
+const L2b = slots(1330, Y2, A('document', 60) - 0.4, 3);
+put(L2b[0], A('document', 60) - 0.2);
+const hf = A('half');
+WB.circle(1447, Y2, 140, hf - 0.3, 0.5, { w: 6, ry: 52, color: 'var(--accent)' });
+WB.text('half', 1635, Y2 - 34, hf, { size: 56, cls: 'accent' });
+MARK.T = T;
+MARK.hl(1320, Y2 - 50, 260, 100, A('index.') - 0.1, { hold: 1.2 });
+DRAW.cross(1790, Y2, 24, A('index.') + 0.5, { w: 7 });
+// hold fixes (real voice): short tints on what the voice names; MK is the last group so tints sit on top
+const MK = WB.group(); const H = (x, y, w, h, t) => MARK.hl(x, y, w, h, t, { hold: 0.6, parent: MK });
+H(1080, 210, 400, 300, A('with', 10));   // this document, this hash
+H(1070, 210, 580, 220, A('fully', 0));   // fully done: the whole record
+H(310, 230, 420, 290, A('only', 10));   // only after: the index slots
+H(700, 190, 400, 300, A('chunks', 20) - 0.1);   // chunks in, then the record
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  TOK.forEach(([g, x, y, tIn, fl]) => { const p = prog(t, tIn, 0.35, 'outCubic'), f = SC.flash(t, fl, 0.4);
+    SC.place(g, x, y - 40 * (1 - p), p * (1 - 0.7 * f), 1 + 0.25 * f); });
+  RG.style.opacity = 0.28 * SC.flash(t, [A('in.', 0) + 0.1], 0.9);
+  G1.style.opacity = 0.5 * SC.flash(t, [A('no') - 0.1], 1.0);
+  G2.style.opacity = 0.5 * SC.flash(t, [A('“done”', 55) - 0.1], 1.0);
+}});
+</script></body></html>

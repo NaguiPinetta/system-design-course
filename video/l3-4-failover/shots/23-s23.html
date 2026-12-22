@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s23: the metadata store holds things that may exist nowhere else (processing status, access rules,
+// settings), so it needs a hot standby with continuous copying.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(231);
+const T = NARR.words('s23').duration, mu = SC.mu;
+const at = STRIP.before(SC.PIPE); at.llm = -3;
+const S = SC.pipe(at);
+const keep = ['meta'];
+// may exist nowhere else: a ring and a label
+const nw = A('nowhere');
+WB.circle(270, 700, 190, A('exist') - 0.3, 0.7, { ry: 150, w: 6, amp: 4, color: 'var(--accent)' });
+WB.text('only copy', 270, 470, nw, { align: 'center', size: 44, cls: 'accent' });
+// what it holds
+const items = [['processing status', A('Processing')], ['access rules', A('access')], ['settings', A('settings.')]];
+items.forEach(([s, t0], k) => { WB.text('· ' + s, 940, 580 + k * 64, t0 - 0.1, { size: 44 }); });
+// a hot standby with continuous copying
+const hs = A('hot');
+SC.flame(800, 610, 0.55, hs - 0.3, { w: 5 });
+DRAW.db(660, 650, 150, 70, A('standby,') - 0.3, { w: 6 });
+WB.text('hot standby', 660, 774, A('standby,'), { align: 'center', size: 42 });
+WB.arrow(470, 700, 570, 700, A('continuous') - 0.3, 0.4, { w: 6, head: 20 });
+WB.text('copy', 520, 620, A('copying.') - 0.1, { align: 'center', size: 38, color: mu });
+const dots = [0, 1, 2].map(() => SC.dot(WB.group(), 9));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-29 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(880, 540, 700, 260, A('status,', 0), { opacity: 0.28, parent: MK });   // processing status, access rules, settings
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.focus(S, keep, prog(t, 0.3, 0.6));
+  dots.forEach((d, i) => { const p = (((t + i * 0.3) / 0.9) % 1 + 1) % 1;
+    d.setAttribute('cx', 475 + 85 * p); d.setAttribute('cy', 700); d.style.opacity = t > A('continuous') + 0.2 ? 1 : 0; });
+}});
+</script></body></html>

@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: each list is a point on a map (the meaning map, right). A normal map has two directions, this one
+// a thousand and twenty-four. Nearby points mean similar meaning. The list is called a vector: vector databases.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu, M = SC.M;
+const GG = WB.group(), MK = WB.group();
+// a list (the vector strip) becomes a point on the map
+const th = A('Think');
+const V = SC.vec(100, 150, SC.bars(8, 5), th - 0.3, { cw: 40, h: 70, dur: 0.7, dots: true });
+const pnt = A('point');
+const MP = SC.map(M.x, M.y, M.s, { frame: A('map.') - 0.5 });
+const [d0x, d0y] = MP.dot(0);
+WB.path(`M${V.x + V.w + 60} ${V.y + 35} Q ${900} ${120} ${d0x - 24} ${d0y - 14}`, pnt - 0.3, 0.6, { w: 5, color: mu });
+SC.pt(d0x, d0y, pnt + 0.3);
+// a normal map: two directions
+const nm = A('normal');
+const cx = 250, cy = 460, r = 110;
+WB.arrow(cx, cy, cx, cy - r, nm - 0.1, 0.3, { w: 6, head: 18 }); WB.arrow(cx, cy, cx, cy + r, nm + 0.1, 0.3, { w: 6, head: 18 });
+WB.arrow(cx, cy, cx + r, cy, A('two') - 0.2, 0.3, { w: 6, head: 18 }); WB.arrow(cx, cy, cx - r, cy, A('two'), 0.3, { w: 6, head: 18 });
+WB.text('2 directions', cx, 600, A('directions.') - 0.1, { align: 'center', size: 44 });
+// this map: a thousand and twenty-four directions
+const tm = A('This');
+const sx = 690, sy = 460;
+for (let k = 0; k < 28; k++) { const a = (k / 28) * Math.PI * 2 + 0.1, rr = 80 + 40 * ((k * 7) % 5) / 4;
+  WB.line(sx, sy, sx + Math.cos(a) * rr, sy + Math.sin(a) * rr, tm + 0.2 + k * 0.05, 0.15, { w: 4 }); }
+WB.text('1,024 directions', sx, 600, A('thousand') - 0.1, { align: 'center', size: 44 });
+const qm = WB.text('?', sx + 150, 330, A('nobody') - 0.1, { size: 96, color: 'var(--accent)' });
+// the rule: nearby points mean similar meaning (the twenty dots, then a ring round one clump)
+const bu = A('But');
+SC.map(M.x, M.y, M.s, { dots: SC.DOTS.map((_, i) => (i === 0 ? null : bu - 0.2 + i * 0.07)) });
+const nb = A('Nearby');
+const [ax, ay] = MP.centre(0);
+WB.circle(ax, ay, MP.rad(0) + 18, nb - 0.1, 0.6, { w: 6, color: 'var(--accent)' });
+WB.text('nearby', ax, ay + MP.rad(0) + 30, nb + 0.2, { align: 'center', size: 44 });
+WB.text('= similar meaning', ax + 70, ay + MP.rad(0) + 84, A('similar') - 0.1, { align: 'center', size: 44 });
+// each list is called a vector: vector databases
+const ve = A('vector,');
+WB.text('a vector', V.x + V.w / 2, V.y + V.h + 20, ve - 0.1, { align: 'center', size: 48 });
+const tk = A('talk');
+DRAW.db(250, 700, 200, 100, tk - 0.3, { w: 6 });
+WB.text('vector database', 400, 720, A('databases.') - 0.5, { size: 52 });
+MARK.T = T;
+MARK.hl(ax - 130, ay + MP.rad(0) + 70, 400, 70, A('similar') + 0.3, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(ax - MP.rad(0) - 20, ay - MP.rad(0) - 20, 2 * MP.rad(0) + 40, 2 * MP.rad(0) + 40, A('meaning.') + 0.5, { hold: 0.6, opacity: 0.3, parent: MK });
+const gv = SC.glow(V.x - 8, V.y - 8, V.w + 16, V.h + 16, GG);
+MARK.hl(140, 650, 640, 210, A('databases.') + 0.6, { hold: 1.2, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  gv.style.opacity = 0.3 * prog(t, A('Each', SC.idx('s03', 'Each list is called')) - 0.1, 0.4) * (1 - prog(t, A('vector,') + 1.4, 0.5));
+}});
+</script></body></html>

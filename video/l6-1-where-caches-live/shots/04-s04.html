@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: three words, three columns. Hit: the card is in the cache, the answer comes straight back. Miss: no
+// card, the slow walk to the shelves, then a copy is kept. Hit rate: a hundred requests as a grid, forty of them hits.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+// ---- three columns
+const tw = A('Three');
+WB.line(650, 90, 650, 820, tw - 0.4, 0.6, { w: 4, color: mu });
+WB.line(1275, 90, 1275, 820, tw - 0.1, 0.6, { w: 4, color: mu });
+[330, 962, 1590].forEach((x, k) => WB.line(x - 110, 186, x + 110, 186, tw + 0.3 + k * 0.25, 0.3, { w: 5, color: mu }));
+// the cache in the first two columns
+const ec = A('every');
+const HIT = { px: 140, sx: 330, sy: 400 }, MIS = { px: 730, sx: 900, sy: 400 };
+SC.stack(HIT.sx, HIT.sy, ec - 0.1, { w: 5 });
+SC.stack(MIS.sx, MIS.sy, ec + 0.2, { w: 5 });
+// ---- hit
+const hi = A('hit');
+WB.text('hit', 330, 100, hi - 0.1, { align: 'center', size: 64 });
+SC.person(HIT.px, 620, hi, { s: 0.8 });
+WB.arrow(190, 440, 316, 440, A('answer') - 0.2, 0.3, { w: 5, head: 16 });
+SC.tick(380, 520, A('desk,') - 0.1, { w: 7 });
+const ao = A('once.');
+WB.arrow(316, 520, 190, 520, A('back') - 0.3, 0.25, { w: 5, head: 16 });
+SC.bolt(250, 640, 0.5, A('at') - 0.1, { w: 5 });
+WB.text('at once', 400, 610, A('at') + 0.1, { align: 'center', size: 44 });
+const hitChip = SC.chip(WB.group(), 0.8);
+// ---- miss
+const mi = A('miss');
+WB.text('miss', 962, 100, mi - 0.1, { align: 'center', size: 64 });
+SC.person(MIS.px, 620, mi, { s: 0.8 });
+WB.arrow(780, 440, 886, 440, mi + 0.3, 0.3, { w: 5, head: 16 });
+SC.cross(1090, 360, 26, A("isn't,") - 0.2, { w: 8, color: 'var(--accent)' });
+const sw = A('slow');
+WB.seed(44); const bks = SC.shelves(1110, 560, 130, 200, sw - 0.6, { w: 5, rows: 3, sp: 0.5, seed: 9 }); WB.seed(45);
+SC.arc(980, 500, 1120, 560, 40, sw - 0.3, 0.5, { dash: true, w: 4, color: mu });
+const sand = SC.hourglass(1000, 670, 40, sw, { w: 5 });
+const kc = A('keep');
+const missChip = SC.chip(WB.group(), 0.8);
+WB.text('keep a copy', 962, 780, A('copy') - 0.2, { align: 'center', size: 44 });
+// ---- hit rate: a hundred requests, forty hits
+const hr = A('rate');
+WB.text('hit rate', 1590, 100, A('hit', 40) - 0.1, { align: 'center', size: 64 });
+const GX = 1410, GY = 230, C = 36;
+const rq = A('requests');
+for (let k = 0; k <= 10; k++) WB.line(GX, GY + k * C, GX + 10 * C, GY + k * C, rq - 0.5 + k * 0.05, 0.25, { w: 3, color: mu, amp: 0.5 });
+for (let k = 0; k <= 10; k++) WB.line(GX + k * C, GY, GX + k * C, GY + 10 * C, rq + 0.1 + k * 0.05, 0.25, { w: 3, color: mu, amp: 0.5 });
+const hs = A('hits.');
+const rows = [0, 1, 2, 3].map((r) => WB.fill(GX + 2, GY + r * C + 2, 10 * C - 4, C - 4, hs - 0.2 + r * 0.25, 0.4, 'var(--tint)', { opacity: 0.6 }));
+const fo = A('Forty');
+WB.text('40 out of 100', 1590, 620, fo, { align: 'center', size: 48 });
+WB.text('40%', 1590, 700, A('forty', 55) - 0.1, { align: 'center', size: 80, cls: 'accent' });
+H_(GX - 10, GY - 10, 10 * C + 20, 4 * C + 20, fo + 0.2, { hold: 1.2, parent: MK });
+H_(1480, 690, 220, 110, A('rate.', 60) + 0.3, { hold: 1.0, parent: MK });
+// hold-fix: tints through quiet stretches of the real voice
+H_(800, 730, 330, 90, A('keep', 34) - 0.2, { hold: 0.5, parent: MK });
+H_(820, 330, 260, 200, A('next', 38), { hold: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // hit: a card comes straight back
+  const p = prog(t, A('back') - 0.1, 0.7, 'inOutCubic');
+  if (p > 0 && p < 1) SC.place(hitChip, 380 - 200 * p, 470 + 40 * Math.sin(Math.PI * p)); else hitChip.style.opacity = 0;
+  // miss: the slow walk, then a copy dropped into the cache
+  sand(t, prog(t, sw, 3, 'linear'));
+  const q = prog(t, kc - 0.3, 1.2, 'inOutCubic');
+  if (q > 0 && q < 1) { const [x, y] = SC.arcAt(1175, 560, 970, 440, -160, q); SC.place(missChip, x, y); } else missChip.style.opacity = 0;
+}});
+</script></body></html>

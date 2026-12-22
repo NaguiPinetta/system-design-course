@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: a trick. The assistant plays the failure (a bolt in its bubble), not the fix (a crossed wrench). The
+// story: a timeline of ten minutes after the provider (cloud) starts timing out (stopwatch). Along it every call
+// (dots), every retry (retry arrows piling up in stacks), what each person sees ("?" over three people). Then the
+// stacked retries and an empty breaker (switch with an empty dashed plan box) fall apart.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = N.mu;
+DRAW.title('a trick', 0.2, { size: 60, y: 46, cps: 14 });
+S9.bot(200, 330, 1.3, 0.5, { w: 6 });
+S9.bubble(330, 190, 400, 190, A('play') - 0.4, { w: 5, left: true });
+S9.bolt(450, 285, 1.1, A('failure,') - 0.2, { w: 8, color: 'var(--accent)' });
+M.wrench(570, 340, 1.2, A('not') - 0.2, { w: 7, color: mu });
+DRAW.cross(615, 290, 46, A('fix.') - 0.1, { w: 8 });
+WB.text('the failure', 450, 392, A('failure,') + 0.1, { align: 'center', size: 40 });
+// the provider starts timing out
+DRAW.cloud(1600, 290, A('model') - 0.3, { r: 2.0, w: 7 });
+WB.text('provider', 1600, 352, A('provider') - 0.1, { align: 'center', size: 42 });
+M.stopwatch(1780, 280, 1.0, A('timing') - 0.3, { w: 6 });
+// the timeline: ten minutes
+const tl = A('Walk') - 0.2;
+WB.arrow(320, 780, 1820, 780, tl, 0.7, { w: 6, head: 22 });
+for (let k = 0; k < 10; k++) WB.line(400 + k * 140, 764, 400 + k * 140, 796, tl + 0.3 + k * 0.05, 0.08, { w: 4, color: mu });
+WB.text('ten minutes', 1070, 800, A('minutes') - 0.1, { align: 'center', size: 42 });
+// every call, every retry, what each person sees
+const DG = WB.group(), ec = A('call,') - 0.4;
+for (let k = 0; k < 10; k++) WB.circle(440 + k * 110, 710, 9, ec + k * 0.07, 0.12, { w: 8, parent: DG });
+const er = A('retry,') - 0.4, LPS = [];
+[1, 2, 2, 3, 3, 3].forEach((n, c) => { for (let j = 0; j < n; j++) { const g = WB.group(), x = 470 + c * 180, y = 620 - j * 60;
+  N.retry(x, y, 24, er + c * 0.12 + j * 0.1, { w: 5, dur: 0.25, parent: g }); LPS.push({ g, x, y, k: LPS.length }); } });
+const ps = A('each') - 0.3;
+[1560, 1670, 1780].forEach((x, k) => { DRAW.person(x, 700, ps + k * 0.15, { s: 0.55, w: 5 }); WB.text('?', x, 520, A('sees.') - 0.2 + k * 0.1, { align: 'center', size: 52 }); });
+// an empty breaker
+const eb = A('empty') - 0.3, BG = WB.group();
+WB.rect(860, 330, 220, 130, eb, 0.35, { w: 6, parent: BG });
+const S = N.sw(970, 405, 110, eb + 0.2, { stub: 0, parent: BG, a: -38 });
+S9.dashRect(1120, 350, 170, 90, A('breakers') - 0.1, 0.4, { w: 4, color: mu, parent: BG });
+WB.arrow(1084, 395, 1114, 395, A('breakers'), 0.1, { w: 4, head: 10, color: mu, parent: BG });
+MARK.T = T; const MK = WB.group();
+MARK.hl(330, 190, 400, 190, A('fix.') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(330, 690, 1500, 120, A('out.') + 0.2, { hold: 0.4, opacity: 0.25, parent: MK });
+MARK.hl(1500, 490, 340, 230, A('sees.') + 0.4, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(330, 300, 1300, 500, A('story.') + 0.2, { hold: 0.6, opacity: 0.1, parent: MK });
+// pacing tints (short marks where only thin strokes move)
+MARK.hl(60, 30, 700, 400, 1.0, { hold: 0.4, opacity: 0.23, parent: MK });
+MARK.hl(420, 440, 1100, 220, 15.2, { hold: 0.4, opacity: 0.27, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const f = A('fall') - 0.2;
+  LPS.forEach(({ g, x, y, k }) => { const p = prog(t, f + (k % 6) * 0.06, 0.8, 'inCubic');
+    g.setAttribute('transform', `translate(0 ${(p * (720 - y) * 0.9 + p * 40).toFixed(1)}) rotate(${(p * (k % 2 ? 70 : -60)).toFixed(1)} ${x} ${y})`);
+    g.style.opacity = 1 - 0.65 * p; });
+  const q = prog(t, A('apart') - 0.1, 0.8, 'inCubic');
+  BG.setAttribute('transform', `translate(0 ${(q * 120).toFixed(1)}) rotate(${(q * 14).toFixed(1)} 1075 395)`); BG.style.opacity = 1 - 0.6 * q;
+}});
+</script></body></html>

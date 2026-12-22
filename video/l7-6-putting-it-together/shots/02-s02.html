@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (step one), the start of the document path, drawn large: the detector in the middle; the wiki page
+// (holiday policy) is edited and a bell rings; the nightly scan finds the fingerprint no longer matches; either
+// way the detector puts a message (envelope) in the job queue on the right.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu;
+SC.step('one', 'a change is detected', 0.3);
+// the detector
+const tc = A('change') - 0.2;
+DRAW.box(700, 400, 380, 170, 'detector', tc, { w: 7, size: 58 });
+// the wiki page, edited; a bell rings; an arrow to the detector
+const wk = A('wiki') - 0.3;
+DRAW.doc(150, 220, 150, 190, wk, { w: 6 });
+WB.text('wiki', 225, 168, wk + 0.2, { align: 'center', size: 40, color: mu });
+WB.text('holiday policy', 225, 424, A('holiday') - 0.1, { align: 'center', size: 40 });
+const BELL = WB.group();
+SC.bell(450, 250, 1.1, A('notification') - 0.3, { parent: BELL, w: 6 });
+WB.arrow(330, 330, 688, 446, A('notification') + 0.2, 0.4, { w: 6, head: 20 });
+SC.pencil(262, 352, 150, A('edited.') - 0.4, { w: 5, color: 'var(--accent)' });
+// the nightly scan: two fingerprints that no longer match; an arrow to the detector
+const ns = A('nightly') - 0.3;
+SC.moon(180, 690, 50, ns, { w: 6 });
+SC.lens(300, 670, 42, ns + 0.3, { w: 6 });
+WB.text('nightly scan', 240, 770, ns + 0.4, { align: 'center', size: 40, color: mu });
+WB.arrow(390, 640, 688, 540, ns + 0.7, 0.4, { w: 6, head: 20 });
+const fp = A('fingerprint') - 0.2;
+SC.fingerprint(500, 760, 46, fp, { w: 5 });
+SC.fingerprint(720, 760, 46, fp + 0.4, { w: 5 });
+const ne = WB.text('≠', 610, 700, A('matches.') - 0.3, { align: 'center', size: 80, dur: 0.2 });
+WB.text('stored', 500, 818, fp + 0.2, { align: 'center', size: 36, color: mu });
+WB.text('now', 720, 818, fp + 0.6, { align: 'center', size: 36, color: mu });
+// the job queue
+const tq = A('puts') - 0.3;
+SC.queue(1240, 420, 580, 130, 5, tq, { w: 7 });
+WB.text('job queue', 1530, 330, A('job') - 0.2, { align: 'center', size: 52 });
+WB.arrow(1092, 485, 1228, 485, tq + 0.3, 0.3, { w: 6, head: 20 });
+// pointers: either way (both sources), the detector, the queue
+MARK.T = T;
+MARK.hl(90, 150, 560, 720, A('Either') - 0.1, { hold: 0.6, opacity: 0.2 });
+MARK.hl(700, 400, 380, 170, A('detector') - 0.1, { hold: 1.4, opacity: 0.45 });
+MARK.hl(1240, 420, 580, 130, A('queue.') + 0.4, { hold: 0.9, opacity: 0.45 });
+const m = SC.msg(null, 1.6), tm = A('message') - 0.4, QX = 1240 + 580 - 58;
+const MK = WB.group();
+// hold fix: the edited wiki page, then the pencil (the pause after 'edited.')
+MARK.hl(140, 150, 400, 300, A('holiday') - 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(150, 220, 300, 240, A('edited.') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const na = A('notification');
+  const rg = Math.sin((t - na) * 22) * 14 * (prog(t, na - 0.1, 0.2) - prog(t, na + 1.1, 0.3));
+  BELL.setAttribute('transform', `rotate(${rg.toFixed(1)} 450 210)`);
+  ne.style.marginTop = (-Math.sin(Math.PI * prog(t, A('matches.'), 0.5, 'linear')) * 14).toFixed(1) + 'px';
+  const q = prog(t, tm, 1.6, 'inOutCubic');
+  SC.place(m, 1080 + (QX - 1080) * q, 485 - Math.sin(Math.PI * q) * 60, prog(t, tm - 0.2, 0.25));
+}});
+</script></body></html>

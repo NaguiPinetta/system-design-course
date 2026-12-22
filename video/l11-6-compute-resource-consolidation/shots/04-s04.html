@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the lesson's name. Six small compute units, one job each; on "consolidation" the units fade and
+// their jobs fly into one shared unit (the board the lesson keeps using).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(401);
+const T = NARR.words('s04').duration, mu = 'var(--muted)';
+const F = SC.fader();
+const co = A('consolidation.'), out = co - 0.2;
+// six small units, one job each
+const UP = [[240, 300], [820, 300], [1400, 300], [240, 590], [820, 590], [1400, 590]], UW = 280, UH = 190;
+const U = F.group(out, 0, 0.5);
+const chips = UP.map(([x, y], i) => { const t0 = 0.4 + i * 0.12;
+  L6.unit(x, y, UW, UH, t0, U.o({ d: 0.6 }));
+  const C = F.group();
+  L6.job(0, 0, 200, 76, null, t0 + 0.3, C.o({ d: 0.6 }));
+  C.text('job', 100, 10, t0 + 0.45, { align: 'center', size: 38, dur: 0.2 });
+  return { C, x0: x + 40, y0: y + 72 }; });
+// the name
+WB.text('compute resource consolidation', 960, 92, A('Compute') - 0.1, { align: 'center', size: 74, cps: 26 });
+WB.line(560, 210, 1360, 210, co + 0.5, 0.5, { w: 6, color: mu });
+// one shared unit
+L6.unit(560, 300, 800, 520, co - 0.1, { w: 8, fill: 0.12 });
+const dest = (i) => [610 + (i % 3) * 250, 430 + Math.floor(i / 3) * 210];
+MARK.T = T; const MK = WB.group();
+MARK.hl(560, 300, 800, 520, co + 1.3, { hold: 0.3, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  chips.forEach(({ C, x0, y0 }, i) => { const [x1, y1] = dest(i), p = prog(t, co + 0.15 + i * 0.1, 0.8, 'inOutCubic');
+    SC.shift(C, x0 + (x1 - x0) * p, y0 + (y1 - y0) * p - 60 * Math.sin(Math.PI * p)); });
+}});
+</script></body></html>

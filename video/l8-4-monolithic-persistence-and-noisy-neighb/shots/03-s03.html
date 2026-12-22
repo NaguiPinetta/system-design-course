@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: two problems in the story. Left: one room holding every use (shower, toothbrush, tub). Right: inside the
+// room one person takes so much (a big figure, a tint spreading) that the others wait (hourglass).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu;
+DRAW.title('two problems', 0.2, { size: 64, y: 50 });
+// ---- left: everything in one room
+const ev = A('Everything');
+WB.rect(140, 260, 700, 440, A('hide') - 0.1, 0.6, { w: 7 });
+SC.shower(230, 260, ev + 0.2, { w: 6 });
+const drops = SC.shower(230, 260, 99, { w: 6 });   // water only (strokes start at 99 = never drawn)
+SC.toothbrush(470, 560, A('happens') + 0.1, { w: 6 });
+SC.tub(560, 560, 230, A('one', 9) + 0.1, { w: 6 });
+WB.text('everything, one room', 490, 730, A('whatever') - 0.2, { align: 'center', size: 46 });
+// ---- right: one person takes so much
+const ins = A('inside');
+WB.rect(1080, 260, 700, 440, A('story.') - 0.2, 0.6, { w: 7 });
+const big = A('person');
+const fillG = WB.group(), spread = SC.glow(1086, 266, 10, 428, fillG, 4);
+SC.person(1260, 690, A('one', 18) - 0.1, { s: 2.2, w: 8 });
+[1620, 1680, 1740].forEach((x, k) => SC.person(x, 690, A('everyone') - 0.2 + k * 0.15, { s: 0.6 }));
+const wt = A('waits.');
+const sand = SC.hourglass(1680, 470, 40, wt - 0.4, { w: 6, color: 'var(--accent)' });
+WB.text('one takes so much', 1430, 730, A('take') - 0.1, { align: 'center', size: 46 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(150, 270, 680, 420, A('whatever') + 0.1, { hold: 1.0, parent: MK, opacity: 0.25 });
+MARK.hl(1090, 270, 680, 420, ins - 0.1, { hold: 0.9, parent: MK, opacity: 0.25 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  drops(t, t > ev + 0.7);
+  // the big one's share spreads across the room
+  const f = prog(t, A('take') - 0.2, 2.0, 'inOutCubic');
+  spread.setAttribute('width', (10 + 470 * f).toFixed(1)); spread.style.opacity = 0.35 * prog(t, A('take') - 0.2, 0.3);
+  sand(t, prog(t, wt, T - wt, 'linear'));
+}});
+</script></body></html>

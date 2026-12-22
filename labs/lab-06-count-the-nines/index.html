@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 6 · Count the nines</title>
+<style>
+  :root {
+    --paper: #f5f5f5; --panel: #ffffff; --ink: #2d3142; --muted: #4f5d75; --soft: #8b93a7;
+    --rule: rgba(45,49,66,0.14); --accent: #eb6c36; --accent-tint: rgba(235,108,54,0.10);
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); }
+  body { font-family: var(--sans); color: var(--ink); }
+  header { padding: 20px 24px 12px; border-bottom: 1px solid var(--rule); }
+  .eyebrow { font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 900px; line-height: 1.45; }
+  main { padding: 16px 24px 32px; display: grid; gap: 18px; max-width: 1100px; }
+  .group { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+  h2 { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  label.inline { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
+  label.inline select { flex: 1 1 auto; max-width: 100%; min-width: 0; }
+  select, input { font: 500 13px var(--mono); color: var(--ink); background: var(--paper); border: 1px solid var(--rule);
+                  border-radius: 6px; padding: 6px 8px; min-width: 0; }
+  input.name { font-family: var(--sans); width: 100%; }
+  input[type=number] { width: 100%; }
+  select:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { font: 500 13px var(--sans); color: var(--ink); background: var(--paper); border: 1px solid var(--rule);
+           border-radius: 8px; padding: 7px 12px; cursor: pointer; touch-action: manipulation; }
+  button:hover { border-color: var(--muted); }
+  .steps { display: grid; gap: 6px; }
+  .step { display: grid; grid-template-columns: 24px minmax(0,1fr) 104px 78px 112px 34px; gap: 8px; align-items: center;
+          border: 1px solid var(--rule); border-radius: 8px; padding: 6px 8px; background: var(--paper); }
+  .step.weak { border-color: var(--accent); background: var(--accent-tint); }
+  .step .idx { font: 600 12px var(--mono); color: var(--muted); }
+  .step .eff { font: 600 12px var(--mono); text-align: right; }
+  .step .eff small { display: block; font: 400 10px var(--mono); color: var(--muted); }
+  .step .rm { padding: 4px 0; width: 34px; }
+  .cap { display: grid; grid-template-columns: 24px minmax(0,1fr) 104px 78px 112px 34px; gap: 8px; padding: 0 8px;
+         font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .cap span:nth-child(5) { text-align: right; }
+  .result { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-top: 4px; }
+  .stat { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; background: var(--paper); min-width: 0; }
+  .stat .k { font: 500 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { font: 600 18px var(--mono); margin-top: 2px; overflow-wrap: anywhere; }
+  .stat.main .v { color: var(--accent); font-size: 22px; }
+  .verdict { font-size: 14px; line-height: 1.5; margin-top: 10px; }
+  .verdict b.miss { color: var(--accent); }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+  .meter { position: relative; height: 14px; border-radius: 7px; background: var(--paper); border: 1px solid var(--rule); margin-top: 12px; overflow: hidden; }
+  .meter span { position: absolute; top: 0; bottom: 0; left: 0; background: var(--accent); }
+  table { border-collapse: collapse; font-size: 13px; width: 100%; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--rule); }
+  th { font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  td.num { font-family: var(--mono); }
+  tr.on td { background: var(--accent-tint); }
+  @media (max-width: 680px) {
+    header { padding: 16px 16px 10px; }
+    main { padding: 12px 16px 24px; }
+    .group { padding: 12px; }
+    .cap { display: none; }
+    .step { grid-template-columns: 20px minmax(0,1fr) 34px; grid-template-areas: "i n r" "a a a"; row-gap: 6px; }
+    .step .idx { grid-area: i; } .step .nm { grid-area: n; } .step .rm { grid-area: r; }
+    .step .more { grid-area: a; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr); gap: 8px; align-items: center; }
+    .step .more label { display: grid; gap: 2px; font: 600 9px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .result { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    th, td { padding: 5px 4px; font-size: 12px; }
+  }
+  @media (min-width: 681px) {
+    .step .more { display: contents; }
+    .step .more label span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Lab 6 · Module 3 · Calculator</div>
+  <h1>Count the nines</h1>
+  <p>Build a request path one step at a time. Steps in the list are in sequence: every one must work, so their availabilities multiply. A step with two or more copies has independent copies in parallel: it fails only if all copies fail, 1 − (1 − A)ⁿ. All preset numbers are examples, not any provider's promise.</p>
+</header>
+<main>
+  <section class="group" aria-label="Path">
+    <h2>The path</h2>
+    <div class="bar">
+      <label class="inline" for="preset">Preset
+        <select id="preset">
+          <option value="question">Our question path (example)</option>
+          <option value="fallback">Question path with a model fallback (example)</option>
+          <option value="document">Our document path (example)</option>
+          <option value="ten">Ten parts at three nines</option>
+          <option value="custom">Custom (keep my rows)</option>
+        </select>
+      </label>
+      <button id="add" type="button">Add a step</button>
+    </div>
+    <div class="cap" aria-hidden="true"><span>#</span><span>Step</span><span>Each copy %</span><span>Copies</span><span>Step gives</span><span></span></div>
+    <div class="steps" id="steps"></div>
+    <p class="hint">Orange outline: the weakest link, the step with the lowest availability after its copies are counted. Availability is entered as a percentage between 50 and 99.9999.</p>
+  </section>
+
+  <section class="group" aria-label="Result">
+    <h2>Combined</h2>
+    <div class="result">
+      <div class="stat main"><div class="k">Availability</div><div class="v" id="aAll"></div></div>
+      <div class="stat"><div class="k">Down per year</div><div class="v" id="dY"></div></div>
+      <div class="stat"><div class="k">Per month</div><div class="v" id="dM"></div></div>
+      <div class="stat"><div class="k">Per week</div><div class="v" id="dW"></div></div>
+    </div>
+    <div class="meter" aria-hidden="true"><span id="meter"></span></div>
+    <p class="hint">The bar shows the yearly downtime against 3.65 days (two nines). A month is one twelfth of a year (730 hours).</p>
+    <div class="bar" style="margin-top:12px">
+      <label class="inline" for="target">Target
+        <select id="target">
+          <option value="99">99%</option>
+          <option value="99.5">99.5%</option>
+          <option value="99.9" selected>99.9%</option>
+          <option value="99.95">99.95%</option>
+          <option value="99.99">99.99%</option>
+        </select>
+      </label>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </section>
+
+  <section class="group" aria-label="Nines reference">
+    <h2>The nines</h2>
+    <table>
+      <thead><tr><th>Availability</th><th>Per year</th><th>Per month</th><th>Per week</th></tr></thead>
+      <tbody id="nines"></tbody>
+    </table>
+    <p class="hint">The highlighted row is the highest level your path still reaches.</p>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var HY = 8760, HM = 730, HW = 168;
+  var PRESETS = {
+    question: [['Chat service', 99.9, 1], ['Permission check', 99.95, 1], ['Search index', 99.9, 1], ['Model service', 99.5, 1]],
+    fallback: [['Chat service', 99.9, 1], ['Permission check', 99.95, 1], ['Search index', 99.9, 1], ['Model service', 99.5, 2]],
+    document: [['Source connector', 99.5, 1], ['Ingestion worker', 99.5, 2], ['Embedding service', 99.5, 1], ['Index write', 99.9, 1], ['Metadata store', 99.95, 1]],
+    ten: (function () { var a = []; for (var i = 1; i <= 10; i++) a.push(['Part ' + i, 99.9, 1]); return a; })()
+  };
+  var rows = [];
+
+  function stepA(r) { var a = r.a / 100; return 1 - Math.pow(1 - a, r.n); }
+  function pct(x) {
+    var p = x * 100;
+    if (p >= 99.99) { var s = p.toFixed(6).replace(/0+$/, ''); return s.replace(/\.$/, '') + '%'; }
+    return p.toFixed(2) + '%';
+  }
+  function dur(h, short) {
+    if (h >= 24 && short) return h.toFixed(1) + ' hours';
+    if (h >= 24) return h.toFixed(1) + ' hours (' + (h / 24).toFixed(2) + ' days)';
+    if (h >= 1) return h.toFixed(1) + ' hours';
+    var m = h * 60;
+    if (m >= 1) return m.toFixed(1) + ' min';
+    return (m * 60).toFixed(m * 60 >= 10 ? 0 : 1) + ' s';
+  }
+
+  function load(name) {
+    rows = PRESETS[name].map(function (p) { return { name: p[0], a: p[1], n: p[2] }; });
+    build();
+  }
+
+  function build() {
+    var box = $('steps'); box.textContent = '';
+    rows.forEach(function (r, i) {
+      var d = document.createElement('div'); d.className = 'step'; d.dataset.i = i;
+      d.innerHTML = '<span class="idx"></span><input class="name nm" type="text" aria-label="Step name">' +
+        '<span class="more"><label><span>Each copy %</span><input class="av" type="number" min="50" max="99.9999" step="0.01" inputmode="decimal" aria-label="Availability of each copy, percent"></label>' +
+        '<label><span>Copies</span><select class="cp" aria-label="Number of parallel copies"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>' +
+        '<span class="eff"></span></span><button class="rm" type="button" aria-label="Remove step">✕</button>';
+      d.querySelector('.idx').textContent = i + 1;
+      d.querySelector('.nm').value = r.name;
+      d.querySelector('.av').value = r.a;
+      d.querySelector('.cp').value = String(r.n);
+      box.appendChild(d);
+    });
+    calc();
+  }
+
+  function custom() { $('preset').value = 'custom'; }
+
+  $('steps').addEventListener('input', function (e) {
+    var d = e.target.closest('.step'); if (!d) return; var r = rows[+d.dataset.i];
+    if (e.target.classList.contains('nm')) { r.name = e.target.value; }
+    if (e.target.classList.contains('av')) {
+      var v = parseFloat(e.target.value);
+      if (isNaN(v)) return;
+      r.a = Math.min(99.9999, Math.max(50, v));
+    }
+    custom(); calc();
+  });
+  $('steps').addEventListener('change', function (e) {
+    var d = e.target.closest('.step'); if (!d) return; var r = rows[+d.dataset.i];
+    if (e.target.classList.contains('cp')) r.n = parseInt(e.target.value, 10);
+    if (e.target.classList.contains('av')) e.target.value = r.a;
+    custom(); calc();
+  });
+  $('steps').addEventListener('click', function (e) {
+    if (!e.target.classList.contains('rm')) return;
+    var d = e.target.closest('.step'); rows.splice(+d.dataset.i, 1); custom(); build();
+  });
+  $('add').addEventListener('click', function () {
+    if (rows.length >= 15) return;
+    rows.push({ name: 'New step', a: 99.9, n: 1 }); custom(); build();
+  });
+  $('preset').addEventListener('change', function () { if (this.value !== 'custom') load(this.value); });
+  $('target').addEventListener('change', calc);
+
+  function calc() {
+    var total = 1, weakest = -1, wv = 2;
+    var els = document.querySelectorAll('.step');
+    rows.forEach(function (r, i) {
+      var s = stepA(r); total *= s;
+      if (s < wv) { wv = s; weakest = i; }
+      var eff = els[i].querySelector('.eff');
+      eff.textContent = pct(s);
+      var sm = document.createElement('small'); sm.textContent = 'alone: ' + dur((1 - s) * HY, true) + '/yr';
+      eff.appendChild(sm);
+    });
+    els.forEach(function (el, i) { el.className = 'step' + (i === weakest && rows.length > 1 ? ' weak' : ''); });
+    var down = 1 - total;
+    if (!rows.length) { total = 1; down = 0; }
+    $('aAll').textContent = rows.length ? pct(total) : '–';
+    $('dY').textContent = rows.length ? dur(down * HY) : '–';
+    $('dM').textContent = rows.length ? dur(down * HM) : '–';
+    $('dW').textContent = rows.length ? dur(down * HW) : '–';
+    $('meter').style.width = Math.min(100, down * HY / 87.6 * 100) + '%';
+    var tgt = parseFloat($('target').value) / 100, v = $('verdict');
+    v.textContent = '';
+    if (!rows.length) { v.textContent = 'Add a step to start.'; }
+    else {
+      var b = document.createElement('b'); var met = total >= tgt - 1e-12;
+      b.textContent = met ? 'Meets the target.' : 'Misses the target.'; if (!met) b.className = 'miss';
+      v.appendChild(b);
+      var txt = ' The target allows ' + dur((1 - tgt) * HY) + ' of downtime a year; this path allows ' + dur(down * HY) + '.';
+      if (rows.length > 1) txt += ' The weakest link is step ' + (weakest + 1) + ' (' + (rows[weakest].name || 'unnamed') + ') at ' + pct(wv) +
+        (rows[weakest].n === 1 ? ': a second independent copy would raise it to ' + pct(1 - Math.pow(1 - rows[weakest].a / 100, 2)) + '.' : '.');
+      v.appendChild(document.createTextNode(txt));
+    }
+    var tb = $('nines'); tb.textContent = '';
+    var levels = [0.99, 0.999, 0.9995, 0.9999, 0.99999], best = -1;
+    levels.forEach(function (l, i) { if (rows.length && total >= l - 1e-12) best = i; });
+    levels.forEach(function (l, i) {
+      var tr = document.createElement('tr'); if (i === best) tr.className = 'on';
+      [pct(l), dur((1 - l) * HY), dur((1 - l) * HM), dur((1 - l) * HW)].forEach(function (c, ci) {
+        var td = document.createElement('td'); if (ci) td.className = 'num'; td.textContent = c; tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    window.__lab6 = { total: total, downYearHours: down * HY, weakest: weakest, rows: JSON.parse(JSON.stringify(rows)) };
+  }
+
+  load('question');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: the fix. (A) One worker sends many calls to the outside service at once (five arcs, five requests in
+// flight) and picks each reply up as it comes back (ticks). (B) Off the request path: a person's request is accepted,
+// the work drops into a queue for later (Lesson 8.1). (C) A timeout: a call gets stuck, the timer runs out, the
+// call is cut and the worker goes back to serving requests.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(109);
+const T = NARR.words('s09').duration, mu = SC.mu;
+const F = SC.fader();
+DRAW.title('the fix', 0.15);
+const PH = F.group(A('Where') - 0.5);
+PH.text('asynchronous calls', 960, 150, A('asynchronous') - 0.1, { align: 'center', size: 50, color: mu });
+// ---- A: many calls in flight
+const PA = F.group(A('Where') - 0.5);
+DRAW.box(150, 320, 380, 420, null, 1.0, PA.o({ w: 7 }));
+PA.text('service', 340, 260, 1.3, { align: 'center', size: 44 });
+SC.worker(330, 650, A('worker') - 0.5, { s: 1.2, parent: PA.g });
+DRAW.cloud(1570, 520, A('slow') - 0.3, PA.o({ r: 2.4, w: 7 }));
+PA.text('outside service', 1570, 610, A('slow') + 0.1, { align: 'center', size: 44 });
+const mn = A('many');
+const BEND = [-220, -110, 0, 110, 220], FROM = [560, 520], TO = [1420, 520];
+BEND.forEach((b, k) => SC.arc(...FROM, ...TO, b, mn - 0.3 + k * 0.15, 0.6, PA.o({ w: 4, color: mu, hl: 14 })));
+const CALLS = BEND.map(() => SC.token(PA.g, 1.4));
+const pk = A('picks');
+BEND.forEach((b, k) => DRAW.tick(440, 370 + k * 62, pk + 0.5 + k * 0.55, PA.o({ w: 6 })));
+// ---- B: off the request path
+const wh = A('Where'), PB = F.group(A('And', 50) - 0.5);
+DRAW.person(230, 640, wh, { s: 1.15, w: 7, parent: PB.g });
+PB.k(DRAW.box(760, 400, 340, 200, 'service', wh + 0.4, PB.o({ w: 7 })));
+WB.arrow(320, 470, 740, 470, wh + 0.8, 0.5, PB.o({ w: 6 }));
+const rs = A('result');
+SC.dashArrow(740, 540, 330, 540, rs - 0.2, 0.6, PB.o({ w: 5, color: mu }));
+PB.text('later', 535, 560, rs + 0.3, { align: 'center', size: 44, color: mu });
+const rp = A('request', 40);
+PB.text('request path', 530, 400, rp - 0.2, { align: 'center', size: 46, cls: 'accent' });
+const qu = A('off');
+DRAW.box(1240, 440, 420, 120, null, qu - 0.5, PB.o({ w: 6 }));
+[1, 2, 3].forEach((k) => WB.line(1240 + k * 105, 440, 1240 + k * 105, 560, qu - 0.2 + k * 0.08, 0.15, PB.o({ w: 4 })));
+PB.text('queue', 1450, 380 - 0, qu + 0.1, { align: 'center', size: 44 });
+WB.arrow(1110, 500, 1220, 500, qu - 0.2, 0.3, PB.o({ w: 6 }));
+const WORK = [0, 1, 2].map(() => SC.token(PB.g, 1.5));
+const ls = A('lesson');
+WB.rect(1250, 690, 300, 90, ls - 0.4, 0.4, PB.o({ w: 5, color: mu }));
+PB.text('Lesson 8.1', 1400, 705, ls - 0.1, { align: 'center', size: 46 });
+// ---- C: a timeout lets the worker go
+const gv = A('give');
+DRAW.box(150, 320, 380, 420, null, gv - 0.3, { w: 7 });
+WB.text('service', 340, 260, gv - 0.1, { align: 'center', size: 44 });
+SC.worker(330, 650, gv, { s: 1.2 });
+DRAW.cloud(1570, 520, gv + 0.2, { r: 2.4, w: 7 });
+WB.text('outside service', 1570, 610, gv + 0.5, { align: 'center', size: 44 });
+WB.arrow(560, 520, 1420, 520, gv + 0.5, 0.5, { w: 5, color: mu });
+const tm = A('timeout,');
+DRAW.clock(760, 330, 56, tm - 0.4, { w: 7, color: 'var(--accent)' });
+WB.text('timeout', 760, 210, tm - 0.1, { align: 'center', size: 50, cls: 'accent' });
+const stk = A('stuck'), lg = A('lets');
+const stuck = SC.token(WB.group(), 1.5);
+DRAW.cross(1000, 520, 40, lg - 0.3, { w: 9 });
+const NEXT = [0, 1, 2].map(() => SC.token(WB.group(), 1.5));
+// motion marks
+MARK.T = T; const MK = WB.group();
+MARK.hl(320, 510, 440, 110, A('away,', 1) - 0.1, { hold: 0.5, parent: MK }); // hold fix: 'later', then the service
+MARK.hl(760, 400, 340, 200, A('further', 1), { hold: 0.4, parent: MK });
+MARK.hl(170, 340, 340, 380, A('worker') - 0.1, { hold: 0.8, parent: MK });
+MARK.hl(1230, 420, 440, 160, A('path,') - 0.1, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // A: five calls go out together, replies come back one by one
+  CALLS.forEach((g, k) => { const t1 = mn + k * 0.15, tb = pk + k * 0.55;
+    const pk_ = 0.5 + 0.1 * k; let p;
+    if (t < tb) p = pk_ * prog(t, t1, 0.9, 'inOutQuad') + 0.03 * Math.sin((t - t1) * 3 + k) * prog(t, t1 + 0.9, 0.3);
+    else p = t < tb + 0.25 ? pk_ + (1 - pk_) * prog(t, tb - 0.05, 0.3, 'inOutQuad') : 1 - prog(t, tb + 0.25, 0.5, 'inOutQuad');
+    const [x, y] = SC.arcAt(...FROM, ...TO, BEND[k], p);
+    SC.place(g, x, y, t >= t1 && t < tb + 0.75 ? 1 : 0); });
+  // B: the work drops into the queue
+  WORK.forEach((g, k) => { const t1 = qu + 0.3 + k * 0.6; SC.fly(g, t, t1, t1 + 0.5, [930, 500], [1292 + k * 105, 500]); });
+  // C: a call goes out and gets stuck halfway; the timeout cuts it; the worker serves new requests
+  const ps = prog(t, gv + 0.8, stk - gv - 0.6, 'outCubic');
+  SC.place(stuck, 600 + 400 * ps, 470, t >= gv + 0.8 && t < lg + 0.6 ? Math.min(1, 1 - (t - lg) / 0.6) : 0);
+  NEXT.forEach((g, k) => { const t1 = lg + 0.5 + k * 0.8; SC.fly(g, t, t1, t1 + 0.5, [80, 420], [420, 420], t1 + 0.8); });
+}});
+</script></body></html>

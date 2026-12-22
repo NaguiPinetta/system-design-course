@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s23: for your design document: list every operation that touches more than one store, and write the
+// saga for the most important one.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(231);
+const T = NARR.words('s23').duration, mu = 'var(--muted)', ac = 'var(--accent)';
+// the design document
+const d0 = A('For') - 0.1;
+WB.poly([[140, 110], [560, 110], [640, 190], [640, 840], [140, 840], [140, 110]], d0, 0.8, { w: 7, amp: 1 });
+WB.poly([[560, 110], [560, 190], [640, 190]], d0 + 0.7, 0.2, { w: 5, amp: 0.4 });
+WB.text('design document', 390, 140, A('design') - 0.1, { align: 'center', size: 44 });
+// list every operation that touches more than one store: lines, each with two small stores
+const LY = [290, 420, 550, 680], ls = A('list') - 0.1;
+LY.forEach((y, k) => { WB.line(190, y, 470 - (k % 2) * 60, y, ls + k * 0.3, 0.3, { w: 6, color: mu });
+  DRAW.db(530, y - 30, 44, 34, A('touches') - 0.2 + k * 0.2, { w: 4 }); DRAW.db(590, y - 30, 44, 34, A('more') - 0.1 + k * 0.2, { w: 4 }); });
+// the most important one: ringed, and its saga written out
+WB.circle(400, 280, 270, A('most') - 0.2, 0.6, { ry: 56, w: 7, color: ac, amp: 3 });
+const sw = A('write') - 0.2;
+WB.arrow(680, 280, 820, 380, sw, 0.35, { w: 6, head: 20 });
+[0, 1, 2].forEach((i) => { S5.step(860 + i * 330, 420, 260, 100, ['step'], sw + 0.3 + i * 0.2, { size: 44 });
+  if (i < 2) WB.arrow(1126 + i * 330, 470, 1186 + i * 330, 470, sw + 0.5 + i * 0.2, 0.15, { w: 5, head: 14 }); });
+[0, 1].forEach((i) => { SC.dashArrow(990 + i * 330, 412, 990 + i * 330, 340, A('saga') + i * 0.2, 0.25, { w: 5, head: 14 });
+  S5.undo(880 + i * 330, 240, 220, 90, ['undo'], A('saga') + 0.2 + i * 0.2, { size: 42 }); });
+S5.flag(1610, 408, 70, A('for', 15) , { w: 6 });
+WB.text('the saga', 1190, 600, A('saga') - 0.1, { align: 'center', size: 52 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(840, 220, 960, 320, A('one.', 18) + 0.2, { hold: 0.7, opacity: 0.25, parent: MK });
+S5.tints(MK, [[2.4, 160, 240, 480, 480], [3.8, 490, 230, 160, 500]]);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: one bakery made bigger: more ovens, more staff, a fire closes everything, one line, a ceiling.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration; MARK.T = T;
+const F = SC.fader(), mu = 'var(--muted)', ac = 'var(--accent)';
+// the shop (scaled about its base)
+const SX = 1000, SY = 800, SH = WB.group();
+S.shop(SH, A('Picture') - 0.3);
+const sTint = SC.glow(-146, -196, 292, 192, SH, 4);
+// popular: a short queue
+const Q = WB.group(), person = (x, t0, g = Q) => DRAW.person(x, 830, t0, { s: 0.6, w: 6, parent: g });
+[640, 560, 480].forEach((x, k) => person(x, A('popular') - 0.2 + k * 0.2));
+// hearts over the shop: popular
+const HG = F.group(A('One option') + 0.6);
+[[820, 330], [1100, 300]].forEach(([x, y], k) => SC.heart(x, y, 0.8, A('popular') + 0.2 + k * 0.25, { w: 5, parent: HG.g }));
+// bigger: arrows outward
+const BG = F.group(A('bigger') + 0.1, 0, 0.5);
+[[760, 470, 670, 400], [1240, 470, 1330, 400]].forEach(([a, b, c, d], k) => WB.arrow(a, b, c, d, A('One option') + 0.2 + k * 0.2, 0.35, { w: 6, head: 18, parent: BG.g }));
+BG.text('bigger', 1000, 380, A('bigger') - 0.2, { align: 'center', size: 48, color: mu });
+// more ovens, more staff (on the right, then they go in)
+const OV = F.group(A('bigger shop') - 0.1, 0, 0.7);
+[[1360, 380], [1480, 380], [1600, 380]].forEach(([x, y], k) => S.oven(x, y, 1.3, A('ovens') - 0.2 + k * 0.2, { parent: OV.g }));
+OV.text('ovens', 1560, 480, A('ovens') + 0.3, { align: 'center', size: 44, color: mu });
+[1450, 1560, 1670].forEach((x, k) => DRAW.person(x, 830, A('staff') - 0.2 + k * 0.18, { s: 0.6, w: 6, parent: OV.g }));
+OV.text('staff', 1560, 590, A('staff') + 0.2, { align: 'center', size: 44, color: mu });
+// fire in the kitchen: closes everything
+const FG = F.group(A('And one') - 0.3);
+S.flame(880, 650, 1.2, A('fire') - 0.2, { color: ac, w: 7, parent: FG.g });
+WB.line(700, 360, 1300, 790, A('closes') - 0.1, 0.3, { w: 9, parent: FG.g });
+WB.line(1300, 360, 700, 790, A('closes') + 0.15, 0.3, { w: 9, parent: FG.g });
+FG.text('closed', 1380, 540, A('everything') - 0.1, { size: 56 });
+// every customer waits in the same line
+const Q2 = WB.group();
+[400, 320, 240, 160].forEach((x, k) => person(x, A('Every') - 0.1 + k * 0.2, Q2));
+WB.line(120, 850, 680, 850, A('same') - 0.1, 0.6, { w: 5, color: mu });
+// one building can only get so big: a ceiling
+SC.dashLine(560, 270, 1440, 270, A('building') - 0.2, 0.6, { w: 7, color: ac });
+WB.text('ceiling', 1480, 236, A('only') - 0.2, { size: 44, color: mu });
+const MK = WB.group();
+const TT = (t0, x, y, w, h, hold = 0.6) => MARK.hl(x, y, w, h, t0, { hold, opacity: Math.min(0.45, 66000 / (w * h)), parent: MK });
+TT(A('Picture') + 0.5, 780, 490, 440, 310);
+TT(A('One option') + 0.1, 420, 480, 800, 360);
+TT(A('bigger') + 0.3, 690, 380, 620, 420);
+TT(A('ovens') + 0.2, 1340, 370, 480, 130);
+TT(A('staff') + 0.3, 1400, 600, 360, 240);
+TT(A('everything') + 0.6, 1300, 500, 420, 160);
+TT(A('line') + 0.4, 100, 680, 620, 190);
+TT(A('building') + 0.2, 540, 236, 940, 80);
+MARK.hl(110, 690, 580, 170, A('waits') + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); S.render(t); F.apply(t);
+  const s = 1.25 + 0.35 * prog(t, A('bigger') - 0.2, 0.7, 'inOutCubic') + 0.4 * prog(t, A('bigger shop') - 0.1, 0.8, 'inOutCubic')
+    + 0.05 * Math.sin(Math.PI * prog(t, A('so big') - 0.3, 0.6)) + 0.05 * Math.sin(Math.PI * prog(t, A('big.') + 0.3, 0.6));
+  SH.setAttribute('transform', `translate(${SX} ${SY}) scale(${s.toFixed(4)})`);
+  SC.shift(OV, -260 * prog(t, A('bigger shop') - 0.2, 0.8, 'inOutCubic'), 0);
+  sTint.style.opacity = 0.35 * prog(t, A('closes') - 0.1, 0.5) * (1 - prog(t, A('And one') - 0.3, 0.6));
+  MARK.marks(t);
+}});
+</script></body></html>

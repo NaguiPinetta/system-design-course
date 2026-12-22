@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l03.js"></script><script>
+// s05: an arrow is a flow; check which way it points (who starts) and what travels along it; label it.
+const { prog, life, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = 'var(--muted)';
+L3.legend(0, 2, { dt: 0.05, hiAt: A('arrow') });
+const Y = 470, X1 = 530, X2 = 1390;
+// two parts and the flow between them
+const AP = WB.group(), SV = WB.group();
+WB.rect(200, 400, 310, 140, 0.4, 0.6, { w: 7, parent: AP }); WB.text('app', 355, 440, 0.7, { align: 'center', size: 48 });
+WB.rect(1410, 400, 310, 140, 0.6, 0.6, { w: 7, parent: SV }); const svl = WB.text('search', 1565, 440, 0.9, { align: 'center', size: 48 });
+WB.arrow(X1, Y, X2, Y, A('arrow') - 0.1, 0.7, { w: 7, head: 26 });
+// travellers: an envelope (sent), then a question, a document, an event
+const travel = [];
+const mk = (t0, draw) => { const g = WB.group(); draw(g, t0 - 0.35); travel.push({ g, t0 }); };
+mk(A('sent,') - 0.3, (g, t) => { WB.rect(-40, -28, 80, 56, t, 0.25, { w: 5, parent: g }); WB.poly([[-40, -28], [0, 4], [40, -28]], t + 0.2, 0.15, { w: 4, parent: g }); });
+mk(A('question,'), (g, t) => { WB.circle(0, 0, 36, t, 0.25, { w: 5, parent: g }); WB.path('M-12 -10 Q-12 -24 0 -24 Q14 -24 14 -10 Q14 0 0 4 L0 12', t + 0.2, 0.2, { w: 5, parent: g }); WB.circle(0, 22, 2, t + 0.35, 0.1, { w: 5, parent: g }); });
+mk(A('document,'), (g, t) => DRAW.doc(-30, -40, 60, 80, t, { w: 5, parent: g, lines: 2 }));
+mk(A('event.'), (g, t) => WB.poly([[8, -40], [-18, 4], [4, 4], [-8, 40], [22, -8], [0, -8], [8, -40]], t, 0.35, { w: 5, parent: g, amp: 0.4 }));
+// someone is called: the right box rings
+const ca = A('called.');
+[0, 1, 2].forEach((k) => WB.path(`M${1740 + k * 22} ${430 - k * 8} Q${1760 + k * 26} 470 ${1740 + k * 22} ${510 + k * 8}`, ca - 0.1 + k * 0.1, 0.2, { w: 5 }));
+// check two things (the arrow lights up on 'every arrow')
+WB.fill(X1, Y - 22, X2 - X1 - 20, 44, A('every') - 0.1, 0.6, 'var(--tint)', { opacity: 0.4 });
+const tw = A('two');
+const num = (n, y, t0) => { WB.circle(600, y + 32, 32, t0, 0.35, { w: 5 }); WB.text(String(n), 600, y + 4, t0 + 0.2, { align: 'center', size: 44, dur: 0.15 }); };
+num(1, 640, tw - 0.1); num(2, 760, tw + 0.3);
+WB.text('which way?', 660, 640, A('Which') - 0.1, { size: 52 });
+WB.text('what travels?', 660, 760, A('travels') - 0.4, { size: 52 });
+// which way: the head; who starts: the caller
+WB.circle(X2 - 8, Y, 54, A('point?') - 0.2, 0.5, { w: 6, color: 'var(--accent)' });
+const st = A('starts');
+WB.fill(206, 406, 298, 128, st - 0.3, 0.6, 'var(--tint)', { opacity: 0.35 });
+WB.text('starts it', 355, 300, st, { align: 'center', size: 48 });
+WB.arrow(355, 360, 355, 396, st + 0.4, 0.2, { w: 5, head: 16 });
+// label the important arrows
+const lb = A('labels');
+WB.text('search request', 960, 396, lb - 0.2, { align: 'center', size: 48, cls: 'accent' });
+// pointer highlights on the spoken word (tint in, ~1 s, out)
+L3.hl(196, 396, 318, 148, A('Something'), { opacity: 0.35 });
+L3.hl(1406, 396, 318, 148, A('called.') - 0.1, { opacity: 0.35 });
+L3.hl(556, 624, 520, 96, A('two'), { opacity: 0.35 });
+L3.hl(1290, 400, 220, 140, A('point?'), { opacity: 0.4 });
+L3.hl(190, 386, 1540, 168, A('conversation.'), { opacity: 0.22 });
+L3.hl(X1, Y - 40, X2 - X1, 80, A('travels'), { opacity: 0.35 });
+L3.hl(556, 744, 520, 96, A('question,'), { opacity: 0.35 });
+L3.hl(X1, Y - 40, X2 - X1, 80, A('event.'), { opacity: 0.35 });
+L3.hl(190, 386, 1540, 168, A('good'), { opacity: 0.2, hold: 0.8 });
+L3.hl(X1, Y - 10, X2 - X1, 120, A('important'), { opacity: 0.35 }); // below the accent label
+MG.scene({ duration: T, render(t) {
+  WB.render(t); L3.marks(t);
+  travel.forEach(({ g, t0 }) => { const p = prog(t, t0, 1.0, 'inOutCubic'), x = X1 + 50 + (X2 - X1 - 120) * p;
+    g.setAttribute('transform', `translate(${x.toFixed(1)} ${Y})`); g.style.opacity = life(t, t0 - 0.4, t0 + 1.25, 0.2, 0.3); });
+  const r = Math.sin((t - ca) * 40) * 2.5 * (prog(t, ca - 0.1, 0.1) - prog(t, ca + 0.7, 0.2));
+  SV.setAttribute('transform', `rotate(${r.toFixed(2)} 1565 470)`); svl.style.rotate = r.toFixed(2) + 'deg';
+} });
+</script></body></html>

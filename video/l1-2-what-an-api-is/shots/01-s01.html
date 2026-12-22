@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s01: one program needs something from another; it does not reach inside, it asks through an agreed door: the API.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = 'var(--muted)', F = S.fader();
+// two programs
+S.program(160, 300, 420, 300, 'program', A('one program') - 0.1);
+S.program(1300, 240, 480, 420, '', A('another,') - 0.3);
+WB.text('another program', 1540, 680, A('another,'), { align: 'center', size: 44 });
+// inside the other program: its parts and the thing it holds
+const IN = F.group(A('asks,') - 0.2, 0.45);
+DRAW.db(1440, 340, 110, 60, A('another,') + 0.3, { parent: IN.g, w: 5 });
+WB.rect(1600, 330, 130, 80, A('another,') + 0.5, 0.4, IN.o({ w: 5 })); WB.rect(1600, 460, 130, 80, A('another,') + 0.7, 0.4, IN.o({ w: 5 }));
+WB.line(1495, 470, 1600, 500, A('another,') + 0.9, 0.3, IN.o({ w: 4, color: mu }));
+DRAW.doc(1410, 470, 70, 90, A('another,') + 0.6, { parent: IN.g, w: 5, lines: 2 });
+// it needs something: a bubble with the same page
+const NEED = F.group(A('asks,') - 0.3);
+S.bubble(300, 110, 150, 130, 330, 290, A('needs') - 0.1, NEED.o({ w: 5 }));
+DRAW.doc(345, 135, 60, 80, A('something') - 0.1, { parent: NEED.g, w: 4, lines: 2 });
+// reaching inside: a long arm through the wall, crossed out
+const ARM = F.group(A('asks,') - 0.3);
+WB.poly([[580, 470], [900, 470], [1200, 500], [1400, 515]], A('reach') - 0.1, 0.8, ARM.o({ w: 7, amp: 2 }));
+WB.poly([[1390, 495], [1412, 515], [1390, 538]], A('inside') + 0.2, 0.2, ARM.o({ w: 6, amp: 0.5 }));
+WB.line(860, 420, 960, 540, A('help') - 0.1, 0.25, ARM.o({ w: 9, color: 'var(--accent)' }));
+WB.line(960, 420, 860, 540, A('help') + 0.1, 0.25, ARM.o({ w: 9, color: 'var(--accent)' }));
+// asking through a door in the wall
+const as = A('asks,');
+S.socket(1300, 450, 'l', as, { label: false });
+WB.arrow(590, 420, 1250, 420, as + 0.2, 0.5, { w: 6, head: 22 });
+WB.text('ask', 920, 350, as + 0.4, { align: 'center', size: 40, color: mu });
+WB.arrow(1250, 490, 590, 490, as + 0.9, 0.5, { w: 6, head: 22 });
+WB.text('answer', 920, 506, as + 1.1, { align: 'center', size: 40, color: mu });
+// agreed: the same page held by both sides
+const ag = A('agreed');
+WB.poly([[820, 590], [1010, 590], [1030, 610], [1030, 760], [820, 760], [820, 590]], ag - 0.1, 0.5, { w: 5 });
+[630, 670, 710].forEach((y, k) => WB.line(845, y, k === 2 ? 940 : 1005, y, ag + 0.3 + k * 0.1, 0.15, { w: 4, color: mu }));
+S.dashLine(580, 600, 815, 660, ag + 0.6, 0.4, { w: 4, color: mu, dash: 14, gap: 10 });
+S.dashLine(1295, 600, 1035, 660, ag + 0.7, 0.4, { w: 4, color: mu, dash: 14, gap: 10 });
+// the name: API
+const ap = A('API,');
+WB.text('API', 1220, 120, ap - 0.1, { align: 'center', size: 96, cls: 'accent', dur: 0.4 });
+WB.arrow(1250, 236, 1290, 370, ap + 0.3, 0.35, { w: 5, head: 18, color: mu });
+const ai = A('application');
+WB.text('Application', 420, 790, ai - 0.05, { align: 'center', size: 56, dur: 0.5 });
+WB.text('Programming', 960, 790, A('programming') - 0.05, { align: 'center', size: 56, dur: 0.5 });
+WB.text('Interface', 1450, 790, A('interface.') - 0.05, { align: 'center', size: 56, dur: 0.45 });
+const d1 = S.dot([[600, 420], [1240, 420]], { color: 'var(--ink)', r: 12 }), d2 = S.dot([[1240, 490], [600, 490]], { color: 'var(--ink)', r: 12 });
+// pointer tints on the things the voice names (keep the picture moving)
+MARK.T = T;
+MARK.hl(600, 440, 780, 70, A('itself.') + 0.2);          // reaching inside: the arm
+MARK.hl(820, 590, 210, 170, A('agreed', 20));             // the agreed page
+MARK.hl(1262, 385, 76, 130, A('short'));                  // the door in the wall
+MARK.hl(1320, 780, 260, 80, A('interface.') + 0.3);       // "Interface"
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); d1(t, A('way.') - 0.1, 0.9); d2(t, A('way.') + 0.9, 0.9); } });
+</script></body></html>

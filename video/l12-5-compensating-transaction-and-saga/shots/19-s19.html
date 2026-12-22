@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19 (cut from s18): what the order buys. Steps one and two make the content invisible within minutes
+// (eye crossed, clock), so even a run stuck later (hourglass on step four) leaks nothing (shield).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, B = S5.B, mu = 'var(--muted)', ac = 'var(--accent)';
+const F = SC.fader();
+const R = S5.board(F, 16);
+['s4', 's5', 's6', 'au', 'rm'].forEach((k) => (R[k].keys = [[-3, 0.25, 0.01]]));
+R.rt.G.keys = [[-3, 0.25, 0.01]];
+WB.seed(172);   // the coordinator, as s17 drew it
+WB.rect(90, 62, 330, 88, -3, 0.5, { w: 7 }); WB.text('coordinator', 255, 78, -3, { align: 'center', size: 44 });
+// s18's marks, as s18 drew them, cleared at the start
+const OLD = F.group(0.1, 0, 0.6), cx = B.cx(2);
+WB.seed(182);
+SC.bolt(cx + 100, B.py + 50, 0.8, -3, { w: 7, color: ac, parent: OLD.g });
+OLD.text('down', cx + 132, B.py + 28, -3, { size: 36, color: ac });
+OLD.text('day 8', 1250, 206, -3, { align: 'center', size: 44, color: mu });
+SC.hourglass(cx - 50, 345, 0.42, -3, { w: 5, parent: OLD.g });
+SC.again(cx + 114, 358, 20, -3, { parent: OLD.g, w: 5, hl: 13 });
+SC.dashArc(cx - 66, B.py + 40, cx - 100, B.sy + B.sh + 10, 40, -3, 0.5, { w: 5, parent: OLD.g });
+OLD.text('put back', cx - 150, 640, -3, { align: 'center', size: 40, color: mu });
+SC.cross(cx - 104, 590, 22, -3, { w: 8, parent: OLD.g });
+WB.seed(192);
+// the order: an arrow along the bottom, under all six steps
+WB.arrow(100, 856, 1820, 856, A('order') - 0.3, 1.0, { w: 5, head: 20, color: mu });
+// steps one and two make the content invisible within minutes
+[0, 1].forEach((i) => WB.fill(B.cx(i) - B.sw / 2 + 4, B.sy + 4, B.sw - 8, B.sh - 8, A('one', 7) - 0.3 + i * 0.4, 0.4, 'var(--tint)', { opacity: 0.35 }));
+const iv = A('invisible') - 0.4;
+SC.eye(1320, 130, 130, iv, { w: 6 });
+WB.line(1250, 70, 1390, 190, A('invisible') + 0.2, 0.3, { w: 8 });
+const mn = A('minutes.') - 0.4, hand = SC.clock(1120, 120, 40, mn, { w: 6 });
+WB.text('minutes', 1120, 172, A('minutes.') - 0.1, { align: 'center', size: 40, color: mu });
+// even a run that gets stuck later leaks nothing
+SC.hourglass(B.cx(3) - 40, 345, 0.42, A('stuck') - 0.3, { w: 5 });
+SC.shield(1225, 290, 0.9, A('leaks') - 0.2, { w: 7, color: ac });
+SC.tick(1208, 290, A('nothing.') - 0.2, { w: 6, s: 0.7, color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(B.cx(0) - 145, B.uy - 10, 590, B.sy + B.sh - B.uy + 20, A('nothing.') + 0.4, { hold: 0.7, opacity: 0.3, parent: MK });
+S5.tints(MK, [[1.6, 100, 826, 1720, 54], [2.9, 80, 390, 570, 140], [5.3, 1240, 60, 170, 150], [6.5, 1070, 70, 110, 140], [7.8, 80, 390, 570, 140], [8.6, 980, 290, 270, 110], [9.6, 1160, 230, 130, 130]]);
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  SC.spin(hand, 1120, 120, 300 * prog(t, A('minutes.') - 0.1, 1.2, 'inOutCubic')); } });
+</script></body></html>

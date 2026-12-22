@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: back on the map board. Section seven: one line per decision-log entry, with the pattern choices.
+// Section eight, risks: the antipattern and reliability checklists. Section nine: the monitoring plan in brief.
+// Section ten: every question mark gathered, each with an owner.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(600);
+const T = NARR.words('s11').duration, mu = SC.mu, ac = SC.ac;
+L.page(0.1, { d: 0.5 });
+WB.seed(1111);
+const F = SC.fader();
+const tA = A('Section', 3) - 0.4, tB = A('Section', 20) - 0.4, tC = A('And', 30) - 0.3;
+const into = (G, x, y, k, t0) => WB.arrow(x, y, L.PG.x - 16, L.rowC(k), t0, 0.45, G.o({ w: 5, head: 18 }));
+// 7 decisions
+L.num(6, A('seven') - 0.2); L.rowTint(6, A('Section') - 0.1);
+const GA = F.group(tA);
+GA.k(L.kit(150, 200, 'decision', 'decision log', A('decision') - 0.3, GA.o({ w: 300, h: 220, size: 44 })));
+GA.text('one line each', 720, 200, A('line') - 0.2, { align: 'center', size: 44 });
+[0, 1, 2].forEach((k) => { WB.line(560, 300 + k * 50, 880 - (k % 2) * 60, 300 + k * 50, A('per') - 0.1 + k * 0.2, 0.3, GA.o({ w: 5 })); });
+WB.arrow(470, 320, 540, 320, A('per') - 0.3, 0.25, GA.o({ w: 5, head: 16 }));
+GA.k(L.kit(150, 520, 'catalog', 'patterns', A('patterns') - 0.3, GA.o({ w: 300, h: 200, size: 44 })));
+into(GA, 900, 340, 6, A('log,') - 0.1); into(GA, 470, 620, 6, A('chose.') - 0.3);
+// 8 risks
+L.num(7, A('eight,') - 0.2); L.rowTint(7, A('Section', 3) - 0.1);
+const GB = F.group(tB);
+SC.warn(300, 220, 1.1, A('Section', 3) + 0.1, GB.o({ w: 7 }));
+GB.text('risks', 300, 300, A('risks,') - 0.2, { align: 'center', size: 46 });
+GB.k(L.kit(150, 420, 'antipattern', 'antipatterns', A('antipattern') - 0.3, GB.o({ w: 300, h: 220, size: 44 })));
+GB.k(L.kit(560, 420, 'reliability', 'reliability', A('reliability') - 0.3, GB.o({ w: 300, h: 220, size: 44 })));
+into(GB, 470, 520, 7, A('checklist') + 0.1); into(GB, 880, 520, 7, A('checklist.', 25) + 0.1);
+// 9 monitoring
+L.num(8, A('nine') - 0.2); L.rowTint(8, A('Section', 20) - 0.1);
+const GC = F.group(tC);
+GC.k(L.kit(300, 280, 'monitor', 'monitoring plan', A('nine') - 0.2, GC.o({ w: 360, h: 260, size: 46 })));
+GC.text('in brief', 480, 650, A('brief.') - 0.2, { align: 'center', size: 44, color: mu });
+into(GC, 680, 420, 8, A('brief.') + 0.1);
+// 10 open questions: question marks gathered, each with an owner
+L.num(9, A('ten') - 0.2); L.rowTint(9, A('section', 36) - 0.1);
+const QP = [[220, 200], [520, 160], [820, 240], [300, 470], [640, 440], [900, 520]];
+const qT = QP.map((_, k) => A('question') - 0.3 + k * 0.18);
+const QG = WB.group(), qs = QP.map(([x, y]) => L.stext(QG, '?', 0, 0, { size: 96, anchor: 'middle', color: ac }));
+// owners: little people next to the gathered question marks
+const GX = (k) => 200 + k * 160, GY = 760;
+const ow = A('owner.') - 0.6;
+QP.forEach((_, k) => DRAW.person(GX(k) + 52, GY + 50, ow + k * 0.12, { s: 0.42, w: 4 }));
+WB.text('each with an owner', 600, 580, A('each') - 0.1, { align: 'center', size: 44 });
+WB.arrow(1100, 740, L.PG.x - 16, L.rowC(9), A('way,') - 0.2, 0.45, { w: 5, head: 18 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(140, 190, 320, 260, A('log,') + 0.4, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(290, 270, 380, 300, A('brief.') + 0.6, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(140, 410, 740, 240, A('antipattern') + 0.3, { hold: 0.5, opacity: 0.37, parent: MK });
+MARK.hl(150, 140, 850, 420, A('gathers') - 0.1, { hold: 0.5, opacity: 0.18, parent: MK });
+MARK.hl(180, 700, 940, 130, A('owner.') + 0.1, { hold: 0.5, opacity: 0.5, parent: MK });
+MARK.hl(140, 140, 760, 220, A('risks,') + 0.4, { hold: 0.5, opacity: 0.38, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  const g = A('gathers') - 0.1;
+  qs.forEach((q, k) => { const [x0, y0] = QP[k], p = prog(t, g + 1.2 + k * 0.12, 0.9, 'inOutCubic');
+    const x = x0 + (GX(k) - x0) * p, y = y0 + 60 + (GY - 30 - y0 - 60) * p;
+    q.setAttribute('x', x.toFixed(1)); q.setAttribute('y', y.toFixed(1)); q.style.opacity = prog(t, qT[k], 0.25); });
+}});
+</script></body></html>

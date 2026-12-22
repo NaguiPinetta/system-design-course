@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s14: for your design document: the quotas, what callers see (429 + retry-after), how to raise them, and the shared
+// pace for every outside service with a limit. A page fills one line per item; a checklist on the right.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(1414);
+const T = NARR.words('s14').duration, mu = SC.mu, ac = SC.ac;
+DRAW.doc(140, 150, 400, 560, 0.2, { w: 7, lines: 0 });
+WB.text('design document', 340, 740, A('design') - 0.1, { align: 'center', size: 46 });
+const RY = [200, 360, 520, 680], X = 900;
+const rows = [['the quotas', A('quotas,')], ['what callers see', A('what')], ['how to raise them', A('how')], ['the shared pace', A('shared')]];
+rows.forEach(([s, t0], i) => {
+  WB.line(200, 300 + i * 90, i === 3 ? 400 : 480, 300 + i * 90, t0 - 0.2, 0.4, { w: 6, color: mu });
+  WB.text(s, X, RY[i] + 10, t0, { size: 52, cps: 22 });
+  SC.tick(X - 250, RY[i] + 40, t0 + 0.8, { w: 7 });
+});
+// small icons next to each row
+TR.bucket(X - 110, RY[0] + 18, 70, 60, A('quotas,') - 0.3, { w: 5, dur: 0.35 });
+const CG = WB.group(), ch = TR.chip(CG, '429', { size: 36, w: 104 });
+WB.arrow(X - 110, RY[2] + 80, X - 110, RY[2] + 14, A('raise') - 0.2, 0.3, { w: 6, head: 18 });
+const hand = TR.watch(X - 110, RY[3] + 50, 30, A('pace') - 0.3, { w: 5 });
+// every outside service with a limit
+const os = A('outside');
+SC.dashArrow(1320, RY[3] + 40, 1540, RY[3] + 40, A('every') - 0.1, 0.4, { w: 4, color: mu });
+DRAW.cloud(1640, RY[3] + 30, os - 0.3, { r: 1.2, w: 6 });
+TR.limitTag(1640, RY[3] + 90, 'limit', A('limit.') - 0.3, { tw: 140, size: 38 });
+MARK.T = T; const MK = WB.group();
+// hold tints (inspector: area x opacity >= 65 000)
+MARK.hl(130, 140, 420, 640, 0.9, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(620, 170, 1060, 140, 2.6, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(620, 330, 1060, 140, 3.6, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(620, 490, 1060, 140, 5.4, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(620, 650, 1060, 140, 7.0, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(1420, 560, 440, 320, 8.5, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(X - 280, RY[0] - 10, 860, 640, A('limit.') + 0.5, { hold: 0.5, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const a = prog(t, A('see') - 0.4, 0.4, 'outBack'); TR.place(ch, X - 110, RY[1] + 46, prog(t, A('see') - 0.4, 0.2), 0.6 + 0.4 * a);
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - A('pace')) * 120).toFixed(1)} ${X - 110} ${RY[3] + 50})`);
+}});
+</script></body></html>

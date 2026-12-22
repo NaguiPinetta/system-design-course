@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: what should a health check test? Two cards: "running" (weak) and "running + reaches the index"
+// (sounds better). Then the board with the shared index: the index goes down, every copy fails its check at
+// the same moment, the load balancer removes them all, requests stop at the load balancer. A design decision.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, B = SC.B;
+const F = SC.fader();
+// heading
+const HD = F.group(A('design') - 0.4, 0);
+SC.heart(680, 116, 1, 0.2, HD.o({ w: 6 }));
+HD.text('what does it test?', 1000, 80, 0.9, { align: 'center', size: 56 });
+// a play sign in a circle: the program is running
+const play = (cx, cy, t0, G) => { WB.circle(cx, cy, 56, t0, 0.4, G.o({ w: 6 }));
+  WB.poly([[cx - 16, cy - 26], [cx + 28, cy], [cx - 16, cy + 26], [cx - 16, cy - 26]], t0 + 0.35, 0.35, G.o({ w: 6, amp: 0.4 })); };
+const P1 = F.group(A('But') - 0.2, 0);
+// card one: running
+const c1 = A('“The', 0) - 0.3;
+WB.rect(200, 300, 640, 260, c1, 0.6, P1.o({ w: 6 }));
+play(340, 430, c1 + 0.3, P1);
+P1.text('running', 590, 400, A('running”', 0) - 0.2, { align: 'center', size: 50 });
+P1.text('weak', 520, 600, A('weak') - 0.1, { align: 'center', size: 50, color: mu });
+WB.arrow(520, 680, 520, 760, A('weak') + 0.3, 0.3, P1.o({ w: 6, head: 18, color: mu }));
+// card two: running and reaches the index
+const c2 = A('“The', 13) - 0.3;
+WB.rect(1080, 300, 640, 260, c2, 0.6, P1.o({ w: 6 }));
+play(1200, 430, c2 + 0.3, P1);
+P1.text('running', 1480, 340, A('running', 16) - 0.2, { align: 'center', size: 46 });
+DRAW.db(1330, 450, 64, 46, A('reach') - 0.3, P1.o({ w: 5 }));
+P1.text('+ index', 1520, 440, A('index”', 0) - 0.3, { align: 'center', size: 46 });
+P1.text('sounds better', 1400, 600, A('sounds') - 0.1, { align: 'center', size: 50, color: mu });
+DRAW.tick(1580, 640, A('better.') - 0.1, P1.o({ w: 7 }));
+// the board with the shared index
+const th = A('think');
+const R = SC.board(F, { people: th - 0.1, lb: th + 0.1, copies: th + 0.3, links: th + 0.7, label: th + 1.0 });
+const ix = A('index', 30);
+const IX = F.group();
+WB.seed(115); DRAW.db(1745, 390, 150, 130, ix - 0.6, IX.o({ w: 6 }));
+IX.text('index', 1745, 570, ix - 0.2, { align: 'center', size: 44 });
+B.cy.forEach((y, k) => SC.dashLine(B.cx + B.cw + 8, y + 60, 1662, 460, ix - 0.2 + k * 0.1, 0.4, IX.o({ w: 4, color: mu })));
+// the index goes down
+const dn = A('down.');
+DRAW.cross(1745, 460, 64, dn - 0.2, IX.o({ w: 10 }));
+// every copy fails its check at the same moment
+const sm = A('same');
+const XC = F.group();
+B.cy.forEach((y, k) => DRAW.cross(B.cx + B.cw / 2, y + 60, 40, sm - 0.15 + k * 0.04, XC.o({ w: 8 })));
+// the load balancer removes all of them
+const rm = A('removes');
+R.link.forEach((L, k) => L.then(rm + k * 0.12, 0.08, 0.5));
+R.copy.forEach((C, k) => C.then(rm + k * 0.12, 0.35, 0.5));
+const TR = SC.traffic(WB.group(), { t0: th + 1.2, t1: T - 0.9, period: 0.4, route: (i, te) => (te > rm - 0.4 ? -1 : i % 4),
+  fail: (i, te, k) => te > dn - 0.6 && te < rm - 0.4 });
+// a real design decision
+const dd = A('design');
+const DD = F.group();
+DD.text('design decision', 1000, 230, dd - 0.3, { align: 'center', size: 62, cls: 'accent' });
+WB.line(780, 312, 1220, 312, dd + 0.5, 0.5, DD.o({ w: 5, color: mu }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(B.cx - 20, 180, 280, 670, A('all') - 0.1, { opacity: 0.25, parent: MK, hold: 0.8 });   // all of them
+MARK.hl(620, 60, 680, 120, A('health', 8) - 0.1, { opacity: 0.45, parent: MK, hold: 1.6 });   // what does it test
+MARK.hl(200, 300, 640, 260, A('running”', 15) - 0.1, { opacity: 0.35, parent: MK, hold: 0.7 });   // the weak check
+MARK.hl(360, 580, 320, 100, A('weak') - 0.1, { opacity: 0.45, parent: MK, hold: 0.8 });   // weak
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); TR.render(t); } });
+</script></body></html>

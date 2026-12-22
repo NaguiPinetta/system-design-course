@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = S.mu, F = S.fader();
+// Scene s10 (cut from s09): flaw three: "typically under one second" for replication lag, though we said lag
+// was unknown. That number came from nowhere: replace it with "unknown, to be measured".
+const rec = S.recFrame(F, [2], [0, 1]);
+S.rowTint(rec, 2, A('Third,') - 0.1);
+const row = rec.R[2];
+S.underWord(row.G.els[0], 'replication lag', A('replication') - 0.1, row.G.o({ w: 5 }));
+S.ringWord(row.el, 'under one second', A('under') - 0.2, row.C.o({ w: 6, px: 26, py: 4 }));
+const L = F.group(T - 0.8);
+// what we told it: lag unknown
+const wt = A('We') - 0.2;
+L.text('what we told it', 410, 110, wt, { align: 'center', size: 42, color: mu });
+WB.rect(110, 190, 600, 160, wt + 0.3, 0.5, L.o({ w: 6 }));
+S.stopwatch(200, 275, 44, wt + 0.6, L.o({ w: 6 }));
+L.text('replication lag', 280, 210, A('lag', 10) - 0.2, { size: 46 });
+const uk = L.text('unknown ?', 280, 270, A('unknown.') - 0.2, { size: 46, color: mu });
+S.under(uk, A('unknown.') + 0.5, L.o({ w: 6 }));
+// that number came from nowhere
+const nw = A('number') - 0.2;
+L.text('one second', 410, 430, nw, { align: 'center', size: 50, cps: 20 });
+DRAW.cloud(410, 640, nw + 0.6, { parent: L.g, r: 2.6, w: 5 });
+L.text('?', 410, 560, A('nowhere.') - 0.3, { align: 'center', size: 90, dur: 0.15 });
+L.text('from nowhere', 410, 740, A('nowhere.') + 0.1, { align: 'center', size: 46 });
+S.dashLine(560, 600, 1040, 540, A('came') - 0.1, 0.6, L.o({ w: 5, dash: 16, gap: 10 }));
+// replace it with "unknown, to be measured"
+const rp = A('Replace') - 0.1;
+S.strike(row.el, rp, row.C.o({ w: 6 }));
+row.C.then(rp + 0.5, 0, 0.5);
+const N = F.group();
+N.text(S.FIX[2], S.RC.lx, row.ty, A('“unknown,', 20) - 0.1, { size: 42, cps: 16 });
+S.stopwatch(1640, row.ty + 30, 30, A('measured”.') - 0.1, N.o({ w: 6 }));
+rec.flags[2].then(A('measured”.') + 0.3, 0, 0.4);
+S.okMark(rec, 2, A('measured”.') + 0.7, N);
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

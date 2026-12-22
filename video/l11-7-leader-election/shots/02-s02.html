@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s02 (cut from s01): one torch on a hook by the door; whoever holds it does the round; if that guard falls ill,
+// the torch goes back on the hook and another guard takes it.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s02').duration, mu = 'var(--muted)';
+// s01's end state, already drawn at 0
+const GX = [230, 360, 490], GD = [620, 700, 780];
+const G = GX.map((x, i) => L.guard(null, -3));
+SC.moon(1640, 170, 50, -3, { w: 6 });
+L.building(-3);
+WB.fill(L.BL.dx + 4, L.BL.dy + 4, L.BL.dw - 8, L.BL.dh - 8, -3, 0.5, 'var(--tint)', { opacity: 0.3 });
+SC.padlock(920, 760, 0.7, -3, { w: 5 });
+SC.clock(1640, 380, 86, -3, { w: 6, hour: 0 });
+WB.text('midnight', 1640, 480, -3, { align: 'center', size: 44, color: mu });
+const F = SC.fader(), OLD = F.group(0.05, 0, 0.5);
+OLD.text('exactly once', 1640, 556, -3, { align: 'center', size: 56, cls: 'accent' });
+OLD.text('0', 1530, 650, -3, { align: 'center', size: 80 }); SC.cross(1530, 700, 44, -3, OLD.o({ w: 7 }));
+OLD.text('3', 1750, 650, -3, { align: 'center', size: 80 }); SC.cross(1750, 700, 44, -3, OLD.o({ w: 7 }));
+WB.circle(920, 752, 66, -3, 0.5, OLD.o({ w: 7, color: 'var(--accent)', amp: 3 }));
+// the hook and the torch hanging on it
+L.hook(A('one') - 0.2);
+const TO = L.torch(null, A('torch') - 0.1, { w: 6 });
+// the midnight round: a dashed loop around the building
+SC.dashEllipse(1090, 540, 400, 330, A('midnight') - 0.2, 1.0, { w: 5, color: mu, n: 26 });
+// hand positions (torch grip) for guard i
+const hand = (i) => [GX[i] + 52, 780];
+const H = L.ONHOOK, h2 = hand(2), h1 = hand(1);
+const tk = [
+  [0, H.x, H.y, H.rot, H.s], [A('holds') - 0.1, H.x, H.y, H.rot, H.s], [A('holds') + 0.7, h2[0], h2[1], 0, 0.95],
+  [A('falls') - 0.1, h2[0], h2[1], 0, 0.95], [A('ill,') + 0.2, h2[0] + 40, 850, 60, 0.95],
+  [A('goes') - 0.1, h2[0] + 40, 850, 60, 0.95], [A('hook,', 20) + 0.1, H.x, H.y, H.rot, H.s],
+  [A('takes') - 0.3, H.x, H.y, H.rot, H.s], [A('takes') + 0.4, h1[0], h1[1], 0, 0.95],
+];
+const sick = A('falls') - 0.1;
+MARK.T = T; const MK = WB.group();
+MARK.hl(840, 580, 260, 290, A('door.') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(250, 640, 240, 240, A('it.') + 0.2, { hold: 0.4, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // guards step back from the door
+  G.forEach((g, i) => {
+    const p = prog(t, 0.3 + i * 0.12, 1.0, 'inOutCubic');
+    let x = GD[i] + (GX[i] - GD[i]) * p, rot = 0, op = 1;
+    if (i === 2) { rot = 88 * prog(t, sick, 0.7, 'inOutCubic'); op = 1 - 0.55 * prog(t, sick, 0.7); }
+    L.gplace(g, x, 860, rot, op);
+  });
+  // torch: keyframes, with a sweep on the round
+  let k = tk.findIndex((q) => q[0] > t), v;
+  if (k === 0) v = tk[0]; else if (k < 0) v = tk[tk.length - 1];
+  else { const a = tk[k - 1], b = tk[k], p = prog(t, a[0], b[0] - a[0], 'inOutCubic'); v = a.map((x, i) => x + (b[i] - x) * p); }
+  const sweep = Math.sin((t - A('midnight')) * 3.2) * 16 * (prog(t, A('midnight') - 0.3, 0.3) - prog(t, A('round.') + 1.0, 0.4))
+    + Math.sin((t - A('it.')) * 3) * 10 * prog(t, A('it.'), 0.4);
+  L.tplace(TO, v[1], v[2], v[3] + sweep, v[4]);
+  const on = prog(t, A('holds') + 0.5, 0.3) - prog(t, A('falls') - 0.1, 0.3) + prog(t, A('takes') + 0.3, 0.3);
+  TO.beam.style.opacity = (0.5 * on * (0.9 + 0.1 * Math.sin(t * 9))).toFixed(3);
+}});
+</script></body></html>
