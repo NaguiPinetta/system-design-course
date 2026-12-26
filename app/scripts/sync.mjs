@@ -38,6 +38,8 @@ if (existsSync(vdir)) {
 // online build (GitHub Pages): no local videos, so play them from the release
 if (!Object.keys(media).length && process.env.MEDIA_URL) {
 	for (const id of JSON.parse(readFileSync(out('media-online.json'), 'utf8'))) media[id] = process.env.MEDIA_URL + `l${id}.mp4`;
+	// these are served by the site itself; the Pages workflow puts the files in place (TASK-62)
+	for (const id of Object.keys(JSON.parse(readFileSync(out('media-pages.json'), 'utf8')))) media[id] = `media/l${id}.mp4`;
 }
 
 mkdirSync(out('src/lib/generated'), { recursive: true });

@@ -1,5 +1,5 @@
 # Builds the course app (app/) and publishes it on GitHub Pages.
-# Lesson videos are not in git; the site plays them from the videos-v1 release (MEDIA_URL).
+# Lesson videos are not in git; the site plays them from the videos-v1 release (MEDIA_URL), or serves them itself (media-pages.json).
 name: Pages
 
 on:
@@ -33,6 +33,16 @@ jobs:
       - run: npm run build
         env:
           MEDIA_URL: https://github.com/NaguiPinetta/system-design-course/releases/download/videos-v1/
+      - name: Add the videos the site serves itself (app/media-pages.json), checked by SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          mkdir -p build/media
+          jq -r 'to_entries[] | "\(.key) \(.value)"' media-pages.json | while read -r id sha; do
+            gh release download videos-v1 -R "$GITHUB_REPOSITORY" -p "pages-l$id.mp4" -O "build/media/l$id.mp4"
+            echo "$sha  build/media/l$id.mp4" | sha256sum -c -
+          done
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
           path: app/build
