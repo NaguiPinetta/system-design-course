@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: idea one, neighbourhoods. Group the points into districts, each with a centre. To search, find the
+// closest few districts (by their centres), then look only inside them. Like finding a cafe by first picking the
+// right part of town (a small town plan, bottom left).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu, M = SC.M, GG = WB.group(), MK = WB.group();
+const MP = SC.map(M.x, M.y, M.s, { frame: 0.1, dots: 0.4, stagger: 0.04 });
+// two common ideas; the first is neighbourhoods
+WB.text('two ideas', 100, 90, A('Two') - 0.1, { size: 44, color: mu });
+const nb = A('neighbourhoods.');
+WB.text('1. neighbourhoods', 100, 150, nb - 0.3, { size: 64, cps: 22 });
+WB.line(100, 238, 640, 238, nb + 0.6, 0.4, { w: 5, color: mu });
+// group the points into districts, each with a centre
+const gr = A('Group');
+[0, 1, 2, 3].forEach((k) => MP.circle(k, gr - 0.1 + k * 0.35, { w: 5, amp: 1 }));
+WB.text('districts', 100, 270, A('districts,') - 0.2, { size: 48 });
+const ce = A('centre.');
+[0, 1, 2, 3].forEach((k) => MP.plus(k, ce - 0.4 + k * 0.15, { r: 14, w: 5 }));
+WB.text('+ a centre each', 330, 270, ce - 0.2, { size: 48, color: mu });
+// to search: find the closest few districts, then look only inside them
+const se = A('search,');
+const [qx, qy] = MP.q;
+SC.qpt(qx, qy, se - 0.2);
+const cl = A('closest');
+[0, 1, 2, 3].forEach((k) => { const [cx, cy] = MP.centre(k); SC.dashLine(qx, qy, cx, cy, cl - 0.3 + k * 0.15, 0.35, { w: 4, color: mu, dash: 14, gap: 10 }); });
+const gA = SC.glowC(...MP.centre(0), MP.rad(0), GG), gB = SC.glowC(...MP.centre(1), MP.rad(1), GG);
+WB.text('closest few', 100, 340, cl - 0.1, { size: 48 });
+const lo = A('look');
+const veil = [2, 3].map((k) => { const el = SC.glowC(...MP.centre(k), MP.rad(k) + 8, WB.group()); el.setAttribute('fill', 'var(--ground)'); return el; });
+[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach((i, k) => { const [x, y] = MP.dot(i); WB.line(qx, qy, x, y, lo + 0.2 + k * 0.08, 0.2, { w: 3, amp: 0.5 }); });
+WB.text('then only inside', 380, 340, A('only') - 0.1, { size: 48, color: mu });
+// like finding a cafe by first picking the right part of town
+const cf = A('Like');
+const tx = 140, ty = 440, tw = 640, th = 360;
+WB.rect(tx, ty, tw, th, cf - 0.2, 0.6, { w: 6 });
+WB.poly([[tx + 250, ty], [tx + 220, ty + 180], [tx, ty + 200]], cf + 0.3, 0.4, { w: 4, color: mu, amp: 1 });
+WB.poly([[tx + 220, ty + 180], [tx + 300, ty + th]], cf + 0.5, 0.3, { w: 4, color: mu, amp: 1 });
+WB.poly([[tx + 220, ty + 180], [tx + 430, ty + 170], [tx + 470, ty]], cf + 0.6, 0.4, { w: 4, color: mu, amp: 1 });
+WB.poly([[tx + 430, ty + 170], [tx + tw, ty + 170]], cf + 0.8, 0.3, { w: 4, color: mu, amp: 1 });
+WB.poly([[tx + 430, ty + 170], [tx + 430, ty + th]], cf + 0.9, 0.3, { w: 4, color: mu, amp: 1 });
+const cup = A('café');
+const ux = tx + 520, uy = ty + 290;
+WB.poly([[ux - 40, uy - 30], [ux + 40, uy - 30], [ux + 30, uy + 40], [ux - 30, uy + 40]], cup - 0.2, 0.4, { w: 6, closed: true, amp: 0.6 });
+WB.path(`M${ux + 38} ${uy - 16} q 32 4 24 30 q -6 18 -28 16`, cup + 0.1, 0.3, { w: 5 });
+[0, 1].forEach((k) => WB.path(`M${ux - 14 + k * 26} ${uy - 44} q 12 -14 0 -28 q -12 -14 2 -30`, cup + 0.3 + k * 0.1, 0.25, { w: 4, color: mu }));
+const town = SC.glow(tx + 434, ty + 174, tw - 438, th - 178, GG, 4);
+WB.text('the right part of town', tx + tw / 2, ty + th + 10, A('right') - 0.3, { align: 'center', size: 40, color: mu });
+[[tx + 80, ty + 80], [tx + 120, ty + 300], [tx + 330, ty + 80], [tx + 340, ty + 290], [tx + 540, ty + 70]].forEach(([x, y], k) => WB.rect(x, y, 30, 30, cf + 0.9 + k * 0.1, 0.2, { w: 4, color: mu }));
+MARK.T = T;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  [gA, gB].forEach((g, k) => (g.style.opacity = 0.3 * prog(t, A('few') - 0.1 + k * 0.2, 0.4)));
+  veil.forEach((v) => (v.style.opacity = 0.7 * prog(t, lo - 0.2, 0.5)));
+  town.style.opacity = 0.35 * prog(t, A('picking') - 0.1, 0.5);
+}});
+</script></body></html>

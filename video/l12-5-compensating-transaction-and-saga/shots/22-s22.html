@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s22: spotting a saga on a diagram: a row of steps across services, dashed arrows back to undo boxes,
+// and a step marked point of no return. A magnifier moves over each.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(221);
+const T = NARR.words('s22').duration, mu = 'var(--muted)', ac = 'var(--accent)';
+// the diagram sheet
+const d0 = A('On') - 0.1;
+WB.poly([[140, 90], [1720, 90], [1780, 150], [1780, 860], [140, 860]], d0, 0.9, { w: 5, closed: true, amp: 0.8 });
+WB.poly([[1720, 90], [1720, 150], [1780, 150]], d0 + 0.8, 0.2, { w: 4, amp: 0.4 });
+// a row of steps across services
+const CX = (i) => 345 + i * 410, SY = 450, rw = A('row') - 0.2;
+[0, 1, 2, 3].forEach((i) => { S5.step(CX(i) - 130, SY, 260, 100, ['step'], rw + i * 0.15, { size: 44 });
+  if (i < 3) WB.arrow(CX(i) + 136, SY + 50, CX(i + 1) - 136, SY + 50, rw + 0.3 + i * 0.15, 0.2, { w: 5, head: 16 }); });
+const ac0 = A('across') - 0.1;
+[0, 1, 2].forEach((k) => SC.dashLine(550 + k * 410, 120, 550 + k * 410, 830, ac0 + k * 0.12, 0.5, { w: 3, color: mu }));
+[0, 1, 2, 3].forEach((i) => WB.text('service', CX(i), 112, A('services,') - 0.1 + i * 0.1, { align: 'center', size: 40, color: mu }));
+// dashed arrows back to undo boxes
+const da = A('dashed') - 0.2;
+[0, 1].forEach((i) => { SC.dashArrow(CX(i), SY - 8, CX(i), 340, da + i * 0.4, 0.35, { w: 5, head: 16 });
+  S5.undo(CX(i) - 120, 230, 240, 100, ['undo'], A('undo') - 0.2 + i * 0.3, { size: 44 }); });
+// a step marked point of no return
+const pn = A('marked') - 0.3;
+WB.rect(CX(2) - 139, SY - 9, 278, 118, pn, 0.5, { w: 8, color: ac });
+S5.flag(CX(2) + 60, SY - 12, 80, pn + 0.4, { w: 6, color: ac });
+WB.text('point of no return', CX(2), SY + 130, A('point') - 0.1, { align: 'center', size: 42 });
+// the magnifier
+const mg = WB.group(); WB.circle(0, 0, 70, A('look') - 0.3, 0.4, { w: 7, parent: mg }); WB.line(50, 50, 110, 110, A('look'), 0.2, { w: 12, parent: mg });
+const keys = [[A('look') - 0.3, 260, 720], [A('row'), 260, 720], [A('services,') + 0.2, 1500, 720], [A('dashed'), 1500, 720], [A('undo'), 560, 290],
+  [A('and', 15), 560, 290], [A('point') + 0.2, CX(2) - 60, 750]];
+MARK.T = T; const MK = WB.group();
+MARK.hl(CX(2) - 170, SY - 120, 340, 320, A('return.') + 0.2, { hold: 0.7, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); SC.track(mg, keys, t); } });
+</script></body></html>

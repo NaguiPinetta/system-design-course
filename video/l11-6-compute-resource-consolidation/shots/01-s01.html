@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: a small town gives every club its own hall (choir, chess, books). Each hall sits empty most of the
+// week (a week strip with one busy day), and each needs heating, a caretaker and someone with the key.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = 'var(--muted)';
+const HX = (i) => 260 + 560 * i, HW = 300, HB = 600, HH = 230;
+// the town: ground and a sun
+WB.line(80, HB, 1840, HB, 0.25, 0.9, { w: 5, color: mu });
+WB.circle(1720, 170, 46, 0.9, 0.5, { w: 5 });
+[0, 1, 2, 3, 4, 5].forEach((k) => { const a = k * Math.PI / 3 + 0.3; WB.line(1720 + 62 * Math.cos(a), 170 + 62 * Math.sin(a), 1720 + 86 * Math.cos(a), 170 + 86 * Math.sin(a), 1.2 + k * 0.06, 0.12, { w: 4 }); });
+// one hall per club
+const hs = [A('every') - 0.3, A('its') - 0.2, A('building.') - 0.1];
+const bodies = [];
+hs.forEach((t0, i) => { L6.hall(HX(i), HB, HW, HH, t0, { ground: false }); bodies.push(WB.fill(HX(i) + 6, HB - HH + 6, HW - 12, HH - 12, 99, 0.5, 'var(--tint)', { opacity: 0.25 })); });
+// the clubs
+const ch = A('choir.'), cs = A('chess'), bk = A('book');
+L4.mnote(HX(0) + 115, 470, 1, ch - 0.3); L4.mnote(HX(0) + 190, 452, 1, ch + 0.9);
+WB.text('choir', HX(0) + HW / 2, HB + 14, ch - 0.1, { align: 'center', size: 46 });
+L6.pawn(HX(1) + HW / 2, 492, 0.95, cs - 0.3);
+WB.text('chess club', HX(1) + HW / 2, HB + 14, cs, { align: 'center', size: 46 });
+L4.book(HX(2) + HW / 2, 410, 150, 70, bk - 0.3);
+WB.text('book group', HX(2) + HW / 2, HB + 14, bk, { align: 'center', size: 46 });
+// empty most of the week: a week strip under each hall, one busy day
+const ea = A('Each'), busyDay = [0, 2, 4];
+hs.forEach((_, i) => { const x0 = HX(i) + 17, t0 = ea - 0.2 + i * 0.35;
+  WB.rect(x0, 696, 266, 44, t0, 0.4, { w: 4, amp: 0.6 });
+  for (let d = 1; d < 7; d++) WB.line(x0 + d * 38, 698, x0 + d * 38, 738, t0 + 0.3 + d * 0.03, 0.08, { w: 3, color: mu });
+  WB.fill(x0 + busyDay[i] * 38 + 3, 699, 33, 38, A('most') - 0.1 + i * 0.25, 0.3, 'var(--ink)', { opacity: 0.6 }); });
+WB.text('empty', 960, 770, A('empty') + 0.1, { align: 'center', size: 44, color: mu });
+// each needs heating, a caretaker, someone with the key
+const he = A('heating,'), ca = A('caretaker,'), ky = A('key.');
+hs.forEach((_, i) => { const cx = HX(i) + HW / 2;
+  L6.heat(cx, 250, 0.9, he - 0.2 + i * 0.2, { w: 5 });
+  DRAW.person(HX(i) + HW + 80, HB, ca - 0.3 + i * 0.25, { s: 0.6, w: 6 });
+  L6.key(HX(i) + HW + 60, 440, 0.7, A('someone') + i * 0.3, { w: 5  }); });
+// short tints: the three halls together at "Each building"; the three keys at the end
+MARK.T = T; const MK = WB.group();
+MARK.hl(HX(0) + 4, 360, 1520, 240, A('week.') - 0.05, { hold: 0.6, opacity: 0.18, parent: MK });
+MARK.hl(HX(0) + HW + 30, 410, 1300, 80, ky + 0.5, { hold: 0.5, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // a hall glows while its club is named
+  [ch, cs, bk].forEach((t0, i) => (bodies[i].style.opacity = 0.3 * Math.sin(Math.PI * prog(t, t0 - 0.2, 1.6, 'linear'))));
+  bodies.forEach((b) => (b.style.clipPath = 'none'));
+}});
+</script></body></html>

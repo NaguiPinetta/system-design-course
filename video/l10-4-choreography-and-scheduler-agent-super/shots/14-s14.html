@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14 (cut from s13): the supervisor runs on its own every few minutes (clock), reads the state store
+// (magnifier over the rows), finds a run past its deadline and one failing too often, and decides for each:
+// retry, undo what's done, or hand it to a person (the agents dim to make room for the three choices).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = 'var(--muted)', SB = L4.SB;
+S10.strip(0, 1, { hiAt: 0 });
+const F = SC.fader();
+const B = L4.board(0), G = B.G;
+const AG = F.group(A('For each') - 0.4, 0, 0.6);
+AG.els.push(...L4.agents([0.15, 0.2, 0.25], { d: 0.3, parent: AG.g }));
+// the supervisor and its clock
+const sv = A('supervisor');
+L4.supervisor(sv - 0.3, { fill: 0.25 });
+const fm = A('every');
+const CK = SC.clock(SB.kx, SB.ky, 56, fm - 0.4, { w: 6 });
+// reads the state store: a dashed arrow, a magnifier over the rows
+const rd = A('reads');
+SC.dashArrow(SB.vx - 10, SB.vy + 50, G.x(4) + 14, SB.vy + 50, rd - 0.2, 0.4, { w: 5, head: 18 });
+const MAG = S10.magnifier(A('looking') - 0.4, { r: 40 });
+// past the deadline (row 2), failing too often (row 3)
+const pd = A('past'), ft = A('failing');
+const CV = WB.group();
+WB.fill(G.x(3) + 4, G.y(2) + 4, 192, SB.rh - 8, pd - 0.1, 0.4, 'var(--tint)', { opacity: 0.45, parent: CV });
+WB.fill(G.x(3) + 4, G.y(2) + 4, 192, SB.rh - 8, pd - 0.1, 0.4, 'var(--ground)', { opacity: 1, parent: CV });
+WB.text('late', G.cx(3), G.y(2) + 14, pd + 0.3, { align: 'center', size: 42 });
+WB.fill(G.x(2) + 4, G.y(3) + 4, 192, SB.rh - 8, ft - 0.1, 0.4, 'var(--tint)', { opacity: 0.45, parent: CV });
+WB.fill(G.x(2) + 4, G.y(3) + 4, 192, SB.rh - 8, ft - 0.1, 0.4, 'var(--ground)', { opacity: 1, parent: CV });
+[0, 1, 2].forEach((k) => DRAW.cross(G.cx(2) - 50 + k * 50, G.cy(3), 14, A('often') - 0.3 + k * 0.15, { w: 6 }));
+// it decides: three choices above the supervisor
+const dc = A('decides');
+const OX = [1180, 1440, 1700], OY = 330;
+OX.forEach((x, i) => WB.arrow(SB.vx + SB.vw / 2, SB.vy - 10, x, OY + 168, dc - 0.2 + i * 0.12, 0.35, { w: 5, head: 18, color: mu }));
+const r1 = A('Retry'), u1 = A('Undo'), h1 = A('hand');
+SC.again(OX[0], OY + 30, 54, r1 - 0.3, { w: 7, hl: 20 });
+WB.text('retry', OX[0], OY + 96, r1, { align: 'center', size: 46 });
+SC.arc(OX[1] + 60, OY + 50, OX[1] - 60, OY + 50, -80, u1 - 0.3, 0.5, { w: 7, hl: 22 });
+WB.text('undo', OX[1], OY + 96, u1, { align: 'center', size: 46 });
+DRAW.person(OX[2], OY + 80, h1 - 0.2, { s: 0.75, w: 6 });
+WB.text('a person', OX[2], OY + 96, A('person') - 0.1, { align: 'center', size: 46 });
+MARK.T = T; const MK = WB.group();
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  SC.spin(B.CK, G.cx(3), G.cy(1), 360 * prog(t, 0.6, T - 1, 'linear'));
+  // the supervisor's clock ticks round quickly: every few minutes
+  SC.spin(CK, SB.kx, SB.ky, 720 * prog(t, fm, T - fm - 0.6, 'linear'));
+  const m0 = A('looking') - 0.4, p = prog(t, m0, 3.2, 'inOutSine');
+  SC.place(MAG, G.x(1) + 100 + Math.sin(p * Math.PI * 3) * 260, G.cy(1) + p * (G.cy(3) - G.cy(1)), prog(t, m0, 0.2) * (1 - prog(t, A('For each') - 0.3, 0.3)));
+}});
+</script></body></html>

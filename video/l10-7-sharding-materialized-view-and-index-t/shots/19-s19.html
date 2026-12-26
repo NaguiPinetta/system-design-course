@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: when not to build an index table (the database can index the field itself), then the cost: every write
+// updates two places; if one fails they drift apart; a check compares them.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(719);
+const T = NARR.words('s19').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+// ---- phase A: the database can index the field itself
+const co = A('cost.');
+const PA = F.group(co - 0.6, 0, 0.5);
+PA.text('don\'t build one if…', 960, 60, 0.2, { align: 'center', size: 52, color: mu });
+const dbt = A('database');
+SC.cyl(560, 260, 320, 300, 0.5, { w: 7, parent: PA.g });
+const ix = A('index');
+WB.rect(760, 360, 190, 130, ix - 0.3, 0.4, { w: 6, parent: PA.g });
+WB.fill(764, 364, 182, 122, ix, 0.3, 'var(--tint)', { opacity: 0.3, parent: PA.g });
+PA.text('index', 855, 396, ix, { align: 'center', size: 44 });
+WB.line(720, 425, 760, 425, ix - 0.1, 0.15, { w: 5, parent: PA.g });
+PA.text('relational database', 560, 640, A('relational') - 0.1, { align: 'center', size: 46 });
+DRAW.tick(820, 640, A('can.', 14) - 0.1, { w: 9, parent: PA.g });
+SC.icoIndex(1460, 420, 1.3, A('build') - 0.2, { d: 0.6, parent: PA.g });
+PA.text('index table', 1460, 560, A('build') + 0.3, { align: 'center', size: 46 });
+PA.text('not needed', 1460, 620, A('can.', 14) + 0.2, { align: 'center', size: 44, color: mu });
+DRAW.cross(1460, 400, 90, A('can.', 14), { w: 9, parent: PA.g });
+// ---- phase B: two places to write
+WB.text('the cost', 300, 60, co - 0.1, { align: 'center', size: 56, color: mu });
+const wr = A('write'), tw = A('two'), fl = A('fails,'), dr = A('drift'), ck = A('check');
+DRAW.box(110, 410, 260, 130, 'write', co + 0.2, { w: 6, size: 46 });
+SC.cyl(1020, 170, 300, 180, co + 0.5, { w: 7 });
+WB.text('main store', 1020, 410, co + 0.8, { align: 'center', size: 44 });
+const IX = F.group(Infinity);
+const it = SC.table(880, 600, [150, 150], 2, 62, co + 0.7, { w: 6, parent: IX.g, d: 0.7 });
+IX.text('index table', 1030, 800, co + 1.0, { align: 'center', size: 44 });
+WB.arrow(380, 455, 860, 300, A('updates') - 0.1, 0.45, { w: 6, head: 20 });
+WB.arrow(380, 500, 860, 680, A('updates') + 0.1, 0.45, { w: 6, head: 20 });
+WB.text('two places', 240, 580, tw - 0.1, { align: 'center', size: 48 });
+DRAW.cross(640, 600, 30, fl - 0.1, { w: 9, color: ac });
+WB.text('drift apart', 1330, 510, dr, { align: 'center', size: 46, color: mu });
+// a check that compares them
+const LG = SC.lensG(60);
+SC.dashArrow(1560, 430, 1200, 280, ck + 0.1, 0.4, { w: 5, color: mu });
+SC.dashArrow(1560, 520, 1340 + 130, 660, ck + 0.3, 0.4, { w: 5, color: mu });
+WB.text('a check compares them', 1600, 760, A('compares') - 0.3, { align: 'center', size: 44, cls: 'accent' });
+DRAW.tick(1740, 420, A('them.') + 0.2, { w: 9 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(860, 150, 320, 230, tw + 0.2, { hold: 0.3, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  SC.shift(IX, 160 * prog(t, dr - 0.1, 1.2, 'inOutCubic'), 20 * prog(t, dr - 0.1, 1.2, 'inOutCubic'));
+  SC.place(LG, 1640, 470, prog(t, ck - 0.3, 0.3));
+}});
+</script></body></html>

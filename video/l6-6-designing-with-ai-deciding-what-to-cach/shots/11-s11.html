@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: the permission lookups row: write-behind, to keep writes fast. Lesson 6.4's warning (a warning sign):
+// someone removes an access, the change waits in the cache to be written later, the cache loses it (crossed, the
+// change drops away), nothing rings (a crossed bell), and the person keeps the open padlock. Speed is crossed out.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu;
+const C = SC.rowCard([{ w: 600, head: 'item' }, { w: 540, head: 'pattern' }, { w: 620, head: 'why' }], 0.1);
+SC.cellText(C[0], 'permission lookups', A('permission') - 0.1);
+SC.cellText(C[1], 'write-behind', A('write-behind') - 0.1);
+const fs = A('keep') - 0.1;
+SC.cellText({ ...C[2], x: C[2].x + 90 }, 'keep writes fast', fs);
+SC.speed(C[2].x + 110, C[2].cy, A('fast.') - 0.2, { w: 5 });
+// a permission change goes into the cache, to be written later
+SC.person(190, 690, A('with') - 0.2, { s: 1.0 });
+WB.arrow(260, 520, 520, 520, A('write-behind') + 0.1, 0.35, { w: 6 });
+WB.text('remove access', 390, 430, A('cache,') - 0.2, { align: 'center', size: 40 });
+const cb = SC.cacheBox(540, 400, 210, 260, A('cache,') - 0.3, { w: 7 });
+WB.text('cache', 645, 670, A('cache,') + 0.1, { align: 'center', size: 40, color: mu });
+const chg = SC.token(WB.group(), 1.4);
+SC.dashArrow(780, 520, 1050, 520, A('writes') - 0.2, 0.5, { w: 5 });
+WB.text('later', 915, 440, A('writes') + 0.1, { align: 'center', size: 40, color: mu });
+DRAW.db(1160, 430, 190, 170, A('fast.') - 0.4, { w: 6, label: 'permissions', size: 40 });
+// lesson 6.4's warning
+const ls = A('lesson') - 0.2;
+SC.warn(130, 790, 0.75, ls, { w: 6, color: 'var(--accent)' });
+WB.text('lesson 6.4', 190, 762, A('six') - 0.1, { size: 44 });
+// lost, silent
+const lo = A('lost') - 0.2;
+DRAW.cross(645, 530, 70, lo, { w: 9 });
+const sl = A('silent,') - 0.3;
+WB.path('M820 830 L820 790 Q820 730 860 730 Q900 730 900 790 L900 830 Z', sl, 0.5, { w: 6 });
+WB.line(805, 832, 915, 832, sl + 0.4, 0.15, { w: 6 }); WB.circle(860, 846, 8, sl + 0.5, 0.15, { w: 5 });
+DRAW.cross(860, 790, 60, sl + 0.6, { w: 6 });
+WB.text('silent', 940, 762, A('silent,') + 0.1, { size: 44 });
+// access stays in place
+const ap = A('access') - 0.3;
+SC.person(1650, 700, ap, { s: 1.0 });
+SC.padlock(1500, 600, 1.0, A('place.') - 0.4, { w: 6, open: true });
+WB.text('still has access', 1600, 720, A('place.') - 0.1, { align: 'center', size: 42 });
+// speed is no reason here
+WB.line(C[2].x + 20, C[2].cy + 4, C[2].x + 420, C[2].cy - 4, A('Speed') - 0.1, 0.4, { w: 8, color: 'var(--accent)' });
+const cardHl = SC.glow(C[2].x + 4, C[2].y + 4, C[2].w - 8, C[2].h - 8);
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // the change arrives, waits, then drops out of the lost cache
+  const pin = prog(t, A('cache,') + 0.2, 0.5, 'inOutQuad'), fall = prog(t, lo + 0.2, 0.9, 'inQuad');
+  SC.place(chg, 300 + (645 - 300) * pin, 520 + 340 * fall, pin > 0 ? 1 - fall : 0);
+  cardHl.style.opacity = 0.3 * prog(t, A('reason') - 0.2, 0.4);
+}});
+</script></body></html>

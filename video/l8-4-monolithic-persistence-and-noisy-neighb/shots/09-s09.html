@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: separate where patterns clash (two flows into one store, a spark; one moves to its own store), not
+// everywhere (a row of tiny stores, crossed). Every extra store costs: run, backed up, secured, understood.
+// The aim: fewer fights (tick), not the most stores (cross).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu, F = SC.fader();
+const aim = A('aim');
+const L = F.group(aim - 0.3, 0.07), R = F.group(aim - 0.3, 0.07);
+// ---- left: where patterns clash
+DRAW.db(430, 200, 200, 190, 0.2, L.o({ w: 6 }));
+WB.arrow(90, 200, 310, 280, 0.6, 0.4, L.o({ w: 5, head: 18 }));
+WB.arrow(90, 470, 310, 340, 0.8, 0.4, L.o({ w: 5, head: 18 }));
+const STREAM = [...Array(5)].map(() => SC.dot(L.g, 9)), BURST = [...Array(8)].map(() => SC.dot(L.g, 9));
+const cl = A('clash.');
+SC.bolt(250, 312, 1.1, cl - 0.3, L.o({ w: 6, color: 'var(--accent)' }));
+const sp = A('separate');
+DRAW.db(760, 380, 150, 140, sp - 0.1, L.o({ w: 6 }));
+SC.dashArrow(540, 380, 670, 430, sp + 0.3, 0.4, L.o({ w: 5 }));
+// not everywhere: a row of tiny stores, crossed out
+const ne = A('Not', 0);
+[...Array(7)].forEach((_, k) => DRAW.db(140 + k * 105, 690, 64, 50, ne - 0.3 + k * 0.08, L.o({ w: 4, color: mu })));
+L.text('not everywhere', 460, 600, ne, { align: 'center', size: 42 });
+WB.line(110, 770, 830, 680, A('everywhere.') + 0.2, 0.4, L.o({ w: 9 }));
+// ---- right: every extra store has a cost
+const ex = A('extra');
+DRAW.db(1400, 330, 200, 190, ex - 0.3, R.o({ w: 7 }));
+R.text('extra store', 1400, 570, ex + 0.2, { align: 'center', size: 44 });
+const C = [['run,', 'run', 1130, 180], ['backed', 'backed up', 1680, 180], ['secured,', 'secured', 1130, 650], ['understood.', 'understood', 1680, 650]];
+C.forEach(([w, lab, x, y], i) => { const t0 = A(w) - 0.2;
+  if (i === 0) SC.gear(x, y, 52, t0, R.o({ w: 5 }));
+  if (i === 1) { DRAW.db(x - 40, y - 50, 70, 60, t0, R.o({ w: 4 })); DRAW.db(x + 40, y - 30, 70, 60, t0 + 0.2, R.o({ w: 4, color: mu })); }
+  if (i === 2) SC.padlock(x, y, 0.9, t0, R.o({ w: 5 }));
+  if (i === 3) SC.bulb(x, y - 15, 44, t0, R.o({ w: 5 }));
+  R.text(lab, x, y + 72, t0 + 0.2, { align: 'center', size: 40 });
+  WB.line(x + (x < 1400 ? 70 : -70), y + (y < 400 ? 40 : -40), 1400 + (x < 1400 ? -110 : 110), 425 + (y < 400 ? -40 : 40), t0 + 0.1, 0.25, R.o({ w: 4, color: mu })); });
+// ---- the aim
+WB.text('fewer fights', 960, 300, A('fewer') - 0.1, { align: 'center', size: 72 });
+DRAW.tick(1210, 340, A('fights,') + 0.2, { w: 9, color: 'var(--accent)' });
+WB.text('most stores', 960, 500, A('most') - 0.1, { align: 'center', size: 72 });
+WB.line(760, 548, 1165, 540, A('stores.') + 0.1, 0.4, { w: 9 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1260, 300, 280, 320, ex + 0.3, { hold: 0.8, parent: R.g, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  STREAM.forEach((d, k) => { const p = ((t * 0.6) + k / 5) % 1; SC.placeDot(d, 90 + 220 * p, 200 + 80 * p, t > 1 && t < aim ? 1 : 0); });
+  BURST.forEach((d, k) => { const c = (t / 2.2) % 1, p = c * 2 - k * 0.05;
+    SC.placeDot(d, 90 + 220 * p, 470 - 130 * p + (k % 2) * 10, t > 1.2 && t < aim && p > 0 && p < 1 ? 1 : 0); });
+}});
+</script></body></html>

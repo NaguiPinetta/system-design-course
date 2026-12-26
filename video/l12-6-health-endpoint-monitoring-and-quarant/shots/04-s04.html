@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = 'var(--muted)', F = SC.fader(); MARK.T = T;
+// Scene s04: health. A part can be running (heart) and still useless: the question service says "I'm alive"
+// while it can't reach the index. A monitor outside looks at every part on a clock, and rings before people tell you.
+DRAW.title('health', 0.3);
+const pt = A('part') - 0.3, ru = A('running'), qs = A('question'), sa = A('says'), rc = A('reach'), ix = A('index.');
+const BX = [200, 330, 500, 190];
+SC.service(...BX, null, pt, { o: (o) => ({ w: 7, ...o }), k: (e) => e }, { door: true });
+const HG = WB.group(); SC.heart(270, 425, 0.7, pt + 0.4, { w: 6, parent: HG });
+WB.text('question service', 480, 398, qs - 0.1, { align: 'center', size: 42 });
+SC.bubble(260, 170, 330, 100, sa - 0.2, { w: 5 });
+WB.text("I'm alive", 425, 188, A("I'm") - 0.1, { align: 'center', size: 48 });
+DRAW.db(1150, 250, 180, 110, A("can't") - 0.3, { w: 6, label: 'index', size: 42 });
+SC.dashArrow(735, 405, 1045, 320, rc - 0.2, 0.5, { w: 5 });
+SC.cross(890, 362, 26, ix - 0.1, { w: 8, color: 'var(--accent)' });
+// the outside view: a monitor on a clock, looking at every part
+const rg = A('regular,'), os = A('outside'), vw = A('view'), ea = A('each', 30), jb = A('job.');
+const CK = K.dial(1490, 520, 42, rg - 0.2, { w: 5 });
+K.monitor(1350, 600, 280, 170, os - 0.2);
+SC.dashArrow(1342, 650, 740, 440, vw - 0.1, 0.6, { w: 5 });
+[[200, 610], [200, 750]].forEach(([x, y], k) => { SC.service(x, y, 220, 100, null, ea - 0.3 + k * 0.3, { o: (o) => ({ w: 6, ...o }), k: (e) => e }, { door: true });
+  SC.dashArrow(1342, 680 + k * 30, 452, y + 50, ea + 0.3 + k * 0.2, 0.5, { w: 4, color: mu });
+  SC.tick(290, y + 50, jb - 0.2 + k * 0.2, { w: 7 }); });
+// before people tell you: the bell rings first
+const bf = A('before'), pp = A('people'), tl = A('tell');
+const BG = WB.group(); K.bell(1730, 690, 0.9, bf - 0.3, { w: 6, color: 'var(--accent)', parent: BG });
+[1560, 1660, 1760].forEach((x, k) => DRAW.person(x, 440, pp - 0.2 + k * 0.15, { s: 0.75, w: 6 }));
+SC.bubble(1600, 150, 150, 90, tl - 0.2, { w: 5, right: true });
+WB.text('!', 1675, 150, tl + 0.1, { align: 'center', size: 64 });
+const MK = WB.group();
+MARK.hl(190, 320, 520, 210, A('useless.') - 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(1320, 470, 540, 340, tl + 0.6, { hold: 0.5, opacity: 0.25, parent: MK });
+K.hls([[760, 40, 400, 110, 0.7], [190, 320, 520, 210, pt + 0.4, 0.4], [250, 160, 350, 130, sa + 0.3], [1040, 190, 230, 270, A("can't") + 0.1], [730, 320, 330, 100, ix + 0.2], [1430, 460, 130, 130, rg + 0.1], [1340, 590, 300, 220, os + 0.3], [190, 600, 260, 260, jb], [1650, 600, 160, 180, bf + 0.1], [1500, 140, 320, 320, pp + 0.4]], MK);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const b = t > ru ? 1 + 0.12 * Math.max(0, Math.sin((t - ru) * 2 * Math.PI * 1.1)) ** 4 : 1;
+  HG.setAttribute('transform', `translate(270 425) scale(${b.toFixed(3)}) translate(-270 -425)`);
+  K.spin(CK, 1490, 520, 360 * prog(t, rg, 6, 'linear') + 360 * prog(t, 16, 4, 'linear'));
+  const w = t > bf ? 14 * Math.sin((t - bf) * 9) * (0.6 + 0.4 * Math.sin((t - bf) * 1.3) ** 2) : 0;
+  BG.setAttribute('transform', `rotate(${w.toFixed(1)} 1730 630)`);
+}});
+</script></body></html>

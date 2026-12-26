@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = S.mu, F = S.fader();
+// Scene s03: use the assistant differently: not the one who decides, but the clerk and the critic.
+// You decide; it writes the record from your discussion, then points out what's missing.
+const G = F.group();
+S.robot(960, 170, 0.8, 0.3, { parent: G.g });
+G.text('the assistant', 960, 520, A('assistant') - 0.2, { align: 'center', size: 40, color: mu });
+// not the one who decides
+const Gv = F.group(A('As', 15) - 0.3);
+const nd = A('Not') - 0.1;
+S.gavel(1290, 250, 1, nd, Gv.o({ w: 7 }));
+Gv.text('decides', 1290, 430, A('decides.') - 0.3, { align: 'center', size: 44 });
+DRAW.cross(1290, 300, 110, A('decides.') + 0.4, Gv.o({ w: 10, color: 'var(--accent)' }));
+// the clerk and the critic
+const ck = A('clerk,') - 0.3;
+S.pen(790, 690, 0.8, ck, G.o({ w: 5 }));
+WB.line(700, 700, 800, 700, ck + 0.4, 0.2, G.o({ w: 4, color: mu }));
+G.text('clerk', 760, 720, ck + 0.3, { align: 'center', size: 46 });
+const cr = A('critic.') - 0.3;
+S.magnifier(1140, 610, 34, cr, G.o({ w: 6 }));
+G.text('critic', 1160, 720, cr + 0.3, { align: 'center', size: 46 });
+// you decide
+const yd = A('You') - 0.2;
+DRAW.person(260, 640, yd, { parent: G.g, s: 1 });
+S.gavel(400, 500, 0.6, yd + 0.4, G.o({ w: 6 }));
+G.text('you decide', 270, 660, A('decide.') - 0.1, { align: 'center', size: 46 });
+// it writes the record from your discussion
+const ds = A('discussion,') - 0.4;
+S.bubble(110, 150, 220, 110, 230, 300, ds, G.o({ w: 5, dur: 0.4 }));
+S.talk(140, 190, 150, ds + 0.3, { parent: G.g }); S.talk(140, 220, 110, ds + 0.4, { parent: G.g });
+S.bubble(350, 200, 220, 110, 320, 330, ds + 0.4, G.o({ w: 5, dur: 0.4 }));
+S.talk(380, 240, 150, ds + 0.7, { parent: G.g }); S.talk(380, 270, 110, ds + 0.8, { parent: G.g });
+WB.arrow(590, 270, 820, 300, ds + 0.9, 0.4, G.o({ w: 6, head: 20 }));
+const wr = A('writes') - 0.2;
+WB.arrow(1100, 300, 1420, 330, wr, 0.4, G.o({ w: 6, head: 20 }));
+DRAW.doc(1440, 200, 320, 420, wr + 0.3, { parent: G.g, lines: 0 });
+G.text('record', 1580, 220, A('record') - 0.1, { align: 'center', size: 44 });
+const RL = [300, 370, 440, 510];
+RL.forEach((y, k) => S.talk(1490, y, 200 - (k % 2) * 40, A('record') + 0.3 + k * 0.25, { parent: G.g, w: 5 }));
+// then it points out what's missing
+const pm = A('points') - 0.2;
+S.dashLine(1490, 580, 1690, 580, pm, 0.4, G.o({ w: 5, color: 'var(--accent)', dash: 16, gap: 10 }));
+S.magnifier(1640, 700, 46, pm + 0.3, G.o({ w: 7 }));
+G.text('?', 1520, 650, A('missing.') - 0.2, { align: 'center', size: 90, dur: 0.15 });
+G.text("what's missing", 1600, 800, A('missing.') + 0.2, { align: 'center', size: 44, color: mu });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

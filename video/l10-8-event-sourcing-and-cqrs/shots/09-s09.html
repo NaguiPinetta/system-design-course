@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s09: spotting event sourcing on a diagram: a box called event log, arrows in (append), arrows out (replay).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(909);
+const T = NARR.words('s09').duration, mu = 'var(--muted)';
+WB.text('on a diagram', 860, 50, A('On') - 0.2, { align: 'center', size: 64 });
+SC.magnifier(1120, 96, 34, A('look') - 0.2, { w: 6 });
+// the event log box
+const b0 = A('box');
+WB.rect(740, 340, 440, 230, b0 - 0.3, 0.6, { w: 8 });
+WB.text('event log', 960, 362, A('event') - 0.1, { align: 'center', size: 58 });
+[0, 1, 2, 3].forEach((k) => WB.rect(790 + k * 90, 460, 70, 70, A('log,') + k * 0.12, 0.2, { w: 4 }));
+WB.circle(960, 455, 290, A('log,') + 0.4, 0.7, { ry: 160, w: 7, amp: 4, color: 'var(--accent)' });
+// arrows in: append
+const i0 = A('arrows');
+[230, 600].forEach((y, k) => { WB.rect(110, y - 60, 260, 120, i0 - 0.6 + k * 0.2, 0.35, { w: 6 });
+  WB.text('service', 240, y - 34, i0 - 0.3 + k * 0.2, { align: 'center', size: 42 }); });
+WB.arrow(380, 230, 730, 400, i0, 0.45, { w: 6, head: 22 }); WB.arrow(380, 600, 730, 510, i0 + 0.25, 0.45, { w: 6, head: 22 });
+const ap = A('append,');
+WB.text('append', 560, 205, ap - 0.2, { align: 'center', size: 46, color: mu });
+WB.text('append', 560, 590, ap + 0.1, { align: 'center', size: 46, color: mu });
+// arrows out: replay
+const o0 = A('arrows', 17);
+const RY = [200, 455, 710];
+RY.forEach((y, k) => { WB.rect(1530, y - 60, 260, 120, o0 - 0.4 + k * 0.2, 0.35, { w: 6 });
+  WB.text('view', 1660, y - 34, o0 - 0.1 + k * 0.2, { align: 'center', size: 42 });
+  WB.arrow(1190, 455 + (k - 1) * 60, 1520, y, A('out') - 0.1 + k * 0.2, 0.45, { w: 6, head: 22 }); });
+const rp = A('replay.');
+WB.text('replay', 1290, 215, rp - 0.2, { align: 'center', size: 46, color: mu });
+WB.text('replay', 1300, 645, rp + 0.1, { align: 'center', size: 46, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(744, 344, 432, 222, rp + 0.8, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

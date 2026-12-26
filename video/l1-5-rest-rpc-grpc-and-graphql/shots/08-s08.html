@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s08: no best style. Real systems mix them: public REST for people and partners, gRPC inside, a queue for
+// background work. The choice is per boundary; a good design says which style each boundary uses, and why.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = S.mu, F = S.fader();
+// ---- which one is best? none.
+const mo = A('Most');
+const PA = F.group(mo - 0.2);
+[165, 595, 1025, 1455].forEach((x, i) => { WB.seed(90 + i); S.badge(i, x, 120, 300, 110, 0.2 + i * 0.25, PA, { size: i === 3 ? 42 : 48 }); });
+const be = A('best?');
+WB.poly([[760, 560], [760, 430], [1160, 430], [1160, 560]], be - 0.6, 0.6, PA.o({ w: 7 }));
+WB.line(700, 560, 1220, 560, be - 0.2, 0.3, PA.o({ w: 7 }));
+PA.text('best?', 960, 450, be - 0.3, { align: 'center', size: 56 });
+PA.text('?', 960, 290, be + 0.1, { align: 'center', size: 110, dur: 0.2 });
+DRAW.cross(960, 490, 70, A('None') - 0.1, PA.o({ w: 10, color: 'var(--accent)' }));
+// ---- a real system mixes them
+const M = F.group();
+const sy = A('systems');
+M.text('a real system mixes them', 960, 60, sy - 0.2, { align: 'center', size: 56, dur: 1.0 });
+const pu = A('public');
+WB.seed(100); DRAW.person(150, 470, pu - 0.3, M.o({ s: 0.9 }));
+M.text('people', 150, 478, A('people') - 0.1, { align: 'center', size: 40, color: mu });
+WB.seed(101); S.building(90, 580, 130, 170, A('partners.') - 0.4, M.o({ w: 5 }));
+M.text('partners', 155, 760, A('partners.') - 0.1, { align: 'center', size: 40, color: mu });
+WB.seed(102); WB.rect(460, 400, 290, 120, pu, 0.45, M.o({ w: 6 }));
+M.text('public API', 605, 432, pu + 0.3, { align: 'center', size: 44 });
+WB.arrow(250, 400, 450, 440, A('REST') - 0.1, 0.35, M.o({ w: 5, head: 16 }));
+WB.arrow(240, 650, 450, 495, A('people') + 0.2, 0.35, M.o({ w: 5, head: 16 }));
+const tR = S.tag('REST', 345, 300, A('REST') - 0.1, M, { size: 40 });
+// gRPC between internal services
+const gr = A('gRPC');
+S.dashRect(900, 200, 920, 420, gr - 0.6, 0.9, M.o({ w: 4, color: mu, dash: 18, gap: 12 }));
+M.text('inside', 1760, 560, A('internal') - 0.1, { align: 'center', size: 38, color: mu });
+const SV = [[960, 260], [1520, 260], [1240, 460]];
+SV.forEach(([x, y], k) => { WB.seed(110 + k); WB.rect(x, y, 240, 100, A('internal') - 0.3 + k * 0.2, 0.35, M.o({ w: 6 }));
+  M.text('service', x + 120, y + 22, A('internal') - 0.1 + k * 0.2, { align: 'center', size: 42, dur: 0.3 }); });
+WB.arrow(760, 440, 950, 330, gr - 0.1, 0.35, M.o({ w: 5, head: 16 }));
+WB.arrow(1210, 300, 1510, 300, gr + 0.2, 0.35, M.o({ w: 5, head: 16 }));
+WB.arrow(1110, 370, 1240, 470, gr + 0.4, 0.3, M.o({ w: 5, head: 16 }));
+const tG = S.tag('gRPC', 1360, 240, gr + 0.1, M, { size: 40 });
+// a queue for background work
+const qu = A('queue');
+WB.arrow(605, 530, 605, 680, qu - 0.3, 0.3, M.o({ w: 5, head: 16 }));
+WB.seed(120); S.queue(460, 690, 300, 80, 4, qu - 0.1, M.o({ w: 6 }));
+M.text('queue', 610, 784, qu + 0.2, { align: 'center', size: 40, color: mu });
+WB.arrow(770, 730, 870, 730, A('background') - 0.1, 0.3, M.o({ w: 5, head: 16 }));
+const wg = S.gear(940, 730, 40, A('background'), M.o({ w: 6 }));
+M.text('background work', 940, 790, A('work.') - 0.1, { align: 'center', size: 40, color: mu });
+// per boundary, not per company: each boundary lights up
+const pb = A('boundary,', 0);
+const gl = [S.glow(268, 266, 154, 68, M.g), S.glow(1283, 206, 154, 68, M.g), S.glow(450, 684, 320, 92, M.g)];
+const PBT = F.group(A('design') - 0.5);
+PBT.text('per boundary', 1540, 660, pb - 0.2, { align: 'center', size: 52, cls: 'accent' });
+PBT.text('not per company', 1540, 730, A('company.') - 0.3, { align: 'center', size: 44, color: mu });
+// a good design says which style, and why
+const N = F.group(); N.keys = [[A('design') - 0.6, 1, 0]];
+const gd = A('design');
+const M2 = M; M.then(gd - 0.4, 0.35);
+WB.seed(130); WB.rect(1180, 600, 640, 270, gd - 0.2, 0.5, N.o({ w: 6 }));
+const noteBg = WB.fill(1184, 604, 632, 262, gd + 0.2, 0.5, 'var(--ground)', { opacity: 1, parent: N.g });
+N.text('design note', 1500, 612, gd, { align: 'center', size: 44 });
+WB.line(1220, 672, 1780, 672, gd + 0.5, 0.4, N.o({ w: 4, color: mu }));
+const RW = [['REST', A('style')], ['gRPC', A('each')], ['queue', A('uses,')]];
+RW.forEach(([s, t0], k) => { const y = 682 + k * 60;
+  N.text(s, 1220, y, t0 - 0.1, { size: 42, dur: 0.3 });
+  N.text('because …', 1420, y + 4, A('why,') + k * 0.35, { size: 40, color: mu, dur: 0.5 }); });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+const mWhy = H_(1400, 680, 400, 180, A('just like'), { parent: N.g });   // the 'because' column: why
+N.g.insertBefore(mWhy, noteBg.nextSibling);   // above the note's opaque background, under its text
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  wg.setAttribute('transform', `rotate(${(Math.max(0, t - A('background')) * 60).toFixed(1)} 940 730)`);
+  gl.forEach((g, k) => (g.style.opacity = 0.35 * prog(t, pb - 0.3 + k * 0.35, 0.3)));
+}});
+</script></body></html>

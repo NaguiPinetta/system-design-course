@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s11: gateway aggregation, the solution: the browser sends one request; the gateway calls the three services at
+// the same time inside the fast internal network and sends back one answer.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(1111);
+const T = NARR.words('s11').duration, mu = SC.mu, ac = SC.ac;
+SC.strip(2, 0.05, { d: 0.2 });
+// the admin page (from s10), smaller
+SC.windowBox(80, 260, 440, 400, 0.1);
+WB.text('admin overview', 300, 190, 0.3, { align: 'center', size: 42, dur: 0.4 });
+const PY = [325, 435, 545];
+PY.forEach((y, k) => WB.rect(100, y, 400, 96, 0.4 + k * 0.1, 0.3, { w: 4, color: mu }));
+// door and services
+SC.door(820, 270, 240, 430, 0.5, { dur: 0.4 });
+const SY = [200, 420, 640], SL = ['documents', 'jobs', 'questions'];
+SY.forEach((y, k) => SC.sbox(1460, y, 300, 120, SL[k], 0.6 + k * 0.12, { w: 7, size: 42, dur: 0.35, tdur: 0.3 }));
+// one request in
+const on = A('one');
+WB.arrow(530, 440, 810, 440, on - 0.3, 0.4, { w: 6, head: 22 });
+WB.text('one request', 670, 370, on, { align: 'center', size: 40 });
+// three calls at the same time
+const st = A('same');
+const OUT = [1070, 485], SE = SY.map((y) => [1450, y + 60]);
+SE.forEach(([x, y]) => WB.arrow(OUT[0], OUT[1], x, y, A('calls') - 0.1, 0.45, { w: 5, head: 18 }));
+WB.text('same time', 1170, 640, st - 0.1, { align: 'center', size: 40, color: mu });
+// fast internal network
+const fi = A('fast');
+SC.dashRect(790, 160, 1010, 640, fi - 0.4, 1.0, { w: 3, color: mu, dash: 16, gap: 12 });
+WB.text('fast internal network', 1295, 810, A('internal') - 0.1, { align: 'center', size: 42 });
+// one answer back
+const an = A('answer.');
+WB.arrow(810, 540, 530, 540, A('sends', 10) - 0.1, 0.4, { w: 6, head: 22, color: ac });
+WB.text('one answer', 670, 570, an - 0.2, { align: 'center', size: 40, cls: 'accent' });
+PY.forEach((y, k) => SC.tick(430, y + 50, an + 0.2 + k * 0.12, { w: 6 }));
+const D = WB.group(), dots = [0, 1, 2, 3, 4].map(() => SC.dot(D, 12));
+MARK.T = T; const MK = WB.group();
+MARK.hl(90, 315, 420, 330, an + 0.8, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.along(dots[0], [[530, 440], [940, 440]], prog(t, A('request.') - 0.2, 0.8, 'inOutSine'));
+  SE.forEach((e, k) => SC.along(dots[1 + k], [OUT, e], prog(t, A('three') - 0.1, 1.0, 'inOutSine')));
+  SC.along(dots[4], [[940, 540], [530, 540]], prog(t, A('back') - 0.1, 0.7, 'inOutSine'));
+}});
+</script></body></html>

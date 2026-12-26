@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: the solution. Callers, a routing layer at the address they already use, the old system. The new
+// system is built piece by piece; one rule changes and that piece's requests (same shape) go to the new system.
+// Repeat until the old system gets no traffic; then it is switched off.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(106);
+const T = NARR.words('s06').duration, mu = SC.mu, ac = 'var(--accent)', BD = SC.BD;
+const W = NARR.words('s06').words, idx = (p) => { const n = (s) => s.toLowerCase().replace(/[^a-z']/g, ''); return W.findIndex((w) => n(w.w) === n(p)); };
+SC.strip(0.2, 1, { hiAt: A('solution:') - 0.2 });
+const F = SC.fader(), G = F.group(Infinity);
+const rl = A('routing', 0), bp = A('Build'), ch = A('change') + 0.3, rp = A('Repeat,') + 0.1, un = A('until') + 0.1;
+const H = SC.board({ callers: 0.4, old: 0.7, router: rl - 0.2, rows: [rl + 0.3, rl + 0.5, rl + 0.7], addr: A('address') - 0.1,
+  arrowsOld: [A('front') - 0.1, A('front') + 0.05, A('front') + 0.2], new: bp - 0.2,
+  pieces: [A('piece', 0) - 0.1, A('by') + 0.1, A('piece', idx('by')) + 0.2], arrowsNew: [ch, rp, un] }, { G, addr: 'same address' });
+const sw = [[[ch, 1]], [[rp, 1]], [[un, 1]]];
+const TOK = WB.group();
+const flow = SC.stream({ parent: TOK, t0: A('front') + 0.3, t1: T, every: 0.42, kinds: [0, 1, 2], dest: (k, t) => (SC.routeState(sw[k], t) > 0.5 ? 1 : 0) });
+// no traffic, switched off
+const nt = A('traffic');
+const ntx = G.text('no traffic', 1700, BD.oy + 18, nt - 0.2, { align: 'center', size: 44, color: mu });
+const off = A('switch') - 0.1;
+SC.power(1530, 730, 56, off, { w: 9, color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(BD.rx, BD.rows[0] - 50, 800, 100, ch - 0.2, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(70, 420, 300, 300, A('notice') - 0.1, { hold: 0.7, opacity: 0.35, parent: MK });
+MARK.hl(BD.nx, BD.ny, BD.nw, BD.nh, A('ready,') - 0.2, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(1240, 160, 580, 270, A('by') - 0.3, { hold: 0.7, opacity: 0.42, parent: MK });   // build piece by piece
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  sw.forEach((s, k) => { const v = SC.routeState(s, t); SC.setRoute(H, k, v); H.oldShapes[k].style.opacity = 1 - 0.7 * v; });
+  F.apply(t); flow(t);
+  H.oldG.style.opacity = 1 - 0.55 * prog(t, off - 0.4, 0.6);
+} });
+</script></body></html>

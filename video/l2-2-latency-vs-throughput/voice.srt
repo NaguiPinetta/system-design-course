@@ -1,0 +1,532 @@
+1
+00:00:00,600 --> 00:00:03,280
+There are two ways to say a system is fast.
+
+2
+00:00:04,198 --> 00:00:05,658
+They are not the same thing,
+
+3
+00:00:05,818 --> 00:00:07,358
+and it helps to keep them apart.
+
+4
+00:00:08,900 --> 00:00:10,480
+The first is latency.
+
+5
+00:00:10,780 --> 00:00:13,160
+Latency is how long one piece of work takes,
+
+6
+00:00:12,960 --> 00:00:14,340
+from start to finish,
+
+7
+00:00:14,140 --> 00:00:16,140
+as the person waiting experiences it.
+
+8
+00:00:17,031 --> 00:00:18,591
+“The answer came back in four
+
+9
+00:00:18,391 --> 00:00:20,611
+seconds.” Latency is a time.
+
+10
+00:00:22,067 --> 00:00:23,627
+The second is throughput.
+
+11
+00:00:24,247 --> 00:00:25,827
+Throughput is how much work
+
+12
+00:00:25,627 --> 00:00:27,367
+gets done in a period of time.
+
+13
+00:00:28,193 --> 00:00:30,333
+“The pipeline processes fifty documents
+
+14
+00:00:30,133 --> 00:00:32,753
+a second.” Throughput is work per time.
+
+15
+00:00:34,233 --> 00:00:35,293
+Think of a motorway.
+
+16
+00:00:35,593 --> 00:00:37,553
+Latency is how long your drive takes.
+
+17
+00:00:38,439 --> 00:00:40,039
+Throughput is how many cars
+
+18
+00:00:39,839 --> 00:00:41,579
+pass a point every hour.
+
+19
+00:00:42,381 --> 00:00:44,321
+Adding lanes raises throughput a lot,
+
+20
+00:00:44,381 --> 00:00:46,241
+but no single car gets there faster.
+
+21
+00:00:47,120 --> 00:00:48,280
+Raising the speed limit
+
+22
+00:00:48,400 --> 00:00:49,960
+lowers latency for everyone.
+
+23
+00:00:50,825 --> 00:00:52,405
+And a traffic jam is when
+
+24
+00:00:52,205 --> 00:00:53,405
+both get worse at once.
+
+25
+00:00:54,967 --> 00:00:57,327
+Now let's look inside latency.
+
+26
+00:00:58,098 --> 00:00:59,918
+Most systems have a queue somewhere,
+
+27
+00:01:00,198 --> 00:01:01,478
+even if nobody drew it.
+
+28
+00:01:02,232 --> 00:01:04,032
+Requests line up for a free worker,
+
+29
+00:01:04,372 --> 00:01:05,752
+a free database connection,
+
+30
+00:01:06,152 --> 00:01:07,532
+a free slot on the model.
+
+31
+00:01:08,294 --> 00:01:11,134
+So the latency a person feels has two parts.
+
+32
+00:01:12,106 --> 00:01:12,866
+Working time:
+
+33
+00:01:13,146 --> 00:01:14,426
+how long the work takes
+
+34
+00:01:14,226 --> 00:01:15,726
+once someone starts on it.
+
+35
+00:01:16,410 --> 00:01:17,350
+And waiting time:
+
+36
+00:01:17,450 --> 00:01:18,990
+how long the request sat in
+
+37
+00:01:18,790 --> 00:01:20,250
+line before anyone started.
+
+38
+00:01:22,333 --> 00:01:23,473
+When the system is quiet,
+
+39
+00:01:23,553 --> 00:01:24,833
+there is almost no waiting,
+
+40
+00:01:25,093 --> 00:01:26,933
+and latency is just the working time.
+
+41
+00:01:27,755 --> 00:01:29,895
+When the system is busy, waiting grows.
+
+42
+00:01:30,841 --> 00:01:33,721
+It can easily become most of the latency.
+
+43
+00:01:35,300 --> 00:01:37,940
+Here is the most surprising idea in this lesson.
+
+44
+00:01:38,730 --> 00:01:41,730
+Busy systems get slow long before they are full.
+
+45
+00:01:43,167 --> 00:01:46,267
+Say one worker can handle ten requests a second.
+
+46
+00:01:47,160 --> 00:01:49,160
+You might expect it to stay fast right
+
+47
+00:01:48,960 --> 00:01:51,200
+up to ten a second, and then fall over.
+
+48
+00:01:51,984 --> 00:01:52,784
+It doesn't.
+
+49
+00:01:52,984 --> 00:01:54,684
+Requests arrive unevenly.
+
+50
+00:01:55,412 --> 00:01:57,832
+Three at once, then nothing for a moment.
+
+51
+00:01:58,724 --> 00:02:00,224
+Whenever a few arrive together,
+
+52
+00:02:00,404 --> 00:02:01,564
+a small queue forms.
+
+53
+00:02:02,493 --> 00:02:04,773
+The closer the average load gets to the limit,
+
+54
+00:02:04,973 --> 00:02:06,353
+the longer those queues get,
+
+55
+00:02:06,473 --> 00:02:08,433
+and they grow faster and faster.
+
+56
+00:02:09,967 --> 00:02:11,447
+In the simplest textbook model,
+
+57
+00:02:11,707 --> 00:02:13,087
+a worker that is half busy
+
+58
+00:02:12,887 --> 00:02:14,647
+makes requests wait about
+
+59
+00:02:14,447 --> 00:02:15,807
+as long as the work itself.
+
+60
+00:02:16,901 --> 00:02:18,141
+At eighty percent busy,
+
+61
+00:02:18,681 --> 00:02:20,761
+they wait about four times as long.
+
+62
+00:02:21,566 --> 00:02:24,046
+At ninety percent, about nine times.
+
+63
+00:02:24,985 --> 00:02:27,705
+At ninety-five percent, about nineteen times.
+
+64
+00:02:29,300 --> 00:02:30,480
+So the lesson is:
+
+65
+00:02:30,700 --> 00:02:31,680
+leave headroom.
+
+66
+00:02:32,463 --> 00:02:35,063
+A system planned to run at ninety percent at the
+
+67
+00:02:34,863 --> 00:02:38,243
+busiest hour will feel slow at the busiest hour.
+
+68
+00:02:38,995 --> 00:02:40,855
+Many teams aim for half to two
+
+69
+00:02:40,655 --> 00:02:42,075
+thirds of capacity at peak.
+
+70
+00:02:42,923 --> 00:02:44,983
+That spare capacity is not waste.
+
+71
+00:02:45,935 --> 00:02:47,655
+It is what keeps the waiting short.
+
+72
+00:02:49,267 --> 00:02:51,267
+There is one simple rule that
+
+73
+00:02:51,067 --> 00:02:52,767
+links latency and throughput.
+
+74
+00:02:53,721 --> 00:02:55,421
+It is called Little's law.
+
+75
+00:02:56,202 --> 00:02:57,802
+Work in progress equals
+
+76
+00:02:57,602 --> 00:02:59,182
+throughput times latency.
+
+77
+00:03:01,333 --> 00:03:03,673
+If a service handles twenty requests a second,
+
+78
+00:03:03,873 --> 00:03:05,433
+and each takes three seconds,
+
+79
+00:03:05,633 --> 00:03:07,353
+then on average sixty requests
+
+80
+00:03:07,153 --> 00:03:08,673
+are in progress at any moment.
+
+81
+00:03:09,696 --> 00:03:10,756
+That number matters.
+
+82
+00:03:11,116 --> 00:03:12,296
+It is how many connections,
+
+83
+00:03:12,476 --> 00:03:14,996
+workers or model slots you need open at once.
+
+84
+00:03:16,533 --> 00:03:17,293
+Turn it around.
+
+85
+00:03:17,553 --> 00:03:20,013
+If the model you use allows at most ten
+
+86
+00:03:19,813 --> 00:03:21,933
+answers in progress, and each answer
+
+87
+00:03:21,733 --> 00:03:24,113
+takes five seconds, your answer step can
+
+88
+00:03:23,913 --> 00:03:26,273
+deliver at most two answers a second.
+
+89
+00:03:27,320 --> 00:03:28,880
+It does not matter how many
+
+90
+00:03:28,680 --> 00:03:30,400
+machines you put in front of it.
+
+91
+00:03:31,767 --> 00:03:34,107
+Finally, a few approximate numbers
+
+92
+00:03:33,907 --> 00:03:35,427
+every designer should know.
+
+93
+00:03:36,189 --> 00:03:38,229
+Exact values change with hardware.
+
+94
+00:03:39,147 --> 00:03:41,367
+What matters is how many times bigger
+
+95
+00:03:41,167 --> 00:03:43,067
+each step is than the one before.
+
+96
+00:03:44,667 --> 00:03:46,307
+Reading from a computer's memory
+
+97
+00:03:46,107 --> 00:03:48,567
+takes about a tenth of a microsecond.
+
+98
+00:03:49,406 --> 00:03:52,046
+A random read from a fast solid-state disk
+
+99
+00:03:51,846 --> 00:03:53,806
+takes about a tenth of a millisecond.
+
+100
+00:03:54,530 --> 00:03:57,030
+A round trip between two machines in the same
+
+101
+00:03:56,830 --> 00:03:59,530
+data centre takes about half a millisecond.
+
+102
+00:04:00,304 --> 00:04:03,151
+A round trip between continents takes about a
+
+103
+00:04:02,951 --> 00:04:05,004
+hundred to a hundred and fifty milliseconds.
+
+104
+00:04:06,131 --> 00:04:08,011
+And a language model writing a paragraph-long
+
+105
+00:04:08,211 --> 00:04:10,791
+answer typically takes several seconds.
+
+106
+00:04:13,033 --> 00:04:14,393
+Think of them as distances.
+
+107
+00:04:15,599 --> 00:04:17,019
+Memory is next door.
+
+108
+00:04:17,359 --> 00:04:18,899
+The disk is down the street.
+
+109
+00:04:19,776 --> 00:04:20,916
+Another machine in the data
+
+110
+00:04:20,866 --> 00:04:22,616
+centre is across town.
+
+111
+00:04:23,480 --> 00:04:25,400
+Another continent is a flight away.
+
+112
+00:04:26,257 --> 00:04:28,177
+And the model writing an answer is the
+
+113
+00:04:27,977 --> 00:04:30,377
+slowest thing on the list, by far.
+
+114
+00:04:31,800 --> 00:04:33,440
+That is why, in our pipeline,
+
+115
+00:04:33,780 --> 00:04:35,840
+the question path is mostly about latency,
+
+116
+00:04:36,100 --> 00:04:37,360
+and the answer step usually
+
+117
+00:04:37,160 --> 00:04:38,300
+takes the biggest share.
+
+118
+00:04:39,281 --> 00:04:41,961
+A requirement like “most answers within five
+
+119
+00:04:41,761 --> 00:04:44,481
+seconds” is really a requirement on that step.
+
+120
+00:04:46,567 --> 00:04:48,707
+The document path is mostly about throughput.
+
+121
+00:04:49,624 --> 00:04:52,044
+Nobody watches one document being embedded.
+
+122
+00:04:52,902 --> 00:04:54,922
+What matters is whether ingestion
+
+123
+00:04:54,722 --> 00:04:56,142
+keeps up with the changes,
+
+124
+00:04:56,382 --> 00:04:58,542
+and how long a full rebuild takes.
+
+125
+00:05:00,733 --> 00:05:02,353
+And watch for shared limits.
+
+126
+00:05:03,296 --> 00:05:05,796
+Both paths may call the same outside services,
+
+127
+00:05:05,876 --> 00:05:07,556
+like an embedding service or
+
+128
+00:05:07,356 --> 00:05:08,776
+a model with a rate limit.
+
+129
+00:05:09,521 --> 00:05:11,521
+A big ingestion run can eat the
+
+130
+00:05:11,321 --> 00:05:12,841
+capacity that questions need.
+
+131
+00:05:14,267 --> 00:05:16,007
+Next, we learn to put rough
+
+132
+00:05:15,807 --> 00:05:17,027
+numbers on all of this,
+
+133
+00:05:17,127 --> 00:05:18,807
+with back-of-the-envelope estimates.
+

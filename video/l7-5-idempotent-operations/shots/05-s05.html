@@ -1,0 +1,97 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the three promises, one row each, on a small copy of the queue board.
+// At most once: a message is delivered, the next one is hit by a failure and dropped: lost.
+// At least once: the worker says "done"; a crash after the write and before "done" sends the message back:
+// the index holds the chunk twice. Exactly once: one chunk; separate machines and a network between them;
+// a crash at the wrong moment leaves the last write in the air: "?".
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu;
+const RY = [215, 485, 755];
+const BO = (y) => ({ qx: 440, qy: y, qw: 270, qh: 84, n: 3, wx: 930, wy: y, wr: 54, ix: 1210, iy: y - 52, iw: 150, ih: 92 });
+// three rows
+[350, 620].forEach((y, k) => SC.dashLine(60, y, 1860, y, A('three') - 0.4 + k * 0.3, 0.6, { w: 4, color: mu }));
+RY.forEach((y, k) => WB.circle(40 + 30, y - 2, 14, A('three') + k * 0.25, 0.2, { w: 6 }));
+const LBL = ['at most once', 'at least once', 'exactly once'], LT = [A('At', 0), A('At', 20), A('exactly')];
+const rows = RY.map((y, r) => {
+  WB.text(LBL[r], 100, y - 32, LT[r] - 0.1, { size: 48 });
+  const b = SC.board({ queue: LT[r] + 0.1, worker: LT[r] + 0.3, index: LT[r] + 0.5 }, { labels: false, w: 5 }, BO(y));
+  const B = b.B;
+  WB.arrow(B.qx + B.qw + 14, y, B.wx - B.wr - 14, y, LT[r] + 0.5, 0.3, { w: 4, head: 16 });
+  WB.arrow(B.wx + B.wr + 14, y, B.ix - B.iw / 2 - 14, y, LT[r] + 0.7, 0.3, { w: 4, head: 16 });
+  const waiting = [0, 1].map(() => SC.env(null, 0.85));
+  return { ...b, waiting, y };
+});
+const G = (r) => [rows[r].B.wx, rows[r].y];                     // worker centre
+const Q = (r, k = 2) => rows[r].slots[k];                       // queue slot
+const D = (r, k = 0) => [rows[r].B.ix, rows[r].y - 6 + k * 40];    // spot inside the index
+// ---- row 1: at most once
+const r1a = A('delivered', 0), r1b = A('not', 10), r1f = A('fails,');
+const E1 = SC.env(null, 0.85), E2 = SC.env(null, 0.85);
+const mid1 = [(Q(0)[0] + G(0)[0]) / 2 + 20, RY[0]];
+SC.bolt(mid1[0], RY[0] - 70, 0.5, r1f - 0.25, { w: 5 });
+const lost = A('lost.', 0);
+SC.envD(1370, RY[0] - 50, 90, 62, lost - 0.4, { w: 5 });
+DRAW.cross(1415, RY[0] - 19, 40, lost - 0.1, { w: 7 });
+WB.text('lost', 1500, RY[0] - 50, lost, { size: 56, cls: 'accent' });
+// ---- row 2: at least once
+const r2a = A('delivered', 20), done = A('says');
+const E3 = SC.env(null, 0.85), E4 = SC.env(null, 0.85);
+const ARC2 = [G(1)[0] - 20, RY[1] - 62, Q(1, 1)[0], RY[1] - 50, -60];
+SC.arc(...ARC2, done - 0.2, 0.6, { w: 4, color: mu, hl: 14 });
+WB.text('done', ARC2[0] + 40, RY[1] - 128, done + 0.1, { size: 38, color: mu });
+DRAW.tick(1370, RY[1] - 40, A('Nothing') - 0.1, { w: 7 });
+WB.text('nothing lost', 1430, RY[1] - 70, A('lost,', 25) - 0.4, { size: 44, color: mu });
+const w2 = A('worker', 0) - 0.6, work = A('work', 37), cr2 = A('crashes', 0);
+const C1 = SC.chunk(null, 0.85), C2 = SC.chunk(null, 0.85);
+SC.bolt(G(1)[0] + 78, RY[1] - 52, 0.5, work - 0.1, { w: 6 });
+const mA = SC.arcAt(...ARC2, 0.5);
+DRAW.cross(mA[0], mA[1], 18, A('saying') - 0.1, { w: 6 });
+const back = A('comes') - 0.3, again2 = A('back.') + 0.4;
+WB.text('twice', 1430, RY[1] + 4, A('twice.') - 0.2, { size: 56, cls: 'accent' });
+// ---- row 3: exactly once
+const r3a = A('processed', 54);
+const E5 = SC.env(null, 0.85), E6 = SC.env(null, 0.85), C3 = SC.chunk(null, 0.85), C4 = SC.chunk(null, 0.85);
+WB.text('once', 1430, RY[2] - 60, A('once,', 56) - 0.1, { size: 48, color: mu });
+const sep = A('separate');
+SC.dashRect(862, RY[2] - 74, 136, 148, sep - 0.2, 0.5, { w: 4, color: mu });
+SC.dashRect(1122, RY[2] - 84, 176, 160, A('machines') - 0.2, 0.5, { w: 4, color: mu });
+DRAW.cloud(1060, RY[2] - 96, A('networks,') - 0.3, { r: 0.5, w: 4 });
+WB.line(90, RY[2] - 2, 410, RY[2] - 12, A('guaranteed') - 0.3, 0.4, { w: 7 });
+WB.text('not guaranteed', 1430, RY[2], A('general.') - 0.4, { size: 44 });
+const r3c = A('worker', 70) - 0.3, cr3 = A('crashes', 70);
+SC.bolt(G(2)[0], RY[2] - 102, 0.4, cr3 - 0.1, { w: 6 });
+const Q3 = WB.text('?', 1060, RY[2] + 26, A('know') - 0.1, { size: 80, dur: 0.2 });
+const Q4 = WB.text('?', 1335, RY[2] - 70, A('landed.') - 0.2, { size: 72, dur: 0.2 });
+MARK.T = T;
+// hold fixes (real voice): short tints on what the voice names; MK is the last group so tints sit on top
+const MK = WB.group(); const H = (x, y, w, h, t) => MARK.hl(x, y, w, h, t, { hold: 0.6, parent: MK });
+H(580, 110, 440, 260, A('fails,', 0) + 0.05);   // row 1: something fails
+H(1330, 110, 500, 240, A('message', 17));   // row 1: the message is lost
+H(420, 390, 600, 200, A('delivered', 20) + 0.25);   // row 2: delivered until
+H(640, 330, 440, 260, A('done.', 20));   // row 2: somebody says done
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  rows.forEach((R, r) => { R.waiting.forEach((g, k) => SC.place(g, R.slots[k][0], R.y, prog(t, LT[r] + 0.6 + k * 0.1, 0.3)));
+    SC.spin(R.gearG, R.B, 60 * Math.max(0, t - LT[r])); });
+  // row 1: one delivered, one dropped by the failure
+  SC.fly(E1, t, r1a, 0.6, Q(0), G(0), { tEnd: r1a + 0.6 });
+  const p2 = prog(t, r1b, 0.8, 'outCubic'), fall = prog(t, r1f + 0.1, 0.8, 'inQuad');
+  if (t < r1b) E2.style.opacity = 0;
+  else SC.place(E2, Q(0)[0] + (mid1[0] - 30 - Q(0)[0]) * p2, RY[0] + fall * 90, 1 - prog(t, r1f + 0.6, 0.4));
+  // row 2: delivered and done; then a crash after the write; the message comes back and runs again
+  SC.fly(E3, t, r2a, 0.6, Q(1), G(1), { tEnd: r2a + 0.6 });
+  if (t < w2) E4.style.opacity = 0;
+  else if (t < back) SC.fly(E4, t, w2, 0.6, Q(1), G(1), { tEnd: w2 + 0.65 });
+  else if (t < again2) SC.fly(E4, t, back, 0.8, G(1), Q(1), { bend: 90 });
+  else SC.fly(E4, t, again2, 0.6, Q(1), G(1), { tEnd: again2 + 0.65 });
+  SC.fly(C1, t, work - 0.6, 0.5, G(1), D(1, 0), {});
+  SC.fly(C2, t, again2 + 0.7, 0.5, G(1), D(1, 1), {});
+  // row 3: once; then a crash at the wrong moment, the last write stuck between worker and index
+  SC.fly(E5, t, r3a, 0.6, Q(2), G(2), { tEnd: r3a + 0.6 });
+  SC.fly(C3, t, r3a + 0.6, 0.5, G(2), D(2, 0), {});
+  SC.fly(E6, t, r3c, 0.6, Q(2), G(2), { tEnd: r3c + 0.65 });
+  const pc = prog(t, r3c + 0.7, 0.6, 'outCubic') * 0.55, wob = Math.sin(t * 9) * 5 * prog(t, cr3, 0.3);
+  if (t < r3c + 0.7) C4.style.opacity = 0; else SC.place(C4, G(2)[0] + (D(2, 1)[0] - G(2)[0]) * pc, RY[2] + wob, 1);
+}});
+</script></body></html>

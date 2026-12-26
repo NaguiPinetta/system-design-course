@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: the honest part. Left: one file on an edge server fans out to many people. Right: what fits — the
+// chat app's files, public documents, a report many people download — each gets a tick.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu;
+DRAW.title('the honest part', 0.15, { size: 64, y: 40, cps: 30 });
+// the same file, useful to many people
+const cd = A('CDN') - 0.3;
+SC.srv(120, 470, null, cd, { sw: 220, sh: 150, w: 6 });
+WB.text('edge', 230, 632, cd + 0.3, { align: 'center', size: 44 });
+const sa = A('same') - 0.2;
+DRAW.doc(180, 280, 100, 130, sa, { w: 6 });
+WB.text('same file', 230, 200, sa + 0.2, { align: 'center', size: 46, cls: 'accent' });
+const mp = A('many') - 0.4;
+const PY = [300, 440, 580, 720, 860];
+PY.forEach((y, k) => { SC.person(720, y - 10, mp + k * 0.15, { s: 0.6, w: 5 });
+  WB.arrow(350, 470 + (k - 2) * 26, 660, y - 70, mp - 0.2 + k * 0.12, 0.35, { w: 4, head: 14, color: mu }); });
+WB.line(900, 150, 900, 860, A('chat') - 0.6, 0.5, { w: 4, color: mu });
+// three things that fit, each a yes
+const ROWS = [[A('chat') - 0.2, A('yes.', 0) - 0.1, 'chat app files'], [A('Public') - 0.2, A('yes.', 22) - 0.1, 'public documents'],
+  [A('report') - 0.2, A('yes.', 30) - 0.1, 'popular report']];
+ROWS.forEach(([t0, ty, label], k) => { const y = 230 + k * 220;
+  if (k === 0) SC.chatWin(990, y, 170, 120, t0, { w: 5 });
+  if (k === 1) { DRAW.doc(1020, y - 10, 100, 130, t0, { w: 5 }); DRAW.doc(1050, y + 6, 100, 130, t0 + 0.2, { w: 5, opaque: true }); }
+  if (k === 2) { DRAW.doc(1020, y - 10, 100, 130, t0, { w: 5, lines: 0 });
+    [0, 1, 2].forEach((j) => WB.line(1045 + j * 24, y + 100, 1045 + j * 24, y + 72 - j * 20, t0 + 0.4 + j * 0.1, 0.15, { w: 8 }));
+    WB.arrow(1150, y + 20, 1150, y + 100, A('download,') - 0.2, 0.3, { w: 6, head: 18 }); }
+  WB.text(label, 1200, y + 30, t0 + 0.3, { size: 48 });
+  DRAW.tick(1640, y + 40, ty, { w: 9 });
+  WB.text('yes', 1700, y + 30, ty + 0.15, { size: 44, color: mu }); });
+const dl = A('lots') - 0.2;
+[0, 1, 2].forEach((j) => SC.person(1240 + j * 70, 870, dl + j * 0.15, { s: 0.38, w: 4 }));
+MG.scene({ duration: T, render(t) { WB.render(t); }});
+</script></body></html>

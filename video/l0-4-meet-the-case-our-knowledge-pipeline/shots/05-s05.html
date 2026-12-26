@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s05: chunk. Long documents are cut into passages small enough to search and to fit what a model reads at once.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, I = STRIP.ICON, mu = 'var(--muted)';
+const S = STRIP.make({ ...STRIP.before(['docLabel', 'sources', 'collect', 'clean']), chunk: A('chunk.') - 0.2 });
+const PH = [], P = STRIP.phase(T - 0.7, PH), o = P.o;
+// a long document
+const LONG = WB.group(); P.g.appendChild(LONG); const lo = (e = {}) => ({ w: 6, parent: LONG, ...e });
+const l0 = A('Long') - 0.2;
+WB.poly([[100, 420], [240, 420], [280, 460], [280, 860], [100, 860]], l0, 0.7, lo({ closed: true, amp: 1.2 }));
+[...Array(12)].forEach((_, k) => WB.line(124, 470 + k * 32, k % 4 === 3 ? 200 : 256, 470 + k * 32, l0 + 0.4 + k * 0.05, 0.12, lo({ w: 4, color: mu })));
+const sp = A('split');
+[530, 640, 750].forEach((y, k) => WB.line(84, y + 14, 296, y + 14, sp - 0.1 + k * 0.15, 0.2, lo({ w: 5 })));
+// ... becomes passages that slide out to the right
+const CH = WB.group(); P.g.appendChild(CH);
+const pa = A('passages');
+[0, 1, 2, 3].forEach((k) => { const y = 430 + k * 110;
+  WB.rect(100, y, 180, 92, pa - 0.3, 0.01, { w: 6, parent: CH });
+  [0, 1].forEach((j) => WB.line(124, y + 30 + j * 30, 250 - j * 50, y + 30 + j * 30, pa - 0.3, 0.01, { w: 4, color: mu, parent: CH })); });
+const sr = A('search,');
+I.lens(548, 462, 34, sr - 0.3, o());
+P.k(WB.text('search', 610, 404, sr, { size: 40 }));
+// small enough to fit what a language model reads at once
+const ft = A('fit'), lm = A('language');
+WB.arrow(514, 690, 632, 690, ft - 0.3, 0.3, o({ w: 5, head: 18 }));
+WB.rect(640, 520, 400, 300, lm - 0.2, 0.6, o());
+P.k(WB.text('language model', 840, 532, lm + 0.1, { size: 42, align: 'center' }));
+WB.rect(682, 610, 316, 150, ft, 0.5, o({ w: 4, color: mu }));
+[0, 1].forEach((k) => { WB.rect(702 + k * 150, 640, 126, 84, ft + 0.4 + k * 0.2, 0.3, o({ w: 5 }));
+  WB.line(720 + k * 150, 670, 810 + k * 150, 670, ft + 0.6 + k * 0.2, 0.12, o({ w: 4, color: mu })); });
+P.k(WB.text('read at once', 840, 768, A('read') - 0.1, { size: 36, align: 'center', color: mu }));
+// where you cut matters
+P.k(WB.text('where you cut matters', 1490, 414, A('cut') - 0.2, { size: 42, align: 'center' }));
+const tb = A('chunk', 30) - 0.3;
+WB.rect(1180, 500, 300, 180, tb, 0.5, o({ w: 5 }));
+[560, 620].forEach((y, k) => WB.line(1180, y, 1480, y, tb + 0.4 + k * 0.1, 0.2, o({ w: 4 })));
+[1280, 1380].forEach((x, k) => WB.line(x, 500, x, 680, tb + 0.6 + k * 0.1, 0.2, o({ w: 4 })));
+WB.fill(1183, 503, 294, 54, tb + 0.6, 0.4, 'var(--tint)', { opacity: 0.35, parent: P.g });
+P.k(WB.text('table', 1330, 690, A('table') - 0.2, { size: 38, align: 'center', color: mu }));
+WB.line(1150, 592, 1510, 586, A('table') + 0.1, 0.35, o({ w: 7, color: 'var(--accent)' }));
+const pr = A('procedure');
+[0, 1, 2].forEach((k) => { const y = 520 + k * 76; WB.circle(1600, y, 26, pr - 0.3 + k * 0.15, 0.25, o({ w: 5 }));
+  P.k(WB.text(String(k + 1), 1600, y - 24, pr - 0.1 + k * 0.15, { size: 36, align: 'center' }));
+  WB.line(1646, y, 1790 - k * 30, y, pr - 0.1 + k * 0.15, 0.2, o({ w: 4, color: mu })); });
+P.k(WB.text('steps', 1680, 690, pr + 0.4, { size: 38, align: 'center', color: mu }));
+WB.line(1560, 634, 1810, 630, A('half') - 0.1, 0.3, o({ w: 7, color: 'var(--accent)' }));
+const ba = A('bad');
+I.bubble(1330, 754, 300, 70, ba - 0.3, o({ w: 5 }));
+P.k(WB.text('answer', 1440, 760, ba - 0.05, { size: 40, align: 'center' }));
+DRAW.cross(1580, 789, 18, ba + 0.2, o({ w: 7 }));
+STRIP.hl(306, 420, 200, 432, A('small', 14) - 0.1, { hold: 0.9, opacity: 0.3, parent: P.g });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); STRIP.marks(t);
+  STRIP.fade(t, PH);
+  const m = prog(t, pa - 0.3, 0.8, 'inOutCubic');
+  LONG.style.opacity = 1 - prog(t, pa - 0.3, 0.3);
+  CH.style.opacity = prog(t, pa - 0.31, 0.05);
+  CH.setAttribute('transform', `translate(${(m * 220).toFixed(1)} ${(-m * 0).toFixed(1)})`);
+}});
+</script></body></html>

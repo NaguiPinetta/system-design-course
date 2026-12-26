@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s22. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(122);
+const T = NARR.words('s22').duration, mu = 'var(--muted)';
+const qu = A('questions');
+WB.text('questions for the team', 960, 40, qu - 0.1, { align: 'center', size: 64 });
+WB.line(640, 126, 1280, 126, A('team') + 0.3, 0.5, { w: 5, color: mu });
+[1440, 1510, 1580].forEach((x, k) => DRAW.person(x, 130, A('team') - 0.2 + k * 0.15, { s: 0.5, w: 5 }));
+// three cards
+const CX = [340, 960, 1580];
+CX.forEach((x, k) => WB.rect(x - 280, 170, 560, 690, [A('Where'), A('Is'), A('And', 30)][k] - 0.4, 0.6, { w: 5, color: mu }));
+// 1: where does each part run, and how far apart?
+const wr = A('Where'), fa = A('far');
+WB.text('where does it run?', 340, 190, wr - 0.1, { align: 'center', size: 44 });
+WB.text('how far apart?', 340, 250, fa - 0.2, { align: 'center', size: 44 });
+DRAW.cloud(200, 420, A('part') - 0.2, { r: 1.5, w: 6 }); DRAW.box(150, 470, 100, 60, null, A('part'), { w: 5 });
+DRAW.cloud(480, 700, A('run,') - 0.1, { r: 1.5, w: 6 }); DRAW.box(430, 750, 100, 60, null, A('run,') + 0.1, { w: 5 });
+WB.arrow(260, 550, 400, 650, fa, 0.4, { w: 5, head: 16 }); WB.arrow(400, 650, 260, 550, fa + 0.3, 0.4, { w: 5, head: 16 });
+WB.text('?', 350, 520, A('apart') + 0.1, { size: 70, dur: 0.15 });
+// 2: the model in another region, or run by another company?
+const rg = A('region,'), co = A('company?');
+WB.text('another region?', 960, 190, rg - 0.4, { align: 'center', size: 44 });
+WB.text('another company?', 960, 250, co - 0.4, { align: 'center', size: 44 });
+S.robot(960, 720, 0.9, A('language') - 0.2, { w: 6 });
+DRAW.cloud(820, 440, rg - 0.2, { r: 1.6, w: 6 }); WB.text('region', 820, 500, rg + 0.2, { align: 'center', size: 40, color: mu });
+S.building(1040, 360, 120, 150, co - 0.3, { w: 5 }); WB.text('company', 1100, 520, co + 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(920, 650, 840, 580, rg + 0.1, 0.3, { w: 4, head: 14, color: mu }); WB.arrow(1000, 650, 1080, 590, co, 0.3, { w: 4, head: 14, color: mu });
+// 3: could some work be done ahead of time, on the document path?
+const qp = A('question', 30), dp = A('document');
+WB.text('could it be done', 1580, 190, A('anything') - 0.2, { align: 'center', size: 44 });
+WB.text('ahead of time?', 1580, 250, A('ahead') - 0.2, { align: 'center', size: 44, cls: 'accent' });
+WB.text('question path', 1580, 380, qp - 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(1340, 470, 1820, 470, qp, 0.5, { w: 5, head: 16 });
+WB.text('document path', 1580, 750, dp - 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(1340, 730, 1820, 730, dp, 0.5, { w: 5, head: 16 });
+const G = WB.group(); S.gear(0, 0, 26, A('work') - 0.3, { w: 5, parent: G });
+WB.arrow(1580, 520, 1580, 680, A('ahead') + 0.1, 0.5, { w: 6, head: 18, color: 'var(--accent)' });
+const ck = WB.group(); DRAW.clock(1790, 620, 30, A('time,') - 0.1, { w: 5, parent: ck });
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(630, 30, 660, 110, A('questions')); H_(90, 380, 500, 460, A('how'), { opacity: 0.2 }); H_(1310, 170, 540, 140, A('anything'));
+H_(1330, 370, 500, 120, A('path')); H_(1330, 700, 500, 90, A('path?', 45));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the piece of work slides from the question path down to the document path
+  const p = prog(t, A('ahead'), 1.6, 'inOutCubic'), spin = (t - A('work')) * 40;
+  G.setAttribute('transform', `translate(1580 ${(470 + 260 * p).toFixed(1)}) rotate(${spin.toFixed(1)})`);
+}});
+</script></body></html>

@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = S.mu, F = S.fader();
+// Scene s12: checklist row 1: does the peak come from the estimation sheet, at the busy hour? Recompute the
+// answers in progress yourself (rate × time).
+const { G } = S.ckFrame(F, 0, { labelAt: A('peak') - 0.4, hiAt: 0.3, tickAt: A('yourself.') + 0.6 });
+// the peak: a day of traffic with one busy hour
+const pk = A('peak') - 0.3;
+WB.line(1260, 400, 1800, 400, pk, 0.4, G.o({ w: 5 }));
+WB.poly([[1270, 370], [1340, 350], [1410, 320], [1470, 300], [1520, 200], [1560, 160], [1600, 230], [1660, 330], [1730, 360], [1790, 370]], pk + 0.3, 0.8, G.o({ w: 6, amp: 1 }));
+// from the estimation sheet
+const es = A('estimation') - 0.3;
+DRAW.doc(960, 170, 150, 190, es, { parent: G.g, w: 6 });
+G.text('estimation sheet', 1035, 380, A('sheet,') - 0.1, { align: 'center', size: 38, color: mu });
+WB.arrow(1130, 260, 1240, 260, A('sheet,') + 0.2, 0.3, G.o({ w: 6, head: 20 }));
+// at the busy hour
+const bh = A('busy') - 0.3;
+WB.fill(1490, 140, 110, 262, bh, 0.5, 'var(--tint)', { opacity: 0.35, parent: G.g });
+G.text('busy hour', 1545, 420, A('hour?') - 0.2, { align: 'center', size: 44 });
+// recompute the answers in progress yourself
+const rc = A('Recompute') - 0.3;
+S.mini(1000, 840, 1.7, rc, G.o({ w: 6 }));
+S.calc(1100, 560, 150, 230, rc + 0.3, G.o({ w: 5 }));
+const ip = A('answers') - 0.2;
+G.text('rate × time', 1300, 600, ip, { size: 56, cps: 20 });
+G.text('= in progress', 1300, 690, A('progress') - 0.2, { size: 56, cps: 20 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: the exercise on the page. Sixteen questions as letter tiles (the page's sequence); a cache with
+// unlimited room, then room for two, then three (card trays). The shape of real traffic: a few popular questions
+// (tall bars) and a long tail no cache can help (short bars, crossed).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+DRAW.doc(90, 90, 120, 150, 0.1, { w: 5, lines: 3 });
+WB.text('exercise', 150, 250, A('exercise') - 0.1, { align: 'center', size: 40 });
+// sixteen questions
+const SEQ = 'ABACADBAEABFACGA'.split('');
+const sx = A('sixteen');
+SEQ.forEach((c, k) => { const x = 300 + k * 92;
+  WB.rect(x, 110, 78, 78, sx - 0.4 + k * 0.08, 0.2, { w: 4 });
+  WB.text(c, x + 39, 118, sx - 0.2 + k * 0.08, { align: 'center', size: 46, dur: 0.1 }); });
+WB.text('16 questions', 1030, 205, A('questions,') - 0.1, { align: 'center', size: 42, color: mu });
+// an unlimited cache, then room for two, then three
+const trayRow = (y, n, t0, open) => {
+  const w = n * 110;
+  WB.path(`M${open ? 900 : 300 + w} ${y} L300 ${y} L300 ${y + 90} L${open ? 900 : 300 + w} ${y + 90}`, t0, 0.5, { w: 6 });
+  if (!open) WB.line(300 + w, y, 300 + w, y + 90, t0 + 0.4, 0.15, { w: 6 });
+  else SC.dashLine(900, y + 45, 1000, y + 45, t0 + 0.4, 0.3, { w: 5, color: mu });
+  const k = open ? 5 : n;
+  for (let j = 1; j < k; j++) WB.line(300 + j * 110, y + 8, 300 + j * 110, y + 82, t0 + 0.3 + j * 0.05, 0.1, { w: 3, color: mu });
+};
+const un = A('unlimited');
+trayRow(330, 0, un - 0.3, true);
+WB.text('unlimited', 1040, 350, un, { size: 42 });
+const tw = A('two');
+trayRow(490, 2, tw - 0.4, false);
+WB.text('room for 2', 560, 510, tw, { size: 42 });
+const th = A('three.');
+trayRow(650, 3, th - 0.4, false);
+WB.text('then 3', 670, 670, th, { size: 42 });
+// the shape of real traffic: popularity bars
+const sh = A('shape');
+const CNT = [['A', 7], ['B', 3], ['C', 2], ['D', 1], ['E', 1], ['F', 1], ['G', 1]];
+const BX = (k) => 1250 + k * 86, BASE = 800, U = 56;
+WB.line(1220, BASE, 1845, BASE, sh - 0.4, 0.4, { w: 5 });
+CNT.forEach(([c, n], k) => { const t0 = sh - 0.1 + k * 0.2;
+  WB.rect(BX(k), BASE - n * U, 70, n * U, t0, 0.3, { w: 5 });
+  WB.text(c, BX(k) + 35, BASE + 6, t0 + 0.1, { align: 'center', size: 40, dur: 0.1 }); });
+WB.text('real traffic', 1560, 300, A('traffic:') - 0.3, { align: 'center', size: 44 });
+const po = A('popular');
+[0, 1, 2].forEach((k) => WB.fill(BX(k) + 4, BASE - CNT[k][1] * U + 4, 62, CNT[k][1] * U - 8, po - 0.2 + k * 0.15, 0.4, 'var(--tint)', { opacity: 0.45 }));
+WB.text('popular', 1410, 540, po, { align: 'center', size: 42 });
+const lt = A('long');
+WB.path(`M${BX(3)} 715 L${BX(3)} 695 L${BX(6) + 70} 695 L${BX(6) + 70} 715`, lt - 0.3, 0.5, { w: 5 });
+WB.text('long tail', BX(4) + 80, 625, lt, { align: 'center', size: 42 });
+SC.cross(BX(4) + 80, 762, 28, A('help.') - 0.4, { w: 8, color: 'var(--accent)' });
+WB.text('no cache helps', BX(4) + 80, 560, A('no') - 0.1, { align: 'center', size: 36, color: mu });
+H_(BX(3) - 10, 520, 4 * 86 + 10, 290, A('help.') + 0.4, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: state moves out of the copies. Conversation history -> shared database; sign-in -> a token that travels
+// with each request; uploaded files -> shared storage. The copies become like identical food trucks; the shared
+// store must be built not to fail.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, FM = SC.FARM, Y = FM.ys;
+SC.farm3({ people: 0.1, lb: 0.3, copies: [0.4, 0.55, 0.7] });
+// the state, held in the copies at first: a conversation, a sign-in tag, a file. Each in its own group, to move.
+const G = () => WB.group();
+const gB = G(), gK = G(), gD = G();
+SC.bubble(1170, 196, 100, 56, 0.8, { w: 5, parent: gB });
+[0, 1].forEach((k) => WB.line(1186, 214 + k * 18, 1250 - k * 20, 214 + k * 18, 1.1 + k * 0.1, 0.15, { w: 4, color: mu, parent: gB }));
+SC.tag(1160, 404, 110, 50, 1.1, { parent: gK });
+SC.doc(1180, 576, 1.4, { dw: 56, dh: 70, parent: gD });
+const hl = [SC.glow(1160, 186, 120, 100, gB), SC.glow(1150, 396, 130, 66, gK), SC.glow(1170, 568, 76, 86, gD)];
+// it moves: conversation -> shared database
+const ch = A('Conversation'), dbT = A('database.');
+DRAW.db(1640, 150, 170, 100, A('goes') - 0.3, { w: 6 });
+WB.text('shared database', 1640, 290, A('shared') - 0.1, { align: 'center', size: 40 });
+// sign-in -> a token on each request
+const si = A('Sign-in'), tk = A('token.');
+WB.text('token', 215, 280, tk - 0.1, { align: 'center', size: 40 });
+// uploaded files -> shared storage
+const up = A('Uploaded'), stT = A('storage.');
+SC.folder(1640, 620, 1, A('go') - 0.3, { w: 6 });
+WB.text('shared storage', 1640, 690, A('shared', 24) - 0.1, { align: 'center', size: 40 });
+// the copies now reach the shared stores
+const cp = A('copies');
+Y.forEach((y, k) => { WB.line(FM.cx + FM.cw + 10, y + 50, 1540, 210, cp - 0.3 + k * 0.12, 0.3, { w: 3, color: mu });
+  WB.line(FM.cx + FM.cw + 10, y + 60, 1540, 610, cp - 0.2 + k * 0.12, 0.3, { w: 3, color: mu }); });
+// like food trucks with identical recipes
+const ft = A('food');
+SC.truck(560, 230, 0.45, ft - 0.3, { w: 5 });
+SC.doc(624, 70, A('identical') - 0.3, { dw: 44, dh: 56, fresh: true });
+const gc = Y.map((y) => SC.glow(FM.cx + 4, y + 4, FM.cw - 8, FM.ch - 8, WB.group()));
+// any of them will do
+const an = A('Any');
+Y.forEach((y, k) => DRAW.tick(FM.cx + FM.cw / 2 - 20, y - 26, an - 0.1 + k * 0.2, { w: 6 }));
+// the shared store matters a lot: it has to be built not to fail
+const sto = A('store');
+WB.circle(1640, 220, 205, sto - 0.3, 0.6, { ry: 160, w: 6, amp: 4, color: 'var(--accent)' });
+WB.circle(1640, 640, 205, sto + 0.1, 0.6, { ry: 130, w: 6, amp: 4, color: 'var(--accent)' });
+const bu = A('built');
+const gS = [SC.glow(1550, 120, 180, 160, WB.group()), SC.glow(1555, 570, 170, 120, WB.group())];
+WB.text('must not fail', 1640, 790, A('fail.') - 0.3, { align: 'center', size: 46 });
+const flow = SC.flow(5, () => Y, (t) => t > 0.8, { per: 1.5 });
+// token rides on the request dots after it moves
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(100, 380, 520, 160, A('travels') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+H_(130, 270, 220, 150, A('token.') - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); flow(t);
+  const mv = (g, t0, t1, dx, dy) => { const p = prog(t, t0, t1 - t0, 'inOutCubic'); g.setAttribute('transform', `translate(${(dx * p).toFixed(1)} ${(dy * p).toFixed(1)})`); return p; };
+  const pb = mv(gB, ch, dbT, 1640 - 1220, 175 - 220);
+  gB.style.opacity = 1 - prog(t, dbT + 0.2, 0.5);
+  mv(gK, si, tk - 0.2, 160 - 1160, 340 - 404);
+  const pd = mv(gD, up, stT, 1612 - 1180, 600 - 576);
+  gD.style.opacity = 1 - prog(t, stT + 0.3, 0.5);
+  hl.forEach((h) => (h.style.opacity = 0.35 * prog(t, A('disappear,') - 0.3, 0.4) * (1 - prog(t, A('moves.') + 0.3, 0.4))));
+  gS.forEach((g, k) => (g.style.opacity = 0.3 * prog(t, bu - 0.2 + k * 0.3, 0.5)));
+  gc.forEach((g, k) => (g.style.opacity = 0.3 * prog(t, A('identical') + k * 0.2, 0.4)));
+}});
+</script></body></html>

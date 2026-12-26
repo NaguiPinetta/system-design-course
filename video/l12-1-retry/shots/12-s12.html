@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: long outages. Backoff spreads retries out but does not remove them: during a minute-long outage
+// every question still makes its three retries, so the load stays about four times normal. Backoff and jitter
+// are for brief faults and waves; long faults need a budget or the circuit breaker (Lesson 12.2's switch).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, F = SC.fader();
+SC.strip(0.05, 3, { hiAt: 0.3 });
+WB.text('long outages', 960, 140, 0.5, { align: 'center', size: 64, cps: 20 });
+// ---- phase A: backoff spreads the calls out, it does not remove them
+const outA = A('If') - 0.4, PA = F.group(outA);
+SC.mag(650, 290, 26, A('most') - 0.4, PA.o({ w: 5 }));
+PA.text('the most misunderstood point', 1000, 262, A('most') - 0.1, { align: 'center', size: 44, color: mu });
+const bo = A('Backoff');
+WB.line(300, 480, 1620, 480, bo - 0.6, 0.6, PA.o({ w: 4, color: mu }));
+PA.text('time', 1680, 452, bo - 0.2, { size: 38, color: mu });
+const MX0 = [330, 362, 394, 426], MX1 = [330, 600, 950, 1450];
+const MG4 = MX0.map((x, k) => { const g = WB.group(); PA.g.appendChild(g); WB.line(0, -45, 0, 45, bo - 0.4 + k * 0.1, 0.2, { w: 9, parent: g }); return g; });
+PA.text('spread out', 960, 540, A('out.') - 0.3, { align: 'center', size: 46 });
+const nr = A('remove');
+MX1.forEach((x, k) => WB.circle(x, 480, 58, nr - 0.2 + k * 0.15, 0.35, PA.o({ w: 5, color: mu })));
+PA.text('not removed', 960, 610, nr + 0.1, { align: 'center', size: 46 });
+// ---- phase B: a minute-long outage, the load chart
+const outB = A('Backoff', 50) - 0.5, PB = F.group(outB);
+const BASE = 820, AX = 270, X = (c) => 470 + c * 108, Y = (l) => BASE - 42 - l * 74;
+const pv = A('provider');
+WB.line(AX, BASE, 1760, BASE, pv - 0.4, 0.6, PB.o({ w: 5 }));
+WB.arrow(AX, BASE, AX, 380, pv - 0.3, 0.5, PB.o({ w: 5, head: 18 }));
+PB.text('load', AX + 20, 360, pv, { size: 40, color: mu });
+const dn = A('down');
+WB.fill(420, 400, 1000, BASE - 404, dn - 0.1, 0.8, 'var(--tint)', { opacity: 0.12, parent: PB.g });
+SC.dashLine(420, 400, 420, BASE, dn - 0.1, 0.4, PB.o({ w: 4, color: mu })); SC.dashLine(1420, 400, 1420, BASE, dn + 0.2, 0.4, PB.o({ w: 4, color: mu }));
+PB.text('a whole minute', 920, 826, A('whole') - 0.1, { align: 'center', size: 42 });
+const NC = 9, eq = A('every'), rt = A('three'), spr = A('later,');
+SC.dashLine(AX, Y(0) - 40, 1720, Y(0) - 40, eq - 0.6, 0.6, PB.o({ w: 3, color: mu, dash: 14, gap: 12 }));
+PB.text('normal', 1640, Y(0) - 92, eq - 0.3, { size: 38, color: mu });
+const DG = WB.group(); PB.g.appendChild(DG);
+const qd = [...Array(NC)].map(() => SC.dot(DG, 24, 'var(--ink)'));
+const rd = [...Array(NC)].map(() => [1, 2, 3].map(() => SC.dot(DG, 24, 'var(--tint)')));
+const fl = A('four') - 0.3;
+SC.dashLine(420, Y(3) - 44, 1420, Y(3) - 44, fl, 0.6, PB.o({ w: 6, color: 'var(--accent)', dash: 20, gap: 12 }));
+PB.text('about 4× normal', 920, Y(3) - 116, fl + 0.2, { align: 'center', size: 50, cls: 'accent' });
+// ---- phase C: what backoff and jitter are for; what long faults need
+const c0 = A('Backoff', 50);
+SC.dashLine(960, 250, 960, 820, c0 - 0.2, 0.6, { w: 3, color: mu });
+WB.text('backoff + jitter', 520, 250, c0, { align: 'center', size: 54 });
+const bf = A('brief');
+SC.bolt(360, 420, 0.6, bf - 0.3, { w: 6 }); SC.tick(400, 430, bf + 0.2, { w: 7 });
+WB.text('brief faults', 620, 390, bf, { align: 'center', size: 46 });
+const wv = A('waves'), WD = WB.group(), wdots = [0, 1, 2, 3, 4].map(() => SC.dot(WD, 14, 'var(--ink)'));
+WB.text('waves of callers', 620, 620, wv - 0.1, { align: 'center', size: 46 });
+const lf = A('long', 70);
+WB.text('long faults', 1400, 250, lf - 0.1, { align: 'center', size: 54 });
+const bu = A('budget,');
+SC.stopwatch(1180, 430, 38, bu - 0.3, { w: 5 });
+WB.text('a budget', 1360, 396, bu - 0.1, { align: 'center', size: 46 });
+WB.text('or', 1620, 400, A('or') - 0.1, { align: 'center', size: 40, color: mu });
+const cb = A('circuit');
+const LV = R12.breaker(1400, 590, 1.4, A('next') - 0.2, { w: 7, color: 'var(--accent)' });
+WB.text('circuit breaker', 1400, 650, cb - 0.1, { align: 'center', size: 50, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(500, 110, 920, 120, 1.6, { hold: 0.6, opacity: 0.45, parent: MK });                        // long outages
+MARK.hl(560, 230, 880, 110, A('most') + 0.6, { hold: 0.5, opacity: 0.45, parent: MK });          // most misunderstood
+MARK.hl(420, 400, 1000, 420, A('load') - 0.1, { hold: 0.5, opacity: 0.15, parent: MK });            // the load in that minute
+MARK.hl(180, 330, 760, 370, A('together.') - 0.2, { hold: 0.5, opacity: 0.18, parent: MK });        // brief faults, waves
+MARK.hl(980, 230, 840, 250, A('long', 70) + 0.1, { hold: 0.5, opacity: 0.24, parent: MK });         // long faults
+MARK.hl(980, 500, 840, 240, A('pattern:') - 0.1, { hold: 0.4, opacity: 0.25, parent: MK });         // the next pattern
+MARK.hl(300, 410, 1320, 140, A('them.') + 0.3, { hold: 0.5, opacity: 0.25, parent: MK });          // the four calls
+MARK.hl(420, 400, 1000, 420, A('normal.') + 0.3, { hold: 0.6, opacity: 0.15, parent: MK });        // the minute
+MARK.hl(980, 500, 840, 240, A('breaker.') + 0.3, { hold: 0.6, opacity: 0.2, parent: MK });         // the circuit breaker
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  MG4.forEach((g, k) => SC.place(g, MX0[k] + (MX1[k] - MX0[k]) * prog(t, bo + 0.4 + k * 0.08, 0.9, 'inOutCubic'), 480));
+  qd.forEach((d, c) => SC.place(d, X(c), Y(0), prog(t, eq - 0.1 + c * 0.08, 0.2, 'linear')));
+  rd.forEach((col, c) => col.forEach((d, j) => { const r = j + 1;
+    const s = prog(t, spr - 0.2 + c * 0.04 + j * 0.1, 0.8, 'inOutCubic');
+    SC.place(d, X(c + r * s), Y(r), prog(t, rt - 0.3 + c * 0.07 + j * 0.12, 0.2, 'linear')); }));
+  const ws = prog(t, A('breaking') - 0.1, 1.0, 'inOutCubic');
+  wdots.forEach((d, k) => SC.place(d, 600 + (k - 2) * (14 + 70 * ws), 540, prog(t, wv - 0.4 + k * 0.05, 0.2, 'linear')));
+  SC.spin(LV, 1400 - 84, 590, -35 * prog(t, A('breaker.') - 0.1, 0.6, 'outBack'));
+}});
+</script></body></html>

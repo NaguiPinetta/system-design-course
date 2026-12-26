@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: the test set. The robot runs a stack of question cards every hour and reports the retrieval hit
+// rate: how often the right document comes back near the top. A chart drops from 92% to 70% while every
+// part still shows a tick: search got worse, nothing is down.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu;
+// a bigger version: the robot with a stack of question cards
+SC.robot(200, 640, 0.2, { s: 1.1, w: 6 });
+const ts = A('test'), fi = A('fifty'), eh = A('every');
+[0, 1, 2, 3].forEach((k) => { const el = WB.rect(330 + k * 16, 330 - k * 14, 160, 200, A('bigger') + k * 0.2, 0.4, { w: 5 }); });
+WB.text('?', 458, 330, A('version') + 0.2, { align: 'center', size: 90, dur: 0.15 });
+WB.text('test set', 430, 560, ts - 0.1, { align: 'center', size: 46 });
+WB.text('say, fifty questions', 430, 620, fi - 0.3, { align: 'center', size: 40, color: mu, cps: 26 });
+WB.circle(200, 320, 46, eh - 0.2, 0.35, { w: 6 });
+const HG = WB.group(); WB.line(200, 320, 200, 290, A('hour,') - 0.1, 0.12, { w: 5, parent: HG });
+// reports the retrieval hit rate
+const rp = A('reports'), rt = A('retrieval');
+WB.arrow(560, 430, 680, 430, rp - 0.1, 0.35, { w: 6, head: 20 });
+WB.text('retrieval hit rate', 960, 70, rt - 0.1, { align: 'center', size: 62, cps: 22 });
+WB.line(730, 152, 1190, 152, rt + 0.8, 0.4, { w: 5, color: mu });
+// how often the right document came back near the top: a ranked list
+const ho = A('How'), rd = A('right'), tp = A('top.');
+WB.rect(700, 280, 400, 330, ho - 0.3, 0.5, { w: 6 });
+[0, 1, 2].forEach((k) => { const y = 310 + k * 96;
+  DRAW.doc(730, y, 52, 66, ho + 0.1 + k * 0.15, { w: 4, lines: 2 });
+  WB.line(810, y + 34, 1000, y + 34, ho + 0.2 + k * 0.15, 0.25, { w: 5, color: mu }); });
+const topG = SC.glow(712, 296, 376, 86);
+SC.tick(1030, 340, A('document') + 0.2, { w: 7 });
+WB.text('near the top', 900, 630, A('near') - 0.1, { align: 'center', size: 44 });
+// if that drops from 92% to 70%: the hit rate falls
+const dr = A('drops'), n9 = A('ninety-two'), sv = A('seventy,');
+WB.line(1300, 280, 1300, 620, dr - 0.6, 0.35, { w: 6 }); WB.line(1300, 620, 1800, 620, dr - 0.4, 0.4, { w: 6 });
+WB.text('92%', 1230, 314, n9 - 0.2, { align: 'center', size: 48 });
+WB.path(WB.roughD([[1310, 340], [1380, 336], [1450, 344], [1520, 338], [1580, 342]], 1), n9, 0.7, { w: 6 });
+WB.text('70%', 1230, 534, sv - 0.2, { align: 'center', size: 48 });
+WB.path(WB.roughD([[1580, 342], [1640, 470], [1700, 560], [1780, 562]], 1), sv - 0.1, 0.7, { w: 7, color: 'var(--accent)' });
+const sw = A('search');
+WB.text('search got worse', 1550, 650, sw - 0.1, { align: 'center', size: 46, cls: 'accent', cps: 22 });
+// even though nothing is down: every part ticked
+const nd = A('nothing');
+[760, 960, 1160].forEach((x, k) => { DRAW.server(x - 60, 760, 120, 80, nd - 0.6 + k * 0.15, { w: 5 }); SC.tick(x + 72, 790, nd + 0.1 + k * 0.15, { w: 6 }); });
+MARK.T = T; const MK = WB.group();
+MARK.hl(545, 694, 931, 186, A('down.') + 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  HG.setAttribute('transform', `rotate(${(360 * prog(t, A('hour,'), 1.4, 'inOutCubic')).toFixed(1)} 200 320)`);
+  topG.style.opacity = 0.35 * prog(t, rd - 0.1, 0.4) * (1 - 0.6 * prog(t, dr - 0.3, 0.5));
+}});
+</script></body></html>

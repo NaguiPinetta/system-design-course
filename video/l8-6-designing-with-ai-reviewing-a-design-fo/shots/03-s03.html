@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: what you give the assistant. Top row: the design document, the diagram, the call map, the busy-hour
+// numbers. Below, the settings where antipatterns hide (a magnifier), one small picture each: retries and
+// timeouts, chunks fetched and used, which store holds what, shared allowances, blocking calls, clients made once.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu;
+DRAW.title('what you give it', 0.5, { size: 60, y: 48, cps: 12 });
+// ---- the design: four items
+const L = (s, x, t0) => WB.text(s, x, 318, t0, { align: 'center', size: 42 });
+const dd = A('design') - 0.3;
+DRAW.doc(250, 160, 110, 140, dd, { w: 5 }); L('design document', 305, A('document,') - 0.1);
+const dg = A('diagram,') - 0.3;
+[[640, 175], [770, 175], [705, 255]].forEach(([x, y], k) => WB.rect(x, y, 90, 50, dg + k * 0.15, 0.25, { w: 5 }));
+WB.line(730, 200, 770, 200, dg + 0.45, 0.12, { w: 4 }); WB.line(705, 225, 730, 255, dg + 0.5, 0.12, { w: 4 });
+L('diagram', 750, A('diagram,') + 0.1);
+const cm = A('call') - 0.3;
+[[1110, 200], [1250, 200], [1180, 275]].forEach(([x, y], k) => WB.circle(x, y, 20, cm + k * 0.12, 0.2, { w: 5 }));
+WB.arrow(1134, 200, 1224, 200, cm + 0.4, 0.2, { w: 4, head: 14 }); WB.arrow(1238, 220, 1197, 258, cm + 0.5, 0.2, { w: 4, head: 14 });
+WB.arrow(1122, 222, 1162, 258, cm + 0.6, 0.2, { w: 4, head: 14 });
+L('call map', 1180, A('map,') - 0.1);
+const bh = A('busy-hour') - 0.3;
+DRAW.clock(1580, 230, 58, bh, { w: 6 });
+WB.text('#', 1690, 180, bh + 0.3, { size: 76, dur: 0.15 });
+L('busy-hour numbers', 1620, A('numbers.') - 0.2);
+// ---- the settings where antipatterns hide
+const st = A('settings') - 0.2;
+SC.dashLine(100, 410, 1820, 410, st - 0.4, 0.6, { w: 4, color: mu });
+WB.text('settings', 960, 420, st, { align: 'center', size: 52 });
+const hd = A('hide.') - 0.3;
+SC.magnifier(1180, 452, 26, hd, { w: 6 });
+WB.text('where antipatterns hide', 1260, 432, hd + 0.2, { size: 40, color: mu });
+// six settings, in two columns
+const ROW = [550, 680, 810], CX = [140, 1000], lab = (s, c, r, t0) => WB.text(s, CX[c] + 150, ROW[r] - 30, t0, { size: 44 });
+// 1 retries and timeouts
+const rt = A('Retry') - 0.3, c0 = CX[0] + 60;
+SC.loop(c0 - 42, ROW[0], 30, rt, { w: 6 }); DRAW.clock(c0 + 34, ROW[0], 26, A('timeouts') - 0.3, { w: 5 });
+lab('retries, timeouts', 0, 0, A('rules') - 0.1);
+// 2 chunks fetched, chunks used
+const ch = A('chunks') - 0.3;
+for (let k = 0; k < 4; k++) WB.rect(c0 - 45 + k * 30, ROW[1] - 30 - (k % 2) * 6, 26, 60, ch + k * 0.1, 0.2, { w: 4, amp: 0.5 });
+const usedT = A('uses.') - 0.2;
+WB.fill(c0 - 43, ROW[1] - 34, 52, 64, usedT, 0.3, 'var(--tint)', { opacity: 0.5 });
+lab('chunks fetched', 0, 1, A('fetches,') - 0.2);
+WB.text('/ used', CX[0] + 440, ROW[1] - 30, usedT, { size: 44 });
+// 3 which store holds what
+const sh = A('stores') - 0.3;
+DRAW.db(c0 + 10, ROW[2] - 30, 90, 50, sh, { w: 5 });
+lab('which store holds what', 0, 2, A('hold') - 0.1);
+// 4 shared allowances
+const c1 = CX[1] + 60, al = A('allowances') - 0.3;
+DRAW.gauge(c1, ROW[0] + 20, 46, al, { w: 5 });
+lab('shared allowances', 1, 0, A('shared.') - 0.2);
+// 5 calls that block
+const bl = A('calls', 40) - 0.3;
+SC.hourglass(c1, ROW[1], 34, bl, { w: 5 });
+lab('calls that block', 1, 1, A('block.') - 0.2);
+// 6 clients created once
+const cl = A('clients') - 0.3;
+WB.rect(c1 - 40, ROW[2] - 30, 80, 60, cl, 0.3, { w: 5 });
+WB.line(c1 + 40, ROW[2], c1 + 70, ROW[2], cl + 0.3, 0.15, { w: 5 });
+lab('clients created once', 1, 2, A('created') - 0.2);
+DRAW.tick(CX[1] + 610, ROW[2] - 6, A('once.') + 0.1, { w: 7 });
+MARK.T = T; const H_ = MARK.hl;
+H_(100, 490, 800, 120, A('outside') - 0.1, { hold: 0.9, opacity: 0.25 });
+H_(200, 140, 1560, 230, A('numbers.') + 0.3, { hold: 0.6, opacity: 0.15 });
+H_(100, 490, 1760, 380, A('once.') + 0.5, { hold: 0.8, opacity: 0.15 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

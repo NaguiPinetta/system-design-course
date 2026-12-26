@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: idempotency keys. Messages get name tags (A, B, C); A and B are handled and written on the list.
+// A comes again: the gate "seen?" finds it on the list, it goes in the bin (skip). C is new: done by the worker,
+// its name added. Then payments: a retried payment reaches the payment system twice; one coin, the second crossed.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu;
+SC.badge('key', 'idempotency keys', 0.3);
+const F = SC.fader();
+const fade1 = A('Payment', 0) - 0.4;
+const P1 = F.group(fade1, 0);
+// incoming named work on the left
+const LX = 200, LY = [380, 550, 720];
+const NAMES = ['A', 'B', 'C'];
+const E = NAMES.map((n) => SC.envTag(P1.g, 1.5, n));
+const gv = A('Give');
+P1.text('work', LX, 800, gv - 0.1, { align: 'center', size: 44, color: mu });
+const un = A('unique');
+// the list of handled names
+const kl = A('keep');
+WB.rect(1420, 240, 380, 600, kl - 0.2, 0.6, P1.o({ w: 6 }));
+WB.rect(1550, 222, 120, 36, kl + 0.2, 0.25, P1.o({ w: 5 }));
+P1.text('handled', 1610, 270, A('list') - 0.2, { align: 'center', size: 48 });
+WB.line(1460, 340, 1760, 338, A('list') + 0.3, 0.3, P1.o({ w: 4, color: mu }));
+const LIST = [[1610, 370], [1610, 470], [1610, 570]];
+// gate and worker
+const GX = 820, GY = 550, WX = 1150;
+const sn = A('Seen');
+WB.poly([[GX, GY - 95], [GX + 120, GY], [GX, GY + 95], [GX - 120, GY]], sn - 0.5, 0.5, P1.o({ w: 6, closed: true, amp: 1 }));
+P1.text('seen?', GX, GY - 26, sn - 0.1, { align: 'center', size: 42 });
+const gearG = WB.group(); P1.g.appendChild(gearG);
+SC.gear(WX, GY, 70, A('names') - 0.4, { parent: gearG, w: 6 });
+P1.text('do it', WX, GY + 90, A('Do', 0) - 0.2, { align: 'center', size: 42 });
+// A and B handled: they pass to the worker and their names go on the list
+const hA = A('list') - 0.4, hB = hA + 0.6;
+const nA = P1.text('A', LIST[0][0], LIST[0][1], hA + 1.1, { align: 'center', size: 56, dur: 0.2 });
+P1.text('B', LIST[1][0], LIST[1][1], hB + 1.1, { align: 'center', size: 56, dur: 0.2 });
+const lg = SC.glow(1470, LIST[0][1] + 4, 280, 64, P1.g);
+// A again: seen, skipped into the bin
+const A2 = SC.envTag(P1.g, 1.5, 'A');
+const a2 = sn - 0.6, sk = A('Skip');
+SC.bin(GX, 870, 90, sk - 0.6, P1.o({ w: 5 }));
+P1.text('skip', GX + 90, 790, sk, { size: 44 });
+// C is new: done, then its name added
+const nw = A('New?');
+P1.text('new', GX + 130, GY - 120, nw - 0.1, { size: 42, color: mu });
+const ad = A('add');
+WB.arrow(WX + 80, GY - 40, 1440, LIST[2][1] + 30, ad - 0.3, 0.4, P1.o({ w: 4, color: mu }));
+P1.text('C', LIST[2][0], LIST[2][1], ad + 0.3, { align: 'center', size: 56, dur: 0.2, cls: 'accent' });
+// ---- payments
+const P2 = F.group();
+const py = A('Payment', 0);
+WB.rect(170, 430, 260, 160, py, 0.45, P2.o({ w: 6 }));
+WB.line(172, 486, 428, 486, py + 0.4, 0.3, P2.o({ w: 9 }));
+WB.rect(200, 530, 70, 34, py + 0.5, 0.2, P2.o({ w: 4 }));
+P2.text('payment', 300, 620, py + 0.2, { align: 'center', size: 44, color: mu });
+SC.srv(920, 420, null, A('systems') - 0.2, P2.o({ sw: 220, sh: 170, w: 6 }));
+P2.text('payment system', 1030, 610, A('systems'), { align: 'center', size: 44, color: mu });
+SC.key(950, 370, 0.7, A('do', 30) - 0.1, P2.o({ w: 5 }));
+WB.arrow(450, 510, 900, 510, A('retried') - 0.4, 0.4, P2.o({ w: 4, color: mu }));
+const PY = [SC.envTag(P2.g, 1.3, 'P'), SC.envTag(P2.g, 1.3, 'P')];
+const r1 = A('retried') - 0.3, r2 = A('payment', 36) - 0.1;
+SC.again(670, 420, 30, r2 - 0.1, P2.o({ w: 5 }));
+WB.arrow(1160, 505, 1420, 505, A('charge') - 0.6, 0.35, P2.o({ w: 4, color: mu }));
+P2.k(SC.coin(1500, 505, 56, A('charge') - 0.3, P2.o({ w: 6 })));
+const c2 = A('twice.');
+P2.k(SC.coin(1660, 505, 56, c2 - 0.6, P2.o({ w: 6 })));
+DRAW.cross(1660, 505, 66, c2 - 0.1, P2.o({ w: 8, color: 'var(--accent)' }));
+DRAW.tick(1478, 630, c2 + 0.6, P2.o({ w: 8 }));
+MARK.T = T;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // named work appears, A and B go through to the worker
+  E.forEach((g, k) => { const t0 = gv + k * 0.25;
+    if (t < t0) { g.style.opacity = 0; return; }
+    const sc = 1 + 0.15 * Math.sin(Math.PI * prog(t, un + k * 0.15, 0.5, 'linear'));
+    if (k === 2) { // C waits, then goes through as new work
+      const p = prog(t, nw - 0.6, 0.6, 'inOutCubic'), q = prog(t, A('Do', 0) - 0.1, 0.6, 'inOutCubic');
+      const x = LX + (GX - 190 - LX) * p + (WX - (GX - 190)) * q, y = LY[2] + (GY - LY[2]) * p;
+      SC.place(g, x, y, (1 - prog(t, A('Do', 0) + 0.5, 0.3)) * prog(t, t0, 0.3), sc); return; }
+    const th = k ? hB : hA, p = prog(t, th, 1.0, 'inOutCubic');
+    SC.place(g, LX + (WX - LX) * p, LY[k] + (GY - LY[k]) * p, prog(t, t0, 0.3) * (1 - prog(t, th + 0.85, 0.25)), sc); });
+  SC.spin(gearG, { wx: WX, wy: GY }, 50 * t);
+  // A comes again, waits at the gate, is found on the list and skipped into the bin
+  if (t < a2) A2.style.opacity = 0;
+  else { const p = prog(t, a2, 0.7, 'inOutCubic'), d = prog(t, sk - 0.1, 0.6, 'inQuad');
+    SC.place(A2, LX + (GX - 190 - LX) * p + 190 * d, LY[0] + (GY - LY[0]) * p + (250 * d), prog(t, a2, 0.3) * (1 - prog(t, sk + 0.4, 0.2)), 1 - 0.4 * d); }
+  lg.style.opacity = 0.5 * SC.flash(t, [A('it?', 0) - 0.1], 1.0);
+  // payments: the same payment sent twice
+  PY.forEach((g, k) => SC.fly(g, t, k ? r2 : r1, 0.7, [460, 505], [900, 505], { tEnd: (k ? r2 : r1) + 0.8 }));
+}});
+</script></body></html>

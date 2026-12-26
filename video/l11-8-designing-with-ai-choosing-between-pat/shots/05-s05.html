@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the rest of the prompt. The prompt page (from s04) gets rows design, problems, catalog, ask. Right:
+// the current design (three boxes); the real problems with evidence (magnifier): settings in four places that
+// disagreed last month (four small boards, a jagged mark, a calendar), a re-index that ran three times (three
+// arrows out of one box); the pattern catalog; and the ask: running cost (coin in a loop), not just build
+// (bricks), and the simpler option it beats (a small box ticked next to a big one).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = M.mu, F = S9.fader(), PG = F.group();
+M.prompt(PG, 0.05, { d: 0.5 });
+M.prow(PG, 0, 0.35, { dur: 0.2 }); M.prow(PG, 1, 0.5, { dur: 0.2 });
+// the current design
+const cd = A('current') - 0.3;
+[640, 900, 1160].forEach((x, k) => { WB.rect(x, 150, 190, 100, cd + k * 0.2, 0.35, { w: 6 }); if (k < 2) WB.arrow(x + 196, 200, x + 254, 200, cd + 0.3 + k * 0.2, 0.15, { w: 5, head: 14 }); });
+WB.text('current design', 1560, 168, A('design,') - 0.1, { align: 'center', size: 44 });
+M.prow(PG, 2, A('design,'));
+// real problems with evidence
+M.prow(PG, 3, A('problems,'));
+const ev = A('evidence.') - 0.4;
+S9.magnifier(1700, 400, 42, ev, { w: 7 });
+WB.text('evidence', 1730, 486, A('evidence.'), { align: 'center', size: 40, color: mu });
+const sp = A('Settings') - 0.3;
+[[630, 330], [790, 330], [630, 460], [790, 460]].forEach(([x, y], k) => M.store(x, y, 140, 100, sp + k * 0.18, { w: 5, inner: false, rows: 2, v: k }));
+WB.text('four places', 780, 576, A('four') - 0.1, { align: 'center', size: 40, color: mu });
+S9.bolt(780, 445, 0.9, A('disagreed') - 0.2, { w: 7, color: 'var(--accent)' });
+const lm = A('last') - 0.3;
+S9.calendar(985, 360, 130, 110, lm, { w: 5 });
+WB.text('last month', 1050, 490, A('month.') - 0.1, { align: 'center', size: 40, color: mu });
+const ri = A('re-index') - 0.3;
+WB.rect(1170, 395, 220, 90, ri, 0.4, { w: 6 });
+WB.text('re-index', 1280, 414, ri + 0.3, { align: 'center', size: 40 });
+const th = A('three') - 0.3;
+[350, 440, 530].forEach((y, k) => { WB.arrow(1396, 440, 1500, y, th + k * 0.15, 0.2, { w: 5, head: 14 }); WB.rect(1510, y - 22, 90, 44, th + 0.15 + k * 0.15, 0.2, { w: 5 }); });
+WB.text('three times', 1280, 500, A('times.') - 0.1, { align: 'center', size: 40, color: mu });
+// attach the catalog
+const ac = A('Attach') - 0.3;
+L.catalog(640, 670, 150, 190, ac, { w: 6 });
+WB.text('pattern catalog', 990, 740, A('catalog.') - 0.4, { align: 'center', size: 42 });
+M.prow(PG, 4, A('catalog.'));
+M.prow(PG, 5, A('ask,'));
+// costs to run, not just to build; the simpler option it beats
+const rn = A('costs') - 0.3;
+SC.coin(1240, 745, 42, rn, { w: 6 });
+S9.loop(1240, 745, 72, A('run,') - 0.2, { w: 5, dur: 0.5 });
+WB.text('run', 1240, 828, A('run,'), { align: 'center', size: 40 });
+const bl = A('build,') - 0.4;
+[[0, 0], [56, 0], [28, -36]].forEach(([dx, dy], k) => WB.rect(1370 + dx, 760 + dy, 52, 32, bl + k * 0.1, 0.15, { w: 4, color: mu }));
+WB.text('build', 1425, 800, A('build,'), { align: 'center', size: 40, color: mu });
+const so = A('simpler') - 0.3;
+WB.rect(1530, 690, 150, 150, so, 0.35, { w: 6 });
+WB.rect(1720, 750, 90, 90, so + 0.3, 0.3, { w: 6 });
+WB.text('simpler', 1765, 680, A('option') - 0.1, { align: 'center', size: 40 });
+DRAW.tick(1745, 790, A('beats.') - 0.1, { w: 8, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(95, 230, 390, 600, A('each') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(1180, 660, 660, 210, A('beats.') + 0.5, { hold: 0.6, opacity: 0.3, parent: MK });
+// pacing tints (short marks where only thin strokes move)
+MARK.hl(1160, 330, 700, 200, 3.9, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(630, 140, 1200, 120, 2.0, { hold: 0.4, opacity: 0.35, parent: MK });
+MARK.hl(620, 320, 320, 250, 5.6, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(620, 320, 520, 260, 7.6, { hold: 0.4, opacity: 0.37, parent: MK });
+MARK.hl(1160, 330, 460, 260, 9.9, { hold: 0.4, opacity: 0.42, parent: MK });
+MARK.hl(630, 660, 560, 210, 11.9, { hold: 0.4, opacity: 0.42, parent: MK });
+MARK.hl(1150, 640, 380, 220, 15.5, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

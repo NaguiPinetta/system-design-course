@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s06. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(106);
+const T = NARR.words('s06').duration, mu = 'var(--muted)';
+// one header slot: the question first, then the stretch rule (the ladder heading s07-s12 keep)
+const Q = S.layer(), M = S.layer(), Hd = S.layer();
+Q.text('how big are these waits?', 960, 50, A('feel') - 0.2, { align: 'center', size: 64 });
+WB.line(640, 136, 1280, 136, A('waits') + 0.2, 0.5, Q.o({ w: 5, color: mu }));
+S.hourglass(960, 330, 0.9, A('big') - 0.1, Q.o());
+// the real numbers are tiny: a dot under a magnifier
+const tn = A('tiny,');
+WB.circle(360, 500, 5, A('real') - 0.1, 0.2, M.o({ w: 8 }));
+S.magnifier(360, 500, 80, A('numbers') - 0.1, M.o({ w: 7 }));
+M.text('real: tiny', 380, 640, tn - 0.1, { align: 'center', size: 44, color: mu });
+// stretch them: the dot pulled into a long bar
+const st = A('stretch');
+const bar = S.liveBar(620, 472, 56, { parent: M.g, op: 0.4 });
+WB.arrow(1180, 420, 1440, 420, st, 0.4, M.o({ w: 5, color: mu, head: 18 }));
+M.text('stretched', 1060, 560, st + 0.4, { align: 'center', size: 44 });
+// one billionth of a second takes one whole second: a clock does one full turn
+const pr = A('Pretend'), ws = A('whole');
+S.ladderHead(pr - 0.1, Hd);
+const hand = S.stopwatch(1690, 500, 66, A('second', 24) - 0.4, M.o());
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  Q.set(1 - prog(t, pr - 0.6, 0.5, 'inOutCubic'));
+  bar.set(8 + 900 * prog(t, st - 0.1, 1.2, 'inOutCubic'), t > A('real'));
+  hand.setAttribute('transform', `rotate(${(360 * prog(t, ws, 1.2, 'inOutSine')).toFixed(1)} 1690 500)`);
+  M.set(1 - prog(t, T - 1.0, 0.6, 'inOutCubic'));
+}});
+</script></body></html>

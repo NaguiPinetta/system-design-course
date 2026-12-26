@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08 (continues s07's six services): what microservices buy. Copies of one service at night and of
+// another by day, a release of one part alone, a failure that leaves the others running, and teams that
+// each own a column of services.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s08').duration, mu = SC.mu, F = SC.fader(), MS = SC.MS;
+MARK.T = T;
+const H = F.group(0.2, 0, 0.4);
+H.text('microservices', 960, 50, -2, { align: 'center', size: 80 });
+WB.line(700, 160, 1220, 156, -2, 0.5, H.o({ w: 8, color: 'var(--accent)' }));
+const S = SC.services({ box: -2, db: -2, bus: -2, name: -2 }, F);
+WB.seed(81);
+const H2 = F.group();
+H2.text('what does it buy?', 960, 50, 0.4, { align: 'center', size: 76, cps: 20 });
+// scale each part on its own: copies behind ingestion (night) and answer (day)
+const rl = A('release');
+const C = F.group(rl - 0.6);
+const tw = A('Twenty'), fo = A('four');
+[3, 2, 1].forEach((k) => { WB.rect(330 - 16 * k, 255 - 14 * k, 300, 130, tw - 0.1 + (3 - k) * 0.2, 0.35, C.o({ w: 5, color: mu })); });
+C.text('twenty, overnight', 470, 120, tw + 0.2, { align: 'center', size: 40 });
+WB.path('M220 150 A26 26 0 1 0 248 186 A20 20 0 1 1 220 150', A('overnight,') - 0.2, 0.4, C.o({ w: 5 }));
+[1, 2, 3].forEach((k) => WB.rect(810 - 16 * k, 585 + 14 * k, 300, 130, fo - 0.1 + k * 0.2, 0.35, C.o({ w: 5, color: mu })));
+C.text('four, by day', 960, 790, fo + 0.4, { align: 'center', size: 40 });
+WB.circle(1210, 816, 18, A('day.') - 0.3, 0.3, C.o({ w: 5 }));
+[0, 1, 2, 3, 4, 5, 6, 7].forEach((k) => { const a = (k * Math.PI) / 4; WB.line(1210 + Math.cos(a) * 28, 816 + Math.sin(a) * 28, 1210 + Math.cos(a) * 38, 816 + Math.sin(a) * 38, A('day.') - 0.1 + k * 0.03, 0.08, C.o({ w: 4 })); });
+// copies sit behind their boxes: move the service groups to the top of the drawing order
+[0, 4].forEach((i) => { const g = S.boxes[i].g; g.parentNode.appendChild(g);
+  const c = SC.glow(MS.cx[i] - 148, MS.cy[i] - 63, 296, 126, g, 2); c.setAttribute('fill', 'var(--ground)'); c.style.opacity = 1; });
+// release one part on its own
+const R = F.group(A('teams') - 0.4);
+SC.release(1200, 200, 0.6, rl - 0.2, R.o({ w: 6 }));
+// a failure in one part; the others keep going
+const fl = A('failure');
+DRAW.cross(1440, 320, 56, fl - 0.1, { w: 10, color: 'var(--accent)', parent: R.g });
+// teams own services: a dashed frame around each column with two small people
+const tm = A('teams');
+const TM = F.group();
+MS.cx.slice(0, 3).forEach((cx, k) => { SC.dashRect(cx - 172, 236, 414, 500, tm - 0.3 + k * 0.3, 0.8, TM.o({ w: 4, color: mu }));
+  SC.person(cx - 30, 860, tm + 0.1 + k * 0.3, { s: 0.42, parent: TM.g }); SC.person(cx + 30, 860, tm + 0.25 + k * 0.3, { s: 0.42, parent: TM.g }); });
+// highlights on the words
+MARK.hl(310, 236, 380, 170, A('scale') - 0.1, { hold: 0.5, opacity: 0.2 });
+MARK.hl(790, 566, 380, 170, A('scale') + 0.4, { hold: 0.5, opacity: 0.2 });
+MARK.hl(790, 236, 380, 170, rl - 0.1, { hold: 1.0, opacity: 0.25 });
+const dots = [0, 1, 2].map(() => SC.dot(WB.group(), 11));
+const before = [[0, 4], [3, 1], [5, 2]], after = [[0, 4], [3, 1], [5, 3]];
+const MK = WB.group();
+MARK.hl(770, 570, 380, 220, A('copies') - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(1150, 760, 140, 120, A('day.') - 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const k = 1 + 0.06 * Math.sin(Math.PI * prog(t, rl + 0.1, 0.6, 'linear'));
+  S.boxes[1].g.setAttribute('transform', `translate(960 320) scale(${k.toFixed(3)}) translate(-960 -320)`);
+  S.boxes[1].els.forEach((e) => (e.style.scale = k.toFixed(3)));
+  const pr = t > fl ? after : before;
+  dots.forEach((d, i) => { const p = ((t + i * 0.7) / 2.1) % 1; const [x, y] = SC.route(pr[i][0], pr[i][1], p); SC.place(d, x, y); });
+}});
+</script></body></html>

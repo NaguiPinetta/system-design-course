@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: the design kit (a case of cards from earlier modules) gets one new piece, the pattern catalog part one
+// (the tabbed book from s04, in accent). It opens into a table: one row per pattern; columns problem, use when,
+// avoid when, in our pipeline, filled as they are named.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = L.mu, ac = 'var(--accent)';
+// the design kit: a case with cards standing in it
+const kt = 0.2;
+WB.rect(90, 520, 460, 300, kt, 0.6, { w: 7 });
+WB.path('M250 520 L250 470 Q250 450 270 450 L370 450 Q390 450 390 470 L390 520', kt + 0.4, 0.4, { w: 6 });
+[0, 1, 2, 3, 4].forEach((k) => WB.rect(120 + k * 62, 570 - (k % 2) * 16, 50, 80, kt + 0.6 + k * 0.12, 0.25, { w: 4, color: mu }));
+WB.text('design kit', 320, 832, A('kit,') - 0.3, { align: 'center', size: 46 });
+// one new piece: the pattern catalog
+const np = A('piece') - 0.3;
+L.catalog(400, 250, 120, 160, np, { w: 6, color: ac });
+WB.arrow(460, 420, 460, 560, np + 0.6, 0.3, { w: 5, head: 18 });
+WB.text('pattern catalog', 300, 120, A('catalog,') - 0.3, { align: 'center', size: 50, cls: 'accent' });
+WB.text('part one', 300, 186, A('part') - 0.1, { align: 'center', size: 42, color: mu });
+// the table
+const X = [620, 900, 1120, 1330, 1560, 1850], Y0 = 150, HH = 80, RH = 96, N = 6;
+const tb = A('Every') - 0.4;
+WB.rect(X[0], Y0, X[5] - X[0], HH + N * RH, tb, 0.6, { w: 6 });
+WB.arrow(540, 330, 610, 330, tb - 0.2, 0.25, { w: 5, head: 16 });
+WB.line(X[0], Y0 + HH, X[5], Y0 + HH, tb + 0.4, 0.3, { w: 5 });
+for (let c = 1; c < 5; c++) WB.line(X[c], Y0, X[c], Y0 + HH + N * RH, tb + 0.4 + c * 0.05, 0.3, { w: 4, color: mu });
+for (let r = 1; r < N; r++) WB.line(X[0], Y0 + HH + r * RH, X[5], Y0 + HH + r * RH, tb + 0.5 + r * 0.04, 0.25, { w: 3, color: mu });
+const HD = ['pattern', 'problem', 'use when', 'avoid when', 'in our pipeline'];
+const ct = [tb + 0.3, A('problem') - 0.3, A('use') - 0.3, A('avoid') - 0.3, A('pipeline.') - 0.8];
+HD.forEach((s, c) => WB.text(s, (X[c] + X[c + 1]) / 2, Y0 + 18, ct[c], { align: 'center', size: 36, color: mu, dur: 0.3 }));
+const NM = ['claim check', 'valet key', 'sharding', 'event sourcing', 'CQRS', '...'];
+NM.forEach((s, r) => WB.text(s, X[0] + 24, Y0 + HH + r * RH + 26, tb + 0.6 + r * 0.15, { size: 38, dur: 0.3 }));
+for (let c = 1; c < 5; c++) for (let r = 0; r < N - 1; r++) { const y = Y0 + HH + r * RH + RH / 2;
+  WB.line(X[c] + 22, y, X[c + 1] - 22 - ((r + c) % 3) * 30, y, ct[c] + 0.2 + r * 0.08, 0.15, { w: 4, color: mu }); }
+MARK.T = T; const MK = WB.group();
+MARK.hl(X[1] + 4, Y0 + 4, X[2] - X[1] - 8, HH + N * RH - 8, A('line,') - 0.2, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(X[4] + 4, Y0 + 4, X[5] - X[4] - 8, HH + N * RH - 8, T - 1.9, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

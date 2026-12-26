@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s09: for an API answer or a document a missing piece is not acceptable, so web pages, APIs, files, databases, email use TCP.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = S.mu, AC = 'var(--accent)';
+WB.rect(830, 40, 260, 110, 0.1, 0.4, { w: 6 });
+WB.text('TCP', 960, 52, 0.3, { align: 'center', size: 72, dur: 0.3 });
+const F = S.fader();
+// A: an API answer and a document, one with a missing piece
+const PA = F.group(A('So') - 0.5);
+const ap = A('API'), dc = A('document,');
+WB.rect(330, 300, 380, 300, ap - 0.3, 0.5, PA.o({ w: 7 }));
+PA.text('{ }', 520, 330, ap + 0.1, { align: 'center', size: 96, dur: 0.2 });
+[0, 1].forEach((k) => WB.line(380, 480 + k * 50, k ? 560 : 660, 480 + k * 50, ap + 0.3 + k * 0.1, 0.25, PA.o({ w: 4, color: mu })));
+PA.text('API answer', 520, 620, ap + 0.2, { align: 'center', size: 44 });
+DRAW.doc(1180, 250, 300, 380, dc - 0.3, PA.o({ lines: 0, w: 7 }));
+[0, 1, 2, 3, 4].forEach((k) => WB.line(1220, 340 + k * 56, k === 4 ? 1360 : 1440, 340 + k * 56, dc + 0.1 + k * 0.08, 0.2, PA.o({ w: 4, color: mu })));
+PA.text('document', 1330, 650, dc + 0.2, { align: 'center', size: 44 });
+// the missing piece: a hole in the document, the piece falls away
+const ms = A('missing');
+const hole = S.glow(1290, 440, 110, 100, PA.g);
+const pc = S.layer(PA);
+WB.rect(1290, 440, 110, 100, ms - 0.6, 0.3, pc.o({ w: 5 }));
+WB.rect(1290, 440, 110, 100, ms - 0.6, 0.01, PA.o({ w: 4, color: mu }));
+DRAW.cross(960, 450, 70, A('acceptable.') - 0.2, PA.o({ color: AC, w: 10 }));
+// B: who uses TCP
+const PB = F.group();
+const IX = [300, 620, 960, 1300, 1620], IY = 380;
+const at = [A('web'), A('APIs,'), A('file'), A('databases'), A('email')];
+S.chat(IX[0] - 100, IY - 70, 200, 140, at[0] - 0.2, PB.o({ bubbles: false }));
+PB.text('{ }', IX[1], IY - 50, at[1] - 0.1, { align: 'center', size: 72, dur: 0.2 });
+WB.rect(IX[1] - 90, IY - 60, 180, 120, at[1] - 0.2, 0.4, PB.o());
+WB.poly([[IX[2] - 90, IY - 50], [IX[2] - 30, IY - 50], [IX[2] - 14, IY - 30], [IX[2] + 90, IY - 30], [IX[2] + 90, IY + 60], [IX[2] - 90, IY + 60]], at[2] - 0.2, 0.5, PB.o({ closed: true, amp: 1 }));
+DRAW.db(IX[3], IY - 50, 150, 90, at[3] - 0.2, PB.o());
+S.envelope(IX[4] - 90, IY - 55, 180, 115, at[4] - 0.2, PB.o({ w: 6 }));
+['web pages', 'APIs', 'files', 'databases', 'email'].forEach((s, k) => PB.text(s, IX[k], IY + 96, at[k], { align: 'center', size: 44 }));
+const us = A('use');
+IX.forEach((x, k) => WB.arrow(x + (960 - x) * 0.1, IY - 90, 880 + k * 40, 172, us - 0.3 + k * 0.1, 0.35, PB.o({ w: 4, color: mu, head: 16 })));
+// guarantees worth their cost: a balance tipping to the guarantees
+const gu = A('guarantees'), wo = A('worth');
+const BAL = S.layer(PB);
+WB.poly([[920, 860], [960, 790], [1000, 860]], gu - 0.4, 0.3, PB.o({ closed: true }));
+WB.line(700, 780, 1220, 780, gu - 0.2, 0.4, BAL.o({ w: 8 }));
+DRAW.tick(680, 730, gu + 0.1, BAL.o({ w: 8 }));
+WB.circle(1220, 740, 30, A('cost.') - 0.3, 0.3, BAL.o({ w: 6 })); WB.circle(1220, 740, 16, A('cost.') - 0.1, 0.2, BAL.o({ w: 4 }));
+PB.text('guarantees', 560, 790, gu + 0.2, { align: 'center', size: 44 });
+PB.text('cost', 1340, 720, A('cost.') - 0.1, { align: 'center', size: 44 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1180, 250, 300, 380, A('not'));   // the document with a missing piece
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  hole.style.opacity = 0.4 * prog(t, ms, 0.3);
+  const [x, y] = keys(t, [[ms, [0, 0]], [ms + 0.8, [120, 260]]]);
+  pc.move(x, y, 30 * prog(t, ms, 0.8), 1345, 490); pc.set(PA.op * (1 - prog(t, ms + 0.6, 0.4)));
+  BAL.g.setAttribute('transform', `rotate(${(-8 * prog(t, wo, 0.8, 'outBack')).toFixed(2)} 960 790)`);
+}});
+</script></body></html>

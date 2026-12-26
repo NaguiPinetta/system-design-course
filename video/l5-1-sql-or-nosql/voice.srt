@@ -1,0 +1,556 @@
+1
+00:00:00,600 --> 00:00:03,100
+Picture two ways of keeping records
+
+2
+00:00:02,900 --> 00:00:04,480
+about the documents in a library.
+
+3
+00:00:06,100 --> 00:00:07,380
+The first is a ledger.
+
+4
+00:00:08,141 --> 00:00:09,861
+Big books with ruled columns.
+
+5
+00:00:10,843 --> 00:00:12,543
+One book lists every document:
+
+6
+00:00:12,763 --> 00:00:14,263
+its id, where it came from,
+
+7
+00:00:14,403 --> 00:00:15,783
+its title, its status.
+
+8
+00:00:16,702 --> 00:00:18,262
+A second book lists every
+
+9
+00:00:18,062 --> 00:00:19,402
+piece of every document:
+
+10
+00:00:19,622 --> 00:00:21,722
+the piece, which document it belongs to,
+
+11
+00:00:21,862 --> 00:00:23,282
+its position, its text.
+
+12
+00:00:24,340 --> 00:00:26,140
+Every line has the same columns.
+
+13
+00:00:27,127 --> 00:00:29,507
+To see one document with all its pieces,
+
+14
+00:00:29,767 --> 00:00:31,247
+you find it in the first book,
+
+15
+00:00:31,547 --> 00:00:33,467
+note its id, and look up the
+
+16
+00:00:33,267 --> 00:00:35,187
+lines with that id in the second.
+
+17
+00:00:36,667 --> 00:00:38,487
+The second way is folders.
+
+18
+00:00:39,497 --> 00:00:40,877
+One folder per document.
+
+19
+00:00:41,117 --> 00:00:42,437
+A cover sheet on top,
+
+20
+00:00:42,457 --> 00:00:43,937
+the pieces clipped behind it.
+
+21
+00:00:44,676 --> 00:00:46,336
+And different folders can hold
+
+22
+00:00:46,136 --> 00:00:47,676
+different kinds of sheets.
+
+23
+00:00:48,605 --> 00:00:50,345
+To see a document with its pieces,
+
+24
+00:00:50,505 --> 00:00:51,645
+you pull one folder.
+
+25
+00:00:53,133 --> 00:00:55,073
+The ledger is a relational database.
+
+26
+00:00:56,155 --> 00:00:58,515
+People usually call it a SQL database,
+
+27
+00:00:58,775 --> 00:01:00,875
+after the language you use to ask it questions.
+
+28
+00:01:01,942 --> 00:01:04,022
+The folders are one kind of NoSQL database:
+
+29
+00:01:04,362 --> 00:01:05,262
+a document store.
+
+30
+00:01:06,667 --> 00:01:08,027
+Let's take the ledger first.
+
+31
+00:01:08,974 --> 00:01:11,714
+A relational database keeps data in tables.
+
+32
+00:01:12,668 --> 00:01:15,188
+Each row is one thing, like one document.
+
+33
+00:01:16,032 --> 00:01:18,432
+Each column is one fact about it,
+
+34
+00:01:18,392 --> 00:01:19,412
+like its title.
+
+35
+00:01:20,259 --> 00:01:21,399
+The list of tables and
+
+36
+00:01:21,199 --> 00:01:22,719
+columns is called the schema,
+
+37
+00:01:22,939 --> 00:01:24,959
+and the database is strict about it.
+
+38
+00:01:25,617 --> 00:01:27,577
+A row that doesn't fit is refused.
+
+39
+00:01:29,267 --> 00:01:31,167
+Every row has a primary key,
+
+40
+00:01:31,307 --> 00:01:32,707
+a value that identifies it,
+
+41
+00:01:33,027 --> 00:01:34,267
+like the document id.
+
+42
+00:01:35,094 --> 00:01:36,914
+And tables are linked by
+
+43
+00:01:36,714 --> 00:01:37,974
+pointing at each other's keys.
+
+44
+00:01:38,895 --> 00:01:41,415
+Each chunk says which document it belongs to.
+
+45
+00:01:42,205 --> 00:01:44,645
+When you ask for rows from two tables at once,
+
+46
+00:01:44,745 --> 00:01:47,105
+matched on that key, that's called a join.
+
+47
+00:01:48,633 --> 00:01:50,573
+The relational database's strongest
+
+48
+00:01:50,373 --> 00:01:52,213
+feature is the transaction.
+
+49
+00:01:53,347 --> 00:01:55,787
+A transaction groups several changes so
+
+50
+00:01:55,587 --> 00:01:57,847
+that they all happen, or none of them do.
+
+51
+00:01:58,669 --> 00:02:00,809
+Say the pipeline marks a document as
+
+52
+00:02:00,609 --> 00:02:02,869
+indexed and saves its forty chunks.
+
+53
+00:02:03,827 --> 00:02:05,227
+If the machine dies halfway,
+
+54
+00:02:05,507 --> 00:02:07,407
+the database undoes the partial work.
+
+55
+00:02:08,182 --> 00:02:10,102
+Nobody ever sees a document marked
+
+56
+00:02:09,902 --> 00:02:11,842
+indexed with half its chunks missing.
+
+57
+00:02:13,367 --> 00:02:14,807
+These guarantees have a name
+
+58
+00:02:14,607 --> 00:02:16,067
+you'll meet in product pages:
+
+59
+00:02:16,307 --> 00:02:16,967
+ACID.
+
+60
+00:02:17,701 --> 00:02:18,801
+All or nothing.
+
+61
+00:02:19,501 --> 00:02:21,381
+The data stays within its rules.
+
+62
+00:02:22,291 --> 00:02:23,911
+Changes running at the same time
+
+63
+00:02:23,711 --> 00:02:25,531
+don't trip over each other.
+
+64
+00:02:26,308 --> 00:02:27,888
+And once a change is confirmed,
+
+65
+00:02:28,188 --> 00:02:29,328
+it survives a crash.
+
+66
+00:02:30,967 --> 00:02:32,427
+Now the folders.
+
+67
+00:02:32,847 --> 00:02:35,327
+NoSQL is a loose label for databases
+
+68
+00:02:35,127 --> 00:02:36,887
+that don't use tables and joins.
+
+69
+00:02:37,840 --> 00:02:39,440
+There are four main families.
+
+70
+00:02:41,667 --> 00:02:44,027
+Key-value stores are a giant lookup table.
+
+71
+00:02:44,830 --> 00:02:46,510
+Give a key, get a value.
+
+72
+00:02:46,730 --> 00:02:48,630
+Very fast, very simple.
+
+73
+00:02:50,700 --> 00:02:52,560
+Document stores keep each record
+
+74
+00:02:52,360 --> 00:02:54,060
+as a self-contained document,
+
+75
+00:02:54,220 --> 00:02:56,400
+which can hold lists and nested parts.
+
+76
+00:02:58,567 --> 00:03:00,387
+Wide-column stores handle
+
+77
+00:03:00,187 --> 00:03:01,607
+huge numbers of writes,
+
+78
+00:03:01,947 --> 00:03:04,107
+with rows that can have very many columns.
+
+79
+00:03:06,333 --> 00:03:08,413
+And graph databases store things
+
+80
+00:03:08,573 --> 00:03:09,613
+and the links between them.
+
+81
+00:03:11,000 --> 00:03:12,440
+Many of these were built to spread
+
+82
+00:03:12,240 --> 00:03:14,580
+across many machines from day one,
+
+83
+00:03:14,800 --> 00:03:17,620
+and some relax the strict guarantees to do it.
+
+84
+00:03:18,545 --> 00:03:20,165
+Copies agree after a while,
+
+85
+00:03:20,205 --> 00:03:21,305
+rather than instantly.
+
+86
+00:03:22,209 --> 00:03:23,769
+That's the eventual consistency
+
+87
+00:03:23,569 --> 00:03:25,269
+we met in module three.
+
+88
+00:03:26,733 --> 00:03:29,013
+Honestly, though, the line is blurry today.
+
+89
+00:03:29,883 --> 00:03:31,443
+Plenty of relational databases
+
+90
+00:03:31,243 --> 00:03:32,563
+spread over machines,
+
+91
+00:03:32,743 --> 00:03:34,443
+and plenty of NoSQL databases
+
+92
+00:03:34,243 --> 00:03:35,363
+offer transactions.
+
+93
+00:03:36,502 --> 00:03:38,642
+So ask what a product guarantees,
+
+94
+00:03:39,022 --> 00:03:40,262
+not which label it wears.
+
+95
+00:03:41,867 --> 00:03:42,727
+How do you choose?
+
+96
+00:03:43,367 --> 00:03:45,587
+Lean towards tables when the data has
+
+97
+00:03:45,387 --> 00:03:47,287
+a clear structure with lots of links,
+
+98
+00:03:47,427 --> 00:03:49,007
+when changes must happen together,
+
+99
+00:03:49,167 --> 00:03:50,327
+and when people will ask
+
+100
+00:03:50,127 --> 00:03:51,507
+questions you can't predict.
+
+101
+00:03:52,558 --> 00:03:54,418
+Lean towards NoSQL when the
+
+102
+00:03:54,218 --> 00:03:55,658
+data has no fixed shape,
+
+103
+00:03:55,918 --> 00:03:57,578
+when you always read it the same way,
+
+104
+00:03:57,698 --> 00:03:58,918
+often by one key,
+
+105
+00:03:59,118 --> 00:04:01,658
+or when it's simply too big for one machine.
+
+106
+00:04:03,167 --> 00:04:05,167
+And remember, most systems use both.
+
+107
+00:04:05,978 --> 00:04:07,858
+The real question isn't SQL
+
+108
+00:04:07,658 --> 00:04:09,638
+or NoSQL for everything.
+
+109
+00:04:10,579 --> 00:04:12,579
+It's which store for this piece of data.
+
+110
+00:04:14,100 --> 00:04:14,960
+In our pipeline,
+
+111
+00:04:15,160 --> 00:04:17,520
+the metadata store is a natural fit for tables.
+
+112
+00:04:18,455 --> 00:04:21,155
+Sources, documents, statuses,
+
+113
+00:04:21,075 --> 00:04:22,735
+owners, access rules.
+
+114
+00:04:23,643 --> 00:04:25,563
+A stable structure, lots of links,
+
+115
+00:04:25,923 --> 00:04:27,463
+and people asking things like:
+
+116
+00:04:27,643 --> 00:04:29,743
+which wiki documents failed last night?
+
+117
+00:04:31,263 --> 00:04:32,523
+Transactions help too.
+
+118
+00:04:34,000 --> 00:04:37,100
+Processed-document records vary in shape.
+
+119
+00:04:37,929 --> 00:04:39,389
+A ticket has a requester.
+
+120
+00:04:40,249 --> 00:04:42,449
+A wiki page has a parent page.
+
+121
+00:04:43,357 --> 00:04:45,517
+A document store holds that comfortably,
+
+122
+00:04:45,857 --> 00:04:48,517
+though a table with one flexible column can too.
+
+123
+00:04:50,130 --> 00:04:52,260
+Chunk text is written once and then read
+
+124
+00:04:52,060 --> 00:04:54,440
+by id when someone asks a question.
+
+125
+00:04:55,020 --> 00:04:56,500
+That's a key-value pattern.
+
+126
+00:04:57,967 --> 00:05:00,027
+A sensible default for a small team
+
+127
+00:04:59,827 --> 00:05:02,187
+is one relational database to start,
+
+128
+00:05:02,487 --> 00:05:04,347
+and a specialised store only
+
+129
+00:05:04,147 --> 00:05:05,487
+when a clear need appears.
+
+130
+00:05:06,618 --> 00:05:08,598
+Every extra store is one more
+
+131
+00:05:08,398 --> 00:05:09,758
+thing to run and back up.
+
+132
+00:05:11,200 --> 00:05:12,480
+For your design document,
+
+133
+00:05:12,720 --> 00:05:15,020
+list each kind of data the pipeline keeps,
+
+134
+00:05:15,220 --> 00:05:17,640
+the kind of store you'd choose, and one reason.
+
+135
+00:05:18,710 --> 00:05:20,890
+And mark the changes that must happen together.
+
+136
+00:05:22,400 --> 00:05:24,480
+Next, we make copies of a database to
+
+137
+00:05:24,280 --> 00:05:26,400
+handle more reads, and meet a surprise:
+
+138
+00:05:26,720 --> 00:05:28,080
+reading something you just wrote,
+
+139
+00:05:27,880 --> 00:05:29,180
+and not finding it.
+

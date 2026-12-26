@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: the canary document. A script (robot) writes the time into a test document with a canary on it;
+// the time travels the document path to the index, where another check finds it. The gap between written and
+// found is the freshness lag, on a small timeline.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage'));
+const T = NARR.words('s20').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+const n = ['docLabel', 'qLabel', 'sources', 'collect', 'clean', 'chunk', 'embed', 'index', 'vec', 'retrieve', 'ask', 'answer', 'ret'];
+const S = STRIP.make(Object.fromEntries(n.map((k, i) => [k, 0.1 + i * 0.08])), { d: 0.5 });
+WB.seed(201);
+// the canary document
+const ca = A('canary');
+DRAW.doc(110, 460, 90, 110, ca - 0.6, { w: 5, lines: 0 });
+SC.bird(150, 444, 0.9, ca - 0.2, { w: 5, color: 'var(--accent)' });
+WB.text('canary document', 205, 580, ca + 0.2, { align: 'center', size: 38, cps: 24 });
+// every hour, a script writes the current time into it
+const sc = A('script'), cu = A('current'), so = A('sources.');
+SC.robot(240, 860, A('Every') - 0.2, { s: 0.8, w: 6 });
+WB.text('script', 360, 770, sc, { align: 'center', size: 40, color: mu });
+SC.dashArrow(230, 690, 180, 640, sc + 0.2, 0.3, { w: 5, color: mu });
+WB.circle(155, 525, 20, cu - 0.1, 0.3, { w: 4 }); WB.line(155, 525, 155, 511, cu + 0.2, 0.1, { w: 4 }); WB.line(155, 525, 166, 525, cu + 0.25, 0.1, { w: 4 });
+const sg = SC.glow(74, 184, 152, 196);
+// the time travels the document path
+const TK = WB.group(); const tc = document.createElementNS(NS, 'circle'); tc.setAttribute('r', 16); tc.setAttribute('fill', 'var(--ground)'); tc.setAttribute('stroke', 'var(--accent)'); tc.setAttribute('stroke-width', 5); TK.appendChild(tc);
+const th = document.createElementNS(NS, 'path'); th.setAttribute('d', 'M0 0 L0 -10 M0 0 L8 0'); th.setAttribute('stroke', 'var(--accent)'); th.setAttribute('stroke-width', 4); th.setAttribute('fill', 'none'); TK.appendChild(th);
+// another check searches for that time and notes when it shows up
+const an = A('Another'), se = A('searches'), su = A('shows');
+SC.robot(1560, 860, an - 0.2, { s: 0.8, w: 6 });
+SC.dashArrow(1520, 680, 1360, 380, se - 0.1, 0.5, { w: 5, color: mu });
+SC.magnifier(1300, 300, 30, se + 0.3, { w: 5 });
+// the gap is the freshness lag: a small timeline
+const gp = A('gap'), fl = A('freshness'), ch = A('changing'), sb = A('searchable.');
+WB.line(480, 760, 1340, 760, gp - 0.5, 0.5, { w: 6 });
+WB.line(520, 730, 520, 790, gp - 0.2, 0.15, { w: 7 }); WB.line(1300, 730, 1300, 790, gp, 0.15, { w: 7 });
+WB.path('M520 700 L520 680 L1300 680 L1300 700', gp + 0.2, 0.6, { w: 6 });
+WB.text('freshness lag', 910, 600, fl - 0.1, { align: 'center', size: 56, cls: 'accent', cps: 18 });
+WB.text('changed', 520, 800, ch - 0.1, { align: 'center', size: 40 });
+WB.text('searchable', 1300, 800, sb - 0.2, { align: 'center', size: 40 });
+// one number people care about: a stopwatch
+const nu = A('number');
+SC.stopwatch(1210, 618, 34, nu - 0.4, { w: 5 });
+// path of the time token: sources -> collect -> ... -> index
+const PATH = [[150, 300], [380, 300], [606, 300], [832, 300], [1058, 300], [1300, 300]];
+MARK.T = T; const MK = WB.group();
+MARK.hl(60, 317, 416, 416, A('test') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(500, 660, 820, 160, A('How') - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(60, 170, 1370, 220, A('whole') - 0.1, { hold: 0.8, opacity: 0.18, parent: MK });
+MARK.hl(470, 580, 900, 260, A('about.') + 0.1, { hold: 0.6, opacity: 0.15, parent: MK });
+MARK.hl(60, 380, 330, 380, A('canary', 4) + 0.3, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(60, 150, 360, 320, A('Every', 6) + 0.0, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(100, 640, 460, 240, A('script', 9) + 0.2, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(60, 150, 1400, 240, A('sources.', 22) + 0.0, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(1120, 120, 380, 300, A('that', 27) + 0.1, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(1380, 630, 480, 250, A('notes', 30) + 0.2, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(1250, 330, 400, 320, A('up.', 34) + 0.4, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(700, 560, 700, 180, A('lag.', 40) + 0.0, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(400, 670, 560, 210, A('changing', 46) + 0.1, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(1000, 670, 560, 210, A('searchable.', 50) + 0.2, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(480, 600, 880, 280, A('measured', 55) + 0.1, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = prog(t, so + 0.2, su - so - 0.2, 'inOutSine'), f = p * (PATH.length - 1), i = Math.min(PATH.length - 2, Math.floor(f)), u = f - i;
+  const x = PATH[i][0] + (PATH[i + 1][0] - PATH[i][0]) * u, y = PATH[i][1] + (PATH[i + 1][1] - PATH[i][1]) * u;
+  TK.setAttribute('transform', `translate(${x.toFixed(1)} ${(y + 34 - 34 * Math.abs(Math.sin(Math.PI * u)) * 0).toFixed(1)})`);
+  TK.style.opacity = p > 0 ? 1 : 0;
+  sg.style.opacity = 0.35 * (prog(t, so - 0.4, 0.3) - prog(t, so + 0.8, 0.4));
+}});
+</script></body></html>

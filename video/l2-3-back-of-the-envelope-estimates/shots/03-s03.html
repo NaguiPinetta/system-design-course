@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: one question every few seconds vs a thousand a second: two different designs, chosen by an estimate.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu;
+const H = WB.text('the order of magnitude decides the design', 960, 50, A('order') - 0.2, { align: 'center', size: 60, cps: 26 });
+WB.line(960, 190, 960, 600, A('design.') + 0.2, 0.5, { w: 4, color: mu });
+// left: one person, one server, a question now and then
+const l0 = A('system');
+DRAW.person(190, 480, l0 - 0.2, { s: 1.1 });
+WB.arrow(260, 385, 420, 385, A('answers') - 0.1, 0.4, { w: 5, head: 18 });
+DRAW.server(440, 320, 220, 130, A('answers') + 0.2, { w: 6 });
+DRAW.clock(790, 385, 70, A('seconds,') - 0.6, { w: 6 });
+WB.text('one question', 480, 520, A('one') - 0.1, { align: 'center', size: 46 });
+WB.text('every few seconds', 480, 574, A('every') - 0.1, { align: 'center', size: 46, color: mu });
+// right: a crowd, many servers behind a front door
+const r0 = A('system', 20);
+for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) SC.mini(1050 + c * 56 + (r % 2) * 26, 300 + r * 92, 0.85, r0 + (r * 4 + c) * 0.06, { w: 4 });
+const th = A('thousand');
+[300, 380, 460].forEach((y, k) => WB.arrow(1300, y - 10, 1352, y - 10, th - 0.1 + k * 0.1, 0.25, { w: 5, head: 16 }));
+WB.rect(1362, 240, 50, 240, th + 0.2, 0.4, { w: 6 });
+for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
+  const t0 = A('questions', 25) + (r * 2 + c) * 0.12;
+  WB.line(1416, 360, 1490 + c * 170, 266 + r * 84, t0, 0.2, { w: 3, color: mu });
+  SC.rack(1490 + c * 170, 240 + r * 84, 150, 56, t0 + 0.1, { w: 5 });
+}
+WB.text('a thousand questions', 1440, 520, th - 0.1, { align: 'center', size: 46 });
+WB.text('every second', 1440, 574, A('every', 27) - 0.1, { align: 'center', size: 46, color: mu });
+// not the same system made bigger: an arrow from left to right, crossed
+const bg = A('bigger.'), BG = SC.layer();
+BG.k(WB.text('just bigger?', 960, 626, A('made') - 0.2, { align: 'center', size: 46, color: mu }));
+WB.arrow(640, 730, 1280, 730, A('same') - 0.1, 0.6, BG.o({ w: 6, color: mu, head: 22 }));
+DRAW.cross(960, 744, 46, bg + 0.1, BG.o({ w: 10 }));
+// different designs
+const df = A('different');
+WB.fill(100, 220, 800, 410, df - 0.2, 0.6, 'var(--tint)', { opacity: 0.14 });
+WB.fill(1020, 220, 820, 410, df + 0.2, 0.6, 'var(--tint)', { opacity: 0.14 });
+WB.text('design A', 480, 640, df, { align: 'center', size: 52 });
+WB.text('design B', 1440, 640, df + 0.3, { align: 'center', size: 52 });
+// an estimate says which one, before anyone builds
+const es = A('estimate');
+SC.sheet(780, 730, 360, 140, es - 0.2, { w: 6 });
+const esT = WB.text('estimate', 960, 794, es + 0.1, { align: 'center', size: 48 });
+const wh = A('which');
+WB.arrow(770, 790, 540, 712, wh - 0.1, 0.4, { w: 6, color: 'var(--accent)', head: 22 });
+WB.arrow(1150, 790, 1380, 712, A('building,') - 0.2, 0.4, { w: 6, color: 'var(--accent)', head: 22 });
+WB.text('?', 610, 770, wh + 0.3, { size: 64, dur: 0.2 });
+WB.text('?', 1280, 770, A('building,') + 0.1, { size: 64, dur: 0.2 });
+// before anyone builds anything: bricks not laid yet (dashed outline)
+const bf = A('before');
+[[1560, 760], [1660, 760], [1610, 710], [1710, 710], [1760, 760]].forEach(([x, y], k) => {
+  for (let d = 0; d < 4; d++) WB.line(x + d * 24, y, x + d * 24 + 14, y, bf + k * 0.12 + d * 0.03, 0.06, { w: 4, color: mu });
+  for (let d = 0; d < 4; d++) WB.line(x + d * 24, y + 46, x + d * 24 + 14, y + 46, bf + 0.1 + k * 0.12 + d * 0.03, 0.06, { w: 4, color: mu });
+  WB.line(x, y + 6, x, y + 40, bf + 0.2 + k * 0.12, 0.08, { w: 4, color: mu }); WB.line(x + 94, y + 6, x + 94, y + 40, bf + 0.2 + k * 0.12, 0.08, { w: 4, color: mu });
+});
+WB.text('not built yet', 1710, 816, A('anything.') - 0.2, { align: 'center', size: 38, color: mu });
+SC.under(esT, A('anything.') + 0.6, { w: 6 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(300, 36, 1320, 110, A('design.'));   // the order of magnitude decides the design: the heading
+H_(630, 616, 660, 150, A('same'));   // not the same system made bigger: the crossed arrow
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); BG.set(1 - prog(t, df - 0.5, 0.5, 'inOutCubic')); } });
+</script></body></html>

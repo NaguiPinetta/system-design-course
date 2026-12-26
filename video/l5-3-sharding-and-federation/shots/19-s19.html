@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: in our pipeline. A: federation first, job history (grows fastest) moves to its own database. B: if the
+// document records outgrow one machine, hash the document id; a document's chunks stay on its shard. C: avoid team or
+// source as the only key: both are uneven.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu, F = SC.fader();
+SC.title(null, 'our pipeline', 0.2, { size: 60, y: 46 });
+const ifT = A('If'), av = A('Avoid');
+// ---- A: one database with three kinds of data; job history moves out
+const PA = F.group(ifT - 0.5, 0, 0.5);
+DRAW.db(560, 250, 440, 300, 0.4, PA.o({ w: 7 }));
+const fe = A('federation');
+const rows = [['documents', 330], ['job history', 420], ['users', 510]].map(([s, y], k) => PA.text(s, 560, y, fe - 0.4 + k * 0.25, { align: 'center', size: 44 }));
+const jh = rows[1];
+SC.tick(820, 180, A('first.') - 0.1, PA.o({ w: 8 }));
+PA.text('federation first', 960, 140, A('first.') + 0.2, { size: 40, color: mu });
+const gr = A('grows');
+[0, 1, 2].forEach((k) => WB.arrow(400 + k * 160, 480, 400 + k * 160, 440, gr - 0.2 + k * 0.15, 0.2, PA.o({ w: 5, head: 14, color: 'var(--accent)' })));
+const mo = A('moves');
+DRAW.db(1360, 300, 300, 200, mo - 0.3, PA.o({ w: 7 }));
+WB.arrow(800, 440, 1190, 440, mo - 0.1, 0.5, PA.o({ w: 6, head: 22 }));
+PA.text('its own database', 1360, 570, A('database.') - 0.2, { align: 'center', size: 42, color: mu });
+// ---- B: the document records are sharded by hash of the document id; chunks follow their document
+const PB = F.group(av - 0.4, 0, 0.5);
+const dr = A('document');
+const lvD = SC.level(270, 260, PB.g, { dw: 240, dh: 170, opacity: 0.45 });
+DRAW.db(270, 260, 240, 170, ifT - 0.1, PB.o({ w: 7 }));
+PB.text('document records', 270, 480, dr - 0.2, { align: 'center', size: 42 });
+DRAW.docs(220, 130, 56, 68, 3, A('outgrow') - 0.1, PB.o({ w: 5 }));
+const hs = A('hash');
+WB.arrow(410, 340, 560, 340, hs - 0.3, 0.3, PB.o({ w: 6, head: 20 }));
+SC.gear(640, 340, 54, hs - 0.1, PB.o({ w: 6 }));
+PB.text('hash of document id', 640, 430, A('id,') - 0.3, { align: 'center', size: 40, color: mu });
+const SYc = [200, 380, 560], SXc = 1080;
+SYc.forEach((y, k) => { WB.arrow(720, 340, SXc - 110, y + 60, A('id,') + 0.1 + k * 0.15, 0.3, PB.o({ w: 5, head: 18, color: mu })); DRAW.db(SXc, y, 190, 110, A('id,') + 0.2 + k * 0.2, PB.o({ w: 6 })); });
+// a document and its chunks, together on one shard
+const ch = A('chunks');
+WB.arrow(1190, SYc[1] + 60, 1290, SYc[1] + 60, A("document's") - 0.2, 0.3, PB.o({ w: 5, head: 18 }));
+DRAW.doc(1340, 390, 76, 96, A("document's") - 0.1, PB.o({ w: 5 }));
+[0, 1, 2].forEach((k) => WB.rect(1450 + k * 66, 410, 50, 50, ch - 0.2 + k * 0.15, 0.2, PB.o({ w: 5 })));
+PB.text('chunks', 1516, 480, ch + 0.2, { align: 'center', size: 38, color: mu });
+SC.dashRect(1300, 360, 400, 180, A('same') - 0.2, 0.8, PB.o({ w: 4 }));
+PB.text('same shard', 1500, 560, A('shard') - 0.1, { align: 'center', size: 44 });
+// ---- C: avoid team or source as the only key; both are uneven
+const PC = F.group();
+SC.key(260, 300, 0.9, av - 0.1, PC.o({ w: 6 }));
+const tt = PC.text('team', 470, 266, A('team') - 0.2, { size: 52 });
+const so = PC.text('source', 470, 426, A('source') - 0.2, { size: 52 });
+SC.key(260, 460, 0.9, A('source') - 0.3, PC.o({ w: 6 }));
+SC.strike(tt, A('or') + 0.1, { w: 8, color: 'var(--accent)', parent: PC.g });
+SC.strike(so, A('only') - 0.1, { w: 8, color: 'var(--accent)', parent: PC.g });
+PC.text('as the only key', 360, 560, A('only') + 0.1, { align: 'center', size: 42, color: mu });
+// uneven: bars of very different heights
+const un = A('uneven.');
+WB.line(980, 760, 1760, 760, A('Both') - 0.4, 0.4, PC.o({ w: 5, color: mu }));
+const BH = [460, 90, 140, 60, 320, 80];
+const bars = BH.map((h, k) => { const el = SC.glow(1010 + k * 125, 760, 90, 0, PC.g, 3); el.dataset.h = h; return el; });
+const bo = BH.map((h, k) => WB.rect(1010 + k * 125, 760 - h, 90, h, A('Both') + k * 0.12, 0.35, PC.o({ w: 5 })));
+PC.text('uneven', 1370, 210, un - 0.2, { align: 'center', size: 52 });
+// highlights on what the voice names (keep the frame moving)
+MARK.T = T;
+MARK.hl(380, 380, 360, 90, A('Job') - 0.1, { hold: 1.2, parent: PA.g });
+MARK.hl(440, 230, 250, 90, A('team') - 0.1, { hold: 0.4, parent: PC.g });
+MARK.hl(440, 390, 280, 90, A('source') - 0.1, { hold: 0.5, parent: PC.g });
+MARK.hl(140, 540, 440, 80, A('only') - 0.1, { hold: 0.6, parent: PC.g });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // job history: grows fastest, then slides into its own database
+  const m = prog(t, mo, 0.9, 'inOutCubic');
+  jh.style.translate = `${(800 * m).toFixed(1)}px ${(-20 * m).toFixed(1)}px`;
+  SC.lvl(lvD, 0.3 + 0.7 * prog(t, A('outgrow') - 0.3, 1.0)); lvD.style.opacity = 0.45 * prog(t, ifT + 0.3, 0.3);
+  bars.forEach((b, k) => { const h = +b.dataset.h * prog(t, A('Both') + 0.3 + k * 0.12, 0.4); b.setAttribute('y', 760 - h); b.setAttribute('height', h); b.style.opacity = 0.4; });
+}});
+</script></body></html>

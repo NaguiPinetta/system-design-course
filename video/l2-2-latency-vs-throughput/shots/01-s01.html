@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s01: two ways to say "fast". Left: a stopwatch (how long). Right: work flowing through a box (how much).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = S.mu;
+DRAW.title('two kinds of fast', A('two') - 0.4, { size: 72 });
+// left: the stopwatch
+const sw = A('say') - 0.2;
+const hand = S.stopwatch(520, 480, 150, sw, { w: 8 });
+WB.text('how long', 520, 680, A('system') + 0.1, { align: 'center', size: 52 });
+// right: a box with work items flowing through it
+const cv = A('system') - 0.1;
+WB.line(1110, 480, 1270, 480, cv, 0.3, { w: 6 });
+DRAW.box(1270, 390, 240, 180, null, cv + 0.2, { w: 7 });
+WB.arrow(1510, 480, 1700, 480, cv + 0.6, 0.3, { w: 6, head: 22 });
+WB.text('how much', 1400, 680, A('fast.') + 0.2, { align: 'center', size: 52 });
+const items = [...Array(8)].map(() => S.item(44));
+// not the same
+const ne = A('not');
+WB.line(910, 450, 1010, 450, ne - 0.1, 0.2, { w: 9, color: 'var(--accent)' });
+WB.line(910, 510, 1010, 510, ne + 0.1, 0.2, { w: 9, color: 'var(--accent)' });
+WB.line(990, 400, 930, 560, ne + 0.35, 0.25, { w: 9, color: 'var(--accent)' });
+// keep them apart: a divider above and below the sign, and a light tint behind each side
+const ap = A('keep') - 0.2;
+WB.line(960, 210, 960, 370, ap, 0.35, { w: 5, color: mu }); WB.line(960, 590, 960, 840, ap + 0.3, 0.4, { w: 5, color: mu });
+WB.fill(300, 300, 440, 450, A('helps') - 0.3, 0.6, 'var(--tint)', { opacity: 0.12 });
+WB.fill(1090, 300, 640, 450, A('helps') + 0.1, 0.6, 'var(--tint)', { opacity: 0.12 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - sw - 0.7) * 90).toFixed(1)} 520 480)`);
+  const go = cv + 0.9;
+  items.forEach((it, k) => {
+    const s = (t - go) * 220 - k * 74, x = 1110 + ((s % 592) + 592) % 592;
+    const inside = x > 1244 && x < 1536;
+    it.set(x, 480, s >= 0 && !inside, Math.max(0, Math.min(1, (x - 1110) / 40, (1702 - x) / 50)));
+  });
+}});
+</script></body></html>

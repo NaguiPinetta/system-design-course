@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: the design note. A design document with two lists: same for everyone (the chat app, public documents)
+// and depends on who asks (answers behind a padlock). Only the first list goes to the edge. Then the small world
+// board: where are our people? If everyone sits in one region, a CDN may not be worth it.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+// the design document (right half), a page with a small folded corner
+const DX = 1010;
+WB.poly([[DX, 100], [DX + 740, 100], [DX + 800, 160], [DX + 800, 860], [DX, 860]], 0.15, 0.9, { closed: true, w: 7, amp: 1 });
+WB.poly([[DX + 740, 100], [DX + 740, 160], [DX + 800, 160]], 0.9, 0.2, { w: 5, amp: 0.4 });
+WB.text('design document', DX + 400, 118, A('design') - 0.1, { align: 'center', size: 50 });
+const tl = A('two') - 0.2;
+WB.line(DX + 400, 230, DX + 400, 820, tl, 0.5, { w: 4, color: mu });
+WB.line(DX + 40, 210, DX + 760, 210, tl + 0.2, 0.5, { w: 4, color: mu });
+// list one: the same for everyone
+const s1 = A('serve') - 0.3;
+WB.text('same for everyone', DX + 200, 236, A('same') - 0.2, { align: 'center', size: 38 });
+SC.chatWin(DX + 85, 340, 230, 150, s1 + 0.2, { w: 5 });
+DRAW.doc(DX + 120, 560, 110, 140, A('everyone.', 0) - 0.2, { w: 5 });
+DRAW.doc(DX + 150, 580, 110, 140, A('everyone.', 0) + 0.1, { w: 5, opaque: true });
+const L1 = SC.glow(DX + 40, 226, 350, 610);
+// list two: depends on who is asking
+const s2 = A('depends') - 0.2;
+WB.text('depends on who asks', DX + 600, 236, s2, { align: 'center', size: 38 });
+DRAW.doc(DX + 510, 330, 120, 150, A('who') - 0.2, { w: 5, lines: 3 });
+SC.padlock(DX + 690, 440, 0.8, A('who') + 0.1, { w: 5 });
+SC.person(DX + 540, 760, A('asking.') - 0.3, { s: 0.6, w: 5 });
+WB.line(DX + 600, 690, DX + 680, 690, A('asking.'), 0.2, { w: 5 }); WB.circle(DX + 696, 690, 14, A('asking.') + 0.1, 0.2, { w: 5 });
+// only the first list belongs at the edge
+const ed = A('belongs') - 0.4;
+SC.srv(380, 140, null, ed, { sw: 220, sh: 140, w: 6 });
+WB.text('edge', 490, 290, ed + 0.3, { align: 'center', size: 46 });
+WB.arrow(DX + 70, 400, 615, 220, A('first') - 0.1, 0.6, { w: 6, head: 22, color: 'var(--accent)' });
+DRAW.tick(640, 150, A('edge.') - 0.1, { w: 8 });
+// is a CDN worth it for us? where are our people?
+const wo = A('worth') - 0.2;
+WB.text('worth it?', 200, 200, wo, { align: 'center', size: 52 });
+const G = WB.group(); G.setAttribute('transform', 'translate(60 380) scale(0.48)');
+const wh = A('where') - 0.4;
+SC.world(wh, { step: 0.12, dur: 0.5, parent: G, w: 9 });
+const HOME = [[260, 470], [360, 560], [300, 600], [400, 480], [240, 560], [340, 440]];
+const START = [[260, 470], [360, 560], [900, 450], [1020, 560], [1540, 470], [1650, 580]];
+const dots = START.map(() => { const d = document.createElementNS(NS, 'circle'); d.setAttribute('r', 24); d.setAttribute('fill', 'var(--ink)'); d.style.opacity = 0; G.appendChild(d); return d; });
+const pp = A('people') - 0.2, rg = A('region,') - 0.5;
+WB.text('our people', 500, 440, pp, { align: 'center', size: 42, color: mu });
+WB.text('one region', 215, 790, A('region,') - 0.1, { align: 'center', size: 42 });
+WB.text('maybe not', 640, 790, A('not') - 0.2, { align: 'center', size: 52, cls: 'accent' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(1050, 226, 350, 610, A('same', 13) - 0.1, { hold: 1.6, opacity: 0.28, parent: MK });   // list one: same for everyone
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  L1.style.opacity = 0.2 * prog(t, A('first') - 0.3, 0.5);
+  const m = prog(t, rg, 1.2, 'inOutCubic');
+  dots.forEach((d, k) => { const [x0, y0] = START[k], [x1, y1] = HOME[k];
+    d.setAttribute('cx', x0 + (x1 - x0) * m); d.setAttribute('cy', y0 + (y1 - y0) * m); d.style.opacity = prog(t, pp + k * 0.1, 0.2); });
+}});
+</script></body></html>

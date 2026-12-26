@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: use the convoy where the sequence itself matters (create, edit, delete in one lane). On a diagram, a
+// queue marked "in order" with no group named: ask, in order for what?
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(320);
+const T = NARR.words('s20').duration, mu = SC.mu, ac = 'var(--accent)';
+S10.strip(0.1, 4, { hiAt: A('diagram,') - 0.3 });
+// left: a convoy where the sequence matters
+const cv = A('convoy');
+[0, 1, 2].forEach((k) => L3.truck(150 + k * 220, 250, cv - 0.3 + k * 0.2, { s: 0.85, w: 5 }));
+WB.line(110, 360, 840, 360, cv - 0.2, 0.5, { w: 4, color: mu });
+L3.pipe(130, 450, 700, 100, A('steps') - 0.2, { n: 0, fill: 0.1 });
+const TG = WB.group(), tags = ['delete', 'edit', 'create'].map((s) => L3.tag(TG, s, { size: 38 }));
+WB.arrow(140, 610, 820, 610, A('sequence') - 0.2, 0.6, { w: 6, head: 20 });
+WB.text('the sequence matters', 480, 640, A('sequence') + 0.1, { align: 'center', size: 46 });
+WB.line(330, 712, 630, 712, A('really') - 0.1, 0.4, { w: 6 });
+// right: on a diagram, "in order" with no group named
+const dg = A('diagram,'), io = A('order”');
+SC.dashRect(980, 190, 840, 470, dg - 0.4, 1.0, { w: 4, color: mu });
+WB.rect(1040, 400, 200, 100, dg + 0.2, 0.4, { w: 7 });
+SC.queueBox(dg + 0.5, { x: 1290, y: 410, w: 300, h: 80, fill: 0.12 });
+WB.arrow(1244, 450, 1284, 450, dg + 0.6, 0.2, { w: 5, head: 14 });
+WB.rect(1640, 400, 140, 100, dg + 0.8, 0.4, { w: 7 });
+WB.arrow(1594, 450, 1634, 450, dg + 0.9, 0.2, { w: 5, head: 14 });
+L3.note(1300, 240, 280, 110, 'in order', io - 0.6, { size: 46, fill: 0.25 });
+WB.line(1440, 352, 1440, 404, io - 0.1, 0.2, { w: 4, color: mu });
+WB.text('group: ?', 1440, 530, A('group') - 0.1, { align: 'center', size: 46, color: mu });
+SC.dashRect(1340, 522, 200, 70, A('named,') - 0.2, 0.5, { w: 4, color: mu });
+WB.text('in order for what?', 1400, 720, A('in', 20) - 0.1, { align: 'center', size: 64, cls: 'accent', cps: 18 });
+MARK.T = T; const MK = WB.group();
+// freeze fixes
+MARK.hl(1180, 220, 520, 420, A('group') - 0.05, { hold: 0.7, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  tags.forEach((g, k) => SC.place(g, 300 + k * 230, 500, prog(t, A('steps') + 0.2 + (2 - k) * 0.2, 0.3)));
+} });
+</script></body></html>

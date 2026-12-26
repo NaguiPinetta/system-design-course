@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: spotting pub-sub on a diagram. A small generic diagram: one box sends to a topic ("order placed"),
+// arrows fan out to several different boxes. A magnifier moves over it; the fan is ringed; the past-tense name is the clue.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(212);
+const T = NARR.words('s12').duration, mu = SC.mu, ac = 'var(--accent)';
+// the diagram on a sheet
+WB.rect(100, 110, 1420, 740, 0.2, 0.7, { w: 4, color: mu });
+WB.text('a diagram', 250, 120, 0.6, { align: 'center', size: 40, color: mu });
+DRAW.box(180, 420, 240, 110, 'shop', 0.8, { w: 6 });
+WB.arrow(430, 475, 526, 475, 1.2, 0.25, { w: 5, head: 18 });
+SC.topic(1.3, { x: 540, y: 415, w: 340, h: 120, label: false });
+WB.text('order placed', 710, 444, 1.6, { align: 'center', size: 46, dur: 0.5 });
+const BY = [190, 350, 510, 670], names = ['email', 'stock', 'billing', 'reports'];
+const fo = A('fanning');
+BY.forEach((y, i) => { WB.arrow(890, 475, 1090, y + 45, fo - 0.3 + i * 0.15, 0.3, { w: 5, head: 18 }); });
+BY.forEach((y, i) => DRAW.box(1100, y, 300, 90, names[i], A('several') - 0.3 + i * 0.15, { w: 6, size: 40 }));
+// ring around the fan
+WB.circle(1200, 478, 318, fo + 0.4, 0.7, { ry: 366, w: 6, amp: 4, color: ac });
+// past tense is the clue
+const pt = A('Past-tense');
+WB.line(705, 516, 832, 512, pt + 0.1, 0.35, { w: 7, color: ac });
+WB.text('past tense', 710, 600, pt + 0.3, { align: 'center', size: 44 });
+WB.text('a strong clue', 710, 670, A('strong') - 0.1, { align: 'center', size: 44, color: mu });
+// a magnifier that moves over the diagram
+const MG1 = WB.group();
+WB.circle(0, 0, 70, 0.9, 0.4, { w: 7, parent: MG1 }); WB.line(50, 50, 120, 120, 1.2, 0.2, { w: 11, parent: MG1 });
+const lk = A('look'), sd = A('sending'), sv = A('several'), cl = A('names');
+MARK.T = T; const MK = WB.group();
+MARK.hl(170, 405, 720, 140, A('one') - 0.1, { hold: 0.8, opacity: 0.3, parent: MK });
+MARK.hl(1090, 180, 320, 590, A('different') - 0.1, { hold: 0.7, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.track(MG1, [[0.9, 1680, 300, 1], [lk, 1680, 300, 1], [sd, 300, 470, 1], [A('topic,') + 0.2, 710, 470, 1], [sv, 1250, 400, 1], [cl - 0.6, 1250, 600, 1], [cl + 0.2, 770, 500, 1], [T - 0.5, 1680, 640, 1]], t);
+}});
+</script></body></html>

@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s10: gateway aggregation, the problem: the admin overview page (documents per source, failed jobs, questions
+// per day) needs three services; the browser makes three round trips over a slow network: chatty I/O.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(1010);
+const T = NARR.words('s10').duration, mu = SC.mu, ac = SC.ac;
+SC.strip(2, 0.1, { hiAt: A('aggregation.') - 0.1 });
+WB.text('the problem', 1080, 150, A('problem:') - 0.1, { align: 'center', size: 44, color: mu });
+// one screen: the admin overview page
+const sc = A('screen');
+SC.windowBox(100, 220, 620, 480, sc - 0.3);
+WB.text('admin overview', 410, 150, A('admin') - 0.1, { align: 'center', size: 46 });
+const PY = [280, 420, 560];
+PY.forEach((y, k) => WB.rect(120, y, 580, 120, A('overview') + k * 0.15, 0.35, { w: 4, color: mu }));
+const dp = A('documents'), fj = A('failed'), qd = A('questions');
+WB.text('docs per source', 140, PY[0] + 34, dp - 0.1, { size: 36 });
+[0, 1, 2, 3].forEach((k) => { const h = [60, 34, 76, 46][k]; WB.rect(560 + k * 32, PY[0] + 100 - h, 20, h, dp + 0.4 + k * 0.08, 0.2, { w: 4 }); });
+WB.text('failed jobs', 140, PY[1] + 34, fj - 0.1, { size: 36 });
+[0, 1, 2].forEach((k) => SC.cross(580 + k * 44, PY[1] + 60, 12, fj + 0.4 + k * 0.1, { w: 5 }));
+WB.text('questions per day', 140, PY[2] + 34, qd - 0.1, { size: 36 });
+WB.poly([[560, PY[2] + 96], [590, PY[2] + 70], [620, PY[2] + 82], [650, PY[2] + 40], [680, PY[2] + 30]], A('day.') - 0.2, 0.4, { w: 5, amp: 0.4 });
+// three services
+const SY = [210, 420, 630], SL = ['documents', 'jobs', 'questions'], th = A('Three');
+SY.forEach((y, k) => SC.sbox(1440, y, 300, 120, SL[k], th - 0.3 + k * 0.2, { w: 7, size: 42 }));
+// three round trips, one after another, over a slow network
+const br = A('browser');
+const go = (k) => [[730, PY[k] + 45], [1430, SY[k] + 45]], bk = (k) => [[1430, SY[k] + 80], [730, PY[k] + 80]];
+[0, 1, 2].forEach((k) => { const t0 = br + k * 0.5;
+  WB.arrow(...go(k)[0], ...go(k)[1], t0, 0.4, { w: 4, head: 16 });
+  WB.arrow(...bk(k)[0], ...bk(k)[1], t0 + 0.25, 0.4, { w: 4, head: 16, color: mu }); });
+const sl = A('slow');
+SC.stopwatch(930, 560, 0.55, sl - 0.3, { w: 5 });
+WB.text('slow network', 1130, 534, sl, { align: 'center', size: 40, color: mu });
+WB.text('3 round trips', 1080, 370, A('round') - 0.2, { align: 'center', size: 40 });
+// chatty I/O
+const cy = A('Chatty');
+WB.text('chatty I/O', 960, 790, cy - 0.1, { align: 'center', size: 48, cls: 'accent' });
+WB.text('module 8', 1280, 800, A('module') - 0.1, { align: 'center', size: 40, color: mu });
+const D = WB.group(), dots = [0, 1, 2].map(() => SC.dot(D, 12));
+MARK.T = T; const MK = WB.group();
+MARK.hl(110, 270, 600, 420, A('wants') - 0.1, { hold: 0.4, opacity: 0.15, parent: MK });
+MARK.hl(800, 770, 620, 100, A('eight.') + 0.3, { hold: 0.6, opacity: 0.5, parent: MK });
+// hold fixes (build 1)
+MARK.hl(100, 220, 620, 480, A('several') - 0.1, { hold: 0.6, opacity: 0.22, parent: MK });
+MARK.hl(110, 410, 600, 290, A('per day.') - 0.1, { hold: 0.6, opacity: 0.37, parent: MK });
+MARK.hl(730, 240, 700, 480, A('over') - 0.1, { hold: 0.6, opacity: 0.19, parent: MK });
+MARK.hl(700, 700, 860, 170, A('output,') - 0.1, { hold: 0.5, opacity: 0.44, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  dots.forEach((d, k) => { const t0 = A('round') - 0.3 + k * 1.1, p = prog(t, t0, 1.0, 'inOutSine');
+    SC.along(d, [...go(k), ...bk(k)], p); });
+}});
+</script></body></html>

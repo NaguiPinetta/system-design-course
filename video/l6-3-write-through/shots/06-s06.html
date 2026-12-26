@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06 (cut from s05): who forwards the write does not matter. First the cache passes it on by itself
+// (a card runs cache -> database); then the app writes to both (two cards at once, one straight to the database
+// under the cache). Then the promise: after OK, cache = database ("=" between the two new cards).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, SC.from('s06', f));
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, B = SC.TB;
+MARK.T = T;
+const F = SC.fader();
+// end of s05, quickly
+WB.text('write-through', 960, 40, 0.05, { align: 'center', size: 72, dur: 0.3 });
+WB.line(730, 132, 1190, 132, 0.3, 0.2, { w: 6, color: mu });
+SC.board({ app: 0.05, cache: 0.1, db: 0.15 }, { d: 0.3 });
+SC.tint(B.cc, 0.3); SC.tint(B.dc, 0.35);
+WB.arrow(...B.a1, 0.2, 0.2, { w: 6, head: 20 });
+const old = F.group(0.7, 0, 0.5);
+SC.board({ cache: 0.1, db: 0.15 }, { d: 0.3, card: false, sub: true, subAt: -0.3, subAt2: -0.3, parent: old.g }).forEach((el) => old.k(el));
+WB.fill(740, 200, 1040, 380, 0.1, 0.2, 'var(--tint)', { opacity: 0.12, parent: old.g });
+old.text('together', 1290, 236, 0.1, { align: 'center', size: 44, color: mu, dur: 0.2 });
+SC.tick(1100, 300, 0.3, old.o()); SC.tick(1735, 300, 0.35, old.o());
+SC.arc(1540, 680, 330, 600, 190, 0.1, 0.3, old.o({ w: 6, color: 'var(--accent)', dash: true }));
+old.text('OK', 930, 770, 0.2, { align: 'center', size: 56, cls: 'accent', dur: 0.2 });
+// variant 1: the cache passes the write on by itself
+const pa = A('passes');
+const V1 = F.group(A('others,') - 0.2, 0, 0.6);
+WB.arrow(...B.a2, 0.25, 0.2, V1.o({ w: 6, head: 20 }));
+MARK.hl(760, 290, 340, 220, A('cache', 0) - 0.2, { hold: 1.2, opacity: 0.3 });
+V1.text('by itself', 1295, 330, A('itself.') - 0.2, { align: 'center', size: 42, color: mu });
+const G = WB.group(), t1 = SC.cardTok(G, 90, 58, true), t2 = SC.cardTok(G, 90, 58, true), t3 = SC.cardTok(G, 90, 58, true);
+const p0 = pa - 0.1, p1 = A('itself.') + 0.1;
+// variant 2: the app writes to both
+const ap = A('application'), wr = A('writes');
+const V2 = F.group(A('For') - 0.2, 0, 0.6);
+const UNDER = [400, 450, 1490, 470, 320];
+SC.arc(...UNDER, ap - 0.2, 0.8, V2.o({ w: 6 }));
+MARK.hl(110, 310, 290, 270, ap - 0.2, { hold: 1.2, opacity: 0.3 });
+V2.text('to both', 930, 650, A('both.') - 0.2, { align: 'center', size: 44, color: mu });
+const q0 = wr - 0.1, q1 = A('both.') + 0.4;
+// the promise
+const ds = A('designer,'), pr = A('promise:');
+SC.person(170, 862, ds - 0.2, { s: 0.8 });
+WB.rect(470, 630, 980, 220, pr - 0.4, 0.6, { w: 6 });
+WB.text('the promise', 960, 642, pr - 0.1, { align: 'center', size: 56 });
+WB.text('after OK:', 760, 748, A('after') - 0.1, { align: 'center', size: 48 });
+WB.text('cache', 1010, 748, A('cache', 'after') - 0.1, { align: 'center', size: 48 });
+WB.text('=', 1130, 742, A('agree.') - 0.2, { align: 'center', size: 56, cls: 'accent', dur: 0.2 });
+WB.text('database', 1290, 748, A('database', 'after') - 0.1, { align: 'center', size: 48 });
+SC.equals(1295, 400, 1.2, A('agree.') - 0.1, { w: 8, color: 'var(--accent)' });
+MARK.hl(470, 630, 980, 220, A('matters') - 0.1, { hold: 0.9, opacity: 0.2 });
+MARK.hl(760, 290, 1000, 230, A('agree.') + 0.3, { hold: 0.9, opacity: 0.25 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // cache -> database, twice
+  const loop = (t - p0) / 1.6;
+  if (t >= p0 && t < p1 + 1.6) { const f = loop - Math.floor(loop); SC.place(t1, B.ccC[0] + (B.dcC[0] - B.ccC[0]) * f, 405, Math.min(1, f * 6, (1 - f) * 6)); } else t1.style.opacity = 0;
+  // app -> cache and app -> database at the same time
+  if (t >= q0 && t < q1 + 0.3) { const p = prog(t, q0, q1 - q0, 'inOutCubic'), op = 1 - prog(t, q1, 0.3);
+    SC.place(t2, B.appC[0] + (B.ccC[0] - B.appC[0]) * p, 405, op); const [x, y] = SC.arcAt(...UNDER, p); SC.place(t3, x, y, op); }
+  else { t2.style.opacity = 0; t3.style.opacity = 0; }
+}});
+</script></body></html>

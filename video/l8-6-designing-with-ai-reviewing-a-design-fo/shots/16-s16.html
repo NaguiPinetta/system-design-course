@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16 (cut from s15): checklist line four, check the model call yourself. On the right, the question service
+// calling the model provider, and six small checks under it: who retries, how many times, what waits, which
+// errors, does the caller block, is the client created once. It is the slowest, most limited part (a ring) and
+// the one most often waved through (an arc that sails past with a tick).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu, F = SC.fader();
+SC.clipboard(-3, 3, { skip: [3] });
+const LINE = SC.clipLine(3, 0.3, T - 1.2);
+const R = F.group(T - 0.8, 0, 0.6);
+// the model call
+const mc = A('model') - 0.4;
+WB.rect(860, 200, 380, 110, mc, 0.45, R.o({ w: 6 }));
+R.text('question service', 1050, 230, mc + 0.3, { align: 'center', size: 42 });
+DRAW.cloud(1660, 255, mc + 0.4, R.o({ r: 1.8, w: 6 }));
+R.text('model provider', 1660, 316, mc + 0.7, { align: 'center', size: 42 });
+WB.arrow(1250, 255, 1540, 255, mc + 0.8, 0.35, R.o({ w: 6, head: 20 }));
+// six checks
+const CX = [880, 1340], RY = [470, 640, 800], lab = (s, c, r, t0) => R.text(s, CX[c] + (c ? 110 : 90), RY[r] - 28, t0, { size: 42 });
+const t1 = A('Who') - 0.2;      SC.loop(CX[0] + 35, RY[0], 30, t1, R.o({ w: 6 }));           lab('who retries', 0, 0, t1 + 0.2);
+const t2 = A('many') - 0.3;     R.text('#', CX[0] + 35, RY[1] - 44, t2, { align: 'center', size: 70, dur: 0.15 }); lab('how many times', 0, 1, t2 + 0.2);
+const t3 = A('waits,') - 0.4;   const sand = SC.hourglass(CX[0] + 35, RY[2], 34, t3, R.o({ w: 5 })); lab('what waits', 0, 2, t3 + 0.2);
+const t4 = A('errors?') - 0.4;  SC.bolt(CX[1] + 35, RY[0], 0.75, t4, R.o({ w: 6 }));         lab('which errors', 1, 0, t4 + 0.2);
+const t5 = A('caller') - 0.2;   WB.rect(CX[1], RY[1] - 30, 70, 60, t5, 0.3, R.o({ w: 5 })); WB.line(CX[1] + 82, RY[1] - 40, CX[1] + 82, RY[1] + 40, t5 + 0.3, 0.2, R.o({ w: 9 }));
+lab('caller blocks?', 1, 1, A('block?') - 0.2);
+const t6 = A('client') - 0.2;   WB.rect(CX[1], RY[2] - 30, 60, 60, t6, 0.3, R.o({ w: 5 })); WB.line(CX[1] + 60, RY[2], CX[1] + 80, RY[2], t6 + 0.3, 0.1, R.o({ w: 5 }));
+lab('client created once', 1, 2, A('created') - 0.2);
+// the slowest, most limited part
+const sl = A('slowest,') - 0.2;
+WB.circle(1660, 245, 150, sl, 0.6, R.o({ w: 6, ry: 68, color: 'var(--accent)', amp: 3 }));
+R.text('slowest, most limited', 1660, 372, sl + 0.4, { align: 'center', size: 44, cls: 'accent' });
+// most often waved through
+const wv = A('waved') - 0.3;
+SC.arc(1260, 225, 1850, 225, -190, wv, 0.7, R.o({ w: 5, color: mu, hl: 16 }));
+R.text('waved through', 1390, 292, wv + 0.4, { align: 'center', size: 38, color: mu });
+MARK.T = T; const H_ = MARK.hl;
+const MK = WB.group();
+H_(850, 190, 1000, 140, A('what') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+H_(860, 200, 380, 110, A('on', 10) - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+H_(1500, 170, 330, 160, A('limited') - 0.1, { hold: 1.0, opacity: 0.3 });
+H_(850, 190, 1010, 140, A('yourself.') - 0.1, { hold: 0.6, opacity: 0.15 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); SC.lineOut(LINE, t, T); sand(t, prog(t, t3 + 0.5, 4)); }});
+</script></body></html>

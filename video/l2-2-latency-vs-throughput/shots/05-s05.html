@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: inside latency. A hidden queue in front of a free worker / connection / model slot; latency = waiting + working.
+// The board is S.qBoard (shared with s06, which continues it after a cut).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage'));
+const T = NARR.words('s05').duration, Q = S.QB;
+const B = S.qBoard({ title: A('inside') - 0.3, dash: A('queue'), qm: A('nobody') - 0.1, req: A('Requests'), line: A('line', 0),
+  wk: A('worker,'), db: A('database'), conn: A('connection,'), sl: A('slot'), free: A('free', 0), person: A('So') - 0.1, feels: A('feels'),
+  two: A('two'), parts: A('parts.'), wo: A('Working'), wa: A('waiting'), starts: A('work', 40) + 0.3 });
+// requests line up from the right end of the queue
+const items = [...Array(4)].map(() => S.item(56));
+const arr = (k) => A('Requests') + 0.2 + k * 0.45;
+const wo = A('Working'), wa = A('waiting');
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1120, 200, 240, 300, A('starts'));   // working time: once someone starts on it (the worker)
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  B.qm.style.opacity = 1 - prog(t, A('Requests') - 0.2, 0.5);
+  B.solid.style.opacity = prog(t, A('Requests') - 0.4, 0.3);
+  items.forEach((it, k) => { const t0 = arr(k), sx = Q.QX + Q.QW - 50 - k * 100;
+    const x = 100 + (sx - 100) * prog(t, t0, 0.8, 'outCubic'); it.set(x, 380, t >= t0, 1); });
+  B.barWo.set(Q.WO * prog(t, wo - 0.1, 0.8, 'outCubic'), t > wo - 0.1);
+  B.barWa.set(Q.WA * prog(t, wa - 0.1, 1.0, 'outCubic'), t > wa - 0.1);
+  B.qHatch.set((Q.QW - 8) * prog(t, A('sat') - 0.2, 1.2, 'inOutCubic'), t > A('sat') - 0.2);
+}});
+</script></body></html>

@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (cut from s01): the hotel shrinks to the right; outside, at night, the porter rings the front desk
+// like a guest and asks for a room. The phone rings out: something no corridor walk would show.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s02').duration, mu = SC.mu, F = SC.fader(), G = F.group();
+// s01's end state, redrawn fast
+SC.hotel({ roof: 0, walls: 0.05, sign: 0.1, door: 0.1, lamps: 0.15, lift: 0.2 }, G, { d: 0.35 });
+const IN = F.group(Infinity); G.g.appendChild(IN.g);
+DRAW.person(520, 830, 0.05, { s: 1, w: 7, parent: IN.g });
+WB.line(494, 652, 548, 652, 0.3, 0.1, IN.o({ w: 7 })); WB.poly([[500, 652], [508, 636], [532, 636], [540, 652]], 0.35, 0.1, IN.o({ w: 6 }));
+WB.circle(700, 222, 30, 0.1, 0.25, G.o({ w: 5 })); WB.line(700, 222, 700, 202, 0.2, 0.1, G.o({ w: 5 }));
+SC.dashLine(470, 860, 1420, 860, 0.1, 0.3, G.o({ w: 4, color: mu }));
+SC.rays(0.2, G);
+SC.tick(1350, 360, 0.3, G.o());
+SC.rings(1704, 660, 26, 0.3, G.o({ w: 4 }));
+SC.tick(1470, 452, 0.35, G.o());
+SC.padlock(325, 690, 0.8, 0.2, G.o({ w: 5 }));
+SC.tick(300, 500, 0.4, G.o());
+// useful: one tint over the ticks
+const us = A('useful.');
+// once a night: the moon and a few stars
+const bt = A('But'), nt = A('night');
+const S0 = 0.65, CX = 140, CY = 830, DX = 650;
+const moon = A('night');
+WB.path('M250 140 A70 70 0 1 0 330 250 A56 56 0 1 1 250 140', moon - 0.1, 0.6, { w: 6 });
+[[420, 150], [560, 230], [700, 130], [180, 330]].forEach(([x, y], k) => { WB.line(x - 12, y, x + 12, y, moon + 0.4 + k * 0.12, 0.1, { w: 4 }); WB.line(x, y - 12, x, y + 12, moon + 0.45 + k * 0.12, 0.1, { w: 4 }); });
+// something cleverer: a light bulb above the porter inside
+const cl = A('cleverer.');
+WB.circle(520, 560, 30, cl - 0.3, 0.35, IN.o({ w: 6 })); WB.line(506, 596, 534, 596, cl, 0.1, IN.o({ w: 5 })); WB.line(510, 610, 530, 610, cl + 0.05, 0.1, IN.o({ w: 5 }));
+[[-60, -10], [60, -10], [0, -64]].forEach(([dx, dy], k) => WB.line(520 + dx * 0.7, 560 + dy * 0.7, 520 + dx, 560 + dy, cl + 0.15 + k * 0.06, 0.1, IN.o({ w: 5 })));
+// he goes out to the street: a street lamp; the porter outside walks left from the hotel door
+const go = A('goes'), st = A('street');
+const OUT = WB.group(); const oq = { parent: OUT };
+DRAW.person(450, 830, go - 0.1, { s: 1, w: 7, ...oq });
+WB.line(424, 652, 478, 652, go + 0.3, 0.1, { w: 7, ...oq }); WB.poly([[430, 652], [438, 636], [462, 636], [470, 652]], go + 0.35, 0.1, { w: 6, ...oq });
+WB.line(130, 830, 130, 470, st - 0.2, 0.4, { w: 7 }); WB.poly([[130, 476], [170, 466], [210, 480]], st + 0.1, 0.2, { w: 7, amp: 0.4 });
+WB.poly([[186, 482], [176, 512], [244, 512], [234, 482]], st + 0.25, 0.25, { w: 5, closed: true });
+// rings the front desk: handset at his ear, a dashed call to the desk phone inside
+const rg = A('rings', 0), fd = A('front');
+SC.handset(510, 690, 0.9, rg - 0.2, { w: 5, parent: OUT });
+SC.rings(500, 690, 50, rg + 0.2, { w: 4, parent: OUT });
+SC.hotel({ desk: fd - 0.3 }, G);
+const DPX = CX + S0 * (565 - CX) + DX, DPY = CY + S0 * (690 - CY);
+SC.arc(560, 640, DPX - 10, DPY - 30, -260, fd + 0.1, 0.8, { w: 6, color: 'var(--accent)' });
+// as if he were a guest: a suitcase in his other hand
+const gu = A('guest,');
+WB.rect(350, 760, 64, 52, gu - 0.3, 0.35, { w: 6, parent: OUT }); WB.path('M370 760 L370 748 L394 748 L394 760', gu, 0.2, { w: 5, parent: OUT });
+// and asks for a room
+const ro = A('room.'), ak = A('asks');
+SC.bubble(240, 410, 300, 110, ak - 0.2, { right: true, w: 6 });
+const bub = WB.text('a room?', 390, 432, ak + 0.1, { align: 'center', size: 50 });
+// if the phone rings out: the desk phone rings, nobody answers
+const ph = A('phone'), ou = A('out,', 30);
+const DR = WB.group(); G.g.appendChild(DR);
+SC.rings(565, 680, 50, ph - 0.1, { w: 5, parent: DR });
+const qm = WB.text('?', CX + S0 * (740 - CX) + DX, CY + S0 * (600 - CY), ou - 0.1, { align: 'center', size: 90, cls: 'accent', dur: 0.2 });
+// he knows something no walk down the corridor would tell him
+const kn = A('knows'), wa = A('walk');
+WB.text('!', 380, 540, kn - 0.1, { align: 'center', size: 96, dur: 0.15 });
+const corr = SC.glow(460, 790, 980, 90, G.g);
+MARK.T = T; const MK = WB.group();
+MARK.hl(200, 390, 600, 450, A('room.') - 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(200, 280, 1520, 540, us - 0.1, { hold: 0.5, opacity: 0.12, parent: MK });
+MARK.hl(200, 390, 600, 450, A('tell') + 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(140, 100, 620, 260, A('night', 5) + 0.4, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(860, 540, 360, 340, A('cleverer.', 9) + 0.6, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(860, 620, 480, 260, A('desk,', 20) + 0.1, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(220, 600, 400, 280, A('guest,', 26) + 0.1, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(1000, 600, 440, 280, A('If', 32) + 0.0, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(240, 460, 360, 420, A('he', 37) + -0.1, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(960, 700, 740, 180, A('walk', 41) + 0.2, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const s = 1 - (1 - S0) * prog(t, bt - 0.1, 1.0, 'inOutCubic'), d = DX * prog(t, bt - 0.1, 1.0, 'inOutCubic');
+  SC.zoom(G, s, CX, CY, d, 0);
+  IN.g.style.opacity = 1 - prog(t, go - 0.3, 0.4);
+  const x = keys(t, [[0, 520], [go - 0.1, 520], [st + 0.5, 0]]);
+  const bob = Math.abs(Math.sin(t * 7)) * 6 * (prog(t, go - 0.1, 0.2) - prog(t, st + 0.5, 0.2));
+  OUT.setAttribute('transform', `translate(${x.toFixed(1)} ${(-bob).toFixed(1)})`);
+  // the desk phone shakes while it rings out
+  const ring = prog(t, ph - 0.1, 0.2) * (1 - prog(t, wa + 0.4, 0.4));
+  DR.style.opacity = ring > 0 ? 0.35 + 0.65 * Math.abs(Math.sin((t - ph) * 9)) * ring : 0;
+  corr.style.opacity = 0.3 * prog(t, wa - 0.2, 0.4) * (1 - prog(t, A('tell') - 0.2, 0.4));
+}});
+</script></body></html>

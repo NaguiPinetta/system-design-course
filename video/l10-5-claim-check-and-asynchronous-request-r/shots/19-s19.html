@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s19: for your design document: every message type with its size, and every request that can take more than a
+// few seconds.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(119);
+const T = NARR.words('s19').duration, mu = SC.mu, ac = 'var(--accent)';
+// the page
+DRAW.doc(500, 70, 920, 800, 0.4, { w: 7, lines: 0 });
+WB.text('design document', 940, 100, A('design') - 0.1, { align: 'center', size: 56, cps: 28 });
+WB.line(720, 176, 1160, 176, A('document') + 0.1, 0.4, { w: 5, color: mu });
+// message types with their size
+const ls = A('list');
+WB.text('message types', 580, 210, ls, { size: 46 });
+const MW = [260, 120, 380];
+MW.forEach((w, k) => { const y = 310 + k * 70, t0 = A('message') - 0.2 + k * 0.25;
+  SC.env(620, y, 0.9, t0, { w: 4 }); WB.line(680, y, 900, y, t0 + 0.15, 0.2, { w: 4, color: mu });
+  WB.rect(940, y - 18, w, 36, A('size') - 0.3 + k * 0.15, 0.3, { w: 4 });
+  WB.fill(942, y - 16, w - 4, 32, A('size') - 0.1 + k * 0.15, 0.3, 'var(--tint)', { opacity: 0.45 }); });
+WB.text('size', 1110, 210, A('size') - 0.1, { size: 46, color: mu });
+// requests that take more than a few seconds
+const rq = A('request');
+WB.text('slow requests', 580, 520, rq - 0.2, { size: 46 });
+const hgs = [0, 1].map((k) => SC.hourglass(625, 625 + k * 100, 32, A('take') - 0.3 + k * 0.3, { w: 4 }));
+[0, 1].forEach((k) => WB.line(690, 625 + k * 100, 1060, 625 + k * 100, A('take') + k * 0.3, 0.3, { w: 4, color: mu }));
+WB.text('more than a few seconds', 1050, 790, A('few') - 0.6, { align: 'center', size: 40, color: mu, cps: 36 });
+SC.tick(1200, 610, A('seconds') - 0.1, { w: 7, color: ac });
+SC.tick(1200, 710, A('seconds') + 0.2, { w: 7, color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(560, 270, 780, 200, A('size') + 0.7, { hold: 0.4, opacity: 0.25, parent: MK });
+MARK.hl(560, 500, 780, 270, A('seconds') + 0.8, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); hgs.forEach((h, k) => h(t, prog(t, A('take') + k * 0.3, 3, 'linear'))); } });
+</script></body></html>

@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s16: measure a round trip yourself: ping a well-known site, read the times, multiply by three.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = S.mu, AC = 'var(--accent)';
+const F = S.fader();
+const mt = A('multiply');
+// A: one round trip, and the terminal
+const PA = F.group(A('Now') - 0.4);
+const rt = A('round');
+DRAW.laptop(1160, 300, 220, 140, 0.6, PA.o({ w: 6 }));
+WB.seed(902); DRAW.server(1630, 270, 150, 190, 1.0, PA.o({ w: 6 })); WB.seed(162);
+WB.path('M1390 330 Q 1505 220 1620 320', rt - 0.3, 0.5, PA.o({ w: 6 }));
+WB.poly([[1598, 300], [1620, 320], [1592, 326]], rt + 0.2, 0.15, PA.o({ w: 6, amp: 0.4 }));
+WB.path('M1620 420 Q 1505 520 1400 440', rt + 0.3, 0.5, PA.o({ w: 6 }));
+WB.poly([[1424, 446], [1400, 440], [1414, 418]], rt + 0.8, 0.15, PA.o({ w: 6, amp: 0.4 }));
+PA.text('round trip', 1505, 520, rt + 0.3, { align: 'center', size: 44 });
+const gl = S.glow(1150, 200, 650, 440, PA.g, 20);
+PA.text('one exchange', 1505, 580, A('exchange') , { align: 'center', size: 44, color: mu });
+const ot = A('Open');
+const tw = S.terminal(100, 200, 900, 560, ot - 0.2, PA.o());
+PA.text('Mac: Terminal', 300, 110, A('Mac') - 0.1, { align: 'center', size: 44, color: mu });
+PA.text('Windows: PowerShell', 740, 110, A('PowerShell') - 0.1, { align: 'center', size: 44, color: mu });
+const pg = A('ping');
+PA.text('> ping', 140, 300, pg - 0.1, { size: 52, cps: 10 });
+PA.text('example.com', 320, 300, A('example') - 0.1, { size: 52, cps: 12 });
+const rd = A('Read');
+[0, 1, 2].forEach((k) => { PA.text('reply', 140, 410 + k * 80, rd - 1.2 + k * 0.35, { size: 44, color: mu });
+  PA.text('time = ? ms', 340, 410 + k * 80, rd - 1.0 + k * 0.35, { size: 44 }); });
+WB.circle(455, 515, 175, A('times') - 0.2, 0.6, PA.o({ ry: 140, w: 6, color: AC, amp: 3 }));
+// B: times three: handshake, encryption setup, one request, before any work
+const PB = F.group();
+PB.text('× 3', 960, 70, A('three.') - 0.1, { align: 'center', size: 96, cls: 'accent', dur: 0.3 });
+WB.arrow(160, 680, 1560, 680, mt - 0.2, 0.8, PB.o({ w: 5, color: mu, head: 20 }));
+PB.text('time', 1560, 700, mt + 0.4, { size: 40, color: mu });
+const HX = [200, 650, 1100], hk = [A('handshake,'), A('encryption'), A('request,')], hl = ['handshake', 'encryption', 'request'];
+HX.forEach((x, k) => { const t0 = hk[k] - 0.4;
+  WB.path(`M${x + 10} 665 C ${x + 40} 400, ${x + 380} 400, ${x + 410} 665`, t0, 0.6, PB.o({ w: 6 }));
+  WB.poly([[x + 386, 636], [x + 410, 665], [x + 418, 628]], t0 + 0.6, 0.15, PB.o({ w: 6, amp: 0.4 }));
+  PB.text(hl[k], x + 210, 720, t0 + 0.3, { align: 'center', size: 44 }); });
+const wk = A('work');
+WB.seed(902); DRAW.server(1640, 360, 140, 180, A('server', 60) - 0.3, PB.o({ w: 6 })); WB.seed(163);
+PB.text('z z', 1810, 300, wk - 0.2, { align: 'center', size: 48, color: mu });
+PB.text('no work yet', 1700, 580, wk, { align: 'center', size: 40, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(100, 80, 900, 100, A('PowerShell'));   // Terminal / PowerShell
+H_(1620, 280, 260, 340, A('server', 60));   // the server, no work yet
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  gl.style.opacity = 0.25 * prog(t, A('minimum') - 0.2, 0.5);
+}});
+</script></body></html>

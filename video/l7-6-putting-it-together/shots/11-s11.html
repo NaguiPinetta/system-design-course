@@ -1,0 +1,95 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: the dead-letter queue. A job loops queue -> worker -> back, one tally mark per try; at five it stops
+// and drops into the dead-letter queue below. No worker reads it (crossed); a person looks and asks why. Once
+// fixed, the jobs go back up to the main queue; every step is idempotent, so that is safe.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu;
+const QX = 140, QY = 260, QW = 560, QH = 120, DY = 640, N = 5;
+const slot = (k, y) => [QX + QW - (k + 0.5) * QW / N, y + QH / 2];
+// main queue, worker, retry arc
+SC.queue(QX, QY, QW, QH, N, 0.2, { w: 7 });
+WB.text('job queue', QX + QW / 2, QY - 72, 0.5, { align: 'center', size: 46 });
+SC.srv(900, QY - 10, 'worker', 0.5, { sw: 220, sh: 140, w: 7, lc: mu });
+WB.arrow(QX + QW + 12, QY + QH / 2, 888, QY + QH / 2, 0.8, 0.25, { w: 5, head: 16 });
+const RA = [1010, QY - 20, 560, QY - 14, -190];
+SC.arc(...RA, 0.9, 0.6, { w: 5, color: mu });
+WB.text('retry', 785, 100, 1.2, { align: 'center', size: 40, color: mu });
+// the tally of tries
+const TX = 1240, t1 = A('tries,') - 0.6, t5 = A('five,', 0);
+const lap = (t5 + 0.1 - t1) / 5;
+for (let k = 0; k < 5; k++) { const tk = t1 + (k + 1) * lap - 0.15;
+  if (k < 4) WB.line(TX + k * 34, 196, TX + k * 34, 286, tk, 0.12, { w: 7 });
+  else WB.line(TX - 20, 276, TX + 124, 206, tk, 0.15, { w: 7 }); }
+WB.text('5 tries', TX + 52, 300, A('five,', 0) - 0.1, { align: 'center', size: 44 });
+// stops retrying: a cross on the retry arc
+DRAW.cross(785, 192, 30, A('stops') - 0.1, { w: 8, color: 'var(--accent)' });
+// the dead-letter queue
+const dq = A('separate') - 0.4;
+SC.queue(QX, DY, QW, QH, N, dq, { w: 7 });
+WB.text('dead-letter queue', QX + QW / 2, DY + QH + 12, A('dead-letter') - 0.2, { align: 'center', size: 48 });
+WB.arrow(912, QY + 136, QX + QW + 14, DY + 36, A('moves') - 0.2, 0.4, { w: 5, head: 18 });
+// nothing processes it automatically
+const np = A('Nothing') - 0.3;
+SC.srv(900, DY, null, np, { sw: 200, sh: 120, w: 5, color: mu });
+SC.dashArrow(QX + QW + 14, DY + 80, 888, DY + 70, np + 0.3, 0.4, { w: 4, color: mu });
+DRAW.cross(1000, DY + 60, 60, A('automatically.') - 0.3, { w: 9 });
+// a person looks at it
+const pe = A('person.') - 0.5;
+SC.person(1460, 860, pe, { s: 1.0, w: 7 });
+WB.arrow(1390, 760, 1130, 720, pe + 0.5, 0.35, { w: 5, head: 16 });
+WB.text('holding area', 1460, 590, A('holding') - 0.2, { align: 'center', size: 42, color: mu });
+const wy = A('Why') - 0.3;
+SC.bubble(1540, 410, 300, 110, wy, { w: 6 });
+WB.text('why?', 1690, 428, wy + 0.2, { align: 'center', size: 56 });
+const fx = A('fixed,') - 0.3;
+DRAW.tick(1640, 650, fx, { w: 9 });
+WB.text('fixed', 1700, 620, fx + 0.2, { size: 46 });
+// back to the main queue
+const bk = A('back', 30) - 0.6;
+WB.path(`M${QX + 60} ${DY - 6} C${QX - 90} ${DY - 60} ${QX - 90} ${QY + QH + 60} ${QX + 60} ${QY + QH + 10}`, bk, 0.6, { w: 6 });
+WB.poly([[QX + 6, QY + QH + 8], [QX + 32, QY + QH + 14], [QX + 14, QY + QH + 36]], bk + 0.6, 0.15, { w: 6, amp: 0.3 });
+// idempotent: safe
+const id = A('idempotent,') - 0.3;
+WB.text('idempotent', 1640, 170, id, { align: 'center', size: 50 });
+WB.text('= safe', 1640, 236, A('safe.') - 0.3, { align: 'center', size: 56, color: 'var(--accent)', cls: 'accent' });
+// moving messages
+const job = SC.msg(null, 1.3), more = [SC.msg(null, 1.3), SC.msg(null, 1.3)];
+const bez = (p) => { const q = 1 - p, P = [[QX + 60, DY - 6], [QX - 90, DY - 60], [QX - 90, QY + QH + 60], [QX + 30, QY + QH + 16]];
+  const c = [q * q * q, 3 * q * q * p, 3 * q * p * p, p * p * p]; return [0, 1].map((i) => P.reduce((s, pt, j) => s + pt[i] * c[j], 0)); };
+MARK.T = T;
+MARK.hl(QX, DY, QW, QH, A('holding') - 0.1, { hold: 0.9, opacity: 0.4 });
+MARK.hl(1440, 150, 400, 160, A('safe.') + 0.2, { hold: 1.0, opacity: 0.4 });
+const MK = WB.group();
+// hold fix: the dead-letter queue, then the idle consumer; later the main queue, then 'idempotent'
+MARK.hl(QX, DY, QW, QH, A('processes') + 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(880, 620, 240, 160, A('automatically.') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(QX, QY, QW, QH, A('because', 50), { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1440, 140, 400, 120, A('idempotent,') + 0.2, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const [fx0, fy0] = slot(0, QY), [dx0, dy0] = slot(0, DY);
+  let x = fx0, y = fy0, op = prog(t, 0.6, 0.2);
+  if (t >= t1 && t < t1 + 5 * lap) {           // five laps: to the worker, back over the arc
+    const f = ((t - t1) / lap) % 1;
+    if (f < 0.4) { x = fx0 + (1010 - fx0) * (f / 0.4); y = fy0; }
+    else [x, y] = SC.arcAt(...RA, (f - 0.4) / 0.6);
+  } else if (t >= t1 + 5 * lap) {
+    const tm = A('moves') - 0.1, q1 = prog(t, t1 + 5 * lap, 0.4, 'inOutSine'), q2 = prog(t, tm, 1.0, 'inOutCubic');
+    x = fx0 + (1010 - fx0) * q1; y = fy0;
+    if (t >= tm) { x = 1010 + (dx0 - 1010) * q2; y = fy0 + (dy0 - fy0) * q2; }
+    if (q2 > 0 && q2 < 1) {}
+  }
+  // after the fix, the job and the others go back up to the main queue: left along the dead-letter queue,
+  // up the curve, then right along the main queue to a free slot
+  const route = (q, from, to) => { const [sx, sy] = slot(from, DY), [ex, ey] = slot(to, QY);
+    if (q < 0.15) return [sx + (QX + 60 - sx) * (q / 0.15), sy];
+    if (q < 0.8) return bez((q - 0.15) / 0.65);
+    const [bx, by] = bez(1), f = (q - 0.8) / 0.2; return [bx + (ex - bx) * f, by + (ey - by) * f]; };
+  const back = (k) => prog(t, bk + 0.5 + k * 0.5, 1.6, 'inOutSine');
+  if (t >= bk + 0.5) [x, y] = route(back(0), 0, 0);
+  SC.place(job, x, y, op);
+  more.forEach((m, k) => { const q = back(k + 1); const [mx, my] = q > 0 ? route(q, k + 1, k + 1) : slot(k + 1, DY);
+    SC.place(m, mx, my, prog(t, A('holding') + k * 0.3, 0.3)); });
+}});
+</script></body></html>

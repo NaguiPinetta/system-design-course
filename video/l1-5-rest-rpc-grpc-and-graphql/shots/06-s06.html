@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s06: GraphQL. One address and a small query language: the client names exactly the fields it wants
+// (title of document 42, its owner's name, its first three chunks) and gets exactly that back, in one request.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = S.mu, L = S.layer();
+S.styleHead(3, null, A('GraphQL.') - 0.4, L);
+L.text('a small query language', 480, 82, A('small') - 0.1, { size: 52, color: mu });
+// the client and its query
+const cl = A('client');
+WB.seed(62); DRAW.laptop(90, 340, 220, 140, 0.9, L.o({ w: 6 }));
+L.text('client', 200, 520, 1.2, { align: 'center', size: 42 });
+WB.seed(63); WB.rect(370, 220, 500, 420, A('query') - 0.3, 0.6, L.o({ w: 6 }));
+L.text('query', 620, 168, A('query'), { align: 'center', size: 40, color: mu });
+WB.arrow(318, 410, 360, 410, cl - 0.1, 0.25, L.o({ w: 5, head: 14 }));
+const Q = [['document(42) {', 400, A('title') - 0.2], ['title', 450, A('forty-two.') - 0.2], ['owner { name }', 450, A('owner\'s') - 0.1],
+  ['chunks(first: 3)', 450, A('three') - 0.2], ['}', 400, A('chunks.') + 0.4]];
+Q.forEach(([s, x, t0], i) => L.text(s, x, 240 + i * 74, t0, { size: 44, dur: Math.min(0.8, 0.12 + s.length * 0.05) }));
+// the server side: one address, behind it related data
+const ad = A('address,');
+S.dashRect(990, 220, 830, 440, ad - 0.5, 1.0, L.o({ w: 4, color: mu, dash: 20, gap: 14 }));
+L.text('/graphql', 1405, 140, ad - 0.1, { align: 'center', size: 50, cls: 'accent', dur: 0.5 });
+WB.arrow(1405, 200, 1405, 216, ad + 0.3, 0.15, L.o({ w: 5, head: 14, color: mu }));
+WB.seed(64); WB.rect(1040, 260, 290, 110, A('fields') - 0.6, 0.45, L.o({ w: 6 }));
+L.text('document', 1185, 280, A('fields') - 0.4, { align: 'center', size: 44 });
+DRAW.person(1660, 430, A('fields') - 0.3, L.o({ s: 0.75, w: 6 }));
+L.text('owner', 1660, 436, A('fields') - 0.1, { align: 'center', size: 40, color: mu });
+WB.line(1330, 310, 1610, 330, A('fields') - 0.2, 0.3, L.o({ w: 4, color: mu }));
+const CX = [0, 1, 2, 3, 4, 5].map((k) => 1050 + k * 105);
+CX.forEach((x, k) => { WB.rect(x, 500, 72, 84, A('fields') + k * 0.08, 0.2, L.o({ w: 5 }));
+  WB.line(1185, 372, x + 36, 494, A('fields') - 0.1 + k * 0.05, 0.2, L.o({ w: 3, color: mu })); });
+L.text('chunks', 1670, 516, A('fields') + 0.4, { size: 40, color: mu });
+// the asked-for fields light up as they are named
+const g1 = S.glow(1044, 264, 282, 102, L.g), g2 = S.glow(1610, 236, 100, 200, L.g), g3 = [0, 1, 2].map((k) => S.glow(CX[k] + 3, 503, 66, 78, L.g));
+// one request out, exactly that back
+const rq = A('request.'), bk = A('back');
+WB.arrow(878, 420, 982, 420, A('gets') - 0.4, 0.3, L.o({ w: 6, head: 18 }));
+const go = S.walker([[878, 420], [982, 420]], A('gets') - 0.2, 0.5);
+WB.arrow(990, 760, 880, 760, bk, 0.3, L.o({ w: 6, head: 18 }));
+WB.seed(65); WB.rect(370, 680, 500, 190, bk + 0.2, 0.45, L.o({ w: 6 }));
+L.text('title', 410, 700, bk + 0.5, { size: 42, dur: 0.2 }); L.text('name', 560, 700, bk + 0.7, { size: 42, dur: 0.2 });
+[0, 1, 2].forEach((k) => { WB.rect(410 + k * 80, 780, 50, 60, bk + 0.9 + k * 0.12, 0.15, L.o({ w: 4 })); });
+L.text('exactly that', 1060, 800, A('exactly that,') - 0.1, { size: 44 });
+L.text('in one request', 1340, 800, A('one request.') - 0.1, { size: 44, cls: 'accent' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); go(t);
+  g1.style.opacity = 0.35 * prog(t, A('title'), 0.4);
+  g2.style.opacity = 0.3 * prog(t, A('owner\'s') + 0.2, 0.4);
+  g3.forEach((g, k) => (g.style.opacity = 0.4 * prog(t, A('three') + k * 0.2, 0.3)));
+}});
+</script></body></html>

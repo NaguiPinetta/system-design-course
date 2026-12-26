@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = S.mu, F = S.fader();
+// Scene s11: when a plan comes back (a page from the assistant), run a quick checklist (the clipboard, eight rows).
+const G = F.group(), Gd = F.group();
+S.robot(1660, 170, 0.7, 0.1, { parent: G.g, speed: 1.5 });
+const pl = A('plan') - 0.3;
+DRAW.doc(1120, 300, 200, 250, pl, { parent: G.g, w: 6 });
+G.text('plan', 1220, 570, A('plan'), { align: 'center', size: 48 });
+WB.arrow(1560, 400, 1350, 420, A('comes') - 0.2, 0.4, G.o({ w: 8, head: 24 }));
+const rn = A('run') - 0.4;
+G.text('a quick checklist', 460, 46, A('quick') - 0.2, { align: 'center', size: 56, cps: 24 });
+S.checklist(G, Gd, rn, 0, { d: 0.6 });
+WB.arrow(1100, 430, 880, 450, A('checklist.') - 0.1, 0.4, G.o({ w: 8, head: 24 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(90, 160, 740, 700, A('checklist.') + 0.6, { hold: 0.7, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

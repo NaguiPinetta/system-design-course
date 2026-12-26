@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s15: the document path is action-shaped ("process this changed document"): better served by a queue than by
+// direct calls; designed properly in Module 7. Continues s14's map (cut).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = S.mu, L = S.layer(), F = S.fader();
+L.text('our pipeline: a starting point', 960, 40, 0, { align: 'center', size: 60, dur: 0.3 });
+L.text('to discuss, not to adopt', 960, 120, 0.05, { align: 'center', size: 40, color: mu, dur: 0.2 });
+L.text('?', 1840, 120, 0.1, { size: 80, dur: 0.1, align: 'center' });
+S.pipeFull(0, L, { dir: false }); S.pipeTags(['ask', 'idx', 'emb'], 0.3, L);
+L.text('product ?', 1700, 286, 0.3, { size: 38, cls: 'accent', dur: 0.15 });
+L.text('product ?', 1605, 540, 0.35, { align: 'center', size: 38, cls: 'accent', dur: 0.15 });
+const X = F.group(0.9); X.text('internal calls', 1030, 440, 0.1, { align: 'center', size: 44, dur: 0.15 });
+// the document path: action-shaped
+const dp = A('document', 0), qu = A('queue');
+const band = S.glow(150, 596, 1090, 210, L.g);
+L.text('document path', 650, 600, dp - 0.1, { align: 'center', size: 42 });
+const gg = S.gear(990, 604, 22, A('action-shaped.') - 0.3, L.o({ w: 5 }));
+// the direct call it replaces
+const D = F.group(qu - 0.4);
+WB.seed(152); WB.arrow(380, 705, 920, 705, 0.1, 0.2, D.o({ w: 5, head: 18 }));
+// "process this changed document": a changed page heads for processing
+const pc = A('“Process');
+WB.seed(153); DRAW.doc(300, 530, 56, 70, pc - 0.4, L.o({ w: 5, lines: 2 }));
+WB.line(330, 590, 362, 548, pc - 0.1, 0.2, L.o({ w: 6 }));
+L.text('changed', 225, 548, pc + 0.2, { size: 36, color: mu, align: 'center' });
+const go = S.walker([[380, 705], [920, 705]], A('changed') - 0.1, 1.0);
+// better served by a queue than by direct calls
+S.pipeQueue(qu - 0.2, L);
+const go2 = [0, 1, 2].map((i) => S.walker([[380, 705], [490, 705], [790, 705], [920, 705]], qu + 0.9 + i * 0.6, 1.4, { r: 10 }));
+const dc = A('direct');
+WB.arrow(570, 545, 750, 545, dc - 0.3, 0.3, L.o({ w: 5, head: 16, color: mu }));
+L.text('direct calls', 660, 466, dc - 0.1, { align: 'center', size: 38, color: mu });
+DRAW.cross(660, 545, 22, A('calls,') + 0.1, L.o({ w: 7 }));
+// Module 7
+const md = A('Module');
+S.tag('Module 7', 640, 840, md - 0.2, L, { size: 38, fill: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); go(t); go2.forEach((g) => g(t));
+  band.style.opacity = 0.18 * prog(t, dp - 0.1, 0.5);
+  gg.setAttribute('transform', `rotate(${(Math.max(0, t - A('action-shaped.')) * 60).toFixed(1)} 990 604)`);
+}});
+</script></body></html>

@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: thumbs up or down; only a few vote, so watch the trend and read the comments.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = L94.mu;
+const t0 = Math.min(0.3, A('Thumbs') - 0.3);
+L94.badge('helps', t0 + 0.6);
+L94.thumb(330, 330, 1.5, 1, t0, { w: 7 });
+L94.thumb(330, 660, 1.5, -1, A('down.') - 0.3, { w: 7 });
+// only a few people vote
+const fw = A('few'), vo = A('vote,');
+const crowd = [];
+for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) crowd.push([700 + c * 100 + r * 50, 290 + r * 270]);
+crowd.forEach(([x, y], n) => L94.person(x, y, 0.75, fw - 0.6 + n * 0.06, { w: 5 }));
+[[2, 1], [7, -1]].forEach(([n, d], k) => { const [x, y] = crowd[n];
+  WB.fill(x - 46, y - 10, 92, 170, vo - 0.1 + k * 0.2, 0.3, 'var(--tint)', { opacity: 0.4 });
+  L94.thumb(x + 4, y - 50, 0.38, d, vo + k * 0.2, { w: 4 }); });
+// watch the trend
+const tr = A('trend');
+L94.axes(1320, 200, 480, 280, tr - 0.5, { w: 5, color: mu });
+L94.series([[1340, 420], [1420, 400], [1500, 410], [1580, 360], [1660, 340], [1760, 290]], tr - 0.1, 0.9, { w: 7, color: 'var(--accent)' });
+WB.text('trend', 1560, 492, tr + 0.2, { align: 'center', size: 44 });
+// and read the comments
+const cm = A('comments.');
+L94.bubble(1340, 620, 420, 170, cm - 0.4, { w: 6 });
+[0, 1, 2].forEach((k) => WB.line(1380, 664 + k * 40, k === 2 ? 1560 : 1720, 664 + k * 40, cm - 0.1 + k * 0.15, 0.3, { w: 4, color: mu }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1340, 620, 420, 170, cm + 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

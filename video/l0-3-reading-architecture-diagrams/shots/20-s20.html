@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l03.js"></script><script>
+// s20: the design note: the pipeline's two paths as numbered steps, one line each; they become flow diagrams in lab 1.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = 'var(--muted)';
+// the design note page
+const dn = A('design');
+WB.poly([[120, 110], [1000, 110], [1120, 230], [1120, 860], [120, 860], [120, 110]], dn - 0.3, 0.9, { w: 7 });
+WB.poly([[1000, 110], [1000, 230], [1120, 230]], dn + 0.5, 0.25, { w: 5 });
+WB.text('design note', 170, 130, A('note,') - 0.2, { size: 56 });
+// two paths, numbered steps, one line each
+const tp = A('two'), ns = A('numbered'), ol = A('line');
+const col = (x, title, t0, n, tl) => {
+  WB.text(title, x, 250, t0, { size: 44, cps: 24 });
+  WB.line(x, 312, x + 400, 312, t0 + 0.6, 0.4, { w: 5, color: mu });
+  for (let k = 0; k < n; k++) { const y = 360 + k * 90, tk = tl + k * 0.3;
+    if (k === n - 1) { WB.text('…', x, y, tk, { size: 44, dur: 0.15 }); continue; } // no step count is said: 1, 2, 3, …
+    WB.text(`${k + 1}.`, x, y, tk, { size: 44, dur: 0.15 });
+    WB.line(x + 60, y + 36, x + 340 - (k % 2) * 80, y + 36, tk + 0.1, 0.3, { w: 5 }); }
+};
+WB.fill(150, 236, 460, 90, A('document') - 0.2, 0.6, 'var(--tint)', { opacity: 0.3 });
+WB.fill(630, 236, 460, 90, A('question') - 0.2, 0.6, 'var(--tint)', { opacity: 0.3 });
+col(170, 'a document arriving', tp - 0.1, 4, ns - 0.2);
+col(650, 'a question asked', tp + 0.4, 4, ol - 0.1);
+WB.text('one line each', 620, 800, A('each.') - 0.3, { align: 'center', size: 40, color: mu });
+// into flow diagrams, in the first lab
+const fl = A('flow'), lb = A('lab.');
+WB.arrow(1150, 480, 1300, 480, A('turn') - 0.2, 0.4, { w: 7, head: 26 });
+const LX = [1400, 1580, 1760];
+LX.forEach((x, i) => { WB.rect(x - 70, 260, 140, 70, fl - 0.4 + i * 0.15, 0.3, { w: 5 }); L3.dashLine(x, 340, x, 700, fl - 0.1 + i * 0.12, 0.5, { w: 4, color: mu, dash: 14, gap: 10 }); });
+[[0, 1, 400], [1, 2, 470], [2, 1, 540], [1, 0, 610]].forEach(([a, b, y], i) => { const d = Math.sign(LX[b] - LX[a]);
+  WB.arrow(LX[a] + d * 8, y, LX[b] - d * 8, y, A('diagrams') + i * 0.25, 0.3, { w: 5, head: 16 }); });
+WB.rect(1440, 750, 280, 90, lb - 0.5, 0.5, { w: 7, color: 'var(--accent)' });
+WB.text('lab 1', 1580, 766, lb - 0.2, { align: 'center', size: 52, cls: 'accent' });
+// pointer highlights on the spoken word
+L3.hl(160, 340, 440, 300, A('steps,'), { opacity: 0.25 });
+L3.hl(640, 340, 440, 300, A('each.'), { opacity: 0.25 });
+L3.hl(640, 236, 460, 420, A('asked.'), { opacity: 0.2 });
+L3.hl(1320, 250, 520, 470, A('first'), { opacity: 0.25 });
+MG.scene({ duration: T, render(t) { WB.render(t); L3.marks(t); } });
+</script></body></html>

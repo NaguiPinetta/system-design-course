@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: next lesson. The same board; every write goes from the application to the database and, at the same
+// time, into the cache (two tokens leave together). Title: write-through.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu, BD = SC.BD;
+WB.text('next', 110, 60, 0.3, { size: 60, color: mu });
+SC.board({ app: 0.4, cache: 0.7, src: 1.0, ac: A('cache') - 0.2, as: A('cache') });
+SC.cacheCards(1.1, 2);
+const wr = A('write?');
+WB.text('every write', 790, 660, wr - 0.2, { align: 'center', size: 42 });
+const wt = A('write-through.');
+WB.text('write-through', 110, 150, wt - 0.2, { size: 88, cls: 'accent', cps: 16 });
+WB.line(110, 270, 640, 266, wt + 0.7, 0.4, { w: 6, color: 'var(--accent)' });
+const tA = SC.cardTok(null, 60, 78), tB = SC.cardTok(null, 60, 78);
+MARK.T = T; const MK = WB.group();
+MARK.hl(1120, 90, 400, 240, A('updated') - 0.1, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const s0 = A('every') - 0.3;
+  if (t > s0) { const p = ((t - s0) / 1.6) % 1, op = Math.min(1, p * 6, (1 - p) * 6);
+    const [x1, y1] = SC.along(BD.toCache, p), [x2, y2] = SC.along(BD.toSrc, p); SC.place(tA, x1, y1, op); SC.place(tB, x2, y2, op); }
+}});
+</script></body></html>

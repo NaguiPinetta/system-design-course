@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s01: someone says "the average answer takes two seconds". Sounds fine?
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = S.mu;
+// a person tells you
+DRAW.person(330, 760, 0.15, { s: 1.6 });
+S.bubble(470, 200, 640, 220, A('tells') - 0.1, { w: 6 });
+WB.text('average answer:', 790, 236, A('average') - 0.1, { align: 'center', size: 50, cps: 30 });
+const two = WB.text('2 seconds', 790, 312, A('two') - 0.05, { align: 'center', size: 64, cps: 20 });
+// a stopwatch that runs for two seconds
+const hand = S.stopwatch(1450, 520, 150, A('answer') - 0.1, { w: 8 });
+WB.text('average', 1450, 700, A('takes'), { align: 'center', size: 44, color: mu });
+// sounds fine ... right?
+DRAW.tick(650, 580, A('Sounds') + 0.1, { w: 9 });
+const fine = WB.text('fine', 720, 530, A('fine,') - 0.1, { size: 64 });
+const q = WB.text('?', 860, 500, A('right?') - 0.05, { size: 110, cls: 'accent', dur: 0.2 });
+WB.circle(790, 352, 178, A('right?') + 0.4, 0.6, { ry: 44, w: 6, color: 'var(--accent)', amp: 4 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const a = 360 * 2 * prog(t, A('two'), 1.8, 'inOutQuad');
+  hand.setAttribute('transform', `rotate(${a.toFixed(1)} 1450 520)`);
+  q.style.marginTop = (-Math.sin(Math.PI * prog(t, A('right?') + 0.1, 0.4, 'linear')) * 24).toFixed(1) + 'px';
+}});
+</script></body></html>

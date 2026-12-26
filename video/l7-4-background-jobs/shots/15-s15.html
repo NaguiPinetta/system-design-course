@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: long jobs need progress and checkpoints. A long bar (a job that runs for an hour) fills: "how far".
+// A person can see it's alive. Checkpoint flags are planted; after a crash it carries on from the last flag, not
+// from the start. Split into small tasks, each tick gives progress and a checkpoint.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, SC.from('s15', f));
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const MK = WB.group();
+DRAW.title('long jobs', 0.2, { y: 60, size: 64 });
+const X0 = 200, BW = 1520, BY = 260;
+const fill = SC.bar(X0, BY, BW, 90, 0.6, { w: 7 });
+const pg = A('progress'), cr = A('crash');
+const FRONT = 0.52, front = (t) => FRONT * prog(t, pg, cr - pg, 'linear');
+const fx = (f) => X0 + 5 + (BW - 10) * f;
+// an hour
+const hr = A('hour');
+SC.clock(1500, 450, 40, hr - 0.4, { w: 6, h: 1, m: 0 });
+WB.text('an hour', 1630, 422, hr - 0.1, { align: 'center', size: 44 });
+// how far: a pointer under the front of the fill
+const HF = F.group(cr - 0.2, 0, 0.4);
+const hf = A('how');
+const ptr = WB.group(); HF.g.appendChild(ptr);
+WB.arrow(0, 470, 0, 370, hf - 0.3, 0.3, { w: 5, head: 16, parent: ptr });
+const hfL = HF.text('how far', 0, 480, hf, { align: 'center', size: 42 });
+// alive: a person watching
+const al = A('people');
+SC.person(240, 800, al - 0.2, { s: 0.8 });
+SC.eye(240, 560, 0.6, al + 0.2, { w: 5 });
+WB.text('alive', 370, 690, A('alive.') - 0.2, { size: 44 });
+SC.tick(470, 700, A('alive.') + 0.3, { w: 6 });
+// checkpoints: flags behind the front
+const ck = A('checkpoints,', 20);
+const FL = [0.14, 0.28, 0.42];
+FL.forEach((f, k) => SC.flag(fx(f), BY, 0.9, ck - 0.3 + k * 0.25, { w: 5 }));
+// crash
+const cx = fx(FRONT);
+SC.cross(cx, BY + 45, 40, cr - 0.1, { w: 9, color: 'var(--accent)' });
+WB.text('crash', cx, BY + 110, cr + 0.1, { align: 'center', size: 46, cls: 'accent' });
+// carries on from the last flag, not from the start
+const co = A('carries');
+SC.qarc(fx(0.42), BY - 90, (fx(0.42) + cx + 260) / 2, BY - 170, cx + 260, BY - 10, co - 0.1, 0.6, { w: 5 });
+WB.text('carry on', cx + 330, BY - 110, co + 0.3, { align: 'center', size: 44 });
+const so = A('starting');
+SC.dashArrow(cx - 40, BY + 200, X0 + 20, BY + 200, so - 0.6, 0.6, { w: 5, color: mu });
+SC.cross(X0 + 300, BY + 200, 26, so + 0.1, { w: 6 });
+WB.text('start over', 760, BY + 214, A('over.') - 0.3, { align: 'center', size: 40, color: mu });
+// small tasks: each tick is progress and a checkpoint
+const sp = A('Splitting'), ta = A('tasks');
+const N = 10, TX = 600, TW = 100, TG = 12;
+for (let k = 0; k < N; k++) WB.rect(TX + k * (TW + TG), 640, TW, 76, sp - 0.1 + k * 0.1, 0.25, { w: 5, amp: 0.6 });
+WB.text('small tasks', TX + (N * (TW + TG)) / 2, 730, ta - 0.1, { align: 'center', size: 42 });
+const gv = A('gives');
+for (let k = 0; k < 6; k++) SC.tick(TX + k * (TW + TG) + 30, 678, gv - 0.4 + k * 0.3, { w: 6 });
+WB.text('progress + checkpoints', TX + (N * (TW + TG)) / 2, 790, A('both') - 0.2, { align: 'center', size: 42, color: mu });
+MARK.hl(TX - 10, 620, 6 * (TW + TG) + 10, 120, A('free.') - 0.1, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const f = front(t); fill(t, f);
+  const x = fx(f); ptr.setAttribute('transform', `translate(${x.toFixed(1)} 0)`); hfL.style.left = x + 'px';
+}});
+</script></body></html>

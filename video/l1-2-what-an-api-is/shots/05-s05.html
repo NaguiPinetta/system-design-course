@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s05: the four-part card filled in for a search API.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(505);
+const T = NARR.words('s05').duration, mu = 'var(--muted)';
+const X = 100, W = 1720, RH = 165, Y0 = 80;
+const C = S.card(X, Y0, W, RH, A('Take') - 0.1, { title: 'search API', titleSize: 56,
+  times: [A('operation') - 0.2, A('inputs') - 0.2, A('output') - 0.2, A('errors?') - 0.2], errColor: 'var(--accent)' });
+const r = C.rows, CX = 560;   // where the filled-in values start
+// operation: search
+const op = A('“search”.', 5);
+S.magnifier(CX + 30, r[0].cy - 10, 24, op - 0.3, { w: 6 });
+WB.text('search', CX + 90, r[0].cy - 34, op, { size: 48 });
+// inputs: three chips
+let x = CX;
+[['question', A('question,')], ['who is asking', A('who')], ['how many results', A('how')]].forEach(([str, t0]) => {
+  const c = S.chip(x, r[1].cy, str, t0 - 0.15, { fill: 0.25 }); x += c.w + 36; });
+// output: a list of passages, then one passage opened up: text, link, score
+const ls = A('list');
+[0, 1, 2].forEach((k) => { WB.rect(CX, r[2].cy - 52 + k * 36, 120, 26, ls - 0.1 + k * 0.15, 0.25, { w: 4 });
+  WB.line(CX + 14, r[2].cy - 39 + k * 36, CX + 90, r[2].cy - 39 + k * 36, ls + 0.15 + k * 0.15, 0.15, { w: 3, color: mu }); });
+WB.text('passages', CX + 150, r[2].cy - 26, A('passages,') - 0.1, { size: 40, color: mu });
+WB.arrow(CX + 330, r[2].cy, CX + 410, r[2].cy, A('each') - 0.1, 0.25, { w: 5, head: 16 });
+const pX = CX + 440, pT = A('each');
+WB.rect(pX, r[2].cy - 58, 760, 116, pT - 0.1, 0.5, { w: 5 });
+const tx = A('text,');
+[0, 1, 2].forEach((k) => WB.line(pX + 24, r[2].cy - 26 + k * 24, pX + (k === 2 ? 110 : 160), r[2].cy - 26 + k * 24, tx - 0.2 + k * 0.1, 0.15, { w: 4, color: mu }));
+WB.text('text', pX + 180, r[2].cy - 25, tx, { size: 40 });
+const lk = A('link');   // a chain link
+WB.circle(pX + 330, r[2].cy, 22, lk - 0.2, 0.3, { ry: 14, w: 5 }); WB.circle(pX + 362, r[2].cy, 22, lk - 0.05, 0.3, { ry: 14, w: 5 });
+WB.text('link', pX + 400, r[2].cy - 25, lk + 0.1, { size: 40 });
+const sc = A('score.');   // a score: a bar, part filled (no value)
+WB.rect(pX + 520, r[2].cy - 14, 90, 28, sc - 0.3, 0.3, { w: 4 });
+WB.fill(pX + 523, r[2].cy - 11, 60, 22, sc, 0.4, 'var(--ink)', { opacity: 0.55 });
+WB.text('score', pX + 628, r[2].cy - 25, sc, { size: 40 });
+// errors: three messages
+x = CX; const EC = [];
+[['not allowed', A('“You\'re')], ['index down, try later', A('“The', 46)], ['question too long', A('“The', 52)]].forEach(([str, t0], k) => {
+  const c = S.chip(x, r[3].cy, '“' + str + '”', t0 - 0.1, { size: 40 }); EC.push({ x, w: c.w }); x += c.w + 36; });
+// pointer tints on the things the voice names (keep the picture moving)
+MARK.T = T;
+MARK.hl(X + 14, r[0].y + 6, W - 28, RH - 12, A('operation'), { opacity: 0.3 });   // the operation row
+MARK.hl(X + 14, r[1].y + 6, W - 28, RH - 12, A('inputs'), { opacity: 0.3 });      // the inputs row
+MARK.hl(CX - 10, r[1].y + 20, 1240, RH - 40, A('want.'), { opacity: 0.3 });      // the three inputs
+MARK.hl(CX + 430, r[2].cy - 68, 780, 136, A('link') - 0.2);                       // one passage: text, link, score
+MARK.hl(CX - 10, r[3].y + 6, 1246, RH - 12, A('errors?'), { opacity: 0.3 });      // the errors row (label stays clear)
+MARK.hl(EC[1].x - 12, r[3].y + 6, X + W - 14 - (EC[1].x - 12), RH - 12, A('later.”'));             // "index down, try later"
+MARK.hl(EC[2].x - 12, r[3].y + 6, X + W - 14 - (EC[2].x - 12), RH - 12, A('long.”'));              // "question too long"
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

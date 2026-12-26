@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s17: access control starts at the door, it doesn't end there. The door checks that someone is signed in
+// (shield, tick); it cannot decide which chunks they may see ("?"). Retrieval holds the document permissions
+// (a lock) and lets some chunks through. One bar, "access control", runs from the door to retrieval.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu, B = SC.FD;
+const F = SC.fader();
+WB.text('our pipeline', 300, 40, 0.1, { align: 'center', size: 56 });
+const parts = SC.frontDoor(F, { people: 0.1, door: 0.2, lock: 0.4, route: 0.5, check: 0.6, spread: 0.7, app: 0.5, qs: 0.6, copies: 0.8 });
+['app', 'lock', 'route', 'spread'].forEach((n) => parts[n].then(1.2, 0.3));
+// be careful: a warning sign
+const cr = A('careful');
+WB.poly([[1400, 60], [1464, 170], [1336, 170]], cr - 0.3, 0.5, { w: 7, closed: true, amp: 1 });
+WB.line(1400, 98, 1400, 136, cr + 0.1, 0.15, { w: 8 }); WB.circle(1400, 152, 4, cr + 0.25, 0.1, { w: 8 });
+// the door can check that someone is signed in
+const sg = A('signed');
+MARK.T = T; const MK = WB.group();
+MARK.hl(B.door[0] - 20, B.door[1] - 20, B.door[2] + 40, B.door[3] + 40, A('starts') - 0.1, { opacity: 0.25, parent: MK, hold: 0.6 });
+MARK.hl(B.icons[2][0] - 50, B.icons[2][1] - 50, 100, 100, A('check') - 0.1, { opacity: 0.4, parent: MK, hold: 1.4 });
+DRAW.tick(270, 300, sg, { w: 9 });
+WB.text('signed in', 200, 560, sg + 0.2, { align: 'center', size: 40, color: mu });
+// it cannot decide which chunks
+const ch = A('chunks');
+const CX = [1440, 1540, 1640, 1740];
+CX.forEach((x, k) => DRAW.doc(x - 32, 640, 64, 80, ch - 0.4 + k * 0.12, { w: 5, lines: 2 }));
+WB.text('chunks', 1590, 740, ch + 0.2, { align: 'center', size: 42 });
+WB.text('?', 640, 610, A('decide') - 0.1, { align: 'center', size: 100, cls: 'accent' });
+// the document permissions live in retrieval
+const dc = A('document');
+WB.arrow(1214, 340, 1430, 420, dc - 0.6, 0.4, { w: 5, head: 18 });
+SC.card(1440, 380, 260, 110, dc - 0.5, { w: 7, fill: 0.2 });
+WB.text('retrieval', 1570, 404, A('retrieval.') - 0.3, { align: 'center', size: 44 });
+SC.lock(1770, 430, 0.75, A('permissions,') - 0.3, { w: 6 });
+WB.text('permissions', 1700, 300, A('permissions,'), { align: 'center', size: 40, color: mu });
+WB.arrow(1580, 500, 1586, 566, A('live') - 0.3, 0.3, { w: 5, head: 16 });
+const lv = A('live');
+[0, 2].forEach((k, i) => DRAW.tick(CX[k] - 20, 600, lv + i * 0.2, { w: 7 }));
+[1, 3].forEach((k, i) => DRAW.cross(CX[k], 608, 20, lv + 0.1 + i * 0.2, { w: 7 }));
+// access control: starts at the door, doesn't end there
+const st = A('starts');
+WB.circle(B.door[0] + B.door[2] / 2, 820, 12, st - 0.4, 0.2, { w: 8 });
+WB.line(B.door[0] + B.door[2] / 2, 820, 880, 820, st - 0.2, 0.5, { w: 9 });
+WB.text('access control', 1080, 748, A('Access') - 0.2, { align: 'center', size: 44 });
+WB.line(880, 820, 1260, 820, A('end') - 0.3, 0.3, { w: 9 });
+WB.arrow(1260, 820, 1398, 738, A('end') - 0.05, 0.4, { w: 9, head: 26 });
+MARK.hl(1400, 580, 400, 200, A('there.') + 0.2, { opacity: 0.2, parent: MK, hold: 0.9 });
+const dots = [0, 1].map(() => SC.dot(WB.group(), 12));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  dots.forEach((d, i) => { const ph = (t - 1 - i * 1.1) / 2.2, n = Math.floor(ph);
+    SC.along(d, [[290, 430], [B.door[0] - 10, 430], [770, 420], [B.qs[0] - 14, B.qs[1][0] + 43]], ph < 0 ? -1 : ph - n); });
+}});
+</script></body></html>

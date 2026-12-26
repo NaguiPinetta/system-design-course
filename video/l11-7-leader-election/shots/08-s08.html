@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s08: the leader renews its lease well before it runs out (every 10 s for a 30 s lease); followers keep checking;
+// if the lease runs out unrenewed, the first follower to claim it becomes the new leader.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(108);
+const T = NARR.words('s08').duration, mu = 'var(--muted)', B = L.B;
+const BD = L.board(0.1);
+const F = SC.fader();
+const HB = F.group(A('becomes') - 0.4, 0, 0.4);
+HB.k(L.holder('B', 0.6));
+const TO = L.torch(null, 0.4, { w: 6 });
+// renew
+WB.text('renew', 640, 372, A('renews') - 0.1, { align: 'center', size: 40, color: mu });
+WB.text('every 10 s', 650, 476, A('every') - 0.1, { align: 'center', size: 40 });
+WB.text('30 s', 620, 720, A('thirty-second') - 0.1, { align: 'center', size: 44 });
+// followers keep checking
+const EA = F.group(Infinity), EC = F.group(A('claim') + 0.4, 0, 0.4);
+SC.eye(L.TS('A')[0], L.cy('A'), 80, A('followers') - 0.1, EA.o({ w: 5 }));
+SC.eye(L.TS('C')[0], L.cy('C'), 80, A('keep') - 0.1, EC.o({ w: 5 }));
+// the new leader
+L.holder('C', A('becomes') - 0.1);
+WB.text('new leader', 1250, 690, A('new') - 0.1, { align: 'center', size: 48, cls: 'accent' });
+// moving tickets: B's renewals, followers' checks, C's claim
+const RN = [A('renews') - 0.3, A('out.') - 0.3, A('every') + 0.5, A('followers') - 0.6, A('leader.', 30) + 0.6];   // last one is C renewing
+const TKB = SC.ticket(null, { w: 46, h: 58 }), TKC = SC.ticket(null, { w: 56, h: 70, label: 'C', size: 36, ly: 12 });
+const CHK = ['A', 'C'].map(() => SC.ticket(null, { w: 46, h: 58, label: '?', size: 36, ly: 12 }));
+const claim = A('first') - 0.2, stop = A('If') - 0.1, out = A('renewed,') + 0.1;
+MARK.T = T; const MK = WB.group();
+MARK.hl(B.kx - 10, B.ky - 10, 560, 200, A('without') + 0.1, { hold: 0.6, opacity: 0.6, parent: MK });
+MARK.hl(B.x - 10, B.ys.C - 10, 640, B.h + 20, A('leader.', 30) + 0.2, { hold: 0.5, opacity: 0.3, parent: MK });
+const along = (n, p) => { const [x1, y1, x2, y2] = L.toStore[n]; return [x1 - 30 + (x2 - x1 + 50) * p, y1 + (y2 - y1) * p]; };
+function level(t) {      // lease left on the card, 0..1
+  if (t >= claim + 0.9) { const r = t >= RN[4] + 0.6 ? RN[4] + 0.6 : claim + 0.9; return Math.max(0, 1 - (t - r) / 9); }
+  if (t >= stop) { const v0 = 1 - (stop - (RN[3] + 0.6)) / 9; return Math.max(0, v0 * (1 - prog(t, stop, out - stop, 'linear'))); }
+  let last = -10; RN.slice(0, 4).forEach((r) => { if (t >= r + 0.6) last = r + 0.6; });
+  return last < 0 ? 1 - Math.max(0, t - 0.8) / 9 : 1 - (t - last) / 9;
+}
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  L.bar(BD.card, level(t) * prog(t, 0.6, 0.4));
+  BD.card.fill.style.opacity = 0.55 + 0.4 * Math.sin(Math.PI * prog(t, out, 0.8));
+  BD.dim('B', 1 - 0.5 * prog(t, stop, 0.5));
+  // renew tickets from B (and later from C)
+  let shown = false;
+  RN.slice(0, 4).forEach((r) => { if (t >= r && t < r + 0.7) { const [x, y] = along('B', prog(t, r, 0.6, 'inOutCubic')); SC.place(TKB, x, y, 1); shown = true; } });
+  if (t >= RN[4] && t < RN[4] + 0.7) { const [x, y] = along('C', prog(t, RN[4], 0.6, 'inOutCubic')); SC.place(TKB, x, y, 1); shown = true; }
+  if (!shown) TKB.style.opacity = 0;
+  // followers' checks: out and back, twice
+  ['A', 'C'].forEach((n, i) => { const c0 = A('checking.') - 0.6 + i * 0.3, ph = (t - c0) % 1.8, on = t >= c0 && t < A('first') - 0.4;
+    const p = on ? Math.sin(Math.PI * Math.min(1, ph / 1.2)) * 0.9 : 0; const [x, y] = along(n, p); SC.place(CHK[i], x, y, on && ph < 1.2 ? 1 : 0); });
+  // C claims
+  const pc = prog(t, claim, 0.9, 'inOutCubic'), [cx, cyy] = along('C', pc);
+  SC.place(TKC, cx, cyy, prog(t, claim - 0.1, 0.15) * (1 - prog(t, claim + 0.9, 0.2)));
+  // the torch moves to the new leader
+  const pt = prog(t, A('becomes') - 0.1, 0.8, 'inOutCubic'), [bx, by] = L.TS('B'), [qx, qy] = L.TS('C');
+  L.tplace(TO, bx + (qx - bx) * pt, by + (qy - by) * pt - Math.sin(Math.PI * pt) * 60, 0, L.TSC);
+  TO.beam.style.opacity = (0.5 * prog(t, 0.7, 0.3) * (1 - 0.7 * Math.sin(Math.PI * pt))).toFixed(3);
+}});
+</script></body></html>

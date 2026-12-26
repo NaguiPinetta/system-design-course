@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = 'var(--muted)', F = SC.fader();
+// "Pick any two of three" is misleading: partitions will happen, you can't decline them.
+const Pp = { C: [960, 250], A: [650, 690], P: [1270, 690] }, R = 80;
+const tri = F.group(A('In') - 0.3, 0.12, 0.7).then(A('So') - 0.3, 0, 0.5), pg = F.group(), say = F.group(A('In') - 0.3, 0, 0.5);
+SC.person(200, 840, A('You', 0) - 0.2, say.o({ s: 1 }));
+SC.bubble(60, 250, 520, 170, 205, 650, A('hear') - 0.2, say.o({ w: 5 }));
+say.k(WB.text('pick any two', 320, 270, A('pick') - 0.1, { align: 'center', size: 56 }));
+say.k(WB.text('of three', 320, 344, A('three”.') - 0.1, { align: 'center', size: 46, color: mu }));
+DRAW.cross(320, 335, 70, A('misleading.') - 0.2, say.o({ color: 'var(--accent)', w: 9 }));
+tri.k(SC.letter('C', ...Pp.C, R, A('CAP') - 0.2, { parent: tri.g, fill: 0.25 }));
+tri.k(SC.letter('A', ...Pp.A, R, A('CAP') + 0.1, { parent: tri.g, fill: 0.25 }));
+pg.k(SC.letter('P', ...Pp.P, R, A('CAP') + 0.4, { parent: pg.g, fill: 0.25 }));
+const edge = (a, b, t, o) => { const [x1, y1] = Pp[a], [x2, y2] = Pp[b], L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+  WB.line(x1 + ux * (R + 12), y1 + uy * (R + 12), x2 - ux * (R + 12), y2 - uy * (R + 12), t, 0.4, o); };
+edge('C', 'A', A('described') - 0.1, tri.o()); edge('A', 'P', A('described') + 0.15, tri.o()); edge('C', 'P', A('described') + 0.4, tri.o());
+// "any two": each pair lights up in turn
+const hl = [['C', 'A'], ['A', 'P'], ['C', 'P']].map(([a, b], i) => { const g = WB.group(); tri.g.appendChild(g);
+  edge(a, b, -1, { w: 26, color: 'var(--tint)', parent: g }); return g; });
+const h0 = A('any', 0) - 0.1;
+// partitions will happen, sooner or later: a clock, and links that break
+const net = F.group(A('So') - 0.3, 0, 0.5);
+const S = [[1180, 170], [1560, 170], [1180, 420], [1560, 420]];
+S.forEach(([x, y], i) => DRAW.server(x, y, 150, 80, A('network,') - 0.6 + i * 0.12, net.o()));
+WB.line(1330, 210, 1560, 210, A('network,') - 0.1, 0.3, net.o({ w: 5 })); WB.line(1330, 460, 1560, 460, A('network,'), 0.3, net.o({ w: 5 }));
+WB.line(1255, 250, 1255, 420, A('network,') + 0.1, 0.3, net.o({ w: 5 })); WB.line(1635, 250, 1635, 420, A('network,') + 0.2, 0.3, net.o({ w: 5 }));
+const gap1 = SC.gapMark(1425, 1465, 210, A('partitions') - 0.1, net.o());
+const tb2 = A('later.') - 0.2;
+WB.poly([[1621, 318], [1633, 330], [1623, 340], [1631, 352]], tb2, 0.15, net.o({ w: 5, amp: 0.3 }));
+WB.poly([[1649, 318], [1637, 330], [1647, 340], [1639, 352]], tb2 + 0.05, 0.15, net.o({ w: 5, amp: 0.3 }));
+SC.bolt(1600, 335, 0.4, tb2 + 0.1, net.o({ w: 6 }));
+const NS = 'http://www.w3.org/2000/svg', vg = document.createElementNS(NS, 'rect');
+Object.entries({ x: 1621, y: 316, width: 28, height: 38, fill: 'var(--ground)' }).forEach(([k, v]) => vg.setAttribute(k, v)); net.g.appendChild(vg);
+const ck = A('sooner') - 0.5;
+WB.circle(380, 330, 100, ck, 0.5, net.o({ w: 7 }));
+const hand = WB.group(); net.g.appendChild(hand); WB.line(380, 330, 380, 258, ck + 0.4, 0.2, { w: 6, parent: hand });
+WB.line(380, 330, 430, 330, ck + 0.5, 0.2, net.o({ w: 6 }));
+// you don't get to decline them
+WB.circle(1270, 690, 112, A('decline') - 0.3, 0.6, pg.o({ ry: 112, w: 6, amp: 3, color: 'var(--accent)' }));
+pg.k(WB.text('not optional', 1410, 664, A('them.') - 0.2, { size: 46 }));
+const pOut = A('So') - 0.3;
+WB.text('the accurate version', 960, 400, A('accurate') - 0.2, { align: 'center', size: 80, cps: 22 });
+WB.arrow(820, 560, 1100, 560, A('this.') - 0.1, 0.5, { w: 7, head: 26 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-27 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(1100, 150, 620, 370, A('happen'), { opacity: 0.22 });   // partitions will happen: the network
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  hl.forEach((g, i) => (g.style.opacity = 0.5 * life(t, h0 + i * 0.45, h0 + i * 0.45 + 0.6, 0.15, 0.25)));
+  gap1.style.opacity = t >= A('partitions') - 0.1 ? 1 : 0; vg.style.opacity = t >= tb2 ? 1 : 0;
+  hand.setAttribute('transform', `rotate(${(360 * prog(t, A('sooner') - 0.1, 2.2, 'inOutSine') * 2).toFixed(1)} 380 330)`);
+  const f = 1 - prog(t, pOut, 0.5); pg.g.style.opacity = f; pg.els.forEach((e) => (e.style.opacity = f));
+}});
+</script></body></html>

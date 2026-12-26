@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 15 · Retry storm and circuit breaker</title>
+<style>
+  :root {
+    --paper: #f5f5f5; --panel: #ffffff; --ink: #2d3142; --muted: #4f5d75; --soft: #8b93a7;
+    --rule: rgba(45,49,66,0.14); --accent: #eb6c36; --accent-tint: rgba(235,108,54,0.10);
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); }
+  body { font-family: var(--sans); color: var(--ink); overflow-x: hidden; }
+  header { padding: 20px 24px 12px; border-bottom: 1px solid var(--rule); }
+  .eyebrow { font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 900px; line-height: 1.45; }
+  main { padding: 16px 24px 32px; display: grid; gap: 18px; max-width: 1100px; }
+  .group { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+  h2 { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  h3 { font-size: 13px; font-weight: 600; margin: 4px 0 6px; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 24px; margin-bottom: 12px; }
+  .ctl { min-width: 0; }
+  .ctl label.rng, .ctl .lbl { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 4px; }
+  .ctl output { font: 600 13px var(--mono); color: var(--accent); white-space: nowrap; }
+  .chk { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 2px 0 6px; cursor: pointer; }
+  .chk input { accent-color: var(--accent); width: 16px; height: 16px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); touch-action: pan-y; }
+  input[type=range]:disabled { opacity: .4; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; touch-action: manipulation; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button.on { border-color: var(--accent); background: var(--accent-tint); }
+  button.scn { text-align: left; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 4px 0 10px; }
+  .stat { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; background: var(--paper); min-width: 0; }
+  .stat .k { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { font: 600 18px var(--mono); margin-top: 2px; overflow-wrap: anywhere; }
+  .stat.bad .v { color: var(--accent); }
+  .charttitle { font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 12px 0 4px; }
+  .chartbox { position: relative; width: 100%; height: 150px; touch-action: pan-y; }
+  .chartbox.strip { height: 34px; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 500 11px var(--mono); color: var(--muted); margin-top: 4px; }
+  .key i { display: inline-block; width: 14px; height: 10px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
+  .key i.line { height: 0; border-top: 2px solid var(--ink); border-radius: 0; }
+  .key i.dash { height: 0; border-top: 2px dashed var(--ink); border-radius: 0; }
+  .key i.adash { height: 0; border-top: 2px dashed var(--accent); border-radius: 0; }
+  .readout { font: 12px/1.5 var(--mono); color: var(--ink); min-height: 36px; margin-top: 8px; padding: 6px 8px; border-left: 2px solid var(--accent); background: var(--paper); overflow-wrap: anywhere; }
+  .note { font-size: 14px; line-height: 1.5; color: var(--ink); margin-top: 8px; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+  .log { font: 12px/1.6 var(--mono); color: var(--muted); max-height: 180px; overflow-y: auto; overflow-wrap: anywhere; }
+  .log div.bad { color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td { padding: 5px 6px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  td.n { font: 600 13px var(--mono); text-align: right; white-space: nowrap; }
+  td.n.bad { color: var(--accent); }
+  textarea { width: 100%; min-height: 120px; font: 12px/1.5 var(--mono); padding: 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink); margin-top: 8px; display: none; }
+  textarea.show { display: block; }
+  details summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+  details ul { margin: 8px 0 0 18px; font-size: 13px; line-height: 1.5; color: var(--ink); }
+  details li { margin-bottom: 4px; }
+  @media (max-width: 760px) {
+    header { padding: 16px; }
+    main { padding: 16px; }
+    .group { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Lab 15 · Module 12 · Simulator</div>
+  <h1>Retry storm and circuit breaker</h1>
+  <p>Questions arrive at a question service that calls a shared model provider. A bulk re-index job uses the same provider. At 0:30 the provider refuses every call for 4 seconds (a blip). At 1:00 a fault cuts it to a fifth of its strength until 2:00, then it heals, more slowly while it is swamped. Choose how callers retry, whether a circuit breaker and a bulkhead protect it, and watch five minutes of simulated time. All numbers are examples. The random draws come from a fixed seed, so the same settings always give the same run.</p>
+</header>
+<main>
+  <section class="group">
+    <h2>Guided scenarios</h2>
+    <div class="row" id="scenarios">
+      <button class="scn" data-scn="0">Start: no retries</button>
+      <button class="scn" data-scn="1">1 · Naive retries</button>
+      <button class="scn" data-scn="2">2 · Backoff with jitter</button>
+      <button class="scn" data-scn="3">3 · Breaker and fallback</button>
+    </div>
+    <p class="note" id="scnNote">Pick a scenario: it sets the controls below and runs all five minutes at once. Or change the controls yourself and press Run.</p>
+  </section>
+
+  <section class="group">
+    <h2>Settings</h2>
+    <div class="controls">
+      <div class="ctl">
+        <h3>Retry</h3>
+        <label class="rng" for="retries">Retries per question <output id="retriesOut"></output></label>
+        <input id="retries" type="range" min="0" max="5" step="1" value="0">
+        <div class="lbl" style="margin-top:8px">Wait before a retry</div>
+        <div class="row" id="backoff">
+          <button data-b="none" class="on">None</button>
+          <button data-b="fixed">Fixed 1 s</button>
+          <button data-b="exp">Exponential with jitter</button>
+        </div>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="budget"> Retry budget: retries at most 10% of first tries</label>
+      </div>
+      <div class="ctl">
+        <h3>Timeout</h3>
+        <label class="rng" for="timeout">Give up on one call after <output id="timeoutOut"></output></label>
+        <input id="timeout" type="range" min="2" max="30" step="1" value="10">
+        <p class="hint">A written answer takes the provider about 1.5 s when it is healthy. A person waits at most 30 s in total, whatever the settings.</p>
+      </div>
+      <div class="ctl">
+        <h3>Circuit breaker</h3>
+        <label class="chk"><input type="checkbox" id="breaker"> Breaker on the question path</label>
+        <label class="rng" for="threshold">Open when failures in the last 20 s reach <output id="thresholdOut"></output></label>
+        <input id="threshold" type="range" min="20" max="90" step="10" value="50">
+        <label class="rng" for="openFor" style="margin-top:6px">Stay open for <output id="openForOut"></output></label>
+        <input id="openFor" type="range" min="5" max="60" step="5" value="10">
+      </div>
+      <div class="ctl">
+        <h3>Bulk re-index and bulkhead</h3>
+        <label class="chk"><input type="checkbox" id="bulk" checked> Bulk re-index running (10 calls a second)</label>
+        <label class="chk"><input type="checkbox" id="bulkhead"> Bulkhead: re-index gets its own pool of 16 calls</label>
+        <p class="hint">Without a bulkhead, the re-index shares one pool with questions and catches up on failed work at up to 20 calls a second.</p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="ctl">
+        <div class="lbl">Time <output id="clock">0:00 of 5:00</output></div>
+        <div class="row">
+          <button class="primary" id="play">Run</button>
+          <button id="toEnd">Run to the end</button>
+          <button id="reset">Start again</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="lbl">Speed while running</div>
+        <div class="row" id="speeds">
+          <button data-x="1">1×</button>
+          <button data-x="5" class="on">5×</button>
+          <button data-x="20">20×</button>
+        </div>
+      </div>
+    </div>
+    <p class="hint">Changing any setting starts the run again from zero with the same stream of questions, so runs can be compared fairly.</p>
+  </section>
+
+  <section class="group">
+    <h2>Live</h2>
+    <div class="stats">
+      <div class="stat"><div class="k">Provider strength</div><div class="v" id="sCap"></div></div>
+      <div class="stat" id="offBox"><div class="k">Calls sent, last second</div><div class="v" id="sOff"></div></div>
+      <div class="stat" id="waitBox"><div class="k">People waiting</div><div class="v" id="sWait"></div></div>
+      <div class="stat" id="brBox"><div class="k">Breaker</div><div class="v" id="sBr"></div></div>
+    </div>
+    <div class="charttitle">Load on the provider, calls a second</div>
+    <div class="chartbox"><canvas id="cLoad" aria-label="Calls sent to the provider each second, split into first tries, retries and re-index, with the provider's strength"></canvas></div>
+    <div class="key"><span><i style="background:rgba(45,49,66,0.55)"></i>first tries</span><span><i style="background:#eb6c36"></i>retries</span><span><i style="background:rgba(139,147,167,0.45)"></i>re-index</span><span><i class="dash"></i>provider strength</span></div>
+    <div class="charttitle">Success rate: finished questions with a written answer</div>
+    <div class="chartbox"><canvas id="cOk" aria-label="Share of finished questions that got a written answer, and share that got the fallback"></canvas></div>
+    <div class="key"><span><i class="line"></i>written answer</span><span><i class="adash"></i>fallback: search results only</span></div>
+    <div class="charttitle">People waiting for an answer</div>
+    <div class="chartbox"><canvas id="cWait" aria-label="Number of people waiting for an answer"></canvas></div>
+    <div class="charttitle">Breaker state</div>
+    <div class="chartbox strip"><canvas id="cBr" aria-label="Circuit breaker state over time"></canvas></div>
+    <div class="key"><span><i style="background:rgba(79,93,117,0.22)"></i>closed</span><span><i style="background:#eb6c36"></i>open</span><span><i style="background:rgba(235,108,54,0.35)"></i>half-open</span><span><i style="background:rgba(235,108,54,0.08);border:1px solid rgba(235,108,54,0.4)"></i>blip and fault</span></div>
+    <div class="readout" id="readout">Point at or tap a chart to read the values at that moment.</div>
+  </section>
+
+  <section class="group">
+    <h2>Summary</h2>
+    <p class="hint" id="sumState" style="margin:0 0 8px">The run has not started.</p>
+    <table id="summary"></table>
+    <div class="row" style="margin-top:10px"><button id="copy">Copy settings and results</button></div>
+    <p class="hint" id="copyMsg" aria-live="polite"></p>
+    <textarea id="copyText" readonly aria-label="Settings and results as text"></textarea>
+  </section>
+
+  <section class="group">
+    <h2>What happened</h2>
+    <div class="log" id="log" aria-live="polite"></div>
+  </section>
+
+  <section class="group">
+    <details>
+      <summary>How the model works (all numbers are examples)</summary>
+      <ul>
+        <li>About 12 questions arrive each second. Each needs one call to the model provider for its written answer. A person gives up after 30 seconds.</li>
+        <li>The healthy provider starts up to 40 calls a second; each takes 1.5 seconds. Calls it cannot start yet wait in its line, which holds at most 120. When the line is full it refuses new calls at once ("overloaded", status 503).</li>
+        <li>From 0:30 to 0:34 it refuses every new call (the blip). From 1:00 to 2:00 it can start only 8 calls a second (the fault). After 2:00 it heals by up to 3 calls a second each second, but the more calls above its strength it receives, the slower it heals: an overloaded service spends effort turning calls away and restarting.</li>
+        <li>A call that runs past the timeout counts as failed for the caller, but the provider still finishes it: that work is wasted.</li>
+        <li>"Exponential with jitter" waits a random time between 0 and 2 s before the first retry, 0 and 4 s before the second, then 0 and 8 s, and so on. Retries stop when the person's 30 seconds would run out.</li>
+        <li>The breaker counts the question path's call results over the last 20 seconds (at least 20 calls). When it opens, questions get search results without a written answer at once, and no retries are sent. After the open period it lets 3 trial calls through: three answers close it, one failure opens it again.</li>
+        <li>The re-index job wants 10 calls a second and re-sends refused calls 5 seconds later, up to 20 a second. With the bulkhead it may have at most 16 calls at the provider at once.</li>
+        <li>Peak load is the highest 5-second average of calls sent, divided by the average before the blip. Recovery is the time after 2:00 until, over 10 seconds, at least 90% of finished questions got a written answer and answers delivered reached 90% of questions asked.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+<script>
+// Lab 15 simulation core (shared by the page and the node tuning script).
+// All numbers are examples.
+function makeSim(cfg) {
+  'use strict';
+  var C = {
+    seed: 20261208, dt: 0.1, end: 300, faultStart: 60, faultEnd: 120,
+    rate: 12, full: 40, low: 8, qmax: 120, service: 1.5, patience: 30,
+    healMax: 3, healSoft: 4, blipStart: 30, blipEnd: 34, budget: false, budgetRatio: 0.1,
+    bulkRate: 10, bulkMax: 20, bulkPause: 5, bulkPool: 16,
+    window: 20, minCalls: 20, trials: 3,
+    retries: 0, backoff: 'none', timeout: 10, breaker: false, threshold: 50, openFor: 10,
+    bulk: true, bulkhead: false
+  };
+  for (var k in cfg) C[k] = cfg[k];
+  var seed = C.seed;
+  function rand() {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+  // arrivals are drawn from their own stream so every setting sees the same questions
+  var aseed = C.seed + 7;
+  function arand() {
+    aseed |= 0; aseed = aseed + 0x6D2B79F5 | 0;
+    var t = Math.imul(aseed ^ aseed >>> 15, 1 | aseed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+  var S = {
+    t: 0, H: C.full, queue: [], qh: 0, service: [], startAcc: 0,
+    nextArr: -Math.log(1 - arand()) / C.rate,
+    waiting: [], // questions waiting to send their next attempt: {q, at}
+    open: [],    // unresolved questions
+    bulkAcc: 0, bulkBack: [], bulkInFlight: 0, bulkHeld: 0, bulkSendAcc: 0,
+    br: 'closed', brUntil: 0, brTrials: 0, brTrialOk: 0, results: [],
+    offeredSec: [], // calls offered in the current second, split
+    cur: { first: 0, retry: 0, bulk: 0, asked: 0 },
+    sec: [], // per-second records
+    tot: { asked: 0, answered: 0, fallback: 0, timedout: 0, error: 0, retries: 0, wasted: 0, rejected: 0, ansTime: 0, budgetStops: 0, bulkDone: 0, blipAsked: 0, blipOk: 0 },
+    budgetLog: [],
+    resolvedSec: { ok: 0, all: 0, fb: 0 },
+    lastOffered: 0, peakMult: 0, normal: 0, recovery: null, opens: 0, done: false,
+    log: []
+  };
+  function log(msg, bad) { S.log.push({ t: S.t, msg: msg, bad: !!bad }); }
+
+  function resolve(q, how) {
+    if (q.res) return;
+    q.res = how; q.resT = S.t;
+    S.tot[how]++;
+    S.resolvedSec.all++;
+    if (how === 'answered') { if (q.blip) S.tot.blipOk++; S.resolvedSec.ok++; S.tot.ansTime += S.t - q.t0; }
+    if (how === 'fallback') S.resolvedSec.fb++;
+  }
+  function brRecord(ok) {
+    if (!C.breaker) return;
+    if (S.br === 'half') {
+      if (!ok) { S.br = 'open'; S.brUntil = S.t + C.openFor; S.opens++; log('Trial call failed: the breaker opens again for ' + C.openFor + ' s.', true); return; }
+      S.brTrialOk++;
+      if (S.brTrialOk >= C.trials) { S.br = 'closed'; S.results = []; log('All ' + C.trials + ' trial calls answered: the breaker closes.'); }
+      return;
+    }
+    if (S.br !== 'closed') return;
+    S.results.push({ t: S.t, ok: ok });
+    var cut = S.t - C.window;
+    while (S.results.length && S.results[0].t < cut) S.results.shift();
+    if (S.results.length >= C.minCalls) {
+      var bad = 0; for (var i = 0; i < S.results.length; i++) if (!S.results[i].ok) bad++;
+      if (bad * 100 >= C.threshold * S.results.length) {
+        S.br = 'open'; S.brUntil = S.t + C.openFor; S.opens++;
+        log('Breaker opens: ' + Math.round(bad * 100 / S.results.length) + '% of calls failed in the last ' + C.window + ' s. Questions get search results without a written answer.', true);
+      }
+    }
+  }
+  function backoffWait(n) { // n = retry number, 1-based
+    if (C.backoff === 'none') return 0;
+    if (C.backoff === 'fixed') return 1;
+    return rand() * Math.min(32, 2 * Math.pow(2, n - 1)); // full jitter, base 2 s
+  }
+  function budgetOk() {
+    var cut = S.t - 10, f = 0, r = 0;
+    while (S.budgetLog.length && S.budgetLog[0].t < cut) S.budgetLog.shift();
+    for (var i = 0; i < S.budgetLog.length; i++) { if (S.budgetLog[i].retry) r++; else f++; }
+    return r < Math.max(1, C.budgetRatio * f);
+  }
+  function attemptFailed(q, kind) {
+    if (q.res) return;
+    brRecord(false);
+    q.lastFail = kind;
+    if (q.attempts <= C.retries && C.budget && !budgetOk()) { S.tot.budgetStops++; resolve(q, kind === 'timeout' ? 'timedout' : 'error'); return; }
+    if (q.attempts <= C.retries) {
+      if (C.budget) S.budgetLog.push({ t: S.t, retry: true });
+      var at = S.t + backoffWait(q.attempts);
+      if (at - q.t0 >= C.patience) { resolve(q, 'timedout'); return; }
+      S.waiting.push({ q: q, at: at });
+    } else {
+      resolve(q, kind === 'timeout' ? 'timedout' : 'error');
+    }
+  }
+  function offer(call) { // returns false if rejected at once
+    var qlen = S.queue.length - S.qh;
+    if (S.t >= C.blipStart && S.t < C.blipEnd) { S.tot.rejected++; return false; }
+    if (qlen >= C.qmax) { S.tot.rejected++; return false; }
+    S.queue.push(call); return true;
+  }
+  function sendAttempt(q) {
+    if (q.res) return;
+    if (C.breaker && S.br === 'open') { resolve(q, 'fallback'); return; }
+    if (C.breaker && S.br === 'half') {
+      if (S.brTrials >= C.trials) { resolve(q, 'fallback'); return; }
+      S.brTrials++;
+    }
+    q.attempts++;
+    if (q.attempts > 1) { S.cur.retry++; S.tot.retries++; } else { S.cur.first++; if (C.budget) S.budgetLog.push({ t: S.t, retry: false }); }
+    var call = { q: q, sent: S.t, gone: false, bulk: false };
+    q.call = call;
+    if (!offer(call)) { call.gone = true; attemptFailed(q, 'reject'); }
+  }
+  function sendBulk(item) {
+    S.cur.bulk++;
+    var call = { q: null, sent: S.t, gone: false, bulk: true };
+    S.bulkInFlight++;
+    if (!offer(call)) { S.bulkInFlight--; S.bulkBack.push(S.t + C.bulkPause); }
+  }
+
+  function step() {
+    var dt = C.dt;
+    S.t = Math.round((S.t + dt) * 1000) / 1000;
+    var t = S.t;
+    // provider capacity: scripted fault, then healing that slows when swamped
+    if (t >= C.faultStart && t < C.faultEnd) {
+      if (S.H > C.low && t - dt < C.faultStart) log('Fault: the model provider drops to ' + C.low + ' calls a second (from ' + C.full + ').', true);
+      S.H = C.low;
+    } else if (t >= C.faultEnd && S.H < C.full) {
+      if (t - dt < C.faultEnd) log('The fault is fixed. The provider starts to heal; it heals more slowly while it is swamped.');
+      var excess = Math.max(0, S.lastOffered - S.H);
+      S.H = Math.min(C.full, S.H + dt * C.healMax / (1 + excess / C.healSoft));
+      if (S.H >= C.full) log('The provider is back to full strength (' + C.full + ' calls a second).');
+    }
+    if (t >= C.blipStart && t - dt < C.blipStart) log('Blip: the provider refuses every new call for ' + (C.blipEnd - C.blipStart) + ' s.', true);
+    // finish calls in service
+    var keep = [];
+    for (var i = 0; i < S.service.length; i++) {
+      var c = S.service[i];
+      if (c.fin <= t + 1e-9) {
+        if (c.bulk) { S.bulkInFlight--; S.tot.bulkDone++; }
+        else if (c.gone) { S.tot.wasted++; }
+        else if (!c.q.res) { brRecord(true); resolve(c.q, 'answered'); }
+      } else keep.push(c);
+    }
+    S.service = keep;
+    // start calls from the queue at the current capacity
+    S.startAcc += S.H * dt;
+    while (S.startAcc >= 1 && S.queue.length - S.qh > 0) {
+      var c2 = S.queue[S.qh++]; c2.fin = t + C.service; S.service.push(c2); S.startAcc -= 1;
+    }
+    if (S.queue.length - S.qh === 0) S.startAcc = Math.min(S.startAcc, 1);
+    if (S.qh > 2000) { S.queue = S.queue.slice(S.qh); S.qh = 0; }
+    // caller time-outs
+    for (var j = 0; j < S.open.length; j++) {
+      var q = S.open[j];
+      if (q.res) continue;
+      var call = q.call;
+      if (call && !call.gone && t - call.sent >= C.timeout - 1e-9) { call.gone = true; attemptFailed(q, 'timeout'); }
+      if (!q.res && t - q.t0 >= C.patience - 1e-9) { if (q.call) q.call.gone = true; resolve(q, 'timedout'); }
+    }
+    // breaker: open -> half-open
+    if (C.breaker && S.br === 'open' && t >= S.brUntil - 1e-9) { S.br = 'half'; S.brTrials = 0; S.brTrialOk = 0; log('Breaker half-open: letting ' + C.trials + ' trial calls through.'); }
+    // retries that are due
+    var still = [];
+    for (var k2 = 0; k2 < S.waiting.length; k2++) {
+      var w = S.waiting[k2];
+      if (w.q.res) continue;
+      if (w.at <= t + 1e-9) sendAttempt(w.q); else still.push(w);
+    }
+    S.waiting = still;
+    // new questions
+    S.nextArr -= dt;
+    while (S.nextArr <= 0) {
+      var nq = { t0: t, attempts: 0, res: null, call: null, blip: t >= C.blipStart && t < C.blipEnd };
+      if (nq.blip) S.tot.blipAsked++;
+      S.tot.asked++; S.cur.asked++; S.open.push(nq); sendAttempt(nq);
+      S.nextArr += -Math.log(1 - arand()) / C.rate;
+    }
+    // bulk re-index
+    if (C.bulk) {
+      S.bulkAcc += C.bulkRate * dt;
+      while (S.bulkAcc >= 1) { S.bulkAcc -= 1; S.bulkHeld++; }
+      while (S.bulkBack.length && S.bulkBack[0] <= t + 1e-9) { S.bulkBack.shift(); S.bulkHeld++; }
+      S.bulkSendAcc += C.bulkMax * dt;
+      while (S.bulkHeld > 0 && S.bulkSendAcc >= 1 && (!C.bulkhead || S.bulkInFlight < C.bulkPool)) { S.bulkHeld--; S.bulkSendAcc -= 1; sendBulk(); }
+      if (S.bulkHeld === 0 || S.bulkSendAcc > 1) S.bulkSendAcc = Math.min(S.bulkSendAcc, 1);
+    }
+    // per-second bookkeeping
+    if (Math.abs(t - Math.round(t)) < 1e-6) {
+      var off = S.cur.first + S.cur.retry + S.cur.bulk;
+      S.lastOffered = off;
+      var nWait = 0; for (var m = 0; m < S.open.length; m++) if (!S.open[m].res) nWait++;
+      S.open = S.open.filter(function (x) { return !x.res; });
+      S.sec.push({ t: Math.round(t), asked: S.cur.asked, first: S.cur.first, retry: S.cur.retry, bulk: S.cur.bulk, cap: S.H,
+        ok: S.resolvedSec.ok, all: S.resolvedSec.all, fb: S.resolvedSec.fb, waiting: nWait, br: C.breaker ? S.br : 'off',
+        qlen: S.queue.length - S.qh });
+      S.cur = { first: 0, retry: 0, bulk: 0, asked: 0 }; S.resolvedSec = { ok: 0, all: 0, fb: 0 };
+      var n = S.sec.length;
+      if (t <= C.faultStart) S.normal = (S.normal * (n - 1) + off) / n;
+      if (n >= 5) { // 5-second average load
+        var sum = 0; for (var p = n - 5; p < n; p++) sum += S.sec[p].first + S.sec[p].retry + S.sec[p].bulk;
+        var mult = (sum / 5) / S.normal; if (mult > S.peakMult) S.peakMult = mult;
+      }
+      if (S.recovery === null && t >= C.faultEnd + 1 && n >= 10) {
+        var ok = 0, all = 0, asked = 0; for (var r = n - 10; r < n; r++) { ok += S.sec[r].ok; all += S.sec[r].all; asked += S.sec[r].asked; }
+        if (all > 0 && ok / all >= 0.9 && ok >= 0.9 * asked) { S.recovery = Math.round(t - C.faultEnd); log('Recovered: 90% of questions get a written answer again, ' + S.recovery + ' s after the fault was fixed.'); }
+      }
+    }
+    if (t >= C.end - 1e-9) S.done = true;
+  }
+  return { S: S, C: C, step: step };
+}
+if (typeof module !== 'undefined') module.exports = makeSim;
+
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var END = 300, sim, timer = null, speed = 5, backoff = 'none', cursor = null, logShown = 0;
+  var SCN = {
+    0: { s: { retries: 0, backoff: 'none', timeout: 10, budget: false, breaker: false, threshold: 50, openFor: 10, bulk: true, bulkhead: false },
+         note: 'No retries, no breaker, no bulkhead. Questions caught by the blip fail; during the fault people wait and many time out. Note the peak load and the recovery time: this is the baseline.' },
+    1: { s: { retries: 3, backoff: 'none', timeout: 10, budget: false, breaker: false, threshold: 50, openFor: 10, bulk: true, bulkhead: false },
+         note: 'Three retries, sent at once. During the fault the orange retries pile on top of the first tries, so the provider receives several times its normal load just when it is weakest, heals more slowly, and answers come back later than in the baseline. The blip is not ridden out either: instant retries hit the same refusal.' },
+    2: { s: { retries: 3, backoff: 'exp', timeout: 10, budget: false, breaker: false, threshold: 50, openFor: 10, bulk: true, bulkhead: false },
+         note: 'Same three retries, with growing random waits. Almost every question caught by the blip is now answered, and the spikes are lower. But during the long fault each question still makes up to four calls: backoff spreads the retries out, it does not remove them, so recovery is no faster than with naive retries.' },
+    3: { s: { retries: 3, backoff: 'exp', timeout: 10, budget: false, breaker: true, threshold: 50, openFor: 10, bulk: true, bulkhead: false },
+         note: 'Backoff with jitter plus a circuit breaker. Once most calls fail, the breaker opens: people get search results without a written answer at once instead of waiting, retries stop, the load falls and the provider heals much sooner. The breaker opens and closes a few times while it tests the provider.' }
+  };
+
+  function val(id) { return parseFloat($(id).value); }
+  function settings() {
+    return { retries: val('retries'), backoff: backoff, timeout: val('timeout'), budget: $('budget').checked,
+      breaker: $('breaker').checked, threshold: val('threshold'), openFor: val('openFor'),
+      bulk: $('bulk').checked, bulkhead: $('bulkhead').checked };
+  }
+  function outputs() {
+    $('retriesOut').textContent = val('retries');
+    $('timeoutOut').textContent = val('timeout') + ' s';
+    $('thresholdOut').textContent = val('threshold') + '%';
+    $('openForOut').textContent = val('openFor') + ' s';
+    var b = $('breaker').checked; $('threshold').disabled = !b; $('openFor').disabled = !b;
+    $('bulkhead').disabled = !$('bulk').checked;
+    [].forEach.call(document.querySelectorAll('#backoff button'), function (x) { x.classList.toggle('on', x.dataset.b === backoff); });
+  }
+  function reset() {
+    stop();
+    sim = makeSim(settings());
+    logShown = 0; $('log').innerHTML = '';
+    cursor = null;
+    $('readout').textContent = 'Point at or tap a chart to read the values at that moment.';
+    $('copyText').classList.remove('show'); $('copyMsg').textContent = '';
+    render();
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } $('play').textContent = sim && sim.S.done ? 'Done' : 'Run'; }
+  function play() {
+    if (sim.S.done) return;
+    if (timer) { stop(); return; }
+    $('play').textContent = 'Pause';
+    timer = setInterval(function () {
+      var n = Math.round(speed * 0.1 / sim.C.dt);
+      for (var i = 0; i < n && !sim.S.done; i++) sim.step();
+      render();
+      if (sim.S.done) stop();
+    }, 100);
+  }
+  function toEnd() { stop(); while (!sim.S.done) sim.step(); render(); stop(); }
+  function clock(t) { t = Math.floor(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+  function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+  function brName(b) { return b === 'closed' ? 'closed' : b === 'open' ? 'open' : b === 'half' ? 'half-open' : 'off'; }
+
+  // charts
+  function setup(c) {
+    var r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    var w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+    if (c.width !== w * d || c.height !== h * d) { c.width = w * d; c.height = h * d; }
+    var g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    return { g: g, w: w, h: h };
+  }
+  var PADL = 34, PADR = 8;
+  function xOf(t, w) { return PADL + (t / END) * (w - PADL - PADR); }
+  function shade(g, w, top, bot) {
+    g.fillStyle = 'rgba(235,108,54,0.08)';
+    [[sim.C.blipStart, sim.C.blipEnd], [sim.C.faultStart, sim.C.faultEnd]].forEach(function (p) {
+      g.fillRect(xOf(p[0], w), top, xOf(p[1], w) - xOf(p[0], w), bot - top);
+    });
+  }
+  function axes(g, w, h, max, unit, top, bot) {
+    g.strokeStyle = 'rgba(45,49,66,0.14)'; g.lineWidth = 1; g.fillStyle = '#4f5d75'; g.font = '10px ui-monospace, Menlo, monospace';
+    g.textAlign = 'right';
+    [0, 0.5, 1].forEach(function (f) {
+      var y = bot - f * (bot - top);
+      g.beginPath(); g.moveTo(PADL, Math.round(y) + 0.5); g.lineTo(w - PADR, Math.round(y) + 0.5); g.stroke();
+      g.fillText(fmt(max * f) + unit, PADL - 4, y + 3);
+    });
+  }
+  function timeAxis(g, w, y) {
+    g.fillStyle = '#4f5d75'; g.font = '10px ui-monospace, Menlo, monospace'; g.textAlign = 'center';
+    for (var t = 0; t <= END; t += 60) g.fillText(clock(t), Math.min(w - 16, Math.max(PADL + 10, xOf(t, w))), y);
+  }
+  function cursorLine(g, w, top, bot) {
+    if (cursor === null) return;
+    var x = xOf(cursor, w); g.strokeStyle = '#2d3142'; g.lineWidth = 1; g.setLineDash([2, 3]);
+    g.beginPath(); g.moveTo(x, top); g.lineTo(x, bot); g.stroke(); g.setLineDash([]);
+  }
+  function rolling(arr, i, n, f) { var a = 0, b = 0; for (var k = Math.max(0, i - n + 1); k <= i; k++) { var r = f(arr[k]); a += r[0]; b += r[1]; } return b ? a / b : null; }
+
+  function drawLoad() {
+    var c = setup($('cLoad')), g = c.g, w = c.w, h = c.h, top = 6, bot = h - 16, sec = sim.S.sec;
+    var max = 40; sec.forEach(function (r) { max = Math.max(max, r.first + r.retry + r.bulk); });
+    max = Math.ceil(max / 20) * 20;
+    shade(g, w, top, bot); axes(g, w, h, max, '', top, bot); timeAxis(g, w, h - 3);
+    var y = function (v) { return bot - (v / max) * (bot - top); };
+    var bw = Math.max(1, (w - PADL - PADR) / END);
+    sec.forEach(function (r) {
+      var x = xOf(r.t - 1, w), b = 0;
+      [[r.bulk, 'rgba(139,147,167,0.45)'], [r.first, 'rgba(45,49,66,0.55)'], [r.retry, '#eb6c36']].forEach(function (p) {
+        if (!p[0]) return; g.fillStyle = p[1]; g.fillRect(x, y(b + p[0]), bw + 0.3, y(b) - y(b + p[0])); b += p[0];
+      });
+    });
+    g.strokeStyle = '#2d3142'; g.lineWidth = 1.5; g.setLineDash([5, 3]); g.beginPath();
+    sec.forEach(function (r, i) { var x = xOf(r.t, w); if (i) g.lineTo(x, y(r.cap)); else g.moveTo(x, y(r.cap)); });
+    g.stroke(); g.setLineDash([]);
+    cursorLine(g, w, top, bot);
+  }
+  function drawOk() {
+    var c = setup($('cOk')), g = c.g, w = c.w, h = c.h, top = 6, bot = h - 16, sec = sim.S.sec;
+    shade(g, w, top, bot); axes(g, w, h, 100, '%', top, bot); timeAxis(g, w, h - 3);
+    var y = function (v) { return bot - v * (bot - top); };
+    [['ok', '#2d3142', []], ['fb', '#eb6c36', [4, 3]]].forEach(function (s) {
+      g.strokeStyle = s[1]; g.lineWidth = 1.6; g.setLineDash(s[2]); g.beginPath(); var on = false;
+      sec.forEach(function (r, i) {
+        var v = rolling(sec, i, 5, function (q) { return [q[s[0]], q.all]; });
+        if (v === null) { on = false; return; }
+        var x = xOf(r.t, w); if (on) g.lineTo(x, y(v)); else { g.moveTo(x, y(v)); on = true; }
+      });
+      g.stroke(); g.setLineDash([]);
+    });
+    cursorLine(g, w, top, bot);
+  }
+  function drawWait() {
+    var c = setup($('cWait')), g = c.g, w = c.w, h = c.h, top = 6, bot = h - 16, sec = sim.S.sec;
+    var max = 50; sec.forEach(function (r) { max = Math.max(max, r.waiting); }); max = Math.ceil(max / 50) * 50;
+    shade(g, w, top, bot); axes(g, w, h, max, '', top, bot); timeAxis(g, w, h - 3);
+    var y = function (v) { return bot - (v / max) * (bot - top); };
+    g.fillStyle = 'rgba(45,49,66,0.10)'; g.strokeStyle = '#2d3142'; g.lineWidth = 1.5;
+    if (sec.length) {
+      g.beginPath(); g.moveTo(xOf(sec[0].t, w), bot);
+      sec.forEach(function (r) { g.lineTo(xOf(r.t, w), y(r.waiting)); });
+      g.lineTo(xOf(sec[sec.length - 1].t, w), bot); g.closePath(); g.fill();
+      g.beginPath(); sec.forEach(function (r, i) { var x = xOf(r.t, w); if (i) g.lineTo(x, y(r.waiting)); else g.moveTo(x, y(r.waiting)); }); g.stroke();
+    }
+    cursorLine(g, w, top, bot);
+  }
+  function drawBr() {
+    var c = setup($('cBr')), g = c.g, w = c.w, h = c.h, sec = sim.S.sec;
+    shade(g, w, 0, h);
+    if (!sim.C.breaker) {
+      g.fillStyle = '#4f5d75'; g.font = '11px ui-monospace, Menlo, monospace'; g.textAlign = 'center';
+      g.fillText('breaker off', (w + PADL) / 2, h / 2 + 4); return;
+    }
+    var bw = Math.max(1, (w - PADL - PADR) / END);
+    sec.forEach(function (r) {
+      g.fillStyle = r.br === 'open' ? '#eb6c36' : r.br === 'half' ? 'rgba(235,108,54,0.35)' : 'rgba(79,93,117,0.22)';
+      g.fillRect(xOf(r.t - 1, w), 6, bw + 0.3, h - 12);
+    });
+    cursorLine(g, w, 0, h);
+  }
+
+  function readout() {
+    if (cursor === null) return;
+    var sec = sim.S.sec, i = Math.min(sec.length - 1, Math.max(0, Math.round(cursor) - 1));
+    if (i < 0 || !sec[i]) { $('readout').textContent = 'No data yet at ' + clock(cursor) + '.'; return; }
+    var r = sec[i], ok = rolling(sec, i, 5, function (q) { return [q.ok, q.all]; });
+    $('readout').textContent = 'At ' + clock(r.t) + ': ' + (r.first + r.retry + r.bulk) + ' calls sent (' + r.first + ' first tries, ' + r.retry + ' retries, ' + r.bulk + ' re-index); provider strength ' + Math.round(r.cap) +
+      ' a second; written answers ' + (ok === null ? 'none finished' : Math.round(ok * 100) + '% of finished questions') + '; ' + r.waiting + ' people waiting; breaker ' + brName(r.br) + '.';
+  }
+  function pointer(ev) {
+    var r = ev.currentTarget.getBoundingClientRect(), x = ev.clientX - r.left;
+    var t = (x - PADL) / (r.width - PADL - PADR) * END;
+    cursor = Math.max(1, Math.min(END, t));
+    drawAll(); readout();
+  }
+
+  function summaryRows() {
+    var S = sim.S, T = S.tot, done = S.done;
+    var finished = T.answered + T.fallback + T.timedout + T.error;
+    var full = null; S.sec.forEach(function (r) { if (full === null && r.t > sim.C.faultEnd && r.cap >= sim.C.full) full = r.t - sim.C.faultEnd; });
+    var rows = [
+      ['Questions asked', fmt(T.asked), false],
+      ['Answered with a written answer', fmt(T.answered), false],
+      ['Failed fast with the fallback (search results only)', fmt(T.fallback), false],
+      ['Timed out (the person waited until a time limit)', fmt(T.timedout), T.timedout > 0],
+      ['Error after all tries were refused', fmt(T.error), T.error > 0],
+      ['Asked during the blip and still answered', T.blipAsked ? fmt(T.blipOk) + ' of ' + fmt(T.blipAsked) : '-', false],
+      ['Retries sent', fmt(T.retries), false],
+      ['Wasted calls (finished after the caller gave up)', fmt(T.wasted), T.wasted > 0],
+      ['Peak load: highest 5-second average ÷ normal', S.peakMult ? '× ' + S.peakMult.toFixed(1) : '-', S.peakMult >= 2],
+      ['Recovery: answers back to 90% after the fault is fixed', S.recovery !== null ? S.recovery + ' s' : (S.t > sim.C.faultEnd ? 'not yet' : '-'), S.recovery === null ? S.t > sim.C.faultEnd : S.recovery > 35],
+      ['Provider back to full strength after the fault is fixed', full !== null ? full + ' s' : (S.t > sim.C.faultEnd ? 'not yet' : '-'), full === null ? S.t > sim.C.faultEnd : full > 40],
+      ['Average time to a written answer', T.answered ? (T.ansTime / T.answered).toFixed(1) + ' s' : '-', false],
+      ['Re-index calls done', sim.C.bulk ? fmt(T.bulkDone) : 'not running', false]
+    ];
+    return { rows: rows, finished: finished, done: done };
+  }
+  function renderSummary() {
+    var s = summaryRows();
+    $('sumState').textContent = sim.S.t === 0 ? 'The run has not started.' : s.done ? 'Final results after five minutes of simulated time.' : 'Results so far, at ' + clock(sim.S.t) + '.';
+    $('summary').innerHTML = s.rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="n' + (r[2] ? ' bad' : '') + '">' + r[1] + '</td></tr>'; }).join('');
+  }
+  function copyText() {
+    var c = sim.C, s = summaryRows();
+    var lines = ['Lab 15 · Retry storm and circuit breaker (example numbers, seed ' + c.seed + ')',
+      'Settings: retries ' + c.retries + '; wait ' + (c.backoff === 'none' ? 'none' : c.backoff === 'fixed' ? 'fixed 1 s' : 'exponential with jitter') +
+      '; retry budget ' + (c.budget ? 'on' : 'off') + '; timeout ' + c.timeout + ' s; breaker ' + (c.breaker ? 'on, opens at ' + c.threshold + '%, open ' + c.openFor + ' s' : 'off') +
+      '; bulk re-index ' + (c.bulk ? 'on' : 'off') + '; bulkhead ' + (c.bulkhead ? 'on' : 'off'),
+      'Simulated time: ' + clock(sim.S.t) + (s.done ? ' (complete)' : ' (not finished)')];
+    s.rows.forEach(function (r) { lines.push(r[0] + ': ' + r[1]); });
+    return lines.join('\n');
+  }
+
+  function drawAll() { drawLoad(); drawOk(); drawWait(); drawBr(); }
+  function render() {
+    var S = sim.S, last = S.sec[S.sec.length - 1];
+    $('clock').textContent = clock(S.t) + ' of 5:00';
+    $('sCap').textContent = Math.round(S.H) + ' a second';
+    var off = last ? last.first + last.retry + last.bulk : 0;
+    $('sOff').textContent = off; $('offBox').classList.toggle('bad', last && off > S.H);
+    var wait = last ? last.waiting : 0;
+    $('sWait').textContent = wait; $('waitBox').classList.toggle('bad', wait > 60);
+    $('sBr').textContent = sim.C.breaker ? brName(S.br) : 'off'; $('brBox').classList.toggle('bad', sim.C.breaker && S.br !== 'closed');
+    drawAll(); renderSummary(); readout();
+    var box = $('log');
+    for (; logShown < S.log.length; logShown++) {
+      var l = S.log[logShown], d = document.createElement('div');
+      d.textContent = clock(l.t) + '  ' + l.msg; if (l.bad) d.className = 'bad';
+      box.insertBefore(d, box.firstChild);
+    }
+    if (S.done) $('play').textContent = 'Done';
+  }
+
+  ['retries', 'timeout', 'threshold', 'openFor'].forEach(function (id) {
+    $(id).addEventListener('input', function () { outputs(); reset(); });
+  });
+  ['budget', 'breaker', 'bulk', 'bulkhead'].forEach(function (id) {
+    $(id).addEventListener('change', function () { outputs(); reset(); });
+  });
+  [].forEach.call(document.querySelectorAll('#backoff button'), function (b) {
+    b.addEventListener('click', function () { backoff = b.dataset.b; outputs(); reset(); });
+  });
+  [].forEach.call(document.querySelectorAll('#speeds button'), function (b) {
+    b.addEventListener('click', function () {
+      speed = parseFloat(b.dataset.x);
+      [].forEach.call(document.querySelectorAll('#speeds button'), function (x) { x.classList.toggle('on', x === b); });
+    });
+  });
+  [].forEach.call(document.querySelectorAll('#scenarios button'), function (b) {
+    b.addEventListener('click', function () {
+      var sc = SCN[b.dataset.scn], s = sc.s;
+      $('retries').value = s.retries; backoff = s.backoff; $('timeout').value = s.timeout; $('budget').checked = s.budget;
+      $('breaker').checked = s.breaker; $('threshold').value = s.threshold; $('openFor').value = s.openFor;
+      $('bulk').checked = s.bulk; $('bulkhead').checked = s.bulkhead;
+      [].forEach.call(document.querySelectorAll('#scenarios button'), function (x) { x.classList.toggle('on', x === b); });
+      $('scnNote').textContent = sc.note;
+      outputs(); reset(); toEnd();
+    });
+  });
+  $('play').addEventListener('click', play);
+  $('toEnd').addEventListener('click', toEnd);
+  $('reset').addEventListener('click', reset);
+  ['cLoad', 'cOk', 'cWait', 'cBr'].forEach(function (id) {
+    var box = $(id).parentNode;
+    box.addEventListener('pointermove', pointer);
+    box.addEventListener('pointerdown', pointer);
+  });
+  $('copy').addEventListener('click', function () {
+    var ta = $('copyText'); ta.value = copyText();
+    var fallback = function () { ta.classList.add('show'); ta.focus(); ta.select(); $('copyMsg').textContent = 'Select the text below and copy it.'; };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(function () { ta.classList.add('show'); $('copyMsg').textContent = 'Copied. Paste it into your notes.'; }, fallback);
+      } else fallback();
+    } catch (e) { fallback(); }
+  });
+  var rt = null;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(drawAll, 100); });
+  outputs(); reset();
+})();
+</script>
+</body>
+</html>

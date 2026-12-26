@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: in our pipeline, a person asks why their edit is not in search yet. With choreography: which step has
+// it? Nobody knows ("?" over every box on the bus). With a scheduler: one lookup, one row: document 42, version 7,
+// step embed, attempt 2.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = 'var(--muted)', NM = L3.LN.names;
+// our pipeline: a small line, top right
+const pl = A('pipeline');
+const px = (i) => 900 + i * 190;
+NM.forEach((nm, i) => { WB.rect(px(i), 100, 160, 76, pl - 0.6 + i * 0.12, 0.3, { w: 5 }); WB.text(nm, px(i) + 80, 112, pl - 0.4 + i * 0.12, { align: 'center', size: 38, dur: 0.2 });
+  if (i < 4) WB.arrow(px(i) + 164, 138, px(i + 1) - 6, 138, pl + i * 0.12, 0.15, { w: 4, head: 12 }); });
+// the person, the question, the search box
+DRAW.person(150, 540, A('person') - 0.3, { s: 1.1, w: 6 });
+SC.bubble(250, 150, 420, 110, A('asking') - 0.1, { w: 6 });
+WB.text('“my edit?”', 460, 172, A('edit') - 0.1, { align: 'center', size: 50 });
+const se = A('search');
+WB.rect(280, 360, 420, 80, se - 0.3, 0.4, { w: 6 }); L4.mag(640, 392, 18, se, { w: 5 });
+WB.line(310, 400, 520, 400, se + 0.3, 0.3, { w: 4, color: mu });
+WB.text('not yet', 490, 456, A('yet') - 0.1, { align: 'center', size: 40, color: mu });
+// with choreography: a bus with five boxes, a question mark over each
+const ch = A('choreography');
+WB.text('choreography', 470, 560, ch - 0.2, { align: 'center', size: 48 });
+L4.bus(ch, { x: 90, y: 790, w: 760, h: 44, d: 0.5 });
+[0, 1, 2, 3, 4].forEach((i) => { const x = 110 + i * 150; WB.rect(x, 650, 120, 70, ch + 0.3 + i * 0.08, 0.25, { w: 5 });
+  WB.line(x + 60, 724, x + 60, 786, ch + 0.5 + i * 0.08, 0.1, { w: 4, color: mu });
+  WB.text('?', x + 60, 652, A('has') - 0.3 + i * 0.15, { align: 'center', size: 52, dur: 0.12 }); });
+WB.text('nobody knows', 470, 846, A('Nobody') - 0.1, { align: 'center', size: 0 || 40, color: mu });
+// with a scheduler: one lookup, one row
+const sc = A('scheduler');
+WB.text('scheduler', 1420, 560, sc - 0.2, { align: 'center', size: 48 });
+SC.dashLine(960, 560, 960, 860, sc - 0.4, 0.5, { w: 4, color: mu });
+const G = L4.grid(1000, 640, [220, 200, 200, 200], 84, 1, sc + 0.2);
+const HD = ['document', 'version', 'step', 'attempt'], VAL = [['42', A('forty-two')], ['7', A('seven')], ['embed', A('embed')], ['2', A('two')]];
+HD.forEach((h, i) => WB.text(h, G.cx(i), 652, [A('Document'), A('version'), A('step embed'), A('attempt')][i] - 0.3, { align: 'center', size: 40, color: mu }));
+VAL.forEach(([v, t0], i) => WB.text(v, G.cx(i), 732, t0 + 0.05, { align: 'center', size: 50 }));
+const lk = A('lookup');
+const MAG = S10.magnifier(lk - 0.4, { r: 40 });
+WB.fill(1004, 728, G.W - 8, 76, lk + 0.2, 0.5, 'var(--tint)', { opacity: 0.3 });
+WB.circle(1420, 766, 450, A('two') + 0.4, 0.6, { ry: 52, w: 6, color: 'var(--accent)', amp: 3 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(90, 640, 760, 210, A('has') - 0.1, { hold: 0.7, opacity: 0.35, parent: MK });
+MARK.hl(1000, 630, 820, 180, A('version') - 0.1, { hold: 0.7, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = prog(t, lk - 0.4, 0.9, 'inOutCubic');
+  SC.place(MAG, 1800 - p * 400, 520 + p * 230, prog(t, lk - 0.4, 0.2) * (1 - prog(t, A('Document') - 0.1, 0.3)));
+}});
+</script></body></html>

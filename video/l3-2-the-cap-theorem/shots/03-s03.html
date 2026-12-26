@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s03. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = 'var(--muted)', F = SC.fader();
+// The link breaks. Three ways it can happen. Both sides are fine, but they cannot talk.
+const pre = SC.before(['bldA', 'bldB', 'link', 'repA', 'repB', 'writer', 'newA', 'newLab', 'oldB', 'stuck']);
+const tb = A('breaks.') - 0.1;
+const bd = SC.board({ ...pre, cut: tb });
+const end = T - 1.0;
+const G = F.group(end, 0, 0.7);
+SC.bolt(960, 490, 1.1, tb, G.o({ color: 'var(--accent)' }));
+// three causes, one at a time, above the gap
+const c1 = F.group(A('Maybe', 10) - 0.3, 0, 0.4), t1 = A('Maybe', 0) + 0.2;
+WB.circle(930, 290, 20, t1, 0.25, c1.o({ w: 6 })); WB.circle(990, 290, 20, t1 + 0.15, 0.25, c1.o({ w: 6 }));
+WB.line(944, 274, 1010, 180, t1 + 0.3, 0.25, c1.o({ w: 6 })); WB.line(976, 274, 910, 180, t1 + 0.45, 0.25, c1.o({ w: 6 }));
+c1.k(WB.text('cable', 960, 322, A('cable.') - 0.1, { align: 'center', size: 40 }));
+const c2 = F.group(A('Maybe', 14) - 0.3, 0, 0.4), t2 = A('router') - 0.3;
+WB.rect(895, 220, 130, 66, t2, 0.4, c2.o()); WB.line(918, 220, 902, 182, t2 + 0.3, 0.15, c2.o({ w: 5 })); WB.line(1002, 220, 1018, 182, t2 + 0.35, 0.15, c2.o({ w: 5 }));
+[930, 960, 990].forEach((x, k) => WB.circle(x, 253, 6, t2 + 0.4 + k * 0.05, 0.1, c2.o({ w: 4 })));
+c2.k(WB.text('router', 960, 322, t2 + 0.3, { align: 'center', size: 40 }));
+DRAW.cross(960, 253, 44, A('fails.') - 0.1, c2.o({ w: 7 }));
+const c3 = F.group(A('Both', 0) - 0.3, 0, 0.4), t3 = A('configuration') - 0.3;
+DRAW.doc(928, 196, 64, 80, t3, c3.o({ w: 5 }));
+c3.k(WB.text('config', 960, 322, t3 + 0.3, { align: 'center', size: 40 }));
+DRAW.cross(960, 236, 34, A('wrong.') - 0.1, c3.o({ w: 7 }));
+// both buildings fine, both replicas running
+const tf = A('fine.') - 0.4, tr = A('running.') - 0.3;
+DRAW.tick(600, 168, tf, G.o()); DRAW.tick(1680, 168, tf + 0.3, G.o());
+DRAW.tick(300, 450, tr, G.o()); DRAW.tick(1566, 450, tr + 0.3, G.o());
+// they can't talk: each reaches only to the gap
+SC.dashArrow(600, 612, 900, 612, A('talk') - 0.5, 0.5, G.o({ w: 5, head: 16 }));
+SC.dashArrow(1320, 612, 1020, 612, A('each') - 0.5, 0.5, G.o({ w: 5, head: 16 }));
+DRAW.cross(960, 612, 18, A('other.'), G.o({ w: 7 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); bd.render(t);
+  SC.shift(bd.parts.stuck, -60 * (1 - prog(t, 0, tb - 0.1, 'outCubic')), 0);
+}});
+</script></body></html>

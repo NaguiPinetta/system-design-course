@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s10: before a planned move, shorten the time to live days ahead; then the change reaches everyone fast.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f); const N = (p, k) => S.nth('s10', p, k);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = S.mu;
+// the team plans a move
+const tt = A('teams');
+[170, 250, 330].forEach((x, k) => DRAW.person(x, 330, tt - 0.3 + k * 0.15, { s: 0.75, w: 6 }));
+WB.text('team', 250, 344, tt + 0.3, { align: 'center', size: 40, color: mu });
+const tp = A('plan');
+DRAW.doc(420, 150, 120, 150, tp - 0.2, { w: 5 });
+WB.text('plan', 480, 314, tp + 0.2, { align: 'center', size: 40, color: mu });
+// the service and where it will move
+const tm = A('move');
+DRAW.server(1000, 690, 190, 110, tm - 0.6, { w: 6 });
+WB.text('old', 1095, 630, tm - 0.4, { align: 'center', size: 40, color: mu });
+S.dashArrow(1210, 745, 1380, 745, tm, 0.5, { w: 5, color: mu, dash: 16, gap: 12 });
+DRAW.server(1400, 690, 190, 110, tm + 0.4, { w: 6 });
+WB.text('new', 1495, 630, tm + 0.6, { align: 'center', size: 40, cls: 'accent' });
+// clients use the old address until the change
+[260, 340, 420].forEach((x, k) => DRAW.person(x, 840, A('service') + k * 0.15, { s: 0.72, w: 5 }));
+const OLD = WB.group(), NEW = WB.group();
+WB.arrow(470, 760, 990, 750, A('service') + 0.5, 0.5, { w: 5, head: 18, parent: OLD });
+// a timeline: shorten a few days ahead, then the change
+const ts = A('shorten');
+WB.arrow(120, 520, 1800, 520, ts - 0.8, 0.9, { w: 5, head: 22, color: mu });
+const XS = 520, XC = 1300;
+WB.line(XS, 500, XS, 540, ts - 0.1, 0.15, { w: 6 });
+WB.text('shorten', XS, 550, ts, { align: 'center', size: 44 });
+const big = WB.group(), small = WB.group();
+const sb = S.hourglass(XS, 410, 70, ts - 0.5, { w: 6, parent: big });
+const ss = S.hourglass(XS, 440, 40, ts + 0.6, { w: 6, parent: small });
+const tf = A('few');
+WB.path(`M${XS + 20} 470 Q${XS + 20} 430 ${XS + 60} 430 L${(XS + XC) / 2 - 20} 430 Q${(XS + XC) / 2} 430 ${(XS + XC) / 2} 400 Q${(XS + XC) / 2} 430 ${(XS + XC) / 2 + 20} 430 L${XC - 60} 430 Q${XC - 20} 430 ${XC - 20} 470`,
+  tf - 0.2, 0.8, { w: 4, color: mu });
+WB.text('a few days ahead', (XS + XC) / 2, 330, tf, { align: 'center', size: 44, color: mu });
+const tc = A('change,');
+WB.line(XC, 494, XC, 546, tc - 0.3, 0.15, { w: 7 });
+WB.text('change', XC, 550, tc - 0.2, { align: 'center', size: 44 });
+// it reaches everyone quickly
+const tq = A('reaches');
+const ac = { w: 5, parent: NEW, color: 'var(--accent)', amp: 1.2 };
+WB.poly([[470, 800], [980, 846], [1330, 846], [1440, 812]], tq - 0.2, 0.5, ac);
+WB.poly([[1414, 806], [1440, 812], [1426, 834]], tq + 0.3, 0.15, { ...ac, amp: 0.4 });
+DRAW.tick(1620, 720, A('quickly.') - 0.1, { w: 8 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  big.style.opacity = 1 - prog(t, ts + 0.4, 0.4); sb(t, 0.2);
+  const u = Math.max(0, t - ts - 0.9) / 2.2; ss(t, u - Math.floor(u));
+  OLD.style.opacity = 1 - 0.8 * prog(t, tq + 0.1, 0.4);
+}});
+</script></body></html>

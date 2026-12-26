@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = 'var(--muted)', F = SC.fader();
+// No third option: replica B cannot know a change it never received. That is the CAP theorem in one scene.
+const off7 = (NARR.words('s06').duration - NARR.at('s06', 'spinner.') + 0.3 + NARR.words('s07').duration) * 300;
+const fk = SC.fork(SC.before(['rep', 'p1', 'p2', 'reader']));
+const G1 = F.group(-1, 0.3, 0.01);
+const o1 = SC.opt1({ head: -5, refuse: -5, wait: -5, q1: -5, q2: -5, error: -5, spin: -5 }, G1);
+const G2 = F.group();
+SC.opt2({ head: -5, doc: -5, old: -5, tick: -5, stale: -5, clock: -5, ring: -5 }, G2);
+const dimAt = A('And') - 0.1;
+const G3 = F.group(dimAt, 0.12, 0.8);
+const gR = SC.glow(190, 380, 220, 210, G3.g, 14);
+SC.dashArrow(410, 490, 880, 490, A('There') - 0.1, 0.8, G3.o({ w: 5, head: 18 }));
+DRAW.cross(905, 490, 26, A('option.') - 0.2, G3.o({ color: 'var(--accent)', w: 8 }));
+SC.doc(62, 398, A('change') - 0.3, G3.o({ fresh: true, dw: 46, dh: 60 }));
+DRAW.cross(134, 448, 14, A('never') - 0.1, G3.o({ w: 6 }));
+// the CAP theorem
+const tc = A('CAP') - 0.3;
+WB.fill(540, 352, 840, 150, A('whole') - 0.1, 0.6, 'var(--tint)', { opacity: 0.25 });
+WB.text('the CAP theorem', 960, 368, tc, { align: 'center', size: 100, cps: 18 });
+WB.line(640, 500, 1280, 500, A('theorem,') + 0.5, 0.5, { w: 8, color: 'var(--accent)' });
+WB.rect(84, 84, 1752, 790, A('one') - 0.1, 1.2, { w: 5, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-27 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(640, 130, 700, 720, A('third'), { opacity: 0.15 });   // no third option: the two option panels
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const d = 1 - 0.88 * prog(t, dimAt, 0.8, 'inOutCubic');
+  fk.op(['rep', 'p2', 'reader'], d); fk.op('p1', 0.3 * d); G1.g.style.opacity = 0.3 * d; G1.els.forEach((e) => (e.style.opacity = 0.3 * d));
+  G2.g.style.opacity = d; G2.els.forEach((e) => (e.style.opacity = d));
+  o1.spin.setAttribute('transform', `rotate(${(t * 300 + off7).toFixed(1)} 1250 290)`);
+  gR.style.opacity = 0.22 * life(t, A('Replica') - 0.2, A('received.') + 0.6, 0.4, 0.4);
+}});
+</script></body></html>

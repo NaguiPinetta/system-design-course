@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: choreography's solution. Nobody is in charge: the five parts sit on an event bus; each listens
+// (arrow up) and publishes (arrow down). "fetched" travels from fetch to clean, "cleaned" from clean to chunk, and so on.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = 'var(--muted)', LN = L3.LN, BY = 230, BH = 120, BUS = L4.BUS;
+S10.strip(0.1, 1, { hiAt: 0.5 });
+const F = SC.fader();
+// the five parts (drawn at once at the start: the line is known from s04)
+const BX = WB.group(), glows = [];
+LN.names.forEach((nm, i) => { WB.rect(LN.bx(i), BY, LN.bw, BH, 0.3 + i * 0.12, 0.4, { w: 7, parent: BX }); glows.push(SC.glow(LN.bx(i) + 4, BY + 4, LN.bw - 8, BH - 8, BX));
+  WB.text(nm, LN.cx(i), BY + 30, 0.5 + i * 0.12, { align: 'center', size: 48, dur: 0.25 }); });
+// nobody in charge: a dashed controller box, crossed, that fades
+const NB = F.group(A('Each') - 0.2);
+SC.dashRect(760, 420, 400, 110, A("nobody's") - 0.4, 0.6, NB.o({ w: 4, color: mu }));
+NB.text('in charge?', 960, 444, A("nobody's"), { align: 'center', size: 44, color: mu });
+DRAW.cross(960, 475, 70, A('charge') + 0.1, NB.o({ w: 8, color: 'var(--accent)' }));
+// the event bus
+const busL = L4.bus(A('listens') - 0.3, { label: 'events', lx: 110 });
+// each part listens (up) and publishes (down)
+const ls = A('listens'), pb = A('publishes');
+LN.names.forEach((_, i) => { WB.arrow(LN.cx(i) - 50, BUS.y - 8, LN.cx(i) - 50, BY + BH + 12, A('events') - 0.2 + i * 0.12, 0.3, { w: 5, head: 16 });
+  WB.arrow(LN.cx(i) + 50, BY + BH + 12, LN.cx(i) + 50, BUS.y - 8, pb - 0.1 + i * 0.12, 0.3, { w: 5, head: 16 }); });
+// events as tickets
+const TG = WB.group();
+const EV = [['fetched', A('fetched') - 0.6], ['cleaned', A('cleaned') - 0.6], ['chunked', A('so on') - 0.1], ['embedded', A('down') + 0.3]];
+const TK = EV.map(([s]) => L3.tag(TG, s, { size: 36, h: 64 }));
+const wk = A('work');
+// the quotes, written under the bus
+WB.text('“document fetched”', 470, 720, A('fetched') - 0.3, { align: 'center', size: 44, color: mu });
+WB.text('“document cleaned”', 1010, 790, A('cleaned') - 0.3, { align: 'center', size: 44, color: mu });
+MARK.T = T; const MK = WB.group();
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); busL && (busL.style.opacity = 1);
+  // a ticket i: rises from part i to the bus, slides along, rises into part i+1
+  EV.forEach(([s, t0], i) => { const g = TK[i], k = 0.55 * (i < 2 ? 1 : 0.7), x0 = LN.cx(i) + 50, x1 = LN.cx(i + 1) - 50, by = BUS.y + BUS.h / 2;
+    SC.track(g, [[t0 - 0.01, x0, BY + BH + 36, 0], [t0 + 0.2, x0, BY + BH + 50, 1], [t0 + 2 * k, x0, by, 1], [t0 + 4 * k, x1, by, 1], [t0 + 6 * k, x1, BY + BH + 50, 1], [t0 + 6 * k + 0.3, x1, BY + BH + 36, 0]], t); });
+  // work: each part glows when it does its work (all at "does its work"; then when its event arrives)
+  glows.forEach((gl, i) => { let v = 0.4 * Math.sin(Math.PI * prog(t, wk - 0.4 + i * 0.1, 1.0, 'linear'));
+    const arr = i > 0 ? EV[i - 1][1] + 6 * 0.55 * (i - 1 < 2 ? 1 : 0.7) : A('fetcher');
+    v += 0.4 * Math.sin(Math.PI * prog(t, arr - 0.2, 1.2, 'linear')); gl.style.opacity = v; });
+}});
+</script></body></html>

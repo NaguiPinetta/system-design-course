@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s16: admin and reporting screens. If they pull together many related things (sources, documents, chunks,
+// processing history), GraphQL can be convenient; with only a few screens, REST is simpler. Starts from s15's map.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = S.mu, F = S.fader();
+const pu = A('pull');
+// ---- s15's map, redrawn, then cleared
+const M = F.group(pu - 0.9);
+M.text('our pipeline: a starting point', 960, 40, 0, { align: 'center', size: 60, dur: 0.3 });
+M.text('to discuss, not to adopt', 960, 120, 0.05, { align: 'center', size: 40, color: mu, dur: 0.2 });
+M.text('?', 1840, 120, 0.1, { size: 80, dur: 0.1, align: 'center' });
+S.pipeFull(0, M, { dir: false, queue: true }); S.pipeTags(['ask', 'idx', 'emb'], 0.3, M);
+M.text('product ?', 1700, 286, 0.3, { size: 38, cls: 'accent', dur: 0.15 });
+M.text('product ?', 1605, 540, 0.35, { align: 'center', size: 38, cls: 'accent', dur: 0.15 });
+S.tag('Module 7', 640, 840, 0.35, M, { size: 38, fill: 0.3, dur: 0.15 });
+const X = F.group(0.9);
+X.text('document path', 650, 600, 0.1, { align: 'center', size: 42, dur: 0.15 });
+X.text('direct calls', 660, 466, 0.1, { align: 'center', size: 38, color: mu, dur: 0.15 });
+WB.arrow(570, 545, 750, 545, 0.1, 0.15, X.o({ w: 5, head: 16, color: mu })); DRAW.cross(660, 545, 22, 0.15, X.o({ w: 7 }));
+WB.seed(153); DRAW.doc(300, 530, 56, 70, 0.1, X.o({ w: 5, lines: 2 })); X.text('changed', 225, 548, 0.1, { size: 36, color: mu, align: 'center', dur: 0.1 });
+const band = S.glow(150, 596, 1090, 210, X.g); band.style.opacity = 0.18;
+S.gear(990, 604, 22, 0.1, X.o({ w: 5 }));
+// the admin screens light up
+const ad = A('admin');
+const ga = S.glow(1474, 624, 292, 162, M.g);
+// ---- the admin screens up close
+const B = F.group();
+B.text('admin & reporting', 960, 50, pu - 0.4, { align: 'center', size: 60 });
+WB.line(740, 140, 1180, 140, pu + 0.3, 0.4, B.o({ w: 5, color: mu }));
+const sc = pu - 0.3;
+const ar = S.win(90, 220, 540, 380, sc, B.o({ w: 7 }));
+[0, 1, 2, 3].forEach((k) => WB.rect(ar.x + 40 + k * 90, ar.y + ar.h - 30 - (k + 1) * 45, 56, (k + 1) * 45, sc + 0.5 + k * 0.1, 0.25, B.o({ w: 5 })));
+[0, 1, 2].forEach((k) => WB.line(ar.x + 420, ar.y + 40 + k * 50, ar.x + 500, ar.y + 40 + k * 50, sc + 0.8 + k * 0.1, 0.2, B.o({ w: 4, color: mu })));
+// many related things
+const rt = A('related');
+S.dashRect(900, 190, 900, 520, rt - 0.4, 0.9, B.o({ w: 4, color: mu, dash: 18, gap: 12 }));
+const so = A('sources,'), dc = A('documents,'), ch = A('chunks'), hi = A('processing');
+WB.seed(170); DRAW.docs(950, 250, 90, 110, 3, so - 0.3, B.o({ w: 5 }));
+B.text('sources', 1025, 390, so, { align: 'center', size: 40 });
+WB.seed(171); DRAW.doc(1230, 240, 100, 125, dc - 0.3, B.o({ w: 5 }));
+B.text('documents', 1280, 390, dc, { align: 'center', size: 40 });
+WB.arrow(1100, 300, 1216, 300, dc - 0.1, 0.25, B.o({ w: 4, head: 14, color: mu }));
+[0, 1, 2, 3, 4, 5].forEach((k) => WB.rect(1510 + (k % 3) * 70, 250 + Math.floor(k / 3) * 70, 52, 52, ch - 0.3 + k * 0.06, 0.15, B.o({ w: 4 })));
+B.text('chunks', 1615, 390, ch, { align: 'center', size: 40 });
+WB.arrow(1344, 300, 1496, 300, ch - 0.1, 0.25, B.o({ w: 4, head: 14, color: mu }));
+DRAW.clock(1280, 560, 50, hi - 0.3, B.o({ w: 5 }));
+[0, 1, 2].forEach((k) => WB.line(1360, 530 + k * 30, 1540 - k * 30, 530 + k * 30, hi + 0.1 + k * 0.1, 0.15, B.o({ w: 4, color: mu })));
+B.text('processing history', 1420, 630, A('history,') - 0.1, { align: 'center', size: 40 });
+WB.arrow(1280, 442, 1280, 502, hi, 0.2, B.o({ w: 4, head: 14, color: mu }));
+// GraphQL: one query pulls them together
+const gq = A('GraphQL');
+WB.arrow(640, 410, 890, 410, gq - 0.3, 0.35, B.o({ w: 6, head: 20 }));
+S.tag('GraphQL', 765, 340, gq - 0.1, B, { size: 36, cls: 'accent' });
+B.text('convenient', 765, 440, A('convenient.') - 0.1, { align: 'center', size: 40, color: mu });
+// only a few screens: REST is simpler
+const fw = A('few');
+S.win(120, 730, 170, 110, fw - 0.4, B.o({ w: 5 })); S.win(320, 730, 170, 110, fw - 0.2, B.o({ w: 5 }));
+B.text('a few screens', 305, 650, fw - 0.1, { align: 'center', size: 40, color: mu });
+const re = A('REST');
+WB.arrow(510, 785, 640, 785, re - 0.3, 0.3, B.o({ w: 5, head: 16 }));
+S.tag('REST', 720, 785, re - 0.1, B, { size: 40 });
+B.text('simpler', 830, 756, A('simpler.') - 0.1, { size: 46, cls: 'accent' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  ga.style.opacity = 0.4 * prog(t, ad - 0.1, 0.4);
+}});
+</script></body></html>

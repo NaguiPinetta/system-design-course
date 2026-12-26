@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: row key = page title; rows hold many and different columns (hence "wide-column"); rows sorted by
+// key and spread over machines in ranges of keys; grow by adding machines.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu;
+const TX = 170, KW = 260, CW = 100, RH = 72, RY = (i) => 200 + i * 92;
+const KEYS = ['Abe', 'Alice', 'Ana', 'Bea', 'Carl', 'Dan'], N = [3, 5, 2, 4, 1, 3];
+KEYS.forEach((k, i) => SC.wrow(TX, RY(i), k, N[i], 0.4 + i * 0.25, { kw: KW, cw: CW, h: RH, w: 5, size: 40, cellsAt: 0.6 + i * 0.25 }));
+// row key = page title
+const rk = A('row', 4);
+WB.text('row key', TX + KW / 2, 60, rk - 0.1, { align: 'center', size: 48 });
+const gk = SC.glow(TX + 4, RY(0) + 4, KW - 8, RY(5) + RH - RY(0) - 8, WB.group());
+WB.text('= page title', TX + KW / 2, 118, A('page') - 0.2, { align: 'center', size: 38, color: mu });
+// many columns; different rows, different columns
+const cx0 = TX + KW + 10, cx1 = cx0 + 5 * (CW + 10) - 10;
+const co = A('columns,', 0);
+SC.brace(cx0, cx1, 176, co - 0.4, { w: 5 });
+WB.text('columns', (cx0 + cx1) / 2, 96, co - 0.2, { align: 'center', size: 48 });
+const g1 = SC.glow(cx0, RY(1) - 4, 5 * (CW + 10), RH + 8, WB.group()), g4 = SC.glow(cx0, RY(4) - 4, CW + 10, RH + 8, WB.group());
+const df = A('different', 22);
+// the name: wide
+const nm = A('name');
+WB.arrow(cx0, 760, cx1, 760, nm - 0.3, 0.5, { w: 6, head: 20 }); WB.arrow(cx1, 760, cx0, 760, nm - 0.3, 0.5, { w: 6, head: 20 });
+WB.text('wide-column', (cx0 + cx1) / 2, 780, nm + 0.1, { align: 'center', size: 52, cls: 'accent' });
+// sorted by key
+const so = A('sorted');
+WB.arrow(110, RY(0), 110, RY(5) + RH, so - 0.4, 0.7, { w: 6, head: 20 });
+WB.text('sorted', 140, 780, so, { align: 'center', size: 46, color: mu });
+// spread over machines in ranges of keys
+const SX = 1340, SW = 230, SH = 100, SY = [150, 330, 510, 690];
+const sp = A('spread');
+const groups = [[0, 2], [3, 4], [5, 5]], LAB = ['A', 'B – C', 'D – Z'];
+groups.forEach(([a, b], k) => {
+  const y1 = RY(a), y2 = RY(b) + RH, m = (y1 + y2) / 2, t0 = sp + k * 0.5;
+  if (a !== b) SC.vbrace(1010, y1, y2, A('ranges') - 0.3 + k * 0.25, { w: 5, d: 14 });
+  WB.arrow(1036, m, SX - 12, SY[k] + SH / 2, t0 + 0.3, 0.35, { w: 5, head: 18 });
+  DRAW.server(SX, SY[k], SW, SH, t0 - 0.1, { w: 6 });
+  WB.text(LAB[k], SX + SW + 30, SY[k] + SH / 2 - 30, A('ranges') + k * 0.3, { size: 48 });
+});
+// grow by adding machines
+const ad = A('adding');
+WB.arrow(1820, 160, 1820, 800, A('grow') - 0.2, 0.6, { w: 6, head: 22, color: mu });
+DRAW.server(SX, SY[3], SW, SH, ad - 0.2, { w: 6, color: 'var(--accent)' });
+WB.text('added', SX + SW + 30, SY[3] + SH / 2 - 30, ad + 0.3, { size: 46 });
+const gn = SC.glow(SX - 10, SY[3] - 10, SW + 20, SH + 20, WB.group());
+MG.scene({ duration: T, render(t) { WB.render(t);
+  gk.style.opacity = 0.3 * prog(t, rk + 0.1, 0.4);
+  g1.style.opacity = 0.3 * prog(t, df - 0.6, 0.4) * (1 - prog(t, nm + 0.8, 0.5));
+  g4.style.opacity = 0.3 * prog(t, df + 0.2, 0.4) * (1 - prog(t, nm + 0.8, 0.5));
+  gn.style.opacity = 0.3 * prog(t, A('machines.', 50) + 0.3, 0.5);
+}});
+</script></body></html>

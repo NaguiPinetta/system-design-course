@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03 (continues s02's board): two questions for every background job: what starts it (left arrow, "?")
+// and how its result gets back (right arrow, "?").
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, SC.from('s03', f));
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s03').duration, mu = SC.mu, F = SC.fader(), B = SC.JB;
+MARK.T = T; const MK = WB.group();
+const BG = F.group();
+// s02's end state, redrawn in the first half second
+const J = SC.jobBoard({ box: 0, trig: 0, res: 0, person: 0 }, { parent: BG.g, d: 0.05 }); J.els.forEach((e) => BG.k(e));
+const OLD = F.group(0.6, 0, 0.6);
+OLD.k(DRAW.title('background job', 0, { y: 60, size: 64, cps: 400 }));
+SC.tick(1060, 300, 0, OLD.o({ w: 8 }));
+OLD.text('later', 1140, 270, 0, { size: 44, color: mu, dur: 0.05 });
+SC.person(1270, 830, 0, OLD.o({ s: 0.8 }));
+SC.cross(1270, 750, 70, 0, OLD.o({ w: 8, color: 'var(--accent)' }));
+// the new heading
+const tq = A('two');
+DRAW.title('two questions', tq - 0.2, { y: 60, size: 64 });
+// what starts it?
+const ws = A('What');
+WB.text('?', 580, 300, ws - 0.2, { align: 'center', size: 110, cls: 'accent' });
+WB.text('what starts it?', 580, 520, ws, { align: 'center', size: 46 });
+// how does its result get back?
+const hw = A('how');
+WB.text('?', 1340, 300, hw - 0.2, { align: 'center', size: 110, cls: 'accent' });
+WB.text('how does it get back?', 1360, 520, hw, { align: 'center', size: 46 });
+// "every background job": the job box tints
+MARK.hl(B.bx - 160, B.by - 125, 320, 250, A('every') - 0.1, { hold: 0.9, parent: MK });
+MARK.hl(B.a1[0] - 20, B.by - 70, 480, 140, A('starts') - 0.1, { hold: 0.9, parent: MK });
+MARK.hl(B.a2[0] - 20, B.by - 70, 480, 140, A('back?') - 0.1, { hold: 1.2, parent: MK });
+const sDot = SC.dot(BG.g, 14), rDot = SC.dot(BG.g, 14);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  J.spin(t * 70);
+  const p1 = ((t - ws) / 1.6) % 1, p2 = ((t - hw) / 1.6) % 1;
+  if (t > ws) SC.placeDot(sDot, B.a1[0] + (B.a1[1] - 40 - B.a1[0]) * p1, B.by, Math.min(1, (1 - p1) * 6)); else sDot.style.opacity = 0;
+  if (t > hw) SC.placeDot(rDot, B.a2[0] + 20 + (B.a2[1] - 60 - B.a2[0]) * p2, B.by, Math.min(1, (1 - p2) * 6)); else rDot.style.opacity = 0;
+}});
+</script></body></html>

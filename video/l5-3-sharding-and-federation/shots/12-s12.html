@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: a hot key. The shard key is the owning team; one team asks half of all questions, so its shard gets half
+// the traffic while the others sit idle. Adding a shard doesn't help: one key always lands on one shard.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu;
+SC.warn(760, 92, 0.75, 0.4, { w: 6 });
+WB.text('the classic trap', 1060, 60, A('classic') - 0.2, { align: 'center', size: 48, color: mu });
+const hk = WB.text('a hot key', 1060, 128, A('hot') - 0.3, { align: 'center', size: 56 });
+// router with the key = team, and the shards (one per team)
+const SX = [260, 600, 940, 1280], X5 = 1620, SY = 560, DW = 200, DH = 130;
+const RX = 810, RYt = 250;
+SC.router(RX, RYt, 300, 100, A('Say') - 0.2, { label: 'router', size: 44 });
+SC.key(1170, 300, 0.7, A('key', 9) - 0.2, { w: 5 });
+WB.text('= owning team', 1270, 272, A('owning') - 0.2, { size: 42 });
+SX.forEach((x, k) => DRAW.db(x, SY, DW, DH, A('shard') - 0.3 + k * 0.2, { w: 7 }));
+SX.forEach((x, k) => WB.arrow(960 + (x - 960) * 0.15, RYt + 108, x + (960 - x) * 0.08, SY - 44, A('team,') - 0.3 + k * 0.12, 0.3, { w: 4, head: 16, color: mu }));
+['team A', 'team B', 'team C', 'team D'].forEach((s, k) => WB.text(s, SX[k], SY + DH + 36, A('team,') + k * 0.15, { align: 'center', size: 40, color: mu }));
+// people asking questions
+SC.person(200, 390, A('one') - 0.3, { s: 0.8 }); SC.person(300, 405, A('one') - 0.05, { s: 0.8 });
+WB.arrow(360, 300, 790, 300, A('asks') - 0.2, 0.4, { w: 5, head: 18 });
+WB.text('questions', 560, 236, A('questions.') - 0.3, { align: 'center', size: 40, color: mu });
+// that team's shard gets half the traffic
+const lvs = [...SX, X5].map((x) => SC.level(x, SY, null, { dw: DW, dh: DH, opacity: 0.45 }));
+const hs = A("team's");
+SC.flame(SX[0], SY - 50, 1.1, A('traffic') - 0.2, { w: 6, color: 'var(--accent)' });
+WB.text('half', SX[0] - 170, SY + 10, A('half', 27) - 0.1, { align: 'center', size: 48 });
+// the others sit idle
+const zz = [1, 2, 3].map((k) => WB.text('z z', SX[k] + 120, SY + 6, A('idle.') - 0.3 + (k - 1) * 0.2, { size: 40, color: mu }));
+// adding more shards doesn't help: a fifth shard, also idle
+const ad = A('adding');
+DRAW.db(X5, SY, DW, DH, A('more') - 0.2, { w: 7 });
+WB.arrow(1080, RYt + 100, X5 - 70, SY - 44, A('more') + 0.2, 0.35, { w: 4, head: 16, color: mu });
+const z5 = WB.text('z z', X5 + 120, SY + 6, A('help,') - 0.2, { size: 40, color: mu });
+DRAW.cross(X5, SY + DH / 2 + 10, 50, A("doesn't") + 0.1, { w: 9, color: 'var(--accent)' });
+// one key always lands on one shard
+const ok = A('lands');
+WB.arrow(RX + 20, RYt + 100, SX[0] + 60, SY - 44, A('one', 42) - 0.2, 0.4, { w: 9, head: 26 });
+WB.text('one key, one shard', 1500, 770 + 20, A('shard.', 48) - 0.3, { align: 'center', size: 44 });
+const qd = [...Array(8)].map(() => SC.dot(null, 11));
+const hot = SC.glow(SX[0] - 106, SY - 36, 212, DH + 74, WB.group(), 10);
+// highlights on what the voice names (keep the frame moving)
+MARK.T = T;
+MARK.hl(SX[0] - 110, SY - 60, 220, 260, A('traffic') - 0.05, { hold: 0.6 });
+MARK.hl(SX[1] - 110, SY - 60, SX[3] - SX[1] + 220, 260, A('idle.') - 0.2, { hold: 0.8, opacity: 0.25 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // questions: every other one goes to team A's shard
+  const q0 = A('asks');
+  qd.forEach((d, i) => { const u = (t - q0) / 1.6 + i / 8, c = Math.floor(u), p = u - c, k = i % 2 === 0 ? 0 : 1 + ((c + i) % 3);
+    let x, y; if (p < 0.45) { x = 360 + (790 - 360) * (p / 0.45); y = 300; } else if (p < 0.55) { x = -99; y = 0; }
+    else { const f = (p - 0.55) / 0.45; x = 960 + (SX[k] - 960) * f; y = RYt + 110 + (SY - 30 - RYt - 110) * f; }
+    d.setAttribute('cx', x.toFixed(1)); d.setAttribute('cy', y.toFixed(1)); d.style.opacity = t > q0 && x > 0 && t < T ? 1 : 0; });
+  lvs.forEach((r, k) => { r.style.opacity = 0.45 * prog(t, A('shard') + k * 0.2, 0.4) * (k === 4 ? prog(t, A('more'), 0.4) : 1);
+    SC.lvl(r, k === 0 ? 0.1 + 0.8 * prog(t, hs - 0.2, 1.4) : 0.12); });
+  hot.style.opacity = 0.3 * prog(t, A('traffic') - 0.2, 0.5);
+  [...zz, z5].forEach((z, k) => (z.style.marginTop = (-12 * Math.sin((t - k) * 2)).toFixed(1) + 'px'));
+}});
+</script></body></html>

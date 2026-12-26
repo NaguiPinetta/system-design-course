@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: the ambassador's problem. Three callers each call the model provider directly, and each carries the same
+// care on its arrow: the secret key, a retry, a give-up timer, a limit. Repeated, inconsistent, and the key in every program.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(1010);
+const T = NARR.words('s10').duration, mu = S11.mu, ac = 'var(--accent)';
+S10.strip(0.1, 0, { hiAt: A('problem:') });
+const RY = [300, 510, 720], cl = A('calls');
+RY.forEach((y, i) => { DRAW.box(140, y - 55, 300, 110, 'caller', cl - 0.3 + i * 0.2, { w: 6 });
+  WB.arrow(460, y, 1380, 500 + (i - 1) * 60, A('outside') + i * 0.15, 0.5, { w: 5, head: 18 }); });
+const mp = A('model');
+S11.provider(1610, 490, mp - 0.3, { r: 3, size: 46 });
+// the care, repeated on every arrow
+const ROW = RY.map(() => WB.group());
+const iy = (i, x) => RY[i] + ((500 + (i - 1) * 60) - RY[i]) * (x - 460) / 920 - 62;
+const ky = A('key.'), rt = A('retry'), su = A('Give'), lm = A('limit.');
+RY.forEach((y, i) => {
+  S11.key(520, iy(i, 560), 1, ky - 0.3 + i * 0.15, { w: 6, parent: ROW[i] });
+  SC.again(780, iy(i, 780), 26, rt - 0.2 + i * 0.15, { w: 6, parent: ROW[i] });
+  S11.stopwatch(960, iy(i, 960) + 4, 28, su - 0.2 + i * 0.15, { w: 6, parent: ROW[i] });
+  DRAW.gauge(1140, iy(i, 1140) + 22, 34, lm - 0.5 + i * 0.15, { w: 6, parent: ROW[i] });
+});
+WB.text('too many requests', 1610, 250, A('too many') - 0.1, { align: 'center', size: 44, color: mu });
+WB.line(1610, 310, 1610, 360, A('requests.'), 0.2, { w: 5, color: mu });
+S10.limitTag(1610, 668, 'limit', lm - 0.3, { hang: false, size: 40 });
+// inconsistent: the rows wobble out of step; the key ends up in every program (accent rings)
+const ic = A('inconsistent,');
+RY.forEach((y, i) => WB.circle(552, iy(i, 560), 64, A('every program') - 0.2 + i * 0.2, 0.4, { ry: 40, w: 6, color: ac, amp: 3 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(130, 220, 1080, 580, A('Done') - 0.1, { hold: 0.6, opacity: 0.12, parent: MK });
+RY.forEach((y, i) => MARK.hl(130, y - 75, 1080, 150, A('repeated,') - 0.1 + i * 0.2, { hold: 0.3, opacity: 0.32, parent: MK }));
+MARK.hl(460, 200, 240, 560, A('ends') - 0.1, { hold: 0.6, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const w = prog(t, ic - 0.1, 0.4) - prog(t, ic + 1.0, 0.4);
+  ROW.forEach((g, i) => g.setAttribute('transform', `translate(${(w * [-14, 10, -4][i]).toFixed(1)} ${(w * [6, -8, 10][i]).toFixed(1)})`));
+}});
+</script></body></html>

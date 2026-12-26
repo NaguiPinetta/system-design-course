@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = S.mu, F = S.fader();
+// Scene s15: checklist row 4: what do the health checks test (a heart by each copy, a magnifier), and how long does
+// a dead copy keep getting traffic (a stopwatch; requests still flowing to the crossed copy)?
+const { G } = S.ckFrame(F, 3, { labelAt: A('health') - 0.4, hiAt: 0.3, tickAt: A('traffic?') + 0.7 });
+// the balancer and three copies
+S.srv(1030, 360, 0.3, { sw: 170, sh: 110, w: 6, parent: G.g });
+G.text('balancer', 1030, 480, 0.6, { align: 'center', size: 40, color: mu });
+const CY = [190, 415, 640];
+CY.forEach((y, k) => { S.srv(1560, y - 45, 0.4 + k * 0.15, { sw: 150, sh: 90, w: 5, parent: G.g });
+  WB.arrow(1130, 415, 1470, y, 0.7 + k * 0.15, 0.35, G.o({ w: 5, head: 16 })); });
+// health checks: a heart by each copy
+const heart = (cx, cy, s) => `M${cx} ${cy + 26 * s} C${cx - 40 * s} ${cy - 2 * s} ${cx - 34 * s} ${cy - 34 * s} ${cx - 14 * s} ${cy - 30 * s} C${cx - 6 * s} ${cy - 28 * s} ${cx} ${cy - 20 * s} ${cx} ${cy - 14 * s} C${cx} ${cy - 20 * s} ${cx + 6 * s} ${cy - 28 * s} ${cx + 14 * s} ${cy - 30 * s} C${cx + 34 * s} ${cy - 34 * s} ${cx + 40 * s} ${cy - 2 * s} ${cx} ${cy + 26 * s}`;
+const hc = A('health') - 0.2, H = [];
+CY.forEach((y, k) => { const g = WB.group(); G.g.appendChild(g); WB.path(heart(0, 0, 1), hc + k * 0.2, 0.4, { w: 5, parent: g }); H.push(g); });
+// what do they test?
+S.magnifier(1760, 300, 36, A('test,') - 0.3, G.o({ w: 6 }));
+G.text('?', 1820, 190, A('test,'), { size: 64, color: mu, dur: 0.15 });
+// how long does a dead copy keep getting traffic?
+const hl = A('how') - 0.2;
+S.stopwatch(1100, 700, 56, hl, G.o({ w: 6 }));
+G.text('how long?', 1240, 680, A('long') - 0.1, { size: 48 });
+const dd = A('dead') - 0.2;
+DRAW.cross(1560, 640, 60, dd, G.o({ w: 10 }));
+// requests still flowing to the dead copy
+const tr = A('getting') - 0.3, dots = [];
+for (let k = 0; k < 8; k++) { const c = document.createElementNS(S.NS, 'circle'); c.setAttribute('r', 11); c.setAttribute('fill', 'var(--accent)'); c.style.opacity = 0; G.g.appendChild(c); dots.push([c, tr + k * 0.4]); }
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  H.forEach((g, k) => { const beat = t > hc + 0.5 ? 1 + 0.15 * Math.max(0, Math.sin((t - hc) * 6 + k)) : 1;
+    const alive = k === 2 ? 1 - 0.7 * prog(t, dd, 0.4) : 1, b = k === 2 && t > dd ? 1 : beat;
+    g.setAttribute('transform', `translate(1690 ${CY[k]}) scale(${b.toFixed(3)})`); g.style.opacity = alive; });
+  dots.forEach(([c, t0]) => { const p = prog(t, t0, 1.0, 'linear'); c.style.opacity = p > 0 && p < 1 ? 1 : 0;
+    c.setAttribute('cx', (1140 + (1470 - 1140) * p).toFixed(1)); c.setAttribute('cy', (415 + (640 - 415) * p).toFixed(1)); });
+}});
+</script></body></html>

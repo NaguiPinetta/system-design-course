@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: consistent hashing. A ring; each shard sits at many points (a shape per shard, legend on the right);
+// each key goes to the next shard point after it (clockwise). A new shard takes over only the stretches just before
+// its own points: about one record in five moves, the new shard's fair share.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+SC.title(null, 'consistent hashing', 0.3, { size: 60, y: 46 });
+const CX = 700, CY = 480, R = 290, rad = (a) => (a * Math.PI) / 180, P = (a, r = R) => [CX + r * Math.sin(rad(a)), CY - r * Math.cos(rad(a))];
+// shard markers: square, triangle, dot, diamond; the new shard: a star
+function mark(s, x, y, z, parent) {
+  const el = document.createElementNS(NS, 'path'), k = z;
+  const d = [`M${x - k} ${y - k}h${2 * k}v${2 * k}h${-2 * k}Z`, `M${x} ${y - 1.2 * k}L${x + 1.1 * k} ${y + 0.9 * k}L${x - 1.1 * k} ${y + 0.9 * k}Z`,
+    `M${x - k} ${y}a${k} ${k} 0 1 0 ${2 * k} 0a${k} ${k} 0 1 0 ${-2 * k} 0`, `M${x} ${y - 1.3 * k}L${x + 1.2 * k} ${y}L${x} ${y + 1.3 * k}L${x - 1.2 * k} ${y}Z`,
+    'M' + [...Array(10)].map((_, i) => { const a = rad(i * 36), r = i % 2 ? 0.5 * k : 1.35 * k; return `${(x + r * Math.sin(a)).toFixed(1)} ${(y - r * Math.cos(a)).toFixed(1)}`; }).join('L') + 'Z'][s];
+  el.setAttribute('d', d); el.setAttribute('fill', 'var(--ink)'); el.style.opacity = 0; (parent || WB.group()).appendChild(el); return el;
+}
+// the ring
+WB.circle(CX, CY, R, A('ring.') - 0.4, 0.9, { w: 6, amp: 1.5, turns: 1.0 });
+WB.arrow(CX + 60, CY - R - 36, CX + 110, CY - R - 30, A('ring.') + 0.5, 0.25, { w: 4, head: 14, color: mu });
+// each shard at many points around it
+const ANG = [8, 38, 70, 98, 128, 160, 190, 222, 250, 282, 310, 340], OWN = [0, 1, 2, 3, 0, 2, 1, 3, 2, 0, 3, 1];
+const pts = ANG.map((a, i) => { const [x, y] = P(a); return { a, s: OWN[i], el: mark(OWN[i], x, y, 16) }; });
+// legend: four shards (db + their marker), then the new one
+const LX = 1360, LY = [190, 330, 470, 610], NY = 750;
+const lv = [...LY, NY].map((y) => SC.level(LX, y, null, { dw: 150, dh: 70, opacity: 0.4 }));
+LY.forEach((y, k) => DRAW.db(LX, y, 150, 70, A('Each') - 0.3 + k * 0.2, { w: 6 }));
+const lm = LY.map((y, k) => mark(k, LX + 140, y + 36, 18));
+// keys on the ring; each goes to the next shard point after it
+const KA = [24, 52, 84, 112, 145, 176, 205, 236, 266, 296, 325, 352];
+const ks = KA.map((a) => { const [x, y] = P(a), d = document.createElementNS(NS, 'circle'); d.setAttribute('cx', x); d.setAttribute('cy', y); d.setAttribute('r', 11);
+  d.setAttribute('fill', 'var(--ground)'); d.setAttribute('stroke', 'var(--ink)'); d.setAttribute('stroke-width', 5); d.style.opacity = 0; WB.group().appendChild(d); return d; });
+const arc = (a0, a1, r, t0, dur, o) => WB.path(WB.roughD([...Array(9)].map((_, i) => P(a0 + (a1 - a0) * i / 8, r)), 0.6), t0, dur, o);
+const nx = A('next');
+[[24, 38], [145, 160], [266, 282]].forEach(([a0, a1], k) => { arc(a0 + 2, a1 - 3, R + 40, nx - 0.2 + k * 0.5, 0.4, { w: 7 });
+  const [x, y] = P(a1 - 3, R + 40), [x0, y0] = P(a1 - 8, R + 40); WB.arrow(x0, y0, x, y, nx + 0.2 + k * 0.5, 0.1, { w: 7, head: 18 }); });
+// a new shard: its points, and the stretches just before them
+const nw = A('new');
+DRAW.db(LX, NY, 150, 70, nw - 0.2, { w: 7 });
+const nm = mark(4, LX + 140, NY + 36, 18);
+WB.text('new', LX + 230, NY + 6, nw + 0.2, { size: 42 });
+const NA = [60, 200, 318];
+const np = NA.map((a) => { const [x, y] = P(a); return mark(4, x, y, 18); });
+const st = A('stretches');
+NA.forEach((a, k) => { const prev = Math.max(...ANG.filter((b) => b < a)); arc(prev + 2, a - 2, R, st - 0.3 + k * 0.35, 0.4, { w: 14, color: 'var(--accent)' }); });
+const MOVED = [1, 6, 10];   // keys at 52, 205, 325: just before the new points
+// about one record in five; the fair share
+WB.text('about one in five move', CX, 810, A('one') - 0.2, { align: 'center', size: 44 });
+WB.text('fair share', LX + 230, NY + 60, A('fair') - 0.2, { size: 42, color: mu });
+// highlights on what the voice names (keep the frame moving)
+MARK.T = T;
+NA.forEach((a, k) => { const [x, y] = P(a); MARK.hl(x - 100, y - 100, 200, 200, A('stretches') - 0.05 + k * 0.6, { hold: k === 2 ? 0.5 : 0.3 }); });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const e0 = A('many') - 0.2;
+  pts.forEach((p, i) => (p.el.style.opacity = prog(t, e0 + i * 0.12, 0.15)));
+  lm.forEach((m, k) => (m.style.opacity = prog(t, e0 + k * 0.12, 0.15)));
+  ks.forEach((d, i) => { d.style.opacity = prog(t, A('key') - 0.2 + i * 0.06, 0.15);
+    const mv = MOVED.includes(i) && t > A('own') - 0.1;
+    d.setAttribute('stroke', mv ? 'var(--accent)' : 'var(--ink)'); d.setAttribute('fill', mv ? 'var(--accent)' : 'var(--ground)'); });
+  np.forEach((m, k) => (m.style.opacity = prog(t, nw + 0.4 + k * 0.25, 0.15)));
+  nm.style.opacity = prog(t, nw + 0.2, 0.15);
+  lv.forEach((r, k) => { r.style.opacity = 0.4 * prog(t, k < 4 ? A('Each') + k * 0.2 : nw, 0.3);
+    SC.lvl(r, k < 4 ? 0.62 - 0.12 * prog(t, A('share.') - 1.2, 0.8) : 0.5 * prog(t, A('share.') - 1.2, 0.8)); });
+}});
+</script></body></html>

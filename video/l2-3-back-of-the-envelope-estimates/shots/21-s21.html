@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s21: next: response times with a long tail; the average hides it; measure percentiles instead.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = SC.mu;
+WB.text('next', 960, 40, A('Next,') - 0.4, { align: 'center', size: 64, color: mu });
+// response times: many fast, a long slow tail
+const BASE = 760, X0 = 260, BWD = 70;
+const H = [120, 300, 380, 300, 200, 130, 80, 50, 40, 30, 30, 20, 20, 16, 14, 30, 24];
+const h0 = A('latency') - 0.6;
+WB.line(X0 - 20, BASE, X0 + H.length * BWD + 20, BASE, h0 - 0.3, 0.5, { w: 5 });
+H.forEach((h, k) => { WB.rect(X0 + k * BWD, BASE - h, BWD - 10, h, h0 + k * 0.06, 0.25, { w: 5 });
+  WB.fill(X0 + k * BWD + 3, BASE - h + 3, BWD - 16, h - 6, h0 + 0.2 + k * 0.06, 0.3, 'var(--tint)', { opacity: k > 10 ? 0.4 : 0.15 }); });
+WB.text('fast', X0 + 100, BASE + 16, h0 + 0.4, { align: 'center', size: 42, color: mu });
+WB.text('slow', X0 + H.length * BWD - 60, BASE + 16, h0 + 1.0, { align: 'center', size: 42, color: mu });
+WB.text('latency', X0 + H.length * BWD / 2, BASE + 16, A('latency'), { align: 'center', size: 42, color: mu });
+// the average: one line that hides the tail
+const av = A('average') - 0.2, AX = X0 + 4.2 * BWD;
+for (let k = 0; k < 14; k++) WB.line(AX, 230 + k * 36, AX, 252 + k * 36, av + k * 0.025, 0.05, { w: 6 });
+WB.text('average', AX, 170, av + 0.2, { align: 'center', size: 48 });
+WB.text('?', AX + 90, 150, A('lie') - 0.1, { size: 90, dur: 0.15 });
+// the slow tail is what users feel
+WB.circle(X0 + 14 * BWD, BASE - 70, 230, A('lie') + 0.3, 0.6, { ry: 72, w: 6, color: mu, amp: 3 });
+// what to measure instead: percentiles
+const pc = A('percentiles.') - 0.3;
+const P = WB.text('percentiles', 1440, 200, pc, { align: 'center', size: 96, cls: 'accent', cps: 22 });
+WB.text('measure', 1440, 130, A('measure') - 0.1, { align: 'center', size: 48, color: mu });
+// percentile marks along the slow side of the axis
+[9.5, 13, 16].forEach((k, i) => WB.line(X0 + k * BWD, BASE - 30, X0 + k * BWD, BASE + 6, pc + 0.6 + i * 0.15, 0.15, { w: 7, color: 'var(--accent)' }));
+MG.scene({ duration: T, render(t) { WB.render(t); } });
+</script></body></html>

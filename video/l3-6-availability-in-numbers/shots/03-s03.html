@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s03: availability = time it works / total time, written as a percentage, named by counting the nines.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = S.mu;
+DRAW.title('availability', 0.1, { size: 72, y: 40 });
+// the time bar: works (tinted) with a few gaps
+const BX = 160, BW = 1600, BY = 210, BH = 70, sh = A('number,') + 0.3;
+WB.rect(BX, BY, BW, BH, sh - 0.3, 0.8, { w: 6 });
+const gaps = [[0.27, 0.025], [0.61, 0.04], [0.86, 0.02]];
+let x0 = 0; const segs = [];
+gaps.forEach(([a, w]) => { segs.push([x0, a]); x0 = a + w; }); segs.push([x0, 1]);
+const wk = A('works.', 0);
+segs.forEach(([a, b], i) => WB.fill(BX + BW * a + 3, BY + 4, BW * (b - a) - 6, BH - 8, wk - 0.3 + i * 0.2, 0.4, 'var(--tint)', { opacity: 0.45 }));
+gaps.forEach(([a, w], i) => DRAW.cross(BX + BW * (a + w / 2), BY + BH / 2, 14, sh + 0.6 + i * 0.15, { w: 5 }));
+WB.text('works', BX + BW * 0.13, BY + BH + 14, wk, { align: 'center', size: 40, color: mu });
+// the fraction
+const F = S.layer(), fx = 420, tw = A('Time it');
+F.text('time it works', fx, 500, tw - 0.1, { align: 'center', size: 60, cps: 22 });
+WB.line(fx - 260, 590, fx + 260, 590, A('divided') - 0.1, 0.4, F.o({ w: 7 }));
+F.text('total time', fx, 610, A('total') - 0.1, { align: 'center', size: 60, cps: 22 });
+// numerator and denominator echo the bar: a bracket over the whole bar for total time
+WB.line(BX, BY - 16, BX + BW, BY - 16, A('total') + 0.2, 0.6, { w: 4, color: mu });
+const pc = A('percentage,');
+F.text('= ?%', fx + 280, 554, pc - 0.2, { size: 72, cps: 14 });
+// counting the nines
+const cn = A('counting');
+WB.text('count the nines', 1300, 440, cn - 0.2, { align: 'center', size: 52, color: mu });
+WB.line(1100, 510, 1500, 510, cn + 0.4, 0.4, { w: 4, color: mu });
+// digit rows: each character placed by hand so the nines can be marked exactly
+const DX = 58, row = (chars, x, y, t0, size = 84) => chars.split('').map((c, i) => {
+  const w = c === '.' ? 24 : DX; const el = WB.text(c, x, y, t0 + i * 0.12, { size, dur: 0.12 }); x += w; return [el, x - w, w, c]; });
+const r1 = A('Ninety-nine', 30), r2 = A('Ninety-nine', 40);
+const R1 = row('99.9%', 960, 560, r1 - 0.1), R2 = row('99.99%', 960, 720, r2 - 0.1);
+const mark = (R, y, t0) => R.filter((d) => d[3] === '9').forEach(([, x, w], k) => WB.line(x + 6, y, x + w - 10, y, t0 + k * 0.18, 0.15, { w: 6, color: 'var(--accent)' }));
+mark(R1, 660, A('three') - 0.3); mark(R2, 820, A('four') - 0.3);
+WB.text('= three nines', 1340, 570, A('three') - 0.1, { size: 72 });
+WB.text('= four nines', 1340, 730, A('four') - 0.1, { size: 72 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  F.set(1 - 0.5 * prog(t, r1 - 0.6, 0.6, 'inOutCubic'));
+}});
+</script></body></html>

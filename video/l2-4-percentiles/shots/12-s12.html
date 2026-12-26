@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s12: one question in our pipeline goes through five parts (the question path). Say each one is slow for
+// one request in a hundred. The row (S.chain) continues in s13 after a cut, and comes back in s15 and s19.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = S.mu, C = S.CH;
+const q0 = A('question');
+S.chain([A('chat') - 0.2, A('permission') - 0.2, A('vector') - 0.2, A('keyword') - 0.2, A('language') - 0.2], { person: A('single') - 0.4 });
+WB.text('?', 150, 236, q0, { align: 'center', size: 80, dur: 0.2 });
+WB.text('question path', 960, 70, A('pipeline') - 0.2, { align: 'center', size: 60 });
+WB.line(770, 150, 1150, 150, A('pipeline') + 0.4, 0.4, { w: 5, color: mu });
+// five parts
+const f0 = A('Five');
+WB.line(C.x0, 330, C.x0 + 4 * C.dx + C.w, 330, f0 - 0.2, 0.7, { w: 5 });
+WB.line(C.x0, 330, C.x0, 356, f0 - 0.3, 0.1, { w: 5 }); WB.line(C.x0 + 4 * C.dx + C.w, 330, C.x0 + 4 * C.dx + C.w, 356, f0 + 0.5, 0.1, { w: 5 });
+WB.text('5 parts', C.cx(2), 250, A('parts.') - 0.1, { align: 'center', size: 52 });
+// each one slow for one request in a hundred
+const s0 = A('slow');
+const gl = [0, 1, 2, 3, 4].map((k) => S.glow(C.x0 + k * C.dx + 4, C.y + 4, C.w - 8, C.h - 8));
+[0, 1, 2, 3, 4].forEach((k) => WB.text('1 in 100', C.cx(k), C.y + C.h + 26, s0 + 0.2 + k * 0.35, { align: 'center', size: 44, dur: 0.1 }));
+WB.text('slow:', C.x0 - 30, C.y + C.h + 26, s0 - 0.1, { size: 44, color: mu }).style.transform = 'translateX(-100%)';
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  gl.forEach((g, k) => (g.style.opacity = 0.3 * prog(t, A('hundred.') + 0.2 + k * 0.25, 0.4)));
+}});
+</script></body></html>

@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/chat.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the trick. A light bulb; questions come before the design; the person asks for the five
+// questions that would change the design most; five question cards point back at the design.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(504);
+const T = NARR.words('s04').duration, mu = 'var(--muted)';
+const C = CHAT.layer(), R = CHAT.layer();
+const P = CHAT.panel(C, 70, 100, 800, 770, 0.1);
+// a trick that works very well: a light bulb
+const tr = A('trick');
+WB.circle(1110, 230, 78, tr - 0.3, 0.5, R.o({ w: 7 }));
+WB.poly([[1080, 304], [1080, 350], [1140, 350], [1140, 304]], tr, 0.3, R.o({ w: 6 }));
+WB.line(1088, 372, 1132, 372, tr + 0.2, 0.15, R.o({ w: 6 }));
+WB.poly([[1090, 260], [1110, 220], [1130, 260]], tr + 0.3, 0.25, R.o({ w: 5 }));
+R.text('a trick', 1280, 160, tr + 0.1, { size: 60 });
+const wk = A('works');
+[[-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0]].forEach(([dx, dy], k) =>
+  WB.line(1110 + dx * 100, 230 + dy * 100, 1110 + dx * 132, 230 + dy * 132, wk + k * 0.1, 0.15, R.o({ w: 6, color: 'var(--accent)' })));
+R.text('that works', 1280, 244, A('well.') - 0.3, { size: 44, color: mu });
+// questions first, then the design
+const qs = A('questions.');
+WB.circle(1110, 520, 56, A('start') - 0.2, 0.4, R.o());
+R.text('?', 1110, 470, A('start'), { align: 'center', size: 76, dur: 0.2 });
+R.text('first', 1110, 590, qs - 0.2, { align: 'center', size: 42 });
+WB.arrow(1186, 520, 1306, 520, qs + 0.1, 0.4, R.o({ w: 6, head: 20 }));
+DRAW.doc(1330, 446, 120, 150, qs + 0.4, { parent: R.g });
+R.text('design', 1390, 384, qs + 0.6, { align: 'center', size: 42 });
+// the person's message
+const bq = A('Before');
+const B = CHAT.say(C, P, 'me', 210, 250, ['before you design:', 'ask me 5 questions', 'that change it most'], bq - 0.5,
+  { at: [bq, A('ask me'), A('that would')], size: 44, lh: 74 });
+// five question cards
+const fv = A('five');
+[0, 1, 2, 3, 4].forEach((k) => {
+  const x = 1000 + k * 165, t0 = fv - 0.2 + k * 0.18;
+  WB.rect(x, 690, 135, 150, t0, 0.35, R.o({ w: 5 }));
+  R.tint(x + 5, 695, 125, 140, t0 + 0.3, 0.2);
+  R.text('?', x + 67, 708, t0 + 0.2, { align: 'center', size: 64, dur: 0.15 });
+  R.text(String(k + 1), x + 112, 792, t0 + 0.25, { align: 'center', size: 34, color: mu, dur: 0.15 });
+});
+// they point back at the design: the questions that change it most
+const cg = A('change');
+[0, 1, 2, 3, 4].forEach((k) => WB.arrow(1067 + k * 165, 680, 1390 + (k - 2) * 16, 612, cg - 0.2 + k * 0.1, 0.4, R.o({ w: 4, color: mu, head: 14 })));
+WB.poly([[1350, 466], [1430, 480], [1400, 540], [1440, 560]], A('design most.') - 0.1, 0.4, R.o({ w: 6 }));
+R.text('changes it most', 1500, 470, A('most.') - 0.3, { size: 46, cls: 'accent' });
+// the assistant starts to answer (the reply comes later)
+const ty = A('most.') + 0.5, D = CHAT.say(C, P, 'ai', 540, 90, [], ty);
+[0, 1, 2].forEach((k) => WB.circle(D.x + 50 + k * 50, D.y + 45, 9, ty + 0.5 + k * 0.2, 0.2, C.o({ w: 6 })));
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(990, 120, 520, 220, A('trick') + 0.2); H_(990, 120, 520, 220, A('well.') + 0.3);
+H_(1030, 440, 460, 240, A('start') + 0.3);
+H_(990, 680, 820, 170, A('most.') + 0.8);
+H_(1000, 380, 800, 260, A('anything,'));
+MG.scene({ duration: T, render(t) { WB.render(t); CHAT.render(t); MARK.marks(t); } });
+</script></body></html>

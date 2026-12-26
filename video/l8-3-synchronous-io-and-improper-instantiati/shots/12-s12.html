@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: instantiating. A program page, an arrow, and an object (a cube) appears. Small cubes are cheap, a big
+// one is expensive. Then three expensive objects: a connection (handshake round trips plus a padlock), a client for
+// an outside service, and a big lookup table loaded from disk.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(112);
+const T = NARR.words('s12').duration, mu = SC.mu;
+const F = SC.fader();
+const PA = F.group(A('A', 17) - 0.6);
+// creating an object in a program
+SC.cube(960, 470, 1.6, 0.2, { w: 7, parent: PA.g, fill: 0.25 });
+PA.text('object', 960, 580, A('object') - 0.2, { align: 'center', size: 46 });
+const pg = A('program');
+DRAW.doc(300, 330, 220, 280, pg - 0.4, { w: 6, parent: PA.g });
+PA.text('program', 410, 630, pg, { align: 'center', size: 44 });
+WB.arrow(550, 470, 830, 470, A('called') - 0.2, 0.4, PA.o({ w: 6 }));
+PA.text('new', 690, 400, A('called'), { align: 'center', size: 44, color: mu });
+DRAW.title('instantiating', A('instantiating') - 0.3);
+// cheap and expensive
+const ch = A('cheap.');
+SC.cube(1330, 520, 0.6, ch - 0.6, { w: 5, parent: PA.g });
+SC.cube(1430, 520, 0.6, ch - 0.4, { w: 5, parent: PA.g });
+PA.text('cheap', 1380, 600, ch - 0.1, { align: 'center', size: 44 });
+const ex = A('expensive.');
+SC.cube(1680, 450, 1.5, A('Others') - 0.2, { w: 8, parent: PA.g, fill: 0.35 });
+PA.text('expensive', 1680, 600, ex - 0.1, { align: 'center', size: 46, cls: 'accent' });
+// ---- three expensive objects
+// 1. a connection: round trips to set up, plus encryption
+const cn = A('connection');
+DRAW.server(120, 330, 170, 120, cn - 0.2, { w: 6 });
+WB.text('connection', 410, 680, cn, { align: 'center', size: 48 });
+const dbt = A('database');
+DRAW.db(620, 320, 140, 110, dbt - 0.3, { w: 6 });
+WB.text('database', 620, 470, dbt, { align: 'center', size: 40, color: mu });
+const rt = A('round');
+SC.handshake(310, 530, 340, rt - 0.3, { n: 2, gap: 30 });
+WB.text('set-up', 420, 260, A('set') - 0.1, { align: 'center', size: 42, color: mu });
+SC.padlock(420, 570, 0.9, A('encryption.') - 0.4, { w: 5 });
+// 2. a client for an outside service
+const cl = A('client');
+DRAW.box(840, 330, 240, 130, 'client', cl - 0.3, { size: 44 });
+WB.path('M960 460 C960 520 1000 520 1000 560', cl + 0.2, 0.4, { w: 5 });
+DRAW.cloud(1000, 610, A('outside') - 0.2, { r: 1.4, w: 6 });
+WB.text('outside service', 960, 680, A('service.') - 0.2, { align: 'center', size: 40, color: mu });
+// 3. a big lookup table loaded from disk
+const lt = A('lookup');
+SC.grid(1280, 320, 300, 240, 5, 3, lt - 0.3, { w: 6 });
+WB.text('lookup table', 1430, 590, A('table') - 0.1, { align: 'center', size: 44 });
+const dk = A('disk.');
+DRAW.db(1720, 360, 120, 100, A('loaded') - 0.3, { w: 6 });
+WB.arrow(1650, 430, 1600, 430, A('loaded') + 0.2, 0.3, { w: 6 });
+WB.text('disk', 1720, 500, dk - 0.1, { align: 'center', size: 40, color: mu });
+// motion marks
+MARK.T = T; const MK = WB.group();
+MARK.hl(110, 320, 190, 140, A('connection', 1) + 0.2, { hold: 0.4, parent: MK }); // hold fix: the connection end, then the database
+MARK.hl(540, 290, 160, 200, A('database', 1) + 0.4, { hold: 0.6, parent: MK });
+MARK.hl(120, 300, 660, 330, A('encryption.') + 0.2, { hold: 0.7, parent: MK });
+MARK.hl(1270, 300, 600, 280, A('disk.') + 0.4, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: ten antipatterns, two per lesson (ten cards in five pairs, a bracket under each pair). Each card
+// gets a name; they repeat (a wave of tints runs along the row, twice). Then the classic line: fine in testing
+// (a laptop with a tick), slow in real use (a crowd and a snail).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu;
+const F = SC.fader();
+DRAW.title('ten antipatterns', 0.3, { size: 60, y: 46 });
+const CX = [300, 630, 960, 1290, 1620], CW = 100, CH = 130, CY = 170;
+const tn = A('ten');
+const cards = [];
+CX.forEach((cx, i) => [cx - 112, cx + 12].forEach((x, j) => { const k = i * 2 + j; cards.push(x);
+  WB.rect(x, CY, CW, CH, tn - 0.5 + k * 0.12, 0.25, { w: 5, amp: 0.6 }); }));
+const tw = A('two');
+CX.forEach((cx, i) => WB.path(`M${cx - 112} ${CY + CH + 18} q0 16 16 16 L${cx - 16} ${CY + CH + 34} q16 0 16 16 q0 -16 16 -16 L${cx + 96} ${CY + CH + 34} q16 0 16 -16`,
+  tw - 0.2 + i * 0.12, 0.35, { w: 4, color: mu }));
+WB.text('two per lesson', 960, CY + CH + 64, tw + 0.2, { align: 'center', size: 42 });
+// each gets a name: a scribbled title line on every card
+const nm = A('name,');
+cards.forEach((x, k) => { WB.path(`M${x + 16} ${CY + 40} q10 -12 20 0 t20 0 t20 0 t16 0`, nm - 0.6 + k * 0.08, 0.2, { w: 4 });
+  WB.line(x + 16, CY + 78, x + 70, CY + 78, nm - 0.4 + k * 0.08, 0.15, { w: 4, color: mu }); WB.line(x + 16, CY + 100, x + 56, CY + 100, nm - 0.3 + k * 0.08, 0.15, { w: 4, color: mu }); });
+// they repeat: two waves of tints along the row
+const rp = A('repeat.');
+const GL = cards.map((x) => SC.glow(x + 3, CY + 3, CW - 6, CH - 6));
+// the same few mistakes explain...: an arrow down from the row
+const ex = A('explain');
+WB.arrow(960, 470, 960, 560, ex - 0.2, 0.4, { w: 6, head: 22 });
+// fine in testing
+const fi = A('fine');
+const L = DRAW.laptop(380, 610, 260, 150, fi - 0.5, { w: 6 });
+DRAW.doc(470, 640, 70, 90, fi - 0.1, { w: 4, lines: 2 });
+SC.tick(690, 620, A('testing,') + 0.2, { w: 8 });
+WB.text('testing', 510, 806, A('testing,') - 0.2, { align: 'center', size: 44 });
+// slow in real use
+const sw = A('slow');
+[1180, 1290, 1400].forEach((x, k) => SC.person(x, 780, sw - 0.6 + k * 0.15, { s: 0.75 }));
+const SN = WB.group();
+SC.snail(1620, 780, 0.9, sw - 0.1, { w: 6, color: 'var(--accent)', parent: SN });
+WB.text('real use', 1400, 806, A('real') - 0.2, { align: 'center', size: 44 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t);
+  SN.setAttribute('transform', `translate(${(70 * prog(t, sw + 0.6, T - sw - 0.6, 'linear')).toFixed(1)} 0)`);
+  // two waves of tint run along the row: they repeat
+  GL.forEach((g, k) => { let v = 0; [0, 1.7].forEach((w) => { v = Math.max(v, Math.sin(Math.PI * prog(t, rp - 0.5 + w + k * 0.12, 0.6, 'linear'))); }); g.style.opacity = (0.5 * v).toFixed(3); });
+} });
+</script></body></html>

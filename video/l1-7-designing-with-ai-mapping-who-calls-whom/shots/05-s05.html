@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script src="../lib/callmap.js"></script><script>
+// Scene s05 (cut from s04): the assistant's answer fills the table. Row 1: retrieval calls the model provider;
+// row 2: the collector asks the wiki. The last column admits what it assumed. Timeouts stay proposals until
+// the team agrees. Ends on the header and the two rows (s06 starts there).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = S.mu, TB = S.TB;
+const F = S.fader();
+const end = A('them.') + 0.8;
+// the header from s04, already there
+const tab = F.group();
+tab.k(S.header([-2, -2, -2, -2, -2, -2, -2, -2], { parent: tab.g, accent: [7], d: 0.01 }));
+// heading: the assistant's answer
+const H = F.group(end, 0, 0.6);
+S.robot(560, 38, 0.36, A('Here\'s') - 0.3, { parent: H.g, head: true });
+S.title(H, 'a typical answer', A('typical') - 0.3);
+// a neat table: row 2's frame
+S.row2(A('neat') - 0.2, { parent: tab.g });
+const tg = S.glow(TB.x + 4, TB.y + 4, TB.right - TB.x - 8, TB.hh + 2 * TB.rh - 8, tab.g);
+// the rows, cell by cell
+const W = (k) => A('waits', k);
+CALLMAP.rows({
+  call1: A('retrieval') - 0.1, call1b: A('model') - 0.1, style1: A('question') - 0.1, style1b: A('chunks,') - 0.1,
+  wait1: A('waits,', 0) - 0.1, path1: A('waits,', 0) + 0.4, tmo1: A('thirty-second') - 0.1, retry1: A('retry') - 0.1,
+  call2: A('collector') - 0.2, call2b: A('wiki', 0) - 0.1, style2: A('changed') - 0.2, path2: A('last', 0) - 0.1,
+  tmr2: A('waits', 50) - 0.1, tmr2b: A('resumes.') - 0.1,
+  as1: A('timeouts', 0) - 0.1, as2: A('limits') - 0.2,
+}, tab);
+// sketches under the table, one per row; they leave before the last column is read
+const K = F.group(A('last', 50) - 0.3);
+const r1 = A('retrieval') - 0.3;
+K.k(DRAW.box(110, 610, 230, 90, 'retrieval', r1, K.o({ size: 40 })));
+WB.arrow(350, 655, 560, 655, A('calls') - 0.1, 0.4, K.o({ w: 6, head: 20 }));
+S.building(580, 585, 110, 125, A('model') - 0.3, { parent: K.g });
+K.text('model provider', 635, 728, A('provider,') - 0.2, { align: 'center', size: 38, color: mu });
+// retry three times: a loop back over the arrow, drawn on "retry" and traced on "three times"
+const rt = A('retry') - 0.1;
+WB.path('M 520 640 C 520 540, 380 540, 380 630', rt, 0.5, K.o({ w: 5 }));
+WB.poly([[366, 614], [380, 634], [396, 614]], rt + 0.5, 0.15, K.o({ w: 5, amp: 0.4 }));
+K.text('×3', 300, 536, A('three') - 0.1, { align: 'center', size: 44 });
+DRAW.tick(770, 640, A('sensible.', 0) - 0.2, K.o({ w: 8 }));
+const r2 = A('collector') - 0.3;
+K.k(DRAW.box(1010, 610, 240, 90, 'collector', r2, K.o({ size: 40 })));
+WB.arrow(1260, 655, 1470, 655, A('asks') - 0.1, 0.4, K.o({ w: 6, head: 20 }));
+DRAW.doc(1490, 585, 105, 130, A('wiki', 0) - 0.3, { parent: K.g });
+K.text('wiki', 1542, 728, A('wiki', 0) + 0.1, { align: 'center', size: 38, color: mu });
+// too many requests: a stop sign on the arrow; it waits (pause), then resumes (play)
+const tm = A('too') - 0.2, oc = (cx, cy, r) => [...Array(8)].map((_, k) => [cx + r * Math.cos(Math.PI / 8 + k * Math.PI / 4), cy + r * Math.sin(Math.PI / 8 + k * Math.PI / 4)]);
+WB.poly(oc(1365, 560, 42), tm, 0.5, K.o({ w: 6, closed: true, amp: 0.8 }));
+WB.line(1345, 560, 1385, 560, tm + 0.4, 0.2, K.o({ w: 8 }));
+K.text('too many', 1420, 530, tm + 0.2, { size: 36, color: mu });
+const ps = A('waits', 50) - 0.1;
+WB.line(1345, 760, 1345, 820, ps, 0.2, K.o({ w: 9 })); WB.line(1375, 760, 1375, 820, ps + 0.1, 0.2, K.o({ w: 9 }));
+const rs = A('resumes.') - 0.1;
+WB.poly([[1420, 760], [1470, 790], [1420, 820]], rs, 0.35, K.o({ w: 6, closed: true, amp: 0.5 }));
+DRAW.tick(1680, 640, A('sensible.', 50) - 0.2, K.o({ w: 8 }));
+// the last column: what it assumed
+const ag = S.glow(TB.cx[7] + 4, TB.y + 4, TB.cols[7][1] - 8, TB.hh + 2 * TB.rh - 8, tab.g);
+const G2 = F.group(end, 0, 0.6);
+DRAW.tick(1690, 580, A('Good.') - 0.1, G2.o({ w: 9 }));
+G2.text('good', 1760, 566, A('Good.'), { size: 44 });
+// timeouts are proposals until the team agrees
+const tg2 = S.glow(TB.cx[4] + 4, TB.rowY(0) + 4, TB.cols[4][1] - 8, TB.rh - 8, tab.g);
+const pr = A('proposals') - 0.2;
+WB.arrow(1055, 622, 1055, 392, pr - 0.3, 0.4, G2.o({ w: 5, head: 18, color: 'var(--accent)' }));
+G2.text('proposals', 1055, 628, pr, { align: 'center', size: 48, cls: 'accent' });
+const tt = A('team') - 0.3;
+[0, 1, 2].forEach((k) => DRAW.person(880 + k * 175, 870, tt + k * 0.2, { parent: G2.g, s: 0.75, w: 6 }));
+WB.path('M 820 730 Q 1055 700 1290 730', A('agrees') - 0.1, 0.5, G2.o({ w: 5, color: mu }));
+DRAW.tick(1320, 730, A('agrees') + 0.3, G2.o({ w: 8 }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(280, 515, 480, 210, A('retry'));   // the call retried three times
+H_(1000, 520, 620, 220, A('since'));   // the collector asks the wiki for what changed since the last run
+H_(1144, 154, 232, 352, A('says'));   // the wiki says “too many requests”
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  tg.style.opacity = 0.25 * prog(t, A('neat') - 0.1, 0.4) * (1 - prog(t, A('table.') + 0.5, 0.5));
+  ag.style.opacity = 0.22 * prog(t, A('column,') - 0.3, 0.5) * (1 - prog(t, end, 0.6));
+  tg2.style.opacity = 0.3 * prog(t, A('Those') - 0.1, 0.5) * (1 - prog(t, end, 0.6));
+}});
+</script></body></html>

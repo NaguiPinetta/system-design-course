@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s24: next lesson. How a system knows its parts are healthy (parts with a heartbeat line and ticks); how to
+// keep new content in quarantine until it is proven safe (a fenced pen, a shield, the document let out).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s24', p, f);
+WB.init($('#stage')); WB.seed(241);
+const T = NARR.words('s24').duration, mu = 'var(--muted)', ac = 'var(--accent)';
+WB.text('next', 960, 50, A('Next,') - 0.1, { align: 'center', size: 72, cps: 12 });
+WB.line(880, 150, 1040, 146, A('Next,') + 0.3, 0.4, { w: 5, color: mu });
+WB.line(960, 220, 960, 840, A('Next,') + 0.6, 0.6, { w: 4, color: mu });
+// parts that are healthy
+const hp = A('system') - 0.3;
+[0, 1, 2].forEach((i) => { WB.rect(160 + i * 250, 300, 180, 110, hp + i * 0.2, 0.4, { w: 6 });
+  SC.tick(225 + i * 250, 355, A('healthy.') - 0.2 + i * 0.2, { w: 7 }); });
+const hb = [[120, 600], [300, 600], [340, 520], [380, 690], [420, 560], [450, 600], [620, 600], [660, 530], [700, 680], [740, 600], [860, 600]];
+WB.poly(hb, A('knows') - 0.2, 1.0, { w: 7, amp: 0.5, color: ac });
+WB.text('healthy?', 480, 700, A('parts') - 0.1, { align: 'center', size: 48 });
+// quarantine until proven safe
+const qa = A('quarantine') - 0.5;
+SC.dashRect(1080, 300, 340, 340, qa, 0.8, { w: 6 });
+WB.text('quarantine', 1250, 660, A('quarantine') - 0.1, { align: 'center', size: 46 });
+const dg = WB.group(); DRAW.doc(-55, -70, 110, 140, A('new') - 0.2, { w: 6, parent: dg });
+WB.text('new', 1250, 240, A('new') - 0.1, { align: 'center', size: 44, color: mu });
+SC.shield(1250, 470, 1.0, A('proven') - 0.3, { w: 7 });
+SC.tick(1230, 470, A('safe.') - 0.2, { w: 6, s: 0.7 });
+WB.arrow(1440, 470, 1800, 470, A('safe.'), 0.5, { w: 6, head: 22 });
+const out = A('safe.') + 0.3;
+const keys = [[0, 1250, 470, 1], [A('proven') - 0.6, 1250, 470, 1], [A('proven') - 0.3, 1170, 470, 1], [out, 1170, 470, 1], [out + 0.9, 1700, 380, 1]];
+MARK.T = T; const MK = WB.group();
+MARK.hl(140, 280, 740, 150, A('healthy.') + 0.6, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); SC.track(dg, keys, t); } });
+</script></body></html>

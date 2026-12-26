@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s08: the costs, four cards: real requests refused or reduced; quotas chosen and explained; a way to ask for more;
+// a quota so low that normal use hits it every day.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(1408);
+const T = NARR.words('s08').duration, mu = SC.mu, ac = SC.ac;
+DRAW.title('the costs', 0.2, { size: 60, y: 40 });
+const CARD = [[120, 170], [1020, 170], [120, 545], [1020, 545]], CW = 780, CH = 320;
+// 1) real requests refused or reduced
+const so = A('Some');
+SC.card(...CARD[0], CW, CH, so - 0.5, { w: 6 });
+WB.arrow(180, 290, 330, 290, so - 0.1, 0.35, { w: 5, head: 18 });
+SC.cross(380, 290, 30, A('refused') - 0.1, { w: 8 });
+WB.rect(500, 220, 330, 150, A('or') - 0.2, 0.4, { w: 5 });
+[0, 1].forEach((k) => WB.line(530, 256 + k * 36, 760 - k * 60, 256 + k * 36, A('reduced.') - 0.2 + k * 0.1, 0.25, { w: 4, color: mu }));
+SC.dashLine(530, 340, 800, 340, A('reduced.') + 0.1, 0.3, { w: 3, color: mu });
+WB.text('refused or reduced', 510, 400, A('refused') + 0.1, { align: 'center', size: 44 });
+// 2) quotas chosen and explained
+const qu = A('Quotas');
+SC.card(...CARD[1], CW, CH, qu - 0.5, { w: 6 });
+TR.bucket(1150, 230, 120, 100, qu - 0.1, { w: 5, dur: 0.4 });
+WB.line(1260, 290, 1500, 290, qu + 0.3, 0.35, { w: 5, color: mu });
+const KN = WB.group(); WB.circle(1300, 290, 16, qu + 0.5, 0.2, { w: 6, parent: KN });
+DRAW.doc(1580, 215, 120, 150, A('explained.') - 0.3, { w: 5 });
+WB.text('chosen, and explained', 1410, 400, A('chosen,') - 0.1, { align: 'center', size: 44, dur: 1.0 });
+// 3) a way to ask for more
+const ca = A('callers');
+SC.card(...CARD[2], CW, CH, ca - 0.5, { w: 6 });
+DRAW.person(260, 800, ca - 0.1, { s: 0.7, w: 6 });
+SC.bubble(340, 600, 200, 100, A('way') - 0.2, { w: 5 });
+WB.arrow(440, 682, 440, 616, A('ask') - 0.1, 0.3, { w: 6, head: 18 });
+TR.bucket(700, 610, 120, 100, A('more.') - 0.3, { w: 5, dur: 0.4 });
+WB.arrow(800, 720, 800, 620, A('more.'), 0.3, { w: 6, head: 18 });
+WB.text('ask for more', 610, 770, A('ask') + 0.1, { align: 'center', size: 44 });
+// 4) a quota so low that normal use hits it: a daily annoyance
+const lo = A('quota', 25);
+SC.card(...CARD[3], CW, CH, lo - 0.5, { w: 6 });
+const M = TR.meter(1080, 620, 480, 60, lo - 0.2, { w: 5 });
+WB.line(1230, 596, 1230, 704, A('low') - 0.1, 0.25, { w: 9, color: ac, amp: 0.4 });
+WB.text('quota', 1230, 714, A('low') + 0.1, { align: 'center', size: 40, cls: 'accent' });
+WB.text('normal use', 1430, 714, A('normal') - 0.1, { align: 'center', size: 40, color: mu });
+TR.face(1680, 650, 52, A('daily') - 0.2, { w: 6 });
+WB.text('daily annoyance', 1410, 790, A('daily') + 0.1, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+// hold tints (inspector: area x opacity >= 65 000)
+MARK.hl(1030, 555, 760, 300, 13.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1030, 555, 760, 300, A('annoyance.') + 0.7, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const k = prog(t, A('chosen,') - 0.2, 0.6, 'inOutCubic') - 0.5 * prog(t, A('chosen,') + 0.5, 0.5, 'inOutCubic');
+  KN.setAttribute('transform', `translate(${(140 * k).toFixed(1)} 0)`);
+  M.set(0.6 * prog(t, A('normal') - 0.1, 1.0, 'inOutCubic'));
+}});
+</script></body></html>

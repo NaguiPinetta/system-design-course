@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the newsletter. One envelope goes out to everyone and arrives over the next hour: for a while some
+// people have it and some don't; in the end everyone does.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = S3.mu;
+DRAW.title('the newsletter', A('The', 0) - 0.1);
+// the newsletter
+const e0 = A('newsletter.');
+S3.envelope(300, 400, 220, e0 - 0.4, { w: 7 });
+// everyone: six people
+const PP = [[1000, 500], [1300, 500], [1600, 500], [1000, 830], [1300, 830], [1600, 830]];
+const g0 = A('goes');
+PP.forEach(([x, y], k) => DRAW.person(x, y, A('everyone', 0) - 0.6 + k * 0.12, { s: 0.8, w: 6 }));
+// it goes out to all of them
+PP.forEach(([x, y], k) => { const a = (-30 + k * 14) * Math.PI / 180, L = 260;
+  S3.dashArrow(440, 400, 440 + L * Math.cos(a), 400 + L * Math.sin(a), g0 + 0.1 + k * 0.18, 0.35, { w: 5, color: mu, dash: 16, gap: 12 }); });
+// over the next hour: a clock whose hand sweeps round
+const c0 = A('arrives');
+WB.circle(300, 700, 80, c0 - 0.2, 0.5, { w: 6 });
+const HAND = WB.group(); WB.line(300, 700, 300, 636, c0 + 0.3, 0.2, { w: 6, parent: HAND }); WB.circle(300, 700, 6, c0 + 0.4, 0.1, { w: 5 });
+WB.text('the next hour', 300, 790, A('next') - 0.1, { align: 'center', size: 44 });
+// arrivals: a small envelope by each person, and a tint behind the ones who know
+const arr = [A('over') + 0.2, A('hour.') - 0.1, A('while,') - 0.2, A('some', 0) + 0.1, A('end,') - 0.1, A('everyone', 20) - 0.1];
+const order = [1, 3, 5, 0, 2, 4];   // who gets it first
+const qs = [];
+order.forEach((pi, k) => { const [x, y] = PP[pi];
+  WB.fill(x - 70, y - 150, 140, 156, arr[k], 0.4, 'var(--tint)', { opacity: 0.22 });
+  S3.envelope(x + 64, y - 140, 52, arr[k] - 0.1, { w: 4 });
+  if (k >= 3) qs.push([WB.text('?', x + 64, y - 186, A('know') - 0.2 + (k - 3) * 0.3, { align: 'center', size: 64, color: mu }), arr[k]]);
+});
+// in the end, everyone knows
+const ek = A('knows.');
+WB.path('M1720 330 Q1760 330 1760 380 L1760 545 Q1760 585 1800 585 Q1760 585 1760 625 L1760 790 Q1760 840 1720 840', ek - 0.4, 0.7, { w: 7, color: 'var(--accent)' });
+DRAW.tick(1806, 600, ek + 0.4, { w: 8, color: 'var(--accent)' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-28 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(880, 320, 840, 560, A('people'), { opacity: 0.12 });   // for a while some people know and some don't: the six readers
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const a = 360 * prog(t, A('over'), A('everyone', 20) - A('over'), 'inOutSine');
+  HAND.setAttribute('transform', `rotate(${a.toFixed(1)} 300 700)`);
+  qs.forEach(([el, ta]) => (el.style.opacity = 1 - prog(t, ta - 0.2, 0.3)));
+}});
+</script></body></html>

@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: the index table's problem. Records are stored by their id (the main key), fast to look up by id; people
+// want them by owner; one team's records are scattered, so finding them means reading every record on every shard.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(717);
+const T = NARR.words('s17').duration, mu = SC.mu, ac = SC.ac;
+WB.text('the problem', 300, 60, 0.3, { align: 'center', size: 52, color: mu });
+// the records table, stored by id
+const rc = A('records'), k1 = A('key,'), TEAM = [1, 4];
+const tb = SC.table(180, 200, [200, 250, 300], 5, 72, rc - 0.2, { w: 6, d: 0.8 });
+WB.text('id', tb.cx(0), tb.cy(0) - 26, A('stored') - 0.1, { align: 'center', size: 42 });
+WB.text('owner', tb.cx(1), tb.cy(0) - 26, A('another') - 0.1, { align: 'center', size: 42 });
+WB.text('title', tb.cx(2), tb.cy(0) - 26, rc + 0.6, { align: 'center', size: 42 });
+for (let r = 1; r <= 5; r++) {
+  WB.text('#', tb.cx(0), tb.cy(r) - 26, rc + 0.5 + r * 0.1, { align: 'center', size: 40, color: mu, dur: 0.1 });
+  WB.line(tb.x0(2) + 30, tb.cy(r), tb.x0(2) + 230, tb.cy(r), rc + 0.6 + r * 0.1, 0.15, { w: 4, color: mu });
+  if (!TEAM.includes(r - 1)) WB.line(tb.x0(1) + 40, tb.cy(r), tb.x0(1) + 200, tb.cy(r), rc + 0.6 + r * 0.1, 0.15, { w: 4, color: mu });
+}
+WB.text('main key', tb.cx(0), 700, k1 - 0.2, { align: 'center', size: 42, cls: 'accent' });
+WB.arrow(tb.cx(0), 695, tb.cx(0), 636, k1, 0.3, { w: 5, color: ac, head: 18 });
+// people want them by another field: the owner
+const pp = A('people'), fd = A('field.');
+SC.person(1730, 480, pp - 0.3, { s: 0.85 });
+SC.bubble(1100, 150, 560, 100, pp, { w: 5, right: true });
+WB.text('which ones does a team own?', 1380, 168, A('find') - 0.1, { align: 'center', size: 42 });
+WB.fill(tb.x0(1) + 4, tb.y + 4, 242, tb.h - 8, fd - 0.2, 0.5, 'var(--tint)', { opacity: 0.25 });
+// many stores: small stores that look up by the main key
+const mn = A('Many');
+[0, 1, 2].forEach((k) => SC.cyl(520 + k * 120, 680, 90, 80, mn - 0.1 + k * 0.35, { w: 5 }));
+WB.text('many stores', 640, 790, A('stores') - 0.1, { align: 'center', size: 42, color: mu });
+// fast by the main key only
+const ft = A('fast'), mk = A('main');
+WB.arrow(70, tb.cy(3), 175, tb.cy(3), ft - 0.3, 0.25, { w: 6, color: ac, head: 18 });
+WB.text('fast', 60, tb.cy(3) - 80, ft - 0.1, { size: 44, cls: 'accent' });
+// one team's records
+const tm = A('team'), ow = A('owns');
+TEAM.forEach((r, k) => WB.text('team', tb.cx(1), tb.cy(r + 1) - 26, tm - 0.2 + k * 0.2, { align: 'center', size: 40 }));
+// every shard: the records are spread over shards, a lens reads each one
+const ev = A('every', 30), rd = A('reading');
+const SX = [1060, 1360, 1660], SY = 600;
+SX.forEach((x, k) => { SC.cyl(x, SY, 200, 150, A('So') - 0.2 + k * 0.15, { w: 6 });
+  for (let r = 0; r < 3; r++) WB.line(x - 60, SY + 50 + r * 38, x + 60, SY + 50 + r * 38, A('So') + 0.3 + k * 0.15 + r * 0.05, 0.1, { w: 4, color: mu }); });
+const tints = [[0, 0], [1, 2], [2, 1]];
+tints.forEach(([s, r], k) => WB.fill(SX[s] - 80, SY + 32 + r * 38, 160, 34, ow - 0.1 + k * 0.15, 0.3, 'var(--tint)', { opacity: 0.45 }));
+WB.text('on every shard', 1360, 820, ev - 0.2, { align: 'center', size: 46 });
+const LG = SC.lensG(50);
+MARK.T = T; const MK = WB.group();
+MARK.hl(tb.x0(1), tb.y + 72, 250, tb.h - 72, ow + 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const s0 = rd - 0.1, s1 = Math.min(T - 0.6, ev + 1.6), f = prog(t, s0, s1 - s0, 'linear');
+  const i = Math.min(2, Math.floor(f * 3)), u = f * 3 - i;
+  SC.place(LG, SX[i] - 50 + 100 * u, SY + 70 + 40 * Math.sin(u * Math.PI), t < s0 || t > s1 + 0.3 ? 0 : 1);
+}});
+</script></body></html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A better digest design</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;   /* white-smoke */
+      --color-ink:     #2d3142;   /* jet-black */
+      --color-muted:   #4f5d75;   /* blue-slate */
+      --color-accent:  #eb6c36;   /* atomic-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Case study 3</p>
+    <h1>A better digest design</h1>
+
+    <!-- Replace cs3-better-design with a unique slug for this diagram before export. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cs3-better-design-title cs3-better-design-desc">
+        <title id="cs3-better-design-title">A better digest design</title>
+        <desc id="cs3-better-design-desc">The write side summarizes each document version once and fans out small pointers only for small audiences, keeping popular sources in one shared list; the read side merges, filters by current access and follows, and joins summaries for both the in-app feed and a per-person digest job sent once at local time. Numbers are examples.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+
+          <!-- OPTIONAL: dot-pattern background. Uncomment the <pattern> and the second <rect> below if you want the dotted paper look. -->
+          <!--
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+          </pattern>
+          -->
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <!-- <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/> -->
+
+        <rect x="16" y="30" width="914" height="240" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.1)" stroke-width="0.8"/><rect x="28" y="34" width="179" height="12" rx="2" fill="#f5f5f5"/><text x="117.5" y="43" fill="rgba(45,49,66,0.55)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">WRITE SIDE · WORK DONE ONCE PER CHANGE</text>
+<rect x="16" y="296" width="914" height="226" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.1)" stroke-width="0.8"/><rect x="28" y="300" width="201" height="12" rx="2" fill="#f5f5f5"/><text x="128.5" y="309" fill="rgba(45,49,66,0.55)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">READ SIDE · PER PERSON · ACCESS CHECKED NOW</text>
+<path d="M200,95.0 H265" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="205.0" y="75.0" width="55" height="12" rx="2" fill="#f5f5f5"/><text x="232.5" y="84.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">PUBLISHES</text>
+<path d="M435,95.0 H500" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="437.5" y="75.0" width="60" height="12" rx="2" fill="#f5f5f5"/><text x="467.5" y="84.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SUBSCRIBES</text>
+<path d="M670,95.0 H735" fill="none" stroke="#eb6c36" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<rect x="672.5" y="75.0" width="60" height="12" rx="2" fill="#f5f5f5"/><text x="702.5" y="84.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SUMMARIZED</text>
+<path d="M500,116 H476 Q468,116 468,124 V201.0 Q468,209.0 460,209.0 H435" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="476" y="146" width="45" height="12" rx="2" fill="#f5f5f5"/><text x="498.5" y="155" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">BATCHED</text>
+<path d="M585,128 V176" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="593" y="146" width="60" height="12" rx="2" fill="#f5f5f5"/><text x="623.0" y="155" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SAVES ONCE</text>
+<path d="M820,128 V176" fill="none" stroke="#eb6c36" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<rect x="828" y="146" width="50" height="12" rx="2" fill="#f5f5f5"/><text x="853.0" y="155" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">POINTERS</text>
+<path d="M905,107.0 H937 Q945,107.0 945,115.0 V351.0 Q945,359.0 937,359.0 H905" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M200,359.0 H500" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="320.0" y="339.0" width="60" height="12" rx="2" fill="#f5f5f5"/><text x="350" y="348.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">OPENS FEED</text>
+<path d="M670,359.0 H735" fill="none" stroke="#eb6c36" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+<rect x="672.5" y="339.0" width="60" height="12" rx="2" fill="#f5f5f5"/><text x="702.5" y="348.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CHECKS NOW</text>
+<path d="M545,326 V244" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M640,326 V291 Q640,283 648,283 H812 Q820,283 820,275 V244" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="527.5" y="277" width="35" height="12" rx="2" fill="#f5f5f5"/><text x="545" y="286" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">READS</text>
+<rect x="708.0" y="277" width="74" height="12" rx="2" fill="#f5f5f5"/><text x="745" y="286" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">READS ENTRIES</text>
+<path d="M200,469.0 H265" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="202.5" y="449.0" width="60" height="12" rx="2" fill="#f5f5f5"/><text x="232.5" y="458.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">PER PERSON</text>
+<path d="M435,469.0 H500" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="440.0" y="449.0" width="55" height="12" rx="2" fill="#f5f5f5"/><text x="467.5" y="458.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">TAKES JOB</text>
+<path d="M670,469.0 H735" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="672.5" y="449.0" width="60" height="12" rx="2" fill="#f5f5f5"/><text x="702.5" y="458.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SENDS ONCE</text>
+<path d="M585,436 V394" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="593" y="408.0" width="74" height="12" rx="2" fill="#f5f5f5"/><text x="630.0" y="417.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">BUILDS DIGEST</text>
+<rect x="30" y="62" width="170" height="66" rx="6" fill="#f5f5f5"/>
+<rect x="30" y="62" width="170" height="66" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="38" y="68" width="88" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="82.0" y="77" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">KNOWLEDGE PIPELINE</text>
+<text x="115.0" y="99.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Indexer</text>
+<text x="115.0" y="114.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">document indexed</text>
+<rect x="265" y="62" width="170" height="66" rx="6" fill="#f5f5f5"/>
+<rect x="265" y="62" width="170" height="66" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<line x1="425" y1="72" x2="425" y2="118" stroke="#4f5d75" stroke-width="0.8" opacity="0.6"/>
+<line x1="417" y1="72" x2="417" y2="118" stroke="#4f5d75" stroke-width="0.8" opacity="0.6"/>
+<line x1="409" y1="72" x2="409" y2="118" stroke="#4f5d75" stroke-width="0.8" opacity="0.6"/>
+<rect x="273" y="68" width="32" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="289.0" y="77" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TOPIC</text>
+<text x="350.0" y="99.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Document indexed</text>
+<text x="350.0" y="114.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">doc id · version</text>
+<rect x="500" y="62" width="170" height="66" rx="6" fill="#f5f5f5"/>
+<rect x="500" y="62" width="170" height="66" rx="6" fill="rgba(235,108,54,0.10)" stroke="#eb6c36" stroke-width="1"/>
+<rect x="508" y="68" width="36" height="12" rx="2" fill="transparent" stroke="#eb6c36" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="526.0" y="77" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WORKER</text>
+<text x="585.0" y="99.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Change summarizer</text>
+<text x="585.0" y="114.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">1 summary per version</text>
+<rect x="735" y="62" width="170" height="66" rx="6" fill="#f5f5f5"/>
+<rect x="735" y="62" width="170" height="66" rx="6" fill="rgba(235,108,54,0.10)" stroke="#eb6c36" stroke-width="1"/>
+<rect x="743" y="68" width="36" height="12" rx="2" fill="transparent" stroke="#eb6c36" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="761.0" y="77" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WORKER</text>
+<text x="820.0" y="99.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Fan-out worker</text>
+<text x="820.0" y="114.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">small audience: 1 row each</text>
+<rect x="265" y="176" width="170" height="66" rx="6" fill="#f5f5f5"/>
+<rect x="265" y="176" width="170" height="66" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="273" y="182" width="40" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<text x="293.0" y="191" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">OUTSIDE</text>
+<text x="350.0" y="213.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Model provider</text>
+<text x="350.0" y="228.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">capped share</text>
+<rect x="500" y="176" width="170" height="66" rx="6" fill="#f5f5f5"/>
+<path d="M500,184 A85.0,8 0 0,1 670,184 V234 A85.0,8 0 0,1 500,234 Z" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<path d="M500,184 A85.0,8 0 0,0 670,184" fill="none" stroke="#4f5d75" stroke-width="1"/>
+<rect x="508" y="194" width="32" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="524.0" y="203" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+<text x="585.0" y="215.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Summary store</text>
+<text x="585.0" y="230.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">stored once</text>
+<rect x="735" y="176" width="170" height="66" rx="6" fill="#f5f5f5"/>
+<path d="M735,184 A85.0,8 0 0,1 905,184 V234 A85.0,8 0 0,1 735,234 Z" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<path d="M735,184 A85.0,8 0 0,0 905,184" fill="none" stroke="#4f5d75" stroke-width="1"/>
+<rect x="743" y="194" width="32" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="759.0" y="203" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+<text x="820.0" y="215.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Feed store</text>
+<text x="820.0" y="230.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">entries · popular list</text>
+<rect x="30" y="326" width="170" height="66" rx="6" fill="#f5f5f5"/>
+<rect x="30" y="326" width="170" height="66" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="38" y="332" width="36" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="56.0" y="341" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CLIENT</text>
+<text x="115.0" y="363.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">In-app feed</text>
+<text x="115.0" y="378.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">person opens it</text>
+<rect x="500" y="326" width="170" height="66" rx="6" fill="#f5f5f5"/>
+<rect x="500" y="326" width="170" height="66" rx="6" fill="rgba(235,108,54,0.10)" stroke="#eb6c36" stroke-width="1"/>
+<rect x="508" y="332" width="40" height="12" rx="2" fill="transparent" stroke="#eb6c36" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="528.0" y="341" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SERVICE</text>
+<text x="585.0" y="363.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Feed service</text>
+<text x="585.0" y="378.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">merge · filter · join</text>
+<rect x="735" y="326" width="170" height="66" rx="6" fill="#f5f5f5"/>
+<path d="M735,334 A85.0,8 0 0,1 905,334 V384 A85.0,8 0 0,1 735,384 Z" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<path d="M735,334 A85.0,8 0 0,0 905,334" fill="none" stroke="#4f5d75" stroke-width="1"/>
+<rect x="743" y="344" width="32" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="759.0" y="353" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+<text x="820.0" y="365.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Metadata store</text>
+<text x="820.0" y="380.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">access · follows · settings</text>
+<rect x="30" y="436" width="170" height="66" rx="6" fill="#f5f5f5"/>
+<rect x="30" y="436" width="170" height="66" rx="6" fill="rgba(235,108,54,0.10)" stroke="#eb6c36" stroke-width="1"/>
+<rect x="38" y="442" width="45" height="12" rx="2" fill="transparent" stroke="#eb6c36" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="60.5" y="451" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SCHEDULE</text>
+<text x="115.0" y="473.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Digest scheduler</text>
+<text x="115.0" y="488.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">every 15 min · local time</text>
+<rect x="265" y="436" width="170" height="66" rx="6" fill="#f5f5f5"/>
+<rect x="265" y="436" width="170" height="66" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<line x1="425" y1="446" x2="425" y2="492" stroke="#4f5d75" stroke-width="0.8" opacity="0.6"/>
+<line x1="417" y1="446" x2="417" y2="492" stroke="#4f5d75" stroke-width="0.8" opacity="0.6"/>
+<line x1="409" y1="446" x2="409" y2="492" stroke="#4f5d75" stroke-width="0.8" opacity="0.6"/>
+<rect x="273" y="442" width="32" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="289.0" y="451" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">QUEUE</text>
+<text x="350.0" y="473.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Digest queue</text>
+<text x="350.0" y="488.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">one job per person</text>
+<rect x="500" y="436" width="170" height="66" rx="6" fill="#f5f5f5"/>
+<rect x="500" y="436" width="170" height="66" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="508" y="442" width="36" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="526.0" y="451" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WORKER</text>
+<text x="585.0" y="473.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Digest sender</text>
+<text x="585.0" y="488.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">key: person + date</text>
+<rect x="735" y="436" width="170" height="66" rx="6" fill="#f5f5f5"/>
+<rect x="735" y="436" width="170" height="66" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="743" y="442" width="40" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<text x="763.0" y="451" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">OUTSIDE</text>
+<text x="820.0" y="473.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Email service</text>
+<text x="820.0" y="488.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">skips empty digests</text>
+<rect x="287.0" y="534" width="372" height="12" rx="2" fill="#f5f5f5"/><text x="473" y="543" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">POPULAR SOURCES ARE KEPT IN ONE SHARED LIST, NOT COPIED TO EVERY FOLLOWER</text>
+<line x1="30" y1="570" x2="930" y2="570" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="30" y="586" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+<line x1="110" y1="583" x2="138" y2="583" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="146" y="586" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">message or call</text>
+<line x1="260.0" y1="583" x2="288.0" y2="583" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="296.0" y="586" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">read</text>
+<rect x="354.4" y="578" width="16" height="10" rx="2" fill="rgba(235,108,54,0.10)" stroke="#eb6c36"/>
+<text x="384.4" y="586" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">what changed</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

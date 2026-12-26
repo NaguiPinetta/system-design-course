@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: the anti-corruption problem. The new system reads from an old record with an odd model: cryptic
+// field names, number codes, a date that could be August or December. Read directly, the oddness spreads into
+// our system, and a change in the old system breaks ours.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, ac = 'var(--accent)';
+SC.strip(0.2, 0, { hiAt: A('problem:') - 0.2 });
+const F = SC.fader(), G = F.group(Infinity);
+// the new system and the old record
+const nw = A('new');
+DRAW.box(1220, 230, 560, 420, null, nw - 0.2, { w: 7 });
+G.text('new system', 1500, 250, nw, { align: 'center', size: 46 });
+[[1280, 380], [1440, 380], [1600, 380]].forEach(([x, y], k) => WB.rect(x, y, 120, 90, nw + 0.3 + k * 0.12, 0.3, { w: 6 }));
+const od = A('old', 0);
+G.text('old system', 380, 170, od - 0.1, { align: 'center', size: 46 });
+WB.rect(120, 240, 520, 400, od, 0.5, { w: 7 });
+WB.arrow(660, 300, 1200, 300, A('read') - 0.1, 0.5, { w: 5, head: 18, color: mu });
+G.text('reads', 930, 236, A('read'), { align: 'center', size: 40, color: mu });
+G.text('odd model', 380, 660, A('odd.') - 0.1, { align: 'center', size: 44, color: mu });
+// cryptic field names, number codes, an unclear date
+const cf = A('Cryptic'), nc = A('Number'), dt = A('Dates');
+const r1 = G.text('DOC_TTL', 160, 270, cf - 0.1, { size: 50 });
+G.text('OWNR_CD', 160, 350, cf + 0.4, { size: 50 });
+G.text('STAT: #', 160, 430, nc - 0.1, { size: 50 });
+G.text('##/##/##', 160, 510, dt - 0.1, { size: 50 });
+const au = A('August'), de = A('December.');
+SC.bubble(150, 730, 220, 80, au - 0.3, { w: 5 }); G.text('August?', 260, 744, au - 0.1, { align: 'center', size: 40 });
+SC.bubble(420, 730, 260, 80, de - 0.3, { w: 5 }); G.text('December?', 550, 744, de - 0.1, { align: 'center', size: 40 });
+// read directly: lines from the fields into our parts, and the oddness spreads
+const rd = A('directly,');
+[[290, 1340], [370, 1500], [450, 1660]].forEach(([y, x], k) => WB.path(`M650 ${y} Q950 ${y + 80} ${x} 470`, rd - 0.3 + k * 0.15, 0.5, { w: 4, color: mu }));
+const spr = A('spreads');
+const ODD = ['#', '_', '?', '#', '_', '?', '#'];
+const OP = [[1300, 520], [1420, 560], [1560, 520], [1690, 560], [1350, 600], [1500, 600], [1650, 600]];
+OP.forEach(([x, y], k) => G.text(ODD[k], x, y - 40, spr - 0.1 + k * 0.18, { align: 'center', size: 52, color: mu, dur: 0.15 }));
+// a change in the old system breaks ours
+const chg = A('change');
+WB.line(150, 302, 385, 302, chg - 0.1, 0.3, { w: 7, color: ac });
+G.text('DOC_TITLE', 405, 280, chg + 0.2, { size: 36, color: mu });
+const br = A('breaks');
+WB.poly([[1440, 230], [1470, 330], [1430, 400], [1480, 500], [1450, 650]], br - 0.1, 0.5, { w: 8, color: ac, amp: 0.6 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(130, 250, 500, 160, cf + 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(130, 420, 500, 80, nc + 0.4, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1230, 240, 540, 400, spr + 1.4, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(1220, 230, 560, 420, A('breaks') + 0.1, { hold: 0.7, opacity: 0.28, parent: MK });   // breaks ours
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+} });
+</script></body></html>

@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: the textbook model. One row per busy level: waiting (hatched) then working (tinted), as in s05-s08.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = S.mu;
+DRAW.title('the simplest textbook model', A('simplest') - 0.3, { size: 60 });
+// legend
+const lg = A('worker') - 0.2;
+const lw = S.liveBar(1240, 190, 44, { kind: 'wait' }), lk = S.liveBar(1500, 190, 44, { kind: 'work' });
+WB.text('waiting', 1340, 184, lg + 0.3, { size: 40, color: mu });
+WB.text('work', 1600, 184, lg + 0.5, { size: 40, color: mu });
+// rows
+const X = 470, U = 56, H = 70;
+const rows = [
+  { name: 'half busy', n: 1, t: A('half'), g: A('wait', 0), lab: '≈ as long', lt: A('itself.') - 0.3 },
+  { name: '80% busy', n: 4, t: A('eighty'), g: A('four'), lab: '≈ 4×', lt: A('times', 0) },
+  { name: '90% busy', n: 9, t: A('ninety'), g: A('nine'), lab: '≈ 9×', lt: A('times.', 36) },
+  { name: '95% busy', n: 19, t: A('ninety-five'), g: A('nineteen'), lab: '≈ 19×', lt: A('times.', 40) },
+];
+rows.forEach((r, i) => {
+  const y = 300 + i * 150;
+  r.y = y;
+  WB.text(r.name, 110, y + 8, r.t - 0.1, { size: 48 });
+  WB.line(X, y - 14, X, y + H + 14, r.t, 0.2, { w: 6 });
+  r.wa = S.liveBar(X, y, H, { kind: 'wait' }); r.wo = S.liveBar(X, y, H, { kind: 'work' });
+  r.el = WB.text(r.lab, X + U * (r.n + 1) + 30, y + 6, r.lt, { size: 48, cls: i === 3 ? 'accent' : '' });
+});
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(110, 440, 900, 90, A('four'));   // 80% busy: about four times as long
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  lw.set(80 * prog(t, lg, 0.4), t > lg); lk.set(80 * prog(t, lg + 0.2, 0.4), t > lg + 0.2);
+  rows.forEach((r) => {
+    const w = U * r.n * prog(t, r.g - 0.1, r.n > 4 ? 1.2 : 0.8, 'outCubic');
+    r.wa.set(w, t > r.g - 0.1);
+    r.wo.set(U * prog(t, r.t + 0.1, 0.4), t > r.t + 0.1, X + w);
+    r.el.style.left = (X + w + U + 30) + 'px';
+  });
+}});
+</script></body></html>

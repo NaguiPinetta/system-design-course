@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s10: pace our own calls. The rate-limiting board again; all workers draw from one shared counter (a bucket) sized
+// just below the provider's limit, so the allowance bar stays under it. A worker without a token waits; bursts wait in
+// a queue in front of the workers; a slice of the bucket is kept for the question path (the bulkhead); the odd 429
+// gets a retry that respects retry-after.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(1410);
+const T = NARR.words('s10').duration, mu = SC.mu, ac = SC.ac;
+DRAW.title('pace our own calls', 0.2, { size: 60, y: 40 });
+// the board from before: workers, provider, limit, allowance
+const WY = [230, 370, 510, 650], WX = 520;
+WY.forEach((y, k) => SC.worker(WX, y, 1.4, 0.3 + k * 0.1, { w: 6 }));
+WB.text('workers', WX, 140, 0.7, { align: 'center', size: 42 });
+TR.provider(1450, 300, 0.4, { r: 2.6, w: 7 });
+TR.limitTag(1450, 480, '600 requests a minute', 0.8, { tw: 500, size: 40, dur: 0.8 });
+const pa = A('pace');
+const AB = TR.meter(1210, 650, 480, 56, pa - 0.3, { w: 5 });
+WB.line(1690, 630, 1690, 726, pa, 0.25, { w: 9, amp: 0.4 });
+WB.text('our pace', 1450, 726, pa + 0.2, { align: 'center', size: 38, color: mu });
+// one shared counter, just below the limit
+const sc = A('shared');
+const BX = 900, BY = 300;
+WY.forEach((y, k) => WB.line(WX + 46, y, 800, 390, A('draw') - 0.1 + k * 0.08, 0.35, { w: 3, color: mu }));
+const S = TR.bucket(BX, BY, 220, 180, sc - 0.4, { w: 7, tr: 18 });
+WB.text('shared counter', BX, 138, sc, { align: 'center', size: 46 });
+WB.text('just below the limit', BX, 200, A('just') - 0.1, { align: 'center', size: 38, color: mu });
+WB.arrow(1015, 380, 1290, 336, A('limit.') - 0.2, 0.4, { w: 4, head: 18 });
+// a worker without a token waits
+const nt = A('finds');
+SC.hourglass(620, 510, 30, nt - 0.1, { w: 5 });
+// bursts wait in a queue in front of the workers (lesson 10.1)
+const bq = A('Bursts');
+const QC = SC.pool(90, 400, 4, 1, 70, 90, bq - 0.4, { w: 6 });
+WB.text('queue', 230, 330, A('queue') - 0.1, { align: 'center', size: 44 });
+WB.arrow(380, 445, 466, 445, A('front') - 0.1, 0.3, { w: 5, head: 18 });
+WB.text('lesson 10.1', 230, 506, A('lesson') - 0.1, { align: 'center', size: 38, color: mu });
+const QD = WB.group(), qd = SC.popDots(QD, QC, 16);
+const pc = A('piling');
+const CG = WB.group(), c0 = TR.chip(CG, '429', { size: 38, w: 120 });
+SC.cross(230, 610, 50, A('refused') + 0.1, { w: 8 });
+// reserve a share for the question path: the bulkhead
+const rs = A('Reserve');
+WB.line(950, 312, 945, 474, rs - 0.1, 0.3, { w: 5 });
+const FG = WB.group(); WB.fill(952, 316, 50, 156, rs + 0.2, 0.4, 'var(--tint)', { opacity: 0.45, parent: FG });
+DRAW.person(110, 870, A('question') - 0.4, { s: 0.5, w: 5 });
+SC.sbox(170, 790, 300, 80, 'question path', A('question') - 0.2, { w: 5, size: 38 });
+SC.dashArrow(480, 820, 966, 494, A('path.') - 0.1, 0.6, { w: 4 });
+const bh = A('bulkhead');
+WB.line(950, 306, 945, 480, bh - 0.2, 0.3, { w: 11, color: ac, amp: 0.3 });
+WB.text('bulkhead', 1090, 560, bh, { align: 'center', size: 44, cls: 'accent' });
+// the odd 429: a retry that respects retry-after
+const od = A('odd');
+const C2 = TR.chip(CG, '429', { size: 38, w: 120 });
+TR.retry(1170, 270, 24, A('retry', 70) - 0.2, { w: 5 });
+WB.text('retry-after', 1180, 166, A('respects') - 0.1, { align: 'center', size: 38, color: mu });
+// calls: through the counter at a steady pace
+const G = WB.group(), em = [], st = sc + 0.6;
+for (let j = 0; j < 40; j++) { const t0 = st + j * 0.62, k = j % 4; if (t0 > T - 1.4) break;
+  const wait = k === 2 && t0 > nt - 0.6 && t0 < nt + 2.4 ? A('calling.') + 0.3 - t0 : 0;
+  em.push({ t0, wait, k, d: SC.dot(G, 10) }); }
+const ra = A('retry-after.'), RD = SC.dot(G, 10);
+MARK.T = T; const MK = WB.group();
+// hold tints (inspector: area x opacity >= 65 000)
+MARK.hl(1080, 600, 760, 190, 2.3, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(740, 110, 340, 430, 5.2, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(740, 110, 340, 430, 6.9, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(1150, 450, 600, 240, 7.9, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(440, 180, 260, 560, 9.7, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(440, 180, 260, 560, 11.5, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(50, 290, 440, 330, 13.0, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(50, 290, 440, 330, 15.3, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(50, 290, 440, 380, 17.6, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(60, 700, 960, 180, 20.4, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(740, 110, 340, 430, 22.0, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(740, 110, 340, 430, 23.7, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(1020, 140, 380, 380, 25.9, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(1020, 140, 380, 380, 28.0, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(1080, 600, 760, 190, 29.2, { hold: 0.6, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  AB.set(0.88 * prog(t, pa, 2.0, 'inOutCubic'));
+  qd.show(t, [0, 1, 2, 3].map((k) => bq + k * 0.12), [0, 1, 2, 3].map((k) => A('front') + 0.6 + k * 0.7));
+  const a = prog(t, pc - 0.2, 0.3, 'outBack'); TR.place(c0, 230, 610, prog(t, pc - 0.2, 0.2), 0.6 + 0.4 * a);
+  for (const e of em) { const y = WY[e.k], s = t - e.t0;
+    let x, yy;
+    if (s < 0) { e.d.style.opacity = 0; continue; }
+    if (s < e.wait) { x = WX + 60; yy = y; }
+    else { const p = (s - e.wait) / 1.1; if (p >= 1) { e.d.style.opacity = 0; continue; }
+      [x, yy] = TR.at([[WX + 46, y], [800, 390], [1015, 380], [1290, 336]], p); }
+    e.d.setAttribute('cx', x.toFixed(1)); e.d.setAttribute('cy', yy.toFixed(1)); e.d.style.opacity = 1; }
+  // the odd 429 comes back, waits, then the call goes again
+  const p2 = prog(t, od - 0.1, 0.7, 'inOutQuad'), out = prog(t, ra + 0.3, 0.3);
+  TR.place(C2, 1290 + (1130 - 1290) * p2, 336 + (420 - 336) * p2, prog(t, od - 0.1, 0.15) * (1 - out), 1);
+  const p3 = prog(t, ra + 0.4, 0.6, 'inOutQuad'); SC.along(RD, [[1150, 380], [1290, 336]], p3 > 0 && p3 < 1 ? p3 : 0);
+}});
+</script></body></html>

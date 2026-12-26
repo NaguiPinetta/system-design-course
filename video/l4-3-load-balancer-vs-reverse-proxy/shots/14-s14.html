@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s14: the cost. One more box in the path: it can fail, it adds a hop, it needs configuring. Usually worth
+// it, but it is now the front door: like the load balancer (a pair), it must not be a single point of failure,
+// so a second proxy is added.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu;
+const F = SC.fader();
+WB.text('the cost', 960, 30, A('cost.') - 0.6, { align: 'center', size: 72, cps: 18 });
+const PX = 620, PY = 240, PW = 300, PH = 170, SX = 1400, SY = 260, SW = 240, SH = 130;
+SC.person(180, 420, 0.2, { s: 0.85 });
+SC.proxy(PX, PY, PW, PH, 'reverse proxy', A('Every') - 0.4, { w: 8 });
+DRAW.server(SX, SY, SW, SH, A('Every') - 0.1, { w: 7 });
+const pt = A('path');
+WB.arrow(240, 330, PX - 12, 320, pt - 0.3, 0.4, { w: 6, head: 22 });
+WB.arrow(PX + PW + 10, 320, SX - 14, 320, pt, 0.4, { w: 6, head: 22 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(PX - 20, PY - 20, PW + 40, PH + 40, A('box') - 0.1, { opacity: 0.3, parent: MK, hold: 0.9 });
+// the three costs
+const C = F.group(A('But') - 0.4, 0).then(A('worth') - 0.2, 0.35, 0.4);
+C.keys.reverse();
+const fl = A('fail,'), hp = A('hop,'), cf = A('configure.');
+SC.bolt(500, 620, 1.2, fl - 0.3, C.o({ w: 8 }));
+C.text('can fail', 500, 700, fl, { align: 'center', size: 46 });
+WB.path('M780 660 Q860 520 940 660', hp - 0.3, 0.5, C.o({ w: 6 }));
+WB.poly([[918, 636], [940, 660], [946, 630]], hp + 0.15, 0.15, C.o({ w: 6, amp: 0.3 }));
+WB.line(740, 660, 980, 660, hp - 0.4, 0.3, C.o({ w: 4, color: mu }));
+C.text('one more hop', 860, 700, hp, { align: 'center', size: 46 });
+SC.gear(1230, 610, 1.1, cf - 0.5, C.o({ w: 6 }));
+C.text('configure', 1230, 700, cf - 0.1, { align: 'center', size: 46 });
+// usually worth it
+DRAW.tick(PX + PW + 10, PY - 70, A('worth') - 0.1, { w: 9 });
+// part of the front door: a door knob and a label
+const fd = A('front');
+WB.circle(PX + PW - 26, PY + PH / 2 + 30, 8, fd - 0.3, 0.15, { w: 6 });
+WB.text('front door', PX + PW / 2, PY + PH + 14, fd - 0.1, { align: 'center', size: 44, color: mu });
+// like the load balancer: a pair
+const lk = A('like');
+const LBX = 1380;
+SC.card(LBX + 24, 560, 200, 110, lk - 0.4, { w: 5 }); SC.card(LBX, 584, 200, 110, lk - 0.2, { w: 6 });
+SC.spread(LBX + 100, 640, 0.7, lk, { w: 5 });
+WB.text('load balancer', LBX + 112, 712, A('balancer,') - 0.1, { align: 'center', size: 42, color: mu });
+// not a single point of failure: crossed alone, then a second proxy
+const sg = A('single');
+const X1 = F.group(A('failure.') + 0.5, 0);
+DRAW.cross(PX + PW / 2, PY + PH / 2 + 10, 70, sg - 0.3, X1.o({ w: 10, color: 'var(--accent)' }));
+const fa = A('failure.');
+const P2 = 560;
+SC.proxy(PX, P2, PW, PH, 'reverse proxy', fa - 0.6, { w: 8 });
+WB.arrow(240, 360, PX - 12, P2 + 70, fa - 0.1, 0.4, { w: 5, head: 18 });
+WB.arrow(PX + PW + 10, P2 + 70, SX - 14, SY + SH - 20, fa + 0.1, 0.4, { w: 5, head: 18 });
+DRAW.tick(PX + PW + 20, P2 + PH - 40, fa + 0.6, { w: 9 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

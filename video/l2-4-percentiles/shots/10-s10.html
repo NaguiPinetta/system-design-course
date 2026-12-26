@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: latency is not symmetrical. A floor (the work itself), a long way up (much slower), four causes,
+// then the real picture: a tall hump of fast requests and a long thin tail. High percentiles measure the tail;
+// the average is dragged towards it and describes nobody. The curve (S.tail) comes back in s11 and s19.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = S.mu;
+const BY = 800, X0 = 320, X1 = 1800, HH = 520, ux = (u) => X0 + (X1 - X0) * u;
+// axes
+WB.arrow(160, BY, 1840, BY, 0.1, 0.6, { w: 5, head: 18 });
+WB.arrow(160, BY, 160, 150, 0.3, 0.5, { w: 5, head: 18 });
+WB.text('time', 1830, 812, 0.6, { size: 44, color: mu }).style.transform = 'translateX(-100%)';
+WB.text('requests', 186, 120, 0.7, { size: 44, color: mu });
+// a neat symmetrical shape: not latency
+const LB = S.layer(), bell = [...Array(41)].map((_, k) => { const x = 420 + k * 27; return [x, BY - 470 * Math.exp(-Math.pow((x - 960) / 220, 2))]; });
+WB.path(WB.roughD(bell, 0.6), A('rarely') - 0.2, 1.4, LB.o({ w: 6, color: mu }));
+S.dashLine(960, 300, 960, BY - 6, A('symmetrical') - 0.2, 0.5, LB.o({ w: 4, color: mu }));
+WB.arrow(900, 420, 800, 420, A('symmetrical') + 0.3, 0.25, LB.o({ w: 5, head: 14, color: mu }));
+WB.arrow(1020, 420, 1120, 420, A('symmetrical') + 0.3, 0.25, LB.o({ w: 5, head: 14, color: mu }));
+DRAW.cross(960, 520, 150, A('shape.') - 0.1, LB.o({ w: 9 }));
+// the floor: a request cannot be faster than the work itself
+const LF = S.layer(), c0 = A('cannot');
+WB.line(X0, BY, X0, 270, c0 - 0.2, 0.4, { w: 9 });
+for (let k = 0; k < 8; k++) WB.line(X0 - 8, 300 + k * 64, X0 - 50, 340 + k * 64, c0 + 0.3 + k * 0.06, 0.12, { w: 4, color: mu });
+WB.arrow(620, 700, X0 + 14, 700, A('faster') - 0.1, 0.4, LF.o({ w: 6, head: 20 }));
+LF.text('the work itself', X0, 196, A('work') - 0.2, { align: 'center', size: 44 });
+// ... but it can be much slower
+WB.arrow(X0 + 30, 640, 1780, 640, A('much') - 0.2, 0.9, LF.o({ w: 6, head: 22 }));
+LF.text('much slower', 1780, 560, A('slower.') - 0.1, { size: 48 }).style.transform = 'translateX(-100%)';
+// four causes
+const LC = S.layer();
+const qT = A('queue');
+for (let k = 0; k < 4; k++) DRAW.person(680 + k * 46, 330, qT - 0.2 + k * 0.12, LC.o({ s: 0.55, w: 5 }));
+LC.text('a queue', 750, 350, qT + 0.2, { align: 'center', size: 40, color: mu });
+S.disk(1060, 270, 1, A('disk.') - 0.4, LC.o());
+LC.text('slow disk', 1060, 350, A('disk.') - 0.1, { align: 'center', size: 40, color: mu });
+S.retry(1340, 270, 50, A('retry') - 0.2, LC.o());
+LC.text('retry', 1340, 350, A('retry') + 0.2, { align: 'center', size: 40, color: mu });
+S.robot(1590, 270, 0.7, A('longer') - 0.3, LC.o());
+[0, 1, 2, 3].forEach((k) => WB.line(1660, 236 + k * 24, 1780, 236 + k * 24, A('answer') + k * 0.15, 0.15, LC.o({ w: 4, color: mu })));
+LC.text('longer answer', 1640, 350, A('model.') - 0.1, { align: 'center', size: 40, color: mu });
+// the real picture: a tall hump and a long thin tail
+const LP = S.layer(), hu = A('tall');
+S.tail(X0, X1, BY, HH, hu - 0.2, 1.1, LP.o({ w: 7, to: 0.3 }));
+LP.text('fast', ux(0.11), 200, A('fast') - 0.1, { align: 'center', size: 52 });
+S.tail(X0, X1, BY, HH, A('long') - 0.1, 2.4, LP.o({ w: 7, from: 0.3 }));
+LP.text('tail', ux(0.85), 690, A('tail', 57) + 0.1, { align: 'center', size: 52 });
+// high percentiles measure the tail
+const area = S.tailArea(X0, X1, BY, HH, 0.5, 1, LP.g), hp = A('high');
+WB.line(ux(0.5), 600, X1, 600, hp - 0.1, 0.6, LP.o({ w: 5 }));
+WB.line(ux(0.5), 600, ux(0.5), 630, hp - 0.2, 0.12, LP.o({ w: 5 })); WB.line(X1, 600, X1, 630, hp + 0.5, 0.12, LP.o({ w: 5 }));
+LP.text('high percentiles', (ux(0.5) + X1) / 2, 520, hp + 0.1, { align: 'center', size: 52 });
+// the average, dragged towards the tail
+const LA = S.layer(), av = A('average');
+S.dashLine(0, 300, 0, BY - 6, av - 0.2, 0.5, LA.o({ w: 7, color: 'var(--accent)' }));
+LA.text('average', 0, 226, av, { align: 'center', size: 52, cls: 'accent' });
+const ny = A('nobody.');
+WB.text('describes nobody', ux(0.4) + 34, 672, ny - 0.4, { size: 44 });
+WB.circle(ux(0.4), BY - 30, 50, ny + 0.4, 0.5, { ry: 36, w: 5, amp: 3 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(220, 170, 240, 640, A('faster'));   // cannot be faster than the work itself: the floor
+H_(ux(0.02), BY - HH, ux(0.3) - ux(0.02), HH, A('hump'), { opacity: 0.22 });   // a tall hump of fast requests (TASK-24 re-voice)
+H_(ux(0.35), BY - 200, ux(1) - ux(0.35), 200, A('thin'), { hold: 1.6, opacity: 0.22 });   // a long thin tail
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  LB.set(1 - prog(t, A('A', 7) - 0.2, 0.6));
+  LF.set(1 - prog(t, A('So') - 0.3, 0.6));
+  LC.set(1 - 0.6 * prog(t, A('So') - 0.3, 0.6) - 0.4 * prog(t, A('high') - 0.4, 0.6));
+  area.style.opacity = 0.35 * prog(t, A('high') - 0.2, 0.6);
+  const ax = ux(0.11) + (ux(0.4) - ux(0.11)) * prog(t, A('dragged') - 0.1, 1.4, 'inOutCubic');
+  LA.g.setAttribute('transform', `translate(${ax.toFixed(1)} 0)`); LA.els[0].style.left = ax.toFixed(1) + 'px';
+}});
+</script></body></html>

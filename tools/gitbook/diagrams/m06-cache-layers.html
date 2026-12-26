@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Where caches live</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;   /* white-smoke */
+      --color-ink:     #2d3142;   /* jet-black */
+      --color-muted:   #4f5d75;   /* blue-slate */
+      --color-accent:  #eb6c36;   /* atomic-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Module 6</p>
+    <h1>Where caches live</h1>
+
+    <!-- Replace m06-cache-layers with a unique slug for this diagram before export. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="m06-cache-layers-title m06-cache-layers-desc">
+        <title id="m06-cache-layers-title">Where caches live</title>
+        <desc id="m06-cache-layers-desc">A request passes the browser cache, a CDN, a reverse proxy, the application and the database; each can keep copies, but answers and search results can only be cached safely inside our own system, in the application cache.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+
+          <!-- OPTIONAL: dot-pattern background. Uncomment the <pattern> and the second <rect> below if you want the dotted paper look. -->
+          <!--
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+          </pattern>
+          -->
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <!-- <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/> -->
+
+        <rect x="14" y="44" width="372" height="262" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.1)" stroke-width="0.8"/><rect x="26" y="48" width="92" height="12" rx="2" fill="#f5f5f5"/><text x="72.0" y="57" fill="rgba(45,49,66,0.55)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">OUTSIDE OUR SYSTEM</text>
+<rect x="392" y="44" width="554" height="262" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.1)" stroke-width="0.8"/><rect x="404" y="48" width="88" height="12" rx="2" fill="#f5f5f5"/><text x="448.0" y="57" fill="rgba(45,49,66,0.55)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">INSIDE OUR SYSTEM</text>
+<path d="M184,114 H216" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M372,114 H404" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M560,114 H592" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M748,114 H780" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="185.0" y="96" width="30" height="12" rx="2" fill="#f5f5f5"/><text x="200.0" y="105" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">MISS</text>
+<rect x="373.0" y="96" width="30" height="12" rx="2" fill="#f5f5f5"/><text x="388.0" y="105" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">MISS</text>
+<rect x="561.0" y="96" width="30" height="12" rx="2" fill="#f5f5f5"/><text x="576.0" y="105" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">MISS</text>
+<rect x="749.0" y="96" width="30" height="12" rx="2" fill="#f5f5f5"/><text x="764.0" y="105" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">MISS</text>
+<path d="M670.0,146 V196" fill="none" stroke="#eb6c36" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<rect x="637.5" y="154" width="65" height="12" rx="2" fill="#f5f5f5"/><text x="670.0" y="163" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CHECK FIRST</text>
+<rect x="28" y="82" width="156" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="28" y="82" width="156" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#8b93a7" stroke-width="1"/>
+<rect x="36" y="88" width="36" height="12" rx="2" fill="transparent" stroke="#8b93a7" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="54.0" y="97" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CLIENT</text>
+<text x="106.0" y="118.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Browser</text>
+<text x="106.0" y="133.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">keeps app files</text>
+<rect x="216" y="82" width="156" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="216" y="82" width="156" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="224" y="88" width="27" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="237.5" y="97" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EDGE</text>
+<text x="294.0" y="118.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">CDN</text>
+<text x="294.0" y="133.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">same-for-everyone files</text>
+<rect x="404" y="82" width="156" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="404" y="82" width="156" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="412" y="88" width="53" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="438.5" y="97" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WEB SERVER</text>
+<text x="482.0" y="118.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Reverse proxy</text>
+<text x="482.0" y="133.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">whole public responses</text>
+<rect x="592" y="82" width="156" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="592" y="82" width="156" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="600" y="88" width="58" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="629.0" y="97" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">APPLICATION</text>
+<text x="670.0" y="118.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Question service</text>
+<text x="670.0" y="133.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">decides what to reuse</text>
+<rect x="780" y="74" width="156" height="80" rx="6" fill="#f5f5f5"/>
+<path d="M780,82 A78.0,8 0 0,1 936,82 V146 A78.0,8 0 0,1 780,146 Z" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<path d="M780,82 A78.0,8 0 0,0 936,82" fill="none" stroke="#4f5d75" stroke-width="1"/>
+<rect x="788" y="92" width="45" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="810.5" y="101" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DATABASE</text>
+<text x="858.0" y="120.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Metadata store</text>
+<text x="858.0" y="135.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">hot data in memory</text>
+<rect x="580" y="196" width="180" height="80" rx="6" fill="#f5f5f5"/>
+<path d="M580,204 A90.0,8 0 0,1 760,204 V268 A90.0,8 0 0,1 580,268 Z" fill="rgba(235,108,54,0.10)" stroke="#eb6c36" stroke-width="1"/>
+<path d="M580,204 A90.0,8 0 0,0 760,204" fill="none" stroke="#eb6c36" stroke-width="1"/>
+<rect x="588" y="214" width="84" height="12" rx="2" fill="transparent" stroke="#eb6c36" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="630.0" y="223" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">APPLICATION CACHE</text>
+<text x="670.0" y="242.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Shared cache</text>
+<text x="670.0" y="257.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">answers, results, embeddings</text>
+<rect x="133.0" y="196" width="134" height="12" rx="2" fill="#f5f5f5"/><text x="200" y="205" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">NOTHING PERSONAL OUT HERE</text>
+<rect x="143.0" y="216" width="114" height="12" rx="2" fill="#f5f5f5"/><text x="200" y="225" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SHARED BY MANY PEOPLE</text>
+<line x1="30" y1="340" x2="930" y2="340" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="30" y="356" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+<line x1="110" y1="353" x2="138" y2="353" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="146" y="356" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">request goes on when a cache misses</text>
+<rect x="378.0" y="348" width="16" height="10" rx="2" fill="rgba(235,108,54,0.10)" stroke="#eb6c36"/>
+<text x="408.0" y="356" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">where our pipeline's own caching lives</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s01: a choir learning a new song; two ways to teach it (a fork: one conductor, or several leaders).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = S5.mu;
+// the choir: three rows of singers
+const ROWS = [[360, 7], [500, 6], [640, 5]], SP = 120, CX = 900;
+const c0 = Math.min(A('choir') - 0.6, 0.5);
+let k = 0;
+ROWS.forEach(([cy, n], r) => { for (let i = 0; i < n; i++) { const x = CX - ((n - 1) * SP) / 2 + i * SP;
+  S5.singer(x, cy, 1.05, c0 + (k++) * 0.06); } });
+// the new song: a music sheet with notes
+const ns = A('new') - 0.2;
+S5.sheet(110, 300, 210, 270, ns, { w: 6 });
+WB.fill(116, 306, 198, 258, ns + 0.5, 0.5, 'var(--tint)', { opacity: 0.25 });
+[[160, 420], [210, 395], [262, 440]].forEach(([x, y], i) => S5.note(x, y, 0.8, ns + 0.5 + i * 0.15, { w: 4 }));
+WB.text('a new song', 215, 600, A('song.') - 0.2, { align: 'center', size: 42 });
+// notes rising from the choir, one after another to the end
+const rise = [];
+const nt0 = A('learning');
+for (let i = 0; i < 9; i++) { const g = WB.group(), ti = nt0 + i * 0.75, x = 560 + ((i * 263) % 700), y = 300;
+  S5.note(x, y, 0.9, ti, { parent: g, w: 5 }); rise.push([g, ti]); }
+// two ways to teach it: a fork, each branch ends in a small picture
+const fk = A('two') - 0.2;
+WB.line(1400, 500, 1510, 500, fk, 0.25, { w: 6 });
+WB.arrow(1510, 500, 1650, 360, fk + 0.25, 0.3, { w: 6, head: 20 });
+WB.arrow(1510, 500, 1650, 640, fk + 0.35, 0.3, { w: 6, head: 20 });
+// branch one: a conductor
+const b1 = A('ways') - 0.1;
+const cd = S5.conductor(1740, 400, 0.62, b1, { w: 6 });
+// branch two: three leaders
+const b2 = A('teach') - 0.2;
+[1700, 1760, 1820].forEach((x, i) => S5.singer(x, 640, 0.75, b2 + i * 0.12, { mouth: false }));
+WB.fill(1668, 600, 184, 110, A('it.') - 0.1, 0.5, 'var(--tint)', { opacity: 0.25 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  rise.forEach(([g, ti]) => { const p = prog(t, ti, 3.2, 'linear');
+    g.setAttribute('transform', `translate(0 ${(-150 * p).toFixed(1)})`);
+    g.style.opacity = (1 - prog(t, ti + 2.4, 0.8, 'linear')).toFixed(3); });
+  const wave = Math.sin((t - b1) * 5) * 14 * prog(t, b1 + 0.8, 0.3);
+  cd.g.setAttribute('transform', `rotate(${wave.toFixed(1)} ${cd.hand[0]} ${cd.hand[1]})`);
+}});
+</script></body></html>

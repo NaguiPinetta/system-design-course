@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s18: the shared allowance. A big ingestion run uses the same embedding limit as questions; scaling out the
+// document workers takes more of it and can starve the people asking.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+WB.text('shared allowance', 960, 50, 0.1, { align: 'center', size: 72, cps: 18 });
+WB.line(700, 150, 1220, 150, A('allowance.') - 0.1, 0.5, { w: 6, color: mu });
+// the embedding limit, and the allowance bar under it
+const em = A('embedding');
+DRAW.box(700, 270, 520, 120, 'embedding limit', em - 0.5, { w: 7, size: 46 });
+const BX = 700, BW = 520, BY = 470, BH = 70;
+WB.rect(BX, BY, BW, BH, A('allowance.') - 0.2, 0.6, { w: 6 });
+const g = WB.group(), mk = (c, o) => { const r = document.createElementNS(NS, 'rect'); r.setAttribute('y', BY + 4); r.setAttribute('height', BH - 8); r.setAttribute('fill', c); r.style.opacity = o; g.appendChild(r); return r; };
+const rd = mk('var(--tint)', 0.6), rq = mk('var(--muted)', 0.3);
+WB.text('documents', BX, BY + BH + 12, A('ingestion') + 0.2, { size: 40, color: mu });
+WB.text('questions', BX + BW - 175, BY + BH + 12, A('questions.') - 0.1, { size: 40, color: mu });
+// left: the ingestion run, document workers
+const ig = A('ingestion');
+DRAW.docs(100, 300, 80, 100, 3, ig - 0.4, { w: 5 });
+WB.text('ingestion run', 160, 440, A('run'), { align: 'center', size: 42 });
+const WY = [240, 360, 480, 600, 720];
+WY.forEach((y, k) => { const t0 = k < 2 ? A('uses') - 0.2 + k * 0.25 : A('document') - 0.4 + (k - 2) * 0.3;
+  DRAW.server(390, y, 180, 80, t0, { w: 5 }); WB.arrow(580, y + 40, 690, 340, t0 + 0.2, 0.3, { w: 4, head: 16, color: mu }); });
+WB.text('workers', 480, 812, A('workers,') - 0.2, { align: 'center', size: 42, color: mu });
+// right: the people asking
+const qu = A('questions.');
+SC.person(1560, 480, qu - 0.6, { s: 0.8 }); SC.person(1720, 480, qu - 0.4, { s: 0.8 });
+WB.arrow(1490, 360, 1230, 340, qu - 0.1, 0.4, { w: 5, head: 18 });
+WB.text('people asking', 1640, 500, A('people') - 0.3, { align: 'center', size: 42 });
+const st = A('starve');
+SC.stopwatch(1640, 680, 56, st - 0.3);
+WB.text('starved', 1640, 760, st + 0.1, { align: 'center', size: 50, cls: 'accent' });
+const dq = [0, 1].map(() => SC.dot(WB.group(), 10)), dd = [0, 1, 2, 3, 4].map(() => SC.dot(WB.group(), 10));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const s0 = A('same'), s1 = A('document');
+  const share = prog(t, s0, 0.6) * (0.5 + 0.42 * prog(t, s1, 2.5, 'inOutCubic'));
+  const q = (1 - share) * prog(t, s0, 0.6);
+  rd.setAttribute('x', BX + 4); rd.setAttribute('width', Math.max(0, share * (BW - 8)));
+  rq.setAttribute('x', BX + 4 + share * (BW - 8)); rq.setAttribute('width', Math.max(0, q * (BW - 8)));
+  // requests: document workers flow in; questions slow down as their share shrinks
+  const nW = t > s1 + 0.6 ? 5 : 2;
+  dd.forEach((d, i) => { const y0 = WY[i % nW] + 40, p = (((t - ig) / 1.1 + i / 5) % 1 + 1) % 1;
+    d.setAttribute('cx', 590 + 95 * p); d.setAttribute('cy', y0 + (340 - y0) * p); d.style.opacity = t > A('uses') + 0.4 && i < (nW === 5 ? 5 : 3) ? 1 : 0; });
+  const per = 1.2 + 4 * prog(t, st - 0.5, 1.0);
+  dq.forEach((d, i) => { const p = (((t - qu) / per + i / 2) % 1 + 1) % 1;
+    d.setAttribute('cx', 1480 - 240 * p); d.setAttribute('cy', 360 - 20 * p); d.style.opacity = t > qu + 0.3 ? 1 : 0; });
+}});
+</script></body></html>

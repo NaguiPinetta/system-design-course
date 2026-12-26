@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(231);
+const T = NARR.words('s23').duration, mu = SC.mu; MARK.T = T;
+// Scene s23: next: growing a service by adding copies, and which parts of our pipeline refuse to be copied.
+WB.text('next', 960, 40, 0.3, { align: 'center', size: 72, cps: 12 });
+// grow a service by adding copies
+const gr = A('grow'), ad = A('adding');
+DRAW.box(200, 300, 260, 110, 'service', 0.6, { w: 7, size: 44 });
+[1, 2, 3].forEach((k) => WB.rect(200 + k * 36, 300 + k * 150, 260, 110, (k === 1 ? ad - 0.2 : k === 2 ? A('copies') - 0.1 : A('copies') + 0.4), 0.4, { w: 6 }));
+WB.path('M560 330 C700 380 700 660 630 800', gr - 0.1, 0.6, { w: 5, color: mu });
+WB.poly([[618, 770], [630, 802], [656, 782]], gr + 0.5, 0.15, { w: 5, color: mu, amp: 0.3 });
+WB.text('add copies', 720, 520, ad, { size: 46 });
+// parts of our pipeline: two copy fine, one refuses
+const pp = A('pipeline'), rf = A('refuse');
+DRAW.box(1060, 300, 200, 100, '', A('parts') - 0.2, { w: 6 });
+DRAW.box(1320, 300, 200, 100, '', A('parts'), { w: 6 });
+DRAW.db(1680, 300, 150, 100, A('parts') + 0.2, { w: 6 });
+SC.dashLine(1060, 500, 1260, 500, pp - 0.2, 0.3, { w: 4, color: mu }); SC.dashLine(1060, 600, 1260, 600, pp - 0.1, 0.3, { w: 4, color: mu });
+SC.dashLine(1060, 500, 1060, 600, pp, 0.2, { w: 4, color: mu }); SC.dashLine(1260, 500, 1260, 600, pp + 0.05, 0.2, { w: 4, color: mu });
+SC.dashLine(1320, 500, 1520, 500, pp + 0.2, 0.3, { w: 4, color: mu }); SC.dashLine(1320, 600, 1520, 600, pp + 0.3, 0.3, { w: 4, color: mu });
+SC.dashLine(1320, 500, 1320, 600, pp + 0.4, 0.2, { w: 4, color: mu }); SC.dashLine(1520, 500, 1520, 600, pp + 0.45, 0.2, { w: 4, color: mu });
+DRAW.tick(1140, 660, pp + 0.5, { w: 7 }); DRAW.tick(1400, 660, pp + 0.7, { w: 7 });
+DRAW.cross(1680, 560, 50, rf - 0.1, { w: 11, color: 'var(--accent)' });
+WB.text('our pipeline', 1440, 180, pp - 0.2, { align: 'center', size: 48 });
+WB.text('?', 1680, 650, A('copied') - 0.1, { align: 'center', size: 72, dur: 0.2 });
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['Next',null,860,30,200,110],['grow',null,190,290,280,130],['service',null,190,290,280,130],['adding',null,230,440,300,130],['copies',null,260,590,300,280],['which',null,1050,290,480,120],['parts',null,1050,290,800,120],['pipeline',null,1050,490,480,120],['refuse',null,1600,240,160,380],['copied',null,1600,500,160,240]]);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); SC.marksRender(t, T); } });
+
+</script></body></html>

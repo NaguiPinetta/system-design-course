@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = S.mu, F = S.fader();
+// Scene s05: here's a reply (the page on the left, from the robot) to that kind of prompt (a page on the right).
+// The robot and the prompt leave at the end, so s06 continues on the page (cut).
+const R = F.group(T - 1.0, 0, 0.6);
+S.robot(1340, 200, 0.8, 0.2, { parent: R.g, speed: 1.4 });
+const rec = S.reply(F, { page: A('reply') - 0.5, rows: [null, null, null, null, null, null, null] });
+WB.arrow(1200, 470, 880, 470, A('reply') - 0.1, 0.4, R.o({ w: 8, head: 26 }));
+const pr = A('prompt.') - 0.8;
+DRAW.doc(1610, 330, 170, 220, pr, { parent: R.g, w: 6 });
+R.text('prompt', 1695, 570, A('prompt.') - 0.1, { align: 'center', size: 46 });
+WB.arrow(1600, 440, 1480, 440, A('prompt.') + 0.3, 0.3, R.o({ w: 7, head: 22 }));
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

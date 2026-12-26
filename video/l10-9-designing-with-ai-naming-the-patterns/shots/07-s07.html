@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07 (cut from s06): two more "already present" rows, pipes and filters and choreography. A magnifier looks
+// over the board. Bottom left, dashed "what the label claims": the worker split into steps with queues between
+// (crossed: nothing says so), then services reacting to each other's events (crossed: one queue feeding workers is
+// not that). A reader expecting behaviour that is not there; dashed pointers from the two rows find nothing; both
+// rows struck out.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = L.mu, F = S9.fader(), B = L.B;
+// ---- end state of s06, redrawn fast
+const bd = L.board(F, 0, { d: 0.3 });
+const PG = L.page(F, 0, { d: 0.4 });
+L.head(PG, 0, 0.1, { dur: 0.25 }); L.row(PG, 0, 0.15, { dur: 0.25 }); L.row(PG, 1, 0.2, { dur: 0.2 });
+L.tickRow(PG, 0, 0.35); L.tickRow(PG, 1, 0.4);
+const OLD = F.group(A('Then') + 0.3, 0, 0.5);
+S9.arc(1100, 229, 922, 190, -50, 0.2, 0.2, { w: 5, color: mu, hl: 16, parent: OLD.g });
+S9.arc(1100, 305, 662, 512, 260, 0.25, 0.25, { w: 5, color: mu, hl: 16, parent: OLD.g });
+const pathT = SC.ticket(WB.group(), { w: 104, h: 66, label: 'path', size: 36, ly: 12 });
+// ---- the two new rows
+const r2 = L.row(PG, 2, A('pipes') - 0.1), r3 = L.row(PG, 3, A('choreography.') - 0.1);
+// ---- look at the design: a magnifier travels over the board
+const lk = A('Look') - 0.2, mag = S10.magnifier(lk, { r: 56 });
+// ---- the worker split into steps with queues between (dashed: what the label would need)
+const ns = A('Nothing') - 0.1, PF = F.group(A('one', 20) - 0.4, 0, 0.5), dsh = (o = {}) => ({ w: 4, color: mu, dash: 14, gap: 10, parent: PF.g, ...o });
+S9.dashLine(735, 470, 368, 398, ns, 0.4, dsh());
+const st = A('split') - 0.2;
+[370, 560, 750].forEach((y, k) => {
+  S9.dashRect(130, y, 220, 80, st + k * 0.35, 0.4, dsh());
+  if (k) { S9.dashRect(180, y - 85, 120, 50, A('queues') - 0.3 + k * 0.25, 0.3, dsh({ dash: 10, gap: 8 }));
+    WB.line(240, y - 105, 240, y - 90, A('queues') - 0.2 + k * 0.25, 0.1, { w: 4, color: mu, parent: PF.g });
+    WB.line(240, y - 30, 240, y - 6, A('queues') + k * 0.25, 0.1, { w: 4, color: mu, parent: PF.g }); }
+});
+PF.text('steps?', 240, 386, st + 0.3, { align: 'center', size: 40, color: mu });
+DRAW.cross(240, 600, 120, A('between') + 0.4, { w: 8, parent: PF.g });
+// ---- services reacting to each other's events (dashed), not a queue feeding workers
+const ch = A('one', 20) - 0.1, CH = F.group(A('readers') - 0.6, 0, 0.5), cd = (o = {}) => ({ w: 4, color: mu, parent: CH.g, ...o });
+[[240, 420], [140, 650], [340, 650]].forEach(([x, y], k) => S9.dashRect(x - 60, y - 40, 120, 80, ch + k * 0.25, 0.35, cd({ dash: 12, gap: 9 })));
+[[270, 470, 330, 600, 30], [300, 680, 180, 680, 40], [130, 600, 200, 470, 30]].forEach(([a, b, c, d, e], k) => S9.arc(a, b, c, d, e, ch + 0.8 + k * 0.25, 0.3, cd({ hl: 14 })));
+DRAW.cross(240, 590, 120, A('choreography.', 25) + 0.2, { w: 8, parent: CH.g });
+// ---- a reader expecting what is not there
+const wr = A('readers') - 0.1, RD = F.group(A('Ask') - 0.3, 0, 0.5);
+DRAW.person(220, 840, wr, { s: 1.0, w: 6, parent: RD.g });
+RD.text('?', 330, 560, A('expect') - 0.1, { size: 100, dur: 0.15 });
+S9.dashLine(300, 700, 700, 470, A('behaviour') - 0.1, 0.5, { w: 4, color: mu, dash: 14, gap: 10, parent: RD.g });
+// ---- ask for the line: dashed pointers from the two rows find nothing; strike them out
+const ak = A('line') - 0.3;
+SC.dashArc(1100, 381, 1000, 600, 40, ak, 0.4, { w: 4, color: mu, dash: 12, gap: 9 });
+SC.dashArc(1100, 457, 1020, 640, 20, ak + 0.3, 0.4, { w: 4, color: mu, dash: 12, gap: 9 });
+WB.text('?', 990, 610, ak + 0.6, { align: 'center', size: 80, dur: 0.15 });
+const cr = A('Cross') - 0.1;
+L.strike(PG, 2, r2, cr); L.strike(PG, 3, r3, cr + 0.3);
+MARK.T = T; const MK = WB.group();
+MARK.hl(330, 170, 600, 340, A('one', 20) - 0.1, { hold: 0.7, opacity: 0.3, parent: MK });
+MARK.hl(1120, 340, 600, 160, A('each') - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(1120, 340, 600, 160, A('rest.') + 0.4, { hold: 0.6, opacity: 0.35, parent: MK });
+const look = [[lk, 160, 240], [lk + 0.8, 490, 240], [lk + 1.6, 825, 330], [lk + 2.4, 825, 280]];
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  SC.place(pathT, 440, B.qcy + 2, prog(t, 0.2, 0.15));
+  // magnifier: tour of the board, then out of the way
+  let k = look.findIndex((q) => q[0] > t), x, y;
+  if (k === 0) [, x, y] = look[0]; else if (k < 0) [, x, y] = look[look.length - 1];
+  else { const a = look[k - 1], b = look[k], p = prog(t, a[0], b[0] - a[0], 'inOutCubic'); x = a[1] + (b[1] - a[1]) * p; y = a[2] + (b[2] - a[2]) * p; }
+  SC.place(mag, x, y, 1 - prog(t, ns + 0.2, 0.4));
+}});
+</script></body></html>

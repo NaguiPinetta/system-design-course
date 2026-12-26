@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: "already present". The design board on the left (detector, queue, four workers, files, indexes), the
+// reply page on the right. Competing consumers: messages flow from the queue to the four workers in turn. Claim
+// check: a ticket marked "path" rides the queue while the files store lights up. Both rows ticked, each pointing at
+// its part of the board.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = L.mu, F = S9.fader(), B = L.B;
+const bd = L.board(F, 0.1, { d: 0.6 });
+const PG = L.page(F, 0.3, { d: 0.8 });
+L.head(PG, 0, A('Already') - 0.1, { dur: 0.6 });
+L.row(PG, 0, A('Competing') - 0.1);
+L.row(PG, 1, A('Claim') - 0.1);
+const gd = A('Good.') - 0.2;
+L.tickRow(PG, 0, gd); L.tickRow(PG, 1, gd + 0.3);
+const bp = A('point') - 0.3;
+S9.arc(1100, 229, 922, 190, -50, bp, 0.4, { w: 5, color: mu, hl: 16 });
+S9.arc(1100, 305, 662, 512, 260, bp + 0.3, 0.5, { w: 5, color: mu, hl: 16 });
+// message flow: from the detector through the queue to the workers, in turn
+const fl = A('four') - 0.2, N = Math.max(2, Math.floor((A('messages') - 0.3 - (A('four') - 0.2) - 1.8) / 0.75) + 1), TG = WB.group(), toks = [...Array(N)].map(() => SC.ticket(TG, { w: 44, h: 56 }));
+const qx = (s) => B.slots[s];
+const pathT = SC.ticket(TG, { w: 104, h: 66, label: 'path', size: 36, ly: 12 }), pa = A('messages') - 0.3;
+MARK.T = T; const MK = WB.group();
+MARK.hl(720, 130, 360, 380, A('four') + 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(330, 170, 420, 470, A('carry'), { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(395, 400, 340, 330, A('path.') + 0.1, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(720, 130, 360, 380, A('lines.') - 0.2, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(395, 400, 340, 330, A('lines.') + 0.4, { hold: 0.5, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // the three resting tickets leave first, then new ones keep coming
+  bd.tk.forEach((g, k) => {
+    const s = fl + k * 0.35, w = B.wy[k % 4];
+    if (t < s) SC.place(g, B.slots[k], B.qcy + 4, prog(t, 0.5 + k * 0.06, 0.2));
+    else { const q = prog(t, s, 0.45, 'inOutCubic'); SC.place(g, B.slots[k] + (B.wx + 60 - B.slots[k]) * q, B.qcy + 4 + (w + 35 - B.qcy - 4) * q, 1 - prog(t, s + 0.45, 0.25)); }
+  });
+  toks.forEach((g, i) => {
+    const s = fl + 0.6 + i * 0.75, w = B.wy[(i + 3) % 4];
+    if (t < s) { SC.place(g, 300, B.qcy, 0); return; }
+    const a = prog(t, s, 0.6, 'inOutCubic'), b = prog(t, s + 0.7, 0.45, 'inOutCubic');
+    const x = 310 + (590 - 310) * a + (B.wx + 60 - 590) * b, y = B.qcy + 4 + (w + 35 - B.qcy - 4) * b;
+    SC.place(g, x, y, Math.min(1, (t - s) / 0.15) * (1 - prog(t, s + 1.15, 0.25)));
+  });
+  // the claim-check ticket: enters and waits at the back of the queue
+  const pq = prog(t, pa, 0.7, 'inOutCubic');
+  SC.place(pathT, 300 + (440 - 300) * pq, B.qcy + 2, t < pa ? 0 : Math.min(1, (t - pa) / 0.15));
+}});
+</script></body></html>

@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the module's patterns are about the shape of services. A service box in the middle; then who stands
+// in front (a person and the gateway door), what runs beside (a tinted helper box under it), an old system being
+// replaced (dashed box, arrow to the new one), and a bottom row: settings (store), machines (one machine with two
+// services in it), once-only tasks (a crown).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = M.mu;
+const SG = WB.group();
+M.card(790, 250, 340, 140, 0.3, { w: 7, parent: SG });
+WB.text('service', 960, 293, 0.6, { align: 'center', size: 48 });
+DRAW.title('the shape of services', A('shape') - 0.4, { size: 58, y: 60, cps: 24 });
+// who stands in front
+const fr = A('front') - 0.5;
+DRAW.person(190, 440, fr - 0.3, { s: 1.0, w: 6 });
+M.door(480, 215, 120, 210, fr, { w: 7 });
+WB.arrow(250, 320, 466, 320, fr + 0.4, 0.3, { w: 5, head: 18 });
+WB.arrow(612, 320, 778, 320, fr + 0.6, 0.3, { w: 5, head: 18 });
+WB.text('in front', 540, 440, A('them.') - 0.1, { align: 'center', size: 40, color: mu });
+// what runs beside
+const bs = A('beside') - 0.3;
+WB.rect(790, 390, 340, 76, bs, 0.4, { w: 6 });
+WB.fill(794, 394, 332, 68, bs + 0.3, 0.4, 'var(--tint)', { opacity: 0.3 });
+WB.text('beside', 960, 400, bs + 0.4, { align: 'center', size: 40, color: mu });
+S9.dashRect(770, 230, 380, 256, bs + 0.6, 0.7, { w: 4, color: mu });
+// an old system gets replaced
+const ol = A('old') - 0.3, OG = WB.group(), oldLab = WB.text('old system', 1580, 293, ol + 0.4, { align: 'center', size: 44, color: mu });
+S9.dashRect(1430, 250, 300, 140, ol, 0.5, { w: 5, parent: OG });
+const rp = A('replaced.') - 0.4;
+S9.arc(1440, 250, 1150, 250, -110, rp, 0.5, { w: 6 });
+// settings, machines and once-only tasks
+const st = A('settings,') - 0.2;
+M.store(250, 620, 320, 180, st, { w: 6 });
+WB.text('settings', 410, 812, st + 0.4, { align: 'center', size: 42 });
+const mc = A('machines') - 0.2;
+M.machine(800, 600, 320, 200, mc, { w: 6 });
+WB.rect(830, 660, 120, 110, mc + 0.4, 0.3, { w: 5 }); WB.rect(970, 660, 120, 110, mc + 0.5, 0.3, { w: 5 });
+WB.text('machines', 960, 812, mc + 0.4, { align: 'center', size: 42 });
+const oo = A('once-only') - 0.2;
+M.crown(1510, 740, 1.3, oo, { w: 7, color: 'var(--accent)' });
+WB.text('once-only tasks', 1510, 812, A('tasks') - 0.1, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(230, 590, 1460, 280, A('handled.') + 0.1, { hold: 0.6, opacity: 0.14, parent: MK });
+// pacing tints (short marks where only thin strokes move)
+MARK.hl(700, 200, 520, 310, 0.9, { hold: 0.5, opacity: 0.32, parent: MK });
+MARK.hl(560, 50, 800, 110, 3.6, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(130, 200, 500, 290, 6.0, { hold: 0.4, opacity: 0.3, parent: MK });
+MARK.hl(770, 230, 380, 256, 7.9, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1130, 200, 620, 220, 9.8, { hold: 0.4, opacity: 0.37, parent: MK });
+MARK.hl(790, 590, 340, 260, 12.9, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const sh = Math.sin(Math.PI * prog(t, A('shape') - 0.1, 1.0)), cx = 960, cy = 320;
+  SG.setAttribute('transform', `translate(${cx} ${cy}) scale(${(1 + 0.08 * sh).toFixed(3)} ${(1 - 0.06 * sh).toFixed(3)}) translate(${-cx} ${-cy})`);
+  const f = 1 - 0.6 * prog(t, A('replaced.'), 0.6); OG.style.opacity = f; oldLab.style.opacity = f;
+}});
+</script></body></html>

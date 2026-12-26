@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: most teams don't buy a graph database for this. They flatten the groups ahead of time: whenever
+// groups change, work out every group each person belongs to and store that list. The check is a lookup.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu;
+// the nested groups from s16, small, on the left
+const X = 300, Y = { ops: 270, sup: 500, ana: 720 };
+SC.pin('team', X, Y.ops, 0.3, { s: 1.1 }); SC.pin('team', X, Y.sup, 0.5, { s: 1.1 }); SC.pin('person', X, Y.ana, 0.7, { s: 1.1 });
+SC.string(X, Y.sup - 80, X, Y.ops + 60, 0.6, { w: 5, sag: 0 }); SC.string(X, Y.ana - 90, X, Y.sup + 60, 0.8, { w: 5, sag: 0 });
+WB.text('customer operations', 400, 250, 0.6, { size: 38, color: mu });
+WB.text('support', 400, 480, 0.8, { size: 38, color: mu });
+WB.text('Ana', 400, 690, 1.0, { size: 42 });
+// no graph database for this
+const gd = A('graph');
+DRAW.db(1100, 110, 150, 110, gd - 0.5, { w: 6 });
+[[1065, 175], [1100, 215], [1140, 180]].forEach(([x, y], k) => WB.circle(x, y, 9, gd - 0.1 + k * 0.08, 0.15, { w: 5 }));
+WB.line(1072, 182, 1093, 207, gd + 0.2, 0.1, { w: 4 }); WB.line(1108, 208, 1133, 186, gd + 0.25, 0.1, { w: 4 });
+WB.text('graph database', 1300, 140, A('database') - 0.1, { size: 44 });
+DRAW.cross(1100, 180, 70, A('this,') - 0.2, { w: 9, color: 'var(--accent)' });
+// flatten ahead of time
+const fl = A('flatten');
+WB.arrow(760, 520, 1060, 520, fl - 0.2, 0.5, { w: 8, head: 26 });
+WB.text('flatten', 910, 440, fl, { align: 'center', size: 50 });
+const ah = A('ahead');
+SC.stopwatch(790, 600, 30, ah - 0.3, { w: 6 });
+WB.text('ahead of time', 840, 572, ah + 0.1, { size: 36, color: mu });
+// whenever groups change: work it out again
+const ch = A('change,');
+SC.gear(140, 390, 30, ch - 0.4, { w: 5 });
+// the list: Ana -> every group she belongs to
+const LX = 1100, LY = 400;
+WB.rect(LX, LY, 220, 220, A('work') - 0.3, 0.4, { w: 6 });
+WB.rect(LX + 220, LY, 480, 220, A('work'), 0.4, { w: 6 });
+WB.text('Ana', LX + 110, LY + 82, A('person', 20) - 0.2, { align: 'center', size: 46 });
+WB.text('support', LX + 250, LY + 40, A('group') - 0.1, { size: 42 });
+WB.text('customer operations', LX + 250, LY + 120, A('belongs') - 0.2, { size: 42 });
+const gL = SC.glow(LX + 4, LY + 4, 692, 212, WB.group());
+// store that list
+const st = A('store');
+WB.arrow(1620, 630, 1620, 700, st - 0.3, 0.25, { w: 6, head: 18 });
+DRAW.db(1620, 730, 150, 70, st - 0.1, { w: 6 });
+WB.text('stored', 1730, 760, A('list.') - 0.1, { size: 42, color: mu });
+// question time: just a lookup
+const ck = A('check');
+SC.bubble(820, 730, 110, 70, ck - 0.3, { w: 5 });
+WB.text('?', 862, 726, ck, { size: 60, dur: 0.2 });
+SC.lens(1056, 376, 34, A('question') - 0.1, { w: 7 });
+WB.text('just a lookup', 1100, 690, A('lookup.') - 0.5, { size: 48 });
+DRAW.tick(1400, 720, A('lookup.') + 0.3, { w: 9 });
+MARK.T = T; const MK = WB.group(); const HL = (x, y, w, h, t0, o = {}) => MARK.hl(x, y, w, h, t0, { hold: 0.3, parent: MK, ...o });   // hold-fix pointer tints
+HL(180, 170, 560, 640, A('groups', 10) - 0.35, { opacity: 0.2 });
+HL(740, 550, 320, 110, A('time.', 10) - 0.2);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  gL.style.opacity = 0.25 * prog(t, st - 0.1, 0.4) * (1 - prog(t, st + 1.2, 0.4)) + 0.3 * prog(t, A('lookup.') + 0.6, 0.5);
+}});
+</script></body></html>

@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09 (cut from s08): the next suggestion, event sourcing. The dashboard and view fade from the bottom left;
+// in their place the model switch (one model chip swapped for another) next quarter (a calendar). A speech bubble
+// with the reply's own words, "modern best practice", decorated with stars.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = L.mu, F = S9.fader(), B = L.B;
+// ---- end state of s08, redrawn fast
+const bd = L.board(F, 0, { d: 0.3 });
+const PG = L.page(F, 0, { d: 0.4 });
+L.head(PG, 0, 0.1, { dur: 0.25 }); L.head(PG, 1, 0.2, { dur: 0.2 });
+const rr = [0, 1, 2, 3, 4].map((i) => L.row(PG, i, 0.15 + i * 0.05, { dur: 0.2 }));
+[0, 1, 4].forEach((i, k) => L.tickRow(PG, i, 0.35 + k * 0.05));
+L.strike(PG, 2, rr[2], 0.4, { dur: 0.15 }); L.strike(PG, 3, rr[3], 0.45, { dur: 0.15 });
+const pathT = SC.ticket(WB.group(), { w: 104, h: 66, label: 'path', size: 36, ly: 12 });
+const OLD = F.group(A('Then') + 0.3, 0, 0.5), oo = (o = {}) => OLD.o(o);
+DRAW.laptop(130, 650, 220, 130, 0, oo({ w: 6 }));
+WB.rect(120, 390, 220, 150, 0.1, 0.25, oo()); WB.line(120, 435, 340, 435, 0.2, 0.1, oo({ w: 4 })); WB.line(230, 390, 230, 540, 0.2, 0.1, oo({ w: 4 }));
+WB.arrow(230, 550, 230, 640, 0.3, 0.15, oo({ w: 5, head: 16 }));
+SC.clock(395, 480, 34, 0.2, oo({ w: 5 }));
+OLD.text('a few minutes old', 240, 814, 0.2, { align: 'center', size: 36, color: mu, dur: 0.25 });
+// ---- event sourcing for the model switch
+const ev = L.row(PG, 5, A('Event') - 0.1);
+const ms = A('model') - 0.3, chip = (cx, cy, t0) => S9.chip(cx, cy, 1, t0, { w: 5 });
+chip(160, 470, ms); chip(330, 470, ms + 0.4);
+S9.arc(195, 410, 300, 410, -50, ms + 0.7, 0.3, { w: 4, hl: 14 }); S9.arc(300, 532, 195, 532, 50, ms + 0.9, 0.3, { w: 4, hl: 14 });
+WB.text('model switch', 245, 560, ms + 0.6, { align: 'center', size: 38 });
+S9.calendar(140, 630, 110, 90, A('quarter\'s') - 0.3, { w: 5 });
+WB.text('next quarter', 195, 734, A('quarter\'s') - 0.1, { align: 'center', size: 38, color: mu });
+// ---- the reply's reason
+const mb = A('modern') - 0.3;
+bd.idx.then(mb - 0.6, 0, 0.5);
+S9.bubble(560, 690, 520, 110, mb, { w: 5, right: true });
+WB.text('“modern best practice”', 820, 718, A('modern') - 0.1, { align: 'center', size: 40, cps: 22 });
+[[590, 660], [1050, 655], [520, 745]].forEach(([x, y], k) => { const s = A('best') + k * 0.2;
+  WB.line(x - 14, y, x + 14, y, s, 0.1, { w: 4 }); WB.line(x, y - 14, x, y + 14, s + 0.08, 0.1, { w: 4 }); });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1120, 650, 620, 80, A('Event') + 0.3, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(90, 380, 360, 400, A('switch.') + 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(560, 690, 520, 110, T - 1.9, { hold: 0.6, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  SC.place(pathT, 440, B.qcy + 2, prog(t, 0.2, 0.15));
+}});
+</script></body></html>

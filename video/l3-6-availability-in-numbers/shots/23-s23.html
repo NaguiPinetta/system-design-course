@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s23: the document path runs in the background. If ingestion stops for an hour, search still works; the
+// index just gets a little staler. There, availability shows up as freshness, not errors.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(231);
+const T = NARR.words('s23').duration, mu = S.mu;
+WB.text('document path', 960, 40, 0.1, { align: 'center', size: 64, cps: 24 });
+WB.line(740, 122, 1180, 122, 0.8, 0.4, { w: 5, color: mu });
+DRAW.docs(130, 250, 90, 110, 3, A('document') - 0.2, { w: 5 });
+WB.arrow(260, 300, 370, 300, A('path') - 0.1, 0.3, { w: 5, head: 18 });
+DRAW.box(380, 240, 300, 120, 'ingestion', A('path'), { size: 46 }).style.marginLeft = '-14px';
+S.dashArrow(690, 300, 900, 300, A('different.') - 0.2, 0.4, { w: 5, head: 18 });
+DRAW.db(1000, 255, 180, 90, A('different.'), { w: 6, label: 'index', size: 44 });
+WB.text('in the background', 530, 380, A('background.') - 0.4, { align: 'center', size: 44, color: mu });
+// ingestion stops for an hour
+const sp = A('stops');
+const pz = WB.group();
+WB.fill(628, 262, 15, 76, sp - 0.1, 0.25, 'var(--accent)', { opacity: 0.9, parent: pz }); WB.fill(652, 262, 15, 76, sp + 0.05, 0.25, 'var(--accent)', { opacity: 0.9, parent: pz });
+const ingL = WB.group();
+DRAW.clock(470, 520, 44, A('hour,') - 0.4, { w: 5 });
+WB.text('an hour', 530, 490, A('hour,') - 0.1, { size: 48 });
+// search still works
+const sr = A('search');
+DRAW.person(1740, 760, sr - 0.6, { s: 0.9 });
+WB.arrow(1690, 640, 1560, 620, sr - 0.2, 0.3, { w: 5, head: 18 });
+DRAW.box(1250, 560, 300, 120, 'search', sr - 0.1, { size: 46 });
+WB.arrow(1300, 556, 1070, 400, sr + 0.3, 0.35, { w: 5, head: 18 });
+const dot = S.dot(0, 0, 14);
+DRAW.tick(1460, 520, A('works.') + 0.4, { w: 8 });
+WB.text('still works', 1520, 470, A('works.') + 0.2, { size: 48 });
+// a little staler
+const stl = A('staler.');
+const ag = S.glow(914, 250, 172, 120, null, 20, 'var(--muted)');
+WB.text('a little staler', 1110, 200, stl - 0.4, { size: 44, color: mu });
+// freshness, not errors
+const fr = A('freshness,'), er = A('errors.');
+WB.text('availability shows up as', 140, 640, A('availability') - 0.2, { size: 44, color: mu });
+WB.text('freshness', 140, 700, fr - 0.1, { size: 64 });
+DRAW.tick(440, 730, fr + 0.4, { w: 8 });
+WB.text('errors', 600, 700, er - 0.2, { size: 64, color: mu });
+WB.line(590, 738, 800, 734, er + 0.3, 0.3, { w: 7 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-31 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(100, 610, 620, 280, A('not'), { hold: 0.8, opacity: 0.3, parent: MK });   // freshness, not errors
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  ag.style.opacity = 0.35 * prog(t, A('gets') - 0.2, 1.6, 'inOutQuad');
+  const u = prog(t, sr + 0.5, 1.2, 'inOutQuad');
+  const P = [[1690, 640], [1400, 620], [1070, 400]], k = u < 0.5 ? 0 : 1, f = u < 0.5 ? u * 2 : (u - 0.5) * 2;
+  dot.setAttribute('cx', P[k][0] + (P[k + 1][0] - P[k][0]) * f); dot.setAttribute('cy', P[k][1] + (P[k + 1][1] - P[k][1]) * f);
+  dot.style.opacity = prog(t, sr + 0.4, 0.2) * (1 - prog(t, sr + 1.7, 0.3));
+}});
+</script></body></html>

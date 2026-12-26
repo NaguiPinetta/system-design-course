@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s03: the problem. Many parts share a limited pool of connections (open lines to a database or a service, one
+// call each at a time); other shared things: workers, memory, an outside allowance. One workload grabs too much,
+// the pool fills, everyone waits, even work unrelated to the problem.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(303);
+const T = NARR.words('s03').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+DRAW.title('the problem', 0.3, { size: 60, y: 40 });
+// many parts
+const mp = A('Many');
+const BY = [200, 390, 580], LET = ['A', 'B', 'C'];
+BY.forEach((y, k) => { SC.sbox(120, y, 280, 110, '', mp - 0.2 + k * 0.25, { w: 7 });
+  WB.text(LET[k], 170, y + 26, mp + 0.1 + k * 0.25, { align: 'center', size: 48 }); });
+// share something limited: the pool
+const sh = A('share');
+const IN = [[410, 255], [410, 445], [410, 635]];
+IN.forEach(([x, y], k) => WB.arrow(x, y, 708, 360 + k * 40, sh - 0.1 + k * 0.15, 0.35, { w: 5, head: 18 }));
+const C = SC.pool(720, 300, 4, 2, 100, 100, A('limited') - 0.4, { w: 8 });
+WB.text('pool of connections', 920, 222, A('pool') - 0.1, { align: 'center', size: 44 });
+// open lines to a database or a service
+const DBX = 1590;
+DRAW.db(DBX, 200, 170, 110, A('database') - 0.4, { w: 6 });
+WB.text('database', DBX, 336, A('database') + 0.1, { align: 'center', size: 42 });
+DRAW.cloud(DBX, 560, A('service,') - 0.4, { r: 1.5, w: 6 });
+WB.text('service', DBX, 620, A('service,') + 0.1, { align: 'center', size: 42 });
+const ol = A('open');
+const L1 = [[1130, 330], [1490, 250]], L2 = [[1130, 470], [1500, 560]];
+WB.line(...L1[0], ...L1[1], ol - 0.1, 0.5, { w: 4, color: mu }); WB.line(1130, 380, 1490, 290, ol + 0.2, 0.5, { w: 4, color: mu });
+WB.line(...L2[0], ...L2[1], ol + 0.5, 0.5, { w: 4, color: mu }); WB.line(1130, 420, 1500, 530, ol + 0.7, 0.5, { w: 4, color: mu });
+// one call at a time on a line
+const ca = A('carrying');
+const D = WB.group(), call = SC.dot(D, 15);
+// other shared things, a row along the bottom
+const O = F.group(A('When') - 0.2, 0.3, 0.6);
+const wk = A('workers.');
+[0, 1, 2].forEach((k) => SC.worker(720 + k * 80, 740, 1, wk - 0.4 + k * 0.15, O.o()));
+O.text('workers', 800, 796, wk, { align: 'center', size: 40 });
+const me = A('memory.');
+WB.rect(1100, 700, 120, 80, me - 0.4, 0.4, O.o()); WB.rect(1130, 720, 60, 40, me - 0.1, 0.25, O.o({ w: 4 }));
+[0, 1, 2, 3].forEach((k) => { WB.line(1115 + k * 30, 700, 1115 + k * 30, 682, me + k * 0.04, 0.08, O.o({ w: 4 })); WB.line(1115 + k * 30, 780, 1115 + k * 30, 798, me + 0.1 + k * 0.04, 0.08, O.o({ w: 4 })); });
+O.text('memory', 1160, 806, me + 0.1, { align: 'center', size: 40 });
+const al = A('allowance.');
+const ND = DRAW.gauge(1480, 780, 70, al - 0.6, O.o({ w: 6 }));
+O.text('allowance', 1480, 796, al, { align: 'center', size: 40 });
+// one workload grabs too much: A fills the pool
+const gr = A('grabs');
+WB.rect(112, 192, 296, 126, A('workload') - 0.1, 0.5, { w: 8, color: ac });
+const P = WB.group(), fillD = SC.popDots(P, C, 20, 'var(--ink)');
+const fT = C.map((_, k) => gr - 0.1 + k * 0.22);
+const R = WB.group(), run = [0, 1, 2, 3, 4].map(() => SC.dot(R, 13));
+WB.text('full', 920, 512, A('fills') + 0.1, { align: 'center', size: 46, cls: 'accent' });
+// everything that needs it waits
+const ev = A('everything');
+const HG = [1, 2].map((k) => { const g = WB.group(); SC.hourglass(0, 0, 30, ev - 0.2 + (k - 1) * 0.3, { w: 5, parent: g });
+  g.setAttribute('transform', `translate(340 ${BY[k] + 55})`); return g; });
+const Q = WB.group(), wait = SC.popDots(Q, [[640, 400], [600, 400], [640, 440], [600, 440]], 13, 'var(--muted)');
+// including work that has nothing to do with the problem
+const nt = A('nothing');
+WB.text('?', 236, 586, nt - 0.1, { size: 72 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1120, 170, 600, 260, A('call') + 0.2, { hold: 0.6, opacity: 0.42, parent: MK });
+MARK.hl(110, 380, 610, 320, A('needs') - 0.1, { hold: 0.6, opacity: 0.33, parent: MK });
+MARK.hl(690, 270, 460, 260, A('limited') + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(124, 584, 272, 102, A('Including') - 0.1, { hold: 0.7, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  SC.along(call, [L1[0], L1[1], L1[0]], prog(t, ca - 0.3, 2.0, 'inOutSine'));
+  fillD.show(t, fT);
+  run.forEach((d, k) => SC.along(d, [[410, 255], [708, 360], [740 + 100 * k, 360]], prog(t, gr - 0.6 + k * 0.3, 0.6, 'inOutSine')));
+  wait.show(t, [ev, ev + 0.2, ev + 0.4, ev + 0.6]);
+  ND.setAttribute('transform', `rotate(${70 * prog(t, al - 0.1, 0.8, 'outBack')} 1480 780)`);
+  HG.forEach((g, k) => { const r = 180 * (prog(t, A('problem.', 60) + 0.3 + k * 0.2, 0.6, 'inOutCubic') + prog(t, A('problem.', 60) + 1.2 + k * 0.2, 0.6, 'inOutCubic'));
+    g.setAttribute('transform', `translate(340 ${BY[k + 1] + 55}) rotate(${r})`); });
+}});
+</script></body></html>

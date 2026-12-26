@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s05: a quota per caller, counted with a token bucket. The bucket refills drip by drip at a steady rate and holds a
+// few spare tokens; each request takes one on its way to the service; with the bucket empty the next request waits
+// until the next drip.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(1405);
+const T = NARR.words('s05').duration, mu = SC.mu, ac = SC.ac;
+DRAW.title('a quota per caller', 0.2, { size: 60, y: 40 });
+// the caller and the quota
+DRAW.person(200, 860, A('caller.') - 0.4, { s: 0.9, w: 7 });
+const th = A('thirty');
+SC.card(90, 190, 560, 96, A('Say') - 0.1, { w: 5, fill: 0.16 });
+WB.text('30 a minute per person', 370, 204, th - 0.1, { align: 'center', size: 44, dur: 1.4 });
+// the token bucket
+const tb = A('token');
+const S = TR.bucket(960, 330, 400, 320, tb - 0.5, { w: 8, tr: 28 });
+WB.text('token bucket', 1420, 400, A('bucket.') - 0.1, { align: 'center', size: 48 });
+// each caller has a bucket
+SC.dashLine(270, 690, 770, 470, A('Each') - 0.1, 0.5, { w: 4, color: mu });
+// refills at a steady rate: a tap above it
+const rf = A('refills');
+WB.poly([[1300, 214], [960, 214], [960, 256]], rf - 0.4, 0.5, { w: 10, amp: 0.5 });
+WB.text('steady rate', 1300, 140, A('steady') - 0.1, { align: 'center', size: 42, color: mu });
+// spare tokens for short bursts
+const fw = A('few');
+WB.poly([[1150, 520], [1176, 520], [1176, 640], [1150, 640]], fw - 0.1, 0.4, { w: 5, amp: 0.4 });
+WB.text('spare, for bursts', 1390, 556, A('spare') - 0.1, { align: 'center', size: 42, color: mu });
+// the request lane and the service
+const rq = A('request');
+WB.line(330, 800, 1500, 800, rq - 0.6, 0.6, { w: 4, color: mu });
+SC.sbox(1510, 730, 290, 140, 'service', rq - 0.4, { w: 7, size: 44 });
+// an empty bucket means wait
+const wt = A('wait.');
+SC.hourglass(700, 716, 34, A('empty') - 0.1, { w: 5 });
+WB.text('wait', 560, 690, wt - 0.1, { align: 'center', size: 46 });
+// ---- tokens and requests (times in seconds from the narration)
+const G = WB.group();
+const slotTok = S.map(() => TR.tok(G, 18));
+const r0 = A('takes') - 0.4;
+const RS = [0, 1, 2, 3, 4].map((k) => r0 + k * 0.35);        // five requests take the five tokens
+const d1 = A('takes') + 1.15, r6 = d1 + 0.52, r7 = A('empty') + 0.1, d2 = A('wait.') + 0.1;
+const slotLife = [[[tb + 0.5, RS[4]], [d1 + 0.45, r6], [d2 + 0.45, d2 + 0.6]], [[tb + 0.6, RS[3]]], [[tb + 0.7, RS[2]]],
+  [[rf + 0.6, RS[1]]], [[fw + 0.2, RS[0]]]];
+const DR = [[rf + 0.15, 3], [fw - 0.25, 4], [A('Each', 23) + 0.0, -1], [d1, 0], [d2, 0]].map(([t0, s]) => ({ t0, s, g: TR.tok(G, 18) }));
+const FL = [...RS.map((c, k) => ({ t0: c, s: 4 - k, to: [960, 800] })), { t0: r6, s: 0, to: [960, 800] }, { t0: d2 + 0.6, s: 0, to: [700, 800] }].map((f) => ({ ...f, g: TR.tok(G, 18) }));
+const REQ = [...RS, r6].map((s) => ({ s, d: SC.dot(G, 13) })), R7 = SC.dot(G, 13);
+MARK.T = T; const MK = WB.group();
+// hold tints (inspector: area x opacity >= 65 000)
+MARK.hl(740, 320, 440, 340, 8.9, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(100, 440, 700, 440, 10.3, { hold: 0.6, opacity: 0.22, parent: MK });
+MARK.hl(880, 90, 620, 240, 11.9, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(740, 320, 440, 340, 13.4, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(300, 740, 1220, 140, 15.6, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(740, 320, 440, 340, 18.3, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(440, 600, 520, 270, 19.5, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(90, 190, 560, 96, th + 1.6, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  S.forEach((p, k) => { let on = 0; for (const [a, b] of slotLife[k]) on = Math.max(on, prog(t, a, 0.15) * (t < b ? 1 : 0)); TR.place(slotTok[k], p[0], p[1], on); });
+  for (const d of DR) { const p = prog(t, d.t0, 0.45, 'inQuad'); const to = d.s < 0 ? [960, 330] : S[d.s];
+    if (p <= 0 || p >= 1) { d.g.style.opacity = 0; continue; } TR.place(d.g, 960, 262 + (to[1] - 262) * p, d.s < 0 ? 1 - p : 1); }
+  for (const f of FL) { const p = prog(t, f.t0, 0.35, 'inOutQuad'); const a = S[f.s];
+    if (p <= 0 || p >= 1) { f.g.style.opacity = 0; continue; } TR.place(f.g, a[0] + (f.to[0] - a[0]) * p, a[1] + (f.to[1] - a[1]) * p, 1); }
+  for (const r of REQ) { const p = (t - r.s) / 0.85;
+    if (p <= 0 || p >= 1) { r.d.style.opacity = 0; continue; }
+    const x = t - r.s < 0.35 ? 300 + 660 * (t - r.s) / 0.35 : 960 + 550 * (t - r.s - 0.35) / 0.5; SC.along(r.d, [[x, 800], [x + 1, 800]], 0.5); }
+  { const a = t - r7; let x = null;
+    if (a > 0 && a < 0.3) x = 300 + 400 * a / 0.3; else if (t >= r7 + 0.3 && t < d2 + 0.95) x = 700; else if (t >= d2 + 0.95 && t < d2 + 1.45) x = 700 + 810 * (t - d2 - 0.95) / 0.5;
+    if (x == null) R7.style.opacity = 0; else SC.along(R7, [[x, 800], [x + 1, 800]], 0.5); }
+}});
+</script></body></html>

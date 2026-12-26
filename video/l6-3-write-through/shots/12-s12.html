@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: one more trap. The cache save works (tick), the database save fails (cross): cache and database
+// disagree ("not equal"). The rule: save to the database first (accent arc under the cache), then update the cache.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, SC.from('s12', f));
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, B = SC.TB;
+MARK.T = T;
+const F = SC.fader();
+SC.board({ app: 0.1, cache: 0.3, db: 0.5 }, { d: 0.5 });
+const tr = A('trap.');
+SC.warn(860, 110, 0.8, A('more') - 0.2, { w: 6 });
+WB.text('a trap', 1010, 70, tr - 0.1, { align: 'center', size: 56 });
+// the bad order: cache first, database fails
+const BAD = F.group(A('simple') - 0.3, 0, 0.6);
+WB.arrow(...B.a1, A('two') - 0.2, 0.4, BAD.o({ w: 6, head: 20 }));
+WB.arrow(...B.a2, A('saves') - 0.1, 0.4, BAD.o({ w: 6, head: 20 }));
+const G = WB.group(), t1 = SC.cardTok(G, 100, 64, true), t2 = SC.cardTok(G, 100, 64, true);
+const c0 = A('cache', 0) - 0.3, c1 = A('works') - 0.1, d0 = A('and') - 0.2, d1 = A('fails,') - 0.1;
+SC.tint(B.cc, c1, BAD.g);
+SC.tick(1100, 300, A('works') + 0.1, BAD.o());
+SC.cross(1610, 420, 70, d1, BAD.o({ w: 10, color: 'var(--accent)' }));
+BAD.text('fails', 1730, 180, d1 + 0.1, { align: 'center', size: 44 });
+SC.equals(1290, 300, 1.0, A('holds') - 0.2, BAD.o({ w: 7, not: true }));
+MARK.hl(760, 290, 340, 220, A('cache', 'now') - 0.2, { hold: 0.8, opacity: 0.3 });
+MARK.hl(1480, 280, 270, 230, A('database', 'something') - 0.1, { hold: 0.8, opacity: 0.3 });
+// the rule: database first, then the cache
+const sv = A('save', 'helps:'), fi = A('first,'), th = A('then');
+const UNDER = [400, 450, 1490, 470, 320];
+SC.arc(...UNDER, sv - 0.1, 0.9, { w: 8, color: 'var(--accent)' });
+WB.text('first', 945, 660, fi - 0.1, { align: 'center', size: 52 });
+SC.tint(B.dc, fi + 0.1);
+WB.arrow(...B.a1, th - 0.1, 0.5, { w: 6, head: 20 });
+WB.text('then', 575, 330, th, { align: 'center', size: 48 });
+SC.tint(B.cc, A('cache', 36) - 0.1);
+MARK.hl(110, 300, 1700, 240, A('rule') - 0.1, { hold: 0.8, opacity: 0.12 });
+const t3 = SC.cardTok(G, 100, 64, true), t4 = SC.cardTok(G, 100, 64, true);
+MARK.hl(760, 290, 340, 220, A('cache', 36) + 0.3, { hold: 0.8, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  if (t >= c0 && t < c1 + 0.2) { SC.travel(t1, t, c0, c1, B.appC, B.ccC); t1.style.opacity = 1 - prog(t, c1, 0.2); } else t1.style.opacity = 0;
+  if (t >= d0 && t < d1 + 0.5) { const p = prog(t, d0, d1 - d0, 'outCubic'); SC.place(t2, B.ccC[0] + (1450 - B.ccC[0]) * p, 405, 1 - prog(t, d1, 0.5)); } else t2.style.opacity = 0;
+  if (t >= sv && t < fi + 0.2) { const p = prog(t, sv, fi - sv, 'inOutCubic'), [x, y] = SC.arcAt(...UNDER, p); SC.place(t3, x, y, 1 - prog(t, fi, 0.2)); } else t3.style.opacity = 0;
+  const e0 = th, e1 = A('cache', 36) - 0.1;
+  if (t >= e0 && t < e1 + 0.2) { SC.travel(t4, t, e0, e1, B.appC, B.ccC); t4.style.opacity = 1 - prog(t, e1, 0.2); } else t4.style.opacity = 0;
+}});
+</script></body></html>

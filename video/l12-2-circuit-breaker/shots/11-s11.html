@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: retries and a breaker together. Top: the retry asks "one failure: brief?", the breaker asks "this part:
+// failing now?". Bottom: the lane app -> breaker -> service; every attempt, retries too, passes the breaker and each
+// failure is counted. While closed: retries with backoff (growing gaps). Once open: retries stop; attempts bounce;
+// "breaker open" is treated as permanent and the app goes straight to the fallback.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(1111);
+const T = NARR.words('s11').duration, mu = S12.mu, ac = 'var(--accent)';
+S10.strip(0.1, 1, { hiAt: 0.3 });
+const F = SC.fader();
+const TOP = F.group(A('Every') - 0.3, 0.45, 0.6);
+// the two askers
+SC.again(200, 330, 50, A('retries') - 0.2, { w: 6, parent: TOP.g });
+TOP.text('retry', 200, 392, A('retries'), { align: 'center', size: 42 });
+const S0 = S12.sw(1060, 340, 100, A('breaker') - 0.2, { stub: 30, parent: TOP.g });
+TOP.text('breaker', 1060, 392, A('breaker'), { align: 'center', size: 42 });
+SC.bubble(300, 180, 560, 140, A('ask') - 0.2, { w: 5, parent: TOP.g });
+SC.bubble(1170, 180, 640, 140, A('questions.') - 0.4, { w: 5, parent: TOP.g });
+TOP.text('one failure: brief?', 580, 218, A('was') - 0.2, { align: 'center', size: 52, cps: 14 });
+TOP.text('this part: failing now?', 1490, 218, A('is', 22) - 0.2, { align: 'center', size: 52, cps: 15 });
+// the lane
+const ev = A('Every') - 0.2, BX = 690, BY = 510, BW = 260, BH = 150, LY = 590;
+DRAW.box(120, 525, 300, 130, null, ev, { w: 6 });
+WB.text('app', 225, 560, ev + 0.2, { align: 'center', size: 46 });
+WB.arrow(426, LY, BX - 8, LY, ev + 0.3, 0.3, { w: 5, head: 18 });
+const S = S12.box(BX, BY, BW, BH, ev + 0.4, {});
+WB.arrow(BX + BW + 8, LY, 1390, LY, ev + 0.6, 0.35, { w: 5, head: 18 });
+DRAW.cloud(1590, 580, ev + 0.7, { r: 1.9, w: 7 });
+WB.text('service', 1590, 646, ev + 0.9, { align: 'center', size: 42 });
+// each retry passes the breaker too
+const er = A('each');
+SC.again(360, 590, 28, er - 0.2, { w: 5 });
+const RX = WB.group(); DRAW.cross(360, 590, 34, A('stop.') - 0.15, { w: 7, parent: RX });
+// every failure is counted: crosses under the breaker
+const cts = [A('passes'), A('passes') + 0.7, A('counted.') - 0.4, A('counted.') + 0.2, A('retried') - 0.3, A('backoff.') + 0.2];
+cts.forEach((tt, i) => S12.mark(false, BX + 34 + i * 40, 708, tt, { w: 5 }));
+WB.line(BX + 10, 740, BX + BW - 10, 740, A('counted.') - 0.2, 0.3, { w: 4, color: mu });
+// the state, written above the breaker
+const cl = A('closed,'), op = A('opens,');
+const ST1 = F.group(op - 0.1, 0, 0.3), ST2 = F.group();
+ST1.text('closed', BX + BW / 2, 440, cl - 0.2, { align: 'center', size: 44, color: mu });
+ST2.text('open', BX + BW / 2, 440, op + 0.1, { align: 'center', size: 44 });
+// backoff: waits that grow
+const bo = A('backoff.') - 0.5, BK = [436, 470, 518, 592];
+BK.forEach((x, i) => WB.circle(x, 700, 5, bo + i * 0.22, 0.12, { w: 5 }));
+WB.text('backoff', 520, 724, bo + 0.4, { align: 'center', size: 38, color: mu });
+// treat "breaker open" as a permanent fault, go straight to the fallback
+WB.text('= permanent', 555, 455, A('permanent') - 0.2, { align: 'center', size: 40 });
+const fb = A('fallback.');
+SC.dashArrow(200, 662, 200, 762, A('straight') - 0.3, 0.4, { w: 5, head: 16 });
+WB.rect(110, 768, 320, 100, fb - 0.3, 0.45, { w: 6, color: ac });
+WB.text('fallback', 270, 790, fb - 0.1, { align: 'center', size: 44, cls: 'accent' });
+// tokens
+const TK = WB.group(), dots = [0, 1, 2].map(() => S11.token(TK, { r: 13 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(120, 250, 1080, 200, A('together?') - 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(120, 170, 760, 280, A('failure') - 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(970, 175, 850, 275, A('asks,', 20) - 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(BX, BY, BW, BH, A('pointless.') - 0.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(110, 768, 320, 100, fb + 0.6, { hold: 0.5, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  S12.lever(S, [[0, 0], [op, -34]], t, 0.3);
+  S0.set(-20 * Math.sin(Math.PI * prog(t, A('right') - 0.2, 0.8, 'linear')));
+  dots.forEach((g, i) => { const ts = ev + 0.8 + i * 0.7;
+    if (t < ts || t > A('straight') - 0.2) { SC.place(g, 0, 0, 0); return; }
+    if (t < op) { const p = ((t - ts) / 2.1) % 1, x = 430 + (1380 - 430) * (p < 0.6 ? p / 0.6 : (1 - p) / 0.4);
+      SC.place(g, x, LY, x > BX - 16 && x < BX + BW + 16 ? 0 : Math.min(1, p * 8, (1 - p) * 8)); }
+    else { const p = ((t - op) / 1.2 + i / 3) % 1, q = p < 0.5 ? p / 0.5 : (1 - p) / 0.5; SC.place(g, 430 + (BX - 24 - 430) * q, LY, Math.min(1, p * 10, (1 - p) * 10)); } });
+}});
+</script></body></html>

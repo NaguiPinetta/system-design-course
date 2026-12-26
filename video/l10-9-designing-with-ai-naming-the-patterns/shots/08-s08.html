@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08 (cut from s07): "suggested". Row materialized view. Bottom left of the board: the slow dashboard (a
+// laptop with an hourglass), then a ready-made table (the view) feeding it, refreshed on a loop, with a clock for
+// numbers a few minutes old. Ticked: real problem, honest cost.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = L.mu, F = S9.fader(), B = L.B;
+// ---- end state of s07, redrawn fast
+L.board(F, 0, { d: 0.3 });
+const PG = L.page(F, 0, { d: 0.4 });
+L.head(PG, 0, 0.1, { dur: 0.25 });
+const rr = [0, 1, 2, 3].map((i) => L.row(PG, i, 0.15 + i * 0.05, { dur: 0.2 }));
+L.tickRow(PG, 0, 0.35); L.tickRow(PG, 1, 0.4);
+L.strike(PG, 2, rr[2], 0.4, { dur: 0.15 }); L.strike(PG, 3, rr[3], 0.45, { dur: 0.15 });
+const pathT = SC.ticket(WB.group(), { w: 104, h: 66, label: 'path', size: 36, ly: 12 });
+// ---- suggested: materialized view
+L.head(PG, 1, A('Suggested.') - 0.2, { dur: 0.5 });
+L.row(PG, 4, A('materialized') - 0.1);
+const db = A('dashboard,') - 0.5;
+DRAW.laptop(130, 650, 220, 130, db, { w: 6 });
+[0, 1, 2].forEach((k) => WB.line(170 + k * 60, 760, 170 + k * 60, 735 - k * 25, db + 0.5 + k * 0.08, 0.12, { w: 8, color: mu }));
+const hg = S9.hourglass(400, 715, 36, A('slow') - 0.3, { w: 5 });
+const vw = A('view') - 0.3;
+WB.rect(120, 390, 220, 150, vw, 0.4, { w: 6 });
+WB.line(120, 435, 340, 435, vw + 0.3, 0.2, { w: 4 }); WB.line(230, 390, 230, 540, vw + 0.4, 0.2, { w: 4 });
+[0, 1].forEach((k) => WB.line(120, 470 + k * 35, 340, 470 + k * 35, vw + 0.5 + k * 0.08, 0.15, { w: 3, color: mu }));
+WB.arrow(230, 550, 230, 640, vw + 0.6, 0.25, { w: 5, head: 16 });
+S9.loop(375, 400, 30, A('cost') - 0.3, { w: 5 });
+const ct = A('minutes') - 0.4;
+const hand = SC.clock(395, 480, 34, ct, { w: 5 });
+WB.text('a few minutes old', 240, 814, ct + 0.3, { align: 'center', size: 36, color: mu });
+// ---- good: real problem, honest cost
+const gd = A('good') - 0.2;
+L.tickRow(PG, 4, gd);
+MARK.T = T; const MK = WB.group();
+MARK.hl(90, 360, 380, 480, A('numbers'), { hold: 0.6, opacity: 0.36, parent: MK });
+MARK.hl(90, 620, 360, 220, A('Real') - 0.1, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(270, 370, 190, 240, A('honest') - 0.1, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(1120, 570, 620, 80, A('suggestion.') - 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+const sl = A('slow');
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  SC.place(pathT, 440, B.qcy + 2, prog(t, 0.2, 0.15));
+  hg(t, prog(t, sl, 2.5));
+  SC.spin(hand, 395, 480, 300 * prog(t, ct, 1.5, 'inOutQuad'));
+}});
+</script></body></html>

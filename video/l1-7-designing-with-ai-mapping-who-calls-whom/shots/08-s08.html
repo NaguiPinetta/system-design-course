@@ -1,0 +1,131 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script src="../lib/callmap.js"></script><script>
+// Scene s08: the checklist. Six items on the left, ticked one by one; each item's picture on the right,
+// cleared before the next one.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = S.mu, ac = 'var(--accent)';
+const F = S.fader();
+const H = F.group();
+S.title(H, 'checklist', A('checklist.') - 0.5, { size: 64 });
+// ---- the list
+const st = [A('Every', 0), A('Any'), A('Add'), A('Check'), A('Make'), A('walk')], done = [...st.slice(1), A('have.') + 0.2];
+const items = ['traces to a fact or assumption', 'limits & codes in the docs?', 'add up the question path', 'retries match the error', 'every callee named & owned', 'walk both paths'];
+const IY = (i) => 190 + i * 112;
+const Lg = F.group(), glows = [];
+items.forEach((s, i) => {
+  WB.rect(70, IY(i) + 8, 46, 46, st[i] - 0.4, 0.35, Lg.o({ w: 5 }));
+  Lg.text(s, 140, IY(i), st[i] - 0.1, { size: 42, cps: 26 });
+  DRAW.tick(74, IY(i) + 14, done[i] - 0.2, Lg.o({ w: 7 }));
+  glows.push(S.glow(56, IY(i) - 6, 790, 76, Lg.g));
+});
+WB.line(870, 180, 870, 860, A('Every', 0) - 0.6, 0.6, Lg.o({ w: 4, color: mu }));
+// ---- 1: every row traces back to a fact you gave or an assumption it named
+const G1 = F.group(st[1] - 0.4);
+const rw = A('row') - 0.2;
+WB.rect(1000, 250, 700, 90, rw, 0.5, G1.o());
+[1, 2, 3].forEach((k) => WB.line(1000 + k * 175, 254, 1000 + k * 175, 336, rw + 0.3 + k * 0.08, 0.15, G1.o({ w: 4 })));
+G1.text('row', 1088, 270, rw + 0.3, { align: 'center', size: 40 });
+WB.arrow(1150, 350, 1070, 500, A('trace') - 0.1, 0.4, G1.o({ w: 5, head: 18 }));
+G1.k(DRAW.box(900, 510, 360, 96, 'a fact you gave', A('fact') - 0.2, G1.o({ size: 40 })));
+G1.tint(905, 515, 350, 86, A('gave,') - 0.1, 0.25);
+WB.arrow(1550, 350, 1630, 500, A('or', 14) - 0.1, 0.4, G1.o({ w: 5, head: 18 }));
+G1.k(DRAW.box(1400, 510, 440, 96, 'an assumption it named', A('assumption') - 0.2, G1.o({ size: 40 })));
+DRAW.tick(1280, 700, A('named.') - 0.1, G1.o({ w: 9 }));
+// ---- 2: a limit or error code that isn't in the pasted docs is suspect
+const G2 = F.group(st[2] - 0.4);
+DRAW.doc(940, 230, 260, 330, A('product') - 0.2, { parent: G2.g, lines: 0 });
+[0, 1, 2, 3].forEach((k) => WB.line(975, 320 + k * 50, k === 3 ? 1100 : 1160, 320 + k * 50, A('product') + 0.3 + k * 0.1, 0.2, G2.o({ w: 4, color: mu })));
+G2.text('pasted docs', 1070, 580, A('pasted') - 0.1, { align: 'center', size: 40 });
+G2.k(S.chip(1350, 320, 'a limit', A('limit', 0) - 0.2, { parent: G2.g, size: 40, w: 5 }).el);
+G2.k(S.chip(1350, 440, 'an error code', A('error', 0) - 0.2, { parent: G2.g, size: 40, w: 5 }).el);
+S.magnifier(1500, 650, 50, A("isn't") - 0.2, G2.o());
+G2.text('not in the docs', 1610, 620, A('documentation') - 0.2, { size: 40, color: mu });
+G2.text('suspect', 1530, 760, A('suspect.') - 0.1, { align: 'center', size: 56, cls: 'accent' });
+// ---- 3: add up timeouts and retries along the question path; compare with the promised answer time
+const G3 = F.group(st[3] - 0.4);
+const tmo = A('timeouts') - 0.2, SEG = [[920, 170], [1100, 130], [1240, 200]];
+SEG.forEach(([x, w], k) => { WB.rect(x, 300, w, 80, tmo + k * 0.2, 0.35, G3.o()); G3.tint(x + 4, 304, w - 8, 72, tmo + 0.3 + k * 0.2, 0.25); });
+G3.text('timeouts', 1150, 232, tmo + 0.2, { align: 'center', size: 40 });
+const rtr = A('retries', 0) - 0.2;
+[[1450, 110], [1570, 110]].forEach(([x, w], k) => S.dashRect(x, 300, w, 80, rtr + k * 0.25, 0.5, G3.o({ w: 5, dash: 14, gap: 9 })));
+G3.text('retries', 1570, 232, rtr + 0.2, { align: 'center', size: 40 });
+const al = A('along') - 0.2;
+WB.path('M 920 400 Q 920 424 950 424 L 1070 424 Q 1100 424 1100 448 Q 1100 424 1130 424 L 1650 424 Q 1680 424 1680 400', al, 0.6, G3.o({ w: 5 }));
+G3.text('question path', 1100, 456, A('question', 0) - 0.1, { align: 'center', size: 40 });
+DRAW.doc(1560, 560, 200, 250, A('design') - 0.4, { parent: G3.g });
+G3.text('design doc', 1660, 816, A('document.', 0) - 0.2, { align: 'center', size: 38, color: mu });
+const pm = A('answer', 0) - 0.2;
+S.dashLine(1380, 270, 1380, 470, pm, 0.5, G3.o({ w: 6, color: ac, dash: 16, gap: 10 }));
+G3.text('promised answer time', 1430, 486, A('promised') - 0.2, { align: 'center', size: 40 });
+WB.arrow(1560, 640, 1500, 552, A('promised') + 0.4, 0.4, G3.o({ w: 5, head: 18 }));
+// ---- 4: retries match the error family
+const G4 = F.group(st[4] - 0.4);
+const fm = A('family:') - 0.3;
+G4.text('error family', 1360, 190, fm, { align: 'center', size: 44 });
+G4.k(S.chip(920, 290, 'not allowed', A('allowed”,') - 0.6, { parent: G4.g, size: 40, w: 5 }).el);
+WB.arrow(1200, 290, 1320, 290, A('never') - 0.1, 0.3, G4.o({ w: 5, head: 18 }));
+DRAW.cross(1370, 290, 22, A('never') + 0.2, G4.o({ w: 8, color: ac }));
+G4.text('never retry', 1420, 264, A('retry', 0) - 0.1, { size: 42 });
+G4.k(S.chip(920, 470, 'server errors', A('server') - 0.2, { parent: G4.g, size: 40, w: 5 }).el);
+G4.k(S.chip(920, 580, 'too many requests', A('too') - 0.2, { parent: G4.g, size: 40, w: 5 }).el);
+WB.path('M 1290 450 Q 1310 450 1310 480 L 1310 505 Q 1310 525 1330 525 Q 1310 525 1310 545 L 1310 570 Q 1310 600 1290 600', A('too') + 0.3, 0.5, G4.o({ w: 5 }));
+const gr = A('growing') - 0.2, BAR = [[1360, 30], [1420, 60], [1510, 120]];
+BAR.forEach(([x, w], k) => { WB.rect(x, 500, w, 50, gr + k * 0.25, 0.3, G4.o({ w: 5 })); G4.tint(x + 3, 503, w - 6, 44, gr + 0.2 + k * 0.25, 0.35); });
+G4.text('growing delays', 1500, 580, A('delays') - 0.1, { align: 'center', size: 38, color: mu });
+const lm = A('limit.', 80) - 0.2;
+WB.line(1700, 460, 1700, 600, lm, 0.3, G4.o({ w: 8 }));
+G4.text('limit', 1730, 498, lm + 0.1, { size: 42 });
+// ---- 5: every callee is called by name, a name someone owns
+const G5 = F.group(st[5] - 0.4);
+const cle = A('callee') - 0.2;
+WB.rect(960, 320, 340, 150, cle, 0.5, G5.o({ w: 7 }));
+G5.text('callee', 1130, 230, cle + 0.3, { align: 'center', size: 40, color: mu });
+const nm = A('name,', 0) - 0.3;
+WB.poly([[1010, 395], [1040, 365], [1260, 365], [1260, 425], [1040, 425]], nm, 0.45, G5.o({ w: 5, closed: true, amp: 1 }));
+WB.circle(1040, 395, 7, nm + 0.4, 0.15, G5.o({ w: 4 }));
+G5.text('a name', 1150, 370, nm + 0.3, { align: 'center', size: 40 });
+const ow = A('someone') - 0.3;
+DRAW.person(1600, 560, ow, { parent: G5.g, s: 1, w: 7 });
+WB.line(1308, 400, 1540, 450, ow + 0.4, 0.4, G5.o({ w: 4, color: mu }));
+G5.text('owner', 1600, 572, A('owns.') - 0.1, { align: 'center', size: 42 });
+// ---- 6: walk both paths through the table, start to finish
+const G6 = F.group();
+const wb = A('walk') - 0.2;
+const dP = [[1000, 330], [1160, 330], [1380, 330], [1610, 330]], qP = [[960, 600], [1160, 630], [1380, 630], [1600, 630]];
+const dd = A('document', 100) - 0.3;
+DRAW.docs(920, 290, 70, 84, 2, dd, { parent: G6.g, w: 4 });
+G6.text('source', 960, 400, A('source') - 0.1, { align: 'center', size: 38, color: mu });
+[[1080, 1240], [1300, 1460]].forEach(([a, b], k) => { WB.arrow(a - 60 + (k ? 0 : 0), 330, a - 6, 330, dd + 0.3 + k * 0.3, 0.2, G6.o({ w: 5, head: 16 }));
+  WB.rect(a, 290, b - a, 80, dd + 0.4 + k * 0.3, 0.3, G6.o({ w: 5 })); });
+WB.arrow(1470, 330, 1530, 330, dd + 1.0, 0.2, G6.o({ w: 5, head: 16 }));
+DRAW.db(1620, 296, 150, 60, A('index,') - 0.4, { parent: G6.g, w: 5 });
+G6.text('index', 1620, 400, A('index,') - 0.1, { align: 'center', size: 38, color: mu });
+const qq = A('question', 110) - 0.3;
+DRAW.person(960, 690, qq, { parent: G6.g, s: 0.7, w: 6 });
+[[1080, 1240], [1300, 1460]].forEach(([a, b], k) => { WB.arrow(a - 60, 630, a - 6, 630, qq + 0.4 + k * 0.3, 0.2, G6.o({ w: 5, head: 16 }));
+  WB.rect(a, 590, b - a, 80, qq + 0.5 + k * 0.3, 0.3, G6.o({ w: 5 })); });
+WB.arrow(1470, 630, 1530, 630, qq + 1.1, 0.2, G6.o({ w: 5, head: 16 }));
+G6.text('answer', 1545, 604, A('answer,', 110) - 0.1, { size: 40 });
+const mk = (cx) => { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  c.setAttribute('r', 16); c.setAttribute('fill', ac); G6.g.appendChild(c); return c; };
+const D1 = mk(), D2 = mk();
+const along = (c, pts, t, t0, dur) => { const p = prog(t, t0, dur, 'inOutSine'); c.style.opacity = t >= t0 && t <= t0 + dur + 0.4 ? 1 : 0;
+  const n = pts.length - 1, f = p * n, i = Math.min(n - 1, Math.floor(f)), r = f - i;
+  c.setAttribute('cx', pts[i][0] + (pts[i + 1][0] - pts[i][0]) * r); c.setAttribute('cy', pts[i][1] + (pts[i + 1][1] - pts[i][1]) * r); };
+// using only the rows you have: the table under both paths
+const us = A('using') - 0.3;
+WB.rect(1080, 750, 380, 110, us, 0.4, G6.o({ w: 5 }));
+[1, 2].forEach((k) => WB.line(1084, 750 + k * 37, 1456, 750 + k * 37, us + 0.3 + k * 0.1, 0.15, G6.o({ w: 3, color: mu })));
+[1, 2].forEach((k) => WB.line(1080 + k * 127, 754, 1080 + k * 127, 856, us + 0.5 + k * 0.1, 0.15, G6.o({ w: 3, color: mu })));
+G6.text('rows you have', 1490, 780, A('rows') - 0.1, { size: 40 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(940, 230, 260, 330, A('pasted'));   // the documentation you pasted
+H_(60, 740, 790, 140, A('walk'));   // walk both paths
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  glows.forEach((g, i) => (g.style.opacity = 0.25 * prog(t, st[i] - 0.3, 0.4) * (1 - prog(t, done[i] - 0.3, 0.4))));
+  along(D1, [[960, 330], [1160, 330], [1380, 330], [1620, 330]], t, A('from', 0) - 0.1, 2.0);
+  along(D2, [[960, 560], [1160, 630], [1380, 630], [1540, 630]], t, A('person') - 0.1, 1.6);
+}});
+</script></body></html>

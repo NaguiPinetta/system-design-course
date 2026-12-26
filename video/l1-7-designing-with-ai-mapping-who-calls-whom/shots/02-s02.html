@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: the call map stands on facts the assistant does not have. So give it the parts and where they
+// run, the calls written simply, and mark what you don't know as unknown.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = S.mu;
+const F = S.fader();
+const H = F.group();
+H.k(DRAW.title('what to give it', A('First,') - 0.4, { size: 60 }));
+// the assistant, right side, for the whole scene
+const R = F.group();
+S.robot(1560, 330, 0.9, A('assistant.', 0) - 0.6, { parent: R.g });
+// ---- phase A: a call map stands on facts; the assistant has none of them
+const so = A('So');
+const PA = F.group(so - 0.4);
+const cm = A('call') - 0.2;
+DRAW.doc(250, 220, 380, 300, cm, { parent: PA.g, lines: 0 });
+[0, 1, 2].forEach((k) => WB.line(280, 330 + k * 56, 580, 330 + k * 56, cm + 0.5 + k * 0.1, 0.25, PA.o({ w: 4, color: mu })));
+[0, 1].forEach((k) => WB.line(380 + k * 100, 310, 380 + k * 100, 470, cm + 0.8 + k * 0.1, 0.2, PA.o({ w: 4, color: mu })));
+PA.text('call map', 420, 236, cm + 0.3, { align: 'center', size: 46 });
+const fa = A('facts') - 0.3;
+[0, 1, 2].forEach((k) => { WB.rect(180 + k * 20, 560 + k * 92, 480, 70, fa + k * 0.2, 0.35, PA.o({ w: 5 }));
+  WB.line(210 + k * 20, 595 + k * 92, 470 + k * 20, 595 + k * 92, fa + 0.3 + k * 0.2, 0.2, PA.o({ w: 4, color: mu })); });
+PA.tint(184, 564, 512, 246, A('behind') - 0.1, 0.18, 0.6);
+PA.text('facts', 760, 650, A('behind'), { size: 48 });
+WB.arrow(740, 690, 680, 620, A('behind') + 0.3, 0.25, PA.o({ w: 5, head: 16 }));
+// the assistant has none: empty, dashed card by its hand
+const ha = A('have') - 0.3;
+S.dashRect(1150, 640, 220, 70, ha, 0.6, PA.o({ w: 4, color: mu, dash: 14, gap: 10 }));
+PA.text('?', 1260, 640, ha + 0.5, { align: 'center', size: 56, dur: 0.15 });
+// it doesn't know our pipeline: a thought bubble with the pipeline and a question mark
+const kn = A('know', 0) - 0.4;
+S.bubble(1240, 120, 470, 150, 1480, 300, kn, PA.o({ w: 5 }));
+DRAW.docs(1270, 155, 50, 64, 2, kn + 0.4, { parent: PA.g, w: 4 });
+WB.arrow(1350, 195, 1400, 195, kn + 0.6, 0.15, PA.o({ w: 4, head: 12 }));
+WB.rect(1410, 168, 90, 54, kn + 0.7, 0.25, PA.o({ w: 4 }));
+WB.arrow(1508, 195, 1558, 195, kn + 0.85, 0.15, PA.o({ w: 4, head: 12 }));
+DRAW.db(1610, 172, 70, 40, kn + 0.95, { parent: PA.g, w: 4 });
+PA.text('?', 1726, 128, A('pipeline.') - 0.1, { size: 72, cls: 'accent', dur: 0.15 });
+// ---- phase B: the facts you give
+const B = F.group();
+// parts you know, and where each one runs
+const pa = A('parts', 30) - 0.2, X = [230, 590, 950];
+X.forEach((x, k) => WB.rect(x - 90, 190, 180, 76, pa + k * 0.2, 0.35, B.o()));
+B.text('parts you know', 1075, 204, pa + 0.5, { size: 40, color: mu });
+const wh = A('where') - 0.1;
+X.forEach((x, k) => S.dashLine(x, 274, x, 320, wh + k * 0.15, 0.3, B.o({ w: 4, color: mu, dash: 10, gap: 8 })));
+const mc = A('machines,') - 0.3, cl = A('cloud') - 0.2, oc = A('outside') - 0.2;
+DRAW.server(150, 340, 160, 100, mc, { parent: B.g });
+B.text('our machines', 230, 460, mc + 0.4, { align: 'center', size: 40 });
+DRAW.cloud(590, 390, cl, { parent: B.g, r: 1.25, w: 6 });
+B.text('a cloud region', 590, 460, cl + 0.4, { align: 'center', size: 40 });
+S.building(890, 330, 120, 115, oc, { parent: B.g });
+B.text('an outside company', 950, 460, oc + 0.4, { align: 'center', size: 40 });
+// calls you know, written simply
+const gv = A('Give', 50) - 0.2;
+WB.rect(100, 570, 1120, 300, gv, 0.6, B.o({ w: 5, color: mu }));
+B.text('calls you know', 160, 548, gv + 0.3, { size: 40, color: mu }).style.background = 'var(--ground)';
+const ws = A('simply:') - 0.3;
+WB.line(150, 718, 1170, 718, ws, 0.5, B.o({ w: 3, color: mu }));
+const r1 = A('this', 58) - 0.2;
+DRAW.box(140, 600, 250, 86, 'this part', r1, B.o({ size: 40 }));
+WB.arrow(400, 643, 620, 643, A('calls', 60) - 0.1, 0.35, B.o({ w: 5, head: 18 }));
+DRAW.box(630, 600, 250, 86, 'that part', A('that', 61) - 0.2, B.o({ size: 40 }));
+B.text('to do this', 900, 616, A('do') - 0.1, { size: 40, color: mu });
+// mark what you don't know as unknown
+const mk = A('Mark') - 0.2;
+DRAW.box(140, 750, 250, 86, 'a part', mk, B.o({ size: 40 }));
+WB.arrow(400, 793, 620, 793, mk + 0.4, 0.35, B.o({ w: 5, head: 18 }));
+S.dashRect(630, 750, 250, 86, A('know', 70) - 0.4, 0.6, B.o({ w: 5, dash: 16, gap: 10 }));
+B.text('?', 755, 760, A('know', 70), { align: 'center', size: 48, dur: 0.15 });
+const un = A('unknown.') - 0.2;
+WB.rect(905, 763, 220, 62, un, 0.35, B.o({ w: 5, color: 'var(--accent)' }));
+B.text('unknown', 1015, 770, un + 0.15, { align: 'center', size: 40, cls: 'accent' });
+// hand it all to the assistant
+WB.arrow(1232, 700, 1420, 640, un + 0.8, 0.45, B.o({ w: 7, head: 24 }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(104, 574, 1112, 150, A('written'));   // the calls you know, written simply
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

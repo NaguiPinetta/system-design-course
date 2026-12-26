@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: permission data. People in a group; the group may read a document (padlock). Read on every question
+// (a person asks, dots stream). A person removed from the group walks out and loses access now (accent cross),
+// not in an hour (crossed clock). Write-through keeps the cached copy in step with the database (both cards change together).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, SC.from('s16', f));
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu;
+MARK.T = T;
+WB.text('permission data', 960, 40, A('Permission') - 0.3, { align: 'center', size: 64, cps: 22 });
+// the group and its people
+const bl = A('belongs');
+WB.circle(380, 410, 240, A('Who') - 0.2, 0.7, { ry: 160, w: 6, amp: 3 });
+WB.text('group', 380, 176, A('group,', 0) - 0.1, { align: 'center', size: 46 });
+SC.person(290, 500, bl - 0.2, { s: 0.6 }); SC.person(380, 500, bl, { s: 0.6 });
+const MOVER = WB.group(); SC.person(470, 500, bl + 0.2, { s: 0.6, parent: MOVER });
+// the group may read the document
+const DC = [1000, 330, 130, 160];
+DRAW.doc(...DC, A('document.') - 0.4, { w: 6 });
+SC.padlock(1065, 440, 0.55, A('document.') + 0.1, { w: 5 });
+const mr = A('may');
+WB.arrow(640, 410, 985, 410, mr - 0.2, 0.5, { w: 6, head: 20 });
+WB.text('may read', 812, 340, A('read', 'may') - 0.1, { align: 'center', size: 42, color: mu });
+// read on every question
+const rq = A('Read', 14);
+SC.person(1700, 560, rq - 0.4, { s: 0.85 });
+WB.text('?', 1700, 290, A('question.') - 0.1, { align: 'center', size: 64, dur: 0.2 });
+WB.arrow(1640, 420, 1150, 410, rq - 0.1, 0.5, { w: 5, head: 18 });
+const G = WB.group(), dots = [0, 1, 2].map(() => SC.dot(G, 10));
+// a person removed from a group: walks out, loses access now, not in an hour
+const rm = A('removed'), ls = A('lose');
+WB.line(700, 760, 1000, 500, ls - 0.2, 0.4, { w: 5, color: mu });
+SC.cross(850, 630, 36, A('access') - 0.1, { w: 10, color: 'var(--accent)' });
+WB.text('now', 960, 650, A('now,') - 0.1, { size: 56, cls: 'accent' });
+const hr = A('hour.');
+DRAW.clock(1360, 260, 50, A('not', 'now,') - 0.2, { w: 6 });
+WB.text('an hour', 1360, 320, A('an', 'not') - 0.1, { align: 'center', size: 40, color: mu });
+SC.cross(1360, 260, 44, hr + 0.1, { w: 8 });
+WB.line(1285, 345, 1435, 345, hr + 0.3, 0.3, { w: 6 });
+// write-through keeps the cached copy in step
+const wt = A('Write-through');
+WB.rect(1180, 660, 280, 190, wt - 0.2, 0.5, { w: 6 });
+WB.text('cache', 1320, 596, wt + 0.2, { align: 'center', size: 42 });
+const cp = A('copy');
+SC.card(1250, 715, 140, 84, A('cached') - 0.2);
+DRAW.db(1700, 680, 180, 80, A('keeps') - 0.2, { w: 6 });
+SC.card(1645, 712, 110, 66, A('keeps') + 0.3, { w: 4 });
+WB.arrow(1470, 750, 1600, 730, A('cached'), 0.4, { w: 5, head: 18 });
+const st = A('step');
+SC.tint([1250, 715, 140, 84], st); SC.tint([1645, 712, 110, 66], st);
+WB.text('in step', 1535, 790, st - 0.1, { align: 'center', size: 42 });
+MARK.hl(1160, 640, 720, 230, A('change') - 0.1, { hold: 1.0, opacity: 0.2 });
+MARK.hl(1160, 640, 720, 230, A('pipeline.') + 0.4, { hold: 0.8, opacity: 0.2 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = prog(t, rm - 0.1, 1.4, 'inOutCubic');
+  MOVER.setAttribute('transform', `translate(${(200 * p).toFixed(1)} ${(260 * p).toFixed(1)})`);
+  dots.forEach((d, k) => { const s = rq + 0.4 + k * 0.5; if (t < s || t > rm) { d.style.opacity = 0; return; }
+    const f = ((t - s) / 1.5) % 1; d.setAttribute('cx', 1630 - 470 * f); d.setAttribute('cy', 419 - 9 * f); d.style.opacity = Math.min(1, f * 8, (1 - f) * 8); });
+}});
+</script></body></html>

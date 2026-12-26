@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: our pipeline. Three jobs, each with what starts it and how its result gets back: embedding a changed
+// document (event, with the nightly scan as a safety net); re-indexing a whole source on request (202 + a job
+// address to poll); cleaning up old records (weekly schedule). Nearly every job writes a status record into the
+// metadata store, which answers "when was this document last indexed?".
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, SC.from('s17', f));
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu;
+MARK.T = T; const MK = WB.group();
+DRAW.title('our pipeline', 0.2, { y: 60, size: 64 });
+SC.db(1560, 230, 240, 160, 0.7, { w: 6 });
+// row 1: embedding a changed document
+const Y1 = 250, Y2 = 450, Y3 = 650;
+const em = A('embedding');
+DRAW.doc(110, Y1 - 60, 90, 116, em - 0.3, { w: 6 });
+WB.fill(116, Y1 - 54, 78, 104, em + 0.2, 0.4, 'var(--tint)', { opacity: 0.35 });
+WB.text('embed', 300, Y1 - 28, em + 0.1, { align: 'center', size: 46 });
+SC.bolt(560, Y1, 0.75, A('event-driven,') - 0.3, { w: 6 });
+WB.text('+', 650, Y1 - 36, A('nightly') - 0.3, { align: 'center', size: 50 });
+SC.moon(730, Y1, 30, A('nightly') - 0.1, { w: 5 });
+WB.text('safety net', 880, Y1 - 26, A('safety') - 0.1, { align: 'center', size: 42, color: mu });
+// row 2: re-indexing a whole source on request
+const ri = A('Re-indexing');
+SC.button(250, Y2, 're-index', ri - 0.2, { w: 6, bw: 230, bh: 80, size: 40 });
+WB.text('202', 560, Y2 - 36, A('two', 0) - 0.1, { align: 'center', size: 56, cls: 'accent' });
+SC.tag(760, Y2, 200, 76, A('address') - 0.3, { w: 5 });
+WB.text('poll', 776, Y2 - 26, A('poll.') - 0.1, { align: 'center', size: 42 });
+// row 3: cleaning up old records, weekly
+const cu = A('Cleaning');
+SC.bin(160, Y3 - 50, 80, cu - 0.3, { w: 6 });
+WB.text('clean up', 330, Y3 - 28, cu + 0.2, { align: 'center', size: 46 });
+SC.calendar(510, Y3 - 50, 110, 96, A('weekly') - 0.3, { w: 5 });
+WB.text('weekly', 720, Y3 - 28, A('weekly') + 0.1, { align: 'center', size: 46 });
+// every job writes a status record into the metadata store
+const ev = A('every');
+[Y1, Y2, Y3].forEach((y, k) => WB.arrow(1020, y, 1420, 270 + k * 30, ev - 0.2 + k * 0.2, 0.4, { w: 5, head: 18 }));
+const st = A('status');
+SC.record(1450, 530, 220, 120, 3, st - 0.3, { w: 5 });
+WB.text('metadata store', 1560, 428, A('metadata') - 0.1, { align: 'center', size: 44 });
+// "when was this document last indexed?"
+const wh = A('“when');
+SC.person(1290, 870, wh - 0.4, { s: 0.8 });
+SC.bubble(1380, 700, 380, 90, wh - 0.2, { w: 5 });
+WB.text('last indexed?', 1570, 714, A('last') - 0.2, { align: 'center', size: 44 });
+WB.arrow(1560, 655, 1560, 692, A('answered.') - 0.3, 0.2, { w: 5, head: 14 });
+SC.tick(1780, 700, A('answered.'), { w: 8 });
+const toks = [0, 1, 2].map(() => SC.token(null, 1.0, 'var(--ink)', true));
+MARK.hl(1440, 520, 240, 140, st - 0.1, { hold: 1.0, parent: MK });
+MARK.hl(1370, 680, 420, 120, A('answered.') + 0.4, { hold: 0.8, parent: MK });
+// hold fixes (real voice)
+MARK.hl(100, 180, 260, 140, A('changed', 0) - 0.1, { hold: 0.6, parent: MK });
+MARK.hl(490, 180, 160, 140, A('event-driven,', 0), { hold: 0.6, parent: MK });
+MARK.hl(680, 190, 120, 120, A('scan', 0) - 0.1, { hold: 0.6, parent: MK });
+MARK.hl(780, 200, 220, 100, A('net.', 0), { hold: 0.6, parent: MK });
+MARK.hl(120, 400, 260, 110, A('whole', 0) - 0.1, { hold: 0.6, parent: MK });
+MARK.hl(120, 400, 260, 110, A('request', 0) + 0.1, { hold: 0.6, parent: MK });
+MARK.hl(490, 400, 150, 100, A('two', 24) + 0.4, { hold: 0.6, parent: MK });
+MARK.hl(650, 400, 230, 100, A('poll.', 0) - 0.1, { hold: 0.6, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  toks.forEach((g, k) => { const t0 = ev + 0.6 + k * 0.6; if (t < t0) { g.style.opacity = 0; return; }
+    const p = ((t - t0) / 2.4) % 1, y = [Y1, Y2, Y3][k], y2 = 270 + k * 30;
+    SC.place(g, 1030 + 380 * p, y + (y2 - y) * p, Math.min(1, (1 - p) * 6, p * 10)); });
+}});
+</script></body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: an honest warning. Sharding makes queries, backups, changes and operations more complex. Most teams first
+// climb other steps (tune queries, a bigger machine, replicas, a cache, federation); shard when you truly must.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu, F = SC.fader();
+const mt = A('Most');
+// ---- P1: more complex
+const P1 = F.group(mt - 0.4, 0, 0.5);
+SC.warn(760, 140, 0.9, 0.3, P1.o({ w: 7 }));
+P1.text('one honest warning', 1080, 110, A('honest') - 0.2, { align: 'center', size: 50 });
+const SX = [560, 800, 1040, 1280];
+SX.forEach((x, k) => DRAW.db(x, 260, 150, 80, A('Sharding') - 0.2 + k * 0.15, P1.o({ w: 6 })));
+const cx = A('complex.');
+WB.path('M480 430 C 600 520, 700 360, 820 470 S 1000 380, 1060 480 S 1240 400, 1360 470', A('more') - 0.2, 0.9, P1.o({ w: 5, color: mu }));
+P1.text('more complex', 1520, 300, cx - 0.1, { size: 50 });
+// four things that get harder
+const IX = [380, 780, 1180, 1580], IY = 620;
+const qi = A('Queries,'); WB.circle(IX[0] - 10, IY - 10, 40, qi - 0.3, 0.3, P1.o()); WB.line(IX[0] + 20, IY + 20, IX[0] + 56, IY + 56, qi - 0.05, 0.15, P1.o({ w: 8 }));
+const bi = A('backups,'); DRAW.doc(IX[1] - 60, IY - 60, 80, 100, bi - 0.3, P1.o({ w: 5, lines: 0 })); DRAW.doc(IX[1] - 30, IY - 40, 80, 100, bi - 0.1, { parent: P1.g, w: 5, lines: 2, opaque: true });
+const ci = A('changes,'); WB.poly([[IX[2] - 50, IY + 50], [IX[2] + 40, IY - 40], [IX[2] + 60, IY - 20], [IX[2] - 30, IY + 70], [IX[2] - 56, IY + 76], [IX[2] - 50, IY + 50]], ci - 0.3, 0.5, P1.o({ w: 6, amp: 0.5 }));
+const oi = A('operations.'); SC.gear(IX[3], IY + 10, 46, oi - 0.3, P1.o({ w: 6 }));
+[['queries', qi], ['backups', bi], ['changes', ci], ['operations', oi]].forEach(([s, t], k) => P1.text(s, IX[k], IY + 100, t + 0.1, { align: 'center', size: 42 }));
+// ---- P2: the steps most teams climb first
+const ST = (k) => ({ x: 120 + k * 280, y: 800 - k * 110 });
+let d = 'M120 800'; for (let k = 0; k < 6; k++) { const s = ST(k); d += ` H${s.x + 280}` + (k < 5 ? ` V${s.y - 110}` : ''); }
+WB.path(d, mt - 0.1, 1.4, { w: 7 });
+const L = [['tune queries', A('tune')], ['bigger machine', A('bigger')], ['replicas', A('replicas,')], ['cache', A('cache,')], ['federation', A('federation.')], ['shard', A('Shard')]];
+L.forEach(([s, t], k) => { const p = ST(k); WB.text(s, p.x + 140, p.y + 14, t - 0.2, { align: 'center', size: k === 5 ? 50 : 38, cls: k === 5 ? 'accent' : '' }); });
+WB.text('when you truly must', ST(5).x + 120, ST(5).y - 80, A('truly') - 0.2, { align: 'center', size: 36, color: mu });
+const gsh = SC.glow(ST(5).x + 6, ST(5).y + 4, 270, 90, WB.group(), 6);
+// a person climbs the steps, one per thing tried, and stops before the last
+const PG = WB.group();
+SC.person(0, 0, A('teams') - 0.2, { s: 0.7, parent: PG });
+// highlights on what the voice names (keep the frame moving)
+MARK.T = T;
+[2, 3, 4].forEach((k) => { const p = ST(k); MARK.hl(p.x, p.y - 100, 280, 170, L[k][1] - 0.1, { hold: k === 4 ? 0.9 : 0.5 }); });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  let k = 0; for (let i = 1; i < 5; i++) k += prog(t, L[i][1] - 0.3, 0.5, 'inOutCubic');
+  const a = ST(Math.floor(k)), b = ST(Math.min(5, Math.floor(k) + 1)), f = k - Math.floor(k);
+  const x = a.x + 70 + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f - 30 * Math.sin(Math.PI * f);
+  PG.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  gsh.style.opacity = 0.35 * prog(t, A('truly') - 0.2, 0.5);
+}});
+</script></body></html>

@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: two numbers for a queue: its length, and the age of the oldest job (closer to what people feel).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = 'var(--muted)';
+// the queue: jobs waiting for a worker, the front of the queue on the right
+const q0 = A('queues,'), JX = (k) => 260 + k * 96, JY = 300;
+for (let k = 0; k < 8; k++) WB.rect(JX(k), JY, 70, 84, q0 - 0.5 + k * 0.08, 0.25, { w: 5 });
+WB.arrow(1030, JY + 42, 1170, JY + 42, q0 + 0.3, 0.3, { w: 5, head: 18 });
+WB.rect(1180, 270, 230, 144, q0 + 0.4, 0.4, { w: 7 });
+WB.text('worker', 1295, 312, q0 + 0.7, { align: 'center', size: 44 });
+WB.text('front', 995, JY + 122, A('front') - 0.1, { align: 'center', size: 40, color: mu });
+// two numbers: two dials
+const LOW = S.layer(), out1 = A('If') - 0.3, tn = A('two');
+const dl = S.dial(500, 650, 86, tn - 0.2, LOW.o({ w: 6, ticks: 5, d: 0.6 }));
+const da = S.dial(1300, 650, 86, tn + 0.2, LOW.o({ w: 6, ticks: 5, d: 0.6 }));
+// queue length: how many are waiting
+const ql = A('Queue');
+WB.line(JX(0), JY + 104, JX(7) + 70, JY + 104, ql - 0.1, 0.5, LOW.o({ w: 5, color: mu }));
+WB.line(JX(0), JY + 94, JX(0), JY + 114, ql - 0.1, 0.1, LOW.o({ w: 5, color: mu })); WB.line(JX(7) + 70, JY + 94, JX(7) + 70, JY + 114, ql + 0.3, 0.1, LOW.o({ w: 5, color: mu }));
+LOW.text('queue length', 500, 750, ql, { align: 'center', size: 46 });
+const hm = A('many');
+const CNT = [...Array(8)].map((_, k) => S.dot(JX(k) + 35, JY + 42, 9, null));
+// age of the oldest job: the job at the front, a clock over it
+const ag = A('age'), ol = A('oldest');
+const front = WB.fill(JX(7) + 4, JY + 4, 62, 76, ol - 0.2, 0.4, 'var(--tint)', { opacity: 0.55 });
+const hand = S.stopwatch(JX(7) + 35, 210, 46, ol - 0.3, { w: 5 });
+LOW.text('age of the oldest job', 1300, 750, ag - 0.1, { align: 'center', size: 46 });
+// the age is more telling: closer to what people feel
+const mt = A('telling,');
+WB.circle(1300, 700, 300, mt - 0.4, 0.7, { ry: 165, w: 7, amp: 4, color: 'var(--accent)', parent: LOW.g });
+const pf = A('people');
+DRAW.person(1700, 800, pf - 0.4, LOW.o({ s: 0.75, w: 6 }));
+LOW.text('feel', 1700, 560, A('feel.') - 0.2, { align: 'center', size: 44 });
+// three hours old; a document changed three hours ago, still not searchable
+const P2 = S.layer(), th = A('three');
+P2.text('three hours', JX(7) + 110, 176, th - 0.1, { size: 44 });
+const dc = A('document');
+DRAW.doc(250, 580, 110, 140, dc - 0.3, P2.o({ w: 6 }));
+WB.line(330, 690, 400, 610, dc + 0.3, 0.2, P2.o({ w: 8 })); WB.line(400, 610, 412, 622, dc + 0.45, 0.1, P2.o({ w: 8 }));
+P2.text('changed', 305, 740, A('changed') - 0.1, { align: 'center', size: 42 });
+WB.arrow(460, 650, 1260, 650, A('three', 60) - 0.2, 0.8, P2.o({ w: 6, head: 22 }));
+P2.text('three hours ago', 860, 580, A('three', 60), { align: 'center', size: 44 });
+const sr = A('searchable.');
+S.magnifier(1380, 640, 52, A('still') - 0.2, P2.o({ w: 7 }));
+DRAW.cross(1380, 640, 26, A('isn\'t'), P2.o({ w: 8 }));
+P2.text('not searchable yet', 1400, 740, sr - 0.1, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(900, 280, 520, 310, A('sitting') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(JX(0) - 10, JY - 10, 8 * 96 + 10, 104, ql - 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(JX(7) - 30, 150, 140, 250, A('oldest', 50) - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  LOW.set(1 - prog(t, out1, 0.6, 'inOutCubic'));
+  CNT.forEach((d, k) => { d.style.opacity = prog(t, hm - 0.2 + k * 0.12, 0.1) * (1 - prog(t, hm + 1.8, 0.4)) * (1 - prog(t, out1, 0.3)); });
+  dl.set(0.15 + 0.45 * prog(t, hm, 1.0, 'inOutCubic') + 0.02 * Math.sin(t * 3));
+  da.set(0.15 + 0.5 * prog(t, A('sitting'), 1.5, 'inOutCubic') + 0.02 * Math.sin(t * 2));
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - ol) * 70) % 360} ${JX(7) + 35} 210)`);
+}});
+</script></body></html>

@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s04: the nastier version. One downstream part goes slow (snail); every call to it hangs until its time-out
+// (stopwatch); those hanging calls fill the shared pool, so calls to the healthy parts (hearts) wait too.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(404);
+const T = NARR.words('s04').duration, mu = SC.mu, ac = SC.ac;
+// the board: caller, shared pool, three downstream parts
+SC.sbox(120, 340, 280, 130, 'caller', 0.1, { w: 7, size: 46 });
+WB.arrow(410, 405, 708, 400, 0.4, 0.35, { w: 5, head: 18 });
+const C = SC.pool(720, 300, 4, 2, 100, 100, 0.5, { w: 8 });
+const PY = [170, 350, 530], PX = 1480;
+PY.forEach((y, k) => SC.sbox(PX, y, 300, 120, '', 0.8 + k * 0.2, { w: 7 }));
+const OUT = [[1130, 330], [1130, 400], [1130, 470]];
+PY.forEach((y, k) => WB.line(...OUT[k], PX - 10, y + 60, 1.0 + k * 0.2, 0.4, { w: 4, color: mu }));
+WB.text('downstream', PX + 150, 680, A('downstream') - 0.1, { align: 'center', size: 42, color: mu });
+// one part becomes slow
+const sl = A('slow.');
+SC.snail(PX + 120, 220, 0.85, sl - 0.6, { w: 5 });
+WB.rect(PX - 8, 162, 316, 136, A('becomes') - 0.1, 0.5, { w: 8, color: ac });
+// every call hangs until its time-out
+const hg = A('hangs');
+const HD = WB.group(), hang = [0, 1, 2].map(() => SC.dot(HD, 14));
+SC.stopwatch(1300, 190, 0.8, A('time-out.') - 0.4, { w: 5 });
+// those hanging calls fill the shared pool
+const fi = A('fill');
+const P = WB.group(), fillD = SC.popDots(P, C, 20);
+const fT = C.map((_, k) => A('hanging') + k * 0.2);
+WB.text('shared pool', 920, 222, A('shared') - 0.2, { align: 'center', size: 44 });
+// calls to healthy parts wait
+const ca = A('so calls') + 0.2;
+const Q = WB.group(), wait = SC.popDots(Q, [[660, 360], [620, 360], [580, 360], [660, 440], [620, 440], [580, 440]], 13, 'var(--muted)');
+const he = A('healthy');
+SC.heart(PX + 150, 410, 0.9, he - 0.2, { w: 6 }); SC.heart(PX + 150, 590, 0.9, he + 0.1, { w: 6 });
+const ht = A('wait');
+const HG = WB.group(); SC.hourglass(0, 0, 32, ht - 0.3, { w: 5, parent: HG });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1120, 120, 680, 220, A('until') + 0.1, { hold: 0.6, opacity: 0.43, parent: MK });
+MARK.hl(560, 340, 140, 130, A('too.') + 0.4, { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // calls leave the pool towards the slow part and stop short of it, then sit in the pool
+  hang.forEach((d, k) => { const p = prog(t, hg - 0.8 + k * 0.4, 1.0, 'outCubic') * 0.72; SC.along(d, [OUT[0], [PX - 10, 230]], p > 0 && t < fi + 0.4 ? p : 0); });
+  fillD.show(t, fT);
+  wait.show(t, [ca, ca + 0.15, ca + 0.3, ca + 0.45, ca + 0.6, ca + 0.75]);
+  const r = 180 * (prog(t, ht + 0.9, 0.6, 'inOutCubic') + prog(t, ht + 1.8, 0.6, 'inOutCubic'));
+  HG.setAttribute('transform', `translate(620 560) rotate(${r})`);
+}});
+</script></body></html>

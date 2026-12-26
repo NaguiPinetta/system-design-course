@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s26. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s26', p, f);
+WB.init($('#stage')); WB.seed(261);
+const T = NARR.words('s26').duration, mu = 'var(--muted)', F = SC.fader();
+// Permissions: C P. The cut-off side can't confirm the latest access rules, so it refuses rather than leak a document.
+const tz = 0.1;
+const zb = SC.zones({ zA: tz, zB: tz + 0.2, iA: tz + 0.4, iB: tz + 0.6, link: tz + 0.8, cut: tz + 1.4, clock: tz + 1.6 }, { d: 0.5 });
+SC.lock(110, 96, 1, A('For') - 0.1, { w: 6 });
+WB.text('permissions', 200, 74, A('permissions,') - 0.1, { size: 56 });
+SC.tag('C P', 1450, 70, 260, A('C') - 0.1, { fill: 0.25 });
+// access rules: latest in zone A, unknown in zone B
+SC.doc(230, 410, A('who') - 0.2, { fresh: true, dw: 64, dh: 80 }); SC.lock(262, 500, 0.6, A('who') + 0.3, { w: 5 });
+SC.doc(1150, 410, A('read', 3) - 0.2, { dw: 64, dh: 80 }); SC.lock(1182, 500, 0.6, A('read', 3) + 0.3, { w: 5 });
+WB.text('access rules', 262, 560, A('access', 0) - 0.2, { align: 'center', size: 38 });
+const gB = SC.glow(1074, 334, 692, 492, null, 4);
+WB.text('?', 1250, 390, A('confirm') - 0.1, { align: 'center', size: 90, dur: 0.2 });
+// refuse rather than show a lost document
+SC.person(1660, 820, A('If') - 0.2, { s: 0.75 });
+SC.noEntry(1520, 740, 46, A('refuse,') - 0.3);
+SC.doc(1630, 370, A('document') - 0.3, { dw: 64, dh: 80 }); SC.lock(1700, 470, 0.55, A('lost') - 0.3, { w: 5 });
+SC.dashArrow(1660, 470, 1660, 620, A('showing') - 0.2, 0.4, { w: 5, head: 16 });
+DRAW.cross(1660, 545, 34, A('access', 30) - 0.2, { color: 'var(--accent)', w: 8 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-27 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(1070, 330, 700, 500, A('confirm'), { opacity: 0.15 });   // the cut-off side can't confirm
+H_(150, 330, 700, 500, A('rules,'), { opacity: 0.15 });   // the latest access rules (zone A)
+H_(1480, 330, 380, 560, A('lost'), { opacity: 0.24 });   // a document they just lost access to
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t); zb.render(t);
+  gB.style.opacity = 0.12 * prog(t, A('cut-off') - 0.2, 0.5);
+}});
+</script></body></html>

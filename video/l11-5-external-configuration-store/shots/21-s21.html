@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s21: next: machines rather than settings: when should several small jobs share one computer, and when does each
+// deserve its own?
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(2121);
+const T = NARR.words('s21').duration, mu = 'var(--muted)';
+WB.text('next', 960, 24, A('Next:') - 0.2, { align: 'center', size: 72, cps: 12 });
+WB.line(880, 122, 1040, 122, A('Next:') + 0.3, 0.3, { w: 6, color: mu });
+// settings, then machines
+SC.store(330, 170, 320, 200, A('Next:') + 0.2, { rows: 3, d: 0.7 });
+WB.text('settings', 490, 384, A('settings.') - 0.2, { align: 'center', size: 44, color: mu });
+WB.arrow(680, 270, 900, 270, A('machines') - 0.4, 0.4, { w: 6, head: 22 });
+DRAW.server(940, 170, 320, 200, A('machines') - 0.2, { w: 7 });
+WB.text('machines', 1100, 384, A('machines') + 0.1, { align: 'center', size: 44 });
+// several small jobs sharing one computer
+const sh = A('share');
+WB.rect(160, 500, 580, 300, A('When') - 0.2, 0.5, { w: 7 });
+[300, 450, 600].forEach((x, k) => SC.gear(x, 650, 48, A('several') - 0.1 + k * 0.25, { w: 5 }));
+WB.text('one computer', 450, 812, A('computer,') - 0.2, { align: 'center', size: 44 });
+WB.fill(166, 506, 568, 288, sh, 0.4, 'var(--tint)', { opacity: 0.2 });
+// or each its own
+const ea = A('each');
+[1040, 1290, 1540].forEach((x, k) => { WB.rect(x - 110, 520, 220, 260, A('when', 16) - 0.2 + k * 0.2, 0.4, { w: 6 }); SC.gear(x, 650, 48, ea + k * 0.2, { w: 5 }); });
+WB.text('its own', 1290, 812, A('own?') - 0.3, { align: 'center', size: 44 });
+WB.text('?', 830, 560, A('deserve') - 0.1, { align: 'center', size: 120, cls: 'accent', dur: 0.25 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(900, 500, 780, 300, A('own?') + 0.5, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

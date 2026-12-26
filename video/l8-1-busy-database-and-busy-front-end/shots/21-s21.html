@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21: for the design document. A page with a table: one row per heavy job (kettlebells), and three
+// columns asked of each: where it runs, does anyone wait, does it share a database with the question path.
+// The cells fill with "?" as each column is named.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = SC.mu;
+const PX = 200, PY = 80, PW = 1520, PH = 790;
+WB.poly([[PX, PY], [PX + PW - 70, PY], [PX + PW, PY + 70], [PX + PW, PY + PH], [PX, PY + PH], [PX, PY]], 0.2, 0.8, { w: 7 });
+WB.poly([[PX + PW - 70, PY], [PX + PW - 70, PY + 70], [PX + PW, PY + 70]], 0.9, 0.3, { w: 5 });
+WB.text('design document', 960, PY + 24, A('design') - 0.2, { align: 'center', size: 56 });
+const COLX = [PX + 40, 640, 1010, 1330, PX + PW - 30], HY = 220, RY = [330, 480, 630], RH = 130;
+const ls = A('list');
+WB.line(PX + 30, HY + 70, PX + PW - 30, HY + 70, ls - 0.2, 0.5, { w: 5 });
+const hj = A('heavy');
+WB.text('heavy job', (COLX[0] + COLX[1]) / 2, HY, hj - 0.2, { align: 'center', size: 42 });
+RY.forEach((y, k) => { SC.kettle((COLX[0] + COLX[1]) / 2, y + 66, 0.55, hj + 0.1 + k * 0.3, { w: 5 });
+  WB.line(PX + 30, y + RH + 6, PX + PW - 30, y + RH + 6, hj + 0.2 + k * 0.3, 0.4, { w: 3, color: mu }); });
+[1, 2, 3].forEach((i) => WB.line(COLX[i] - 10, HY - 10, COLX[i] - 10, RY[2] + RH, ls + 0.2 + i * 0.1, 0.4, { w: 3, color: mu }));
+const H = [[A('Where') - 0.2, 'where it runs'], [A('anyone') - 0.3, 'anyone waits?'], [A('shares') - 0.3, 'shares a database?']];
+H.forEach(([t0, s], i) => { const cx = (COLX[i + 1] + COLX[i + 2]) / 2 - 5;
+  WB.text(s, cx, HY + 4, t0, { align: 'center', size: i === 2 ? 36 : 40 });
+  RY.forEach((y, k) => WB.text('?', cx, y + 36, t0 + 0.5 + k * 0.2, { align: 'center', size: 54, dur: 0.12, color: mu })); });
+const qp = A('question');
+WB.text('question path', (COLX[3] + COLX[4]) / 2, RY[2] + RH + 30, qp - 0.1, { align: 'center', size: 40, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(COLX[3] - 6, HY - 16, COLX[4] - COLX[3], RY[2] + RH - HY + 20, qp - 0.1, { hold: 1.2, opacity: 0.25, parent: MK });
+MARK.hl(COLX[1] - 10, HY - 16, 370, 560, A('runs,') - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(COLX[2] - 10, HY - 16, 320, 560, A('waits') - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); SC.kbs(t); MARK.marks(t); } });
+</script></body></html>

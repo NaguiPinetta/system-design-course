@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: a trick. The team card (two people, part-time, nobody on call) goes into the assistant: who will run
+// the result. Then for each suggestion: the first incident it could cause (a lightning bolt and a buzzing pager
+// at night) and who handles it ("?" over the team).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = M.mu;
+DRAW.title('a trick', 0.2, { size: 60, y: 46, cps: 14 });
+const up = M.team(90, 300, [A('Tell') - 0.3, A('who') - 0.1, A('run') - 0.2], { s: 0.9 });
+WB.text('who runs it', 324, 560, A('result.') - 0.3, { align: 'center', size: 42 });
+WB.arrow(580, 420, 700, 420, A('assistant') - 0.1, 0.3, { w: 6, head: 20 });
+S9.bot(820, 420, 1.4, A('assistant') - 0.4, { w: 6 });
+// each suggestion: its first incident, and who handles it
+const sg = A('suggestion,') - 0.4;
+WB.arrow(940, 420, 1050, 420, sg - 0.2, 0.25, { w: 6, head: 20 });
+const G = S9.fader().group();
+L.nameTag(G, 'suggestion', 1060, 380, sg, { size: 42, w: 300 });
+const fi = A('first') - 0.3;
+WB.arrow(1210, 480, 1210, 590, fi, 0.3, { w: 6, head: 20 });
+S9.bolt(1210, 700, 1.2, A('incident') - 0.2, { w: 8, color: 'var(--accent)' });
+WB.text('first incident', 1210, 790, A('incident') + 0.1, { align: 'center', size: 44 });
+S9.moon(1440, 640, 34, A('cause,') - 0.3, { w: 6 });
+S9.pager(1500, 730, 1.1, A('cause,') - 0.1, { w: 6, buzz: true });
+const wh = A('who', 20) - 0.3;
+WB.arrow(1590, 720, 1690, 640, wh, 0.3, { w: 6, head: 18 });
+DRAW.person(1760, 690, wh + 0.2, { s: 0.75, w: 6 });
+WB.text('?', 1760, 420, A('handles') - 0.1, { align: 'center', size: 110 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(100, 300, 460, 300, A('result.') + 0.2, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1060, 560, 790, 300, A('it.', 25) + 0.2, { hold: 0.6, opacity: 0.32, parent: MK });
+// pacing tints (short marks where only thin strokes move)
+MARK.hl(1040, 360, 360, 130, 6.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); up(t); }});
+</script></body></html>

@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s05 (cut from s04): the solution. The shared pool gives way to one pool per downstream part, each with its own
+// fixed size. The slow part's pool fills and only its own work waits; the others still have room.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(505);
+const T = NARR.words('s05').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+// s04's board, redrawn quickly
+SC.sbox(120, 340, 280, 130, 'caller', 0, { w: 7, size: 46, dur: 0.3, tdur: 0.2 });
+const PY = [170, 350, 530], PX = 1480;
+PY.forEach((y, k) => SC.sbox(PX, y, 300, 120, '', 0.05 + k * 0.05, { w: 7, dur: 0.3 }));
+SC.snail(PX + 120, 220, 0.85, 0.15, { w: 5 });
+WB.rect(PX - 8, 162, 316, 136, 0.2, 0.3, { w: 8, color: ac });
+SC.heart(PX + 150, 410, 0.9, 0.25, { w: 6 }); SC.heart(PX + 150, 590, 0.9, 0.3, { w: 6 });
+WB.text('downstream', PX + 150, 680, 0.2, { align: 'center', size: 42, color: mu, dur: 0.3 });
+// the old shared pool leaves
+const own = A('pool,');
+const OLD = F.group(own - 0.5, 0, 0.5);
+SC.pool(720, 300, 4, 2, 100, 100, 0, OLD.o({ w: 8, dur: 0.3 }));
+WB.arrow(410, 405, 708, 400, 0, 0.3, OLD.o({ w: 5, head: 18 }));
+[[1130, 330], [1130, 400], [1130, 470]].forEach((p, k) => WB.line(...p, PX - 10, PY[k] + 60, 0.1, 0.3, OLD.o({ w: 4, color: mu })));
+const OD = WB.group(), old = SC.popDots(OD, [[770, 350], [870, 350], [970, 350], [1070, 350], [770, 450], [870, 450], [970, 450], [1070, 450]], 20);
+const OQ = WB.group(), oldq = SC.popDots(OQ, [[660, 360], [620, 360], [580, 360], [660, 440], [620, 440], [580, 440]], 13, 'var(--muted)');
+SC.hourglass(620, 560, 32, 0, OLD.o({ w: 5 }));
+WB.text('the solution', 260, 120, 0.6, { align: 'center', size: 56 });
+// each downstream part gets its own pool
+const ea = A('each');
+const PC = PY.map((y, k) => SC.pool(820, y + 15, 3, 1, 100, 90, own - 0.3 + k * 0.25, { w: 8 }));
+PY.forEach((y, k) => { WB.arrow(410, 405, 806, y + 60, own + k * 0.2, 0.35, { w: 5, head: 18 });
+  WB.line(1124, y + 60, PX - 10, y + 60, own + 0.3 + k * 0.2, 0.3, { w: 4, color: mu }); });
+// fixed size: a bracket over each pool
+const fs = A('fixed');
+PY.forEach((y, k) => { WB.poly([[822, y + 2], [822, y - 8], [1118, y - 8], [1118, y + 2]], fs - 0.2 + k * 0.15, 0.3, { w: 4, color: mu, amp: 0.4 }); });
+WB.text('own fixed size', 970, 96, A('own', 12) - 0.1, { align: 'center', size: 44 });
+// a pool is full: only its own work waits
+const fu = A('full,');
+const P0 = WB.group(), full = SC.popDots(P0, PC[0], 20);
+const Q = WB.group(), q = SC.popDots(Q, [[760, 230], [720, 230], [680, 230]], 13, 'var(--muted)');
+const HG = WB.group(); SC.hourglass(0, 0, 26, A('waits.') - 0.2, { w: 5, parent: HG }); HG.setAttribute('transform', 'translate(560 200)');
+// the others still have room: work flows through them
+const ro = A('others');
+SC.tick(1180, 330, A('room.') - 0.3, { w: 8 }); SC.tick(1180, 510, A('room.'), { w: 8 });
+const M = WB.group(), mv = [0, 1, 2, 3, 4, 5, 6, 7].map(() => SC.dot(M, 15));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1470, 160, 320, 500, A('downstream') + 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(520, 150, 1280, 150, A('only') + 0.2, { hold: 0.6, opacity: 0.34, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  old.show(t, [0, 0, 0, 0, 0.05, 0.05, 0.05, 0.05], Array(8).fill(own - 0.6));
+  oldq.show(t, Array(6).fill(0), Array(6).fill(own - 0.6));
+  full.show(t, [fu - 0.4, fu - 0.2, fu]);
+  q.show(t, [A('only'), A('only') + 0.2, A('only') + 0.4]);
+  const r = 180 * prog(t, A('waits.') + 0.9, 0.6, 'inOutCubic');
+  HG.setAttribute('transform', `translate(560 200) rotate(${r})`);
+  mv.forEach((d, k) => { const lane = k % 2, y = PY[lane + 1] + 60, a = ro - 1.6 + Math.floor(k / 2) * 0.7 + lane * 0.3;
+    SC.along(d, [[410, 405], [806, y], [1124, y], [PX - 10, y]], prog(t, a, 1.6, 'linear')); });
+}});
+</script></body></html>

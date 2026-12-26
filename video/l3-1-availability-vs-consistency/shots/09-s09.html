@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: real systems keep replicas, extra copies of the same data on different machines, sometimes in different
+// buildings. If one copy fails, another answers; reads are spread across the copies.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = S.mu;
+const MX = [420, 960, 1500];
+const mt = [0.2, A('keep') - 0.2, A('replicas.', 0) - 0.1];
+const C = MX.map((x, i) => { WB.rect(x - 150, 170, 300, 220, mt[i], 0.5, { w: 7 }); return S.copy(x - 20, 220, mt[i] + 0.2); });
+const G = MX.map((x) => S.glow(x - 146, 174, 292, 212));
+WB.text('replicas', 960, 60, A('replicas.', 0) + 0.2, { align: 'center', size: 60 });
+// different buildings: a building around the third machine
+const bu = A('buildings.');
+WB.poly([[1320, 430], [1320, 150], [1500, 70], [1680, 150], [1680, 430]], bu - 0.4, 0.8, { w: 6, color: mu, amp: 1.2 });
+// people reading
+const PX = [560, 760, 960, 1160, 1360], rp = A('Replicas', 10);
+PX.forEach((x, i) => S.person(x, 860, rp - 0.2 + i * 0.12, { s: 0.6, w: 6 }));
+const L1 = S.layer(), L2 = S.layer(), L3 = S.layer();
+PX.forEach((x, i) => WB.arrow(x, 730, MX[0] + 40 * (i - 2) * 0.6, 400, A('available,') - 0.3 + i * 0.1, 0.35, L1.o({ w: 5, head: 16 })));
+// one copy fails; another answers
+const CR = WB.group();
+S.cross(MX[0], 280, 100, A('fails,') - 0.2, { w: 10, color: 'var(--accent)', parent: CR });
+PX.forEach((x, i) => WB.arrow(x, 730, MX[1] + 40 * (i - 2) * 0.6, 400, A('another') - 0.1 + i * 0.08, 0.35, L2.o({ w: 5, head: 16 })));
+const gA = S.glow(MX[1] - 146, 174, 292, 212);
+// more reads, spread across the copies
+const sp = A('spread');
+PX.forEach((x, i) => { const tgt = [0, 0, 1, 2, 2][i];
+  WB.arrow(x, 730, MX[tgt] + [-30, 30, 0, -30, 30][i], 400, sp - 0.2 + i * 0.15, 0.35, L3.o({ w: 5, head: 16 })); });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-26 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(260, 160, 1400, 240, A('copies', 5), { opacity: 0.2 });   // extra copies of the same data
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  C.forEach((c, i) => S.ver(c, prog(t, A('same') - 0.2 + i * 0.15, 0.5)));
+  G.forEach((g, i) => (g.style.opacity = 0.25 * prog(t, A('machines,') - 0.4 + i * 0.2, 0.4) * (1 - prog(t, A('buildings.') + 0.6, 0.5)) + 0.25 * prog(t, A('copies.', 40) + 0.2 + i * 0.4, 0.4)));
+  gA.style.opacity = 0.3 * prog(t, A('answer.') - 0.2, 0.4) * (1 - prog(t, A('handle') - 0.3, 0.5));
+  L1.set(1 - prog(t, A('fails,') + 0.1, 0.4));
+  L2.set(1 - prog(t, A('handle') - 0.3, 0.5));
+  const back = 1 - prog(t, A('And') - 0.2, 0.6);
+  CR.style.opacity = back;
+}});
+</script></body></html>

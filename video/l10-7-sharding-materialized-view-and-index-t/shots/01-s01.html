@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the library. A bookcase of books in catalogue-number order; one reader who knows the number goes
+// straight to the book; two readers ask other things (by author, totals per subject) and have to search everything.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(701);
+const T = NARR.words('s01').duration, mu = SC.mu, ac = SC.ac;
+// the bookcase: three shelves
+const BX = 90, BY = 150, BW = 610, BASE = [340, 560, 780];
+const lib = A('library');
+WB.rect(BX, BY, BW, 640, 0.3, 0.6, { w: 8 });
+WB.text('a big library', BX + BW / 2, 66, 0.4, { align: 'center', size: 52 });
+const bk = A('books');
+const shelves = BASE.map((y, k) => SC.shelf(BX + 4, y, 10, (k === 0 ? lib : bk + (k - 1) * 0.5) - 0.1, { off: k * 3, d: 0.8 }));
+const cat = A('catalogue');
+shelves.forEach((s, k) => SC.spineMarks(s, cat - 0.3 + k * 0.45, { step: 0.04 }));
+WB.text('in catalogue order', BX + BW / 2, 812, A('order'), { align: 'center', size: 42, color: mu });
+WB.arrow(BX + 40, 870, BX + BW - 40, 870, A('order') + 0.4, 0.6, { w: 5, color: mu });
+// reader 1 knows the number: straight to the book
+const pf = A('perfect'), kn = A('know');
+SC.person(1050, 860, pf - 0.4, { s: 0.9 });
+SC.bubble(990, 530, 130, 96, kn - 0.2, { w: 5 });
+WB.text('#', 1055, 540, kn + 0.1, { align: 'center', size: 60, cls: 'accent' });
+const target = shelves[1][6];
+WB.arrow(980, 578, target[0] + target[2] + 14, target[1] + target[3] / 2, A('number.', 15) - 0.2, 0.5, { w: 6, color: ac, head: 22 });
+WB.fill(target[0] + 3, target[1] + 3, target[2] - 6, target[3] - 6, A('number.', 15) + 0.3, 0.3, 'var(--tint)', { opacity: 0.5 });
+DRAW.tick(1130, 700, A('number.', 15) + 0.5, { w: 7 });
+// readers 2 and 3 ask other things
+const rd = A('readers');
+SC.person(1300, 860, rd - 0.1, { s: 0.9 });
+SC.person(1760, 860, A('other') - 0.1, { s: 0.9 });
+const au = A('author?');
+SC.bubble(1230, 410, 420, 100, A('What') - 0.1, { w: 5 });
+WB.text('by this author?', 1440, 430, A('by'), { align: 'center', size: 46 });
+const hm = A('How');
+SC.bubble(1300, 190, 540, 100, hm - 0.2, { w: 5, right: true });
+WB.text('this month, per subject?', 1570, 210, A('month,'), { align: 'center', size: 46 });
+// searching everything: a lens sweeps the shelves
+const LG = SC.lensG(46);
+// tally per subject: "?" over the bookcase
+const qs = [[730, 60], [810, 200], [740, 540]];
+const sb = A('subject?');
+// highlights on the readers' questions
+MARK.T = T; const MK = WB.group();
+MARK.hl(1226, 404, 430, 112, au + 0.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(BX, BY, BW, 640, sb + 0.2, { hold: 0.7, opacity: 0.15, parent: MK });
+const qEls = qs.map(([x, y], k) => WB.text('?', BX + x, BY + y, sb - 0.2 + k * 0.2, { align: 'center', size: 96, cls: 'accent', dur: 0.2 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // lens sweep: shelf 1 left->right, shelf 2 right->left, shelf 3 left->right, from "author?" to "How"
+  const s0 = au + 0.2, s1 = hm + 2.2, f = prog(t, s0, s1 - s0, 'inOutQuad');
+  const row = Math.min(2, Math.floor(f * 3)), u = f * 3 - row, dir = row % 2 ? -1 : 1;
+  const x = BX + BW / 2 + dir * (u - 0.5) * (BW - 140), y = BASE[row] - 90;
+  SC.place(LG, x, y, t < s0 ? 0 : (t > s1 + 0.4 ? 0 : Math.min(1, (t - s0) / 0.2, (s1 + 0.4 - t) / 0.3)));
+}});
+</script></body></html>

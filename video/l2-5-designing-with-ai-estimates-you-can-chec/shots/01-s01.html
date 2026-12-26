@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s01: ask an assistant how much storage the pipeline needs; it answers with one confident number.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = S.mu;
+const F = S.fader(), G = F.group();
+// the assistant (right) and you (left)
+S.robot(1560, 400, 0.95, 0.2, { parent: G.g });
+DRAW.person(330, 800, A('AI') - 0.1, { s: 1.35, parent: G.g });
+// your question: how much storage will the pipeline need?
+const q = A('how') - 0.4;
+S.bubble(110, 140, 700, 270, 360, 530, q, G.o({ w: 6 }));
+const qt = G.text('how much storage?', 460, 162, A('how'), { align: 'center', size: 52, cps: 22 });
+const kp = A('knowledge') - 0.2;
+DRAW.docs(170, 290, 62, 76, 3, kp, { parent: G.g, w: 4 });
+WB.arrow(270, 330, 340, 330, kp + 0.4, 0.2, G.o({ w: 5, head: 14 }));
+WB.rect(352, 296, 130, 70, kp + 0.5, 0.3, G.o({ w: 5 }));
+WB.arrow(494, 330, 564, 330, kp + 0.7, 0.2, G.o({ w: 5, head: 14 }));
+DRAW.db(630, 300, 96, 48, A('pipeline') - 0.1, { parent: G.g, w: 5 });
+G.text('?', 740, 270, A('need,') - 0.2, { size: 72, dur: 0.15 });
+WB.arrow(830, 280, 1080, 280, A('need,') + 0.1, 0.4, G.o({ w: 6, head: 22 }));
+// the answer: one number
+const an = A('get') - 0.3;
+S.bubble(1110, 110, 600, 230, 1520, 392, an, G.o({ w: 6 }));
+const num = G.text('#', 1410, 116, A('answer.') - 0.1, { align: 'center', size: 150, dur: 0.3 });
+const cf = A('confident');
+WB.line(1340, 300, 1480, 296, cf - 0.1, 0.25, G.o({ w: 8 }));
+WB.line(1346, 316, 1474, 313, cf + 0.15, 0.25, G.o({ w: 8 }));
+G.text('!', 1540, 130, A('one.') - 0.1, { size: 110, dur: 0.15 });
+G.text('!', 1590, 120, A('one.') + 0.25, { size: 110, dur: 0.15 });
+// probably a single number
+const sg = A('single');
+WB.circle(1410, 200, 92, sg - 0.3, 0.6, G.o({ ry: 84, w: 7, amp: 3, color: 'var(--accent)' }));
+G.text('a single number', 960, 520, A('number.') - 0.2, { align: 'center', size: 48, color: mu });
+WB.arrow(1140, 540, 1310, 350, A('number.') + 0.6, 0.35, G.o({ w: 5, head: 18, color: mu }));
+WB.line(800, 600, 1120, 596, A('number.') + 1.0, 0.5, G.o({ w: 5, color: mu }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  // the number pulses once on "confident"
+  const s = 1 + 0.12 * Math.sin(Math.PI * prog(t, cf - 0.1, 0.5, 'linear'));
+  num.style.transform = `translateX(-50%) scale(${s.toFixed(3)})`;
+}});
+</script></body></html>

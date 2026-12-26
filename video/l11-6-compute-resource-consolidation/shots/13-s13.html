@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: our pipeline's five small jobs, each on its own small machine, with its schedule. The clocks keep
+// turning at their own pace (fast for every five minutes, slow for once a week).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(1301);
+const T = NARR.words('s13').duration, mu = 'var(--muted)';
+WB.arrow(300, 140, 1620, 140, 0.4, 0.9, { w: 6, head: 22 });
+WB.text('our pipeline', 300, 70, A('our') - 0.1, { size: 46, color: mu });
+const RY = (k) => 205 + k * 128, UX = 300, UW = 560, CX = 1000;
+const jobs = [['change detector', A('change'), 'every 15 minutes', A('every')],
+  ['dashboard refresh', A('dashboard'), 'every 5 minutes', A('every', 24)],
+  ['old-file clean-up', A('clean-up'), 'every night', A('every', 32)],
+  ['broken-link checker', A('broken-link'), 'once a week', A('once')],
+  ['freshness report', A('freshness'), 'every morning', A('every', 44)]];
+const gj = A('these'), om = A('own');
+const hands = jobs.map(([name, tn, sched, ts], k) => { const y = RY(k);
+  L6.job(UX + 26, y + 40, 470, 60, null, gj - 0.2 + k * 0.12, { w: 5, d: 0.6 });
+  L6.unit(UX, y, UW, 112, om - 0.3 + k * 0.15, { w: 6, hb: 30, d: 0.6 });
+  WB.text(name, UX + 26 + 235, y + 44, tn - 0.1, { align: 'center', size: 42, cps: 26 });
+  const g = SC.clock(CX, y + 60, 40, ts - 0.4, { w: 5 });
+  WB.text(sched, CX + 70, y + 32, ts - 0.1, { size: 46, cps: 24 });
+  return g; });
+WB.text('small machine', UX + UW, RY(0) - 46, A('machine.') - 0.4, { size: 36, color: mu }).style.transform = 'translateX(-100%)';
+const speed = [120, 360, 30, 8, 30];
+MARK.T = T; const MK = WB.group();
+MARK.hl(UX - 10, RY(2) - 10, 1400, 124, A('night.') - 0.4, { hold: 0.6, opacity: 0.37, parent: MK });
+MARK.hl(UX - 10, RY(4) - 10, 1400, 124, A('morning.') - 0.5, { hold: 0.5, opacity: 0.37, parent: MK });
+MARK.hl(UX - 10, RY(0) - 10, 1400, 5 * 128 + 4, A('morning.') + 0.5, { hold: 0.4, opacity: 0.1, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  hands.forEach((g, k) => SC.spin(g, CX, RY(k) + 60, Math.max(0, t - jobs[k][3]) * speed[k]));
+}});
+</script></body></html>

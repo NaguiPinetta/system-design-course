@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10 (cut from s09): retryable steps after the pivot: never undone (their undo boxes crossed), retried
+// until they work (turning retry arrows, ticks), so they must be safe to repeat (stacked copies, a shield).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, RW = S5.RW, mu = 'var(--muted)', ac = 'var(--accent)';
+const F = SC.fader(), W = S5.row;
+W.boxes(F, null); W.brackets(F, null); W.kind(F, 0, 'compensable', -3); W.tint(F, [0, 1], -3); W.undos(F, null);
+W.pivot(F, null); W.kind(F, 1, 'pivot', -3);
+const cx = RW.cx(2);
+WB.seed(92);   // s09's marks, as s09 drew them
+S5.flag(cx + RW.w / 2 - 24, RW.y - 12, 90, -3, { w: 6, color: ac });
+WB.text('point of no return', cx, 660, -3, { align: 'center', size: 40 });
+SC.tick(cx + 70, RW.y + 70, -3, { w: 7, s: 0.9 });
+WB.arrow(cx + 40, 760, 1740, 760, -3, 0.8, { w: 6, head: 22 });
+S5.flag(1790, 800, 110, -3, { w: 6 });
+WB.text('finish', 1400, 780, -3, { align: 'center', size: 44, color: mu });
+const OLD = F.group(0.2, 0.35, 0.8);   // late arrow and checks dim, to make room
+WB.arrow(cx - 120, 330, cx + 60, 330, -3, 0.4, { w: 7, head: 22, parent: OLD.g });
+OLD.text('late', cx - 180, 302, -3, { align: 'center', size: 44 });
+[0, 1].forEach((k) => { WB.rect(cx - 134, 186 + k * 64, 44, 44, -3, 0.3, { w: 5, parent: OLD.g });
+  SC.tick(cx - 128, 206 + k * 64, -3, { w: 6, s: 0.75, parent: OLD.g });
+  WB.line(cx - 76, 208 + k * 64, cx + 40 - k * 40, 208 + k * 64, -3, 0.25, { w: 5, color: mu, parent: OLD.g }); });
+OLD.text('checks', cx - 60, 116, -3, { align: 'center', size: 44 });
+WB.seed(102);
+// retryable steps
+W.kind(F, 2, 'retryable', A('retryable') - 0.1);
+W.tint(F, [3, 4], A('steps.') - 0.2);
+// never undone: undo boxes above them, crossed
+const nu = A('never') - 0.3;
+[3, 4].forEach((i, k) => { S5.undo(RW.cx(i) - 130, RW.uy, 260, RW.uh, ['undo'], nu + k * 0.2, { size: 44 });
+  SC.cross(RW.cx(i), RW.uy + RW.uh / 2, 40, A('undone.') + k * 0.2, { w: 8 }); });
+// retried until they work: retry arrows that turn, then ticks
+const rt = A('retried') - 0.2, SP = [];
+[3, 4].forEach((i, k) => { const g = WB.group(); SC.again(RW.cx(i), 335, 30, rt + k * 0.2, { parent: g, w: 6, hl: 15 }); SP.push([g, RW.cx(i)]);
+  SC.tick(RW.cx(i) + 70, RW.y + 70, A('work.') + k * 0.2, { w: 7, s: 0.9 }); });
+// safe to repeat: stacked copies behind each, and a shield
+const sr = A('repeat.') - 0.6;
+[3, 4].forEach((i, k) => [1, 2].forEach((n) => { const x = RW.cx(i) - RW.w / 2 + n * 12, y = RW.y - n * 12;
+  WB.poly([[x, y + 12], [x, y], [x + RW.w, y], [x + RW.w, y + RW.h - 12]], sr + k * 0.2 + n * 0.12, 0.3, { w: 4, color: mu, amp: 0.5 }); }));
+SC.shield(1450, 330, 1.0, A('safe') - 0.1, { w: 6 });
+SC.tick(1432, 330, A('safe') + 0.4, { w: 6, s: 0.7 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1120, 160, 660, 380, A('repeat.') + 0.4, { hold: 0.6, opacity: 0.2, parent: MK });
+S5.tints(MK, [[2.8, 1130, 160, 640, 120], [4.4, 1130, 300, 640, 80], [5.8, 1130, 390, 640, 140], [7.2, 1130, 380, 660, 160]]);
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  SP.forEach(([g, x], k) => SC.spin(g, x, 335, 360 * prog(t, A('retried') + 0.3 + k * 0.2, 1.4, 'inOutCubic'))); } });
+</script></body></html>

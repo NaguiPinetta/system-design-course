@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s13: when to use request-reply (work over a few seconds), when not (fast requests: two round trips are slower
+// than one), and its costs: job records to store and clean up; callers handle every status, including failed;
+// a repeated start request can run the job twice unless starting it is safe to repeat.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(113);
+const T = NARR.words('s13').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+const H1 = F.group(A('costs') - 0.5, 0, 0.5);
+H1.text('when to use it', 960, 70, 0.3, { align: 'center', size: 64, cps: 26 });
+WB.line(760, 156, 1160, 156, A('work') + 0.2, 0.5, H1.o({ w: 5, color: mu }));
+// phase A
+const PA = F.group(A('costs') - 0.5, 0, 0.5);
+const wk = A('takes');
+const hg = SC.hourglass(380, 380, 100, wk - 0.6, PA.o({ w: 6 }));
+PA.text('more than', 380, 520, A('more') - 0.1, { align: 'center', size: 44 });
+PA.text('a few seconds', 380, 576, A('few') - 0.1, { align: 'center', size: 44 });
+SC.tick(520, 300, A('seconds') + 0.1, PA.o({ w: 9 }));
+const fs = A('fast');
+SC.bolt(900, 370, 1.4, fs - 0.4, PA.o({ w: 7 }));
+PA.text('fast requests', 900, 520, fs, { align: 'center', size: 44 });
+SC.cross(900, 370, 90, A('requests.') + 0.2, PA.o({ w: 10 }));
+const rt = A('round');
+const trips = (y, n, t0, lab) => { for (let k = 0; k < n; k++) { const yy = y + k * 70;
+  WB.arrow(1300, yy, 1640, yy, t0 + k * 0.4, 0.25, PA.o({ w: 5, head: 16 }));
+  WB.arrow(1640, yy + 26, 1300, yy + 26, t0 + k * 0.4 + 0.2, 0.25, PA.o({ w: 5, head: 16 })); }
+  PA.text(lab, 1700, y - 8, t0, { size: 44 }); };
+trips(260, 2, rt - 0.2, 'two');
+trips(470, 1, A('one.') - 0.3, 'one');
+PA.text('slower', 1470, 560, A('slower') - 0.1, { align: 'center', size: 48, cls: 'accent' });
+// phase B: costs
+const cs = A('costs');
+WB.text('its costs', 960, 70, cs - 0.2, { align: 'center', size: 64, cps: 26 });
+WB.line(800, 156, 1120, 156, cs + 0.3, 0.5, { w: 5, color: mu });
+// 1. job records to store and clean up
+const jr = A('Job');
+DRAW.db(370, 280, 220, 220, jr - 0.3, { w: 6 });
+[340, 400, 460].forEach((y, k) => WB.line(300, y, 440, y, jr + 0.3 + k * 0.12, 0.15, { w: 4, color: mu }));
+WB.text('job records', 370, 560, A('records') - 0.1, { align: 'center', size: 44 });
+const cu = A('clean');
+WB.line(620, 280, 560, 470, cu - 0.2, 0.25, { w: 7 });
+WB.poly([[530, 460], [590, 480], [575, 540], [505, 520], [530, 460]], cu, 0.3, { w: 6, amp: 0.6 });
+WB.text('clean up', 370, 616, cu + 0.1, { align: 'center', size: 40, color: mu });
+// 2. every status, including failed
+const ev = A('every');
+const SS = ['queued', 'running', 'failed', 'done'];
+SS.forEach((s, k) => { const t0 = ev - 0.4 + k * 0.2; WB.rect(820, 230 + k * 100, 280, 76, t0, 0.3, { w: 5 });
+  WB.text(s, 960, 240 + k * 100, t0 + 0.15, { align: 'center', size: 44, dur: 0.3 }); });
+WB.text('handle every status', 960, 650, A('handle') - 0.1, { align: 'center', size: 44 });
+WB.circle(960, 468, 190, A('failed') - 0.3, 0.6, { ry: 60, w: 7, amp: 3, color: ac });
+// 3. a repeated start request: the job might run twice
+const tm = A('times');
+DRAW.laptop(1340, 250, 150, 96, A('caller') - 0.2, { w: 5 });
+WB.text('times out', 1415, 380, tm, { align: 'center', size: 40, color: mu });
+const ag = A('again');
+WB.arrow(1510, 280, 1640, 260, A('sends') - 0.1, 0.3, { w: 5, head: 16 });
+WB.arrow(1510, 320, 1640, 440, ag - 0.2, 0.3, { w: 5, head: 16 });
+DRAW.box(1650, 220, 170, 80, 'job', A('start') - 0.2, { w: 6 });
+DRAW.box(1650, 420, 170, 80, 'job', ag, { w: 6 });
+WB.text('runs twice', 1600, 530, A('twice') - 0.1, { align: 'center', size: 44 });
+WB.fill(1654, 424, 162, 72, A('twice') - 0.2, 0.5, 'var(--tint)', { opacity: 0.4 });
+const sf = A('safe');
+SC.tick(1440, 640, sf - 0.3, { w: 8 });
+WB.text('safe to repeat', 1500, 616, sf, { size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(220, 230, 340, 450, A('up.') + 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  hg(t, prog(t, wk, 3.5, 'linear')); } });
+</script></body></html>

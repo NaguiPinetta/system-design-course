@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s17: your design note: for each boundary of our pipeline, the style you'd propose and one reason; mark the
+// ones that depend on products not chosen yet. The style and reason columns stay blank (the learner fills them).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = S.mu, L = S.layer();
+L.text('your design note', 960, 40, A('design') - 0.4, { align: 'center', size: 64 });
+WB.line(720, 136, 1200, 136, A('note.') + 0.1, 0.4, L.o({ w: 5, color: mu }));
+const nt = A('note.');
+WB.poly([[180, 170], [1560, 170], [1620, 230], [1620, 870], [180, 870], [180, 170]], nt - 0.3, 0.8, L.o({ w: 6, amp: 1.2 }));
+WB.poly([[1560, 170], [1560, 230], [1620, 230]], nt + 0.4, 0.2, L.o({ w: 4 }));
+// column headers
+const bd = A('boundary'), st = A('style'), rs = A('reason.');
+L.text('boundary', 230, 190, bd - 0.2, { size: 40, color: mu });
+L.text('style', 1050, 190, st - 0.1, { align: 'center', size: 40, color: mu });
+L.text('reason', 1390, 190, rs - 0.2, { align: 'center', size: 40, color: mu });
+WB.line(220, 250, 1580, 250, bd, 0.5, L.o({ w: 4, color: mu }));
+// one row per boundary
+const R = ['people & tools → question API', 'retrieval → index', 'retrieval → embedding', 'document path', 'admin screens'];
+const Y = [280, 395, 510, 625, 740];
+R.forEach((s, k) => { const t0 = bd + 0.2 + k * 0.4;
+  L.text(s, 230, Y[k], t0, { size: 42, dur: 0.5 });
+  WB.line(940, Y[k] + 50, 1160, Y[k] + 50, st + 0.2 + k * 0.25, 0.3, L.o({ w: 4, color: mu }));       // the style you'd propose
+  WB.line(1240, Y[k] + 50, 1560, Y[k] + 50, rs + 0.1 + k * 0.25, 0.3, L.o({ w: 4, color: mu }));      // one reason
+});
+const gs = S.glow(920, 180, 260, 670, L.g), gr = S.glow(1220, 180, 360, 670, L.g);
+// mark the ones that depend on products we haven't chosen
+const mk = A('mark');
+[1, 2].forEach((k, i) => { const t0 = A('depend') - 0.2 + i * 0.4;
+  WB.circle(1730, Y[k] + 34, 46, t0, 0.4, L.o({ w: 6, color: 'var(--accent)' }));
+  L.text('?', 1730, Y[k] + 2, t0 + 0.2, { align: 'center', size: 56, cls: 'accent', dur: 0.15 }); });
+L.text('product not', 1748, 640, A('products') - 0.1, { align: 'center', size: 36, color: mu });
+L.text('chosen yet', 1748, 684, A('chosen') - 0.1, { align: 'center', size: 36, color: mu });
+WB.arrow(1740, 632, 1734, 594, A('chosen') + 0.3, 0.25, L.o({ w: 4, head: 14, color: mu }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // the style column tints while "write the style you'd propose" is said, then the reason column
+  gs.style.opacity = 0.25 * prog(t, st - 0.2, 0.4) * (1 - prog(t, rs - 0.3, 0.4));
+  gr.style.opacity = 0.25 * prog(t, rs - 0.3, 0.4) * (1 - prog(t, A('mark') - 0.3, 0.4));
+}});
+</script></body></html>

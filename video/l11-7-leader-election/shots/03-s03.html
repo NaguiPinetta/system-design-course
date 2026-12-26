@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s03: the torch is leadership; this lesson is leader election (three copies, the torch on one of them).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(103);
+const T = NARR.words('s03').duration, mu = 'var(--muted)';
+const BIG = L.torch(null, 0.25, { w: 6, d: 1.4 });
+L.tplace(BIG, 860, 330, 0, 2.0);
+WB.text('leadership', 960, 480, A('leadership.') - 0.2, { align: 'center', size: 76, cls: 'accent', cps: 18 });
+// three copies; the torch lands on one of them
+const XS = [500, 850, 1200];
+XS.forEach((x, i) => DRAW.server(x, 690, 220, 120, A('And') - 0.1 + i * 0.2, { w: 6 }));
+const SM = L.torch(null, A('leader') - 0.3, { w: 6, beam: 120 });
+L.tplace(SM, 935, 640, 0, 0.9);
+WB.fill(854, 694, 212, 112, A('leader') + 0.3, 0.4, 'var(--tint)', { opacity: 0.3 });
+DRAW.title('leader election', A('leader') - 0.1, { y: 60, size: 80, cps: 20 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(620, 50, 680, 120, A('election.') + 0.5, { hold: 0.4, opacity: 0.3, parent: MK });
+MARK.hl(830, 590, 260, 240, A('election.') + 1.0, { hold: 0.3, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  BIG.beam.style.opacity = (0.5 * prog(t, 0.8, 0.5) * (0.85 + 0.15 * Math.sin(t * 5))).toFixed(3);
+  SM.beam.style.opacity = (0.5 * prog(t, A('election.'), 0.4)).toFixed(3);
+  const hop = Math.sin(Math.PI * prog(t, A('leader') + 0.2, 0.5)) * 30;
+  L.tplace(SM, 935, 640 - hop, 0, 0.9);
+}});
+</script></body></html>

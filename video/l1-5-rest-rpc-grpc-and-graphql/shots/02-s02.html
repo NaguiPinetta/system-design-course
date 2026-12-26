@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s02: REST. Things (nouns) with addresses; the HTTP methods are the verbs; ask for a collection, get a list.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = S.mu, F = S.fader();
+const H = F.group();
+S.styleHead(0, null, A('REST.', 0) - 0.3, H);
+H.text('organised around things', 440, 82, A('organises'), { size: 52, color: mu });
+// things: three documents; nouns
+const N = F.group(), th = A('things.');
+const DX = [150, 320, 490];
+DX.forEach((x, k) => { WB.seed(30 + k); DRAW.doc(x, 300, 120, 150, th - 0.4 + k * 0.25, N.o({ w: 6 })); });
+N.text('nouns', 650, 340, A('Nouns.') - 0.1, { size: 52 });
+// one thing, one address
+const ad = A('address,');
+const hl = S.glow(318, 296, 126, 160, N.g); hl.dataset.t = ad - 0.3;
+WB.seed(34); WB.rect(185, 580, 390, 76, ad - 0.2, 0.4, N.o({ w: 5 }));
+N.text('/documents/42', 380, 590, A('documents,', 0) - 0.1, { align: 'center', size: 46, cls: 'accent', dur: 0.9 });
+WB.arrow(380, 574, 380, 462, ad + 0.1, 0.3, N.o({ w: 5, head: 16 }));
+// the HTTP methods are the verbs
+const V = F.group(), vb = A('verbs.');
+V.text('HTTP methods = verbs', 1330, 160, A('methods') - 0.2, { align: 'center', size: 46, color: mu });
+const rows = [['GET', 'read', A('Get', 0)], ['PUT', 'replace', A('Put')], ['DELETE', 'remove', A('Delete')]];
+rows.forEach(([m, w, t0], i) => { const y = 250 + i * 135;
+  WB.seed(40 + i); WB.rect(860, y, 250, 96, t0 - 0.3, 0.4, V.o({ w: 6 }));
+  V.text(m, 985, y + 18, t0 - 0.1, { align: 'center', size: 50, dur: 0.3 });
+  WB.arrow(1124, y + 48, 1230, y + 48, t0 + 0.2, 0.3, V.o({ w: 5, head: 16 }));
+  V.text(w, 1440, y + 20, A(w) - 0.1, { size: 46, color: mu });
+});
+// GET: read it (a magnifier over the page)
+let g0 = A('read');
+WB.seed(50); DRAW.doc(1260, 252, 72, 92, g0 - 0.4, V.o({ w: 5, lines: 2 })); S.magnifier(1376, 286, 24, g0 - 0.1, V.o({ w: 5 }));
+// PUT: replace it (a new page in front of the old one)
+const p0 = A('replace');
+WB.seed(51); DRAW.doc(1256, 382, 72, 92, p0 - 0.5, V.o({ w: 5, lines: 0, color: mu }));
+WB.seed(52); DRAW.doc(1296, 396, 72, 92, p0 - 0.1, V.o({ w: 5, lines: 2, opaque: true }));
+WB.fill(1300, 400, 64, 84, p0 + 0.3, 0.3, 'var(--tint)', { opacity: 0.35, parent: V.g });
+// DELETE: remove it
+const d0 = A('remove');
+WB.seed(53); DRAW.doc(1270, 522, 72, 92, d0 - 0.5, V.o({ w: 5, lines: 2 }));
+DRAW.cross(1306, 568, 40, d0 - 0.05, V.o({ w: 8 }));
+// ask for a collection, get a list
+const L = F.group(), as = A('Ask');
+L.text('GET /documents?source=wiki', 150, 730, A('documents from') - 0.3, { size: 46, dur: 1.4 });
+WB.seed(60); WB.arrow(790, 762, 930, 762, A('wiki”,') + 0.3, 0.35, L.o({ w: 6, head: 18 }));
+WB.seed(61); WB.rect(950, 680, 330, 190, A('list.') - 0.5, 0.4, L.o({ w: 6 }));
+[0, 1, 2, 3].forEach((k) => { const y = 700 + k * 42;
+  WB.rect(974, y, 26, 30, A('list.') - 0.2 + k * 0.12, 0.15, L.o({ w: 4 }));
+  WB.line(1016, y + 15, 1236 - (k % 2) * 50, y + 15, A('list.') - 0.1 + k * 0.12, 0.2, L.o({ w: 4, color: mu })); });
+L.text('a list', 1310, 742, A('list.') + 0.3, { size: 48 });
+V.then(as - 0.3, 0.3);
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1000, 150, 660, 80, A('are the verbs'));   // HTTP methods = verbs
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  hl.style.opacity = 0.35 * prog(t, +hl.dataset.t, 0.4);
+}});
+</script></body></html>

@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the chain of shops is the first pattern: each shop gets a box around it (a stamp, named next).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration; MARK.T = T;
+const mu = 'var(--muted)', ac = 'var(--accent)';
+const X = [300, 735, 1170, 1605], BY = 700;
+X.forEach((x, i) => { const g = WB.group(); g.setAttribute('transform', `translate(${x} ${BY})`); S.shop(g, 0.05 + i * 0.12, { d: 0.45 });
+  S.oven(x - 101, BY - 145, 0.9, 0.4 + i * 0.12, {}); });
+// the chain: a line linking the shops
+WB.line(140, BY + 60, 1780, BY + 60, A('chain') - 0.2, 0.7, { w: 6, color: mu });
+X.forEach((x, k) => WB.circle(x, BY + 60, 12, A('chain') + 0.1 + k * 0.12, 0.2, { w: 6 }));
+// the first pattern
+WB.text('the first pattern', 960, 150, A('first') - 0.3, { align: 'center', size: 80, cps: 22 });
+WB.line(700, 260, 1220, 260, A('pattern') + 0.4, 0.5, { w: 8, color: ac });
+// each shop in a box of its own
+X.forEach((x, k) => WB.rect(x - 195, BY - 290, 390, 320, A('lesson') - 0.5 + k * 0.2, 0.5, { w: 5, color: mu }));
+const MK = WB.group();
+MARK.hl(X[0] - 195, BY - 290, 1695, 320, A('lesson') + 0.5, { hold: 0.5, opacity: 0.18, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); S.render(t); MARK.marks(t); } });
+</script></body></html>

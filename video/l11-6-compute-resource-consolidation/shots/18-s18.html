@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: "it's background work" (a speech bubble) is crossed out; the real tests are load, timing,
+// scaling and security, each with an icon and a tick.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(1801);
+const T = NARR.words('s18').duration, mu = 'var(--muted)';
+SC.bubble(560, 110, 800, 150, A('Notice') - 0.1, { w: 6, dur: 0.7 });
+WB.text('“it’s background work”', 960, 140, A('background') - 0.3, { align: 'center', size: 60, cps: 22 });
+const nt = A('not');
+WB.line(600, 186, 1320, 186, nt - 0.1, 0.4, { w: 9, color: 'var(--accent)' });
+WB.text('not the test', 1400, 160, nt + 0.1, { size: 44, color: mu });
+WB.text('the tests:', 960, 380, A('Load,') - 0.6, { align: 'center', size: 50 });
+const CX = [360, 760, 1160, 1560], IY = 580;
+const at = [A('Load,'), A('timing,'), A('scaling'), A('security')];
+L6.metric(CX[0] - 50, IY - 50, 1.4, at[0] - 0.3, { w: 6 });
+SC.clock(CX[1], IY, 52, at[1] - 0.3, { w: 6 });
+WB.arrow(CX[2] - 60, IY + 50, CX[2] - 60, IY - 60, at[2] - 0.3, 0.4, { w: 6, head: 18 });
+S10.worker(CX[2] - 20, IY - 50, 110, 44, at[2] - 0.1, { w: 5 }); S10.worker(CX[2] - 20, IY + 6, 110, 44, at[2] + 0.1, { w: 5 });
+L6.padlock(CX[3], IY + 10, 1.2, at[3] - 0.3, { w: 6 });
+['load', 'timing', 'scaling', 'security'].forEach((s, i) => { WB.text(s, CX[i], IY + 90, at[i], { align: 'center', size: 50 });
+  DRAW.tick(CX[i] - 20, IY + 180, at[i] + (i === 3 ? 0.5 : 0.4), { w: 7 }); });
+MARK.T = T; const MK = WB.group();
+MARK.hl(560, 110, 800, 150, nt + 0.4, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(200, 480, 1520, 340, A('are.') + 0.4, { hold: 0.3, opacity: 0.1, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

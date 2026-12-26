@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s04: the customer's two choices when the boards might disagree. Top branch: trust the front board, go home
+// with an answer (maybe out of date). Bottom branch: check with the manager first, and wait (maybe for nothing).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = S.mu;
+// the customer
+S.person(250, 680, A('Now') - 0.3, { s: 1.0, w: 7 });
+// thinking about it: a thought bubble that will hold the two boards
+const th = A('customer.') - 0.2;
+WB.circle(285, 165, 222, th, 0.7, { ry: 100, w: 5, amp: 3, color: mu });
+WB.circle(262, 330, 16, th + 0.6, 0.2, { w: 5, color: mu }); WB.circle(254, 395, 10, th + 0.75, 0.15, { w: 4, color: mu });
+// the boards might disagree: two small boards and a not-equal sign
+const bd = A('boards');
+[[90, 110], [330, 110]].forEach(([x, y], k) => { const t0 = bd - 0.3 + k * 0.3;
+  WB.rect(x, y, 150, 110, t0, 0.4, { w: 6 });
+  [0, 1].forEach((r) => WB.line(x + 20, y + 36 + r * 34, x + 130, y + 36 + r * 34, t0 + 0.3 + r * 0.1, 0.2, { w: 4, color: mu })); });
+const gMini = S.glow(94, 114, 142, 102);
+S.neq(285, 165, 0.45, A('disagree,') - 0.1, { w: 6 });
+// two choices: a fork
+const tc = A('two');
+WB.arrow(330, 520, 740, 320, tc - 0.1, 0.5, { w: 6, head: 22 });
+WB.arrow(330, 620, 740, 790, A('choices.') - 0.2, 0.5, { w: 6, head: 22 });
+// top: trust the front board and go home with an answer
+WB.text('trust', 470, 330, A('trust') - 0.1, { align: 'center', size: 50 });
+const fb = A('front');
+WB.rect(790, 230, 200, 150, fb - 0.2, 0.45, { w: 7 });
+[0, 1, 2].forEach((r) => WB.line(815, 270 + r * 36, 960, 270 + r * 36, fb + 0.1 + r * 0.1, 0.2, { w: 4, color: mu }));
+const gF = S.glow(794, 234, 192, 142);
+WB.arrow(1010, 305, 1170, 305, A('go') - 0.2, 0.35, { w: 6, head: 20 });
+S.house(1260, 380, 1.1, A('home') - 0.2, { w: 7 });
+const an = A('answer.');
+S.bubble(1420, 150, 300, 120, an - 0.2, { w: 6 });
+S.tick(1530, 210, an + 0.3, { w: 8 });
+WB.text('out of date?', 1570, 320, A('out') - 0.1, { align: 'center', size: 50, cls: 'accent' });
+// bottom: insist on checking with the manager first, and wait
+WB.text('check first', 650, 600, A('insist') - 0.1, { align: 'center', size: 50 });
+const ch = A('checking');
+S.dashArrow(1000, 790, 1380, 790, A('manager', 0) - 0.3, 0.6, { w: 5, color: mu, head: 18 });
+const MGR = S.layer();
+S.person(1520, 870, A('manager', 0) - 0.1, MGR.o({ s: 0.85, w: 7 }));
+S.phone(1640, 760, 0.7, A('first.') - 0.2, MGR.o({ w: 5 }));
+const ck = S.clock(870, 790, 66, A('waiting.') - 0.3, { w: 7 });
+const DOTS = [0, 1, 2].map((k) => WB.text('.', 1090 + k * 50, 640, A('long') + 0.2 + k * 0.35, { size: 96, dur: 0.1 }));
+S.cross(1640, 760, 44, A('reached.') - 0.2, { w: 9, color: 'var(--accent)' });
+WB.text('?', 330, 400, A('reached.') + 0.9, { align: 'center', size: 80, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  gMini.style.opacity = 0.3 * prog(t, A('front') - 0.2, 0.5);
+  gF.style.opacity = 0.3 * prog(t, A('board') - 0.1, 0.5);
+  // the clock: slow while waiting, faster for "a long time", still turning to the end
+  const a = keys(t, [[A('waiting.'), 0], [A('long'), 120, 'linear'], [A('time.') + 1, 720, 'linear'], [T, 1500, 'linear']]);
+  ck.turn(t, a);
+  MGR.set(1 - 0.6 * prog(t, A('nothing,') - 0.1, 0.8));
+}});
+</script></body></html>

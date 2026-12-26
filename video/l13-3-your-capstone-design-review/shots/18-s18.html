@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s18: take requirements. Meets: listed (a list), and what's out of scope (a dashed scope line, two items outside,
+// crossed). Strong: every non-functional one has a number (four rows with "#"): answer time, freshness,
+// availability, cost.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(118);
+const T = NARR.words('s18').duration, mu = SC.mu, ac = SC.ac;
+L.checklist(140, 82, 80, 3, 0.2, { gap: 26, ticks: false, w: 4 });
+WB.text('requirements', 960, 50, A('requirements.') - 0.2, { align: 'center', size: 64 });
+WB.line(960, 190, 960, 860, 0.6, 0.5, { w: 4, color: mu });
+// meets
+const me = A('Meets');
+WB.text('meets', 480, 200, me - 0.1, { align: 'center', size: 56 });
+const li = A('listed');
+L.checklist(200, 340, 340, 4, li - 0.3, { gap: 64 });
+WB.text('listed', 380, 600, li + 0.2, { align: 'center', size: 44 });
+const os = A('out');
+SC.dashLine(140, 300, 620, 300, os - 0.8, 0.3, { w: 5, color: mu }); SC.dashLine(620, 300, 620, 660, os - 0.6, 0.3, { w: 5, color: mu });
+SC.dashLine(620, 660, 140, 660, os - 0.4, 0.3, { w: 5, color: mu });
+[[720, 400], [740, 540]].forEach(([x, y], k) => { WB.rect(x, y, 140, 50, os - 0.3 + k * 0.15, 0.25, { w: 5 }); SC.cross(x + 70, y + 25, 30, os + 0.1 + k * 0.15, { w: 6, color: mu }); });
+WB.text('out of scope', 780, 620, os, { align: 'center', size: 42 });
+// strong: every non-functional one has a number
+const sg = A('Strong');
+WB.text('strong', 1440, 200, sg - 0.1, { align: 'center', size: 56 });
+const RY = [320, 460, 600, 740];
+RY.forEach((y, k) => { WB.rect(1660, y - 40, 120, 90, A('non-functional') - 0.2 + k * 0.15, 0.3, { w: 6 }); });
+RY.forEach((y, k) => WB.text('#', 1720, y - 30, A('number.') - 0.1 + k * 0.12, { align: 'center', size: 60, dur: 0.15, cls: 'accent' }));
+const at = A('Answer');
+SC.stopwatch(1080, RY[0] + 4, 36, at - 0.3, { w: 5 });
+WB.text('answer time', 1150, RY[0] - 24, at - 0.05, { size: 46 });
+const fr = A('Freshness.');
+C.leaf(1080, RY[1], 0.6, fr - 0.3, { w: 5 });
+WB.text('freshness', 1150, RY[1] - 24, fr - 0.05, { size: 46 });
+const av = A('Availability.');
+SC.pulse(1035, RY[2], 90, av - 0.3, { w: 5 });
+WB.text('availability', 1150, RY[2] - 24, av - 0.05, { size: 46 });
+const co = A('Cost.');
+SC.coin(1080, RY[3], 30, co - 0.3, { w: 5 });
+WB.text('cost', 1150, RY[3] - 24, co - 0.05, { size: 46 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(130, 290, 500, 380, li + 0.6, { hold: 0.4, opacity: 0.3, parent: MK });
+MARK.hl(690, 380, 220, 290, A('scope.') + 0.3, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1640, 270, 160, 530, A('number.') + 0.5, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1020, RY[3] - 50, 800, 100, co + 0.6, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(100, 180, 800, 680, A('means') - 0.1, { hold: 0.4, opacity: 0.12, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

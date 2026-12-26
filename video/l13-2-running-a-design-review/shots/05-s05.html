@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s05: four roles; the author wrote the design, shares it, answers questions, owns the revision; explains, doesn't defend.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(105);
+const T = NARR.words('s05').duration, mu = SC.mu, ac = SC.ac, F = SC.fader();
+// four seats: grey placeholders, the author in ink
+const SEATS = F.group(-1, 0.4, 0.01), PH = F.group(-1, 0.4, 0.01).then(A('author') - 0.3, 0, 0.3);
+[0, 1, 2, 3].forEach((i) => SC.seat(i ? SEATS : PH, i, A('four') - 0.3 + i * 0.2, { muted: true }));
+const AU = F.group();
+SC.seat(AU, 0, A('author') - 0.2);
+WB.line(90, 470, 1830, 470, A('wrote') - 0.2, 0.6, { w: 4, color: mu });
+// what the author does, left to right
+const IX = [210, 500, 790, 1080, 1370, 1680], IY = 650, LY = 760;
+const lab = (i, s, t0, o = {}) => WB.text(s, IX[i], LY, t0, { align: 'center', size: 42, color: o.color });
+const tw = A('design.');
+DRAW.doc(IX[0] - 65, IY - 90, 130, 170, tw - 0.4, { w: 6 }); lab(0, 'writes', tw);
+const ts = A('share');
+DRAW.doc(IX[1] - 110, IY - 50, 70, 90, ts - 0.3, { w: 5, lines: 2 });
+[-60, 0, 60].forEach((dy, k) => WB.arrow(IX[1] - 30, IY, IX[1] + 90, IY + dy, ts + k * 0.12, 0.3, { w: 5, head: 16 }));
+lab(1, 'shares', ts + 0.1);
+const tq = A('answer');
+SC.bubble(IX[2] - 90, IY - 90, 180, 120, tq - 0.2, { w: 5 });
+WB.text('?', IX[2], IY - 92, tq + 0.1, { align: 'center', size: 90 });
+lab(2, 'answers', A('questions,') - 0.1);
+const tr = A('revision.');
+DRAW.doc(IX[3] - 65, IY - 90, 130, 170, A('own') - 0.3, { w: 6, lines: 2 });
+SC.pencil(IX[3] + 20, IY + 40, 0.75, tr - 0.2, { w: 5 });
+lab(3, 'revises', tr);
+const te = A('explain.');
+SC.bubble(IX[4] - 90, IY - 90, 180, 120, te - 0.3, { w: 5 });
+[0, 1, 2].forEach((k) => WB.line(IX[4] - 60, IY - 60 + k * 30, IX[4] + (k === 2 ? 20 : 60), IY - 60 + k * 30, te + k * 0.1, 0.15, { w: 4 }));
+lab(4, 'explains', te + 0.1);
+const td = A('defend.');
+WB.path(`M${IX[5]} ${IY - 90} L${IX[5] + 64} ${IY - 66} L${IX[5] + 64} ${IY - 10} Q${IX[5] + 58} ${IY + 46} ${IX[5]} ${IY + 76} Q${IX[5] - 58} ${IY + 46} ${IX[5] - 64} ${IY - 10} L${IX[5] - 64} ${IY - 66} Z`, A("don't") - 0.3, 0.45, { w: 6 });
+SC.cross(IX[5], IY - 6, 74, td + 0.05, { w: 9, color: ac });
+lab(5, 'defends', td, { color: mu });
+MARK.T = T; const MK = WB.group();
+SC.tint(60, 150, 1800, 330, A('four') + 0.5, MK);
+SC.tint(100, 540, 220, 260, A('design.') + 0.3, MK);
+SC.tint(950, 540, 260, 260, A('revision.') + 0.3, MK);
+MARK.hl(60, 150, 420, 340, td + 0.7, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

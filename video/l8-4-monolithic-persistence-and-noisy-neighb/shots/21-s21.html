@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21: next, the last two. Left card: retries hammer a server until it cracks. Right card: the same work done
+// over and over (a turning gear, identical pages piling up).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = SC.mu;
+WB.text('next', 960, 50, 0.2, { align: 'center', size: 72 });
+WB.arrow(1060, 100, 1200, 100, 0.6, 0.4, { w: 6, head: 22 });
+const lt = A('last');
+WB.rect(140, 220, 760, 560, lt - 0.4, 0.6, { w: 5, color: mu });
+WB.rect(1020, 220, 760, 560, lt - 0.1, 0.6, { w: 5, color: mu });
+// ---- retrying until things break
+const re = A('Retrying');
+DRAW.server(520, 380, 240, 170, re - 0.3, { w: 7 });
+SC.person(270, 600, re - 0.1, { s: 0.8 });
+[0, 1, 2].forEach((k) => SC.arc(330, 460 + k * 30, 505, 420 + k * 50, -60 + k * 20, re + 0.2 + k * 0.25, 0.35, { w: 5, hl: 16 }));
+const br = A('break,');
+WB.poly([[640, 380], [610, 430], [660, 470], [615, 520], [645, 550]], br - 0.1, 0.4, { w: 8, color: 'var(--accent)', amp: 0.5 });
+WB.text('retrying', 520, 680, A('until') - 0.1, { align: 'center', size: 48 });
+const TOK = [...Array(4)].map(() => SC.dot(WB.group(), 10));
+// ---- the same work over and over
+const sw = A('same');
+const gearG = SC.spinner();
+SC.gear(1260, 450, 70, sw - 0.5, { w: 6, parent: gearG });
+const ov = A('over', 0);
+SC.loop(1260, 450, 115, ov - 0.3, { w: 5, head: 18 });
+[0, 1, 2].forEach((k) => DRAW.doc(1480 + k * 70, 360 + k * 40, 110, 140, ov - 0.1 + k * 0.35, { w: 5, opaque: true }));
+WB.text('same work, again', 1400, 680, A('work') - 0.1, { align: 'center', size: 48 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  SC.rot(gearG, t > sw ? (t - sw) * 90 : 0, 1260, 450);
+  // retries keep coming, faster and faster
+  TOK.forEach((d, k) => { const p = ((t - re) * 1.4 + k / 4) % 1;
+    const [x, y] = SC.arcAt(330, 490, 505, 470, -40, p); SC.placeDot(d, x, y, t > re + 0.4 ? 1 : 0); });
+}});
+</script></body></html>

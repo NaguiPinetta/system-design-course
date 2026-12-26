@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14 (cut from s13): checklist line three, a crash after each step. Four steps, a bolt after each in turn.
+// Then a piece of work left half done (half tinted), with a dashed path to nothing: who finishes it?
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu, F = SC.fader();
+SC.clipboard(-3, 2, { skip: [2] });
+WB.text('checklist', 792, 64, -3, { size: 44, color: mu, dur: 0.1 });
+const LINE = SC.clipLine(2, 0.3, T - 1.2);
+const R = F.group(T - 0.8, 0, 0.6);
+// the steps, a crash after each
+const BX = [920, 1140, 1360, 1580], BY = 180, BW = 160, BH = 100;
+const st = Math.min(0.5, A('step?') - 0.8);
+BX.forEach((x, k) => { WB.rect(x, BY, BW, BH, st + k * 0.2, 0.35, R.o());
+  if (k) WB.arrow(x - 56, BY + BH / 2, x - 6, BY + BH / 2, st + k * 0.2 - 0.05, 0.15, R.o({ w: 4, head: 14 })); });
+const cr = A('crash') - 0.3, ea = A('each') - 0.1;
+BX.forEach((x, k) => SC.bolt(x + BW + 28, BY + BH + 70, 0.7, (k ? ea : cr) + k * 0.3, R.o({ w: 6 })));
+R.text('a crash after each step', 1330, 405, A('step?') - 0.3, { align: 'center', size: 44 });
+// half done, nothing to finish it
+const hd = A('half') - 0.3;
+WB.rect(960, 520, 360, 150, hd - 0.2, 0.45, R.o({ w: 7 }));
+WB.fill(964, 524, 176, 142, hd + 0.2, 0.5, 'var(--tint)', { opacity: 0.6, parent: R.g });
+SC.dashLine(1140, 530, 1140, 660, hd + 0.3, 0.3, R.o({ w: 4, color: mu }));
+R.text('half done', 1140, 690, A('done,') - 0.1, { align: 'center', size: 46 });
+const nf = A('nothing') - 0.3;
+SC.dashArrow(1340, 595, 1520, 595, nf, 0.4, R.o({ w: 5 }));
+SC.dashRect(1540, 530, 220, 130, nf + 0.4, 0.5, R.o({ w: 4, color: mu }));
+R.text('?', 1650, 540, A('finish') - 0.1, { align: 'center', size: 90, cls: 'accent', dur: 0.15 });
+R.text('nothing to finish it', 1650, 690, A('finish') + 0.1, { align: 'center', size: 42, color: mu });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); SC.lineOut(LINE, t, T); }});
+</script></body></html>

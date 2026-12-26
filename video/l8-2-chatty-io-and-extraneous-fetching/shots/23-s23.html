@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s23: what comes next. Two antipatterns: waiting (an hourglass running) and setting things up again and
+// again (a gear inside a loop arrow, spinning back to the start each lap).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(323);
+const T = NARR.words('s23').duration, mu = SC.mu;
+DRAW.title('next', 0.1, { size: 64, y: 30 });
+WB.text('two antipatterns', 960, 150, A('two') - 0.1, { align: 'center', size: 44, color: mu });
+WB.line(960, 260, 960, 820, A('antipatterns'), 0.5, { w: 4, color: mu });
+// waiting
+const wt = A('waiting'), sand = SC.hourglass(560, 480, 140, wt - 0.5, { w: 6 });
+WB.text('waiting', 560, 680, wt, { align: 'center', size: 48 });
+// setting things up again and again
+const st = A('setting'), ag = A('again');
+const gr = SC.gear(1360, 480, 62, st - 0.4, { w: 6 });
+const R = 165, CX = 1360, CY = 480;
+const a0 = -2.2, a1 = a0 + Math.PI * 2 - 0.7;
+const sx = CX + R * Math.cos(a0), sy = CY + R * Math.sin(a0), ex = CX + R * Math.cos(a1), ey = CY + R * Math.sin(a1);
+WB.path(`M${sx.toFixed(1)} ${sy.toFixed(1)} A ${R} ${R} 0 1 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`, ag - 0.2, 0.8, { w: 6, color: 'var(--accent)' });
+const ha = a1 + Math.PI / 2, L = 26;
+WB.poly([[ex - L * Math.cos(ha - 0.45), ey - L * Math.sin(ha - 0.45)], [ex, ey], [ex - L * Math.cos(ha + 0.45), ey - L * Math.sin(ha + 0.45)]], ag + 0.6, 0.15, { w: 6, color: 'var(--accent)', amp: 0.4 });
+WB.text('setting up', 1360, 680, st + 0.1, { align: 'center', size: 48 });
+WB.text('again and again', 1360, 740, ag + 0.2, { align: 'center', size: 44, cls: 'accent' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  sand(t, prog(t, wt, T - wt - 0.2));
+  // the gear turns once per lap, then snaps back: set up, start over
+  const lap = 1.1, u = t - st; SC.spin(gr, CX, CY, u > 0 ? ((u % lap) / lap) * 120 : 0);
+}});
+</script></body></html>

@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: for your design document. A page with a table of tasks; under it, a line for how many tasks in
+// progress you allow ("?"), and an arrow to the outside limit it protects (the embedding service cloud).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu;
+MARK.T = T;
+const PX = 260, PY = 80, PW = 900, PH = 790;
+DRAW.doc(PX, PY, PW, PH, 0.2, { w: 7, lines: 0 });
+WB.text('design document', PX + 70, PY + 40, A('design') - 0.2, { size: 52 });
+// the table of tasks
+const tb = A('table,') - 0.4, TX = PX + 70, TY = 280, TW = 720, TH = 280;
+WB.text('tasks', TX, TY - 62, A('tasks', 0) - 0.2, { size: 44, color: mu });
+WB.rect(TX, TY, TW, TH, tb, 0.6, { w: 5 });
+[1, 2, 3].forEach((r) => WB.line(TX + 6, TY + r * TH / 4, TX + TW - 6, TY + r * TH / 4, tb + 0.3 + r * 0.08, 0.3, { w: 3, color: mu }));
+[0.38, 0.6, 0.8].forEach((f, k) => WB.line(TX + TW * f, TY + 6, TX + TW * f, TY + TH - 6, tb + 0.5 + k * 0.08, 0.25, { w: 3, color: mu }));
+const CH = [0, 1, 2].map(() => SC.chip(WB.group(), 1.2));
+// how many in progress you allow
+const hm = A('how');
+WB.text('tasks in progress allowed:', TX, 620, hm - 0.1, { size: 44 });
+WB.text('?', TX + 600, 610, A('allow,') - 0.1, { size: 60, cls: 'accent', dur: 0.15 });
+SC.pencil(TX + 680, 670, 0.9, A('write') - 0.3, { w: 5 });
+// which outside limit it protects
+const ol = A('outside');
+WB.text('protects:', TX, 720, ol - 0.2, { size: 44 });
+SC.svc(1560, 520, ol - 0.3, { r: 2.0, label: 'outside limit', size: 44 });
+SC.arc(TX + 220, 750, 1440, 560, 120, A('protects.') - 0.3, 0.7, { w: 5 });
+// hold fixes (real-voice build): short tints on the thing the voice names, so the board keeps moving
+const MK2 = WB.group();
+[
+  [330, 610, 620, 80, A('progress', 17)],
+  [920, 600, 100, 90, A('allow,', 19) + 0.1]
+].forEach(([x, y, w, h, t0]) => MARK.hl(x, y, w, h, t0, { hold: 0.6, opacity: 0.3, parent: MK2 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  CH.forEach((g, r) => SC.place(g, TX + 50, TY + (r + 1.5) * TH / 4, prog(t, A('list') + r * 0.3, 0.3)));
+}});
+</script></body></html>

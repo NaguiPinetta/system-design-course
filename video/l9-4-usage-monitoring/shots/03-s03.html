@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the first two rows say "useful?", the third says "can she afford to keep it open?". Continues s02 (cut).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = L94.mu;
+const z = -3, C = CAFE.rows({ box: [z, z, z], came: z, back: z, sold: z, none: z, cost: z, beans: z, milk: z, wages: z, came_in: z });
+// the first two: is the café useful?
+const ft = A('first'), us = A('useful.');
+WB.path('M1530 120 Q1560 120 1560 200 L1560 320 Q1560 355 1590 355 Q1560 355 1560 390 L1560 520 Q1560 590 1530 590', ft, 0.7, { w: 6 });
+WB.text('useful?', 1730, 300, us - 0.3, { align: 'center', size: 60, cls: 'accent' });
+DRAW.tick(1690, 400, us + 0.3, { w: 8 });
+// the third: can she afford to keep it open?
+const td = A('third'), af = A('afford');
+WB.path('M1530 610 Q1560 610 1560 660 L1560 690 Q1560 715 1590 715 Q1560 715 1560 740 L1560 780 Q1560 830 1530 830', td, 0.6, { w: 6 });
+WB.text('afford it?', 1730, 600, af - 0.2, { align: 'center', size: 52 });
+const sg = WB.group(), ko = A('keep');
+WB.poly([[1680, 726], [1730, 690], [1780, 726]], ko - 0.3, 0.25, { w: 4, parent: sg, amp: 0.5 });
+WB.rect(1640, 726, 180, 80, ko - 0.1, 0.4, { w: 6, parent: sg, color: 'var(--accent)' });
+const openT = WB.text('open', 1730, 734, A('open.') - 0.2, { align: 'center', size: 50, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1620, 290, 220, 160, us + 0.6, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(560, 610, 940, 230, af + 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(1630, 590, 210, 230, A('open.') + 0.4, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(90, 110, 1420, 490, ft + 0.2, { hold: 0.7, opacity: 0.12, parent: MK });
+MARK.hl(90, 610, 1420, 230, td + 0.1, { hold: 0.7, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const sw = Math.sin((t - ko) * 6) * 7 * prog(t, ko, 0.2) * (1 - prog(t, ko, 2.0, 'linear'));
+  sg.setAttribute('transform', `rotate(${sw.toFixed(2)} 1730 690)`);
+  openT.style.transformOrigin = '50% -44px'; openT.style.transform = `translateX(-50%) rotate(${sw.toFixed(2)}deg)`;
+  L94.tilt(C.bal, 3);
+}});
+</script></body></html>

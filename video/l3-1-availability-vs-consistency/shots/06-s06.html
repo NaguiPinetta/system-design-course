@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s06: availability means the system answers. Every request gets a reply; no error, no waiting forever.
+// A system that is up is available.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = S.mu;
+WB.text('availability', 960, 50, A('Availability') - 0.3, { align: 'center', size: 76, cps: 20 });
+// the system: a server
+const sv = A('system', 0);
+DRAW.server(840, 330, 260, 180, sv - 0.2, { w: 7 });
+const gS = S.glow(844, 334, 252, 172);
+// people asking; each request gets a reply
+const PY = [600, 380, 820], pt = [A('means') - 0.1, A('Every') - 0.1, A('Every') + 0.2];
+PY.forEach((y, i) => S.person(230, y, pt[i], { s: 0.7, w: 6 }));
+const rq = [A('answers.') - 0.1, A('request') - 0.1, A('request') + 0.2];
+const rp = [A('answers.') + 0.4, A('reply.') - 0.2, A('reply.')];
+const sy = [420, 380, 460];
+PY.forEach((y, i) => {
+  const py = y - 70;
+  WB.arrow(300, py - 12, 830, sy[i] - 12, rq[i], 0.4, { w: 5, head: 18 });
+  S.dashArrow(830, sy[i] + 14, 300, py + 14, rp[i], 0.4, { w: 5, color: mu, head: 16, dash: 18, gap: 12 });
+  S.tick(130, py - 20, rp[i] + 0.5, { w: 6 });
+});
+// no error
+const ne = A('No', 0);
+WB.poly([[1440, 380], [1520, 240], [1600, 380], [1440, 380]], ne - 0.2, 0.5, { w: 7, amp: 1 });
+WB.text('!', 1520, 278, ne + 0.1, { align: 'center', size: 70, dur: 0.15 });
+S.cross(1520, 320, 90, A('error,') + 0.1, { w: 9, color: 'var(--accent)' });
+// no waiting forever
+const ck = S.clock(1520, 600, 74, A('waiting') - 0.2, { w: 7 });
+S.cross(1520, 600, 90, A('forever.') + 0.1, { w: 9, color: 'var(--accent)' });
+// up
+const up = A('up');
+WB.arrow(970, 760, 970, 610, up - 0.2, 0.35, { w: 8, head: 26 });
+WB.text('up', 1050, 650, up, { size: 80, dur: 0.3 });
+S.tick(1170, 690, A('available.') + 0.3, { w: 8 });
+WB.line(780, 150, 1140, 150, A('available.') + 1.0, 0.5, { w: 6, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  ck.turn(t, keys(t, [[A('waiting'), 0], [A('forever.') + 0.2, 400]]));
+  gS.style.opacity = 0.3 * prog(t, A('available.') - 0.2, 0.5);
+}});
+</script></body></html>

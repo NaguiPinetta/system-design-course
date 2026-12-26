@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: the word "twice" keeps coming up: messages redelivered (two envelopes), webhooks arriving twice (two
+// arrows into the bell), scans overlapping (two bars). Next lesson: idempotent operations.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, SC.from('s20', f));
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu;
+MARK.T = T; const MK = WB.group();
+SC.bubble(680, 80, 560, 170, 0.2, { w: 6 });
+WB.text('twice', 960, 92, A('“twice”,', 0) - 0.3, { align: 'center', size: 110, cls: 'accent' });
+const ku = A('keeps');
+[420, 960, 1500].forEach((x, k) => WB.arrow(960 + (x - 960) * 0.3, 300, x, 380, ku + k * 0.2, 0.3, { w: 5, head: 18, color: mu }));
+// messages redelivered
+const ms = A('Messages');
+const m1 = SC.msg(null, 1.6), m2 = SC.msg(null, 1.6);
+WB.text('messages', 420, 560, ms, { align: 'center', size: 44 });
+WB.text('redelivered', 420, 612, A('redelivered.') - 0.1, { align: 'center', size: 40, color: mu });
+// webhooks arriving twice
+const wh = A('Webhooks');
+SC.bell(960, 470, 0.85, wh - 0.3, { w: 6 });
+WB.arrow(800, 440, 880, 460, A('arriving') - 0.2, 0.25, { w: 5, head: 16 });
+WB.arrow(800, 500, 880, 490, A('twice.', 8) - 0.2, 0.25, { w: 5, head: 16 });
+WB.text('webhooks', 960, 560, wh, { align: 'center', size: 44 });
+// scans overlapping
+const sc = A('Scans');
+SC.runBar(1360, 1580, 430, 46, sc - 0.3, 0.35, {});
+SC.runBar(1480, 1680, 490, 46, A('overlapping.') - 0.2, 0.35, {});
+WB.text('scans', 1500, 560, sc + 0.1, { align: 'center', size: 44 });
+// next lesson
+const nl = A('Next');
+WB.text('next lesson', 420, 716, nl - 0.1, { align: 'center', size: 46, color: mu });
+WB.arrow(560, 744, 700, 744, nl + 0.4, 0.4, { w: 6, head: 20 });
+const id = A('idempotent');
+WB.text('idempotent operations', 1110, 704, id - 0.3, { align: 'center', size: 64, cps: 26 });
+WB.line(780, 800, 1440, 800, A('operations.') + 0.3, 0.6, { w: 6, color: mu });
+MARK.hl(740, 690, 740, 130, A('operations.') + 1.0, { hold: 1.0, parent: MK });
+// hold fixes (real voice)
+MARK.hl(680, 80, 560, 170, A('“twice”,', 0) + 0.4, { hold: 0.6, parent: MK });
+MARK.hl(380, 290, 1160, 100, A('coming', 0) + 0.2, { hold: 0.6, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.travel(m1, t, ms - 0.3, ms + 0.3, [420, 330], [390, 470]);
+  SC.travel(m2, t, A('redelivered.') - 0.3, A('redelivered.') + 0.3, [420, 330], [450, 490]);
+}});
+</script></body></html>

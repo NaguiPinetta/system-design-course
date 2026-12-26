@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: why a busy front end happens. Left: the work done right there in the service (a gear in a slot), the
+// simplest thing to build (tick); one tester with one small file: fast (stopwatch). Right: under real traffic the
+// same service holds heavy work (kettlebell) and light requests (dots) that fight (bolt), a crowd below.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu;
+const LX = 400, BY = 260, BW = 400, BH = 300;
+const sl = SC.svc(LX, BY, BW, BH, 3, 0.3, { w: 7, sh: 150 });
+const dw = A('doing');
+const sp1 = SC.gear(sl[0][0] + sl[0][2] / 2, sl[0][1] + sl[0][3] / 2, 30, dw - 0.2, { d: 0.5 });
+WB.text('right there', LX + BW / 2, BY + 30, A('right') - 0.1, { align: 'center', size: 42, color: mu });
+SC.tick(LX + BW + 30, BY - 10, A('simplest') - 0.1, { w: 8 });
+// one tester, one small file: fast
+const ts = A('tester');
+WB.text('testing', LX + BW / 2, 120, ts - 0.4, { align: 'center', size: 48 });
+SC.person(210, 600, ts - 0.2, { s: 0.85 });
+const sf = A('small');
+DRAW.doc(250, 330, 50, 64, sf - 0.2, { w: 4, lines: 2 });
+WB.arrow(290, 420, LX - 16, 420, sf + 0.1, 0.3, { w: 5, head: 18 });
+const fs = A('fast.');
+SC.stopwatch(LX + BW / 2 - 70, BY + BH + 90, 40, fs - 0.4, { w: 6 });
+WB.text('fast', LX + BW / 2 + 30, BY + BH + 60, fs - 0.1, { size: 46 });
+// real traffic, on the right
+const hv = A('heavy');
+SC.dashLine(960, 120, 960, 840, hv - 0.5, 0.5, { w: 4, color: mu });
+const RX = 1160;
+const sr = SC.svc(RX, BY, BW, BH, 3, hv - 0.4, { w: 7, sh: 150 });
+SC.kettle(sr[0][0] + sr[0][2] / 2, sr[0][1] + sr[0][3] / 2 + 10, 0.6, hv, { w: 5 });
+SC.kettle(sr[1][0] + sr[1][2] / 2, sr[1][1] + sr[1][3] / 2 + 10, 0.6, hv + 0.4, { w: 5 });
+const lr = A('light');
+const DOTS = [0, 1, 2, 3].map(() => SC.dot(WB.group(), 12));
+const fg = A('fighting');
+SC.bolt(sr[2][0] + sr[2][2] / 2, sr[2][1] + sr[2][3] / 2, 0.75, fg - 0.2, { w: 6, color: 'var(--accent)' });
+const rt = A('real');
+WB.text('real traffic', RX + BW / 2, 120, rt - 0.2, { align: 'center', size: 48 });
+[...Array(7)].forEach((_, k) => SC.person(1110 + k * 85, 840, rt - 0.3 + k * 0.08, { s: 0.5, w: 5 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(380, 240, 440, 340, A('there') - 0.1, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(380, 170, 520, 410, A('build.') - 0.2, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(130, 300, 280, 420, A('tester') - 0.1, { hold: 0.5, parent: MK });
+MARK.hl(420, 560, 400, 300, A('fast.') - 0.2, { hold: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.kbs(t);
+  sp1(prog(t, dw + 0.3, T, 'linear') * T * 120);
+  // light requests try to get in from the left and bounce at the door
+  DOTS.forEach((d, k) => { const s = lr - 0.2 + k * 0.4; if (t < s) { d.style.opacity = 0; return; }
+    const p = ((t - s) / 1.6) % 1, x = 990 + 150 * Math.sin(Math.PI * p); SC.placeDot(d, x, 330 + k * 55, Math.min(1, (t - s) / 0.2)); });
+}});
+</script></body></html>

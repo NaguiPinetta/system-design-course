@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: trap two, each ambassador sees only its own traffic. Seven copies (five embedding, two answer), each with
+// its ambassador, call one provider that allows 600 a minute. No ambassador knows the others ("?"). The limit is
+// split into shares (60 a minute per embedding copy, 150 per answer copy). A new copy arrives: the shares must change.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(1414);
+const T = NARR.words('s14').duration, mu = S11.mu, ac = 'var(--accent)';
+SC.warn(470, 112, 0.6, 0.2, { w: 6 });
+WB.text('trap two: only its own traffic', 1000, 70, 0.4, { align: 'center', size: 56, cps: 26 });
+const RY = (i) => 260 + i * 78, KIND = ['embed', 'embed', 'embed', 'embed', 'embed', 'answer', 'answer'];
+const ea = A('each ambassador'), F = SC.fader(), QG = F.group(A('split') - 0.2), SH = F.group(A('change.') - 0.6, 0.3);
+const rowDraw = (i, t0, o = {}) => { const y = RY(i);
+  WB.rect(110, y - 30, 180, 60, t0, 0.3, { w: 5, color: o.color });
+  WB.text(KIND[i] || 'embed', 200, y - 24, t0 + 0.15, { align: 'center', size: 36, color: o.color });
+  WB.rect(290, y - 30, 100, 60, t0 + 0.2, 0.3, { w: 5, color: o.color || ac });
+  WB.fill(294, y - 26, 92, 52, t0 + 0.4, 0.3, 'var(--tint)', { opacity: 0.3 });
+  WB.arrow(680, y, 1390, 430 + (i - 3.5) * 22, o.at || (A('provider') + 0.2 + i * 0.1), 0.45, { w: 4, head: 14, color: mu }); };
+for (let i = 0; i < 7; i++) rowDraw(i, ea - 0.3 + i * 0.12);
+// the provider and its limit
+S11.provider(1610, 410, A('provider') - 0.3, { r: 2.6, size: 44 });
+WB.text('600 a minute', 1610, 584, A('six') - 0.1, { align: 'center', size: 50 });
+WB.rect(1450, 572, 320, 84, A('minute,') - 0.1, 0.4, { w: 5 });
+const sv = A('seven');
+WB.text('7 copies', 250, 150, sv - 0.1, { align: 'center', size: 46 });
+// nobody knows what the others are doing
+const kn = A('knows');
+for (let i = 0; i < 7; i++) QG.text('?', 440, RY(i) - 34, kn - 0.5 + i * 0.12, { size: 52, color: mu });
+// shares
+const sx = A('sixty'), hf = A('hundred and fifty');
+for (let i = 0; i < 7; i++) SH.text(i < 5 ? '60 a minute' : '150 a minute', 420, RY(i) - 24, (i < 5 ? sx - 0.2 : hf - 0.2) + (i % 5) * 0.1, { size: 36 });
+// a new copy: the shares must change
+const ad = A('add');
+rowDraw(7, ad - 0.3, { color: mu, at: ad + 0.2 });
+WB.text('?', 440, RY(7) - 34, A('shares', 60) - 0.1, { size: 52, cls: 'accent' });
+WB.text('shares must change', 1610, 720, A('change.') - 0.4, { align: 'center', size: 46 });
+MARK.T = T; const MK = WB.group();
+for (let i = 0; i < 7; i++) MARK.hl(286, RY(i) - 34, 400, 68, A('traffic.') - 0.3 + i * 0.1, { hold: 0.3, opacity: 0.4, parent: MK });
+MARK.hl(1440, 564, 340, 100, A('split') + 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(100, 220, 600, 520, A('call it') - 0.1, { hold: 0.6, opacity: 0.21, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l02.js"></script><script>
+// Scene s13: the example's deep dive: the nightly job (what if it fails?) and the answer step (quote, not invent).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = 'var(--muted)';
+const S = L2.strip(-2, { done: [0, 1, 2] }); [0, 1, 2].forEach((i) => L2.hl(S[i], -2)); L2.hl(S[3], A('deep-dive') - 0.2); L2.tickBox(S[3], A('things.') + 0.8);
+WB.text('example · made-up numbers', 1500, 188, -2, { align: 'center', size: 36, color: mu });
+const F = L2.layer();   // focus tints, under the chain
+const N = L2.chainRest(-3);
+const sc = WB.text('a simple chain', 140, 620, -3, { size: 52, color: mu });
+const nj = A('nightly') - 0.2, as = A('answer') - 0.2;
+WB.fill(454, 324, 292, 112, nj, 0.5, 'var(--tint)', { opacity: 0.35, parent: F.g });
+WB.fill(1294, 324, 312, 112, as, 0.5, 'var(--tint)', { opacity: 0.35, parent: F.g });
+WB.fill(1274, 644, 352, 112, as + 0.2, 0.5, 'var(--tint)', { opacity: 0.35, parent: F.g });
+// callout 1: what if the job fails?
+const C1 = L2.layer(), o1 = C1.o, fl = A('happens') - 0.3;
+C1.text('what if it fails?', 140, 600, A('know') - 0.2, { size: 48, cps: 24 });
+C1.keep(DRAW.box(140, 690, 200, 90, 'job', fl, { parent: C1.g, size: 40 }));
+DRAW.cross(240, 735, 40, A('fails.') - 0.2, { parent: C1.g, w: 8, color: 'var(--accent)' });
+DRAW.arrow(350, 735, 430, 735, A('fails.') + 0.2, { parent: C1.g });
+DRAW.db(500, 700, 100, 60, A('fails.') + 0.4, { parent: C1.g });
+C1.text('old index', 640, 708, A('fails.') + 0.7, { align: 'center', size: 40, color: mu });
+// callout 2: quote the handbook, not invent things
+const C2 = L2.layer(), o2 = C2.o, qt = A('quote') - 0.3;
+DRAW.doc(150, 600, 110, 140, qt, { parent: C2.g });
+C2.text('quote', 205, 760, qt + 0.3, { align: 'center', size: 44 });
+WB.fill(126, 584, 210, 236, A('handbook,') - 0.1, 0.5, 'var(--tint)', { opacity: 0.45, parent: C2.g });
+WB.fill(410, 600, 240, 220, A('things.') - 0.1, 0.5, 'var(--tint)', { opacity: 0.3, parent: C2.g });
+DRAW.tick(280, 640, A('handbook,') + 0.1, { parent: C2.g, w: 8 });
+DRAW.cloud(530, 680, A('invent') - 0.3, { parent: C2.g, r: 1.4, w: 6 });
+C2.text('invent', 530, 760, A('invent') - 0.1, { align: 'center', size: 44 });
+DRAW.cross(530, 675, 44, A('things.') - 0.2, { parent: C2.g, w: 8, color: 'var(--accent)' });
+const keep = ['job', 'service', 'model'], dimmed = Object.keys(N).filter((k) => N[k] && N[k].set && !keep.includes(k));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  L2.focus(S, 3, t, A('deep-dive') - 0.2, [0.45, 0.45, 1, 0.45, 0.45]);
+  sc.style.opacity = 1 - prog(t, 0.1, 0.5);
+  const back = prog(t, T - 0.95, 0.5, 'inOutCubic');
+  const d = 1 - 0.65 * prog(t, A('two') - 0.2, 0.6) + 0.65 * back;
+  dimmed.forEach((k) => N[k].set(d));
+  N.service.set(1 - 0.65 * prog(t, A('two') - 0.2, 0.6) * (1 - prog(t, as - 0.3, 0.4)) + 0.65 * 0);
+  N.model.set(N.service.op);
+  C1.set(1 - prog(t, A('And') - 0.4, 0.5, 'inOutCubic'));
+  C2.set(1 - back); F.set(1 - back);
+}});
+</script></body></html>

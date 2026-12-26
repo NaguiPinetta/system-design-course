@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s16: design note: the question API's contract in four parts; every unsure input or output marked; those marks are the team's open decisions.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(1616);
+const T = NARR.words('s16').duration, mu = 'var(--muted)';
+// heading: design note
+const dn = A('design');
+WB.text('design note', 650, 30, dn - 0.2, { align: 'center', size: 60 });
+WB.poly([[850, 110], [910, 50], [926, 66], [866, 126], [846, 130], [850, 110]], dn + 0.5, 0.5, { w: 5, amp: 0.4 });
+// the question API's contract
+const X = 140, W = 1020, RH = 118;
+const C = S.card(X, 150, W, RH, A('contract') - 0.2, { title: 'question API',
+  times: [A('four') - 0.3, A('four') - 0.1, A('four') + 0.1, A('parts.') - 0.1] });
+const r = C.rows, cx = 520;
+WB.fill(500, 160, 300, 70, A('question') - 0.1, 0.6, 'var(--tint)', { opacity: 0.25 });
+// people and tools use it
+DRAW.person(1290, 220, A('people') - 0.1, { s: 0.7, w: 5 });
+WB.rect(1350, 140, 120, 56, A('tools') - 0.2, 0.3, { w: 4 }); WB.text('tool', 1410, 144, A('tools'), { align: 'center', size: 36 });
+WB.arrow(1250, 190, 1180, 210, A('use,') - 0.1, 0.3, { w: 4, head: 14, color: mu });
+// known parts (from the pipeline): question + identity in, answer + sources out
+let x = cx; const known = (row, list, t0) => { x = cx; return list.map((s, k) => { const c = S.chip(x, r[row].cy, s, t0 + k * 0.2, { size: 38, fill: 0.2 }); const at = x; x += c.w + 24; return at + c.w; }); };
+known(1, ['question', 'identity'], A('parts.') + 0.3);
+const in2 = x;
+known(2, ['answer', 'sources'], A('parts.') + 0.7);
+const out2 = x;
+// unsure: dashed boxes marked "?"
+const mk = A('Mark');
+const unsure = [[in2, r[1].cy, A('input') - 0.1], [out2, r[2].cy, A('output') - 0.1], [cx, r[3].cy, A('unsure') - 0.1], [cx, r[0].cy, A('of.', 25) - 0.1]];
+unsure.forEach(([ux, uy, t0]) => { S.dashRect(ux, uy - 34, 110, 68, t0 - 0.2, 0.5, { w: 4, color: mu, dash: 12, gap: 8 });
+  WB.text('?', ux + 55, uy - 40, t0 + 0.2, { align: 'center', size: 56, cls: 'accent', dur: 0.15 }); });
+// where you hesitate = the team's decisions
+const hz = A('hesitate');
+unsure.forEach(([ux, uy], k) => WB.circle(ux + 55, uy, 82, hz - 0.3 + k * 0.15, 0.4, { ry: 50, w: 4, amp: 2, color: mu }));
+const dc = A('decisions');
+WB.text('decisions', 1500, 470, dc - 0.1, { align: 'center', size: 52 });
+WB.text('the team still has to make', 1500, 540, A('team') - 0.2, { align: 'center', size: 40, color: mu, cps: 26 });
+[1420, 1500, 1580].forEach((px, k) => DRAW.person(px, 820, A('team') + k * 0.15, { s: 0.75, w: 5 }));
+WB.path(WB.roughD([[1185, 260], [1210, 280], [1210, 470], [1240, 495], [1210, 520], [1210, 710], [1185, 730]], 1), hz + 0.4, 0.8, { w: 5 });
+WB.arrow(1255, 495, 1320, 495, dc - 0.2, 0.25, { w: 5, head: 16 });
+// pointer tints on the things the voice names (keep the picture moving)
+MARK.T = T;
+MARK.hl(440, 30, 420, 90, A('note,'));                           // your design note
+MARK.hl(150, 155, 1000, 90, A('API,'));                          // our question API
+MARK.hl(1230, 130, 260, 170, A('tools') + 0.2);                  // the people and tools that use it
+MARK.hl(cx - 10, r[1].y + 6, 620, RH - 12, A('Mark'));           // mark every input you're unsure of
+MARK.hl(X + 14, r[0].y + 6, 340, RH * 4 - 12, A('places'), { opacity: 0.3 });   // the places where you hesitate (the accent '?' stay clear)
+MARK.hl(1330, 460, 340, 80, A('decisions') + 0.2);               // the decisions
+MARK.hl(1370, 700, 260, 140, A('make.') + 0.1);                  // the team still has to make them
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

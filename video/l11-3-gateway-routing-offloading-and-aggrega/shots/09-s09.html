@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s09: the line not to cross: the gateway checks who you are (ID card, tick) but cannot decide what you may see
+// (eye, crossed); the retrieval service filters chunks by permission; offloading only works if nothing reaches
+// the services around the door (a wall stops the side path).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(909);
+const T = NARR.words('s09').duration, mu = SC.mu, ac = SC.ac;
+SC.strip(1, 0.05, { d: 0.2 });
+// the door
+SC.door(480, 270, 280, 460, 0.2, { dur: 0.4 });
+// the line
+const ln = A('line');
+WB.line(960, 170, 960, 850, ln - 0.2, 0.6, { w: 8, color: ac });
+WB.text('the line', 1060, 150, ln + 0.3, { align: 'left', size: 44 });
+// checks who you are
+const wh = A('who');
+DRAW.person(240, 620, A('gateway') - 0.3, { s: 0.8 });
+SC.idCard(520, 320, 200, 120, A('check') - 0.2, { w: 5 });
+SC.tick(650, 490, A('are.') - 0.1, { w: 8 });
+// can't decide what you may see
+const sd = A('see');
+SC.eye(600, 630, 0.9, A('decide') - 0.2, { w: 5 });
+SC.cross(600, 630, 46, sd, { w: 8, color: ac });
+// right side: person, chunks, retrieval service, filter
+const ch = A('chunk');
+DRAW.person(1780, 420, A('person') - 0.2, { s: 0.7 });
+[1300, 1420, 1540].forEach((x, k) => DRAW.doc(x, 200, 74, 92, ch - 0.3 + k * 0.15, { w: 5, lines: 2 }));
+const rt = A('retrieval');
+SC.sbox(1260, 330, 420, 110, 'retrieval service', rt - 0.4, { w: 7, size: 42 });
+const fl = A('filtering');
+SC.funnel(1470, 470, 240, 150, fl - 0.2, { w: 6 });
+const pm = A('permission.');
+DRAW.doc(1400, 660, 60, 76, pm - 0.4, { w: 5, lines: 2 }); DRAW.doc(1480, 660, 60, 76, pm - 0.2, { w: 5, lines: 2 });
+DRAW.doc(1640, 560, 60, 76, pm - 0.3, { w: 5, color: mu, lines: 0 });
+SC.cross(1670, 598, 34, pm + 0.1, { w: 7 });
+// nothing reaches the services around the door
+const nt = A('nothing');
+SC.dashArrow(200, 800, 1080, 800, A('works') - 0.1, 0.9, { w: 5, color: mu });
+SC.wall(1100, 750, 110, 100, nt - 0.2, { w: 5 });
+WB.arrow(320, 500, 470, 500, A('through') - 0.3, 0.3, { w: 7, head: 22 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1250, 190, 440, 260, rt - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(300, 440, 480, 420, A('door.') + 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+// hold fixes (build 1)
+MARK.hl(470, 260, 300, 480, A('must') - 0.1, { hold: 0.6, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

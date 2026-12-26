@@ -1,0 +1,93 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s14: what a gateway costs. 1) one more hop; a single point of failure (down = everything down), so two copies
+// behind a load balancer. 2) a bottleneck for traffic (a bottle neck) and for people (changes queue for the
+// gateway team). 3) it attracts work: business logic "just here" grows the door into a second application; keep
+// it thin.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(1414);
+const T = NARR.words('s14').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+const out1 = A('bottleneck,') - 0.7, out2 = A('attracts') - 0.6;
+// ---- 1: hop, single point of failure, two copies
+const P1 = F.group(out1);
+P1.text('one more hop', 480, 70, 0.3, { align: 'center', size: 52 });
+DRAW.laptop(90, 370, 160, 100, 0.1, P1.o({ w: 6 }));
+WB.arrow(265, 420, 705, 420, 0.5, 0.4, P1.o({ w: 5, head: 18 }));
+const D1 = F.group(A('two') - 0.6, 0, 0.5); D1.then(out1, 0, 0.1);
+SC.door(720, 280, 180, 320, A('one') - 0.4, D1.o({ label: false }));
+const SV = F.group(Infinity); SV.then(A('is down.') - 0.2, 0.3, 0.5).then(A('copies,') + 0.2, 1, 0.5).then(out1, 0, 0.6);
+const SVY = [220, 400, 580];
+SVY.forEach((y, k) => { DRAW.server(1450, y, 220, 110, 0.2 + k * 0.12, SV.o({ w: 6 }));
+  WB.arrow(915, 440, 1440, y + 55, 0.6 + k * 0.1, 0.4, P1.o({ w: 4, head: 16, color: mu })); });
+// single point of failure
+const sp = A('single');
+P1.text('single point of failure', 1300, 70, sp - 0.1, { align: 'center', size: 52 });
+SC.bolt(810, 440, 1.3, A('failure.') - 0.3, D1.o({ w: 10, color: ac }));
+const dn = A('everything');
+const XG = F.group(A('copies,'), 0, 0.4);
+SVY.forEach((y, k) => SC.cross(1560, y + 55, 34, dn + 0.2 + k * 0.12, XG.o({ w: 8 })));
+// two copies behind a load balancer
+const tw = A('two'), lb = A('load');
+SC.door(730, 180, 170, 220, tw - 0.2, P1.o({ label: false, dur: 0.4 }));
+SC.door(730, 480, 170, 220, A('copies,') - 0.2, P1.o({ label: false, dur: 0.4 }));
+P1.text('two copies', 815, 720, A('copies,'), { align: 'center', size: 42 });
+SC.card(320, 365, 280, 110, lb - 0.3, P1.o({ w: 7 }));
+P1.text('load balancer', 460, 394, lb, { align: 'center', size: 38 });
+WB.arrow(605, 400, 722, 300, A('balancer.'), 0.3, P1.o({ w: 5, head: 16 }));
+WB.arrow(605, 440, 722, 580, A('balancer.') + 0.15, 0.3, P1.o({ w: 5, head: 16 }));
+// ---- 2: bottleneck for traffic and for people
+const P2 = F.group(out2);
+const bn = A('bottleneck,');
+P2.text('bottleneck', 960, 70, bn - 0.2, { align: 'center', size: 56 });
+WB.path('M200 360 Q200 320 240 320 L470 320 Q540 320 580 440 L600 455 L780 455 L780 545 L600 545 L580 560 Q540 680 470 680 L240 680 Q200 680 200 640 Z', bn, 0.9, P2.o({ w: 7 }));
+const tr = A('traffic,');
+const BD = [];
+for (let k = 0; k < 18; k++) BD.push([250 + (k % 6) * 50, 380 + Math.floor(k / 6) * 110 + (k % 2) * 20]);
+const bdots = BD.map(() => SC.dot(P2.g, 13));
+const NQ = [0, 1, 2, 3].map(() => SC.dot(P2.g, 13));
+// for people: a queue of changes waiting for the gateway team
+const pp = A('people,');
+const QX = [1000, 1120, 1240, 1360];
+QX.forEach((x, k) => DRAW.person(x, 740, pp - 0.3 + k * 0.15, P2.o({ s: 0.75 })));
+QX.forEach((x, k) => DRAW.doc(x + 18, 470, 50, 64, A('change') - 0.3 + k * 0.12, P2.o({ w: 4, lines: 2 })));
+SC.card(1500, 440, 320, 300, A('waits') - 0.4, P2.o({ w: 7 }));
+SC.hourglass(1660, 560, 50, A('waits'), P2.o({ w: 5 }));
+P2.text('gateway team', 1660, 660, A('team.') - 0.2, { align: 'center', size: 40 });
+// ---- 3: attracts work, keep it thin
+const at = A('attracts');
+WB.text('attracts work', 960, 70, at - 0.2, { align: 'center', size: 56 });
+const DG = WB.group();
+SC.door(840, 260, 240, 440, at, { label: false, parent: DG });
+const CL = WB.group(); DG.appendChild(CL);
+const fl = A('lines');
+[[870, 320, 1000], [870, 360, 1040], [890, 400, 980], [870, 450, 1030], [890, 490, 1010], [870, 540, 960]].forEach(([x1, y, x2], k) =>
+  WB.line(x1, y, x2, y, fl - 0.2 + k * 0.22, 0.2, { w: 5, parent: CL }));
+const jh = A('“just');
+const note = WB.text('“just here”', 1580, 300, jh - 0.1, { align: 'center', size: 48, color: mu });
+const NA = WB.group(); WB.arrow(1490, 360, 1100, 430, jh + 0.4, 0.4, { w: 5, head: 18, color: mu, parent: NA });
+const sa = WB.text('a second application', 960, 740, A('second') - 0.2, { align: 'center', size: 48 });
+const kt = WB.text('keep it thin', 960, 740, A('Keep') - 0.1, { align: 'center', size: 56, cls: 'accent' });
+const HOP = SC.dot(WB.group(), 14);
+MARK.T = T; const MK = WB.group();
+MARK.hl(710, 270, 200, 340, A('If') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(700, 170, 220, 540, A('balancer.') + 0.5, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(1490, 430, 340, 320, A('team.') + 0.3, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // a request hops: laptop -> door (pause) -> server
+  const h0 = A('hop') - 0.6;
+  if (t < h0 + 1.2) SC.along(HOP, [[265, 420], [810, 420]], prog(t, h0, 1.0, 'inOutSine'));
+  else SC.along(HOP, [[810, 430], [1440, 455]], prog(t, h0 + 1.6, 1.0, 'inOutSine'));
+  if (t > h0 + 1.0 && t < h0 + 1.6) { HOP.setAttribute('cx', 810); HOP.setAttribute('cy', 425); HOP.style.opacity = 1; }
+  // the bottle: dots appear, then squeeze through the neck one at a time
+  const show = prog(t, tr - 0.3, 0.4);
+  bdots.forEach((d, k) => { d.setAttribute('cx', BD[k][0]); d.setAttribute('cy', BD[k][1]); d.style.opacity = show; });
+  NQ.forEach((d, k) => SC.along(d, [[560, 500], [880, 500]], prog(t, tr + 0.2 + k * 0.8, 0.8, 'linear')));
+  // the door grows into a second application, then gets thin
+  const sx = keys(t, [[0, 1], [A('soon') - 0.1, 1], [A('application.') + 0.2, 2.9], [A('Keep') - 0.3, 2.9], [A('thin.') + 0.2, 0.4]]);
+  DG.setAttribute('transform', `translate(960 0) scale(${sx.toFixed(3)} 1) translate(-960 0)`);
+  CL.style.opacity = 1 - prog(t, A('Keep') - 0.3, 0.4);
+  const nf = 1 - prog(t, A('soon') - 0.2, 0.4); note.style.opacity = nf; NA.style.opacity = nf;
+  sa.style.opacity = 1 - prog(t, A('Keep') - 0.5, 0.3);
+}});
+</script></body></html>

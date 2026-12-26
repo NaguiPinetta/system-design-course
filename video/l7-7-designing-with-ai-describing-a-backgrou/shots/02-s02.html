@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (cut from s01): the request and the happy-path arc clear; the row stays. What the reply leaves out is
+// drawn on it: a crash halfway (bolt between chunk and embed), the same message twice (twin envelopes over the
+// queue), one document that fails every time (a page in a loop). Then the three are marked: this module's cases.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu, F = SC.fader(), X = SC.HP.x, Y = SC.HP.y;
+// ---- s01's end state, already on the board
+const out = A('What', 0) - 0.2;
+const G1 = F.group(out, 0, 0.7);
+SC.person(170, 470, -3, { s: 1.0, parent: G1.g });
+SC.bubble(270, 150, 700, 130, -3, G1.o());
+G1.text('design an ingestion job', 620, 180, -3, { align: 'center', size: 52, dur: 0.1 });
+WB.arrow(1000, 220, 1560, 270, -3, 0.3, G1.o({ w: 5, head: 18 }));
+SC.arc(300, 505, 1740, 505, -90, -3, 0.5, G1.o({ w: 6, color: 'var(--accent)', hl: 24 }));
+G1.text('happy path', 960, 330, -3, { align: 'center', size: 56, cls: 'accent', dur: 0.1 });
+DRAW.tick(1810, 220, -3, G1.o({ w: 8 }));
+G1.text('reads well', 1300, 800, -3, { align: 'center', size: 46, color: mu, dur: 0.1 });
+WB.line(1170, 868, 1430, 868, -3, 0.3, G1.o({ w: 5, color: mu }));
+SC.bot(1690, 290, 1.2, -3, { w: 6 });
+WB.text('assistant', 1690, 390, -3, { align: 'center', size: 40, color: mu, dur: 0.1 });
+const R = F.group();
+SC.happy({ watch: -3, queue: -3, chunk: -3, embed: -3, index: -3 }, { parent: R.g }).forEach((el) => R.k(el));
+// ---- what it doesn't say: a bubble with a "?" from the assistant
+const sy = A('say') - 0.3;
+SC.bubble(1260, 90, 220, 120, sy, { right: true, w: 6 });
+WB.text('?', 1370, 96, sy + 0.3, { align: 'center', size: 80, dur: 0.15 });
+// 1) the worker crashes halfway: a bolt on the arrow between chunk and embed, the next arrow broken
+const cr = A('crashes') - 0.3;
+SC.bolt(1160, 450, 1.3, cr, { w: 7, color: 'var(--accent)' });
+WB.text('crash halfway', 1160, 300, A('halfway.') - 0.2, { align: 'center', size: 44 });
+DRAW.cross(1160, 600, 20, A('halfway.') + 0.2, { w: 7 });
+// 2) the same message twice: two envelopes over the queue
+const tw = A('same') - 0.2;
+SC.env(500, 430, 80, 54, tw, { w: 5 });
+SC.env(620, 430, 80, 54, A('twice.') - 0.3, { w: 5 });
+WB.text('twice', 600, 300, A('twice.') - 0.1, { align: 'center', size: 44 });
+// 3) one document fails every time: a page in a loop, with a cross
+const dc = A('document') - 0.3;
+DRAW.doc(185, 390, 76, 96, dc, { w: 5 });
+WB.path('M300 470 C330 380 300 330 225 330 C150 330 110 390 140 470', A('fails') - 0.2, 0.6, { w: 5 });
+WB.poly([[124, 450], [140, 474], [160, 452]], A('fails') + 0.4, 0.15, { w: 5, amp: 0.4 });
+DRAW.cross(300, 400, 16, A('every') - 0.1, { w: 7 });
+WB.text('fails every time', 230, 230, A('single') - 0.2, { align: 'center', size: 44 });
+// the three cases this module was about
+const ex = A('exactly') - 0.2, MK = WB.group();
+WB.text('this module', 960, 90, A('module') - 0.3, { align: 'center', size: 60 });
+WB.line(800, 170, 1120, 170, A('module') + 0.2, 0.4, { w: 5, color: mu });
+WB.fill(110, 215, 250, 290, ex, 0.4, 'var(--tint)', { opacity: 0.25 });
+WB.fill(470, 285, 260, 215, ex + 0.3, 0.4, 'var(--tint)', { opacity: 0.25 });
+WB.fill(1020, 285, 280, 225, ex + 0.6, 0.4, 'var(--tint)', { opacity: 0.25 });
+const dimRow = A('those') - 0.2;
+R.then(dimRow, 0.45, 0.8);
+MARK.T = T; const H_ = MARK.hl;
+H_(880, 480, 560, 240, A('happens') - 0.1, { hold: 0.8, opacity: 0.2 });
+H_(110, 215, 1190, 300, A('about.') + 0.1, { hold: 0.8, opacity: 0.15 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+}});
+</script></body></html>

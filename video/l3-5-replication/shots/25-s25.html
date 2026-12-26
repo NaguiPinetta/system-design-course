@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s25: the index can always be rebuilt from the sources; the metadata store may hold data that exists
+// nowhere else, so it is where replication deserves the most care.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s25', p, f);
+WB.init($('#stage')); WB.seed(251);
+const T = NARR.words('s25').duration, mu = S5.mu;
+// one more thought
+WB.path('M 900 130 A 40 40 0 0 1 960 70 A 46 46 0 0 1 1040 90 A 34 34 0 0 1 1060 150 A 36 36 0 0 1 990 170 A 40 40 0 0 1 900 130', 0.3, 0.6, { w: 5 });
+[[880, 196, 12], [858, 228, 8]].forEach(([x, y, r], i) => WB.circle(x, y, r, 0.8 + i * 0.15, 0.2, { w: 4 }));
+S5.dashLine(960, 260, 960, 860, A('thought.') - 0.2, 0.8, { w: 4, color: mu });
+// the index can always be rebuilt from the sources
+const ix = A('index') - 0.3;
+DRAW.db(700, 380, 200, 110, ix);
+WB.text('index', 700, 530, ix + 0.3, { align: 'center', size: 46 });
+const rb = A('rebuilt') - 0.4;
+DRAW.docs(130, 400, 100, 130, 3, rb, { w: 5 });
+WB.text('sources', 200, 560, A('sources.') - 0.2, { align: 'center', size: 42 });
+WB.arrow(290, 440, 585, 440, rb + 0.4, 0.4, { w: 5, head: 18 });
+const rg = S5.layer(); WB.text('rebuild', 440, 370, rb + 0.6, { align: 'center', size: 42 });
+const ref = WB.group();
+const pts = [...Array(15)].map((_, k) => { const a = -0.3 + k * (Math.PI * 1.6) / 14; return [440 + 40 * Math.cos(a), 640 + 40 * Math.sin(a)]; });
+DRAW.tick(820, 440, A('sources.') + 0.2, { w: 8 });
+// the metadata store might hold data that exists nowhere else
+const ms = A('metadata') - 0.3, MX = 1320;
+DRAW.db(MX, 380, 220, 120, ms);
+WB.text('metadata store', MX, 540, ms + 0.4, { align: 'center', size: 46 });
+const nw = A('nowhere') - 0.3;
+S5.dashArrow(230, 335, MX - 125, 335, A('exists') - 0.3, 0.6, { w: 4, color: mu });
+DRAW.cross(1050, 335, 26, nw, { w: 8 });
+WB.text('only copy', MX, 282, A('else.') - 0.2, { align: 'center', size: 42, color: mu });
+// replication deserves the most care: replicas, and a ring
+const rp = A('replication') - 0.3;
+DRAW.db(1690, 260, 150, 80, rp); DRAW.db(1690, 520, 150, 80, rp + 0.25);
+WB.arrow(MX + 126, 420, 1605, 300, rp + 0.4, 0.3, { w: 5, head: 16 }); WB.arrow(MX + 126, 460, 1605, 560, rp + 0.5, 0.3, { w: 5, head: 16 });
+const mc = A('most') - 0.4;
+WB.circle(MX, 470, 230, mc, 0.7, { ry: 235, w: 8, amp: 5, color: 'var(--accent)' });
+WB.text('most care', MX, 730, A('care.') - 0.2, { align: 'center', size: 52 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+}});
+</script></body></html>

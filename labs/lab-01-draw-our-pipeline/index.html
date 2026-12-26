@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 1 · Draw our pipeline</title>
+<style>
+  :root {
+    --paper: #f5f5f5; --panel: #ffffff; --ink: #2d3142; --muted: #4f5d75; --soft: #8b93a7;
+    --rule: rgba(45,49,66,0.14); --accent: #eb6c36; --accent-tint: rgba(235,108,54,0.10);
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); background: var(--paper); color: var(--ink); }
+  header { padding: 20px 24px 12px; border-bottom: 1px solid var(--rule); }
+  .eyebrow { font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 900px; line-height: 1.45; }
+  .app { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 110px); }
+  aside { border-right: 1px solid var(--rule); padding: 16px; display: flex; flex-direction: column; gap: 14px; background: var(--panel); }
+  aside h2 { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .palette { display: grid; gap: 6px; }
+  button { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; text-align: left; }
+  button:hover { border-color: var(--muted); }
+  button.on { border-color: var(--accent); background: var(--accent-tint); }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  main { position: relative; overflow: auto; }
+  #canvas { display: block; width: 100%; min-width: 900px; height: 640px; background: var(--paper); }
+  .status { position: absolute; left: 12px; bottom: 10px; font: 12px var(--mono); color: var(--muted); background: var(--paper); padding: 2px 6px; border-radius: 4px; }
+  #answer { display: none; border-top: 1px solid var(--rule); padding: 16px 24px; background: var(--panel); }
+  #answer.show { display: block; }
+  #answer h2 { font-size: 16px; margin-bottom: 8px; }
+  #answer ol { margin: 6px 0 12px 20px; font-size: 14px; line-height: 1.6; }
+  #answer .miss { color: var(--accent); font-weight: 600; }
+  input[type=text], select { font: inherit; font-size: 14px; padding: 7px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink); width: 100%; }
+  select { width: auto; flex: 1; }
+  .check { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+  #editor { border: 1px solid var(--accent); border-radius: 8px; padding: 10px; background: var(--accent-tint); display: grid; gap: 4px; }
+  #editor[hidden] { display: none; }
+  #canvas { touch-action: none; }
+  textarea { width: 100%; height: 160px; font: 12px var(--mono); padding: 8px; border: 1px solid var(--rule); border-radius: 6px; margin-top: 8px; display: none; }
+  @media (max-width: 760px) { .app { grid-template-columns: 1fr; } aside { border-right: 0; border-bottom: 1px solid var(--rule); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Lab 1 · Module 0 · Diagram exercise</div>
+  <h1>Draw our pipeline today</h1>
+  <p>Draw the document path (a source to the index) and the question path (a person to the answer) following the diagram standard. Add parts from the palette, connect them, label the arrows, mark one risk on each path, then compare with a worked answer.</p>
+</header>
+<div class="app">
+  <aside>
+    <div>
+      <h2>Add a part</h2>
+      <div class="palette" id="palette"></div>
+    </div>
+    <div>
+      <h2>Tools</h2>
+      <div class="palette">
+        <button id="tConnect">Connect: click two parts</button>
+        <button id="tRisk">Flag a risk: click a part</button>
+        <button id="tDelete">Delete: click a part or arrow</button>
+      </div>
+      <p class="hint" style="margin-top:8px">Drag parts to move them. Click a part or an arrow to edit it below.</p>
+    </div>
+    <div id="editor" hidden>
+      <h2 id="edTitle">Selected</h2>
+      <label class="hint" for="edText" id="edLabel">Name</label>
+      <input id="edText" type="text" maxlength="28">
+      <label class="hint check" id="edDashWrap"><input id="edDash" type="checkbox"> Dashed: background or scheduled</label>
+    </div>
+    <div>
+      <h2>Add your own part</h2>
+      <input id="newName" type="text" placeholder="Name, e.g. Permission check" maxlength="28">
+      <div class="row" style="margin-top:6px">
+        <select id="newKind" aria-label="Kind of part"><option value="part">Part</option><option value="store">Store</option><option value="queue">Queue</option><option value="external">Outside system or person</option></select>
+        <button id="newAdd">Add</button>
+      </div>
+    </div>
+    <div class="row">
+      <button class="primary" id="bAnswer">Show worked answer</button>
+      <button id="bCopy">Copy as text</button>
+      <button id="bClear">Clear</button>
+    </div>
+    <textarea id="out" readonly aria-label="Diagram as text"></textarea>
+  </aside>
+  <main>
+    <svg id="canvas" role="img" aria-label="Your pipeline diagram"></svg>
+    <div class="status" id="status">Ready</div>
+  </main>
+</div>
+<section id="answer" aria-live="polite">
+  <h2>Worked answer: a generic knowledge pipeline</h2>
+  <p class="hint">Your drawing should describe <em>our</em> pipeline, so differences are expected. For each difference, decide: a gap in my drawing, or a real difference worth writing in the design document?</p>
+  <strong>Document path</strong> (dashed: runs in the background or on a schedule)
+  <ol>
+    <li>Sources (docs site, wiki, tickets, files) → <b>Collect</b>: fetch new and changed content</li>
+    <li>Collect → <b>Clean</b>: to plain text with structure, plus metadata (owner, date, who may see it)</li>
+    <li>Clean → <b>Chunk</b>: split into passages</li>
+    <li>Chunk → <b>Embed</b>: meaning as numbers</li>
+    <li>Embed → <b>Index</b> (vector and keyword), and a <b>record of what was processed</b></li>
+  </ol>
+  <strong>Question path</strong> (solid: every question)
+  <ol>
+    <li>Person or tool → <b>Retrieve</b>: question</li>
+    <li>Retrieve → Index: search, <b>only among documents this person may see</b></li>
+    <li>Retrieve → <b>Answer</b>: question plus the best chunks</li>
+    <li>Answer → Person: answer with sources</li>
+  </ol>
+  <div id="checks"></div>
+</section>
+<script>
+(() => {
+  const KINDS = {
+    part:     { label: 'Part', fill: '#ffffff', stroke: '#2d3142' },
+    store:    { label: 'Store', fill: 'rgba(45,49,66,0.05)', stroke: '#4f5d75' },
+    queue:    { label: 'Queue', fill: 'rgba(79,93,117,0.10)', stroke: '#8b93a7' },
+    external: { label: 'Outside system or person', fill: 'rgba(45,49,66,0.03)', stroke: 'rgba(45,49,66,0.35)' },
+  };
+  const STARTERS = [
+    ['external', 'Sources'], ['part', 'Collect and clean'], ['part', 'Chunk'], ['part', 'Embed'],
+    ['store', 'Index'], ['external', 'Person'], ['part', 'Retrieve'], ['part', 'Answer'],
+    ['store', 'Processed record'], ['queue', 'Changed documents'],
+  ];
+  const W = 150, H = 56, NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('canvas'), status = document.getElementById('status');
+  let nodes = [], edges = [], mode = null, pending = null, drag = null, nextId = 1;
+
+  const say = (t) => { status.textContent = t; };
+  const el = (tag, attrs, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+
+  // palette
+  const pal = document.getElementById('palette');
+  STARTERS.forEach(([kind, name]) => {
+    const b = document.createElement('button');
+    b.textContent = name + '  ·  ' + KINDS[kind].label.toLowerCase();
+    b.onclick = () => addNode(kind, name);
+    pal.appendChild(b);
+  });
+  document.getElementById('newAdd').onclick = () => {
+    const inp = document.getElementById('newName'), name = inp.value.trim();
+    if (!name) { say('Type a name for the part first.'); inp.focus(); return; }
+    addNode(document.getElementById('newKind').value, name); inp.value = '';
+  };
+  // editor for the selected part or arrow
+  let sel = null;
+  const ed = document.getElementById('editor'), edText = document.getElementById('edText'), edDash = document.getElementById('edDash');
+  function select(item, kind) {
+    sel = item ? { item, kind } : null;
+    ed.hidden = !item;
+    if (!item) return;
+    document.getElementById('edTitle').textContent = kind === 'node' ? 'Selected part' : 'Selected arrow';
+    document.getElementById('edLabel').textContent = kind === 'node' ? 'Name' : 'What travels along it (short)';
+    document.getElementById('edDashWrap').hidden = kind !== 'edge';
+    edText.value = kind === 'node' ? item.name : (item.label || '');
+    edDash.checked = !!item.dashed;
+  }
+  edText.addEventListener('input', () => {
+    if (!sel) return;
+    if (sel.kind === 'node') sel.item.name = edText.value.trim() || sel.item.name; else sel.item.label = edText.value.trim();
+    draw();
+  });
+  edDash.addEventListener('change', () => { if (sel && sel.kind === 'edge') { sel.item.dashed = edDash.checked; draw(); } });
+
+  function addNode(kind, name) {
+    const i = nodes.length;
+    nodes.push({ id: nextId++, kind, name, x: 30 + (i % 5) * 180, y: 30 + Math.floor(i / 5) * 110, risk: false });
+    draw(); say('Added ' + name + '. Drag it into place.');
+  }
+
+  function setMode(m, btn) {
+    mode = mode === m ? null : m; pending = null;
+    ['tConnect', 'tRisk', 'tDelete'].forEach((id) => document.getElementById(id).classList.remove('on'));
+    if (mode) btn.classList.add('on');
+    say(mode ? { connect: 'Click the part where the arrow starts.', risk: 'Click a part to flag or unflag it as a risk.', del: 'Click a part or an arrow to delete it.' }[mode] : 'Ready');
+  }
+  document.getElementById('tConnect').onclick = (e) => setMode('connect', e.currentTarget);
+  document.getElementById('tRisk').onclick = (e) => setMode('risk', e.currentTarget);
+  document.getElementById('tDelete').onclick = (e) => setMode('del', e.currentTarget);
+
+  // orthogonal route between two boxes
+  function route(a, b) {
+    const ax = a.x + W / 2, ay = a.y + H / 2, bx = b.x + W / 2, by = b.y + H / 2;
+    if (Math.abs(ay - by) < 4) {
+      const [x1, x2] = ax < bx ? [a.x + W, b.x] : [a.x, b.x + W];
+      return { d: `M${x1},${ay} H${x2}`, lx: (x1 + x2) / 2, ly: ay - 10 };
+    }
+    if (Math.abs(ax - bx) < 4) {
+      const [y1, y2] = ay < by ? [a.y + H, b.y] : [a.y, b.y + H];
+      return { d: `M${ax},${y1} V${y2}`, lx: ax + 8, ly: (y1 + y2) / 2, anchor: 'start' };
+    }
+    const x1 = bx > ax ? a.x + W : a.x, y2 = by > ay ? b.y : b.y + H;
+    const dx = bx > x1 ? 8 : -8, dy = y2 > ay ? 8 : -8;
+    return { d: `M${x1},${ay} H${bx - dx} Q${bx},${ay} ${bx},${ay + dy} V${y2}`, lx: (x1 + bx) / 2, ly: ay - 10 };
+  }
+
+  function draw() {
+    svg.innerHTML = '';
+    const defs = el('defs', {}, svg);
+    const m = el('marker', { id: 'ah', markerWidth: 8, markerHeight: 6, refX: 7, refY: 3, orient: 'auto' }, defs);
+    el('polygon', { points: '0 0, 8 3, 0 6', fill: '#4f5d75' }, m);
+    edges.forEach((e) => {
+      const a = nodes.find((n) => n.id === e.from), b = nodes.find((n) => n.id === e.to);
+      if (!a || !b) return;
+      const r = route(a, b);
+      const g = el('g', { style: 'cursor:pointer' }, svg);
+      el('path', { d: r.d, fill: 'none', stroke: 'transparent', 'stroke-width': 12 }, g);
+      el('path', { d: r.d, fill: 'none', stroke: sel && sel.item === e ? '#eb6c36' : '#4f5d75', 'stroke-width': e.dashed ? 1 : 1.4, 'stroke-dasharray': e.dashed ? '5,4' : '', 'marker-end': 'url(#ah)' }, g);
+      if (e.label) {
+        const t = el('text', { x: r.lx, y: r.ly, 'text-anchor': r.anchor || 'middle', 'font-size': 10, 'font-family': 'ui-monospace, Menlo, monospace', fill: '#7a8399', 'paint-order': 'stroke', stroke: '#f5f5f5', 'stroke-width': 4 }, g);
+        t.textContent = e.label.toUpperCase();
+      }
+      g.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (mode === 'del') { edges = edges.filter((x) => x !== e); select(null); draw(); say('Arrow deleted.'); return; }
+        select(e, 'edge'); draw(); say('Arrow selected: label it or switch it to dashed on the left.');
+      });
+    });
+    nodes.forEach((n) => {
+      const k = KINDS[n.kind];
+      const g = el('g', { transform: `translate(${n.x},${n.y})`, style: 'cursor:move' }, svg);
+      if (n.kind === 'store') {
+        el('path', { d: `M0,8 A${W / 2},8 0 0,1 ${W},8 V${H - 8} A${W / 2},8 0 0,1 0,${H - 8} Z`, fill: '#f5f5f5', stroke: 'none' }, g);
+        el('path', { d: `M0,8 A${W / 2},8 0 0,1 ${W},8 V${H - 8} A${W / 2},8 0 0,1 0,${H - 8} Z`, fill: k.fill, stroke: n.risk ? '#eb6c36' : k.stroke, 'stroke-width': n.risk ? 2 : 1 }, g);
+        el('path', { d: `M0,8 A${W / 2},8 0 0,0 ${W},8`, fill: 'none', stroke: k.stroke }, g);
+      } else {
+        el('rect', { width: W, height: H, rx: 6, fill: '#f5f5f5' }, g);
+        el('rect', { width: W, height: H, rx: 6, fill: k.fill, stroke: n.risk ? '#eb6c36' : k.stroke, 'stroke-width': n.risk ? 2 : 1 }, g);
+        if (n.kind === 'queue') for (let i = 0; i < 3; i++) el('line', { x1: W - 10 - i * 7, y1: 10, x2: W - 10 - i * 7, y2: H - 10, stroke: k.stroke }, g);
+      }
+      const t = el('text', { x: W / 2, y: H / 2 + 4, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: '#2d3142', 'font-family': 'system-ui, sans-serif' }, g);
+      t.textContent = n.name.length > 20 ? n.name.slice(0, 19) + '…' : n.name;
+      if (n.risk) {
+        const r = el('text', { x: 8, y: -6, 'font-size': 10, fill: '#eb6c36', 'font-family': 'ui-monospace, Menlo, monospace' }, g);
+        r.textContent = 'RISK';
+      }
+      g.addEventListener('pointerdown', (ev) => {
+        if (mode) return;
+        const p = pt(ev); drag = { n, dx: p.x - n.x, dy: p.y - n.y, moved: false };
+      });
+      g.addEventListener('click', (ev) => { ev.stopPropagation(); clickNode(n); });
+    });
+  }
+
+  function clickNode(n) {
+    if (mode === 'connect') {
+      if (!pending) { pending = n; say('Now click the part the arrow goes to.'); return; }
+      if (pending.id !== n.id && !edges.some((e) => e.from === pending.id && e.to === n.id)) {
+        edges.push({ from: pending.id, to: n.id, label: '', dashed: false });
+        say('Connected ' + pending.name + ' → ' + n.name + '. Double-click the arrow to label it.');
+      }
+      pending = null; draw(); return;
+    }
+    if (mode === 'risk') { n.risk = !n.risk; draw(); say(n.risk ? n.name + ' flagged as a risk.' : 'Flag removed.'); return; }
+    if (mode === 'del') { nodes = nodes.filter((x) => x !== n); edges = edges.filter((e) => e.from !== n.id && e.to !== n.id); select(null); draw(); say('Part deleted.'); return; }
+    select(n, 'node');
+  }
+
+  function pt(ev) { const r = svg.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
+  svg.addEventListener('click', () => { if (!mode) { select(null); draw(); } });
+  svg.addEventListener('pointermove', (ev) => {
+    if (!drag) return;
+    drag.moved = true;
+    const p = pt(ev);
+    drag.n.x = Math.round((p.x - drag.dx) / 10) * 10; drag.n.y = Math.round((p.y - drag.dy) / 10) * 10;
+    draw();
+  });
+  window.addEventListener('pointerup', () => { drag = null; });
+
+  function asText() {
+    const name = (id) => (nodes.find((n) => n.id === id) || {}).name || '?';
+    const lines = ['Parts:'];
+    nodes.forEach((n) => lines.push(`- ${n.name} (${KINDS[n.kind].label.toLowerCase()})${n.risk ? ' [RISK]' : ''}`));
+    lines.push('', 'Arrows:');
+    edges.forEach((e) => lines.push(`- ${name(e.from)} -> ${name(e.to)}${e.label ? ': ' + e.label : ''} (${e.dashed ? 'dashed, background' : 'solid, every request'})`));
+    return lines.join('\n');
+  }
+  document.getElementById('bCopy').onclick = async () => {
+    const out = document.getElementById('out'); out.value = asText(); out.style.display = 'block';
+    try { await navigator.clipboard.writeText(out.value); say('Copied. Paste it into section 5 of your design document.'); }
+    catch { out.select(); say('Select the text below and copy it.'); }
+  };
+  document.getElementById('bClear').onclick = () => {
+    const b = document.getElementById('bClear');
+    if (nodes.length && b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Click again to clear'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'Clear'; }, 3000); return; }
+    b.dataset.armed = ''; b.textContent = 'Clear';
+    nodes = []; edges = []; select(null); draw(); say('Cleared.');
+  };
+  document.getElementById('bAnswer').onclick = () => {
+    const names = nodes.map((n) => n.name.toLowerCase()).join(' | ');
+    const has = (re) => re.test(names);
+    const checks = [
+      [has(/index/), 'An index where the two paths meet'],
+      [has(/process|record|metadata|ledger/), 'A record of what was processed'],
+      [has(/retriev|search/), 'A retrieval step on the question path'],
+      [edges.some((e) => e.dashed), 'At least one dashed (background) arrow on the document path'],
+      [nodes.filter((n) => n.risk).length >= 2, 'A risk flagged on each path'],
+      [edges.some((e) => /allow|permission|access/i.test(e.label)), 'A permission check named on the question path (label an arrow "allowed only")'],
+    ];
+    document.getElementById('checks').innerHTML = '<strong>Your drawing against the usual gaps</strong><ol>' +
+      checks.map(([ok, t]) => `<li class="${ok ? '' : 'miss'}">${ok ? '✓' : '✗'} ${t}</li>`).join('') + '</ol>';
+    const a = document.getElementById('answer'); a.classList.add('show'); a.scrollIntoView({ behavior: 'smooth' });
+  };
+  draw();
+})();
+</script>
+</body>
+</html>

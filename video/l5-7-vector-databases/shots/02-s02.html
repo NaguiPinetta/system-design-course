@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: two questions that share almost no words (top: not equal), but their lists of numbers come out very
+// similar (bottom: two nearly identical vector strips).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu;
+// the two questions
+const q1 = A('How') - 0.2, q2 = A('and') + 0.1;
+SC.person(300, 500, q1 - 0.2, { s: 0.75 });
+SC.bubble(260, 140, 640, 130, q1, { w: 6 });
+WB.text('How do I reset my password?', 580, 172, q1 + 0.3, { align: 'center', size: 46, cps: 20 });
+SC.person(1620, 500, q2 - 0.2, { s: 0.75 });
+SC.bubble(1020, 140, 640, 130, q2, { w: 6, right: true });
+WB.text('I forgot my login details', 1340, 172, q2 + 0.3, { align: 'center', size: 46, cps: 20 });
+// share almost no words
+const sh = A('share');
+WB.text('words', 960, 300, sh - 0.1, { align: 'center', size: 44, color: mu });
+WB.line(930, 400, 990, 400, sh + 0.2, 0.15, { w: 7 }); WB.line(930, 426, 990, 426, sh + 0.3, 0.15, { w: 7 });
+WB.line(1000, 372, 920, 456, A('no') - 0.1, 0.2, { w: 7 });
+WB.line(320, 250, 840, 250, A('almost') - 0.2, 0.4, { w: 4, color: mu });
+WB.line(1080, 250, 1600, 250, A('almost') + 0.1, 0.4, { w: 4, color: mu });
+// their lists of numbers
+const GG = WB.group();
+const ls = A('lists');
+WB.arrow(580, 330, 580, 520, ls - 0.3, 0.4, { w: 6, head: 20 });
+WB.arrow(1340, 330, 1340, 520, ls - 0.1, 0.4, { w: 6, head: 20 });
+const H1 = SC.bars(13, 7), H2 = SC.near(H1, 3, 0.08);
+const V1 = SC.vec(580 - 13 * 23, 560, H1, ls + 0.2, { cw: 46, h: 90 });
+const V2 = SC.vec(1340 - 13 * 23, 560, H2, ls + 0.5, { cw: 46, h: 90 });
+WB.text('numbers', 960, 680, A('numbers') - 0.1, { align: 'center', size: 44, color: mu });
+// very similar
+const sm = A('similar.');
+WB.path('M925 590 q 18 -16 36 0 q 18 16 36 0', A('very') - 0.1, 0.3, { w: 8, color: 'var(--accent)' });
+WB.path('M925 622 q 18 -16 36 0 q 18 16 36 0', A('very') + 0.15, 0.3, { w: 8, color: 'var(--accent)' });
+WB.text('very similar', 960, 760, sm, { align: 'center', size: 52 });
+const g1 = SC.glow(V1.x - 8, V1.y - 8, V1.w + 16, V1.h + 16, GG), g2 = SC.glow(V2.x - 8, V2.y - 8, V2.w + 16, V2.h + 16, GG);
+const MK = WB.group(); MARK.T = T;
+MARK.hl(260, 140, 640, 130, A('reset') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(1020, 140, 640, 130, A('forgot'), { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  [g1, g2].forEach((g, k) => (g.style.opacity = 0.22 * prog(t, sm + 0.2 + k * 0.3, 0.5)));
+}});
+</script></body></html>

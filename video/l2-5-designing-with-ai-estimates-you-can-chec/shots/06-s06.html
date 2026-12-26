@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s06 (cut from s05): the reply sheet steps back; three things to notice, which become the strip of s07-s09.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = S.mu;
+const F = S.fader();
+// the end state of s05, redrawn fast, then dimmed
+const dim = A('Notice') - 0.1;
+const G = F.group(dim, 0, 0.6);
+S.title(G, 'a good reply', 0, { size: 56, y: 36, dur: 0.2 });
+const R = S.reply(G, { sheet: 0, rows: [0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12, 0.14], tag: 0.05, range: 0.1, server: 0.1, tick: 0.15 }, { d: 0.15 });
+WB.poly([[110, 640], [160, 640], [160, 590], [210, 590], [210, 540], [260, 540], [260, 490]], 0, 0.2, G.o({ w: 6, amp: 0.6 }));
+G.text('step by step', 180, 660, 0.1, { align: 'center', size: 36, color: mu, dur: 0.2 });
+G.tint(R.x + 10, R.rowY(7) - 8, R.w - 20, 68, 0.2, 0.22, 0.2);
+// notice: a magnifier, then three things
+const N = F.group();
+S.magnifier(940, 270, 70, dim + 0.1, N.o({ w: 8 }));
+const names = ['assumptions', 'arithmetic', 'units'], CX = [480, 960, 1440];
+const th = A('three') - 0.2, chips = [];
+CX.forEach((cx, i) => { const c = S.chip(cx, 600, names[i], th + i * 0.3, N.o({ center: true, size: 60, w: 6, dur: 0.4 })); N.k(c.el); chips.push(c); });
+chips.forEach((c, i) => N.tint(c.x + 4, 600 - c.h / 2 + 4, c.w - 8, c.h - 8, A('things.') + 0.6 + i * 0.4, 0.3, 0.4));
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

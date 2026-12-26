@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s01: HTTP writes the message; the messy network has to carry it (drop, delay, out of order).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = S.mu;
+// the HTTP message, big in the middle, then it moves onto the client's screen
+const M = S.layer();
+const m0 = A('HTTP');
+M.text('HTTP', 960, 110, m0 - 0.1, { align: 'center', size: 72 });
+DRAW.doc(850, 250, 220, 280, m0 + 0.3, M.o({ lines: 0 }));
+[0, 1, 2, 3].forEach((k) => WB.line(884, 340 + k * 44, k === 3 ? 980 : 1036, 340 + k * 44, A('message', 0) + k * 0.2, 0.25, M.o({ w: 5, color: mu })));
+// the two ends
+const E = S.layer();
+S.ends(A('something') - 0.1, E);
+const sm = S.layer(), cr = A('carry');
+DRAW.doc(205, 350, 110, 140, cr + 0.3, sm.o({ lines: 3, w: 5 }));
+// across the network: a question mark between the ends, replaced by the mesh
+const Q = S.layer();
+WB.arrow(440, 425, 1540, 425, A('across') - 0.1, 0.7, Q.o({ w: 5, color: mu, head: 22 }));
+Q.text('?', 990, 300, A('network.', 0) - 0.1, { align: 'center', size: 96, dur: 0.2 });
+const N = S.layer();
+S.mesh(A('messy.') - 0.6, N);
+N.text('network', 990, 66, A('messy.') + 0.2, { align: 'center', size: 56, color: mu });
+// many links and routers: pointers to one of each
+const lk = A('links'), ro = A('routers,');
+WB.arrow(1250, 210, 1238, 345, lk - 0.1, 0.3, N.o({ w: 4, head: 14, color: mu }));
+N.text('link', 1260, 150, lk, { align: 'center', size: 40, color: mu });
+WB.arrow(540, 200, 610, 268, ro - 0.2, 0.3, N.o({ w: 4, head: 14, color: mu }));
+N.text('router', 520, 140, ro - 0.1, { align: 'center', size: 40, color: mu });
+// packets: one dropped, one delayed, two out of order
+const R = S.ROUTERS, L0 = [420, 425], SVin = [1570, 425];
+const dr = A('drop'), dl = A('delay'), oo = A('deliver');
+const p1 = S.packet(L0[0], L0[1], '', dr - 1.0, { s: 0.85 });
+const p2 = S.packet(L0[0], L0[1], '', dl - 0.9, { s: 0.85 });
+const pA = S.packet(L0[0], L0[1], 'A', oo - 1.5, { s: 0.85 });
+const pB = S.packet(L0[0], L0[1], 'B', oo - 0.6, { s: 0.85 });
+DRAW.cross(900, 760, 30, dr + 0.5, { color: 'var(--accent)' });
+DRAW.clock(700, 700, 46, dl + 0.2, {});
+WB.text('?', 1690, 760, oo + 2.5, { align: 'center', size: 72, cls: 'accent', dur: 0.2 });
+const path = (pts, t0, dur) => pts.map((p, i) => [t0 + (dur * i) / (pts.length - 1), p]);
+const K1 = [...path([L0, R[0], R[2]], dr - 0.7, 1.1), [dr + 0.9, [900, 760]]];
+const K2 = path([L0, R[0], [679, 469]], dl - 0.7, 0.9);
+const KA = [...path([L0, R[0], R[1], R[3], R[5], SVin], oo - 1.2, 3.2), [oo + 2.4, [1760, 690]]];
+const KB = [...path([L0, R[0], R[2], R[3], R[5], SVin], oo - 0.3, 1.6), [oo + 1.7, [1630, 690]]];
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(850, 250, 220, 280, A('message', 0));   // the HTTP message
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  M.set(1 - prog(t, cr, 0.6, 'inOutCubic'));
+  Q.set(1 - prog(t, A('messy.') - 0.8, 0.5, 'inOutCubic'));
+  const mv = (L, K) => { const [x, y] = keys(t, K); L.move(x - L.cx, y - L.cy); };
+  mv(p1, K1); mv(p2, K2); mv(pA, KA); mv(pB, KB);
+  p1.set(1 - 0.6 * prog(t, dr + 0.3, 0.6));
+}});
+</script></body></html>

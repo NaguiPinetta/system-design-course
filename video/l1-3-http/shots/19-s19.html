@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s19: the model provider answers "too many requests" over its limits and 500s on a bad day; a policy for both:
+// wait and retry with growing delays, queue the work, or tell the person to try again.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = H.mu;
+WB.text('our pipeline', 960, 50, 0.1, { align: 'center', size: 64, dur: 0.5 });
+WB.line(780, 140, 1140, 140, 0.5, 0.4, { w: 5, color: mu });
+// pipeline -> model provider
+DRAW.box(140, 240, 320, 150, 'pipeline', 0.2, { size: 48, fill: 0.25 });
+const m0 = A('model') - 0.3;
+DRAW.cloud(1560, 300, m0, { r: 2.5, w: 7 });
+WB.text('model provider', 1560, 390, m0 + 0.4, { align: 'center', size: 44 });
+WB.arrow(480, 270, 1390, 270, m0 + 0.3, 0.6, { w: 6, head: 20 });
+// too many requests, over its limits
+const t0 = A('“too') - 0.3;
+WB.arrow(1390, 340, 480, 340, t0, 0.6, { w: 6, head: 20 });
+WB.text('too many requests', 935, 352, t0 + 0.3, { align: 'center', size: 46, cls: 'accent' });
+const lm = A('limits,') - 0.4;
+const ndl = DRAW.gauge(1790, 470, 60, lm, { w: 6 });
+WB.text('limits', 1790, 490, lm + 0.5, { align: 'center', size: 38, color: mu });
+// 500 errors on a bad day
+const f0 = A('five') - 0.3;
+WB.arrow(1390, 430, 480, 430, f0, 0.6, { w: 6, head: 20 });
+WB.text('500 errors', 935, 442, f0 + 0.3, { align: 'center', size: 46 });
+DRAW.cross(540, 470, 18, A('errors') - 0.1, { w: 6 });
+const bd = A('bad') - 0.2;
+WB.circle(1535, 300, 5, bd, 0.1, { w: 6 }); WB.circle(1585, 300, 5, bd + 0.1, 0.1, { w: 6 });
+WB.path('M1530 335 Q 1560 312 1590 335', bd + 0.2, 0.3, { w: 5 });
+// a policy for both
+const p0 = A('design') - 0.2;
+WB.text('policy?', 960, 520, p0, { align: 'center', size: 56 });
+WB.line(840, 602, 1080, 602, p0 + 0.5, 0.3, { w: 5, color: mu });
+// 1. wait and retry, with longer and longer delays
+const w0 = A('Wait') - 0.2, BX = 120;
+WB.line(BX, 720, BX + 460, 720, w0, 0.5, { w: 5 });
+const XS = [0, 40, 110, 230, 440];
+XS.forEach((dx, k) => { const tt = A('longer', 36) - 0.4 + k * 0.4;
+  WB.line(BX + dx, 690, BX + dx, 750, tt, 0.15, { w: 7 }); });
+[0, 1, 2, 3].forEach((k) => WB.path(`M${BX + XS[k] + 6} 676 Q ${BX + (XS[k] + XS[k + 1]) / 2} ${650 - k * 10} ${BX + XS[k + 1] - 6} 676`, A('delays') - 0.4 + k * 0.3, 0.3, { w: 4, color: mu }));
+WB.text('wait and retry', BX + 230, 780, A('retry,') - 0.2, { align: 'center', size: 44 });
+// 2. put the work in a queue
+const q0 = A('Put') - 0.2;
+H.queue(800, 680, 320, 80, 4, q0, { w: 6 });
+WB.fill(804, 684, 76, 72, A('queue?') - 0.2, 0.4, 'var(--tint)', { opacity: 0.45 });
+WB.arrow(1130, 720, 1190, 720, q0 + 0.6, 0.25, { w: 5, head: 16 });
+WB.text('queue the work', 980, 780, A('queue?') - 0.2, { align: 'center', size: 44 });
+// 3. tell the person to try again
+const r0 = A('tell') - 0.3;
+DRAW.person(1460, 850, r0, { s: 0.9, w: 6 });
+H.bubble(1540, 590, 280, 90, 1495, 700, r0 + 0.4, { w: 5 });
+WB.text('try again', 1680, 602, A('try') - 0.1, { align: 'center', size: 44 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(800, 500, 320, 110, A('policy'));   // policy?
+H_(100, 640, 500, 130, A('longer', 36));   // wait and retry with growing delays
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  ndl.setAttribute('transform', `rotate(${(120 * prog(t, lm + 0.9, 0.8, 'outBack')).toFixed(1)} 1790 470)`);
+}});
+</script></body></html>

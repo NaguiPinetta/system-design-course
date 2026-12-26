@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: pull is easy to run. The CDN (a dashed group of edge servers with empty shelves) is pointed at the
+// origin with one arrow, and it fills itself: copies fly in and land on every shelf.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu, B = SC.PP;
+DRAW.title('pull', 0.1, { size: 72, y: 50 });
+SC.srv(B.ox, B.oy, null, 0.2, { sw: B.ow, sh: B.oh, w: 7 });
+WB.text('origin', B.ox + B.ow / 2, B.oy + B.oh + 10, 0.5, { align: 'center', size: 46 });
+DRAW.docs(B.ox + 40, B.oy - 150, 70, 88, 3, 0.5, { w: 4 });
+const ea = A('easy') - 0.1;
+WB.text('easy', 1110, 46, ea, { size: 60 });
+DRAW.tick(1240, 70, ea + 0.4, { w: 8 });
+// the CDN: three edge servers with empty shelves
+const cd = A('CDN') - 0.6;
+const RY = [230, 440, 650], EX = 1060, EW = 170, EH = 110;
+SC.dashRect(980, 190, 820, 640, 0.6, 1.0, { w: 4, color: mu });
+WB.text('CDN', 1390, 122, 1.0, { align: 'center', size: 48 });
+RY.forEach((y, k) => { SC.srv(EX, y, null, 0.8 + k * 0.25, { sw: EW, sh: EH, w: 5 });
+  SC.dashRect(1290, y + 6, 420, EH - 12, 1.2 + k * 0.25, 0.5, { w: 3, color: mu }); });
+// point it at the origin
+const po = A('point') - 0.1;
+WB.arrow(970, 500, B.ox + B.ow + 30, 505, po, 0.6, { w: 8, head: 30, color: 'var(--accent)' });
+WB.text('your origin', 680, 420, A('origin,') - 0.1, { align: 'center', size: 46 });
+// it fills itself
+const fi = A('fills') - 0.3;
+const SLOTS = [];
+RY.forEach((y, k) => [0, 1, 2].forEach((j) => SLOTS.push([1320 + j * 130, y + 14, fi + (k * 3 + j) * 0.18])));
+const TOK = SLOTS.map(() => SC.token(WB.group(), 1.2));
+SLOTS.forEach(([x, y, t1]) => DRAW.doc(x, y, 64, 80, t1 + 0.8, { w: 4, lines: 2 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  TOK.forEach((g, k) => { const [x, y, t1] = SLOTS[k], p = prog(t, t1, 0.8, 'inOutQuad');
+    const [px, py] = SC.arcAt(B.ox + B.ow, B.oy + 40, x + 32, y + 40, -160, p); SC.place(g, px, py, p > 0 && p < 1 ? 1 : 0); });
+}});
+</script></body></html>

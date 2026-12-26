@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: a detail that matters. Left: a ticket pulled out of a queue ("taking"). Middle: a big "not equal".
+// Right: the ticket with a tick ("finishing").
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(106);
+const T = NARR.words('s06').duration, mu = SC.mu, ac = 'var(--accent)';
+SC.warn(960, 170, 1.1, 0.2, { w: 7 });
+WB.text('a detail', 960, 285, A('detail') - 0.1, { align: 'center', size: 44, color: mu });
+const mt = A('matters');
+WB.circle(960, 175, 95, mt - 0.1, 0.6, { w: 6, color: mu, amp: 3 });
+// taking
+const tk = A('Taking');
+SC.queueBox(tk - 0.9, { x: 140, y: 420, w: 460, h: 190, d: 0.6 });
+const TK = WB.group(), t1 = SC.ticket(TK), t2 = SC.ticket(TK), t3 = SC.ticket(TK), t4 = SC.ticket(TK);
+WB.arrow(560, 515, 760, 515, tk + 0.1, 0.35, { w: 5, head: 18 });
+WB.text('taking', 400, 640, tk + 0.1, { align: 'center', size: 56 });
+// not the same
+const nt = A('not');
+WB.line(910, 490, 1010, 490, nt - 0.2, 0.2, { w: 9, color: ac }); WB.line(910, 540, 1010, 540, nt - 0.05, 0.2, { w: 9, color: ac });
+WB.line(990, 450, 930, 580, nt + 0.15, 0.2, { w: 9, color: ac });
+// finishing
+const fn = A('finishing');
+WB.circle(1520, 515, 120, fn - 0.4, 0.6, { w: 6 });
+DRAW.tick(1640, 600, fn + 0.2, { w: 9 });
+WB.text('finishing', 1520, 660, fn - 0.1, { align: 'center', size: 56 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(120, 400, 520, 320, A('message', 8) - 0.1, { hold: 0.8, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.place(t3, 290, 515, prog(t, tk - 0.6, 0.3));
+  SC.place(t2, 410, 515, prog(t, tk - 0.5, 0.3));
+  const p = prog(t, tk + 0.1, 0.8, 'inOutCubic');
+  SC.place(t1, 530 + 290 * p, 515, prog(t, tk - 0.4, 0.3));
+  SC.place(t4, 1490, 525, prog(t, fn - 0.4, 0.4));
+}});
+</script></body></html>

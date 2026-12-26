@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (cut from s01): the dryer is the hold-up, so a second dryer, not a second everything. A dryer breaks:
+// the wet baskets wait, nothing lost. A pressing station slots in after drying; the washer is not touched.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(302);
+const T = NARR.words('s02').duration, mu = SC.mu, ac = 'var(--accent)', LD = L3.LD, F = SC.fader();
+// redraw the end of s01 in the first half second
+const r = 0.05, d = 0.3;
+WB.text('a laundry', 960, 36, r, { align: 'center', size: 68, dur: 0.3 });
+WB.line(820, 124, 1100, 124, r, 0.3, { w: 5, color: mu });
+const TAIL = F.group(), TB = F.group();
+L3.laundry({ w: r, b1: r + 0.1, dr: r, b2: r + 0.1, tb: r + 0.15 }, { d, tail: TB.g });
+WB.text('washer', LD.wx + LD.W / 2, 570, r, { align: 'center', size: 46, dur: 0.3 });
+WB.text('dryer', LD.dx + LD.W / 2, 570, r, { align: 'center', size: 46, dur: 0.3 });
+TB.text('folding table', LD.tx + LD.tw / 2, 584, r, { align: 'center', size: 46, dur: 0.3 });
+WB.text('basket', LD.b1, 512, r, { align: 'center', size: 40, color: mu, dur: 0.3 });
+WB.text('basket', LD.b2, 512, r, { align: 'center', size: 40, color: mu, dur: 0.3 });
+const BARS = F.group(0.7, 0, 0.5), U = 7, BY = 800;
+[[LD.wx + LD.W / 2, 40, '40 min'], [LD.dx + LD.W / 2, 60, 'an hour'], [LD.tx + LD.tw / 2, 10, '10 min']].forEach(([cx, m, s]) => {
+  WB.rect(cx - m * U / 2, BY, m * U, 46, r, 0.3, BARS.o({ w: 5 })); WB.fill(cx - m * U / 2 + 3, BY + 3, m * U - 6, 40, r, 0.3, 'var(--tint)', { opacity: 0.35, parent: BARS.g });
+  BARS.text(s, cx, BY - 70, r, { align: 'center', size: 46, dur: 0.3 }); });
+// the hold-up: baskets pile up in front of the dryer
+const ho = A('hold-up,'), PILE = F.group(A('second', 10) + 0.6, 0, 0.6).then(A('wet') - 0.3, 1, 0.5);
+L3.basket(LD.b1, 310, LD.bw, ho - 0.6, PILE.o());
+L3.basket(LD.b1, 210, LD.bw, ho - 0.2, PILE.o({ clothes: true }));
+WB.fill(LD.dx + 4, LD.y + 4, LD.W - 8, LD.H - 8, A('dryer') - 0.1, 0.6, 'var(--tint)', { opacity: 0.3 });
+WB.text('hold-up', LD.dx + LD.W / 2, 150, ho + 0.1, { align: 'center', size: 46 });
+// a second dryer, below the first
+const sd = A('second', 8), D2 = F.group();
+L3.dryer(720, 640, sd - 0.3, D2.o({ s: 1, heat: false }));
+WB.arrow(LD.b1 + 30, 512 + 56, 712, 720, sd + 0.6, 0.35, D2.o({ w: 5, head: 18 }));
+WB.arrow(928, 720, LD.b2 - 30, 512 + 56, sd + 0.8, 0.35, D2.o({ w: 5, head: 18 }));
+D2.text('a second dryer', 1160, 690, sd + 0.2, { size: 46 });
+// not a second everything: a ghost washer, crossed out
+const ev = A('everything.'), GH = F.group(A('When', 6) - 0.4, 0, 0.6);
+L3.washer(150, 645, A('Not') - 0.2, GH.o({ s: 0.95, w: 5, color: mu }));
+DRAW.cross(245, 755, 80, ev, { parent: GH.g, w: 9 });
+// a dryer breaks: crack across the first dryer's door; the wet baskets wait (drops), nothing lost
+const br = A('breaks,');
+WB.poly([[LD.dx + 70, LD.y + 120], [LD.dx + 120, LD.y + 170], [LD.dx + 100, LD.y + 200], [LD.dx + 160, LD.y + 250]], br - 0.15, 0.35, { w: 9, color: ac, amp: 1 });
+DRAW.cross(LD.dx + LD.W / 2, LD.y + 175, 50, br + 0.3, { w: 9, color: ac });
+const wt = A('wet');
+[0, 1, 2, 3].forEach((k) => WB.line(LD.b1 - 45 + k * 30, 380 + (k % 2) * 14, LD.b1 - 45 + k * 30, 400 + (k % 2) * 14, wt + 0.3 + k * 0.1, 0.12, PILE.o({ w: 4, color: mu })));
+WB.text('wait', LD.b1, 112, A('wait.') - 0.1, { align: 'center', size: 46 });
+const nl = A('Nothing');
+DRAW.tick(130, 690, nl, { w: 7 });
+WB.text('nothing lost', 190, 660, nl + 0.2, { size: 46 });
+// a pressing station slots in after drying: the table slides right
+const ps = A('pressing'), SL = 262;
+L3.press(LD.tx, 420, 220, ps + 0.1);
+WB.text('pressing', LD.tx + 110, 584, ps + 0.5, { align: 'center', size: 46 });
+// without touching the washers
+const wo = A('without');
+DRAW.tick(LD.wx + LD.W / 2 + 110, 180, A('washers.') - 0.1, { w: 8 });
+WB.text('untouched', LD.wx + LD.W / 2, 150, A('washers.') + 0.4, { align: 'center', size: 42, color: mu });
+MARK.T = T; const MK = WB.group();
+// freeze fixes
+MARK.hl(110, 230, 350, 510, A('washed') - 0.05, { hold: 0.7, opacity: 0.45, parent: MK });
+MARK.hl(1200, 280, 420, 380, A('shirts') - 0.1, { hold: 0.7, opacity: 0.45, parent: MK });
+MARK.hl(LD.wx - 20, LD.y - 20, LD.W + 40, LD.H + 60, wo - 0.1, { hold: 0.7, opacity: 0.3, parent: MK });
+MARK.hl(LD.tx - 30, 340, 300, 300, A('washers.') + 1.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const dx = SL * prog(t, A('slots') - 0.9, 0.9, 'inOutCubic');
+  SC.shift(TB, dx, 0);
+} });
+</script></body></html>

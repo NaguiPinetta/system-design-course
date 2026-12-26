@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the monitor alarms only for a few things (a nurse comes now); one that beeps for everything is ignored.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration; MARK.T = T; const mu = S.mu;
+// left: one alarm, a nurse comes now
+S.monitor(150, 330, 380, 230, A('monitor') - 0.3, { beats: 2, stand: 45 });
+S.bell(340, 200, 1, A('alarm') - 0.3, { color: 'var(--accent)', w: 7, ring: true });
+WB.text('a few things', 340, 660, A('few') - 0.1, { align: 'center', size: 44, color: mu });
+DRAW.person(780, 580, A('nurse') - 0.2, { s: 0.9 });
+WB.text('nurse', 780, 600, A('nurse') + 0.2, { align: 'center', size: 42 });
+WB.arrow(720, 450, 570, 450, A('come') - 0.1, 0.4, { w: 6, head: 22 });
+WB.text('now!', 650, 360, A('now.') - 0.1, { align: 'center', size: 56 });
+// divider
+S.dashLine(960, 120, 960, 820, A('If') - 0.3, 0.6, { w: 4, color: mu });
+// right: it beeps for everything
+S.monitor(1150, 330, 380, 230, A('If') - 0.1, { beats: 2, stand: 45 });
+const B = [[1170, 200], [1340, 170], [1510, 200], [1080, 300], [1600, 300], [1090, 480], [1600, 470]];
+const bp = A('beeped');
+B.forEach(([x, y], k) => S.bell(x, y, 0.55, bp - 0.2 + k * 0.22, { w: 5, ring: k % 2 === 0 }));
+WB.text('everything', 1340, 660, A('everything,') - 0.1, { align: 'center', size: 44, color: mu });
+const ns = A('nurses');
+DRAW.person(1730, 600, ns - 0.2, { s: 0.75 }); DRAW.person(1830, 600, ns + 0.1, { s: 0.75 });
+const zz = S.zzz(1730, 400, A('ignore') - 0.2);
+WB.text('ignored', 1780, 640, A('ignore') + 0.2, { align: 'center', size: 50, cls: 'accent' });
+const MK = WB.group();
+MARK.hl(140, 320, 400, 290, A('only') - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(240, 110, 200, 180, A('alarm') + 0.2, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(180, 650, 320, 70, A('things,'), { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1660, 400, 230, 280, A('nurses') + 0.2, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(1660, 630, 230, 80, A('ignore') + 0.6, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(560, 340, 340, 140, A('come') + 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1060, 130, 600, 420, A('everything,') + 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

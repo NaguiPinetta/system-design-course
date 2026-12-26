@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu; MARK.T = T;
+// Scene s05: weighted round robin. A big copy (twice the capacity) and a small one; the big one gets two requests
+// for every one the small one gets.
+const hi = SC.ruleStrip(1, 0.3);
+WB.text('weighted round robin', 80, 50, 0.4, { size: 64 });
+const copies = [{ x: 1220, y: 190, w: 320, h: 210 }, { x: 1266, y: 560, w: 226, h: 148 }];
+const bd = SC.board({ lb: 0.6, copies: [A('bigger') - 0.3, 1.2] }, { copies });
+const R = [];
+for (let t = A('same') - 0.2, k = 0; t < T - 0.7; t += 0.6, k++) R.push({ t, cost: k % 3 === 2 ? 0.9 : 0.5, copy: k % 3 === 2 ? 1 : 0 });
+const F = SC.flow(bd, R, 'fixed', { gap: 40 });
+WB.text('×2', 1250, 204, A('twice') - 0.1, { size: 56, color: 'var(--accent)', dur: 0.25 });
+WB.text('capacity', 1380, 410, A('capacity') - 0.1, { align: 'center', size: 40, color: mu });
+// more turns: a tally per copy
+const NS = 'http://www.w3.org/2000/svg', tu = A('turns'), TL = WB.group();
+const tallies = copies.map((c, i) => [...Array(i ? 6 : 12)].map((_, j) => {
+  const el = document.createElementNS(NS, 'path'); const x = c.x + c.w + 40 + j * 20, y = c.y + c.h / 2;
+  el.setAttribute('d', `M${x} ${y - 26} L${x + 3} ${y + 26}`); el.setAttribute('stroke', 'var(--ink)'); el.setAttribute('stroke-width', 6);
+  el.setAttribute('stroke-linecap', 'round'); el.style.opacity = 0; TL.appendChild(el); return el; }));
+WB.text('turns', 1700, 410, tu - 0.1, { align: 'center', size: 44, color: mu });
+// two for every one
+const two = A('two'), one = A('one', 25);
+WB.text('2', 150, 640, two - 0.1, { size: 96, dur: 0.15 });
+WB.text(':', 220, 640, A('every') - 0.1, { size: 96, dur: 0.1 });
+WB.text('1', 270, 640, one - 0.1, { size: 96, dur: 0.15 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.marksRender(t, T); F.render(t);
+  tallies.forEach((row, i) => { const n = F.sent(i, t); row.forEach((el, j) => (el.style.opacity = t > tu - 0.2 && j < n ? 1 : 0)); });
+  bd.glows.forEach((g, i) => (g.style.opacity = 0.35 * Math.max(F.busy(i, t), i === 0 ? MG.life(t, A('bigger') - 0.1, A('If') - 0.1) : 0)));
+  hi.style.opacity = 0.35 * prog(t, A('Weighted') - 0.2, 0.5);
+}});
+
+</script></body></html>

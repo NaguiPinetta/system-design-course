@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: every answer moves a cost. Three rows, each an answer's card (s06) with an arrow to where its cost
+// lands; a coin travels along each arrow as it is named: refusing -> the producer, slowing -> upstream, adding
+// workers -> the bill and the shared limit (a gauge). Then a selection box moves between rows: the design decision.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu;
+DRAW.title('every answer moves a cost', 0.3, { size: 64, y: 40, cps: 30 });
+const RY = [210, 390, 570], CX0 = 300, AX0 = 560, AX1 = 1000;
+const rf = A('Refusing'), sl = A('Slowing'), ad = A('Adding');
+const K = [['refuse', rf], ['slow', sl], ['workers', ad]];
+K.forEach(([k, t0], i) => { SC.card(k, CX0 - 120, RY[i], 240, 150, (i === 0 ? 0.8 : t0 - 0.6), { w: 5 });
+  WB.arrow(AX0, RY[i] + 75, AX1, RY[i] + 75, t0 - 0.1, 0.5, { w: 6, head: 22 }); });
+// destinations
+DRAW.docs(1080, RY[0] + 20, 80, 100, 3, A('producer.') - 0.4, { w: 5 });
+WB.text('producer', 1240, RY[0] + 44, A('producer.') - 0.1, { size: 48 });
+WB.arrow(1200, RY[1] + 75, 1080, RY[1] + 75, A('upstream.') - 0.4, 0.3, { w: 7, head: 22 });
+WB.text('upstream', 1240, RY[1] + 44, A('upstream.') - 0.1, { size: 48 });
+const bl = A('bill,'), li = A('limits.');
+SC.coin(1120, RY[2] + 75, 44, bl - 0.4, { w: 6 });
+WB.text('the bill', 1190, RY[2] + 44, bl - 0.1, { size: 48 });
+const N = DRAW.gauge(1430, RY[2] + 110, 60, li - 0.8, { w: 6 });
+WB.text('shared limits', 1520, RY[2] + 44, li - 0.3, { size: 48 });
+// the cost travels
+const coins = [0, 1, 2].map(() => { const g = WB.group(); return g; });
+const mk = coins.map((g) => { const c = SC.dot(g, 22, 'var(--accent)'); return c; });
+WB.text('cost', AX0 - 10, RY[0] - 40, rf - 0.3, { size: 40, color: mu });
+// the design decision: pick one row
+const pk = A('Picking'), dd = A('design');
+const SEL = WB.group();
+WB.rect(150, -8, 1690, 166, pk - 0.1, 0.6, { w: 6, parent: SEL, color: 'var(--accent)' });
+WB.text('the design decision', 960, 770, dd - 0.2, { align: 'center', size: 60 });
+WB.line(700, 850, 1220, 850, dd + 0.6, 0.5, { w: 6, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  [rf, sl, ad].forEach((t0, i) => { const p = prog(t, t0, 1.2, 'inOutCubic');
+    mk[i].setAttribute('cx', AX0 - 30 + (AX1 - AX0 + 40) * p); mk[i].setAttribute('cy', RY[i] + 40);
+    mk[i].style.opacity = t > t0 - 0.2 ? 1 - prog(t, t0 + 1.2, 0.3) : 0; });
+  N.setAttribute('transform', `rotate(${(140 * prog(t, li - 0.2, 0.8)).toFixed(1)} 1430 ${RY[2] + 110})`);
+  const row = keys(t, [[0, 0], [pk + 0.6, 0], [pk + 1.4, 1], [pk + 2.2, 1], [pk + 3.0, 2], [pk + 3.8, 2], [pk + 4.6, 1], [T, 1]]);
+  SEL.setAttribute('transform', `translate(0 ${(RY[0] + row * 180).toFixed(1)})`);
+}});
+</script></body></html>

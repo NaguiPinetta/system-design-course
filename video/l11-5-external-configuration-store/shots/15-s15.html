@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s15: top-k is safe to change live: it affects the next question, and you can undo it in a minute.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(1515);
+const T = NARR.words('s15').duration, mu = 'var(--muted)';
+// the top-k card and its gauge (low)
+SC.svc(130, 200, 400, 120, 'top-k', 0.2, { size: 50 });
+const g = SC.risk(330, 580, 130, 0.5, { w: 6 });
+const sf = A('safe');
+WB.text('safe to change live', 960, 30, sf - 0.2, { align: 'center', size: 64, cps: 22 });
+DRAW.tick(560, 480, A('live.') - 0.1, { w: 9 });
+WB.fill(200, 440, 130, 140, A('live.') + 0.1, 0.4, 'var(--tint)', { opacity: 0.3 });
+// it affects the next question
+const nq = A('next');
+WB.arrow(545, 260, 800, 320, A('affects') - 0.1, 0.4, { w: 6, head: 20 });
+SC.bubble(820, 240, 240, 150, A('affects') + 0.2, { w: 6 });
+WB.text('?', 940, 262, A('next') - 0.1, { align: 'center', size: 80, dur: 0.2 });
+WB.text('next question', 940, 450, nq + 0.1, { align: 'center', size: 46 });
+// you can undo it in a minute
+const un = A('undo');
+SC.undo(1470, 320, 74, un - 0.2, { w: 8, head: 24 });
+WB.text('undo', 1470, 420, un + 0.2, { align: 'center', size: 46 });
+const mi = A('minute.');
+WB.circle(1470, 650, 90, A('in', 14) - 0.3, 0.4, { w: 6 });
+const hand = WB.group(); WB.line(1470, 650, 1470, 584, mi - 0.2, 0.2, { w: 6, parent: hand }); WB.circle(1470, 650, 8, mi - 0.1, 0.1, { w: 6 });
+WB.text('a minute', 1660, 625, mi + 0.1, { size: 46 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1340, 230, 480, 580, mi + 0.9, { hold: 0.4, opacity: 0.18, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); SC.lvl(g, 330, 580, 0.1);
+  hand.setAttribute('transform', `rotate(${(360 * prog(t, mi + 0.3, 1.4, 'inOutCubic')).toFixed(1)} 1470 650)`); } });
+</script></body></html>

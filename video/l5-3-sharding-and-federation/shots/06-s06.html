@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: federation. Three databases (documents, job history, users & permissions). A burst of job-history
+// writes no longer slows the permission check. The cost: a question needing two databases asks both and combines
+// the answers, and one transaction can't cover both.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, F = SC.fader();
+const hd = WB.text('federation', 960, 50, 0.2, { align: 'center', size: 64, cps: 18 });
+// a gentle step: a low stair beside the heading
+WB.poly([[1180, 110], [1240, 110], [1240, 84], [1300, 84], [1300, 58], [1360, 58]], A('gentler') - 0.2, 0.6, { w: 6, amp: 0.6 });
+// three databases, one per kind of data
+const X = [400, 960, 1520], Y = 220, W = 240, H = 150;
+const lvJ = SC.level(X[1], Y, null, { dw: W, dh: H, opacity: 0.4 });
+X.forEach((x, k) => DRAW.db(x, Y, W, H, A('Each') - 0.1 + k * 0.45, { w: 7 }));
+const L = [['documents', A('Documents')], ['job history', A('job')], ['users & permissions', A('users')]];
+L.forEach(([s, t], k) => WB.text(s, X[k], 430, t - 0.2, { align: 'center', size: 42 }));
+SC.doc(372, 262, A('Documents') + 0.1, { dw: 56, dh: 70 });
+[0, 1, 2].forEach((k) => WB.line(920, 268 + k * 24, 1000, 268 + k * 24, A('history') + k * 0.12, 0.15, { w: 5, color: mu }));
+SC.key(1480, 300, 0.7, A('permissions') - 0.1, { w: 5 });
+// a burst of job-history writes; the permission check is not slowed
+const B = F.group(A('cost:') - 0.3, 0, 0.6);
+const bu = A('burst');
+B.text('writes', 1100, 126, A('writes') - 0.3, { size: 38, color: mu });
+const wd = [...Array(7)].map(() => SC.dot(B.g, 10));
+SC.person(1700, 860, A('no') - 0.3, { s: 0.75, parent: B.g });
+SC.key(1640, 620, 0.55, A('permission') - 0.3, B.o({ w: 5 }));
+WB.arrow(1660, 590, 1580, 500, A('permission') - 0.1, 0.3, B.o({ w: 5, head: 16 }));
+B.text('check', 1780, 600, A('check.') - 0.3, { size: 40 });
+SC.tick(1560, 640, A('check.') + 0.3, B.o({ w: 8, s: 1.1 }));
+// the cost: a question needing two databases asks both and combines the answers
+const q = A('question');
+SC.person(680, 860, q - 0.2, { s: 0.75 });
+WB.circle(860, 720, 40, q, 0.4, { w: 5 }); WB.text('?', 860, 682, q + 0.3, { align: 'center', size: 56, dur: 0.15 });
+const ab = A('ask');
+WB.arrow(650, 690, 440, 500, ab - 0.2, 0.4, { w: 5, head: 18 });
+WB.arrow(710, 690, 920, 500, A('both') - 0.2, 0.4, { w: 5, head: 18 });
+const cb = A('combine');
+const ans = [0, 1].map(() => SC.dot(null, 12, 'var(--muted)'));
+DRAW.doc(530, 720, 62, 78, cb + 0.6, { w: 5 });
+WB.text('combined', 470, 810, cb + 0.7, { align: 'center', size: 38, color: mu });
+// one transaction can't cover both
+const tr = A('transaction');
+SC.dashRect(240, 170, 880, 330, A('one', 53) - 0.1, 0.9, { w: 4, color: mu });
+const tl = WB.text('one transaction', 420, 96, tr - 0.1, { align: 'center', size: 42 });
+DRAW.cross(1120, 170, 34, A('cover') - 0.1, { w: 9, color: 'var(--accent)' });
+MARK.T = T;
+MARK.hl(560, 30, 800, 110, A('Federation'), { hold: 1.0, opacity: 0.45 });
+MARK.hl(1120, 40, 300, 120, A('gentler') + 0.2, { hold: 0.9, opacity: 0.45 });
+MARK.hl(X[2] - 130, 180, 260, 240, A('third.') - 0.1, { hold: 1.0, opacity: 0.3 });
+MARK.hl(246, 176, 868, 318, A('anymore.') - 0.1, { hold: 1.0, opacity: 0.2 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // the burst: writes pour into job history, which fills up
+  wd.forEach((d, i) => { const p = ((t - bu) / 0.8 + i / 7) % 1;
+    d.setAttribute('cx', 930 + (i % 3) * 30); d.setAttribute('cy', 150 + 80 * p); d.style.opacity = t > bu - 0.2 && t < A('cost:') - 0.3 ? 1 : 0; });
+  SC.lvl(lvJ, 0.15 + 0.7 * prog(t, bu, 3.0));
+  lvJ.style.opacity = 0.4 * prog(t, A('job'), 0.4) * (1 - 0.5 * prog(t, A('cost:'), 0.6));
+  // the two answers come back down to the person
+  ans.forEach((d, i) => { const p = prog(t, cb - 0.1 + i * 0.2, 0.7, 'inOutCubic'), x0 = [440, 920][i], x1 = 590;
+    d.setAttribute('cx', x0 + (x1 - x0) * p); d.setAttribute('cy', 500 + (740 - 500) * p); d.style.opacity = p > 0 && p < 1 ? 1 : 0; });
+}});
+</script></body></html>

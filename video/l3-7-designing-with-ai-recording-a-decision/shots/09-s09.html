@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = S.mu, F = S.fader();
+// Scene s09 (cut from s08): flaw two: the trade-off says "slightly" stale during "rare" outages: losses you
+// can't check. Said plainly: readers on the cut-off side miss every change made during the outage, as long as it lasts.
+const rec = S.recFrame(F, [1], [0]);
+S.rowTint(rec, 1, A('Second,') - 0.1);
+const row = rec.R[1];
+S.underWord(rec.R[1].G.els[0], 'trade-off', A('trade-off') - 0.1, row.G.o({ w: 5 }));
+S.ringWord(row.el, '“slightly”', A('“slightly”') - 0.2, row.C.o({ w: 6 }));
+S.ringWord(row.el, '“rare”', A('“rare”') - 0.2, row.C.o({ w: 6 }));
+// slightly? rare? no scale to measure them on
+const L1 = F.group(A('Say') - 0.3);
+const ruler = (y, t0) => { WB.line(130, y, 600, y, t0, 0.5, L1.o({ w: 6 })); WB.line(130, y - 22, 130, y + 22, t0 + 0.4, 0.12, L1.o({ w: 6 })); WB.line(600, y - 22, 600, y + 22, t0 + 0.45, 0.12, L1.o({ w: 6 })); };
+const s1 = A('Slightly', 10) - 0.1;
+L1.text('slightly ?', 365, 170, s1, { align: 'center', size: 60 }); ruler(290, s1 + 0.4);
+const r1 = A('rare', 13) - 0.1;
+L1.text('rare ?', 365, 360, r1, { align: 'center', size: 60 }); ruler(480, r1 + 0.4);
+const ck = A('losses') - 0.2;
+WB.rect(700, 250, 110, 110, ck, 0.4, L1.o({ w: 6 }));
+L1.text('?', 755, 260, ck + 0.4, { align: 'center', size: 80, dur: 0.15 });
+DRAW.cross(755, 305, 70, A('check.') - 0.1, L1.o({ w: 8 }));
+L1.text("can't check", 755, 400, A('check.') + 0.2, { align: 'center', size: 42 });
+// said plainly: the cut-off side misses every change
+const L2 = F.group(T - 0.8);
+const pl = A('Say') + 0.1;
+WB.rect(110, 160, 330, 320, pl, 0.5, L2.o({ w: 6 })); L2.text('zone', 275, 176, pl + 0.3, { align: 'center', size: 40, color: mu });
+DRAW.db(275, 300, 130, 70, pl + 0.3, { parent: L2.g, w: 5 });
+WB.rect(560, 160, 330, 320, pl + 0.4, 0.5, L2.o({ w: 6 })); L2.text('zone', 725, 176, pl + 0.7, { align: 'center', size: 40, color: mu });
+DRAW.db(725, 300, 130, 70, pl + 0.7, { parent: L2.g, w: 5 });
+WB.line(345, 340, 655, 340, pl + 0.9, 0.4, L2.o({ w: 6 }));
+S.bolt(500, 340, 1, A('plainly.') + 0.1, L2.o({ w: 8, color: 'var(--accent)' }));
+const rd = A('Readers') - 0.2;
+S.mini(670, 690, 1.3, rd, L2.o({ w: 6 })); S.mini(780, 690, 1.3, rd + 0.2, L2.o({ w: 6 }));
+WB.arrow(725, 400, 725, 520, rd + 0.4, 0.3, L2.o({ w: 5, head: 16 }));
+L2.tint(564, 164, 322, 312, A('cut-off') - 0.1, 0.22, 0.6);
+const ms = A('miss') - 0.1;
+L2.text('?', 840, 520, ms, { size: 64, dur: 0.12 }); L2.text('?', 610, 520, ms + 0.2, { size: 64, dur: 0.12 });
+const ec = A('every') - 0.2;
+[150, 245, 340].forEach((x, k) => { DRAW.doc(x - 30, 600, 64, 80, ec + k * 0.35, { parent: L2.g, w: 4, lines: 2 }); WB.arrow(x, 590, x + (275 - x) * 0.4, 500, ec + k * 0.35 + 0.3, 0.25, L2.o({ w: 4, head: 14 })); });
+// for as long as it lasts: the outage bar keeps growing
+const ou = A('during', 20) - 0.1;
+L2.text('outage', 120, 724, ou, { size: 40 });
+WB.line(130, 810, 130, 850, ou + 0.2, 0.12, L2.o({ w: 6 }));
+WB.line(130, 830, 900, 830, ou + 0.3, T - 1.2 - ou, L2.o({ w: 7, ease: 'linear' }));
+L2.text('as long as it lasts', 640, 724, A('long') - 0.1, { align: 'center', size: 40, color: mu });
+// fix the row
+const fx = A('Say') + 0.2;
+S.strike(row.el, fx, row.C.o({ w: 6 }));
+row.C.then(fx + 0.5, 0, 0.5);
+const N = F.group();
+N.text(S.FIX[1], S.RC.lx, row.ty, A('cut-off') - 0.1, { size: 42, cps: 15 });
+rec.flags[1].then(A('long') - 0.2, 0, 0.4);
+S.okMark(rec, 1, A('long') + 0.3, N);
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-32 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(1020, 480, 780, 375, A('trade-off') + 0.3, { hold: 1.4, opacity: 0.18, parent: MK });   // the rest of the record under the trade-off
+H_(1020, 190, 780, 260, A('out'), { hold: 1.4, opacity: 0.25, parent: MK });   // options at the top of the record
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

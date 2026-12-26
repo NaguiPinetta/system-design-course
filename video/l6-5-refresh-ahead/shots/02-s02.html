@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (continues s01): the holiday policy card is read again and again; it runs out on the hour, the next
+// person waits (hourglass) while the librarian walks to the shelves and back; then everyone gets the card again.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(102);
+const T = NARR.words('s02').duration, mu = SC.mu, L = SC.LB;
+const F = SC.fader();
+// redraw the end of s01 fast
+const B = SC.libBoard(F, { desk: 0, lib: 0.05, shelves: 0.1, clock: 0.15 });
+L.q.forEach((x, k) => SC.person(x, L.qy, 0.2 + k * 0.08));
+const [cx, cy, cw, ch] = L.card;
+SC.card(cx + 44, cy - 40, cw, ch, 0.25, { opaque: true, lines: 0, w: 5 });
+SC.card(cx + 22, cy - 20, cw, ch, 0.3, { opaque: true, lines: 0, w: 5 });
+const C = SC.libBoard(F, { card: 0.35 });
+// the holiday policy card
+WB.text('holiday policy', cx + cw / 2 + 22, cy - 112, A('holiday') - 0.1, { align: 'center', size: 46 });
+// reads: a card copy flies to the front of the queue, again and again
+const qx = L.q[0], front = [cx + 40, cy + 60, qx + 30, 560, -120];
+const toks = [0, 1].map(() => SC.cardTok(null, 1));
+const r1 = A('read') - 0.1, r1end = A('Every', 10) + 0.4, r2 = A('everyone') - 0.2, PER = 1.2;
+// every hour: the bar runs out on "expires"
+const ex = A('expires,'), hr0 = A('Every', 10) - 0.2;
+WB.text('every hour', L.cx + L.cr + 30, L.cy - 30, hr0, { size: 46 });
+const X = F.group(A('Then') + 0.2);
+DRAW.cross(cx + cw / 2, cy + ch / 2, 50, ex, { parent: X.g, color: 'var(--accent)' });
+// the next person waits
+const wt = A('waits');
+const sand = SC.hourglass(qx, 520, 46, wt - 0.3, { w: 5, parent: X.g });
+// the walk to the shelves and back with a fresh copy
+const wk = A('walk') - 0.2, at = A('shelves.') + 0.1, bk = A('Then') - 0.1;
+WB.poly([[1340, 840], [1420, 840]], wk, 0.01, { w: 1, color: 'var(--ground)' });   // keeps the stroke list stable
+const fresh = SC.cardTok(null, 1.2);
+// everyone after them: ticks over the queue
+L.q.forEach((x, k) => DRAW.tick(x - 18, 595, A('gets') - 0.2 + k * 0.45, { w: 6 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(cx - 10, cy - 130, cw + 80, ch + 150, A('holiday') - 0.15, { hold: 1.0, parent: MK });
+MARK.hl(qx - 110, 440, 220, 390, A('next') - 0.1, { hold: 1.2, parent: MK });
+MARK.hl(60, 600, 500, 230, A('all') - 0.1, { hold: 0.7, parent: MK });          // read all day: the queue
+MARK.hl(880, 90, 440, 170, A('hour,') - 0.1, { hold: 0.7, parent: MK });        // every hour: the clock
+MARK.hl(60, 600, 500, 230, A('after') - 0.1, { hold: 0.6, parent: MK });        // everyone after them
+MARK.hl(cx - 10, cy - 50, cw + 80, ch + 70, A('again.') - 0.1, { hold: 0.6, parent: MK });   // the card again
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  B.hand(t / 3.5);
+  // life bar: high, running down to empty on "expires"; full again when she is back
+  let f = 0.75 - 0.75 * prog(t, 0.5, ex - 0.5, 'linear');
+  if (t > bk) f = 1 - 0.15 * prog(t, bk, T - bk, 'linear') ;
+  C.bar(f, f < 0.2 ? 0.75 : 0.5);
+  // the reads
+  toks.forEach((g, k) => { let on = false, p = 0;
+    for (const [a, b] of [[r1, r1end], [r2, T - 0.6]]) { const s = a + k * PER / 2; if (t > s && t < b) { on = true; p = ((t - s) / PER) % 1; } }
+    if (t > ex - 0.4 && t < bk) on = false;
+    const [x, y] = SC.arcAt(...front, p); SC.place(g, x, y, on ? Math.min(1, p * 5, (1 - p) * 5) : 0); });
+  // the walk: out to the shelves (down to the floor), then back
+  const go = prog(t, wk, at - wk, 'inOutCubic') - prog(t, at + 0.3, bk - at - 0.3, 'inOutCubic');
+  SC.shift(B.libG, 330 * go, 150 * go);
+  const held = t > at && t < bk + 0.2;
+  SC.place(fresh, L.lx + 330 * go + 50, 640 + 150 * go - 20, held ? 1 : 0);
+  sand(t, prog(t, wt - 0.2, bk - wt + 0.2, 'linear'));
+}});
+</script></body></html>

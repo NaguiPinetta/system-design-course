@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: a lift with its call button. One press, the lift comes (the floor light walks to us). Five more
+// presses (tally), the lift still comes once: the doors open, and the count of lifts stays at one mark.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu;
+// ---- the lift: frame, two doors (groups that slide open), the floor display above
+const LX = 330, LY = 300, LW = 480, LH = 560;
+WB.rect(LX - 20, LY - 20, LW + 40, LH + 20, 0.15, 0.6, { w: 7 });
+const DL = WB.group(), DR = WB.group(), DOORS = WB.group(); DOORS.appendChild(DL); DOORS.appendChild(DR); SC.clip(DOORS, LX - 6, LY - 6, LW + 12, LH + 12);
+WB.rect(LX, LY, LW / 2, LH, 0.5, 0.45, { w: 6, parent: DL }); WB.rect(LX + LW / 2, LY, LW / 2, LH, 0.6, 0.45, { w: 6, parent: DR });
+WB.line(LX + LW / 2 - 30, LY + LH / 2 - 30, LX + LW / 2 - 30, LY + LH / 2 + 30, 0.9, 0.15, { w: 5, parent: DL, color: mu });
+WB.line(LX + LW / 2 + 30, LY + LH / 2 - 30, LX + LW / 2 + 30, LY + LH / 2 + 30, 0.95, 0.15, { w: 5, parent: DR, color: mu });
+// inside the car, seen when the doors open
+const IN = WB.group(); IN.style.opacity = 0;
+WB.fill(LX + 4, LY + 4, LW - 8, LH - 8, 0, 0.01, 'var(--tint)', { opacity: 0.25, parent: IN });
+// floor display: five lights, the lit one walks to our floor
+const DX = LX + 60, DY = 190, DW = LW - 120;
+WB.rect(DX, DY, DW, 70, 0.7, 0.4, { w: 5 });
+const lamps = [0, 1, 2, 3, 4].map((k) => { const cx = DX + 40 + k * (DW - 80) / 4;
+  WB.circle(cx, DY + 35, 13, 0.9 + k * 0.06, 0.15, { w: 4, color: mu }); return cx; });
+const lit = SC.dot(null, 12, 'var(--accent)');
+// ---- the call button on the wall
+const BX = 1010, BY = 580;
+WB.rect(BX - 70, BY - 110, 140, 220, A('call') - 0.1, 0.4, { w: 6 });
+const BF = SC.button(BX, BY, 46, A('button') - 0.2, { w: 6 });
+WB.poly([[BX - 18, BY + 10], [BX, BY - 14], [BX + 18, BY + 10]], A('button') + 0.1, 0.2, { w: 6, amp: 0.3 });
+const ripple = WB.group();
+const rip = SC.mk('circle', { cx: BX, cy: BY, r: 46, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 4 }, ripple); rip.style.opacity = 0;
+WB.text('idempotent', 960, 60, A('idempotent') - 0.2, { align: 'center', size: 72, cps: 20 });
+// ---- the counts: presses and lifts
+const CX = 1300;
+WB.text('presses', CX, 270, A('Press', 0) - 0.3, { size: 56 });
+const p1 = A('once,', 0);
+const P5 = [0, 1, 2, 3, 4].map((k) => A('five') + k * 0.42);
+const presses = [p1, ...P5];
+SC.tally(CX + 40, 370, 100, presses, { w: 6 });
+WB.text('lifts', CX, 530, A('comes.', 0) - 0.2, { size: 56 });
+const liftMark = A('comes.', 0) + 0.9;
+WB.line(CX + 40, 660, CX + 40, 760, liftMark, 0.2, { w: 6 });
+const ON = A('once', 20);
+WB.circle(CX + 40, 710, 60, ON - 0.25, 0.5, { w: 6, color: 'var(--accent)', ry: 76 });
+WB.text('once', CX + 140, 668, ON - 0.05, { size: 64, cls: 'accent' });
+// impatient: small hurry marks next to the button while it is mashed
+const IM = A('impatiently,');
+[[-1, -1], [1, -1], [1, 1]].forEach(([sx, sy], k) => WB.line(BX + sx * 80, BY + sy * 60, BX + sx * 108, BY + sy * 84, IM - 0.2 + k * 0.1, 0.15, { w: 5, color: mu }));
+DRAW.person(LX + LW / 2, LY + LH - 20, A('once', 20) + 0.5, { s: 1.4, w: 7 });
+// motion marks: the lift lights at "lift comes" and the tally while counting
+MARK.T = T;
+// hold fixes (real voice): short tints on what the voice names; MK is the last group so tints sit on top
+const MK = WB.group(); const H = (x, y, w, h, t) => MARK.hl(x, y, w, h, t, { hold: 0.6, parent: MK });
+H(1280, 240, 360, 340, A('once,', 0) + 0.05);   // presses: the first press
+H(1280, 500, 400, 300, A('comes.', 0) + 0.1);   // lifts: the lift comes
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const f = SC.flash(t, presses, 0.4); BF.style.opacity = 0.55 * f;
+  const rp = presses.map((tk) => (t >= tk && t < tk + 0.5 ? (t - tk) / 0.5 : -1)).filter((v) => v >= 0);
+  if (rp.length) { const q = rp[rp.length - 1]; rip.setAttribute('r', 46 + q * 50); rip.style.opacity = 0.6 * (1 - q); } else rip.style.opacity = 0;
+  // the lit floor lamp walks from the far floor to ours (the last lamp) after the first press
+  const walk = prog(t, A('the', 0) - 0.1, 4.5, 'inOutSine'), idx = walk * 4;
+  if (t < p1) lit.style.opacity = 0; else { lit.setAttribute('cx', lamps[0] + (lamps[4] - lamps[0]) * walk); lit.setAttribute('cy', DY + 35); lit.style.opacity = 1; }
+  // doors open on "still comes once"
+  const op = prog(t, A('still') - 0.1, 0.9, 'inOutCubic');
+  DL.setAttribute('transform', `translate(${(-op * (LW / 2 - 24)).toFixed(1)} 0)`);
+  DR.setAttribute('transform', `translate(${(op * (LW / 2 - 24)).toFixed(1)} 0)`);
+  IN.style.opacity = op;
+}});
+</script></body></html>

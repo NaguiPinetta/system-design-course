@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s13: example one. Question path and bulk re-index both use the model provider and read the index through one
+// pool. Without a wall a Monday re-index fills the pool and questions queue behind ten thousand chunks; with
+// separate pools (a wall between the rows) the re-index just takes longer. Lesson 10.1: fewer embedding workers
+// than the limit so questions keep a share; the bulkhead (wall + lock) enforces that share.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(1313);
+const T = NARR.words('s13').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+const clr = A('In') - 0.5;
+const G = F.group(clr, 0, 0.6);
+// question path vs bulk re-index
+DRAW.person(170, 340, 0.3, G.o({ s: 0.8, w: 6 }));
+G.text('questions', 170, 350, A('question') - 0.1, { align: 'center', size: 42 });
+const bi = A('bulk');
+DRAW.docs(100, 560, 90, 110, 3, bi - 0.3, G.o({ w: 5 }));
+G.text('re-index', 170, 700, A('re-index.') - 0.1, { align: 'center', size: 42 });
+// both use the model provider, both read the index (through one pool)
+const bo = A('Both');
+const C = SC.pool(640, 330, 4, 2, 100, 100, bo - 0.4, G.o({ w: 8 }));
+WB.arrow(260, 260, 628, 370, bo - 0.1, 0.4, G.o({ w: 5, head: 18 }));
+WB.arrow(260, 600, 628, 490, bo + 0.1, 0.4, G.o({ w: 5, head: 18 }));
+const mp = A('model');
+DRAW.cloud(1600, 250, mp - 0.3, G.o({ r: 1.6, w: 6 }));
+G.text('model provider', 1600, 310, A('provider.') - 0.1, { align: 'center', size: 42 });
+WB.arrow(1050, 380, 1480, 270, A('provider.') - 0.3, 0.4, G.o({ w: 5, head: 18 }));
+const ix = A('index.');
+DRAW.db(1600, 520, 170, 100, ix - 0.6, G.o({ w: 6 }));
+G.text('index', 1600, 650, ix, { align: 'center', size: 42 });
+WB.arrow(1050, 480, 1500, 570, ix - 0.4, 0.4, G.o({ w: 5, head: 18 }));
+// without a wall: Monday re-index fills the pool
+const mo = A('Monday');
+WB.rect(340, 640, 130, 110, mo - 0.4, 0.4, G.o({ w: 5 })); WB.line(340, 676, 470, 676, mo - 0.1, 0.15, G.o({ w: 5 }));
+G.text('Mon', 405, 682, mo, { align: 'center', size: 40 });
+const fi = A('fill');
+G.text('shared pool', 840, 254, A('shared') - 0.2, { align: 'center', size: 44 });
+const PD = WB.group(); G.g.appendChild(PD);
+const rd = SC.popDots(PD, C, 20, 'var(--muted)');
+const RD = WB.group(), run = [0, 1, 2, 3].map(() => SC.dot(RD, 13, 'var(--muted)'));
+// questions queue behind ten thousand chunks
+const QQ = WB.group(); G.g.appendChild(QQ);
+const qq = SC.popDots(QQ, [[600, 300], [560, 300], [520, 300], [480, 300]], 14);
+G.text('10,000 chunks', 170, 760, A('ten') - 0.1, { align: 'center', size: 42 });
+// with separate pools: a wall between the rows; questions get their row back
+const sp = A('separate');
+WB.line(626, 430, 1054, 430, sp - 0.2, 0.4, G.o({ w: 11, color: ac, amp: 0.5 }));
+const QD = WB.group(); G.g.appendChild(QD);
+const qd = SC.popDots(QD, C.slice(0, 4), 20);
+const lo = A('longer.');
+const HG = WB.group(); G.g.appendChild(HG); SC.hourglass(0, 0, 30, lo - 0.6, { w: 5, parent: HG });
+// lesson 10.1: fewer embedding workers than the limit
+const B = F.group(Infinity);
+const le = A('lesson');
+B.text('lesson 10.1', 960, 90, le - 0.2, { align: 'center', size: 60 });
+const em = A('embedding');
+[0, 1, 2, 3, 4, 5].forEach((k) => SC.worker(420 + k * 110, 420, 1.3, A('keep') - 0.2 + k * 0.15, B.o({ w: 6 })));
+B.text('embedding workers', 695, 500, em - 0.1, { align: 'center', size: 42 });
+const lm = A('limit');
+WB.line(1560, 280, 1560, 580, lm - 0.4, 0.4, B.o({ w: 12, color: ac, amp: 0.4 }));
+B.text('limit', 1560, 210, lm - 0.1, { align: 'center', size: 48, cls: 'accent' });
+// questions keep their share
+const sh = A('share.');
+const GAP = SC.glow(1130, 300, 420, 260, B.g);
+DRAW.person(1340, 500, A('questions', 60) - 0.3, B.o({ s: 0.8, w: 6 }));
+B.text('their share', 1340, 590, sh - 0.2, { align: 'center', size: 42 });
+// the bulkhead enforces it: a wall and a lock
+const bk = A('bulkhead');
+SC.wall(1080, 290, 50, 280, bk - 0.2, B.o({ w: 6 }));
+const en = A('enforced.');
+SC.lock(1105, 220, 0.8, en - 0.4, B.o({ w: 6 }));
+const BD = WB.group(), bump = [0, 1, 2].map(() => SC.dot(BD, 13));
+MARK.T = T; const MK = WB.group();
+MARK.hl(60, 130, 460, 290, A('versus') - 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(60, 500, 500, 280, A('re-index.') + 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(360, 330, 720, 210, A('is', 70), { hold: 0.5, opacity: 0.43, parent: MK });
+MARK.hl(630, 320, 420, 220, A('Without') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1130, 300, 420, 260, en + 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // the re-index fills every slot; with the wall it leaves the top row
+  rd.show(t, C.map((_, k) => fi - 0.4 + k * 0.12), C.map((_, k) => (k < 4 ? sp + 0.2 + k * 0.1 : null)));
+  run.forEach((d, k) => SC.along(d, [[260, 600], [628, 490], [690 + k * 100, 480]], prog(t, fi - 0.9 + k * 0.2, 0.5, 'inOutSine')));
+  qq.show(t, [0, 1, 2, 3].map((k) => A('queue') - 0.3 + k * 0.15), [0, 1, 2, 3].map((k) => sp + 0.6 + k * 0.1));
+  qd.show(t, [0, 1, 2, 3].map((k) => sp + 0.7 + k * 0.12));
+  HG.setAttribute('transform', `translate(580 640) rotate(${180 * prog(t, lo + 0.3, 0.6, 'inOutCubic')})`);
+  GAP.style.opacity = 0.3 * prog(t, sh - 0.4, 0.5);
+  bump.forEach((d, k) => SC.along(d, [[990, 420], [1074, 420], [990, 420]], prog(t, en + 0.1 + k * 0.5, 0.8, 'linear')));
+}});
+</script></body></html>

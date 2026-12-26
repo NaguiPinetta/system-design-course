@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: four kinds of data, four ways of use, all into one database. Logs: a steady stream in, rarely read.
+// Lookups: small and fast. Imports: a burst of rows. Search by meaning: a special index. One store can't suit all
+// ("?"), and they all fight over the same processor and disk below it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu;
+const DBX = 1600, DBT = 200, DBW = 300, DBH = 370, IN = DBX - DBW / 2 - 16;
+const SHAKE = WB.group();
+DRAW.db(DBX, DBT, DBW, DBH, 0.3, { w: 7, parent: SHAKE });
+const Y = [200, 370, 540, 710];
+const ICON = ['logs', 'records', 'files', 'search'];
+const dk = A('kinds');
+ICON.forEach((k, i) => SC.kind(k, 170, Y[i] - 45, dk - 0.4 + i * 0.25, { w: 5 }));
+const ways = A('ways.');
+Y.forEach((y, i) => WB.arrow(1290, y + 10, IN, DBT + 120 + i * 60, ways - 0.6 + i * 0.12, 0.3, { w: 4, head: 16, color: mu }));
+const ROWS = [['logs', 'Logs', 'always written, rarely read'], ['lookups', 'Lookups', 'small, fast'],
+  ['imports', 'Imports', 'millions of rows, in a burst'], ['search', 'Searching', 'special index']];
+const at = ROWS.map(([, w]) => A(w));
+ROWS.forEach(([name, , desc], i) => {
+  WB.text(name, 270, Y[i] - 30, at[i] - 0.1, { size: 46 });
+  WB.text(desc, 560, Y[i] - 84, at[i] + 0.4, { size: 36, color: mu, cps: 30 });
+});
+// glyph rows
+WB.line(560, Y[0] + 10, 1260, Y[0] + 10, at[0], 0.6, { w: 3, color: mu });
+SC.dashArrow(1000, Y[0] + 44, 700, Y[0] + 44, A('rarely') - 0.1, 0.5, { w: 3, color: mu, head: 12, dash: 12, gap: 16 });
+WB.line(560, Y[1] + 10, 1260, Y[1] + 10, at[1], 0.6, { w: 3, color: mu });
+SC.bolt(520, Y[1] + 10, 0.7, A('fast.') - 0.2, { w: 5 });
+WB.line(560, Y[2] + 10, 1260, Y[2] + 10, at[2], 0.6, { w: 3, color: mu });
+// search: a small index tree
+const NODES = [[620, Y[3] + 10], [720, Y[3] - 20], [720, Y[3] + 40], [820, Y[3] - 40], [820, Y[3]], [820, Y[3] + 40], [820, Y[3] + 60]];
+const ix = A('index.');
+[[0, 1], [0, 2], [1, 3], [1, 4], [2, 5]].forEach(([a, b], k) => WB.line(...NODES[a], ...NODES[b], ix - 0.6 + k * 0.08, 0.15, { w: 4 }));
+NODES.slice(0, 6).forEach(([x, y], k) => WB.circle(x, y, 9, ix - 0.5 + k * 0.08, 0.12, { w: 4 }));
+WB.line(860, Y[3] + 10, 1260, Y[3] + 10, at[3] + 0.3, 0.4, { w: 3, color: mu });
+// one store can't be good at all of that
+const cg = A("can't");
+WB.text('?', DBX, DBT + 90, cg - 0.1, { align: 'center', size: 120, cls: 'accent', dur: 0.3 });
+// they fight over the same processors and disks
+const fi = A('fight');
+SC.chip(1480, 770, 0.75, A('processors') - 0.4, { w: 5 });
+SC.disk(1730, 770, 62, A('disks.') - 0.4, { w: 5 });
+WB.line(1560, DBT + DBH + 50, 1500, 700, fi - 0.2, 0.3, { w: 5 }); WB.line(1640, DBT + DBH + 50, 1700, 700, fi - 0.1, 0.3, { w: 5 });
+const DOTS = [...Array(30)].map(() => SC.dot(WB.group(), 8));
+MARK.T = T; const MK = WB.group();
+// hold fixes (real voice): kinds, the database, then each row as the voice names it
+MARK.hl(80, 110, 200, 680, A('data') + 0.2, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(1430, 180, 340, 420, A('ways.') - 0.2, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(150, Y[0] - 115, 1130, 170, A('written') - 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(540, Y[0] - 20, 760, 160, A('rarely') - 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(150, Y[1] - 115, 1130, 170, A('small') - 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(420, Y[1] - 60, 880, 140, A('fast.') - 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(560, 110, 720, 680, A('all', 50) - 0.1, { hold: 1.2, parent: MK, opacity: 0.15 });
+MARK.hl(1380, 680, 440, 180, A('processors') + 0.5, { hold: 1.4, parent: MK, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // one store can't suit them all: it shakes when they fight
+  const sh = t > fi ? Math.sin(t * 40) * 3 * prog(t, fi, 0.3) : 0;
+  SHAKE.setAttribute('transform', `translate(${sh.toFixed(1)} 0)`);
+  DOTS.forEach((d, k) => {
+    let x = -99, y = -99, op = 0;
+    if (k < 6 && t > at[0] + 0.3) { const p = ((t - at[0]) * 0.5 + k / 6) % 1; x = 560 + 700 * p; y = Y[0] + 10; op = 1; }                  // a steady stream
+    else if (k >= 6 && k < 8 && t > at[1] + 0.3) { const p = ((t - at[1]) * 1.6 + (k - 6) * 0.5) % 1; x = 560 + 700 * p; y = Y[1] + 10; op = 1; } // quick and small
+    else if (k >= 8 && k < 26 && t > at[2] + 0.3) { const c = ((t - at[2]) / 3.2) % 1, j = k - 8;            // a burst, then quiet
+      const p = c * 2.2 - j * 0.03; if (p > 0 && p < 1) { x = 560 + 700 * p; y = Y[2] + 10 + ((j % 3) - 1) * 14; op = 1; } }
+    else if (k >= 26 && t > at[3] + 0.6) { const p = ((t - at[3]) * 0.4 + (k - 26) * 0.25) % 1; x = 860 + 400 * p; y = Y[3] + 10; op = 1; }
+    SC.placeDot(d, x, y, op);
+  });
+}});
+</script></body></html>

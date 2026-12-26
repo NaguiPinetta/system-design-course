@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s18: in our pipeline, the metadata store fits tables: sources, documents, statuses, owners, access rules.
+// A stable structure, lots of links, people asking unplanned questions; transactions help too.
+const S = SC.strip(0.2);
+SC.dashLine(110, 180, 1810, 180, A('pipeline,') - 0.2, 0.6, { w: 4, color: mu });
+SC.dashLine(270, 180, 270, 238, A('metadata') - 0.3, 0.2, { w: 4, color: mu });
+const me = A('metadata');
+DRAW.db(270, 270, 240, 150, me - 0.1, { w: 7 });
+WB.text('metadata store', 270, 470, A('store') - 0.1, { align: 'center', size: 44 });
+const tb = A('tables.');
+WB.arrow(410, 350, 500, 350, A('fit') - 0.1, 0.3, { w: 6, head: 20 });
+SC.tableIcon(520, 280, 230, 150, tb - 0.2, null, { tint: true });
+WB.text('tables', 635, 450, tb, { align: 'center', size: 44, cls: 'accent' });
+// the entities, each a small table
+const EN = [['sources', 990, 250, A('Sources,')], ['documents', 1360, 250, A('documents,', 0)], ['statuses', 1720, 250, A('statuses,')],
+  ['owners', 990, 460, A('owners,')], ['access rules', 1360, 460, A('access')]];
+const box = {};
+EN.forEach(([n, x, y, t0]) => { WB.rect(x - 130, y, 260, 90, t0 - 0.3, 0.4, { w: 6 }); WB.text(n, x, y + 18, t0 - 0.1, { align: 'center', size: 40 }); box[n] = [x, y]; });
+const st = A('stable');
+EN.forEach(([n, x, y], k) => WB.line(x - 130, y + 90, x + 130, y + 90, st - 0.1 + k * 0.1, 0.2, { w: 9 }));
+const ln = A('lots');
+[['sources', 'documents'], ['documents', 'statuses'], ['sources', 'owners'], ['documents', 'access rules'], ['owners', 'access rules'], ['statuses', 'access rules']].forEach(([a, b], k) => {
+  const [x1, y1] = box[a], [x2, y2] = box[b];
+  const p1 = y1 === y2 ? [x1 + 132, y1 + 45] : [x1 + (x2 > x1 ? 90 : x2 < x1 ? -90 : 0), y1 + 92], p2 = y1 === y2 ? [x2 - 132, y2 + 45] : [x2 + (x2 > x1 ? -60 : x2 < x1 ? 60 : 0), y2 - 2];
+  WB.line(p1[0], p1[1], p2[0], p2[1], ln - 0.2 + k * 0.15, 0.25, { w: 5, color: mu }); });
+// people asking things like: which wiki documents failed last night?
+const pe = A('people');
+SC.person(170, 870, pe - 0.2, { s: 0.8 });
+SC.bubble(250, 640, 800, 90, A('asking') - 0.1, { w: 6 });
+WB.text('which wiki documents failed last night?', 650, 656, A('which') - 0.1, { align: 'center', size: 40, cps: 16 });
+WB.arrow(1070, 680, 1250, 570, A('night?') + 0.2, 0.35, { w: 5, head: 18, color: mu });
+// transactions help too
+const tr = A('Transactions');
+SC.dashRect(1205, 225, 670, 140, tr - 0.2, 0.8, { w: 5, color: mu });
+WB.text('transactions', 1720, 400, tr + 0.2, { align: 'center', size: 42 });
+DRAW.tick(1560, 430, A('help') + 0.1, { w: 7 });
+MARK.hl(140, 230, 640, 280, A('too.') + 0.3, { hold: 0.8, opacity: 0.2 });
+const MK = WB.group();
+MARK.hl(850, 240, 1010, 320, A('structure,') - 0.1, { hold: 0.8, opacity: 0.15, parent: MK });
+MARK.hl(250, 640, 800, 90, A('wiki') - 0.2, { hold: 0.9, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+
+</script></body></html>

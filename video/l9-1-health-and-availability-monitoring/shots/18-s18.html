@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18 (cut from s17): the known question. The right robot stays; every minute a test account asks a question
+// whose answer is in a test document. Three conditions get ticks (in time, right document, cites it); then the
+// five things one check covers.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage'));
+const T = NARR.words('s18').duration, mu = SC.mu, F = SC.fader();
+const S = STRIP.all(-3, 0.3);
+// s17's bottom band, redrawn as it ended: the right robot stays, the rest leaves
+WB.seed(171);
+SC.robot(1560, 860, -1, { s: 0.8, w: 6 });
+SC.dashArrow(1620, 700, 1720, 560, -1, 0.4, { w: 5, color: mu });
+const OLD = F.group(0.2, 0, 0.5), OLD2 = F.group(-1, 0.35, 0.01).then(0.2, 0, 0.5);
+SC.robot(240, 860, -1, OLD.o({ s: 0.8, w: 6 }));
+SC.dashArrow(240, 680, 170, 420, -1, 0.4, OLD.o({ w: 5, color: mu }));
+[...Array(14)].forEach((_, k) => { const x = 520 + (k % 7) * 130, y = 680 + Math.floor(k / 7) * 100;
+  WB.rect(x, y, 70, 60, -1, 0.2, OLD2.o({ w: 4, color: mu })); SC.tick(x + 14, y + 30, -1, OLD2.o({ w: 4, s: 0.6, color: mu })); });
+const g1 = SC.glow(1440, 640, 240, 240); const g2 = SC.glow(120, 640, 240, 240, OLD.g); g2.style.opacity = 0.25;
+WB.seed(181);
+// the known question
+const kq = A('known', 0);
+WB.text('known question', 1330, 600, kq - 0.2, { align: 'center', size: 46, cls: 'accent', cps: 22 });
+// every minute: a clock by the robot
+const em = A('minute,');
+WB.circle(1400, 780, 40, A('Every') - 0.2, 0.35, { w: 5 });
+const HG = WB.group(); WB.line(1400, 780, 1400, 752, em - 0.1, 0.12, { w: 5, parent: HG });
+// a test account asks a question
+const ta = A('test', 0), ak = A('asks');
+WB.text('test account', 1760, 488, ta - 0.1, { align: 'center', size: 36, color: mu });
+const Q = WB.text('?', 0, 0, ak - 0.1, { size: 56, dur: 0.1, cls: 'accent' });
+// whose answer lives in a known test document
+const td = A('test', 19);
+DRAW.doc(96, 420, 84, 104, A('lives') - 0.2, { w: 5, lines: 2 });
+WB.text('test document', 150, 534, td + 0.1, { align: 'center', size: 36, color: mu });
+const tdg = SC.glow(86, 410, 104, 124);
+// passes only if: three conditions
+const pa = A('passes'), it = A('time,'), rd = A('right'), re = A('retrieved,'), ci = A('cites');
+const C = F.group(A('One', 40) - 0.4);
+C.text('passes only if', 740, 545, pa - 0.1, { align: 'center', size: 44, color: mu });
+SC.stopwatch(560, 655, 30, A('answer', 26) - 0.3, C.o({ w: 5 }));
+C.text('in time', 740, 630, A('back') - 0.1, { align: 'center', size: 44 });
+SC.tick(880, 650, it + 0.2, C.o({ w: 7 }));
+DRAW.doc(536, 712, 48, 60, rd - 0.3, C.o({ w: 5, lines: 2 }));
+C.text('right document', 790, 715, rd - 0.1, { align: 'center', size: 44 });
+SC.tick(970, 735, re + 0.2, C.o({ w: 7 }));
+C.text('“ ”', 560, 790, ci - 0.4, { align: 'center', size: 60 });
+C.text('cites it', 740, 800, ci - 0.1, { align: 'center', size: 44 });
+SC.tick(880, 820, A('it.', 40) + 0.2, C.o({ w: 7 }));
+// one check covers sign-in, search, permissions, the model, citations, all at once
+const W = [['sign-in', 'sign-in,'], ['search', 'search,'], ['permissions', 'permissions,'], ['model', 'model,'], ['citations', 'citations,']];
+W.forEach(([s, w], k) => { const x = 360 + k * 190 + (k > 2 ? 40 : 0), y = k % 2 ? 760 : 660, t0 = A(w) - 0.1;
+  WB.text(s, x, y, t0, { align: 'center', size: 44 }); SC.tick(x - 20, y - 20, t0 + 0.3, { w: 6, s: 0.8 }); });
+const ao = A('all', 52);
+MARK.T = T; const MK = WB.group();
+MARK.hl(1440, 180, 420, 360, A('answer', 0) - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(250, 600, 1050, 220, A('once.') + 0.4, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(60, 160, 1800, 400, ao - 0.1, { hold: 0.6, opacity: 0.14, parent: MK });
+MARK.hl(1440, 180, 420, 360, A('first', 1) + 0.3, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(1140, 540, 600, 200, A('known', 4) + 0.0, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(1240, 620, 340, 340, A('Every', 6) + 0.2, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(60, 380, 300, 380, A('known', 19) + 0.2, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(480, 500, 560, 210, A('passes', 23) + 0.1, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(460, 600, 520, 220, A('back', 29) + -0.2, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(460, 690, 620, 180, A('right', 33) + 0.0, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(1400, 140, 420, 300, A('retrieved,', 36) + 0.3, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(440, 770, 660, 180, A('cites', 40) + 0.0, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MARK.hl(260, 590, 660, 260, A('search,', 46) + 0.3, { hold: 0.5, opacity: 0.2, parent: MK }); // hold fix
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  g1.style.opacity = 0.25 * (1 - prog(t, 0.3, 0.5));
+  HG.setAttribute('transform', `rotate(${(360 * prog(t, em, 1.2, 'inOutCubic')).toFixed(1)} 1400 780)`);
+  const q = prog(t, ak, 0.9, 'inOutQuad');
+  Q.style.left = (1690 + (1600 - 1690) * q) + 'px'; Q.style.top = (330 + (250 - 330) * q) + 'px'; Q.style.opacity = 1 - prog(t, ak + 1.0, 0.3);
+  tdg.style.opacity = 0.4 * prog(t, td + 0.3, 0.4) * (1 - 0.5 * prog(t, rd + 1, 0.5));
+}});
+</script></body></html>

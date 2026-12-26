@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('library', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('library').duration;
+const G = [1,2,3,4,5].map(() => WB.group()); const L = [[],[],[],[],[]];
+WB.text('a library', 960, 96, -1, { align: 'center', size: 72 });
+let s = A('Shelves.');
+WB.rect(190, 250, 260, 320, s, 0.9, { parent: G[0] });
+[350, 450].forEach((y, i) => WB.line(192, y, 448, y, s + 0.7 + i * 0.15, 0.3, { parent: G[0] }));
+[[215,265,330],[245,275,335],[275,270,330],[312,280,335],[215,370,435],[248,365,435],[290,372,435],[330,368,435],[215,465,555],[255,470,555],[300,462,555]].forEach(([x,y1,y2],i)=>WB.line(x,y1,x,y2,s+1.0+i*0.05,0.18,{parent:G[0],w:4}));
+L[0].push(WB.text('shelves', 320, 590, s + 0.4, { cls: 'small', align: 'center' }));
+s = A('catalogue.');
+WB.rect(560, 380, 230, 190, s, 0.8, { parent: G[1] });
+for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) { WB.rect(578 + c*106, 396 + r*58, 88, 44, s + 0.6 + (r*2+c)*0.08, 0.3, { parent: G[1], w: 3.5, amp: 1 }); WB.circle(622 + c*106, 418 + r*58, 4, s + 0.9 + (r*2+c)*0.08, 0.15, { parent: G[1], w: 4 }); }
+L[1].push(WB.text('catalogue', 675, 590, s + 0.4, { cls: 'small', align: 'center' }));
+s = A('Librarians.');
+[[920, 0], [1040, 0.35]].forEach(([x, d]) => { WB.circle(x, 340, 30, s + d, 0.4, { parent: G[2] }); WB.line(x, 372, x, 480, s + d + 0.3, 0.3, { parent: G[2] }); WB.poly([[x-45,420],[x,395],[x+45,420]], s + d + 0.45, 0.3, { parent: G[2] }); WB.poly([[x-35,565],[x,480],[x+35,565]], s + d + 0.6, 0.3, { parent: G[2] }); });
+L[2].push(WB.text('librarians', 980, 590, s + 0.5, { cls: 'small', align: 'center' }));
+s = A('returns');
+WB.rect(1170, 450, 300, 120, s, 0.8, { parent: G[3] });
+WB.line(1320, 450, 1320, 395, s + 0.6, 0.2, { parent: G[3] });
+WB.rect(1240, 330, 160, 64, s + 0.75, 0.5, { parent: G[3], w: 4 });
+L[3].push(WB.text('RETURNS', 1320, 340, s + 1.1, { size: 30, align: 'center' }));
+L[3].push(WB.text('returns desk', 1320, 590, s + 0.5, { cls: 'small', align: 'center' }));
+s = A('rules');
+WB.rect(1570, 280, 200, 290, s, 0.8, { parent: G[4] });
+L[4].push(WB.text('RULES', 1670, 296, s + 0.6, { size: 34, align: 'center' }));
+[360, 410, 460, 510].forEach((y, i) => WB.line(1600, y, 1600 + 140 - (i % 2) * 40, y, A('borrow') + i * 0.18, 0.3, { parent: G[4], w: 3.5 }));
+L[4].push(WB.text('who borrows what', 1670, 590, A('who'), { cls: 'small', align: 'center' }));
+const tg = A('together,');
+WB.poly([[150,215],[1830,215],[1830,650],[150,650]], tg, 1.5, { closed: true, color: 'var(--accent)', w: 5, amp: 4 });
+s = A('people.');
+WB.arrow(940, 652, 940, 688, s - 0.6, 0.3, { color: 'var(--accent)' });
+const man = (x, d) => { WB.circle(x, 716, 20, s + d - 0.2, 0.3); WB.line(x, 737, x, 790, s + d, 0.2); WB.poly([[x-30,770],[x,752],[x+30,770]], s + d + 0.1, 0.2); WB.poly([[x-24,840],[x,790],[x+24,840]], s + d + 0.2, 0.2); };
+const px = 900; man(px, 0); man(px + 80, 0.12);
+WB.text('a job for people', 1030, 745, A('job'), { cls: 'small' });
+const sys = A('system.');
+WB.text('= a system', 1330, 700, sys - 0.1, { cls: 'big accent', size: 96, dur: 0.9 });
+WB.line(1330, 820, 1800, 816, sys + 0.8, 0.5, { color: 'var(--accent)', w: 7 });
+const none = A('None'), vc = A('clever');
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  G.forEach((g, i) => {
+    const dim = prog(t, none + i * 0.25, 0.5, 'outCubic') * (1 - prog(t, tg + 0.1 + i * 0.15, 0.5, 'outCubic'));
+    const wobble = Math.sin((t - vc) * 9 + i) * 3 * prog(t, vc, 0.2) * (1 - prog(t, vc + 1.2, 0.3));
+    const o = 1 - 0.6 * dim; g.style.opacity = o; g.style.transform = 'translateX(' + wobble + 'px)';
+    L[i].forEach((el) => (el.style.opacity = o));
+  });
+}});
+</script></body></html>

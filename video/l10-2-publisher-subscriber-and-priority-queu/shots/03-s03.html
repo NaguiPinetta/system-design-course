@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: naming it. The mast becomes the publisher, the listeners the subscribers; "pub-sub" in big letters.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(203);
+const T = NARR.words('s03').duration, mu = SC.mu, ac = 'var(--accent)';
+DRAW.title('the first pattern', 0.4, { size: 64, y: 60 });
+const pb = A('Publisher,'), sb = A('subscriber.');
+const mast = SC.tower(420, 600, 380, pb - 1.4);
+WB.text('publisher', 420, 612, pb - 0.1, { align: 'center', size: 52 });
+const CX = [1240, 1460, 1680];
+CX.forEach((x, i) => { SC.person(x, 560, sb - 1.3 + i * 0.2, { s: 0.8 }); SC.radio(x + 40, 440, 0.7, sb - 1.0 + i * 0.2); });
+WB.text('subscribers', 1460, 612, sb - 0.1, { align: 'center', size: 52 });
+WB.arrow(640, 440, 1150, 440, pb + 0.6, 0.6, { w: 5, head: 20 });
+const ps = A('pub-sub.');
+WB.text('pub-sub', 960, 690, ps - 0.2, { align: 'center', size: 110, cls: 'accent', cps: 12 });
+WB.line(800, 858, 1120, 854, ps + 0.5, 0.5, { w: 8, color: ac });
+const NS = 'http://www.w3.org/2000/svg', PG = WB.group(), pulses = [];
+for (let k = 0; k < 4; k++) { const el = document.createElementNS(NS, 'path');
+  const pts = [...Array(9)].map((_, i) => { const a = -0.1 + 0.6 * i / 8; return [Math.cos(a), Math.sin(a)]; });
+  el.setAttribute('d', 'M' + pts.map(([x, y]) => `${(x * 50).toFixed(1)} ${(y * 50).toFixed(1)}`).join(' L'));
+  el.setAttribute('fill', 'none'); el.setAttribute('stroke', 'var(--muted)'); el.setAttribute('stroke-width', 5); el.setAttribute('stroke-linecap', 'round');
+  el.style.opacity = 0; PG.appendChild(el); pulses.push(el); }
+const p0 = pb - 0.6;
+MARK.T = T; const MK = WB.group();
+MARK.hl(300, 600, 240, 80, pb - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1300, 600, 320, 80, sb - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(720, 690, 480, 140, ps + 1.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  pulses.forEach((el, k) => { const ph = ((t - p0) / 2.4 + k / 4); if (t < p0) { el.style.opacity = 0; return; }
+    const f = ph - Math.floor(ph), s = 1 + f * 5;
+    el.setAttribute('transform', `translate(${mast[0] + 16} ${mast[1]}) scale(${s.toFixed(3)})`); el.setAttribute('stroke-width', (5 / s).toFixed(2));
+    el.style.opacity = (0.8 * (1 - f) * Math.min(1, (t - p0) / 0.5)).toFixed(3); });
+}});
+</script></body></html>

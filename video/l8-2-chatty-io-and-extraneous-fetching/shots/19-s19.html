@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: the redesign on the same question path. One thick call fetches all twenty texts, their titles
+// stored alongside (doc + tag together in the store); one permission check covers the whole set (padlock on a
+// second thick call). The right column: two calls, about 10 ms, 12 requests a second; a load gauge drops about
+// thirty times while the store stays the same size.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(291);
+const T = NARR.words('s19').duration, mu = SC.mu;
+WB.text('redesign', 620, 60, 0.2, { align: 'center', size: 56 });
+SC.qpBoard({ svc: 0.3, index: 0.5, store: 0.7, model: 1.0 });
+const [sx, sy, sw, sh] = SC.QP.svc, [cx, cy] = SC.QP.st;
+WB.arrow(296, 385, 462, 385, 0.6, 0.3, { w: 6, head: 20 });
+SC.idCard(340, 300, 80, 70, 5, 0.7, { w: 4 });
+// one call for all twenty texts, titles alongside
+const oc = A('One'), al = A('alongside.'), pm = A('permission');
+WB.arrow(sx + sw + 8, 345, 972, 335, oc - 0.1, 0.4, { w: 10, head: 26, color: 'var(--accent)' });
+WB.text('all twenty texts', 850, 236, A('all') - 0.1, { align: 'center', size: 36 });
+[0, 1, 2].forEach((k) => { const y = 312 + k * 30;
+  WB.line(1010, y, 1080, y, al - 0.3 + k * 0.1, 0.12, { w: 4, color: mu });
+  WB.poly([[1110, y], [1122, y - 10], [1180, y - 10], [1180, y + 10], [1122, y + 10]], al - 0.2 + k * 0.1, 0.2, { w: 3, closed: true, amp: 0.3 }); });
+WB.text('text + title', 1100, 506, al - 0.1, { align: 'center', size: 38, color: mu });
+// one permission check for the whole set
+WB.arrow(sx + sw + 8, 410, 972, 410, pm - 0.2, 0.4, { w: 10, head: 26 });
+WB.path(`M855 382 L855 372 A15 15 0 0 1 885 372 L885 382`, pm - 0.1, 0.25, { w: 4 });
+WB.rect(845, 382, 50, 34, pm + 0.1, 0.25, { w: 4 });
+WB.rect(330, 290, 100, 90, A('whole') - 0.2, 0.4, { w: 4, color: mu });
+WB.text('whole set', 380, 236, A('set.') - 0.2, { align: 'center', size: 38, color: mu });
+// the numbers
+const RX = 1300, tw = A('Two'), tn = A('ten'), tv = A('Twelve'), ld = A('load'), bg = A('bigger.');
+WB.line(1280, 170, 1280, 860, oc + 0.2, 0.5, { w: 4, color: mu });
+WB.text('two calls', 1570, 170, tw - 0.1, { align: 'center', size: 60, cls: 'accent' });
+WB.text('about 10 ms', 1570, 270, tn - 0.3, { align: 'center', size: 48 });
+WB.text('12 requests a second', 1570, 350, tv - 0.1, { align: 'center', size: 44 });
+const needle = DRAW.gauge(1570, 640, 120, ld - 0.6, { w: 6 });
+WB.text('store load', 1570, 660, ld - 0.2, { align: 'center', size: 40 });
+WB.text('about thirty times lower', 1570, 720, A('thirty') - 0.1, { align: 'center', size: 40, color: mu });
+// the store is no bigger
+SC.dashRect(966, 204, 268, 250, A('make') - 0.2, 0.8, { w: 4, color: mu });
+WB.text('same size', 1100, 560, A('any') - 0.1, { align: 'center', size: 42 });
+const PAR = SC.parcel(null, 56, 40);
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // the needle starts high (rotate up) and drops when the load falls
+  const up = 130 * prog(t, ld - 0.1, 0.5) * (1 - prog(t, A('falls'), 1.2, 'inOutCubic')) - 18 * prog(t, A('falls'), 1.2, 'inOutCubic');
+  needle.setAttribute('transform', `rotate(${up.toFixed(1)} 1570 640)`);
+  // the one big reply returns to the service, then a little later goes on to the model
+  const q = ((t - oc - 0.4) / 2.2) % 1, on = t > oc + 0.4;
+  SC.place(PAR, 972 - (972 - sx - sw - 30) * Math.min(1, q * 1.6), 372, on && q < 0.62 ? 1 : 0);
+}});
+</script></body></html>

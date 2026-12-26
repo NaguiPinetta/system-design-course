@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: the problem. Small jobs arrive one at a time under the pipeline; each gets its own unit, until
+// there are twelve. Each unit's day bar: a short busy stretch, idle the rest; a coin on each; then the upkeep
+// column (updates, monitoring, alerts) on the right.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(601);
+const T = NARR.words('s06').duration, mu = 'var(--muted)';
+S10.strip(0.1, 0, { hiAt: A('problem.') - 0.2 });
+// the pipeline
+WB.arrow(100, 205, 1450, 205, A('pipeline') - 0.2, 0.9, { w: 6, head: 22 });
+WB.text('pipeline', 100, 140, A('pipeline'), { size: 42, color: mu });
+// twelve units, filled in order
+const UX = (i) => 100 + (i % 4) * 350, UY = (i) => 245 + Math.floor(i / 4) * 200, UW = 300, UH = 150;
+const chipAt = [A('small') - 0.1, A('one') - 0.1, A('time.') - 0.2];
+const unitAt = [A('own') - 0.1, A('compute') - 0.1, A('unit,') - 0.1, A('easiest') - 0.3, A('deploy') - 0.3, A('it.') + 0.2];
+const dz = A('dozen.');
+for (let i = 6; i < 12; i++) unitAt.push(dz - 0.7 + (i - 6) * 0.15);
+for (let i = 3; i < 12; i++) chipAt.push(unitAt[i] + 0.15);
+for (let i = 0; i < 12; i++) {
+  const x = UX(i), y = UY(i), d = i >= 6 ? 0.5 : 1;
+  L6.unit(x, y, UW, UH, unitAt[i], { w: 6, d });
+  L6.job(x + 22, y + 54, 150, 50, null, chipAt[i], { w: 5, d });
+}
+// busy a few minutes a day, idle the rest
+const bu = A('busy'), ir = A('idle'), pay = A('pay');
+for (let i = 0; i < 12; i++) { const x = UX(i), y = UY(i), a = [0.1, 0.55, 0.3, 0.8, 0.2, 0.65, 0.4, 0.05, 0.75, 0.5, 0.15, 0.9][i];
+  L6.dayBar(x + 22, y + 114, 256, 24, [[a, a + 0.05]], bu - 0.3 + i * 0.07, { w: 4, d: 0.6 });
+  WB.fill(x + 25, y + 117, 250, 18, ir - 0.1 + i * 0.05, 0.4, 'var(--tint)', { opacity: 0.35 });
+  SC.coin(x + 240, y + 78, 27, pay - 0.2 + i * 0.1, { w: 4 }); }
+WB.text('idle', 760, 808, ir + 0.2, { align: 'center', size: 44, cls: 'accent' });
+// upkeep for every unit
+const RX = 1660;
+L6.wrench(RX - 34, 330, 1.0, A('updates,') - 0.4);
+WB.text('updates', RX, 360, A('updates,') - 0.1, { align: 'center', size: 40 });
+L4.eye(RX, 500, 110, A('monitoring,') - 0.3);
+WB.text('monitoring', RX, 556, A('monitoring,'), { align: 'center', size: 40 });
+L4.bell(RX, 680, 1.1, A('alerts.') - 0.4, { w: 6, ring: true });
+WB.text('alerts', RX, 740, A('alerts.') - 0.1, { align: 'center', size: 40 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(90, 235, 1380, 590, A('time.', 50) + 0.4, { hold: 0.5, opacity: 0.12, parent: MK });
+MARK.hl(90, 235, 1380, 590, A('updates,') + 0.5, { hold: 0.5, opacity: 0.12, parent: MK });
+MARK.hl(90, 235, 1380, 590, A('alerts.') + 0.5, { hold: 0.5, opacity: 0.12, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: a hot standby. Strip of standby kinds at the top (hot marked); active and standby both running;
+// data copied all the time; takes over in seconds; but you pay for a whole idle second server.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu, B = SC.STB;
+const ho = A('hot');
+const SB = SC.standbyBoard(0, { strip: 0.1, active: A('running,') - 0.6 });
+WB.text('hot standby', 960, 170, ho - 0.2, { align: 'center', size: 64, cps: 20 });
+// the standby, running: lights on
+const rn = A('running,');
+SC.srv(B.sx, B.sy, null, rn - 0.2, { sw: B.w, sh: B.h, w: 7 });
+WB.text('standby', B.sx + B.w / 2, B.sy + B.h + 12, rn + 0.1, { align: 'center', size: 46 });
+const lights = [0, 1].map((k) => { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  c.setAttribute('cx', B.sx + B.w * 0.8); c.setAttribute('cy', B.sy + B.h * (0.3 + k * 0.4)); c.setAttribute('r', 9); c.setAttribute('fill', 'var(--accent)');
+  WB.group().appendChild(c); return c; });
+// data kept up to date all the time: a solid line and a steady stream of changes
+const dt = A('data');
+WB.arrow(B.ax + B.w + 14, B.ly, B.sx - 14, B.ly, dt - 0.2, 0.6, { w: 6, head: 22 });
+WB.text('copy, all the time', 960, B.ly - 76, A('all') - 0.2, { align: 'center', size: 42, color: mu });
+const dots = [0, 1, 2, 3, 4].map(() => SC.dot(WB.group(), 11));
+// takes over in seconds: a clock with a short sweep
+const tk = A('takes');
+WB.circle(470, 720, 70, tk - 0.3, 0.4, { w: 6 }); WB.circle(470, 720, 6, tk, 0.1, { w: 5 });
+const SW = WB.group(); WB.line(470, 720, 470, 666, tk + 0.1, 0.2, { w: 6, parent: SW });
+WB.text('seconds', 570, 676, A('seconds.') - 0.1, { size: 64 });
+// paying for a whole second server that does nothing visible
+const py = A('paying');
+WB.text('$$$', 1490, 650, py - 0.1, { align: 'center', size: 96, cps: 8 });
+WB.text('cost', 1490, 780, py + 0.4, { align: 'center', size: 42, color: mu });
+const sg = SC.glow(B.sx + 4, B.sy + 4, B.w - 8, B.h - 8, WB.group());
+const nv = A('nothing');
+WB.text('z', B.sx + B.w + 20, B.sy - 30, nv - 0.1, { size: 52, color: mu, dur: 0.1 });
+WB.text('z', B.sx + B.w + 56, B.sy - 80, nv + 0.2, { size: 64, color: mu, dur: 0.1 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-29 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(560, 320, 800, 220, A('kept', 0), { opacity: 0.3, parent: MK });   // data kept up to date: the copy line
+H_(1300, 290, 420, 400, A('that', 0), { opacity: 0.3, parent: MK });   // a second server that does nothing visible
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SB.hi.style.opacity = 0.3 * prog(t, ho - 0.1, 0.5);
+  lights.forEach((c, k) => (c.style.opacity = t > rn + 0.4 ? 0.5 + 0.5 * Math.sin((t - k * 0.3) * 6) : 0));
+  dots.forEach((d, i) => { const p = (((t - dt + i * 0.3) / 1.5) % 1 + 1) % 1;
+    d.setAttribute('cx', B.ax + B.w + 30 + p * (B.sx - B.ax - B.w - 70)); d.setAttribute('cy', B.ly); d.style.opacity = t > dt + 0.4 ? 1 : 0; });
+  const a = 40 * prog(t, A('seconds.') - 0.3, 0.6, 'outBack');
+  SW.setAttribute('transform', `rotate(${a.toFixed(1)} 470 720)`);
+  sg.style.opacity = 0.3 * prog(t, A('second', 20) - 0.1, 0.5);
+}});
+</script></body></html>

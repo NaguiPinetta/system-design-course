@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05 (cut from s04): the strip shrinks to the top; seconds in a day; a million a day is about ten a second.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu;
+// end state of s04, then the strip moves to the top
+const H = WB.text('a few conversions', 960, 90, -3, { align: 'center', size: 72, cps: 22 });
+WB.seed(41); const ul = SC.under(H, -3, { color: 'var(--accent)' });
+const C = SC.conv(-3); WB.seed(51);   // same seed and call order as s04, so the cut does not jitter
+// one day: the sun rises and the moon follows
+const d0 = A('hundred') - 0.6;
+SC.sun(220, 470, 46, d0, { w: 6 });
+WB.path(WB.roughD([...Array(17)].map((_, k) => [300 + k * 22, 440 - 90 * Math.sin(Math.PI * k / 16)]), 1), d0 + 0.4, 0.6, { w: 5, color: mu });
+SC.moon(720, 470, 44, d0 + 0.9, { w: 6 });
+WB.text('a day', 470, 520, A('day.') - 0.2, { align: 'center', size: 52 });
+const big = WB.text('≈ 100,000 s', 1320, 330, A('hundred') - 0.1, { align: 'center', size: 100, cps: 12 });
+const ex = WB.text('86,400 to be exact', 1320, 480, A('Eighty-six') - 0.1, { align: 'center', size: 52, color: mu, cps: 14 });
+SC.under(ex, A('exact,') - 0.1, { w: 4, color: mu });
+WB.path('M1560 500 Q1640 470 1600 420', A('but') - 0.2, 0.4, { w: 5, color: mu });
+WB.poly([[1586, 438], [1600, 420], [1616, 440]], A('but') + 0.2, 0.12, { w: 5, color: mu, amp: 0.3 });
+WB.text('round', 1650, 440, A('but'), { size: 40, color: mu });
+DRAW.tick(1660, 380, A('close') - 0.1, { w: 8 });
+WB.text('close enough', 1320, 560, A('close') + 0.1, { align: 'center', size: 44, color: mu });
+// a million requests a day is about ten a second
+const m0 = A('million');
+const lt = WB.text('1,000,000 requests / day', 470, 680, m0 - 0.1, { align: 'center', size: 52, cps: 22 });
+WB.arrow(840, 715, 1180, 715, A('is', 25) + 0.2, 0.5, { w: 6, head: 22 });
+WB.text('÷ 100,000 s', 1010, 630, A('is', 25) + 0.4, { align: 'center', size: 44, color: mu });
+const ten = WB.text('≈ 10 / s', 1450, 660, A('ten') - 0.1, { align: 'center', size: 80, cls: 'accent' });
+const av = A('average.');
+WB.line(1290, 775, 1610, 775, av - 0.2, 0.5, { w: 5, color: mu });
+WB.text('on average', 1450, 786, av, { align: 'center', size: 44, color: mu });
+// little requests ticking along the arrow
+const NS = 'http://www.w3.org/2000/svg', dots = [...Array(6)].map(() => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 9); c.setAttribute('fill', 'var(--ink)'); WB.group().appendChild(c); return c; });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1000, 315, 640, 140, A('hundred', 15));   // but a hundred thousand is close enough: the 100,000 s
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const k = 1.8 - 0.8 * prog(t, 0.2, 0.7, 'inOutCubic'), y = 470 - 330 * prog(t, 0.2, 0.7, 'inOutCubic');
+  C.g.setAttribute('transform', `translate(960 ${y.toFixed(1)}) scale(${k.toFixed(4)}) translate(-960 -140)`);
+  C.apply(t, 0, 0.9);
+  const f = 1 - prog(t, 0.1, 0.4); H.style.opacity = f; ul.style.opacity = f;
+  const on = prog(t, A('ten') - 0.4, 0.3) * (1 - prog(t, T - 1.2, 0.5));
+  dots.forEach((d, i) => { const p = ((t * 0.6 + i / 6) % 1); d.setAttribute('cx', 850 + p * 320); d.setAttribute('cy', 715 + Math.sin(p * Math.PI) * -10); d.style.opacity = on * Math.sin(p * Math.PI); });
+}});
+</script></body></html>

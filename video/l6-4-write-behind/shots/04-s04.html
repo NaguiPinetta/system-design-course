@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the write-behind board. Title (also: write-back). The application writes a change to the cache
+// (a page flies in) and gets its OK at once; more changes pile up in the cache. The database appears; the cache
+// saves later (dashed orange arrow), in the background (a turning gear), in batches (the pile leaves together).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu, B = SC.BD;
+DRAW.title('write-behind', A('write-behind') - 0.3, { y: 40, size: 68 });
+WB.text('also called write-back', 1500, 60, A('also') - 0.1, { align: 'center', size: 42, color: mu });
+const ap = A('application'), wr = A('writes'), ok = A('OK');
+SC.board({ app: ap - 0.3, write: wr - 0.1, cache: A('cache', 0) - 0.3 });
+SC.board({ ok: ok - 0.2 }, { okCls: 'accent' });
+DRAW.tick(SC.BD.lx + 100, 470, A('straight') - 0.1, { w: 7 });
+const db = A('database');
+SC.board({ db: db - 0.3, later: A('later') - 0.2 });
+// in the background: a gear under the dashed arrow
+const bg = A('background');
+const GR = WB.group(); SC.gear(1385, 600, 46, bg - 0.3, { parent: GR, w: 5 });
+WB.text('background', 1385, 664, bg, { align: 'center', size: 40, color: mu });
+WB.text('batches', 1385, 300, A('batches') - 0.2, { align: 'center', size: 40, color: mu });
+// changes: each flies from the application to a slot in the cache, then the batch leaves together
+const ARR = [wr, ok + 0.5, ok + 1.3, A('saves') + 0.2];
+const TK = ARR.map(() => SC.token(null, 1.1));
+const bt = A('batches') - 0.3;
+MARK.T = T; const MK = WB.group();
+MARK.hl(B.cx - 10, B.cy - 10, B.cw + 20, B.ch + 20, A('cache', 18) - 0.1, { hold: 1.0, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  GR.setAttribute('transform', `rotate(${(60 * Math.max(0, t - bg)).toFixed(1)} 1385 600)`);
+  TK.forEach((g, k) => {
+    const [sx, sy] = SC.slot(k), p = prog(t, ARR[k], 0.8, 'inOutCubic');
+    let x = 420 + (sx - 420) * p, y = B.wY - 40 + (sy - B.wY + 40) * p;
+    const q = prog(t, bt + k * 0.12, 1.2, 'inOutCubic');
+    x += (B.dbx - 40 + (k % 2) * 40 - x) * q; y += (B.dby + 70 + Math.floor(k / 2) * 30 - y) * q;
+    SC.place(g, x, y, t < ARR[k] ? 0 : 1 - prog(t, bt + 1.3 + k * 0.12, 0.4));
+  });
+}});
+</script></body></html>

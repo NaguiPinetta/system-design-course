@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: every pattern solves a real problem (four name tags, each ticked); and every one is one more thing
+// to build, deploy, watch and repair: a loop of four chores (bricks, arrow into a cloud, eye, wrench) under them.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = M.mu, F = S9.fader(), G = F.group();
+const NM = ['gateway', 'sidecar', 'config store', 'leader election'], XS = [110, 520, 920, 1380], WS = [300, 290, 360, 420];
+NM.forEach((s, i) => L.nameTag(G, s, XS[i], 120, 0.2 + i * 0.3, { size: 40, w: WS[i] }));
+const rl = A('real') - 0.2;
+NM.forEach((s, i) => DRAW.tick(XS[i] + WS[i] / 2, 236, rl + i * 0.15, { w: 7 }));
+WB.text('real problem', 960, 280, A('problem.') - 0.1, { align: 'center', size: 42, color: mu });
+// one more thing to run: a loop of four chores
+const lp = A('one', 9) - 0.3, CX = 960, CY = 570;
+S9.loop(CX, CY, 170, lp, { w: 6, dur: 0.8 });
+WB.text('one more thing', CX, CY - 30, A('more') - 0.1, { align: 'center', size: 42 });
+const bd = A('build,') - 0.2;
+[[0, 0], [70, 0], [35, -44]].forEach(([dx, dy], k) => WB.rect(470 + dx, 470 + dy, 64, 40, bd + k * 0.1, 0.2, { w: 5 }));
+WB.text('build', 537, 540, bd + 0.2, { align: 'center', size: 42 });
+const dp = A('deploy,') - 0.2;
+DRAW.cloud(1400, 420, dp, { r: 1.1, w: 6 });
+WB.arrow(1400, 550, 1400, 470, dp + 0.3, 0.25, { w: 5, head: 16 });
+WB.text('deploy', 1400, 562, dp + 0.3, { align: 'center', size: 42 });
+const wt = A('watch') - 0.2;
+M.eye(1400, 740, 120, wt, { w: 6 });
+WB.text('watch', 1490, 714, wt + 0.3, { size: 42 });
+const rp = A('repair.') - 0.25;
+M.wrench(480, 790, 1.1, rp, { w: 8 });
+WB.text('repair', 590, 720, rp + 0.2, { size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(100, 110, 1720, 140, A('problem.') + 0.4, { hold: 0.5, opacity: 0.15, parent: MK });
+MARK.hl(400, 330, 1300, 500, A('repair.') + 0.5, { hold: 0.6, opacity: 0.12, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

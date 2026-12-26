@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s06: TCP is polite: it watches for loss, slows down when the network is busy, so many connections can share it.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = S.mu;
+WB.rect(830, 40, 260, 110, 0.1, 0.4, { w: 6 });
+WB.text('TCP', 960, 52, A('TCP'), { align: 'center', size: 72, dur: 0.3 });
+// the shared network: one pipe
+const PY = 480, PX0 = 700, PX1 = 1400;
+S.tube(PX0, PY, PX1, PY, 0.5, { r: 50, w: 6, dur: 0.8 });
+const pg = S.glow(PX0, PY - 46, PX1 - PX0, 92);
+WB.text('network', 1050, 560, 1.0, { align: 'center', size: 44, color: mu });
+// senders (left) and receivers (right); the middle pair first, the others on "many connections"
+const YS = [260, 480, 700], mc = A('connections');
+const pairAt = [mc - 0.3, 0.3, mc];
+YS.forEach((y, k) => { const t0 = pairAt[k];
+  DRAW.laptop(130, y - 70, 180, 110, t0, { w: 6 });
+  WB.line(330, y, PX0 - 10, PY + (y - PY) * 0.15, t0 + 0.4, 0.4, { w: 4, color: mu });
+  DRAW.server(1610, y - 80, 120, 150, t0 + 0.3, { w: 6 });
+  WB.line(PX1 + 10, PY + (y - PY) * 0.15, 1600, y, t0 + 0.6, 0.4, { w: 4, color: mu }); });
+// it watches for lost packets
+const W = S.layer(), wt = A('watches');
+S.magnifier(520, 360, 44, wt - 0.2, W.o({ w: 6 }));
+const lo = A('lost');
+DRAW.cross(1000, 680, 24, lo + 0.6, W.o({ color: 'var(--accent)' }));
+// busy: a gauge over the pipe
+const bz = A('busy,');
+const needle = DRAW.gauge(1050, 330, 90, bz - 1.0, { w: 6 });
+WB.text('busy', 1240, 260, bz, { align: 'center', size: 44, color: mu });
+const sl = A('slows');
+WB.text('slower', 220, 560, sl, { align: 'center', size: 40, color: mu });
+// without collapsing
+DRAW.tick(1170, 590, A('collapsing.') + 0.3, { color: 'var(--accent)', w: 8 });
+// dots: emission times per stream; travel along sender -> pipe -> receiver
+const path = (y) => [[330, y], [PX0 - 10, PY + (y - PY) * 0.15], [PX1 + 10, PY + (y - PY) * 0.15], [1600, y]];
+const TR = 2.2, em = [[], [], []];
+for (let t = 1.2; t < T; t += t < sl ? 0.32 : 0.9) em[1].push(t);
+for (let t = mc + 0.5; t < T; t += 0.9) { em[0].push(t + 0.3); em[2].push(t + 0.6); }
+const lostAt = em[1].reduce((b, e) => (Math.abs(e + 1.1 - lo) < Math.abs(b + 1.1 - lo) ? e : b), 99);
+const dots = [];
+em.forEach((list, k) => list.forEach((e) => dots.push({ k, e, d: S.dot(11, 'var(--ink)') })));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(690, 420, 720, 170, A('network', 20));   // the same network
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  W.set(1 - prog(t, mc - 0.8, 0.5));
+  const lvl = keys(t, [[0, 0], [bz - 0.6, 0], [bz + 0.4, 1], [sl + 0.8, 1], [sl + 2.2, 0.55], [mc + 1, 0.55], [mc + 2.5, 0.75]]);
+  needle.setAttribute('transform', `rotate(${(-10 + 130 * lvl).toFixed(1)} 1050 330)`);
+  pg.style.opacity = 0.35 * lvl;
+  dots.forEach(({ k, e, d }) => {
+    const p = (t - e) / TR;
+    if (e === lostAt && k === 1 && p > 0.5) { const q = Math.min(1, (p - 0.5) * 3); d.set(1000, PY + 200 * q, q < 1); return; }
+    if (p < 0 || p > 1) { d.set(0, 0, false); return; }
+    const [x, y] = S.along(path(YS[k]), p); d.set(x, y, true);
+  });
+}});
+</script></body></html>

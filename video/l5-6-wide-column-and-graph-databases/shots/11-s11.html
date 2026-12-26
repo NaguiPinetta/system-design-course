@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11 (continues s10): the wall map is a graph database. Pins are nodes, strings are edges; it follows
+// edges several steps deep, quickly, without knowing ahead how many steps.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, F = SC.fader(), M = SC.MAP;
+const pre = -2, out = 0.5;
+const G = SC.wallMap({ frame: pre, title: pre, pins: pre, nodes: Object.fromEntries(Object.keys(M.N).map((k) => [k, pre])), edges: M.E.map(() => pre) }, F);
+G.title.then(out, 0);
+// the end of s10 (ring, followed strings, reached documents, legend), fading out
+const H = F.group(out, 0, 0.6);
+const lp = SC.dot(H.g, 12); lp.setAttribute('cx', 1440); lp.setAttribute('cy', 82); lp.style.opacity = 1;
+H.text('pins', 1470, 50, pre, { size: 46 }); SC.string(1590, 70, 1680, 90, pre, H.o({ w: 6, sag: 10 })); H.text('strings', 1700, 50, pre, { size: 46 });
+const gS = SC.glow(1580, 50, 270, 70, H.g); gS.style.opacity = 0.35;
+DRAW.cross(1500, 84, 40, pre, H.o({ w: 7, color: mu }));
+WB.circle(300, 340, 120, pre, 0.6, H.o({ ry: 140, w: 7, amp: 3, color: 'var(--accent)' }));
+[0, 3, 1, 4, 6].forEach((i) => { const [x1, y1, x2, y2] = M.ends(i); SC.string(x1, y1, x2, y2, pre, H.o({ w: 8, sag: M.SAG(i), color: 'var(--accent)' })); });
+['d1', 'd2', 'd3'].forEach((id) => { const [, x, y] = M.N[id]; SC.glow(x - 80, y - 90, 160, 180, H.g).style.opacity = 0.3; DRAW.tick(x + 70, y + 70, pre, H.o({ w: 8 })); });
+// graph database
+WB.text('graph database', 960, 50, A('graph') - 0.4, { align: 'center', size: 60 });
+// nodes and edges (the legend, renamed)
+const no = A('nodes.'), ed = A('edges.', 0);
+const nd = SC.dot(WB.group(), 12); nd.setAttribute('cx', 1440); nd.setAttribute('cy', 82); nd.dataset.t0 = no - 0.3; SC.PINS.push(nd);
+WB.text('nodes', 1470, 50, no - 0.2, { size: 46 });
+SC.string(1620, 70, 1700, 90, ed - 0.4, { w: 6, sag: 10 });
+WB.text('edges', 1720, 50, ed - 0.2, { size: 46 });
+const gN = Object.values(M.N).map(([k, x, y], i) => SC.glow(x - 80, y - 100, 160, 190, WB.group(), 20));
+// following edges, several steps deep: a token hops p1 -> t1 -> t2 -> d2 -> d3, leaving a trail
+const fo = A('following'), HOP = 0.75;
+const CH = [[0, 1], [1, 1], [4, 1], [6, 1]];
+CH.forEach(([i], k) => { const [x1, y1, x2, y2] = M.ends(i); SC.string(x1, y1, x2, y2, fo - 0.2 + k * HOP, { w: 8, sag: M.SAG(i), color: 'var(--accent)', dur: HOP }); });
+const tok = SC.dot(WB.group(), 16, 'var(--accent)');
+// quickly; how many steps? unknown
+const qu = A('quickly,');
+SC.stopwatch(1450, 260, 46, qu - 0.3, { w: 6 });
+[0, 1, 2].forEach((k) => WB.line(1360, 240 + k * 22, 1390, 240 + k * 22, qu + 0.1 + k * 0.08, 0.1, { w: 5, color: mu }));
+WB.text('? steps', 1650, 222, A('many') - 0.3, { align: 'center', size: 56 });
+const gQ = SC.glow(1550, 215, 200, 80, WB.group());
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); SC.showPins(t);
+  G.edgeEls.forEach((e) => e && e.setAttribute('stroke-width', 7 + 3 * prog(t, ed - 0.4, 0.3) * (1 - prog(t, ed + 0.8, 0.4))));
+  gN.forEach((g, i) => (g.style.opacity = 0.3 * prog(t, no - 0.6 + i * 0.08, 0.3) * (1 - prog(t, no + 1.0, 0.4))));
+  const u = (t - (fo - 0.2)) / HOP, k = Math.floor(u);
+  if (u < 0 || k >= CH.length) { const [, x, y] = u < 0 ? M.N.p1 : M.N.d3; tok.setAttribute('cx', x); tok.setAttribute('cy', y - (u < 0 ? 0 : 0)); tok.style.opacity = u < 0 ? 0 : 0; }
+  else { const [x1, y1, x2, y2] = M.ends(CH[k][0]), [x, y] = SC.along(x1, y1, x2, y2, u - k, M.SAG(CH[k][0])); tok.setAttribute('cx', x); tok.setAttribute('cy', y); tok.style.opacity = 1; }
+  gQ.style.opacity = 0.3 * prog(t, A('be.') - 0.2, 0.5);
+}});
+</script></body></html>

@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: when not to retry: permanent faults, work not safe to repeat, a person past the time budget, long outages.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu;
+SC.strip(0.05, 3, { hiAt: A('not') - 0.2 });
+WB.text('when not to retry', 960, 150, A('When') - 0.1, { align: 'center', size: 60, cps: 22 });
+const CX = [300, 740, 1180, 1620], LY = 600;
+// 1 permanent faults: a cut line
+const pf = A('Permanent');
+DRAW.box(CX[0] + 60, 380, 110, 110, '', pf - 0.4, { w: 5 });
+WB.line(CX[0] - 150, 435, CX[0] - 60, 435, pf - 0.2, 0.2, { w: 6 }); WB.line(CX[0] - 10, 435, CX[0] + 52, 435, pf - 0.1, 0.2, { w: 6 });
+SC.cross(CX[0] - 35, 435, 16, pf + 0.1, { w: 6 });
+WB.text('permanent faults', CX[0], LY, pf, { align: 'center', size: 42 });
+// 2 not safe to repeat: a counter that counts twice
+const ns = A('Work');
+WB.rect(CX[1] - 40, 380, 150, 110, ns - 0.3, 0.4, { w: 6 });
+WB.text('#', CX[1] + 35, 392, ns, { align: 'center', size: 64 });
+WB.arrow(CX[1] - 170, 410, CX[1] - 50, 410, ns + 0.1, 0.25, { w: 5, head: 16 }); WB.arrow(CX[1] - 170, 460, CX[1] - 50, 460, ns + 0.35, 0.25, { w: 5, head: 16 });
+WB.text('not safe to repeat', CX[1], LY, A('safe') - 0.2, { align: 'center', size: 42 });
+// 3 a person who already waited past the time budget
+const pw = A('person');
+DRAW.person(CX[2] - 90, 530, pw - 0.2, { s: 0.85, w: 6 });
+const SW = SC.stopwatch(CX[2] + 70, 440, 50, A('waited') - 0.3, { w: 6 });
+WB.line(CX[2] + 70 + 52, 440 - 30, CX[2] + 70 + 80, 440 - 46, A('past') - 0.1, 0.2, { w: 7 });
+WB.text('past the budget', CX[2], LY, A('past') - 0.1, { align: 'center', size: 42 });
+// 4 long outages: a provider down for a long time
+const lo = A('long');
+DRAW.cloud(CX[3], 420, lo - 0.6, { r: 1.5, w: 6 });
+SC.bolt(CX[3] + 4, 412, 0.6, lo - 0.2, { w: 6 });
+R12.range(CX[3] - 160, 520, 320, lo, { dur: 0.6, h: 30, fill: 0.25, w: 5 });
+WB.text('long outages', CX[3], LY, A('outages.') - 0.3, { align: 'center', size: 42 });
+// no retry, under each
+[pf, A('repeat.'), A('budget.'), A('outages.')].forEach((t0, i) => R12.noRetry(CX[i], 740, 32, t0 + 0.3, { w: 6, tSlash: t0 + 0.8 }));
+WB.circle(CX[3], 560, 210, A('outages.') + 0.7, 0.7, { ry: 260, w: 6, color: 'var(--accent)', amp: 4 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(CX[0] - 210, 340, 420, 470, A('faults.') + 0.3, { hold: 0.4, opacity: 0.26, parent: MK });
+MARK.hl(CX[1] - 210, 340, 420, 470, A('repeat.') + 0.2, { hold: 0.5, opacity: 0.26, parent: MK });
+MARK.hl(CX[2] - 210, 340, 420, 470, A('budget.') + 0.5, { hold: 0.4, opacity: 0.26, parent: MK });
+MARK.hl(CX[3] - 210, 340, 420, 470, A('outages.') + 1.0, { hold: 0.4, opacity: 0.26, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.spin(SW, CX[2] + 70, 440, 400 * prog(t, A('waited'), 1.3, 'inOutQuad'));
+}});
+</script></body></html>

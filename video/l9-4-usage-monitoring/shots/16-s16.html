@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: the first cost questions are on the question path: how many chunks, how long the instructions, a cache.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = L94.mu;
+L94.badge('cost', 0.1);
+// the question path
+const qp = A('path.'), t0 = Math.min(0.4, A('first') - 0.2);
+WB.text('the question path', 860, 60, qp - 0.6, { align: 'center', size: 60 });
+WB.line(640, 140, 1080, 140, qp + 0.2, 0.4, { w: 5, color: mu });
+L94.person(200, 200, 0.95, t0, { w: 6 });
+WB.arrow(260, 290, 330, 290, t0 + 0.4, 0.25, { w: 5, head: 16 });
+DRAW.box(340, 240, 240, 100, '', t0 + 0.5, { w: 6 }); WB.text('retrieve', 460, 260, t0 + 0.8, { align: 'center', size: 42 });
+WB.arrow(590, 290, 790, 290, t0 + 0.9, 0.35, { w: 5, head: 16 });
+DRAW.box(800, 240, 240, 100, '', t0 + 1.1, { w: 6 }); WB.text('model', 920, 260, t0 + 1.4, { align: 'center', size: 42 });
+WB.arrow(1050, 290, 1240, 290, t0 + 1.5, 0.35, { w: 5, head: 16 });
+DRAW.doc(1260, 225, 100, 130, t0 + 1.7, { w: 6, lines: 2 });
+// how many chunks are sent
+const ck = A('chunks');
+[0, 1, 2, 3].forEach((k) => { WB.rect(630, 470 + k * 58, 120, 46, ck - 0.3 + k * 0.12, 0.25, { w: 5 }); });
+WB.arrow(690, 456, 690, 312, ck + 0.3, 0.35, { w: 5, head: 16 });
+WB.text('how many?', 690, 712, ck + 0.2, { align: 'center', size: 44 });
+// how long the instructions are
+const il = A('long'), ins = A('instructions');
+DRAW.doc(880, 450, 120, 210, ins - 0.3, { w: 5, lines: 4 });
+WB.arrow(1030, 556, 1030, 456, il + 0.1, 0.25, { w: 4, head: 14 }); WB.arrow(1030, 556, 1030, 656, il + 0.2, 0.25, { w: 4, head: 14 });
+WB.arrow(940, 440, 930, 352, ins + 0.3, 0.3, { w: 5, head: 16 });
+WB.text('how long?', 940, 712, ins + 0.1, { align: 'center', size: 44 });
+// repeated answers from a cache
+const rp = A('repeated'), ca = A('cache.');
+L94.bubble(1500, 230, 110, 66, rp - 0.2, { w: 4, text: '?', size: 40 }); L94.bubble(1640, 230, 110, 66, rp + 0.05, { w: 4, text: '?', size: 40 });
+WB.text('same question', 1630, 330, rp + 0.3, { align: 'center', size: 38, color: mu });
+WB.arrow(1600, 396, 1500, 510, ca - 0.2, 0.35, { w: 5, head: 16 });
+WB.rect(1240, 520, 260, 110, ca - 0.6, 0.45, { w: 7, color: 'var(--accent)' });
+WB.text('cache', 1370, 546, ca - 0.3, { align: 'center', size: 48, cls: 'accent' });
+WB.arrow(1310, 512, 1310, 372, ca - 0.1, 0.35, { w: 5, head: 16 });
+WB.path('M200 410 L200 800 Q200 830 230 830 L1340 830 Q1370 830 1370 800 L1370 640', A('come') - 0.3, 1.0, { w: 5, color: mu });
+WB.poly([[1356, 662], [1370, 638], [1384, 662]], A('come') + 0.7, 0.15, { w: 5, color: mu, amp: 0.4 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(320, 220, 1060, 160, qp - 0.1, { hold: 0.6, opacity: 0.18, parent: MK });
+MARK.hl(796, 236, 248, 108, ca + 0.4, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

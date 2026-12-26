@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s01: three ways news can travel around an office. Three empty frames (filled in s05), a page of news
+// hopping over the heads of an office.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = S3.mu;
+DRAW.title('three ways news travels', A('Think') - 0.2);
+// three empty frames, one per way
+[480, 960, 1440].forEach((x, i) => {
+  WB.rect(x - 170, 200, 340, 220, A('three') - 0.2 + i * 0.2, 0.5, { w: 6 });
+  WB.text('?', x, 240, A('three') + 0.2 + i * 0.2, { align: 'center', size: 96, color: mu });
+});
+// the office: walls and people
+const o0 = A('around') - 0.3;
+WB.rect(150, 500, 1620, 370, o0 - 0.4, 0.8, { w: 6, color: mu });
+WB.text('office', 250, 512, A('office.') - 0.1, { size: 40, color: mu });
+[420, 720, 1020, 1320, 1620].forEach((x, k) => DRAW.person(x, 860, o0 + 0.1 + k * 0.18, { s: 0.75, w: 6 }));
+// the news: a page that travels over their heads
+const NG = WB.group();
+DRAW.doc(-45, -55, 90, 110, A('news') - 0.1, { parent: NG, w: 5 });
+const n0 = A('travel') - 0.1, n1 = T - 0.4;
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const p = prog(t, n0, n1 - n0, 'inOutSine');
+  const x = 260 + p * 1400, y = 610 - 70 * Math.abs(Math.sin(p * Math.PI * 4));
+  NG.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+}});
+</script></body></html>

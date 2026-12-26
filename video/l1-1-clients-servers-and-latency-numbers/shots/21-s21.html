@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(120);
+const T = NARR.words('s21').duration, mu = 'var(--muted)';
+const L = S.layer();
+// s20's end state (same seed and order, so it matches the cut)
+const z = { n: -3, a: -3, b: -3, time: -3 };
+const TL = S.pathRows({ head: -3, sub: -3, fast: true, row: [z, z, z, z, z] }, L);
+const SWL = S.layer();
+const SW = S.stopwatch(1640, 470, 150, -3, { w: 7, parent: SWL.g });
+[0, 1, 2, 3, 4].forEach((k) => WB.rect(904 + k * 30, S.PATH.Y[1] + 80, 22, 22, -3, 0.15, L.o({ w: 4, color: mu })));
+// the shape: one bar per hop, to scale on the right (no numbers)
+const sh = A('shape');
+const W = [6, 22, 6, 470, 6], X1 = 1360;
+const bars = W.map((w, k) => S.liveBar(X1, S.PATH.Y[k] + 10, 50));
+const big = A('biggest');
+WB.circle(X1 + 236, S.PATH.Y[3] + 35, 254, big - 0.3, 0.7, { ry: 60, w: 7, color: 'var(--accent)', amp: 4, parent: L.g });
+// the budget: the bars line up into one, inside a frame for "under five seconds"
+const rm = A('remember'), fv = A('five');
+const B = S.layer(), BX = 210, BW = 1500, BY = 420, PX = BW / 5;   // 5 seconds = BW
+const SW2 = [ms(30), ms(150), ms(30), 3 * PX, ms(30)];
+function ms(v) { return Math.max(8, v / 1000 * PX); }
+WB.rect(BX - 6, BY - 16, BW + 12, 92, fv - 0.3, 0.8, B.o({ w: 6 }));
+B.text('under five seconds', BX + BW / 2, BY - 92, fv - 0.1, { align: 'center', size: 50 });
+B.text('Module 0', BX + BW - 90, BY - 84, A('Module') - 0.1, { align: 'center', size: 40, color: mu });
+B.text('a latency budget', BX + BW / 2, BY + 110, A('latency') - 0.1, { align: 'center', size: 56, cls: 'accent' });
+// where the seconds go: the answer step; the room that is left
+const wg = A('where');
+B.text('answer step', BX + 60 + 1.5 * PX, BY + 210, wg - 0.1, { align: 'center', size: 44 });
+WB.line(BX + 60 + 1.5 * PX, BY + 200, BX + 60 + 1.5 * PX, BY + 84, wg, 0.3, B.o({ w: 4, color: mu }));
+const used = SW2.reduce((a, b) => a + b, 0) + 16;
+WB.fill(BX + used + 4, BY - 10, BW - used - 4, 80, A('afford') - 0.3, 0.7, 'var(--tint)', { opacity: 0.18, parent: B.g });
+B.text('room to spare', BX + used + (BW - used) / 2, BY + 210, A('afford') - 0.1, { align: 'center', size: 44, color: mu });
+WB.line(BX + used + (BW - used) / 2, BY + 200, BX + used + (BW - used) / 2, BY + 84, A('afford'), 0.3, B.o({ w: 4, color: mu }));
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(170, 608, 700, 70, A('answer')); H_(1350, 560, 500, 230, A('far.')); H_(1380, 300, 400, 210, A('Module')); H_(204, 404, 1512, 92, A('budget.'));
+H_(260, 404, 920, 92, A('seconds', 34)); H_(1310, 590, 560, 200, A('slow.'));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SWL.set(1 - prog(t, 0.4, 0.6, 'inOutCubic'));
+  const ang = 10 + 22 + 10 + 210 + 10; SW.setAttribute('transform', `rotate(${ang} 1640 470)`);
+  const m = prog(t, rm - 0.2, 1.2, 'inOutCubic');
+  L.set(1 - prog(t, rm - 0.4, 0.6, 'inOutCubic'));
+  let x = BX + 4;
+  bars.forEach((b, k) => {
+    const g = prog(t, sh - 0.2 + k * 0.15, 0.5, 'outCubic');
+    const w0 = W[k] * g, w1 = SW2[k];
+    const bx = X1 + (x - X1) * m, by = S.PATH.Y[k] + 10 + (BY - S.PATH.Y[k] - 10) * m;
+    b.el.setAttribute('x', bx.toFixed(1)); b.el.setAttribute('y', by.toFixed(1));
+    b.el.setAttribute('fill-opacity', k === 3 ? 0.55 : 0.3);
+    b.set(w0 + (w1 - w0) * m, g > 0);
+    x += w1 + 4;
+  });
+}});
+</script></body></html>

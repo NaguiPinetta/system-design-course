@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: gives up flexibility. Asking by row key or a range of keys is fine; "every thumbs down, from anyone"
+// reads everything. Many stores let you choose how many copies must agree on a read: freshness for speed.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu;
+WB.text('gives up:', 760, 50, 0.5, { align: 'center', size: 64 });
+const fl = A('flexibility.');
+WB.text('flexibility', 920, 50, fl - 0.3, { size: 64, cls: 'accent' });
+// the table
+const RK = ['Abe · Sun', 'Ana · Mon', 'Ana · Tue', 'Ana · Wed', 'Bea · Mon', 'Bea · Tue'], RY = (i) => 200 + i * 92;
+RK.forEach((k, i) => SC.wrow(110, RY(i), k, 3, 0.8 + i * 0.2, { kw: 280, cw: 90, h: 70, w: 5, size: 36 }));
+// by row key
+const rk = A('row', 10);
+WB.arrow(860, RY(1) + 35, 712, RY(1) + 35, rk - 0.2, 0.35, { w: 6, head: 20 });
+WB.text('by key', 880, RY(1) + 6, rk - 0.1, { size: 46 });
+DRAW.tick(1040, RY(1) + 36, A('key,') + 0.1, { w: 8 });
+const gk = SC.glow(106, RY(1) - 4, 600, 78, WB.group());
+// by a range of keys
+const rg = A('range');
+SC.vbrace(716, RY(1), RY(3) + 70, rg - 0.3, { w: 6, d: 14 });
+WB.arrow(860, RY(2) + 50, 742, RY(2) + 36, rg, 0.3, { w: 5, head: 18 });
+WB.text('by range', 880, RY(2) + 20, rg + 0.1, { size: 46 });
+DRAW.tick(1076, RY(2) + 50, A('keys.') + 0.1, { w: 8 });
+const gr = SC.glow(106, RY(1) - 4, 600, 3 * 92 - 14, WB.group());
+// anything else: every thumbs down, from anyone
+const th = A('thumbs');
+WB.text('anything else?', 880, 520, A('anything') - 0.2, { size: 46 });
+SC.thumbDown(930, 700, 1, th - 0.4, { w: 6 });
+WB.text('every', 1020, 640, A('every') - 0.1, { size: 42 });
+WB.text('from anyone', 1020, 700, A('anyone”,') - 0.2, { size: 42 });
+// read everything: a lens sweeps down every row, rows tint one by one
+const ev = A('everything.');
+const LG = WB.group(); SC.lens(0, 0, 40, ev - 0.6, { w: 7, parent: LG });
+const gAll = RK.map((_, i) => SC.glow(106, RY(i) - 4, 600, 78, WB.group()));
+WB.text('reads everything', 410, 790, ev + 0.2, { align: 'center', size: 46 });
+// copies, and how many must agree: fresh <-> fast
+const DX = [1420, 1600, 1780];
+const ma = A('Many', 0);
+WB.line(1300, 140, 1300, 860, ma - 0.5, 0.5, { w: 4, color: mu });
+DX.forEach((x, k) => DRAW.db(x, 260, 120, 110, A('stores') - 0.4 + k * 0.25, { w: 6 }));
+WB.text('copies', 1600, 140, A('stores') + 0.3, { align: 'center', size: 46, color: mu });
+const tr = A('trade');
+WB.line(1380, 600, 1820, 600, tr - 0.2, 0.5, { w: 7 });
+WB.text('fresh', 1380, 630, A('freshness') - 0.1, { align: 'center', size: 46 });
+WB.text('fast', 1820, 630, A('speed,') - 0.1, { align: 'center', size: 46 });
+const knob = SC.dot(WB.group(), 20, 'var(--accent)');
+const ag = A('agree');
+DX.forEach((x, k) => DRAW.tick(x - 20, 470, A('copies', 50) + k * 0.6, { w: 8 }));
+WB.text('how many must agree?', 1600, 740, ag - 0.3, { align: 'center', size: 44, color: mu, cps: 24 });
+const gC = SC.glow(1340, 230, 500, 280, WB.group());
+MG.scene({ duration: T, render(t) { WB.render(t);
+  gk.style.opacity = 0.3 * prog(t, rk, 0.4) * (1 - prog(t, rg - 0.3, 0.3));
+  gr.style.opacity = 0.3 * prog(t, rg, 0.4) * (1 - prog(t, A('else,') , 0.5));
+  const sw = prog(t, ev - 0.3, 1.6, 'inOutQuad');
+  LG.setAttribute('transform', `translate(${560} ${RY(0) + 20 + sw * (RY(5) - RY(0) + 30)})`);
+  LG.style.opacity = 1 - prog(t, ev + 1.8, 0.5);
+  gAll.forEach((g, i) => (g.style.opacity = 0.3 * prog(t, ev - 0.3 + 1.6 * (i / 5), 0.3)));
+  // knob: appears at "trade" on the middle, slides to fast, then towards fresh as more copies agree
+  const k1 = prog(t, A('speed,') - 0.1, 0.6), k2 = prog(t, A('copies', 50) + 0.2, 1.6, 'inOutQuad');
+  const x = 1600 + 180 * k1 - 400 * k2;
+  knob.setAttribute('cx', x); knob.setAttribute('cy', 600); knob.style.opacity = prog(t, tr + 0.3, 0.3);
+  gC.style.opacity = 0.25 * prog(t, A('read.', 50) + 0.2, 0.6);
+}});
+</script></body></html>

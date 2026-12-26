@@ -1,0 +1,552 @@
+1
+00:00:00,600 --> 00:00:02,280
+Picture the order rail in
+
+2
+00:00:02,080 --> 00:00:03,360
+a busy restaurant kitchen.
+
+3
+00:00:04,251 --> 00:00:06,451
+Waiters clip tickets to the rail and
+
+4
+00:00:06,251 --> 00:00:07,851
+walk straight back to their tables.
+
+5
+00:00:08,748 --> 00:00:10,168
+Cooks take the next ticket
+
+6
+00:00:09,968 --> 00:00:11,688
+whenever they have a free hand.
+
+7
+00:00:13,767 --> 00:00:15,347
+A waiter never stands at the
+
+8
+00:00:15,147 --> 00:00:16,407
+stove waiting for a dish.
+
+9
+00:00:17,312 --> 00:00:19,012
+A cook never runs into the
+
+10
+00:00:18,812 --> 00:00:20,452
+dining room asking what to make.
+
+11
+00:00:21,262 --> 00:00:22,702
+The rail sits between them.
+
+12
+00:00:23,526 --> 00:00:25,906
+On a quiet night it's almost empty.
+
+13
+00:00:26,740 --> 00:00:29,240
+When a coach party walks in, it fills up,
+
+14
+00:00:29,040 --> 00:00:30,940
+and the cooks just work through it.
+
+15
+00:00:32,933 --> 00:00:35,093
+That rail is a message queue.
+
+16
+00:00:36,567 --> 00:00:38,867
+In software, one part, the producer,
+
+17
+00:00:39,067 --> 00:00:40,727
+puts a short note into the queue.
+
+18
+00:00:41,490 --> 00:00:43,330
+That note is called a message.
+
+19
+00:00:44,352 --> 00:00:45,152
+Something like:
+
+20
+00:00:44,952 --> 00:00:46,952
+document forty-two changed.
+
+21
+00:00:47,876 --> 00:00:50,596
+Another part, the consumer, takes messages out,
+
+22
+00:00:50,396 --> 00:00:52,316
+one at a time, and does the work.
+
+23
+00:00:53,148 --> 00:00:55,368
+The queue keeps the messages safe in between,
+
+24
+00:00:55,748 --> 00:00:58,108
+usually on disk, so they survive a restart.
+
+25
+00:00:59,667 --> 00:01:01,567
+Back in lesson one point two,
+
+26
+00:01:01,367 --> 00:01:02,767
+we met asynchronous calls.
+
+27
+00:01:03,694 --> 00:01:05,774
+Hand over the work, get a receipt now,
+
+28
+00:01:05,934 --> 00:01:06,894
+get the result later.
+
+29
+00:01:07,722 --> 00:01:09,162
+A message queue is the most
+
+30
+00:01:08,962 --> 00:01:11,002
+common way to build exactly that.
+
+31
+00:01:11,810 --> 00:01:13,630
+The producer's job ends when
+
+32
+00:01:13,430 --> 00:01:15,050
+the queue says “stored”.
+
+33
+00:01:15,984 --> 00:01:16,884
+It doesn't wait.
+
+34
+00:01:17,184 --> 00:01:19,184
+It doesn't even need to know who'll do the work.
+
+35
+00:01:20,667 --> 00:01:22,707
+Here's a detail that matters a lot.
+
+36
+00:01:23,444 --> 00:01:24,964
+Taking a message is not
+
+37
+00:01:24,764 --> 00:01:26,064
+the same as finishing it.
+
+38
+00:01:27,400 --> 00:01:28,960
+When a consumer takes a message,
+
+39
+00:01:29,260 --> 00:01:30,800
+the queue doesn't delete it.
+
+40
+00:01:31,606 --> 00:01:33,706
+It hides it from everyone else for a while.
+
+41
+00:01:34,553 --> 00:01:35,453
+Say five minutes.
+
+42
+00:01:35,793 --> 00:01:38,013
+When the consumer is done, it tells the queue:
+
+43
+00:01:38,193 --> 00:01:38,593
+done.
+
+44
+00:01:39,455 --> 00:01:40,795
+That's called acknowledging.
+
+45
+00:01:41,375 --> 00:01:43,595
+Only then does the queue delete the message.
+
+46
+00:01:45,200 --> 00:01:48,100
+And if the consumer crashes before it says done?
+
+47
+00:01:48,979 --> 00:01:50,159
+The timeout runs out,
+
+48
+00:01:50,379 --> 00:01:52,039
+the message becomes visible again,
+
+49
+00:01:52,339 --> 00:01:54,059
+and another consumer picks it up.
+
+50
+00:01:54,817 --> 00:01:55,837
+Nothing is lost.
+
+51
+00:01:56,237 --> 00:01:57,997
+That's why queues are reliable.
+
+52
+00:01:59,567 --> 00:02:01,007
+But notice the flip side.
+
+53
+00:02:01,821 --> 00:02:04,261
+The same message can now be handled twice.
+
+54
+00:02:05,227 --> 00:02:06,527
+Keep that in your pocket.
+
+55
+00:02:07,310 --> 00:02:10,090
+Lesson seven point five is all about it.
+
+56
+00:02:11,533 --> 00:02:12,073
+Next:
+
+57
+00:02:12,193 --> 00:02:14,093
+several consumers can share one queue.
+
+58
+00:02:14,931 --> 00:02:16,911
+Start three workers on the same queue,
+
+59
+00:02:17,211 --> 00:02:19,771
+and each one simply takes the next free message.
+
+60
+00:02:20,654 --> 00:02:22,434
+A worker stuck on a big document
+
+61
+00:02:22,234 --> 00:02:24,194
+takes nothing new until it's done.
+
+62
+00:02:25,010 --> 00:02:26,590
+A fast worker takes more.
+
+63
+00:02:27,434 --> 00:02:28,754
+The work spreads itself.
+
+64
+00:02:28,954 --> 00:02:30,314
+No load balancer needed.
+
+65
+00:02:31,096 --> 00:02:33,156
+This is called competing consumers.
+
+66
+00:02:34,260 --> 00:02:35,480
+Need more capacity?
+
+67
+00:02:35,800 --> 00:02:36,880
+Start more workers.
+
+68
+00:02:37,828 --> 00:02:38,928
+Want to save money?
+
+69
+00:02:39,248 --> 00:02:40,088
+Stop some.
+
+70
+00:02:41,600 --> 00:02:43,960
+One honest warning about order.
+
+71
+00:02:44,782 --> 00:02:47,082
+With one consumer, messages usually
+
+72
+00:02:46,882 --> 00:02:48,702
+come out in the order they went in.
+
+73
+00:02:49,436 --> 00:02:51,636
+With several, that promise fades.
+
+74
+00:02:52,607 --> 00:02:55,367
+Message two can finish before message one,
+
+75
+00:02:55,167 --> 00:02:57,307
+because message one was a long document,
+
+76
+00:02:57,467 --> 00:02:59,127
+or because its worker crashed
+
+77
+00:02:58,927 --> 00:03:00,207
+and it had to be retried.
+
+78
+00:03:01,216 --> 00:03:02,696
+So always ask:
+
+79
+00:03:02,796 --> 00:03:04,776
+does order actually matter here?
+
+80
+00:03:05,585 --> 00:03:06,525
+For our pipeline,
+
+81
+00:03:06,845 --> 00:03:08,645
+it usually matters per document.
+
+82
+00:03:09,481 --> 00:03:12,481
+An old version must never overwrite a newer one.
+
+83
+00:03:13,242 --> 00:03:15,102
+We'll see how to guarantee that later,
+
+84
+00:03:15,162 --> 00:03:16,862
+without forcing strict order.
+
+85
+00:03:18,300 --> 00:03:19,760
+Why bother with all this?
+
+86
+00:03:20,629 --> 00:03:22,829
+Because a queue separates things.
+
+87
+00:03:24,433 --> 00:03:25,713
+It separates speeds.
+
+88
+00:03:26,253 --> 00:03:28,693
+Producers can briefly create work faster than
+
+89
+00:03:28,493 --> 00:03:30,553
+consumers can do it, and nothing breaks.
+
+90
+00:03:31,498 --> 00:03:32,858
+The queue soaks it up.
+
+91
+00:03:33,656 --> 00:03:35,376
+Microsoft's architecture guidance
+
+92
+00:03:35,176 --> 00:03:37,576
+calls this queue-based load leveling.
+
+93
+00:03:39,100 --> 00:03:40,300
+It separates failures.
+
+94
+00:03:40,900 --> 00:03:42,800
+If the workers are down for ten minutes,
+
+95
+00:03:43,020 --> 00:03:44,180
+changes just wait.
+
+96
+00:03:45,013 --> 00:03:47,213
+When the workers come back, they catch up.
+
+97
+00:03:48,667 --> 00:03:49,927
+And it separates parts.
+
+98
+00:03:50,467 --> 00:03:52,047
+The producer doesn't know how many
+
+99
+00:03:51,847 --> 00:03:53,827
+workers there are, or where they run.
+
+100
+00:03:54,612 --> 00:03:56,072
+Either side can change
+
+101
+00:03:55,872 --> 00:03:57,532
+without the other noticing.
+
+102
+00:03:59,000 --> 00:04:00,300
+There's a cost, of course.
+
+103
+00:04:01,214 --> 00:04:03,034
+It's one more part to run and watch.
+
+104
+00:04:03,980 --> 00:04:06,060
+And work is no longer done “now”,
+
+105
+00:04:06,340 --> 00:04:07,880
+so somebody has to tell
+
+106
+00:04:07,680 --> 00:04:08,760
+people when it's finished.
+
+107
+00:04:10,333 --> 00:04:12,313
+In our pipeline, the document path
+
+108
+00:04:12,113 --> 00:04:13,753
+is the natural home for a queue.
+
+109
+00:04:14,635 --> 00:04:17,615
+Whatever notices changes puts one small message
+
+110
+00:04:17,415 --> 00:04:19,775
+per changed document into the job queue.
+
+111
+00:04:20,548 --> 00:04:23,288
+Embedding workers take them, fetch the document,
+
+112
+00:04:23,368 --> 00:04:25,888
+chunk it, embed it, and write to the index.
+
+113
+00:04:27,567 --> 00:04:30,007
+The question path usually doesn't use one.
+
+114
+00:04:30,813 --> 00:04:32,473
+Somebody's waiting for that answer.
+
+115
+00:04:33,312 --> 00:04:34,992
+A queue would only add delay.
+
+116
+00:04:36,600 --> 00:04:38,500
+And the queue protects shared limits.
+
+117
+00:04:39,475 --> 00:04:41,715
+Ten thousand documents moved to a new
+
+118
+00:04:41,515 --> 00:04:44,355
+folder become a long, steady line of work,
+
+119
+00:04:44,475 --> 00:04:46,155
+instead of ten thousand calls
+
+120
+00:04:45,955 --> 00:04:47,755
+at once that hammer the
+
+121
+00:04:47,555 --> 00:04:49,435
+embedding service and slow
+
+122
+00:04:49,235 --> 00:04:50,615
+down answers for everyone.
+
+123
+00:04:52,133 --> 00:04:53,813
+And a message should be small.
+
+124
+00:04:54,696 --> 00:04:55,776
+Document forty-two,
+
+125
+00:04:55,576 --> 00:04:57,576
+from the wiki, version seven.
+
+126
+00:04:58,489 --> 00:04:59,149
+That's enough.
+
+127
+00:04:59,389 --> 00:05:01,489
+The worker fetches the document itself.
+
+128
+00:05:02,399 --> 00:05:04,559
+Stuff whole documents into messages,
+
+129
+00:05:04,739 --> 00:05:06,659
+and the queue gets slow and expensive.
+
+130
+00:05:08,200 --> 00:05:10,360
+In lab eleven, you'll see this happen.
+
+131
+00:05:11,265 --> 00:05:13,725
+Press the burst button, and watch four workers
+
+132
+00:05:13,525 --> 00:05:16,085
+calmly chew through ten thousand documents.
+
+133
+00:05:17,017 --> 00:05:17,757
+Nothing breaks.
+
+134
+00:05:18,157 --> 00:05:19,957
+Search is just stale for a while.
+
+135
+00:05:21,433 --> 00:05:23,033
+Next, we look at a close
+
+136
+00:05:22,833 --> 00:05:24,233
+cousin of the message queue:
+
+137
+00:05:24,533 --> 00:05:27,293
+the task queue, where each message is a piece of
+
+138
+00:05:27,093 --> 00:05:29,653
+work with its own rules for retries and timing.
+

@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: part two, exponential backoff (ranges that double) and jitter (a random point inside each range),
+// for two callers who failed together; then "wait at least as long as the service says".
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu;
+SC.strip(0.05, 1, { hiAt: 0.3 });
+R12.partHead(1, 'wait longer each time', 0.45, A('wait', 3) - 0.9);
+// the backoff ranges: up to 2, then 4, then 8 (sequential), for caller A (row y 440) and caller B (row y 610)
+const X0 = 300, U = 105, W = [2, 4, 8].map((k) => k * U), XS = [X0, X0 + W[0], X0 + W[0] + W[1]];
+const RA = 440, RB = 610;
+function row(y, t0, d, tb) {
+  DRAW.person(180, y + 50, t0, { s: 0.5, w: 5 });
+  SC.cross(250, y, 16, t0 + 0.3 * d, { w: 7 });
+  XS.forEach((x, k) => R12.range(x, y, W[k], tb ? tb[k] : t0 + (0.4 + k * 0.35) * d, { dur: tb ? 0.5 : 0.35 * d, fill: 0.2, h: 50, w: 5 }));
+}
+row(RA, A('wait', 3) - 0.3, 1, [A('two', 10) - 0.2, A('four,') - 0.3, A('eight.') - 0.3]);
+WB.text('exponential backoff', 770, 270, A('exponential') - 0.2, { align: 'center', size: 54 });
+const LB = [['2 s', A('two', 10)], ['4 s', A('four,')], ['8 s', A('eight.')]];
+LB.forEach(([s, t0], k) => WB.text(s, XS[k] + W[k] / 2, RA - 92, t0 - 0.1, { align: 'center', size: 44, dur: 0.3 }));
+// jitter: a random point inside each range
+WB.text('+ jitter', 1080, 270, A('jitter,') - 0.2, { size: 54, cls: 'accent' });
+const FA = [0.62, 0.3, 0.74], FB = [0.22, 0.81, 0.4];
+const DG = WB.group(), dA = FA.map(() => SC.dot(DG, 13, 'var(--accent)')), dB = FB.map(() => SC.dot(DG, 13, 'var(--accent)'));
+const pick = A('picked'), back = A('return');
+row(RB, A('callers') - 0.3, 0.6);
+// the service says how long to wait: wait at least that long
+const sv = A('service');
+DRAW.box(1530, 770, 300, 100, 'service', sv - 0.2, { w: 6, size: 42 });
+SC.bubble(1250, 664, 560, 74, A('tells') - 0.1, { right: true, w: 5 });
+WB.text('how long to wait', 1530, 674, A('how') - 0.1, { align: 'center', size: 42 });
+const al = A('least');
+WB.text('at least', 480, 700, al - 0.3, { align: 'center', size: 46 });
+WB.line(290, 790, 290, 830, al - 0.4, 0.15, { w: 6 });
+WB.arrow(290, 810, 660, 810, al - 0.25, 0.5, { w: 6, head: 20 });
+WB.line(680, 780, 680, 840, A('long.', 50) - 0.1, 0.2, { w: 7 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(140, 380, 1660, 120, A('longer') + 0.1, { hold: 0.5, opacity: 0.25, parent: MK });         // the failed call, then waits
+MARK.hl(200, 245, 1140, 100, A('backoff.') + 0.1, { hold: 0.6, opacity: 0.44, parent: MK });        // exponential backoff
+MARK.hl(X0 + W[0] + W[1], RA - 110, W[2], 150, A('eight.') + 0.3, { hold: 0.5, opacity: 0.4, parent: MK }); // the longest wait
+MARK.hl(280, 330, 1520, 150, A('jitter,') + 0.5, { hold: 0.5, opacity: 0.22, parent: MK });         // + jitter: inside these ranges
+
+MARK.hl(X0, RA - 40, W[0] + W[1] + W[2], 80, A('range.') + 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(X0, RA - 40, W[0] + W[1] + W[2], RB - RA + 80, A('together.', 36) + 0.3, { hold: 0.6, opacity: 0.1, parent: MK });
+MARK.hl(240, 650, 1600, 230, A('long.', 50) + 0.2, { hold: 0.6, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  FA.forEach((f, k) => { const p = prog(t, pick + k * 0.4, 0.45, 'outBack');
+    SC.place(dA[k], XS[k] + W[k] * f, RA - 60 * (1 - p), Math.min(1, p * 3)); });
+  FB.forEach((f, k) => { const p = prog(t, back - 0.3 + k * 0.3, 0.45, 'outBack');
+    SC.place(dB[k], XS[k] + W[k] * f, RB - 60 * (1 - p), Math.min(1, p * 3)); });
+}});
+</script></body></html>

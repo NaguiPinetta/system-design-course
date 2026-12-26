@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the queue board appears (documents arrive, wait in the queue, a worker finishes them). A queue is a
+// buffer; below, a chart of arrivals over time with a dashed line for what the workers finish: a burst is a short
+// spike above that line, and the queue fills during it and drains after.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu, B = SC.QB;
+const q = A('queue');
+const BD = SC.board({ tube: q - 0.45, docs: q - 0.1, gear: q + 0.3 });
+WB.text('queue', B.tx + B.tw / 2, 200, q, { align: 'center', size: 52 });
+const bu = A('buffer.');
+WB.text('a buffer', B.tx + B.tw / 2, 452, bu - 0.1, { align: 'center', size: 44, color: mu });
+const TOK = WB.group();
+const row = SC.qrow(TOK, 12, B.front, B.cy, B.step);
+const inN = SC.stream(TOK, 4, 330, B.cy, 490, B.cy, 0.7, 1.4), inB = SC.stream(TOK, 6, 330, B.cy, 490, B.cy, 0.5, 0.18);
+const out = SC.stream(TOK, 3, 1290, B.cy, 1430, B.cy, 0.6, 1.4);
+// the chart: arrivals over time, and the workers' pace (dashed)
+const ch = A('And') - 0.1, CX = 300, CY = 590, CW = 1200, CH = 250;
+SC.axes(CX, CY, CW, CH, ch);
+WB.text('time', CX + CW - 40, CY + CH + 4, ch + 0.5, { align: 'center', size: 36, color: mu });
+WB.text('work arriving', CX + 20, CY - 40, ch + 0.4, { size: 36, color: mu });
+const hp = A('helps');
+SC.dashLine(CX + 10, 730, CX + CW - 30, 730, hp - 0.2, 0.8, { w: 5, color: mu });
+WB.text('workers finish', 1530, 706, hp + 0.3, { size: 40, color: mu });
+const br = A('burst.');
+SC.curve([[CX + 10, 790], [700, 790], [760, 782], [800, 640], [840, 616], [960, 612], [1000, 632], [1040, 782], [1100, 792], [CX + CW - 30, 790]], br - 0.5, 1.6, { w: 7 });
+WB.text('burst', 1070, 590, br, { size: 48, cls: 'accent' });
+const sh = A('short');
+WB.fill(786, 606, 268, 124, sh - 0.2, 0.5, 'var(--tint)', { opacity: 0.35 });
+WB.line(790, 862, 1050, 862, sh, 0.4, { w: 6 }); WB.line(790, 848, 790, 876, sh, 0.1, { w: 6 }); WB.line(1050, 848, 1050, 876, sh + 0.35, 0.1, { w: 6 });
+// faster than it gets done: labels on the two arrows
+const ar = A('arrives'), dn = A('done.');
+WB.text('arrives', 405, 250, ar - 0.1, { align: 'center', size: 40 });
+WB.text('done', 1370, 250, dn - 0.4, { align: 'center', size: 40 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(320, 230, 190, 180, A('faster') - 0.1, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  if (BD.gear) SC.spin(BD.gear, Math.max(0, t - q - 0.4) * 90);
+  // queue length: one or two waiting, the burst fills it, then it drains slowly
+  const n = keys(t, [[0, 0], [q + 0.6, 0], [q + 1.2, 2], [br - 0.2, 2], [br + 2.4, 10, 'outCubic'], [T, 5, 'linear']]);
+  row.set(n);
+  inN(t, q + 0.8, T); inB(t, br - 0.3, br + 2.2); out(t, q + 1.0, T);
+}});
+</script></body></html>

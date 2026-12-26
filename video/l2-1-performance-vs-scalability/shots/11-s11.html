@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s11: compare every new document with every existing one. A thousand docs: half a million comparisons, instant.
+// A million: half a trillion, hopeless. Same code. The work grows much faster than the data.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+// ---- phase A: one new document against every existing one
+const PA = F.group(A('With', 16) - 0.5, 0, 0.5);
+DRAW.doc(250, 340, 110, 140, A('new') - 0.2, PA.o({ color: ac }));
+PA.text('new', 305, 500, A('document', 0) - 0.1, { align: 'center', size: 44 });
+const EX = [];
+for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) EX.push([900 + c * 180, 200 + r * 260]);
+EX.forEach(([x, y], k) => WB.line(372, 410, x + 45, y + 58, A('compared') + k * 0.2, 0.3, PA.o({ w: 3, color: mu })));
+EX.forEach(([x, y], k) => DRAW.doc(x, y, 90, 116, A('existing') - 0.6 + k * 0.08, PA.o({ w: 5, lines: 2, opaque: true })));
+PA.text('duplicates?', 1260, 740, A('duplicates.') - 0.2, { align: 'center', size: 56 });
+// ---- phase B: the same code at two sizes
+const PB = F.group(A('The', 40) + 0.1, 0, 0.5);
+const r1 = A('thousand') - 0.4, Y1 = 240, Y2 = 500;
+DRAW.docs(110, Y1 + 4, 60, 76, 2, r1, PB.o({ w: 4 }));
+PB.text('a thousand docs', 220, Y1, A('thousand'), { size: 52 });
+WB.arrow(640, Y1 + 32, 740, Y1 + 32, A('about', 0) - 0.2, 0.3, PB.o({ w: 5, head: 18 }));
+PB.text('half a million comparisons', 760, Y1, A('half', 0) - 0.1, { size: 52 });
+PB.text('instant', 1660, Y1, A('Instant.') - 0.1, { align: 'center', size: 52 });
+DRAW.tick(1750, Y1 + 30, A('Instant.') + 0.3, PB.o({ w: 8 }));
+const r2 = A('million', 28) - 0.4;
+DRAW.docs(40, Y2 + 30, 60, 76, 5, r2, PB.o({ w: 4 }));
+PB.text('a million docs', 220, Y2, A('million', 28), { size: 52 });
+WB.arrow(640, Y2 + 32, 740, Y2 + 32, A('about', 30) - 0.2, 0.3, PB.o({ w: 5, head: 18 }));
+PB.text('half a trillion', 760, Y2, A('half', 30) - 0.1, { size: 52 });
+PB.text('hopeless', 1660, Y2, A('hopeless.') - 0.1, { align: 'center', size: 52 });
+DRAW.cross(1785, Y2 + 32, 22, A('hopeless.') + 0.3, PB.o({ w: 8 }));
+WB.rect(110, 700, 170, 110, A('Same') - 0.3, 0.4, PB.o({ w: 6 }));
+PB.text('{ }', 195, 718, A('Same') - 0.1, { align: 'center', size: 56 });
+PB.text('same code', 310, 726, A('code.') - 0.1, { size: 48 });
+// ---- phase C: fine for performance, wrong for scalability
+const c0 = A('fine');
+WB.text('performance', 1480, 260, A('fine') - 0.1, { align: 'center', size: 56 });
+DRAW.tick(1660, 290, A('performance,') + 0.5, { w: 8 });
+WB.text('scalability', 1480, 420, A('scalability,') - 0.2, { align: 'center', size: 56 });
+DRAW.cross(1670, 450, 24, A('scalability,') + 0.5, { w: 8 });
+const ax = A('because') - 0.2;
+WB.arrow(300, 820, 300, 180, ax, 0.5, { w: 6, head: 22 });
+WB.arrow(300, 820, 1180, 820, ax + 0.3, 0.5, { w: 6, head: 22 });
+WB.text('work', 230, 130, ax + 0.4, { align: 'center', size: 48 });
+WB.text('data', 1240, 780, ax + 0.6, { align: 'center', size: 48 });
+WB.path(WB.roughD([...Array(17)].map((_, k) => { const u = k / 16; return [300 + 800 * u, 820 - 620 * u * u]; }), 1), A('work', 50) - 0.1, 1.2, { w: 8, color: ac });
+WB.path(WB.roughD([...Array(9)].map((_, k) => { const u = k / 8; return [300 + 800 * u, 820 - 260 * u]; }), 1), A('data.') - 0.6, 0.9, { w: 6, color: mu });
+WB.text('the work', 1180, 190, A('grows') - 0.1, { size: 44 });
+WB.text('the data', 1130, 540, A('data.') - 0.1, { size: 44, color: mu });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); } });
+</script></body></html>

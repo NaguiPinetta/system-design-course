@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s24: next, the famous rule behind this choice: the CAP theorem; when it bites, and when it doesn't.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s24', p, f);
+WB.init($('#stage')); WB.seed(241);
+const T = NARR.words('s24').duration, mu = S.mu;
+// next: an arrow to the next lesson
+const NX = WB.group();
+WB.arrow(1520, 800, 1790, 800, A('Next,') - 0.2, 0.5, { w: 8, head: 28, parent: NX });
+const nl = WB.text('next', 1640, 710, A('Next,') + 0.1, { align: 'center', size: 56 });
+// the famous rule: a triangle
+const fr = A('famous');
+const TOP = [960, 170], LFT = [690, 590], RGT = [1230, 590];
+WB.poly([LFT, TOP, RGT, LFT], fr - 0.2, 0.9, { w: 7, amp: 1.5 });
+// behind this choice: wait, or answer
+const c1 = S.clock(560, 760, 56, A('behind') - 0.2, { w: 6 });
+S.bubble(1300, 700, 170, 90, A('choice:') - 0.2, { w: 6 });
+WB.text('or', 960, 730, A('choice:') + 0.2, { align: 'center', size: 48, color: mu });
+WB.line(630, 760, 900, 760, A('choice:') + 0.1, 0.3, { w: 5, color: mu }); WB.line(1020, 760, 1290, 760, A('choice:') + 0.3, 0.3, { w: 5, color: mu });
+// the CAP theorem
+const cp = A('CAP');
+WB.text('C', 960, 70, cp - 0.2, { align: 'center', size: 80, dur: 0.2 });
+WB.text('A', 640, 580, cp, { align: 'center', size: 80, dur: 0.2 });
+WB.text('P', 1290, 580, cp + 0.2, { align: 'center', size: 80, dur: 0.2 });
+WB.text('CAP theorem', 360, 300, A('theorem.') - 0.2, { align: 'center', size: 72, cps: 18 });
+// when it bites: teeth marks along one side
+const bt = A('bites,');
+// a crack across the right side, like the broken link between the copies earlier
+const NV = [0.84, -0.54], TV = [0.54, 0.84], MID = [(TOP[0] + RGT[0]) / 2, (TOP[1] + RGT[1]) / 2];
+const Z = [...Array(7)].map((_, i) => { const o = -66 + i * 22, s2 = (i % 2 ? 16 : -16); return [MID[0] + NV[0] * o + TV[0] * s2, MID[1] + NV[1] * o + TV[1] * s2]; });
+WB.poly(Z, bt - 0.3, 0.45, { w: 8, color: 'var(--accent)', amp: 0.4 });
+// and when it doesn't
+S.tick(770, 360, A("doesn't.") - 0.1, { w: 8 });
+S.tick(940, 650, A("doesn't.") + 0.3, { w: 8 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  c1.turn(t, keys(t, [[A('behind'), 0], [T, 400]]));
+  const nudge = 16 * Math.sin(Math.PI * prog(t, A("doesn't.") + 0.9, 0.6, 'linear')) + 16 * Math.sin(Math.PI * prog(t, A("doesn't.") + 1.5, 0.6, 'linear'));
+  NX.setAttribute('transform', `translate(${nudge.toFixed(1)} 0)`);
+}});
+</script></body></html>

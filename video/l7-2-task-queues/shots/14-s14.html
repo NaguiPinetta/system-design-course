@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: our pipeline's document path breaks into a few tasks. A document at the top sends three task cards
+// into a table: fetch and clean, chunk and embed, remove deleted. Then the table's columns, one per word: input,
+// typical time, timeout, retry limit (cells left as "?").
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu;
+MARK.T = T;
+DRAW.doc(160, 90, 80, 104, 0.3, { w: 5 });
+WB.text('document path', 270, 110, A('document', 0) - 0.1, { size: 56 });
+// the table
+const CX = [150, 740, 990, 1300, 1530, 1770], RY = [290, 380, 500, 620, 740];
+const tb = A('breaks') - 0.2;
+WB.rect(CX[0], RY[0], CX[5] - CX[0], RY[4] - RY[0], tb, 0.7, { w: 6 });
+WB.line(CX[0], RY[1], CX[5], RY[1], tb + 0.5, 0.4, { w: 5 });
+[2, 3].forEach((r) => WB.line(CX[0] + 10, RY[r], CX[5] - 10, RY[r], tb + 0.6 + r * 0.1, 0.4, { w: 3, color: mu }));
+WB.text('task', CX[0] + 30, RY[0] + 18, tb + 0.6, { size: 44 });
+const ROWS = [['fetch and clean', A('Fetch')], ['chunk and embed', A('Chunk')], ['remove deleted', A('Remove')]];
+const CH = ROWS.map(() => SC.chip(WB.group(), 1.5));
+ROWS.forEach(([s, t0], r) => WB.text(s, CX[0] + 100, RY[r + 1] + 34, t0, { size: 48 }));
+const COLS = [['input', A('input,')], ['typical time', A('typical')], ['timeout', A('timeout')], ['retry limit', A('retry')]];
+COLS.forEach(([s, t0], c) => { WB.line(CX[c + 1], RY[0] + 8, CX[c + 1], RY[4] - 8, t0 - 0.3, 0.3, { w: 4 });
+  WB.text(s, (CX[c + 1] + CX[c + 2]) / 2, RY[0] + 20, t0 - 0.1, { align: 'center', size: 40 });
+  [0, 1, 2].forEach((r) => WB.text('?', (CX[c + 1] + CX[c + 2]) / 2, RY[r + 1] + 30, t0 + 0.3 + r * 0.12, { align: 'center', size: 48, color: mu, dur: 0.12 })); });
+const MK = WB.group();
+MARK.hl(CX[1], RY[0] + 4, CX[5] - CX[1], RY[4] - RY[0] - 8, A('limit.') - 0.2, { hold: 0.9, opacity: 0.2, parent: MK });
+// hold fixes (real-voice build): short tints on the thing the voice names, so the board keeps moving
+const MK2 = WB.group();
+[
+  [740, 290, 250, 450, A('input,', 27)],
+  [990, 290, 310, 450, A('typical', 29)]
+].forEach(([x, y, w, h, t0]) => MARK.hl(x, y, w, h, t0, { hold: 0.6, opacity: 0.3, parent: MK2 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  CH.forEach((g, r) => { const s = ROWS[r][1] - 0.6, p = prog(t, s, 0.6, 'inOutQuad'); const [x1, y1] = [CX[0] + 50, (RY[r + 1] + RY[r + 2]) / 2];
+    SC.place(g, 200 + (x1 - 200) * p, 150 + (y1 - 150) * p, t > s ? 1 : 0); });
+}});
+</script></body></html>

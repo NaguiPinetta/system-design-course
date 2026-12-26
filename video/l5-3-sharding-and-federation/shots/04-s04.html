@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the names. Left: split by subject (science | fiction) = federation. Right: one collection split by a
+// rule (A-M | N-Z) = sharding. Both answer one problem: one machine isn't enough anymore.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu;
+const mini = (x, label, t0, o = {}) => {
+  WB.rect(x, 170, 200, 170, t0, 0.4, { w: 6, ...o });
+  SC.books(x + 18, 250, 164, t0 + 0.3, { bh: 56, step: 0.02, w: 4, ...o });
+  SC.books(x + 18, 326, 164, t0 + 0.5, { bh: 56, step: 0.02, w: 4, ...o });
+  return WB.text(label, x + 100, 104, t0 + 0.2, { align: 'center', size: 42 });
+};
+// left: by subject
+mini(250, 'science', 0.2);
+mini(510, 'fiction', A('subject') - 0.3);
+const fe = WB.text('federation', 480, 380, A('federation.') - 0.2, { align: 'center', size: 76, cps: 18 });
+SC.under(fe, A('federation.') + 0.5, { w: 6, color: mu, pad: 4 });
+SC.dashLine(960, 110, 960, 440, A('Splitting', 6) - 0.4, 0.6, { w: 4, color: mu });
+// right: one collection, by a rule
+mini(1210, 'A–M', A('one') - 0.2);
+mini(1470, 'N–Z', A('collection') + 0.1);
+SC.dashLine(1440, 160, 1440, 350, A('collection') + 0.6, 0.4, { w: 5, color: mu });
+const sh = WB.text('sharding', 1440, 380, A('sharding.') - 0.2, { align: 'center', size: 76, cps: 18 });
+SC.under(sh, A('sharding.') + 0.4, { w: 6, color: mu, pad: 4 });
+// both answer the same problem: one machine isn't enough
+const bo = A('Both');
+WB.arrow(560, 500, 820, 640, bo - 0.1, 0.4, { w: 6, head: 22 });
+WB.arrow(1360, 500, 1100, 640, A('answer') - 0.1, 0.4, { w: 6, head: 22 });
+DRAW.db(960, 640, 220, 140, A('same') - 0.4, { w: 7 });
+SC.warn(700, 700, 0.7, A('problem:') - 0.1, { w: 5 });
+WB.text('one machine', 960, 830, A('machine') - 0.3, { align: 'center', size: 44, color: mu });
+// not enough: records pile up over the top
+const pe = A('enough');
+DRAW.docs(895, 520, 70, 84, 3, pe - 0.4, { w: 5 });
+const ne = WB.text('not enough', 1340, 680, pe - 0.1, { align: 'center', size: 48, cls: 'accent' });
+WB.circle(960, 690, 160, A('anymore.') + 0.3, 0.6, { ry: 130, w: 6, amp: 4, color: 'var(--accent)' });
+const gdb = SC.glow(856, 640, 208, 150, WB.group(), 4);
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  gdb.style.opacity = 0.35 * prog(t, A('anymore.') - 0.2, 0.6);
+}});
+</script></body></html>

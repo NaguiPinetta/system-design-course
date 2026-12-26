@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script src="../lib/timing.js"></script><script>
+// Scene s12: asynchronous copying. "Done" straight away, the replica catches up later (dashed link). Fast, and
+// writes go on when the replica is down. But if the primary dies, changes not yet copied are gone; and reads
+// from the replica may be behind: the availability choice.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = S5.mu;
+const tg = WB.group(), P = TB.P, R = TB.R;
+const ca = A('catch') - 0.3;
+const B = TB.make(0.1, { d: 0.4, link: 'dash', linkAt: ca });
+WB.text('asynchronous', 1000, 50, A('asynchronous') - 0.2, { align: 'center', size: 64, cps: 18 });
+const hand = S5.stopwatch(700, 100, 44, 0.3, { w: 6 });
+// the write, and "done" straight away
+const w1 = A('asynchronous') + 0.1;
+const dn = A('says') - 0.1;
+const RP = TB.reply(dn, 'done');
+// it's fast: speed lines by the bubble
+const fs = A('fast,') - 0.2;
+[0, 1, 2].forEach((k) => WB.line(470, 280 + k * 30, 540 + k * 14, 280 + k * 30, fs + k * 0.08, 0.15, { w: 5, color: mu, parent: RP.L.g }));
+// writes carry on while the replica is down
+const wc = A('writes') - 0.3;
+const CRr = S5.layer(); S5.crack(R.cx - 100, R.y - 20, R.cx + 100, R.y + 140, wc, CRr.o({ w: 9 }));
+const ws = [A('carry') - 0.1, A('replica', 20) - 0.1];
+// the primary dies: the last changes that hadn't reached the replica are gone
+const pd = A('dies,') - 0.4;
+const CRp = S5.layer(); S5.crack(P.cx - 110, P.y - 20, P.cx + 110, P.y + 150, pd, CRp.o({ w: 9 }));
+const lf = A('last') - 0.2, gn = A('gone.') - 0.3;
+const lost = [1, 2].map((k) => S5.glow(TB.prow(k)[0] - 28, TB.prow(k)[1] - 28, 56, 56));
+const ES = S5.layer();
+[1, 2].forEach((k) => { const [x, y] = TB.rrow(k); WB.rect(x - 20, y - 20, 40, 40, A('hadn\'t') - 0.2 + (k - 1) * 0.3, 0.3, ES.o({ w: 4, color: mu })); });
+ES.text('?', TB.rrow(1)[0] + 28, TB.rrow(1)[1] - 200, A('reached') - 0.1, { align: 'center', size: 64, dur: 0.15 });
+const GN = S5.layer(); GN.text('gone', P.cx + 40, P.y - 100, gn, { align: 'center', size: 52, cls: 'accent' });
+// reads from the replica may be a little behind
+const rr = A('reads') - 0.3;
+const RD = S5.layer();
+DRAW.person(1790, 660, rr, RD.o({ s: 0.85, w: 6 }));
+WB.arrow(1620, 470, 1735, 530, rr + 0.4, 0.3, RD.o({ w: 5, head: 16 }));
+RD.text('a little behind', 1580, 700, A('behind.') - 0.4, { align: 'center', size: 42, color: mu });
+// the availability choice
+const av = A('availability') - 0.2;
+WB.text('availability', 1000, 760, av, { align: 'center', size: 72, cps: 18 });
+WB.line(810, 860, 1190, 856, av + 0.6, 0.5, { w: 8, color: 'var(--accent)' });
+// tokens: written ones, and copies on the replica
+const KIN = ['circle', 'square', 'tri'];
+const inP = KIN.map((k) => S5.token(k, 18, tg)), inR = KIN.map((k) => S5.token(k, 16, tg));
+const back = A('And', 42) - 0.3;   // a moment later, the primary is back and copying again
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-30 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(990, 310, 680, 260, A('catch'), { opacity: 0.29, parent: MK });   // replicas catch up shortly after
+H_(640, 280, 480, 320, A('dies,'), { opacity: 0.33, parent: MK });   // the primary dies with the last changes
+H_(990, 310, 680, 260, A('reached'), { opacity: 0.29, parent: MK });   // changes that hadn't reached a replica
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  hand.setAttribute('transform', `rotate(${(Math.min(t, dn + 0.4) * 60).toFixed(1)} 700 100)`);
+  const wT = [w1, ws[0], ws[1]];
+  const gone = prog(t, gn, 0.5) * (1 - prog(t, back, 0.5));
+  inP.forEach((tk, k) => { S5.travel(tk, t, 300, 530, TB.prow(k)[0], TB.prow(k)[1], wT[k], 0.6, { arc: 30 }); if (k) tk.el.style.opacity *= 1 - gone; });
+  // copies: the circle shortly after "done"; the square only after the primary is back
+  S5.travel(inR[0], t, TB.prow(0)[0], TB.prow(0)[1], TB.rrow(0)[0], TB.rrow(0)[1], ca + 0.4, 1.2, { arc: 40 });
+  S5.travel(inR[1], t, TB.prow(1)[0], TB.prow(1)[1], TB.rrow(1)[0], TB.rrow(1)[1], back + 0.6, 1.2, { arc: 40 });
+  RP.L.set(prog(t, dn - 0.1, 0.2) * (1 - prog(t, A('But') - 0.4, 0.4)));
+  // the replica is down for a moment
+  const rdn = prog(t, wc + 0.3, 0.4) * (1 - prog(t, A('But') - 0.3, 0.4));
+  B.RL.set(1 - 0.6 * rdn); CRr.set(1 - prog(t, A('But') - 0.3, 0.4));
+  const pdn = prog(t, pd + 0.3, 0.4) * (1 - prog(t, back, 0.5));
+  B.PL.set(1 - 0.6 * pdn); CRp.set(1 - prog(t, back, 0.5));
+  lost.forEach((g) => (g.style.opacity = 0.45 * prog(t, lf, 0.4) * (1 - prog(t, gn, 0.4))));
+  GN.set(prog(t, gn, 0.2) * (1 - prog(t, back, 0.5)));
+  ES.set(1 - prog(t, back, 0.5));
+}});
+</script></body></html>

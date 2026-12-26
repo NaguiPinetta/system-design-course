@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: costs. A settings slider: pushed towards "easily", good answers drop into a bin; pushed towards "late",
+// the shield protects nothing. A timeline: the open period runs a little past the recovery. A dashboard shows
+// "breaker open" to the team.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(1010);
+const T = NARR.words('s10').duration, mu = S12.mu, ac = 'var(--accent)', NS = 'http://www.w3.org/2000/svg';
+S10.strip(0.1, 3, { hiAt: 0.3 });
+SC.coin(1780, 200, 40, A('costs.') - 0.3, { w: 6 });
+// settings: a slider whose handle moves
+const st = A('Settings') - 0.2;
+WB.text('settings', 400, 190, st, { align: 'center', size: 50 });
+WB.line(150, 340, 650, 340, st + 0.3, 0.5, { w: 7 });
+WB.text('trip easily', 160, 380, A('easily') - 0.3, { align: 'center', size: 38, color: mu });
+WB.text('trip late', 640, 380, A('late') - 0.3, { align: 'center', size: 38, color: mu });
+const HD = WB.group(); WB.rect(-22, -40, 44, 80, st + 0.6, 0.3, { w: 7, parent: HD });
+const hf = document.createElementNS(NS, 'rect'); Object.entries({ x: -18, y: -36, width: 36, height: 72, fill: 'var(--ground)' }).forEach(([k, v]) => hf.setAttribute(k, v)); HD.insertBefore(hf, HD.firstChild);
+// trip too easily: good answers fall into a bin
+const ta = A('throw');
+WB.poly([[840, 330], [870, 470], [1010, 470], [1040, 330]], ta - 0.5, 0.5, { w: 6, amp: 0.8 });
+WB.line(820, 330, 1060, 330, ta - 0.1, 0.2, { w: 7 });
+WB.text('good answers', 940, 180, A('good') - 0.2, { align: 'center', size: 42 });
+const FALL = [0, 1, 2].map(() => { const g = WB.group(); const k = (x, y) => [x, y]; WB.poly([[-16, 0], [-4, 14], [18, -16]], 0, 0.01, { w: 6, parent: g, amp: 0.3 }); g.style.opacity = 0; return g; });
+// trip too late: a shield that protects nothing
+const pr = A('protect');
+S12.shield(1400, 330, 1.6, pr - 0.3, { w: 7 });
+DRAW.cross(1400, 330, 60, A('nothing.') - 0.1, { w: 9 });
+// the open period runs past the recovery
+const op = A('open', 22) - 0.2;
+WB.arrow(150, 790, 1080, 790, op - 0.4, 0.6, { w: 5, head: 18 });
+WB.text('time', 1080, 800, op, { size: 38, color: mu });
+const bar = document.createElementNS(NS, 'rect'); Object.entries({ x: 300, y: 700, height: 56, fill: 'var(--tint)' }).forEach(([k, v]) => bar.setAttribute(k, v)); bar.style.opacity = 0.45; WB.group().appendChild(bar);
+WB.text('open', 420, 640, op + 0.3, { align: 'center', size: 44 });
+const rc = A('past') - 0.2;
+WB.line(720, 660, 720, 790, rc, 0.3, { w: 6 });
+S11.heart(720, 610, 0.6, rc + 0.2, { w: 5 });
+WB.text('recovered', 720, 520, rc + 0.3, { align: 'center', size: 38, color: mu });
+WB.rect(722, 696, 150, 64, A('recovery.') - 0.1, 0.4, { w: 6, color: ac });
+// the state on the dashboard, for the team
+const db = A('dashboard,') - 0.3;
+WB.rect(1240, 560, 420, 220, db, 0.5, { w: 6 });
+WB.line(1450, 780, 1450, 806, db + 0.4, 0.12, { w: 6 }); WB.line(1400, 806, 1500, 806, db + 0.45, 0.12, { w: 6 });
+WB.text('dashboard', 1450, 480, db + 0.2, { align: 'center', size: 40, color: mu });
+S12.sw(1450, 700, 90, db + 0.5, { stub: 30 }).set(-34);
+WB.text('breaker open', 1450, 580, A('breaker') - 0.2, { align: 'center', size: 40, cls: 'accent' });
+DRAW.person(1735, 860, A('team') - 0.4, { s: 0.6, w: 5 }); DRAW.person(1815, 860, A('team') - 0.1, { s: 0.6, w: 5 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1230, 470, 630, 400, A('breaker', 40) + 0.2, { hold: 0.6, opacity: 0.26, parent: MK });
+MARK.hl(1240, 560, 420, 220, A('know.') + 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const hx = 400 - 230 * (prog(t, A('easily') - 0.2, 0.5) - prog(t, A('late') - 0.4, 0.5)) + 230 * (prog(t, A('late') - 0.4, 0.5) - prog(t, A('nothing.') + 0.6, 0.6));
+  HD.setAttribute('transform', `translate(${hx.toFixed(1)} 340)`); HD.style.opacity = prog(t, st + 0.6, 0.2);
+  FALL.forEach((g, i) => { const ts = ta + i * 0.35, p = prog(t, ts, 0.7, 'inQuad');
+    g.setAttribute('transform', `translate(${895 + i * 52} ${230 + (205 - (i % 2) * 40) * p})`); g.style.opacity = t < ts ? 0 : 1; });
+  bar.setAttribute('width', 572 * prog(t, op, 1.4, 'inOutCubic'));
+}});
+</script></body></html>

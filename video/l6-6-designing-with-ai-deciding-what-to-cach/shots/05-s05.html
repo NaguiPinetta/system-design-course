@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the prompt goes in, the assistant's reply comes out: a table, one row per cached item, columns
+// item / key / time to live, rows still unread (scribbles). The next scenes read it row by row.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu;
+SC.bot(220, 330, 1.3, 0.1, { w: 6 });
+const rp = A('reply') - 0.5;
+DRAW.doc(440, 110, 1390, 750, rp, { w: 7, lines: 0 });
+WB.arrow(320, 330, 420, 330, rp - 0.2, 0.3, { w: 6 });
+const cell = SC.grid(500, 290, [300, 560, 360], 108, 5, rp + 0.4, { w: 6, head: true });
+[['item', 0], ['key', 1], ['time to live', 2]].forEach(([s, c], k) => { const q = cell(c, 0); WB.text(s, q.cx, q.y + 28, rp + 0.8 + k * 0.25, { align: 'center', size: 42 }); });
+for (let r = 1; r < 5; r++) for (let c = 0; c < 3; c++) { const q = cell(c, r); SC.scribble(q.x + 30, q.cy, q.w - 60, rp + 1.4 + r * 0.25 + c * 0.08); }
+// that kind of prompt
+const pr = A('prompt.') - 0.4;
+DRAW.doc(150, 600, 120, 150, pr, { w: 5 });
+WB.text('prompt', 210, 765, pr + 0.3, { align: 'center', size: 40, color: mu });
+WB.arrow(220, 580, 220, 420, pr + 0.4, 0.3, { w: 5 });
+const hl = SC.glow(504, 402, 1212, 104);
+MG.scene({ duration: T, render(t) { WB.render(t); hl.style.opacity = 0.3 * prog(t, T - 1.4, 0.5); }});
+</script></body></html>

@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s18: admin addresses (a re-index button that rebuilds a source) must not be reachable from outside.
+// Someone outside is crossed out; the front door blocks the admin path with a barrier.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu, B = SC.FD;
+const F = SC.fader();
+WB.text('our pipeline', 300, 40, 0.1, { align: 'center', size: 56 });
+const parts = SC.frontDoor(F, { people: 0.1, door: 0.2, lock: 0.3, route: 0.4, check: 0.5, spread: 0.6, app: 0.4, qs: 0.5, copies: 0.7 });
+['app', 'qs', 'copies'].forEach((n) => parts[n].then(1.0, 0.3));
+// the admin address: a re-index button
+const ad = A('admin');
+const [AX, AY, AW, AH] = B.admin;
+SC.card(AX, AY, AW, AH, ad - 0.3, { w: 7, fill: 0.3 });
+WB.text('re-index', AX + AW / 2, AY + 18, A('button') - 0.2, { align: 'center', size: 44 });
+WB.text('admin', AX + AW / 2, AY + AH + 10, ad + 0.2, { align: 'center', size: 40, color: mu });
+WB.arrow(B.door[0] + B.door[2] + 10, 560, AX - 14, AY + 30, A('addresses,') - 0.2, 0.4, { w: 5, head: 18 });
+// it re-indexes a source
+const ri = A('re-indexes');
+WB.arrow(AX + AW + 14, AY + 42, 1430, AY + 42, ri - 0.1, 0.35, { w: 5, head: 18 });
+DRAW.docs(1460, 720, 70, 86, 3, ri + 0.1, { w: 5 });
+WB.text('source', 1640, 740, A('source,') - 0.1, { size: 42 });
+WB.path('M1520 690 A44 44 0 1 1 1590 650', ri + 0.3, 0.4, { w: 5 });
+WB.poly([[1574, 640], [1592, 650], [1590, 630]], ri + 0.65, 0.12, { w: 5, amp: 0.3 });
+// not reachable from outside at all
+const ou = A('outside');
+SC.person(200, 860, ou - 0.8, { s: 0.65, color: mu });
+WB.text('outside', 270, 800, ou - 0.2, { size: 42, color: mu });
+SC.dashArrow(250, 760, B.door[0] - 12, 580, ou - 0.4, 0.4, { w: 5, color: mu });
+DRAW.cross(385, 668, 30, A('all.') - 0.1, { w: 9, color: 'var(--accent)' });
+// the proxy blocks them: a barrier on the admin path
+MARK.T = T; const MK = WB.group();
+MARK.hl(B.door[0] - 20, B.door[1] - 20, B.door[2] + 40, B.door[3] + 40, A('proxy') - 0.1, { opacity: 0.25, parent: MK, hold: 1.0 });
+SC.barrier(842, 640, 0.85, A('block') - 0.2, { w: 7, color: 'var(--accent)' });
+const d = SC.dot(WB.group(), 12, 'var(--muted)');
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const t0 = A('block') + 0.4, ph = (t - t0) / 1.4, f = ph - Math.floor(ph);
+  if (ph < 0) d.style.opacity = 0; else { SC.along(d, [[B.door[0] + B.door[2] + 10, 560], [812, 608]], f); d.style.opacity = f > 0.7 ? (1 - f) / 0.3 : 1; }
+}});
+</script></body></html>

@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: the compensating transaction: every step gets its undo (dashed arrow to a dashed box). Add/remove a
+// rule, hide/unhide a source; an email can't be unsent, only followed by "please ignore". So the undo gets you to
+// a sensible state, not the exact old one (an empty tray before, a tray with two emails after).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = 'var(--muted)', ac = 'var(--accent)';
+const F = SC.fader();
+const out = A('So') - 0.4, R = F.group(out, 0, 0.7);
+const SX = 220, SW = 380, UX = 900, UW = 380, ROW = [170, 330, 490, 650], RH = 100;
+// heading
+WB.text('compensating transaction', 960, 40, A('compensating') - 0.2, { align: 'center', size: 60, cps: 26 });
+WB.line(640, 116, 1280, 112, A('transaction.') + 0.3, 0.5, { w: 5, color: mu });
+// every step that changes something: write down how to undo its effect
+WB.rect(SX, ROW[0], SW, RH, A('first') - 0.1, 0.6, { w: 6, parent: R.g });
+R.text('step', SX + SW / 2, ROW[0] + 24, A('step') - 0.1, { align: 'center', size: 46 });
+WB.poly([[SX + SW - 70, ROW[0] + 70], [SX + SW - 30, ROW[0] + 30]], A('changes'), 0.2, { w: 6, parent: R.g });   // a pen stroke: a change
+SC.dashArrow(SX + SW + 12, ROW[0] + RH / 2, UX - 12, ROW[0] + RH / 2, A('write') - 0.1, 0.5, { w: 5, parent: R.g });
+R.els.push(...S5.undo(UX, ROW[0], UW, RH, ['undo'], A('down') - 0.1, { parent: R.g, size: 46, lt: A('undo') - 0.1 }));
+// examples
+const pair = (r, a, b, ta, tb, o = {}) => {
+  R.els.push(...S5.step(SX, ROW[r], SW, RH, [a], ta - 0.2, { parent: R.g, size: 44 }));
+  SC.dashArrow(SX + SW + 12, ROW[r] + RH / 2, UX - 12, ROW[r] + RH / 2, tb - 0.45, 0.35, { w: 5, parent: R.g });
+  R.els.push(...S5.undo(UX, ROW[r], UW, RH, [b], tb - 0.2, { parent: R.g, size: 44, lt: tb }));
+};
+pair(1, 'add a rule', 'remove the rule', A('Add'), A('remove'));
+pair(2, 'hide a source', 'unhide it', A('Hide'), A('unhide'));
+// send an email: can't unsend it; a second email saying please ignore
+const se = A('Send');
+WB.rect(SX, ROW[3], SW, RH, se - 0.2, 0.45, { w: 6, parent: R.g });
+R.text('send email', SX + 150, ROW[3] + 24, se + 0.05, { align: 'center', size: 44 });
+S5.envelope(SX + SW - 82, ROW[3] + 28, 64, 44, se + 0.1, { parent: R.g });
+SC.dashArrow(SX + SW + 12, ROW[3] + RH / 2, UX - 12, ROW[3] + RH / 2, A('unsend') - 0.45, 0.35, { w: 5, parent: R.g });
+R.els.push(...S5.undo(UX, ROW[3], UW, RH, ['unsend it'], A('unsend') - 0.2, { parent: R.g, size: 44, lt: A('unsend') }));
+SC.cross(UX + UW / 2, ROW[3] + RH / 2, 46, A('it.', 39) - 0.1, { w: 8, parent: R.g });
+const pi = A('second');
+WB.arrow(UX + UW + 14, ROW[3] + RH / 2, UX + UW + 70, ROW[3] + RH / 2, pi - 0.3, 0.25, { w: 5, head: 16, parent: R.g });
+WB.rect(UX + UW + 80, ROW[3] - 10, 470, RH + 20, pi - 0.1, 0.5, { w: 6, parent: R.g });
+S5.envelope(UX + UW + 102, ROW[3] + 30, 64, 44, A('email', 48) - 0.1, { parent: R.g });
+R.text('please ignore', UX + UW + 345, ROW[3] + 22, A('please') - 0.1, { align: 'center', size: 46, color: ac });
+// rarely a perfect undo: before, an empty tray; after the undo, a tray with two emails
+const tray = (x, y, t0, o = {}) => { WB.poly([[x, y], [x + 30, y + 120], [x + 290, y + 120], [x + 320, y]], t0, 0.5, { w: 7, amp: 1, ...o }); };
+const b0 = A('compensation') - 0.1;
+tray(330, 380, b0);
+WB.text('before', 490, 530, b0 + 0.3, { align: 'center', size: 46, color: mu });
+const a0 = A('rarely') - 0.3;
+S5.envelope(1290, 340, 130, 84, a0 + 0.3, { w: 6 });
+S5.envelope(1390, 380, 130, 84, a0 + 0.6, { w: 6 });
+WB.fill(1394, 384, 122, 76, a0 + 0.6, 0.01, 'var(--ground)', { opacity: 1 });
+tray(1260, 380, a0);
+WB.text('after the undo', 1420, 530, a0 + 0.5, { align: 'center', size: 46, color: mu });
+const wv = (y) => WB.roughD([...Array(13)].map((_, k) => [900 + k * 10, y + 14 * Math.sin(k * Math.PI / 4)]), 0.3);
+[410, 450].forEach((y, k) => WB.path(wv(y), A('perfect') - 0.1 + k * 0.25, 0.3, { w: 9, color: ac }));
+SC.tick(1380, 650, A('sensible') - 0.1, { w: 8, s: 1.3 });
+WB.text('sensible', 1460, 632, A('sensible') + 0.1, { size: 44 });
+SC.dashRect(300, 310, 380, 290, A('exact') - 0.2, 0.7, { w: 4, color: mu });
+WB.text('not the same', 490, 632, A('old') - 0.1, { align: 'center', size: 44, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1240, 310, 380, 290, A('one.', 60) + 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+S5.tints(MK, [[0.6, 200, 150, 420, 140], [2.6, 600, 30, 720, 100], [4.3, 200, 150, 420, 140], [6.2, 200, 150, 420, 140], [8.2, 880, 150, 420, 140], [10.0, 200, 310, 1100, 140], [12.9, 200, 470, 420, 140], [14.2, 880, 470, 420, 140], [17.2, 880, 630, 420, 140], [19.1, 200, 630, 1100, 140], [20.6, 1350, 620, 500, 160], [22.3, 1350, 620, 500, 160], [24.6, 1240, 310, 380, 290], [26.5, 1240, 310, 380, 290], [28.0, 300, 310, 380, 290]]);
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

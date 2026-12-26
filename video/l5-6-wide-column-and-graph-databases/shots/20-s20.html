@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: next, the store that is newest to most teams and central to ours: the vector database.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu;
+WB.text('next', 140, 70, 0.4, { size: 64 });
+WB.arrow(140, 170, 330, 170, 0.8, 0.4, { w: 7, head: 24 });
+// the store
+const st = A('store');
+DRAW.db(960, 170, 300, 230, st - 0.3, { w: 8 });
+// newest: sparkles
+const nw = A('newest');
+[[1150, 150, 1190, 110], [1170, 190, 1220, 185], [1135, 120, 1140, 70]].forEach(([a, b, c, d], k) => WB.line(a, b, c, d, nw - 0.2 + k * 0.12, 0.15, { w: 6 }));
+WB.text('newest', 1260, 120, nw + 0.1, { size: 48, color: mu });
+// to most teams: people wondering
+const mt = A('most');
+[300, 390, 480].forEach((x, k) => { SC.person(x, 560, mt - 0.4 + k * 0.15, { s: 0.7, w: 5 }); WB.text('?', x - 14, 330, mt + k * 0.15, { size: 50, color: mu }); });
+// central to ours: a mini pipeline with the store in the middle
+const ce = A('central');
+const BX = [620, 800, 1130, 1310];
+BX.forEach((x, k) => WB.rect(x, 720, 120, 70, ce - 0.4 + k * 0.1, 0.3, { w: 5 }));
+[[740, 800], [920, 1000], [1090, 1130], [1250, 1310]].forEach(([a, b], k) => WB.arrow(a, 755, b - 4, 755, ce - 0.1 + k * 0.1, 0.2, { w: 5, head: 14 }));
+DRAW.db(1040, 715, 90, 60, ce, { w: 5 });
+const gC = SC.glow(990, 700, 110, 120, WB.group());
+WB.arrow(1045, 690, 990, 560, A('ours:') - 0.1, 0.4, { w: 6, head: 20 });
+WB.text('ours', 1150, 610, A('ours:') + 0.1, { size: 44, color: mu });
+// vector database: arrows from one point inside the store
+const ve = A('vector');
+[[-80, -60], [60, -90], [100, -10]].forEach(([dx, dy], k) => WB.arrow(940, 360, 940 + dx, 360 + dy, ve - 0.3 + k * 0.15, 0.3, { w: 6, head: 16 }));
+WB.text('vector database', 960, 450, ve - 0.1, { align: 'center', size: 80, cls: 'accent', cps: 22 });
+const gV = SC.glow(816, 170, 288, 250, WB.group());
+MG.scene({ duration: T, render(t) { WB.render(t); gC.style.opacity = 0.35 * prog(t, ce + 0.3, 0.4); gV.style.opacity = 0.25 * prog(t, A('database.') + 0.6, 0.6); }});
+</script></body></html>

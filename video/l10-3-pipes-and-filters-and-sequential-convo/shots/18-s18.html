@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: the costs. Less parallel work. A flood of edits on doc A still goes one at a time: a hot key.
+// A message on doc B keeps failing (retry loop), its whole group is stuck; retry limits and the dead-letter queue free it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(318);
+const T = NARR.words('s18').duration, mu = SC.mu, ac = 'var(--accent)';
+S10.strip(0.1, 3);
+WB.text('the costs', 960, 150, A('costs?') - 0.2, { align: 'center', size: 52 });
+const LY = { A: 255, B: 445, C: 635 }, LX = 640, LW = 520, WX = 1320;
+['A', 'B', 'C'].forEach((d, k) => { L3.pipe(LX, LY[d], LW, 100, 0.3 + k * 0.15, { n: 0, fill: 0.1 });
+  WB.text('doc ' + d, 540, LY[d] + 22, 0.5 + k * 0.15, { align: 'center', size: 46 });
+  S10.worker(WX, LY[d] + 10, 180, 80, 0.7 + k * 0.15, { w: 6 });
+  WB.arrow(LX + LW + 8, LY[d] + 50, WX - 10, LY[d] + 50, 0.9 + k * 0.15, 0.25, { w: 5, head: 16 }); });
+WB.text('less parallel work', 900, 770, A('Less') - 0.1, { align: 'center', size: 46, color: mu });
+// a flood of edits on doc A: one at a time, a hot key
+const fl = A('flood'), hk = A('hot');
+WB.text('a flood of edits', 300, 330, fl - 0.1, { align: 'center', size: 42, color: mu });
+WB.text('hot key', WX + 290, LY.A + 20, hk - 0.1, { align: 'center', size: 50, cls: 'accent' });
+WB.path(`M${WX + 400} ${LY.A + 90} C${WX + 360} ${LY.A + 70} ${WX + 370} ${LY.A + 30} ${WX + 395} ${LY.A + 10} C${WX + 400} ${LY.A + 40} ${WX + 420} ${LY.A + 40} ${WX + 418} ${LY.A + 20} C${WX + 445} ${LY.A + 45} ${WX + 440} ${LY.A + 80} ${WX + 400} ${LY.A + 90} Z`, hk + 0.3, 0.5, { w: 6 });
+// doc B: one message keeps failing; the group is stuck; then the dead-letter queue takes it
+const kf = A('failing,'), stk = A('stuck'), rl = A('retry'), dl = A('dead-letter');
+SC.again(WX + 90, LY.B - 44, 30, kf - 0.4, { w: 5 });
+WB.text('retry', WX - 50, LY.B - 76, kf - 0.1, { align: 'center', size: 40, color: mu });
+WB.text('stuck', LX + LW / 2 - 60, LY.B + 112, stk - 0.1, { align: 'center', size: 46 });
+WB.text('retry limit', WX + 300, LY.B - 76, rl - 0.1, { size: 40 });
+WB.rect(1560, LY.B + 10, 280, 80, dl - 0.4, 0.45, { w: 6 });
+WB.text('dead-letter queue', 1700, LY.B + 104, dl - 0.1, { align: 'center', size: 40 });
+// messages
+const TG = WB.group(), msgs = [];
+const lane = (d, arr, leaves, o = {}) => leaves.forEach((lv, j) => msgs.push({ d, j, arr: arr[j], leave: lv, g: L3.tag(TG, d, { w: 64, h: 60, size: 38, color: o.color && o.color(j) }), done: o.done ? o.done(j) : lv + 1.0, to: o.to && o.to(j) }));
+// A: three waiting, then the flood; one every 1.2 s
+const aArr = [0.6, 0.7, 0.8, ...[...Array(6)].map((_, k) => fl - 0.4 + k * 0.15)], aLv = aArr.map((_, j) => 3.0 + j * 1.6);
+lane('A', aArr, aLv);
+// B: the front one fails at the worker until the dead-letter queue takes it
+const bLv = [kf - 0.8, dl + 1.2, dl + 2.3];
+lane('B', [0.7, 0.8, 0.9], bLv, { done: (j) => (j === 0 ? dl + 0.6 : bLv[j] + 1.0), to: (j) => (j === 0 ? [1640, LY.B + 50, dl + 0.2] : null), color: (j) => (j === 0 ? 'var(--accent)' : undefined) });
+// C: a few, flowing normally
+const cLv = [2.3, 4.0, 6.5, 9.5, 13.0, 16.5, 20.0];
+lane('C', cLv.map((l, j) => (j < 2 ? 0.8 + j * 0.1 : l - 3)), cLv);
+const SPC = 74;
+MARK.T = T; const MK = WB.group();
+MARK.hl(1430, LY.B - 60, 430, 270, dl + 1.4, { hold: 0.5, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  msgs.forEach((m) => { const same = msgs.filter((o) => o.d === m.d && o.j < m.j);
+    let x = LX + LW - 44 - m.j * SPC; same.forEach((o) => (x += SPC * prog(t, o.leave, 0.4, 'inOutCubic')));
+    x = Math.max(x, LX + 36); const y = LY[m.d] + 50;
+    let px = x, py = y, op = prog(t, m.arr, 0.3);
+    if (m.arr > 1.5) { const p = prog(t, m.arr, 0.5, 'outCubic'); px = 260 + (x - 260) * p; py = 420 + (y - 420) * p; }
+    if (t >= m.leave) { const p = prog(t, m.leave, 0.4, 'inOutCubic'); px = LX + LW - 44 + (WX + 90 - (LX + LW - 44)) * p; py = y;
+      if (m.to && t >= m.to[2]) { const q = prog(t, m.to[2], 0.5, 'inOutCubic'); px = WX + 90 + (m.to[0] - WX - 90) * q; py = y; }
+      else op *= 1 - prog(t, m.done - 0.25, 0.25);
+      if (m.to) op = prog(t, m.arr, 0.3); }
+    const shake = m.to && t > m.leave + 0.4 && t < m.to[2] ? Math.sin(t * 30) * 4 : 0;
+    SC.place(m.g, px + shake, py, op); });
+} });
+</script></body></html>

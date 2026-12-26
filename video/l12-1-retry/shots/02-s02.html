@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (cut from s01): the phone board again, and the three rules of retry written over its panels.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, X = R12.PB.X, FY = R12.PB.FY;
+// the s01 board, redrawn in the first half second
+const z = 0.02, at = { div: z, p1: z, shop1: z, line1: z, busy: z, clock1: z, call2: z, through: z,
+  p2: z, disc: z, hour: z, pointless: z, crowd: z, calls: z, same: z, again: z };
+const B = R12.phoneBoard(at, 0.3);
+SC.spin(B.h2, X[1] - 150, FY + 90, 0); SC.spin(B.sw, X[2] - 20, 300, 90);
+// heading
+const wh = A('whole');
+WB.text('the retry pattern', 960, 52, wh - 0.3, { align: 'center', size: 60, cps: 20 });
+WB.line(760, 128, 1160, 128, wh + 0.6, 0.4, { w: 5, color: SC.mu });
+// rule 1: brief -> try again
+const r1 = A('Try');
+R12.retry(X[0] - 200, 186, 24, r1 - 0.2, { w: 5 });
+WB.text('brief: try again', X[0] + 30, 154, r1, { align: 'center', size: 44 });
+// rule 2: permanent -> don't
+const r2 = A("Don't");
+R12.noRetry(X[1] - 210, 186, 24, r2 - 0.2, { w: 5, tSlash: A('permanent.') });
+WB.text("permanent: don't", X[1] + 30, 154, r2, { align: 'center', size: 44 });
+// rule 3: not all at once (three dots that spread out)
+const r3 = A('all'), dg = WB.group(), dots = [0, 1, 2].map(() => SC.dot(dg, 9));
+WB.line(X[2] - 270, 206, X[2] - 140, 206, r3 - 0.5, 0.3, { w: 4, color: SC.mu });
+WB.text('not all at once', X[2] + 50, 154, r3 - 0.3, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group(), th = A('three');
+[0, 1, 2].forEach((i) => MARK.hl(X[i] - 300, 160, 600, 600, th + i * 0.45, { hold: 0.3, opacity: 0.12, parent: MK }));
+MARK.hl(X[0] - 300, 230, 600, 530, A('brief.'), { hold: 0.6, opacity: 0.16, parent: MK });          // panel 1
+MARK.hl(X[1] - 300, 230, 600, 530, A('permanent.') + 0.3, { hold: 0.6, opacity: 0.16, parent: MK });  // panel 2
+MARK.hl(X[2] - 300, 140, 600, 90, A('once.') + 0.5, { hold: 0.5, opacity: 0.3, parent: MK });        // rule 3
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const sp = prog(t, A('back') - 0.2, 0.9, 'inOutCubic');
+  [-1, 0, 1].forEach((j, i) => SC.place(dots[i], X[2] - 205 + j * (6 + 52 * sp) + (i === 2 ? 4 * sp : 0), 190, prog(t, r3 - 0.3, 0.2, 'linear')));
+}});
+</script></body></html>

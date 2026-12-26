@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s19: ten chunks instead of five nearly doubles the tokens per question; the cheapest change is how much you send.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu;
+WB.text('notice something else', 960, 40, A('Notice') - 0.2, { align: 'center', size: 60, color: mu });
+// tokens per question, as a row of blocks: chunks (each one block), then question and answer
+const BW = 76, X0 = 300;
+const row = (y, n, t0, label) => {
+  WB.text(label, X0 - 40, y + 6, t0 - 0.2, { size: 46, align: 'center' });
+  for (let k = 0; k < n; k++) WB.rect(X0 + 40 + k * BW, y, BW - 10, 64, t0 + k * 0.08, 0.2, { w: 6 });
+  const x = X0 + 40 + n * BW;
+  WB.rect(x, y, BW - 10, 64, t0 + n * 0.08, 0.2, { w: 6 }); WB.fill(x + 4, y + 4, BW - 18, 56, t0 + n * 0.08 + 0.2, 0.3, 'var(--tint)', { opacity: 0.45 });
+  WB.text('?', x + (BW - 10) / 2, y + 2, t0 + n * 0.08 + 0.2, { align: 'center', size: 46, dur: 0.12 });
+  return x + BW - 10;
+};
+const e5 = row(250, 5, A('five,') - 0.3, '5');
+const e10 = row(400, 10, A('ten') - 0.1, '10');
+WB.text('chunks', X0 - 40, 490, A('chunks') - 0.1, { align: 'center', size: 40, color: mu });
+// tokens per question: nearly double
+const nd = A('nearly') - 0.3;
+for (let k = 0; k < 6; k++) WB.line(e5 + 4, 324 + k * 14, e5 + 4, 330 + k * 14, nd + k * 0.04, 0.05, { w: 4, color: mu });
+WB.arrow(e5 + 14, 360, e10 - 4, 360, nd + 0.3, 0.5, { w: 5, color: mu, head: 18 });
+const dbl = WB.text('nearly double', e10 + 180, 400, A('double.') - 0.2, { align: 'center', size: 52, cls: 'accent' });
+WB.text('tokens per question', 960, 150, A('tokens') - 0.1, { align: 'center', size: 46 });
+// the cheapest change: a dial on what you send to the model
+const ch = A('cheapest') - 0.3;
+SC.robot(1500, 730, 1.3, A('model.') - 0.6, { w: 6 });
+WB.text('model', 1500, 820, A('model.') - 0.2, { align: 'center', size: 44, color: mu });
+SC.blocks(380, 690, 4, 76, 60, A('send') - 0.4, 0.08, { w: 6 });
+WB.arrow(700, 720, 1380, 720, A('send') - 0.1, 0.5, { w: 6, head: 22 });
+// a knob on the pipe: how much you send
+const KX = 1000, KY = 720;
+WB.circle(KX, KY, 50, ch, 0.4, { w: 7 });
+const kn = WB.group(); WB.line(KX, KY, KX, KY - 40, ch + 0.3, 0.2, { w: 7, parent: kn });
+WB.fill(KX - 46, KY - 46, 92, 92, ch + 0.3, 0.4, 'var(--tint)', { opacity: 0.3, rx: 46 });
+WB.text('cheapest change', KX, 570, A('change') - 0.1, { align: 'center', size: 50 });
+WB.text('how much you send', KX, 806, A('how') - 0.1, { align: 'center', size: 46, color: mu });
+WB.circle(KX, KY, 72, A('much') + 0.2, 0.6, { w: 7, color: 'var(--accent)', amp: 3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const a = -50 * prog(t, A('how') + 0.2, 0.8, 'inOutCubic') + 20 * prog(t, A('model.') + 0.2, 0.8, 'inOutCubic');
+  kn.setAttribute('transform', `rotate(${a.toFixed(1)} ${KX} ${KY})`);
+}});
+</script></body></html>

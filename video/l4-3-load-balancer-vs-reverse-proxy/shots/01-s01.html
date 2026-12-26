@@ -1,0 +1,97 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s01: the hotel front desk. A guest on the left, the desk in the middle, the hotel's rooms behind it
+// (kitchen, laundry, office). The guest never walks straight in; the desk passes requests on, checks the guest,
+// hands back the answer. The guest sees one desk; behind it the rooms can be reorganised.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu;
+const F = SC.fader();
+MARK.T = T; const MK = WB.group();
+// the hotel: a building with a roof
+const BLD = F.group(A('sees') - 0.2, 0.25).then(A('Behind') - 0.2, 1);
+WB.poly([[1150, 200], [1490, 84], [1830, 200]], 0.15, 0.6, BLD.o({ w: 7, amp: 1 }));
+WB.rect(1180, 200, 620, 600, 0.4, 0.8, BLD.o({ w: 7 }));
+BLD.text('hotel', 1490, 128, A('hotel\'s') - 0.1, { align: 'center', size: 42, color: mu });
+// three rooms, each a group (they move when the hotel reorganises)
+const RY = [230, 420, 610], RX = 1220, RW = 540, RH = 170;
+const rooms = [0, 1, 2].map(() => F.group(A('sees') - 0.2, 0.25).then(A('Behind') - 0.2, 1));
+const kt = A('kitchen,'), ld = A('laundry,'), of = A('office.');
+// kitchen: a pot with steam
+{ const G = rooms[0], y = RY[0]; WB.rect(RX, y, RW, RH, kt - 0.3, 0.5, G.o({ w: 5, color: mu }));
+  WB.rect(1270, y + 70, 90, 60, kt - 0.1, 0.35, G.o()); WB.line(1256, y + 70, 1374, y + 70, kt + 0.2, 0.15, G.o());
+  WB.line(1258, y + 86, 1270, y + 86, kt + 0.3, 0.1, G.o()); WB.line(1360, y + 86, 1372, y + 86, kt + 0.35, 0.1, G.o());
+  [1295, 1335].forEach((x, k) => WB.poly([[x, y + 56], [x - 8, y + 40], [x + 4, y + 24]], kt + 0.4 + k * 0.1, 0.15, G.o({ w: 4 })));
+  G.text('kitchen', 1420, y + 56, kt + 0.1, { size: 46 }); }
+// laundry: a washing machine
+{ const G = rooms[1], y = RY[1]; WB.rect(RX, y, RW, RH, ld - 0.3, 0.5, G.o({ w: 5, color: mu }));
+  WB.rect(1270, y + 30, 90, 110, ld - 0.1, 0.35, G.o()); WB.circle(1315, y + 92, 28, ld + 0.15, 0.3, G.o({ w: 5 }));
+  WB.line(1280, y + 50, 1310, y + 50, ld + 0.35, 0.1, G.o({ w: 4 }));
+  G.text('laundry', 1420, y + 56, ld + 0.1, { size: 46 }); }
+// manager's office: a desk with a screen
+{ const G = rooms[2], y = RY[2]; WB.rect(RX, y, RW, RH, A('manager\'s') - 0.3, 0.5, G.o({ w: 5, color: mu }));
+  WB.rect(1286, y + 40, 64, 46, of - 0.4, 0.3, G.o({ w: 5 })); WB.line(1318, y + 86, 1318, y + 110, of - 0.15, 0.1, G.o({ w: 5 }));
+  WB.line(1256, y + 112, 1380, y + 112, of - 0.05, 0.2, G.o()); WB.line(1270, y + 112, 1270, y + 150, of + 0.1, 0.1, G.o({ w: 5 }));
+  WB.line(1366, y + 112, 1366, y + 150, of + 0.15, 0.1, G.o({ w: 5 }));
+  G.text('office', 1420, y + 56, of - 0.2, { size: 46 }); }
+// the front desk (counter with a bell)
+const DK = F.group();
+const fd = A('front');
+SC.card(640, 600, 380, 180, fd - 0.4, DK.o({ w: 7, fill: 0.2 }));
+WB.line(620, 600, 1040, 600, fd - 0.1, 0.3, DK.o({ w: 9 }));
+WB.path('M900 590 Q900 548 940 548 Q980 548 980 590', fd + 0.2, 0.3, DK.o({ w: 6 })); WB.line(888, 592, 992, 592, fd + 0.4, 0.15, DK.o({ w: 6 }));
+WB.circle(940, 538, 6, fd + 0.5, 0.1, DK.o({ w: 5 }));
+DK.text('front desk', 830, 660, fd + 0.1, { align: 'center', size: 46 });
+// the guest
+const gs = A('Guests');
+const GU = F.group(); SC.person(260, 780, gs - 0.3, GU.o({ s: 1.1 }));
+GU.text('guest', 260, 800, gs + 0.2, { align: 'center', size: 42, color: mu });
+// never walks straight in: a dashed path over the desk, crossed out
+const NV = F.group(A('They') - 0.3, 0);
+SC.dashArrow(340, 520, 1200, 316, A('walk') - 0.2, 1.1, NV.o({ w: 5, color: mu }));
+DRAW.cross(770, 418, 34, of + 0.5, NV.o({ w: 9, color: 'var(--accent)' }));
+// they talk to the desk
+const tk = A('talk');
+const TK = F.group(A('sees') - 0.3, 0);
+SC.bubble(300, 420, 120, 66, tk - 0.3, TK.o({ w: 5 }));
+[0, 1].forEach((k) => WB.line(322, 444 + k * 20, 398 - k * 20, 444 + k * 20, tk + 0.1 + k * 0.1, 0.12, TK.o({ w: 4, color: mu })));
+WB.arrow(350, 620, 628, 620, tk, 0.4, TK.o({ w: 6, head: 20 }));
+// the desk passes each request to the right place
+const ps = A('passes'), rp = A('right');
+const PS = F.group(A('sees') - 0.3, 0);
+RY.forEach((y, k) => WB.arrow(1046, 640, RX - 12, y + RH / 2, ps - 0.1 + k * 0.15, 0.4, PS.o({ w: 4, head: 16, color: mu })));
+const req = SC.dot(PS.g, 14), req2 = SC.dot(WB.group(), 14);
+MARK.hl(620, 560, 440, 240, A('desk.', 20), { opacity: 0.3, parent: MK });
+MARK.hl(RX, RY[1], RW, RH, rp, { opacity: 0.3, parent: MK, hold: 1.2 });
+// checks the guest: a room ticket on the desk, ticked
+const ck = A('checks');
+const CK = F.group(A('sees') - 0.3, 0);
+SC.token(760, 520, 0.9, ck - 0.1, CK.o({ w: 5 }));
+DRAW.tick(810, 470, A('staying') - 0.1, CK.o({ w: 7 }));
+// hands back the answer
+const hb = A('hands');
+const HB = F.group(A('sees') - 0.3, 0);
+WB.arrow(628, 716, 350, 716, hb - 0.1, 0.4, HB.o({ w: 6, head: 20 }));
+const ans = F.group(A('sees') - 0.3, 0); DRAW.doc(-28, -36, 56, 70, A('answer.') - 0.6, ans.o({ w: 5, lines: 2, opaque: true }));
+// the guest sees one desk
+const od = A('one');
+const RG = F.group(A('Behind') - 0.2, 0);
+WB.circle(830, 690, 250, od - 0.1, 0.7, RG.o({ ry: 140, w: 7, color: 'var(--accent)', amp: 3 }));
+// behind it, the hotel can reorganise: the rooms move round
+const ro = A('reorganise');
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // the request travels guest -> desk -> laundry
+  if (t < A('sees') - 0.3) SC.along(req, [[350, 620], [700, 620], [1046, 640], [RX - 12, RY[1] + RH / 2]], t < ps + 0.4 || t > ps + 2.4 ? -1 : prog(t, ps + 0.4, 1.8, 'inOutSine'));
+  // after the move, a new request still goes through the one desk, to the laundry's new place
+  SC.along(req2, [[350, 620], [700, 620], [1046, 640], [RX - 12, RY[0] + RH / 2]], t < A('likes.') - 0.2 ? -1 : prog(t, A('likes.') - 0.2, 1.6, 'inOutSine'));
+  // the answer page rides back to the guest
+  const pa = prog(t, A('answer.') - 0.2, 1.2, 'inOutCubic');
+  ans.g.setAttribute('transform', `translate(${(600 - 220 * pa).toFixed(1)} 660)`);
+  // the rooms swap places twice (kitchen -> laundry -> office -> kitchen), gently
+  const m1 = prog(t, ro - 0.2, 0.9, 'inOutCubic'), m2 = prog(t, A('however') + 0.1, 0.9, 'inOutCubic');
+  const pos = [[0, 1, 2], [1, 2, 0], [2, 0, 1]];
+  rooms.forEach((G, k) => { const a = RY[pos[0][k]], b = RY[pos[1][k]], c = RY[pos[2][k]];
+    const y = a + (b - a) * m1 + (c - b) * m2; const dx = 40 * Math.sin(Math.PI * m1) - 40 * Math.sin(Math.PI * m2) * (k % 2 ? 1 : -1);
+    SC.shift(G, dx, y - RY[k]); });
+}});
+</script></body></html>

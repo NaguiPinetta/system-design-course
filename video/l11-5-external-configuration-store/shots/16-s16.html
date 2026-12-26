@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s16: the model name is not safe live: the index holds vectors from one model; questions embedded with another
+// match badly; the key changes only with a planned full re-index; the store refuses a casual edit.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(1616);
+const T = NARR.words('s16').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// the model name card and its gauge (high)
+SC.svc(110, 150, 420, 120, 'model name', 0.2, { size: 50 });
+const g = SC.risk(320, 470, 120, 0.5, { w: 6 });
+DRAW.cross(560, 420, 34, A('not.') - 0.1, { w: 9 });
+// ---- A: the index holds vectors made by one model
+const GA = F.group(A('So') - 0.4);
+const vi = A('vector');
+DRAW.db(1580, 200, 280, 270, vi - 0.2, { w: 7, parent: GA.g });
+GA.text('vector index', 1580, 540, A('index') + 0.1, { align: 'center', size: 46 });
+const vs = A('vectors');
+[[1490, 410], [1540, 440], [1600, 400], [1650, 440], [1510, 330], [1610, 320]].forEach(([x, y], k) =>
+  WB.arrow(x, y, x + 50, y - 50, vs - 0.2 + k * 0.08, 0.2, GA.o({ w: 5, head: 14 })));
+const om = A('one');
+SC.gear(940, 300, 62, A('made') - 0.2, GA.o({ w: 6 }));
+GA.text('one model', 940, 380, om, { align: 'center', size: 44 });
+WB.arrow(1015, 300, 1420, 310, A('model.', 13) - 0.1, 0.4, GA.o({ w: 5, head: 18 }));
+// embed the questions with a different model
+const qs = A('questions');
+SC.bubble(700, 560, 140, 100, qs - 0.3, GA.o({ w: 5, dur: 0.35 }));
+GA.text('?', 770, 568, qs, { align: 'center', size: 64, dur: 0.15 });
+WB.arrow(855, 610, 960, 640, A('with') - 0.1, 0.25, GA.o({ w: 5, head: 16 }));
+const df = A('different');
+WB.rect(980, 590, 110, 110, df - 0.2, 0.35, GA.o({ w: 6 })); WB.circle(1035, 645, 26, df + 0.1, 0.2, GA.o({ w: 5 }));
+GA.text('another model', 1035, 720, A('model.', 13) + 0.1, { align: 'center', size: 44 });
+WB.arrow(1100, 645, 1230, 645, A('model.', 13) + 0.2, 0.3, GA.o({ w: 5, head: 18 }));
+WB.arrow(1250, 640, 1320, 720, A('and', 21) - 0.1, 0.25, GA.o({ w: 6, head: 18 }));
+const mb = A('badly.');
+DRAW.cross(1400, 620, 34, A('match') - 0.1, GA.o({ w: 9, color: 'var(--accent)' }));
+GA.text('match badly', 1330, 760, mb, { align: 'center', size: 44, color: mu });
+// ---- B: changes only together with a planned full re-index
+const GB = F.group();
+const ky = A('key');
+WB.fill(114, 154, 412, 112, ky - 0.1, 0.4, 'var(--tint)', { opacity: 0.35, parent: GB.g });
+const tg = A('together');
+GB.text('+', 640, 160, tg - 0.1, { align: 'center', size: 80, dur: 0.15 });
+SC.dashRect(720, 130, 1000, 330, tg, 0.7, GB.o({ w: 4, color: mu }));
+const pl = A('planned');
+SC.calendar(800, 190, 220, 170, pl - 0.3, GB.o({ w: 6 }));
+GB.text('planned', 910, 380, pl + 0.1, { align: 'center', size: 44 });
+const ri = A('re-index.');
+DRAW.db(1400, 190, 200, 150, A('full') - 0.3, { w: 6, parent: GB.g });
+SC.undo(1590, 270, 48, ri - 0.1, GB.o({ w: 6, head: 18, dur: 0.5 }));
+GB.text('full re-index', 1400, 380, ri + 0.2, { align: 'center', size: 44 });
+// the store should refuse a casual edit
+const st = A('store');
+SC.store(720, 560, 460, 260, st - 0.3, { rows: 3, d: 0.6, parent: GB.g });
+const ped = WB.group(); GB.g.appendChild(ped);
+SC.pencil(1300, 700, 1, A('casual') - 0.3, { w: 6, parent: ped });
+GB.text('casual edit', 1600, 540, A('casual') + 0.1, { align: 'center', size: 46 });
+const rf = A('refuse');
+SC.padlock(950, 690, 1.4, rf - 0.2, GB.o({ w: 7, color: 'var(--accent)' }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(710, 550, 480, 280, A('edit.') + 0.5, { hold: 0.4, opacity: 0.22, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); SC.lvl(g, 320, 470, 0.95);
+  const dx = -110 * prog(t, A('casual') + 0.3, 0.5, 'inOutCubic') + 140 * prog(t, A('edit.') + 0.2, 0.5, 'outBack');
+  ped.setAttribute('transform', `translate(${dx.toFixed(1)} 0)`); } });
+</script></body></html>

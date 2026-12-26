@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: lab 11. A laptop with the lab open and its burst button. Sixteen workers (a 4 x 4 grid); they could do
+// 32 a second, but the service lets through 24 (arrows to the cloud). Four workers are crossed out: cost for nothing.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu;
+MARK.T = T;
+const lb = A('lab') - 0.3;
+const scr = DRAW.laptop(160, 180, 400, 250, lb, { w: 6 });
+WB.text('lab 11', 360, 210, A('eleven,') - 0.1, { align: 'center', size: 52 });
+const bb = A('burst') - 0.3;
+WB.rect(260, 320, 200, 70, bb, 0.35, { w: 5 });
+WB.text('burst', 360, 328, bb + 0.2, { align: 'center', size: 42 });
+const pr = SC.glow(262, 322, 196, 66);
+// sixteen workers
+const sx = A('sixteen') - 0.2, WX = 720, WY = 170, CW = 150, CH = 90;
+const cells = [];
+for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const x = WX + c * (CW + 20), y = WY + r * (CH + 20), k = r * 4 + c; cells.push([x, y]);
+  SC.worker(x, y, CW, CH, 1, sx + k * 0.06, { w: 5, gear: false }); }
+WB.text('16 workers', WX + 2 * (CW + 20) - 10, 620, A('workers') - 0.1, { align: 'center', size: 48 });
+const tt = A('thirty-two');
+WB.text('could do 32 a second', WX + 2 * (CW + 20) - 10, 690, tt - 0.2, { align: 'center', size: 46, color: mu });
+// the service: 24 get through
+const sv = A('service') - 0.3;
+SC.svc(1620, 330, sv, { r: 2.0 });
+WB.arrow(1420, 340, 1490, 340, A('lets') - 0.1, 0.3, { w: 6, head: 20 });
+WB.text('lets through 24', 1620, 470, A('twenty-four.') - 0.2, { align: 'center', size: 48, cls: 'accent' });
+// four workers' worth: the last row, crossed out
+const fo = A('Four');
+const tint = SC.glow(WX - 8, WY + 3 * (CH + 20) - 8, 4 * (CW + 20) - 4, CH + 16);
+[0, 1, 2, 3].forEach((c) => DRAW.cross(cells[12 + c][0] + CW / 2, cells[12 + c][1] + CH / 2, 30, fo + c * 0.15, { w: 7 }));
+const co = A('cost,') - 0.3;
+SC.coin(1560, 700, 56, co, { w: 6 });
+WB.text('cost', 1660, 676, co + 0.2, { size: 48 });
+DRAW.cross(1560, 700, 70, A('nothing.') - 0.2, { w: 9, color: 'var(--accent)' });
+WB.text('for nothing', 1600, 790, A('nothing.') - 0.1, { align: 'center', size: 44, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  pr.style.opacity = 0.5 * prog(t, A('press') - 0.1, 0.2) * (1 - prog(t, A('button.') + 0.6, 0.4));
+  tint.style.opacity = 0.3 * prog(t, fo - 0.2, 0.4);
+}});
+</script></body></html>

@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s17: spotting a gateway on a diagram: one box every outside arrow enters, many path-labelled arrows leaving it,
+// and an identity provider wired to that box (not to every service).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(1717);
+const T = NARR.words('s17').duration, mu = SC.mu, ac = SC.ac;
+SC.dashRect(70, 70, 1780, 800, 0.2, 1.0, { w: 3, color: mu, dash: 16, gap: 12 });
+WB.text('on a diagram', 960, 90, A('diagram,') - 0.2, { align: 'center', size: 44, color: mu });
+// magnifier
+const lk = A('look');
+WB.circle(1240, 190, 40, lk - 0.2, 0.4, { w: 7 }); WB.line(1269, 219, 1310, 260, lk + 0.15, 0.2, { w: 10 });
+// one box every outside arrow enters
+const bx = A('box');
+SC.door(820, 330, 240, 380, bx - 0.3, { label: false });
+WB.text('outside', 200, 200, A('outside') - 0.1, { align: 'center', size: 40, color: mu });
+[300, 420, 540, 660].forEach((y, k) => WB.arrow(120, y, 810, 400 + k * 70, A('arrow') - 0.3 + k * 0.15, 0.4, { w: 5, head: 18 }));
+// many arrows leaving it, labelled with paths
+const SY = [210, 380, 550, 720], PL = ['/ask', '/upload', '/admin', '/…'];
+const lv = A('leaving');
+SY.forEach((y, k) => { SC.sbox(1460, y - 50, 240, 100, '', A('many') - 0.2 + k * 0.12, { w: 6, dur: 0.35 });
+  WB.arrow(1070, 450 + k * 40, 1450, y, lv - 0.2 + k * 0.12, 0.4, { w: 5, head: 18 }); });
+const lb = A('labelled');
+SY.slice(0, 3).forEach((y, k) => WB.text(PL[k], 1580, y - 32, lb - 0.1 + k * 0.25, { align: 'center', size: 42, cls: k === 0 ? '' : '' }));
+// identity provider wired to the box, not to every service
+const ip = A('identity');
+SC.sbox(250, 720, 380, 100, 'identity provider', ip - 0.3, { w: 7, size: 38 });
+WB.line(630, 760, 830, 640, A('connected') - 0.1, 0.4, { w: 6, color: ac });
+SC.tick(700, 640, A('box,', 10) - 0.1, { w: 8 });
+const nt = A('not');
+SC.dashLine(632, 800, 1450, 745, nt - 0.3, 0.6, { w: 4, color: mu });
+SC.cross(1250, 770, 26, A('service.') - 0.2, { w: 7 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(800, 310, 280, 420, bx + 0.6, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(230, 600, 640, 240, A('service.') + 0.5, { hold: 0.5, opacity: 0.25, parent: MK });
+// hold fixes (build 1)
+MARK.hl(780, 300, 320, 460, A('that box,') - 0.2, { hold: 0.6, opacity: 0.44, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

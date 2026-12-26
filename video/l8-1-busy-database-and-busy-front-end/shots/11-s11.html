@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: the balance. A beam at the top (database on one end, service on the other). The database on the left
+// sends data to the service on the right along a pipe. Filtering inside it (funnel) sends back little (one
+// document). Move everything out and far too much flows (a flood of documents, warning). The question to ask:
+// finding data (magnifier, stays in the database) or doing something with it (gear, goes to the service).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu;
+const F = SC.fader();
+// the beam
+const BM = WB.group(), bo = (e = {}) => ({ w: 6, parent: BM, ...e });
+WB.poly([[960, 220], [920, 300], [1000, 300]], 0.3, 0.4, { w: 6, closed: true, amp: 0.5 });
+WB.line(720, 220, 1200, 220, 0.5, 0.5, bo());
+SC.db(760, 150, 70, 50, 0.8, bo({ w: 5 }));
+WB.rect(1120, 150, 80, 66, 0.9, 0.3, bo({ w: 5 }));
+const bal = A('balance.');
+// the database and the service
+const DX = 330;
+SC.db(DX, 320, 280, 280, 0.6, { w: 8 });
+WB.text('database', DX, 660, 1.0, { align: 'center', size: 42 });
+WB.rect(1460, 340, 300, 240, 1.0, 0.5, { w: 7 });
+WB.text('service', 1610, 600, 1.3, { align: 'center', size: 42 });
+const PG = F.group(A('So') - 0.4, 0);
+WB.arrow(500, 460, 1440, 460, 1.4, 0.6, PG.o({ w: 6, head: 22, color: mu }));
+// filtering in the database
+const fl = A('Filtering');
+const FG = F.group(A('Move') - 0.2, 0);
+SC.funnel(DX, 400, 120, fl - 0.2, FG.o({ w: 6 }));
+SC.tick(DX + 170, 300, A('good,') - 0.1, FG.o({ w: 7 }));
+const ls = A('less');
+FG.text('less data', 960, 350, ls - 0.1, { align: 'center', size: 42 });
+// move everything out: a flood
+const mo = A('Move');
+const fa = A('far');
+const fq = A('fetching');
+SC.warn(960, 650, 0.9, A('opposite') - 0.2, PG.o({ w: 6, color: 'var(--accent)' }));
+PG.text('far too much', 960, 720, fa - 0.1, { align: 'center', size: 42, cls: 'accent' });
+const nl = A('next');
+PG.text('next lesson', 1180, 640, nl - 0.2, { align: 'left', size: 40, color: mu });
+const ONE = SC.token(PG.g, 1.2), FLOOD = [...Array(12)].map(() => SC.token(PG.g, 1.2));
+// so ask
+const qa = A('ask:');
+const QG = F.group();
+QG.text('?', 960, 360, qa - 0.2, { align: 'center', size: 120, dur: 0.2 });
+const fd = A('finding');
+SC.magnifier(560, 720, 36, fd - 0.2, QG.o({ w: 6 }));
+QG.text('finding data', 640, 690, fd, { size: 42 });
+WB.arrow(880, 470, 600, 640, fd - 0.4, 0.4, QG.o({ w: 5, head: 18 }));
+const dg = A('doing');
+const spin = SC.gear(1340, 730, 40, dg - 0.2, { parent: QG.g, d: 0.5 });
+QG.text('doing something', 1340, 792, dg + 0.1, { align: 'center', size: 42 });
+WB.arrow(1040, 470, 1300, 650, dg - 0.4, 0.4, QG.o({ w: 5, head: 18 }));
+WB.arrow(500, 720, 420, 640, A('found?') - 0.2, 0.3, QG.o({ w: 5, head: 18, color: mu }));
+WB.arrow(1400, 690, 1480, 610, A('found?') + 0.1, 0.3, QG.o({ w: 5, head: 18, color: mu }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  // the beam tips: toward the database at first, toward the service when everything moves out, level when we ask
+  const ang = keys(t, [[0, 0], [bal - 0.2, 0], [bal + 0.4, -6], [mo, -6], [mo + 0.8, 10], [qa, 10], [qa + 0.8, 0]]);
+  BM.setAttribute('transform', `rotate(${ang.toFixed(2)} 960 220)`);
+  spin(prog(t, dg + 0.3, T, 'linear') * T * 90);
+  // one document now and then while the database filters
+  { const p = ((t - ls + 0.4) / 2.0) % 1, on = t > ls - 0.4 && t < mo;
+    SC.place(ONE, 520 + p * 900, 432, on ? Math.min(1, p * 8, (1 - p) * 8) : 0); }
+  // a flood once everything moves out
+  FLOOD.forEach((g, k) => { const s = fq - 0.6 + k * 0.17, p = ((t - s) / 1.9) % 1, on = t > s;
+    SC.place(g, 520 + p * 900, 432 + ((k * 37) % 5 - 2) * 9, on ? Math.min(1, p * 8, (1 - p) * 8) : 0); });
+}});
+</script></body></html>

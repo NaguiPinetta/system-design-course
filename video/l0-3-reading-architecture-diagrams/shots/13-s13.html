@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l03.js"></script><script>
+// s13 (continues s12's board): the diagram shows the happy path; the real questions are what it leaves out.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = 'var(--muted)', F = L3.fader(), Z = -9;
+// ---- s12's end state, drawn already; the routine and the notes clear at once
+const OLD = F.group(0.1, 0, 0.7);
+const bar = L3.glow(70, 676, 650, 80, OLD.g, 8); bar.style.opacity = 0.3;
+DRAW.clock(130, 120, 50, Z, { parent: OLD.g }); OLD.k(WB.text('5-minute routine', 200, 86, Z, { size: 52 }));
+const SY = [230, 340, 450, 560, 680], ST = ['title and key', 'the edges', 'one request in', 'one piece of data in', 'what\'s missing?'];
+ST.forEach((s, i) => { WB.circle(120, SY[i] + 30, 28, Z, 0.1, OLD.o({ w: 5, color: i === 4 ? 'var(--accent)' : 'var(--ink)' }));
+  OLD.k(WB.text(String(i + 1), 120, SY[i] + 4, Z, { align: 'center', size: 40, cls: i === 4 ? 'accent' : '' }));
+  OLD.k(WB.text(s, 170, SY[i] + 2, Z, { size: 46, cls: i === 4 ? 'accent' : '' })); });
+WB.circle(1300, 104, 200, Z, 0.1, OLD.o({ ry: 52, w: 5 })); WB.circle(1650, 775, 190, Z, 0.1, OLD.o({ ry: 108, w: 5 }));
+OLD.k(WB.text('claims to show', 1300, 170, Z, { align: 'center', size: 38, color: mu }));
+WB.fill(790, 230, 150, 250, Z, 0.1, 'var(--tint)', { opacity: 0.3, parent: OLD.g }); WB.fill(786, 506, 248, 128, Z, 0.1, 'var(--tint)', { opacity: 0.3, parent: OLD.g });
+const bub = (x, y) => { WB.circle(x, y, 44, Z, 0.1, OLD.o({ ry: 26, w: 4 })); WB.poly([[x - 16, y + 24], [x - 30, y + 46], [x, y + 26]], Z, 0.1, OLD.o({ w: 4, amp: 0.4 }));
+  [-16, 0, 16].forEach((d) => WB.circle(x + d, y, 3, Z, 0.1, OLD.o({ w: 5 }))); };
+bub(1125, 236); bub(1505, 236); bub(1630, 520);
+DRAW.tick(1580, 650, Z, { w: 7, parent: OLD.g });
+[[1690, 290], [990, 400], [1330, 640]].forEach(([x, y]) => OLD.k(WB.text('?', x, y, Z, { size: 80, color: mu })));
+// the diagram itself stays (dims at the end)
+const DG = F.group(A('real') - 0.2, 0.3, 0.8);
+L3.sample(Z, { parent: DG.g, d: 0.05 }).els.forEach((el) => DG.k(el));
+// the happy path: a soft wide stroke along the request arrows
+const HP = WB.group(); DG.g.appendChild(HP); HP.style.opacity = 0.45;
+WB.poly([[880, 340], [1125, 340], [1505, 340], [1505, 470], [1505, 540]], A('happy') - 0.2, 0.9, { w: 26, color: 'var(--tint)', parent: HP, amp: 1 });
+WB.text('the happy path', 380, 80, A('happy') - 0.1, { align: 'center', size: 56 });
+WB.path('M622 116 Q640 136 658 116', A('path.') + 0.1, 0.3, { w: 5 }); WB.circle(640, 112, 32, A('path.') - 0.1, 0.4, { w: 5 }); [628, 652].forEach((x) => WB.circle(x, 100, 3, A('path.') + 0.3, 0.1, { w: 5 }));
+// what the picture leaves out: four questions, each marked on the board
+const RY = [230, 360, 490, 620];
+const row = (i, str, t0, icon) => { icon(110, RY[i] + 32, t0 - 0.3); WB.text(str, 180, RY[i], t0, { size: 50, cps: 24 }); };
+const fa = A('fails?'), bk = A('backed'), pm = A('permissions'), ow = A('owns');
+row(0, 'a box fails?', A('box') - 0.1, (x, y, t) => { WB.rect(x - 34, y - 24, 68, 48, t, 0.3, { w: 5 }); DRAW.cross(x, y, 14, t + 0.2, { w: 5 }); });
+DRAW.cross(1505, 340, 40, fa - 0.1, { w: 9, color: 'var(--accent)' });
+row(1, 'backed up?', bk - 0.1, (x, y, t) => DRAW.db(x, y - 22, 64, 30, t, { w: 4 }));
+L3.dashLine(1650, 520, 1650, 590, bk + 0.1, 0.3, { w: 5, color: mu, dash: 12, gap: 8 }); L3.dashLine(1770, 520, 1770, 590, bk + 0.2, 0.3, { w: 5, color: mu, dash: 12, gap: 8 });
+WB.circle(1710, 520, 60, bk, 0.4, { ry: 16, w: 5, color: mu }); WB.circle(1710, 590, 60, bk + 0.3, 0.4, { ry: 16, w: 5, color: mu, turns: 0.5 });
+WB.text('?', 1710, 518, A('up?'), { align: 'center', size: 56, color: mu, dur: 0.15 });
+row(2, 'permissions?', pm - 0.1, (x, y, t) => L3.lock(x, y - 14, 0.8, t, { w: 5 }));
+L3.lock(960, 270, 0.75, pm + 0.1, { w: 5 }); WB.text('?', 1000, 216, A('checked?'), { size: 52, color: mu, dur: 0.15 });
+row(3, 'who owns the data?', ow - 0.2, (x, y, t) => DRAW.person(x, y + 40, t, { s: 0.42, w: 5 }));
+// the real questions live in the gaps
+const rq = A('questions');
+WB.rect(56, 206, 690, 520, A('leaves') - 0.4, 0.8, { w: 7, amp: 3, color: 'var(--accent)' });
+WB.text('the real questions', 400, 790, rq - 0.1, { align: 'center', size: 50 });
+// pointer highlights on the spoken word (all gone before the scene ends)
+L3.hl(870, 300, 680, 280, A('What'), { opacity: 0.25, parent: DG.g });
+L3.hl(1392, 282, 226, 116, A('fails?'), { opacity: 0.4, parent: DG.g });
+L3.hl(60, 350, 680, 90, A('backed'), { opacity: 0.4 });
+L3.hl(1630, 490, 160, 130, A('up?'), { opacity: 0.4 });
+L3.hl(60, 480, 680, 90, A('permissions'), { opacity: 0.4 });
+L3.hl(60, 610, 680, 90, A('owns'), { opacity: 0.4 });
+L3.hl(60, 210, 680, 510, A('are', 28), { opacity: 0.15 });
+L3.hl(60, 210, 680, 510, A('out.'), { opacity: 0.15 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); L3.marks(t); } });
+</script></body></html>

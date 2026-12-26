@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vector search</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;   /* white-smoke */
+      --color-ink:     #2d3142;   /* jet-black */
+      --color-muted:   #4f5d75;   /* blue-slate */
+      --color-accent:  #eb6c36;   /* atomic-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flowchart · Module 5</p>
+    <h1>Vector search</h1>
+
+    <!-- Replace m05-vector-search with a unique slug for this diagram before export. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="m05-vector-search-title m05-vector-search-desc">
+        <title id="m05-vector-search-title">Vector search</title>
+        <desc id="m05-vector-search-desc">Chunks and questions are turned into vectors by the same embedding model; the vector index finds the nearest chunks approximately, a permission filter keeps only what the person may see, and the best few go to the answer step.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+
+          <!-- OPTIONAL: dot-pattern background. Uncomment the <pattern> and the second <rect> below if you want the dotted paper look. -->
+          <!--
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+          </pattern>
+          -->
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <!-- <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/> -->
+
+        <path d="M188,92 H250" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="204.0" y="72" width="30" height="12" rx="2" fill="#f5f5f5"/><text x="219" y="81" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">TEXT</text>
+<path d="M430,92 H562 Q570,92 570,100 V150" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="440.5" y="76" width="119" height="12" rx="2" fill="#f5f5f5"/><text x="500" y="85" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">VECTORS, AHEAD OF TIME</text>
+<path d="M188,322 H250" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="206.5" y="302" width="25" height="12" rx="2" fill="#f5f5f5"/><text x="219" y="311" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ASK</text>
+<path d="M430,322 H562 Q570,322 570,314 V262" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="458.0" y="328" width="84" height="12" rx="2" fill="#f5f5f5"/><text x="500" y="337" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">QUESTION VECTOR</text>
+<path d="M660,206 H760" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="680.0" y="186" width="60" height="12" rx="2" fill="#f5f5f5"/><text x="710" y="195" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">50 NEAREST</text>
+<path d="M845,238 V290" fill="none" stroke="#eb6c36" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<rect x="810.0" y="258" width="70" height="12" rx="2" fill="#f5f5f5"/><text x="845" y="267" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ONLY ALLOWED</text>
+<line x1="340" y1="132" x2="340" y2="284" stroke="#eb6c36" stroke-width="1" stroke-dasharray="3,3"/>
+<rect x="275.5" y="202" width="129" height="12" rx="2" fill="#f5f5f5"/><text x="340" y="211" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SAME MODEL ON BOTH PATHS</text>
+<rect x="28" y="60" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="28" y="60" width="160" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#8b93a7" stroke-width="1"/>
+<rect x="36" y="66" width="66" height="12" rx="2" fill="transparent" stroke="#8b93a7" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="69.0" y="75" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DOCUMENT PATH</text>
+<text x="108.0" y="96.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Chunks</text>
+<text x="108.0" y="111.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">cleaned passages</text>
+<rect x="250" y="60" width="180" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="250" y="60" width="180" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="258" y="66" width="45" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="280.5" y="75" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">MODEL V1</text>
+<text x="340.0" y="96.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Embedding model</text>
+<text x="340.0" y="111.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">text to numbers</text>
+<rect x="28" y="290" width="160" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="28" y="290" width="160" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#8b93a7" stroke-width="1"/>
+<rect x="36" y="296" width="66" height="12" rx="2" fill="transparent" stroke="#8b93a7" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="69.0" y="305" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">QUESTION PATH</text>
+<text x="108.0" y="326.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Question</text>
+<text x="108.0" y="341.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">from a person</text>
+<rect x="250" y="290" width="180" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="250" y="290" width="180" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="258" y="296" width="45" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="280.5" y="305" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">MODEL V1</text>
+<text x="340.0" y="326.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Embedding model</text>
+<text x="340.0" y="341.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">text to numbers</text>
+<rect x="480" y="150" width="180" height="112" rx="6" fill="#f5f5f5"/>
+<path d="M480,158 A90.0,8 0 0,1 660,158 V254 A90.0,8 0 0,1 480,254 Z" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<path d="M480,158 A90.0,8 0 0,0 660,158" fill="none" stroke="#4f5d75" stroke-width="1"/>
+<rect x="488" y="168" width="58" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="517.0" y="177" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">APPROXIMATE</text>
+<text x="570.0" y="212.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Vector index</text>
+<text x="570.0" y="227.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">shortcuts, not every vector</text>
+<rect x="760" y="174" width="170" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="760" y="174" width="170" height="64" rx="6" fill="rgba(235,108,54,0.10)" stroke="#eb6c36" stroke-width="1"/>
+<rect x="768" y="180" width="75" height="12" rx="2" fill="transparent" stroke="#eb6c36" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="805.5" y="189" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">METADATA FILTER</text>
+<text x="845.0" y="210.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Permission filter</text>
+<text x="845.0" y="225.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">who may see what</text>
+<rect x="760" y="290" width="170" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="760" y="290" width="170" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="768" y="296" width="32" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="784.0" y="305" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TOP 5</text>
+<text x="845.0" y="326.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Best chunks</text>
+<text x="845.0" y="341.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">go to the answer step</text>
+<line x1="30" y1="398" x2="930" y2="398" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="30" y="414" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+<line x1="110" y1="411" x2="138" y2="411" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="146" y="414" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">every question</text>
+<line x1="254.39999999999998" y1="411" x2="282.4" y2="411" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="290.4" y="414" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">document path, ahead of time</text>
+<rect x="483.19999999999993" y="406" width="16" height="10" rx="2" fill="rgba(235,108,54,0.10)" stroke="#eb6c36"/>
+<text x="513.1999999999999" y="414" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">the filter that must never be skipped</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

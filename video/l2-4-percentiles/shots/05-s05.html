@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s05: take all the requests (bars, in arrival order), line them up fastest to slowest, and a percentile
+// is the time of the request at one position. The sorted row (S.REQ) continues in s06-s08 after a cut.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = S.mu, R = S.REQ;
+// a seeded shuffle: where each request stood before sorting
+const rnd = MG.rng(5), perm = [...Array(100).keys()];
+for (let i = 99; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+const delay = perm.map(() => rnd());
+S.baseline(0.2);
+const aEnd = A('requests,') + 0.4;
+const B = S.bars(0, 0, { groups: true, at: (i) => 0.4 + (perm[i] / 100) * (aEnd - 0.4) });
+// line them up, fastest to slowest
+const lu = A('line');
+WB.text('fastest', 120, 790, A('fastest') - 0.1, { size: 44, color: mu });
+WB.text('slowest', 1800, 790, A('slowest.') - 0.1, { size: 44, color: mu }).style.transform = 'translateX(-100%)';
+// a percentile: the request at a certain position
+const K = 80, kx = R.x(K), pc = A('percentile');
+const mk = WB.group();
+S.marker(kx, R.top(K) - 30, R.base, pc - 0.2, { w: 5, parent: mk, d: 0.3 });
+const hl = A('how', 20);
+S.dashLine(kx - 16, R.top(K), 100, R.top(K), hl - 0.1, 0.8, { w: 5, color: mu });
+WB.text('how long?', 120, R.top(K) - 74, hl + 0.3, { size: 52 });
+const po = WB.text('position', kx, 790, A('position') - 0.1, { align: 'center', size: 44 });
+WB.line(kx, R.base, kx, R.top(K), A('took.') - 0.15, 0.3, { w: R.w + 2, amp: 0.4, color: 'var(--accent)' });
+const hand = S.stopwatch(440, R.top(K) - 52, 36, A('took.') + 0.3, { w: 5 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  B.gs.forEach((g, i) => { const p = prog(t, lu - 0.1 + delay[i] * 0.9, 1.4, 'inOutCubic');
+    g.setAttribute('transform', `translate(${((R.x(perm[i]) - R.x(i)) * (1 - p)).toFixed(1)} 0)`); });
+  const sx = (R.x0 - kx) * (1 - prog(t, pc + 0.2, 1.3, 'inOutCubic'));
+  mk.setAttribute('transform', `translate(${sx.toFixed(1)} 0)`);
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - A('took.') - 0.8) * 200).toFixed(1)} 440 ${R.top(K) - 52})`);
+}});
+</script></body></html>

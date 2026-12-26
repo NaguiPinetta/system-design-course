@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/scene10.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: the two together. Burst -> queue (load leveling: where the burst waits) -> identical workers (competing
+// consumers: how fast the wait drains) -> service with a limit (how fast it can possibly drain).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(118);
+const T = NARR.words('s18').duration, mu = SC.mu, ac = 'var(--accent)';
+const QX = 360, QW = 560, QY = 380, QH = 160, CY = QY + QH / 2, WX = 1050, WW = 200, WH = 86, WY = [290, 417, 544], SX = 1440;
+SC.queueBox(0.3, { x: QX, y: QY, w: QW, h: QH, d: 0.7 });
+WY.forEach((y, k) => { S10.worker(WX, y, WW, WH, 0.6 + k * 0.15, { w: 6 }); WB.arrow(QX + QW + 10, CY, WX - 10, y + WH / 2, 0.9 + k * 0.1, 0.25, { w: 4, head: 14, color: mu });
+  WB.arrow(WX + WW + 10, y + WH / 2, SX - 10, CY, 1.1 + k * 0.1, 0.25, { w: 4, head: 14, color: mu }); });
+WB.rect(SX, QY, 340, QH, 1.0, 0.5, { w: 7 });
+WB.text('service', SX + 170, QY + 50, 1.3, { align: 'center', size: 44 });
+const lm = A('limit');
+S10.limitTag(SX + 170, QY - 100, 'limit', 1.5, { tw: 170 });
+// different questions: one "?" above each part
+const dq = A('different');
+const QM = [QX + QW / 2, WX + WW / 2, SX + 170].map((x, k) => WB.text('?', x, 140 + (k === 2 ? -10 : 0), dq - 0.2 + k * 0.2, { align: 'center', size: 72, dur: 0.15, color: mu }));
+// the three questions under the three parts
+const ll = A('Load'), wb = A('where'), cc = A('Competing'), hf = A('how', 0), dl = A('downstream'), cp = A('how', 28);
+WB.text('load leveling', QX + QW / 2, 230, ll - 0.1, { align: 'center', size: 42 });
+WB.path(`M${QX} 580 Q${QX} 610 ${QX + 40} 610 L${QX + QW / 2 - 20} 610 L${QX + QW / 2} 630 L${QX + QW / 2 + 20} 610 L${QX + QW - 40} 610 Q${QX + QW} 610 ${QX + QW} 580`, wb - 0.3, 0.6, { w: 5 });
+WB.text('where the burst waits', QX + QW / 2, 650, wb, { align: 'center', size: 46 });
+WB.text('competing consumers', WX + WW / 2, 186, cc - 0.1, { align: 'center', size: 42 });
+WB.path(`M${WX - 20} 670 Q${WX - 20} 700 ${WX + 20} 700 L${WX + WW / 2 - 20} 700 L${WX + WW / 2} 720 L${WX + WW / 2 + 20} 700 L${WX + WW - 20} 700 Q${WX + WW + 20} 700 ${WX + WW + 20} 670`, hf - 0.3, 0.6, { w: 5 });
+WB.text('how fast it drains', WX + WW / 2, 740, hf, { align: 'center', size: 46 });
+WB.text('downstream limit', SX + 170, 186, dl - 0.1, { align: 'center', size: 42, cls: 'accent' });
+WB.path(`M${SX} 580 Q${SX} 610 ${SX + 40} 610 L${SX + 150} 610 L${SX + 170} 630 L${SX + 190} 610 L${SX + 300} 610 Q${SX + 340} 610 ${SX + 340} 580`, cp - 0.3, 0.6, { w: 5 });
+WB.text('how fast it can drain', SX + 170, 650, cp, { align: 'center', size: 46 });
+// tokens: the burst lands in the queue; workers drain it; the service takes what the workers send
+const bu = A('burst'), N = 13, msgs = [];
+const d0 = cc + 0.2, b2 = A('possibly') - 0.4;
+for (let i = 0; i < N; i++) msgs.push({ arr: i < 9 ? bu - 0.3 + i * 0.07 : b2 + (i - 9) * 0.08, leave: d0 + i * 0.85 });
+const sim = SC.qsim(msgs, { slotX: (i) => QX + QW - 40 - i * 60, entry: 120, cy: CY, dIn: 0.7 });
+const TG = WB.group(), tks = msgs.map(() => SC.ticket(TG, { w: 44, h: 56 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(SX - 20, QY - 120, 380, 300, dl - 0.1, { hold: 0.7, opacity: 0.35, parent: MK });
+MARK.hl(QX - 40, QY - 60, QW + 80, QH + 120, wb + 0.4, { hold: 0.6, opacity: 0.28, parent: MK });
+MARK.hl(340, 260, 960, 400, A('together,') - 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(360, 100, 1500, 140, A('questions.') + 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(340, 200, 600, 300, A('Load') + 0.3, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  [ll, cc, dl].forEach((tt, k) => (QM[k].style.opacity = 1 - prog(t, tt - 0.4, 0.4)));
+  tks.forEach((g, i) => { const p = sim(i, t), m = msgs[i];
+    if (!p.out) { SC.place(g, p.x, p.y - (t < m.arr + 0.7 ? 60 * Math.sin(Math.PI * prog(t, m.arr, 0.7, 'linear')) : 0), p.op); return; }
+    const y = WY[i % 3] + WH / 2, u = t - m.leave, fx = QX + QW - 40;
+    if (u < 0.4) { const q = prog(t, m.leave, 0.4, 'inOutCubic'); SC.place(g, fx + (WX + 60 - fx) * q, CY + (y - CY) * q, 1); }
+    else if (u < 1.6) SC.place(g, WX + 60, y, 1);
+    else { const q = prog(t, m.leave + 1.6, 0.4, 'inOutCubic'); SC.place(g, WX + 60 + (SX + 170 - WX - 60) * q, y + (CY + 20 - y) * q, 1 - prog(t, m.leave + 1.9, 0.2)); } });
+} });
+</script></body></html>

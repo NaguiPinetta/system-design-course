@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03 (cut from s02): the kitchen dims, the rail and its tickets stay; the queue box is drawn around the
+// rail and named "message queue". Every later board puts the queue in this same place.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(103);
+const T = NARR.words('s03').duration, mu = SC.mu, K = SC.K, Q = SC.Q;
+const F = SC.fader();
+const dim = A('rail') - 0.2;
+const G = F.group(dim, 0.15, 0.7), W = F.group(dim, 0.15, 0.7), R = F.group(Infinity), L = F.group(dim, 0, 0.5);
+SC.kitchen(F, { rail: 0, railLabel: 0.15, room: 0.05, stove: 0.1, cooks: 0.1, waiter: 0.05 }, { d: 0.35, G, W, R, L });
+const C = F.group(dim, 0.15, 0.7);
+[0, 1, 2, 3, 4, 5].forEach((k) => SC.person(60 + k * 58, 430, 0.1 + k * 0.03, C.o({ s: 0.55, w: 5 })));
+C.text('coach party', 210, 240, 0.2, { align: 'center', size: 40, color: mu });
+const TK = WB.group(), tk = [0, 1].map(() => SC.ticket(TK));
+const mq = A('message');
+SC.queueBox(mq - 0.5, { d: 0.8, fill: 0.18 });
+WB.text('message queue', 960, 230, mq, { align: 'center', size: 64, cls: 'accent', cps: 20 });
+WB.line(740, 312, 1180, 312, A('queue.') + 0.3, 0.4, { w: 5, color: mu });
+MARK.T = T; const MK = WB.group();
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  SC.shift(W, -110, 0);
+  // the two tickets left on the rail drop from hanging to standing in the queue (same place)
+  tk.forEach((g, i) => SC.place(g, SC.slotX(i), SC.railY + (Q.cy - SC.railY) * prog(t, mq, 0.5), 1));
+}});
+</script></body></html>

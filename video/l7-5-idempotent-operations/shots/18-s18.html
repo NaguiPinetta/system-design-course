@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: next, the whole module together. The queue board once more: ingestion jobs in the queue, the shield
+// (safe to run twice) over the worker, a retries arc back to the queue, backoff (a clock and growing gaps), and a
+// tray for the jobs that never work.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu;
+WB.text('next', 70, 40, 0.2, { size: 80, cps: 12 });
+WB.text('the whole module, together', 70, 140, A('whole') - 0.2, { size: 44, color: mu, cps: 26 });
+const BD = SC.board({ queue: A('put') - 0.3, worker: A('module') - 0.3, index: A('together:') - 0.3 }, {}, { qx: 180, qw: 500, qy: 540, wx: 940, wy: 540, ix: 1540, iy: 450 });
+const B = BD.B;
+WB.arrow(B.qx + B.qw + 20, B.qy, B.wx - B.wr - 20, B.wy, A('together:') - 0.1, 0.35, { w: 5 });
+WB.arrow(B.wx + B.wr + 20, B.wy, B.ix - B.iw / 2 - 20, B.wy, A('together:') + 0.2, 0.35, { w: 5 });
+WB.text('ingestion jobs', B.qx + B.qw / 2, 380, A('ingestion') - 0.1, { align: 'center', size: 48 });
+const JOBS = [0, 1, 2, 3].map(() => SC.env(null, 1.2));
+// safe to run twice: the shield
+const sf = A('safely');
+const SX = 1220, SY = 330;
+WB.path(`M${SX} ${SY - 70} L${SX + 60} ${SY - 50} L${SX + 60} ${SY + 6} Q${SX + 60} ${SY + 60} ${SX} ${SY + 82} Q${SX - 60} ${SY + 60} ${SX - 60} ${SY + 6} L${SX - 60} ${SY - 50} Z`, sf - 0.3, 0.6, { w: 6, color: 'var(--accent)' });
+DRAW.tick(SX - 22, SY + 4, A('twice,') - 0.2, { w: 7 });
+WB.text('safe twice', SX, SY + 96, A('twice,'), { align: 'center', size: 40 });
+// retries
+const rt = A('retries,');
+SC.arc(B.wx - 40, B.wy - 82, 600, B.qy - 70, -130, rt - 0.3, 0.6, { w: 5 });
+WB.text('retries', 790, 330, rt, { align: 'center', size: 44 });
+// backoff: a clock and growing gaps
+const bo = A('backoff,');
+DRAW.clock(1430, 170, 40, bo - 0.4, { w: 5 });
+const DOTS = [1510, 1556, 1616, 1700, 1815];
+DOTS.forEach((x, k) => WB.circle(x, 170, 9, bo - 0.1 + k * 0.15, 0.12, { w: 7 }));
+WB.text('backoff', 1650, 205, bo + 0.3, { align: 'center', size: 44 });
+// the place for jobs that never work
+const pl = A('place');
+WB.rect(820, 730, 240, 120, pl - 0.3, 0.45, { w: 6 });
+WB.arrow(B.wx, B.wy + B.wr + 76, B.wx, 726, pl, 0.3, { w: 5, color: mu });
+WB.text('never work', 1100, 760, A('never') - 0.2, { size: 48 });
+const BAD = SC.env(null, 1.2);
+DRAW.cross(1000, 760, 18, A('work.') + 0.3, { w: 6 });
+MARK.T = T;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.spin(BD.gearG, B, 45 * t);
+  JOBS.forEach((g, k) => { const [x, y] = BD.slots[4 - k]; SC.fly(g, t, A('queue') - 0.5 + k * 0.25, 0.5, [B.qx - 60, y], [x, y], {}); });
+  SC.fly(BAD, t, A('jobs', 20) - 0.2, 0.8, [B.wx, B.wy], [940, 790], {});
+}});
+</script></body></html>

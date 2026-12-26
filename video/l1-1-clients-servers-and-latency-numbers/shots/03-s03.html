@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s03').duration, mu = 'var(--muted)';
+const L = S.csLayers(), K = S.layer(), Q = S.layer(), R = S.layer();
+// s02's end state, redrawn in the first half second
+S.csBoard({ lap: -2, srv: -2, head: -2, ask: -2, ans: -2, fast: true }, L);
+const clT = L.c.text('client', 370, 600, -2, { align: 'center', size: 60, dur: 0.2, cls: 'accent' });
+WB.fill(206, 366, 328, 188, -2, 0.3, 'var(--tint)', { opacity: 0.25, parent: L.c.g });
+S.clientKinds({ br: -2, ph: -2, ch: -2, pr: -2, an: -2, fast: true }, K);
+// the side that answers: the server
+const sv = A('server');
+L.s.text('server', 1540, 600, sv - 0.1, { align: 'center', size: 60, cls: 'accent' });
+WB.fill(1404, 354, 272, 222, sv + 0.3, 0.6, 'var(--tint)', { opacity: 0.25, parent: L.s.g });
+// it waits for requests
+const wt = A('waits');
+S.hourglass(1780, 470, 0.8, wt - 0.2, L.s.o({ w: 5 }));
+// request: the question, with three examples above the arrow
+const rqT = A('request:');
+L.a.text('request', 985, 356, rqT - 0.1, { align: 'center', size: 48 });
+const g1 = A('give'), g2 = A('store'), g3 = A('search');
+S.bubble(705, 176, 110, 80, g1 - 0.2, Q.o({ w: 5, tail: 'l' })); Q.text('?', 760, 172, g1 + 0.2, { align: 'center', size: 64, dur: 0.15 });
+Q.text('answer', 760, 296, g1 + 0.3, { align: 'center', size: 36, color: mu });
+DRAW.doc(920, 166, 80, 106, g2 - 0.1, Q.o({ w: 5 }));
+Q.text('store', 960, 296, g2 + 0.3, { align: 'center', size: 36, color: mu });
+S.magnifier(1146, 206, 32, g3 - 0.1, Q.o({ w: 5 }));
+Q.text('search', 1160, 296, g3 + 0.3, { align: 'center', size: 36, color: mu });
+// response: the reply, with three examples below the arrow
+const rsT = A('response:');
+L.b.text('response', 985, 548, rsT - 0.1, { align: 'center', size: 48 });
+const r1 = A('answer,', 30), r2 = A('confirmation,'), r3 = A('error.');
+DRAW.doc(720, 636, 80, 106, r1 - 0.1, R.o({ w: 5 }));
+R.text('answer', 760, 760, r1 + 0.3, { align: 'center', size: 36, color: mu });
+DRAW.tick(938, 690, r2 - 0.1, R.o());
+R.text('confirmation', 960, 760, r2 + 0.3, { align: 'center', size: 36, color: mu });
+DRAW.cross(1160, 690, 28, r3 - 0.1, R.o());
+R.text('error', 1160, 760, r3 + 0.3, { align: 'center', size: 36, color: mu });
+const rq = S.dot(14), rs = S.dot(14);
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1695, 200, 165, 680, A('waits')); H_(600, 500, 770, 60, A('responses.')); H_(600, 400, 770, 60, A('question'));
+H_(690, 160, 150, 160, A('give')); H_(910, 156, 110, 160, A('store')); H_(1100, 160, 130, 160, A('search'));
+H_(600, 500, 770, 60, A('reply')); H_(700, 620, 120, 180, A('answer,', 30)); H_(900, 640, 120, 150, A('confirmation,')); H_(1110, 640, 110, 150, A('error.'));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const sd = A('side');
+  K.set(1 - prog(t, sd, 0.6, 'inOutCubic'));
+  L.c.set(1 - 0.6 * prog(t, sd, 0.7, 'inOutCubic'));
+  clT.style.color = t > sd + 0.3 ? 'var(--ink)' : '';
+  L.s.set(0.3 + 0.7 * prog(t, sd, 0.7, 'inOutCubic')); L.b.set(0.3 + 0.7 * prog(t, sd, 0.7, 'inOutCubic'));
+  L.h.set(0.4 - 0.4 * prog(t, g1 - 0.6, 0.5));
+  // a request arrives while it waits, then a response goes back
+  const w0 = A('requests');
+  rq.set(...S.along(S.CS.req, prog(t, w0 - 0.2, 0.9, 'inOutSine')), t > w0 - 0.2 && t < w0 + 0.7);
+  const b0 = A('responses.');
+  rs.set(...S.along(S.CS.res, prog(t, b0 - 0.3, 0.9, 'inOutSine')), t > b0 - 0.3 && t < b0 + 0.6);
+  // each example rides the arrow it belongs to
+  const qa = [g1, g2, g3].find((s0) => t > s0 + 0.2 && t < s0 + 1.1);
+  if (qa) rq.set(...S.along(S.CS.req, (t - qa - 0.2) / 0.9));
+  const ra = [r1, r2, r3].find((s0) => t > s0 - 0.6 && t < s0 + 0.2);
+  if (ra) rs.set(...S.along(S.CS.res, (t - ra + 0.6) / 0.8));
+  // tail: the exchange goes on
+  const c0 = r3 + 1.2, u = (t - c0) % 2.6;
+  if (t > c0) { rq.set(...S.along(S.CS.req, u), u < 1); rs.set(...S.along(S.CS.res, u - 1.3), u > 1.3 && u < 2.3); }
+}});
+</script></body></html>

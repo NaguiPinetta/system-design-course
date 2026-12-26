@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: flaw 1, invented thresholds. A: an answer-time axis; the alert at two seconds sits far inside the
+// requirement (eight seconds for most answers); the model alone takes seconds, so the alert fires all day (bells
+// from sun to moon). B: the weekly import fills the queue; a threshold at a thousand pages a sleeping person on
+// every spike; that is the queue doing its job. C: a threshold comes from a requirement or a measured baseline,
+// labelled a proposal.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu, F = SC.fader();
+const H = F.group(Infinity); SC.flaw(1, 'invented thresholds', 0.5, { parent: H.g }).forEach(H.k);
+// ---- A: two seconds against eight
+const tB = A('And', 0) - 0.6, GA = F.group(tB, 0, 0.5), a = GA.o, X = (s) => 200 + s * 160;
+const ax = A('Two') - 0.3;
+WB.arrow(180, 560, 1760, 560, ax, 0.6, a({ w: 6, head: 20 }));
+GA.text('answer time', 1680, 590, ax + 0.4, { align: 'center', size: 40, color: mu });
+SC.dashLine(X(2), 300, X(2), 556, ax + 0.2, 0.4, a({ w: 6, color: 'var(--accent)' }));
+GA.text('2 s', X(2), 580, ax + 0.3, { align: 'center', size: 48, cls: 'accent' });
+SC.pager(X(2), 262, 0.7, ax + 0.5, a({ w: 5, color: 'var(--accent)' }));
+const rq = A('requirement', 0) - 0.3, eg = A('eight') - 0.2;
+WB.line(X(8), 300, X(8), 556, rq, 0.4, a({ w: 7 }));
+GA.text('requirement', X(8), 236, rq + 0.3, { align: 'center', size: 46 });
+GA.text('8 s', X(8), 580, eg, { align: 'center', size: 48 });
+const ma = A('most') - 0.2;
+WB.fill(X(0) + 4, 320, X(8) - X(0) - 8, 232, ma, 0.8, 'var(--tint)', { opacity: 0.18, parent: GA.g });
+GA.text('most answers', (X(2) + X(8)) / 2, 330, ma + 0.2, { align: 'center', size: 42, color: mu });
+// the model alone takes seconds: a bar past the alert line
+const mo = A('model') - 0.2;
+WB.rect(X(0), 430, X(4) - X(0), 70, mo, 0.5, a({ w: 6 }));
+GA.text('model alone', X(3) + 30, 438, mo + 0.3, { align: 'center', size: 42 });
+SC.hourglass(X(0) + 50, 465, 24, mo + 0.3, a({ w: 4 }));
+// so this alert would fire all day
+const fi = A('fire') - 0.3, dy = A('day.') + 0.4;
+WB.circle(260, 760, 30, fi - 0.3, 0.3, a({ w: 5 }));
+for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4; WB.line(260 + 42 * Math.cos(ang), 760 + 42 * Math.sin(ang), 260 + 56 * Math.cos(ang), 760 + 56 * Math.sin(ang), fi - 0.1 + k * 0.03, 0.08, a({ w: 4 })); }
+SC.moon(1700, 760, 36, dy, a({ w: 5 }));
+for (let k = 0; k < 8; k++) SC.bell(420 + k * 160, 740, 0.7, fi + (dy - fi) * k / 8, a({ w: 5, ring: true }));
+GA.text('fires all day', 980, 806, A('all') - 0.1, { align: 'center', size: 42, color: mu });
+// ---- B: a queue above a thousand during the weekly import
+const tC = A('Every', 50) - 0.3, GB = F.group(tC, 0, 0.5), b = GB.o;
+const wi = A('weekly') - 0.3, qu = A('queue', 0) - 0.5;
+SC.calendar(160, 300, 150, 120, A('every', 0) - 0.4, b({ w: 5 }));
+GB.text('weekly import', 235, 440, wi, { align: 'center', size: 42 });
+WB.arrow(330, 360, 420, 360, wi + 0.3, 0.25, b({ w: 5, head: 18 }));
+WB.rect(430, 310, 640, 100, qu, 0.5, b({ w: 6 }));
+for (let k = 1; k < 8; k++) WB.line(430 + k * 80, 316, 430 + k * 80, 404, qu + 0.3 + k * 0.05, 0.1, b({ w: 4 }));
+GB.text('queue', 750, 230, qu + 0.2, { align: 'center', size: 44 });
+for (let k = 0; k < 8; k++) WB.fill(436 + (7 - k) * 80, 316, 68, 88, A('import') + k * 0.08, 0.2, 'var(--tint)', { opacity: 0.5, parent: GB.g });
+// queue length over the weeks: a spike each import, a threshold at a thousand
+const th = A('thousand') - 0.3;
+const PTS = []; for (let i = 0; i <= 40; i++) { const f = i / 40, w = (f * 4) % 1; PTS.push([f, 0.12 + (w > 0.15 && w < 0.35 ? 0.8 * Math.sin((w - 0.15) / 0.2 * Math.PI) : 0)]); }
+SC.chart(430, 500, 900, 300, PTS, A('queue', 0) + 0.4, b({ w: 5, dur: 1.2 }));
+SC.dashLine(430, 640, 1340, 640, th, 0.6, b({ w: 5 }));
+GB.text('> 1,000', 1360, 612, th + 0.4, { size: 46 });
+// wakes someone every time: a pager over each spike, a sleeper on the right
+const wk = A('wake') - 0.3;
+[0, 1, 2, 3].forEach((k) => SC.pager(430 + 10 + (k + 0.25) / 4 * 880, 470, 0.55, wk + 0.3 + k * 0.35, b({ w: 4, buzz: true })));
+WB.rect(1540, 690, 280, 60, wk - 0.2, 0.4, b({ w: 6 })); WB.circle(1580, 664, 26, wk, 0.3, b({ w: 6 }));
+WB.line(1540, 750, 1540, 790, wk + 0.2, 0.1, b({ w: 6 })); WB.line(1820, 750, 1820, 790, wk + 0.25, 0.1, b({ w: 6 }));
+GB.text('z', 1630, 590, wk + 0.4, { size: 46, dur: 0.1 }); GB.text('z', 1670, 550, wk + 0.6, { size: 54, dur: 0.1 });
+SC.pager(1750, 650, 0.7, A('someone') - 0.1, b({ w: 5, buzz: true }));
+// the queue doing its job
+const jb = A('doing') - 0.3;
+DRAW.tick(1110, 350, jb, b({ w: 8 }));
+GB.text('doing its job', 1170, 330, jb + 0.2, { size: 46 });
+// ---- C: where a threshold should come from
+const rc = A('requirement', 50) - 0.3, mb = A('measured') - 0.3, lb = A('labelled') - 0.3;
+DRAW.doc(250, 240, 130, 160, rc, { w: 5 });
+WB.text('requirement', 315, 420, rc + 0.2, { align: 'center', size: 44 });
+SC.chart(220, 560, 190, 130, [[0, 0.3], [0.2, 0.45], [0.4, 0.35], [0.6, 0.5], [0.8, 0.4], [1, 0.45]], mb, { w: 5, dur: 0.5 });
+WB.text('measured baseline', 315, 710, mb + 0.3, { align: 'center', size: 44 });
+WB.arrow(470, 330, 880, 480, rc + 0.4, 0.4, { w: 5, head: 18 });
+WB.arrow(470, 620, 880, 530, mb + 0.6, 0.4, { w: 5, head: 18 });
+const th2 = A('threshold', 50) - 0.2;
+WB.rect(900, 430, 520, 140, th2, 0.5, { w: 6 });
+WB.text('threshold', 1160, 446, th2 + 0.3, { align: 'center', size: 46 });
+SC.dashLine(940, 530, 1380, 530, th2 + 0.5, 0.5, { w: 5 });
+WB.rect(1020, 620, 280, 80, lb, 0.4, { w: 6, color: 'var(--accent)' });
+WB.text('proposal', 1160, 632, A('proposal.') - 0.2, { align: 'center', size: 50, cls: 'accent' });
+WB.line(1160, 572, 1160, 616, lb + 0.2, 0.15, { w: 5, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group(), H_ = MARK.hl;
+H_(X(2) - 50, 240, 100, 320, A('contradicts') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+H_(1520, 640, 320, 170, A('runs.') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+H_(890, 420, 540, 290, A('proposal.') + 0.5, { hold: 0.7, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

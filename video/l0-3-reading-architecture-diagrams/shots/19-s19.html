@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l03.js"></script><script>
+// s19: what a typical diagram tells you: a lot about the parts, little about failure, data ownership, permissions.
+// The bars are a sketch of "how much it says", not measured data. Gaps are normal; spotting them is the skill.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = 'var(--muted)', NS = 'http://www.w3.org/2000/svg';
+WB.text('what a diagram tells you', 960, 56, A('probably') - 0.2, { align: 'center', size: 60, cps: 26 });
+WB.line(620, 142, 1300, 142, A('find') + 0.3, 0.5, { w: 6, color: mu });
+const X0 = 760, FULL = 960, RY = [230, 400, 540, 680];
+const rows = [['the parts', A('parts”') - 0.4, 0.9], ['failure', A('failure,') - 0.2, 0.12], ['data ownership', A('ownership') - 0.3, 0.08], ['permissions', A('permissions.') - 0.2, 0.1]];
+const fills = [];
+WB.line(X0, 200, X0, 800, A('answers') - 0.2, 0.5, { w: 6 });
+rows.forEach(([s, t0, f], i) => {
+  WB.text(s, X0 - 40, RY[i] + 14, t0 - 0.2, { size: 52, cls: '', align: 'left' }).style.transform = 'translateX(-100%)';
+  const w = FULL * f;
+  WB.rect(X0, RY[i], w, 90, t0, i ? 0.25 : 0.9, { w: 6, ease: 'linear' });
+  fills.push(WB.fill(X0 + 4, RY[i] + 4, w - 8, 82, t0 + 0.1, i ? 0.25 : 0.9, 'var(--tint)', { opacity: 0.5 }));
+});
+WB.text('quite well', X0 + FULL * 0.9 + 20, RY[0] + 18, A('well,') - 0.1, { size: 40, color: mu });
+WB.text('very little', X0 + FULL * 0.9 + 20, RY[1] + 18, A('very') - 0.1, { size: 40, color: mu });
+// the gaps: dashed outlines of what is not said
+const gp = A('gaps');
+[1, 2, 3].forEach((i, k) => L3.dashRect(X0 + FULL * rows[i][2], RY[i], FULL * (0.9 - rows[i][2]), 90, gp - 0.3 + k * 0.25, 0.8, { w: 4, color: mu }));
+WB.text('normal', 1500, 800, A('normal.') - 0.1, { align: 'center', size: 48 });
+L3.hl(X0 - 300, RY[1] - 12, 1300, 114, A('says'), { opacity: 0.25 });
+L3.hl(X0 - 300, RY[3] - 12, 1300, 114, A('permissions.') + 0.4, { opacity: 0.25 });
+L3.hl(X0 + 100, RY[1], 860, 400, A('Spotting'), { opacity: 0.2 });
+L3.hl(X0 - 320, 220, 300, 560, A('skill.'), { opacity: 0.3 });
+// spotting them is the skill
+const sk = A('Spotting');
+const MAG = WB.group(); L3.magnifier(0, 0, 60, sk - 0.3, { parent: MAG, w: 8, color: 'var(--accent)' });
+WB.text('the skill', 1100, 800, A('skill.') - 0.2, { align: 'center', size: 56, cls: 'accent' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); L3.marks(t);
+  const p = prog(t, sk, 1.6, 'inOutCubic'), y = RY[1] + 45 + (RY[3] - RY[1]) * p;
+  MAG.setAttribute('transform', `translate(${(X0 + 520).toFixed(1)} ${y.toFixed(1)})`);
+} });
+</script></body></html>

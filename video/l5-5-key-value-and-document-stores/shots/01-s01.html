@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the coat check at a theatre. You hand over your coat (it goes to the rack), get ticket 214, and at
+// the end of the evening the ticket goes back and the coat comes back.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu, F = SC.fader(), CC = SC.CC;
+MARK.T = T; const MK = WB.group();
+SC.checkBoard({ counter: 0.25, att: 0.6, rack: A('check') - 0.1 });
+WB.seed(12);
+// theatre: a curtain valance along the top
+const th = A('theatre.') - 0.4;
+let d = 'M80 50'; for (let k = 0; k < 11; k++) d += ` q 80 60 160 0`;
+WB.path(d, th, 1.0, { w: 6 });
+WB.line(70, 48, 1850, 48, th - 0.1, 0.5, { w: 6 });
+WB.text('coat check', 960, 120, A('coat', 0) - 0.2, { align: 'center', size: 64 });
+WB.line(800, 202, 1120, 202, A('at', 0) + 0.2, 0.4, { w: 5, color: mu });
+// you, with your coat
+const yo = A('You', 0) - 0.2;
+DRAW.person(CC.you, 860, yo, { s: 1, w: 7 });
+const C = F.group();
+SC.coat(470, 560, CC.cs, yo + 0.3, C.o({ w: 5, sp: 0.7 }));
+const ov = A('over');
+C.move(ov, 330, -230, 0.8).move(A('coat', 10) + 0.4, CC.slot - 470, CC.rail - 6 - 560, 0.8);
+// the ticket: on the counter, then to you; 214 written on it
+const tk = A('ticket.', 0);
+const K = F.group();
+SC.tag(730, 470, 220, 76, tk - 0.3, K.o({ w: 6 }));
+K.move(tk + 0.35, -410, 230, 0.7);
+K.text('214', 854, 482, A('two') - 0.05, { align: 'center', size: 46, dur: 0.6 });
+// the same number hangs on the coat's hanger
+const fo = A('fourteen.');
+const KC = F.group();
+SC.tag(1685, 400, 120, 52, fo, KC.o({ w: 4 }));
+KC.text('214', 1757, 402, fo + 0.3, { align: 'center', size: 36, dur: 0.4 });
+// the end of the evening: a moon and two stars
+const ev = A('end') - 0.2;
+WB.path('M250 300 A70 70 0 1 0 330 400 A56 56 0 1 1 250 300', ev, 0.6, { w: 6 });
+[[150, 280], [400, 270]].forEach(([x, y], k) => { const t = A('evening,') + k * 0.25;
+  WB.line(x - 16, y, x + 16, y, t, 0.12, { w: 5 }); WB.line(x, y - 16, x, y + 16, t + 0.1, 0.12, { w: 5 }); });
+// hand back the ticket, get your coat
+const bk = A('back');
+K.move(bk, 0, 0, 0.8).then(A('get your') - 0.4, 0, 0.4);
+const gc = A('get your');
+C.move(gc - 0.2, 330, -230, 0.8).move(gc + 0.7, 0, 0, 0.7);
+KC.then(gc - 0.2, 0, 0.5);
+MARK.hl(CC.you - 120, 520, 480, 360, A('coat', 30) + 0.4, { hold: 1.2, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

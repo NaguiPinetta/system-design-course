@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: failure two: numbers without working. "Storage: about 4.5 GB" - says who? The appendix shows the chain:
+// 50,000 documents -> 400,000 chunks -> 4.5 GB, each input marked known or guess.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(1818);
+const T = NARR.words('s18').duration, mu = SC.mu, ac = SC.ac;
+WB.text('2', 200, 60, A('Two.') - 0.2, { align: 'center', size: 80, cls: 'accent' });
+WB.text('numbers without working', 960, 70, A('Numbers') - 0.2, { align: 'center', size: 58, cps: 30 });
+WB.line(620, 152, 1300, 152, A('working.') + 0.2, 0.5, { w: 5, color: mu });
+// the claim
+DRAW.db(260, 230, 120, 100, A('Storage,') - 0.3, { w: 6 });
+WB.text('storage', 420, 220, A('Storage,'), { size: 46 });
+WB.text('about 4.5 GB', 420, 280, A('four') - 0.2, { size: 52 });
+// says who?
+DRAW.person(1600, 420, A('Says') - 0.5, { s: 0.95, w: 7 });
+SC.bubble(1180, 200, 300, 100, A('Says') - 0.3, { w: 5, right: true });
+WB.text('says who?', 1330, 214, A('Says'), { align: 'center', size: 48, cls: 'accent' });
+// the appendix with the chain
+const ap = A('Show') - 0.3;
+WB.rect(120, 470, 1680, 390, ap, 0.6, { w: 6 });
+WB.text('appendix', 160, 480, A('appendix.') - 0.2, { size: 44, color: mu });
+const BX = [180, 750, 1320], BW = 450, BY = 570, BH = 120;
+const vals = [['50,000 documents', A('Fifty') - 0.2], ['400,000 chunks', A('hundred') - 0.4], ['4.5 GB', A('four', 25) - 0.2]];
+vals.forEach(([s, t0], i) => { WB.rect(BX[i], BY, BW, BH, t0 - 0.2, 0.4, { w: 6 });
+  WB.text(s, BX[i] + BW / 2, BY + 34, t0, { align: 'center', size: 44 });
+  if (i) WB.arrow(BX[i - 1] + BW + 10, BY + BH / 2, BX[i] - 10, BY + BH / 2, t0 - 0.3, 0.3, { w: 6, head: 20 }); });
+SC.tick(BX[2] + BW - 80, BY + 60, A('gigabytes,', 20) + 0.2, { w: 7 });
+// every input marked known or guess
+L.tag(BX[0] + 100, BY + BH + 60, 200, 'known', A('known') - 0.2, { w: 5 });
+L.tag(BX[1] + 100, BY + BH + 60, 200, 'guess', A('guess.') - 0.2, { w: 5 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(230, 200, 640, 160, A('gigabytes.') + 0.5, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(130, 480, 1660, 370, A('appendix.') + 0.4, { hold: 0.4, opacity: 0.1, parent: MK });
+MARK.hl(BX[0] - 10, BY - 10, BW * 3 + 200, BH + 20, A('gigabytes,', 20) + 0.4, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(280, 700, 780, 100, A('guess.') + 0.3, { hold: 0.5, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s03: throughput. Work items stream through the pipeline; a counting line tallies them within a period of time.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = S.mu;
+DRAW.title('throughput', A('throughput.', 0) - 0.3, { size: 72 });
+// the stream: in -> box -> out, past a counting line
+const b0 = A('Throughput', 4) - 0.1;
+WB.line(120, 400, 700, 400, b0, 0.4, { w: 5 });
+DRAW.box(700, 290, 380, 220, null, b0 + 0.3, { w: 7 });
+WB.arrow(1080, 400, 1800, 400, b0 + 0.7, 0.5, { w: 5, head: 22 });
+const pl = A('pipeline');
+WB.text('pipeline', 890, 370, pl - 0.1, { align: 'center', size: 52 });
+WB.fill(704, 294, 372, 212, pl, 0.5, 'var(--tint)', { opacity: 0.2 });
+const items = [...Array(14)].map(() => S.item(40));
+const go = A('much') - 0.2, SPD = 300, GAP = 120, LOOP = 1680;   // items enter at x 120 and leave at x 1800
+// a period of time: a clock, and a counting line that tallies the items that pass it
+const pr = A('period');
+S.dashLine(1400, 280, 1400, 540, pr - 0.4, 0.4, { w: 5, color: mu });
+DRAW.clock(1400, 680, 70, pr, { w: 6 });
+const tallies = [...Array(15)].map((_, k) => { const g = Math.floor(k / 5), j = k % 5, x = 1530 + g * 100 + j * 16;
+  return j < 4 ? [x, 640, x, 720] : [x - 66, 700, x + 2, 660]; });
+const tallyEls = tallies.map(([x1, y1, x2, y2]) => { const el = WB.line(x1, y1, x2, y2, 0, 0.001, { w: 5 }); return el; });
+// "fifty documents a second" and "work per time"
+const ff = A('fifty');
+WB.text('50 documents a second', 1400, 790, ff - 0.1, { align: 'center', size: 52, cls: 'accent' });
+const pt = A('per');
+WB.text('work', 380, 590, A('work', 23) - 0.1, { align: 'center', size: 64 });
+WB.line(250, 690, 510, 690, pt - 0.1, 0.3, { w: 7 });
+WB.text('time', 380, 700, pt + 0.2, { align: 'center', size: 64 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  let passed = 0;
+  items.forEach((it, k) => {
+    const s = (t - go) * SPD - k * GAP, x = 120 + ((s % LOOP) + LOOP) % LOOP;
+    const inside = x > 690 && x < 1090;
+    it.set(x, 400, s >= 0 && !inside, Math.max(0, Math.min(1, (x - 120) / 40, (1800 - x) / 60)));
+  });
+  // items passing the counting line (x 1400) after the period starts: one tally each, up to 15
+  const firstAt = (1400 - 120) / SPD;   // seconds from `go` until the first item reaches the line
+  passed = Math.max(0, Math.floor(((t - go - firstAt) * SPD) / GAP) + 1);
+  const since = Math.max(0, Math.floor(((pr + 0.3 - go - firstAt) * SPD) / GAP) + 1);
+  const n = Math.min(15, Math.max(0, passed - since));
+  tallyEls.forEach((el, k) => { el.style.visibility = k < n ? 'visible' : 'hidden'; MG.draw(el, k < n ? 1 : 0); });
+}});
+</script></body></html>

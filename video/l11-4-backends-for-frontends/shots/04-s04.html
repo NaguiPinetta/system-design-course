@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s04: the problem. Three frontends want three shapes of the same data; one general API serves them all.
+// Then: too much data, too many calls, special options that break each other, and a team everyone queues for.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(404);
+const T = NARR.words('s04').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// ---- phase A: one general API for three shapes
+const PA = F.group(A('Each') - 0.6);
+PA.text('the problem', 960, 50, 0.2, { align: 'center', size: 64 });
+WB.line(800, 136, 1120, 136, 0.7, 0.4, PA.o({ w: 5, color: mu }));
+const FX = [420, 960, 1500], fy = 250;
+FX.forEach((x, i) => SC.fe(i, x, fy, 0.8, A('different') + i * 0.2, PA.o({ d: 0.8 })));
+FX.forEach((x, i) => SC.shape(i, x + 175, fy - 20, 32, A('shapes') - 0.2 + i * 0.2, PA.o({ w: 6 })));
+DRAW.db(960, 640, 220, 90, A('same') - 0.2, PA.o({ w: 6 }));
+PA.text('data', 960, 760, A('data.') - 0.1, { align: 'center', size: 44 });
+const ga = A('One') - 0.1;
+WB.rect(700, 420, 520, 110, ga, 0.5, PA.o({ w: 7 }));
+PA.text('general API', 960, 442, A('API') - 0.2, { align: 'center', size: 48 });
+WB.arrow(960, 590, 960, 540, A('general') + 0.2, 0.25, PA.o({ w: 5, head: 18 }));
+const sa = A('serve') - 0.1;
+FX.forEach((x, i) => WB.arrow(800 + i * 160, 418, x + (960 - x) * 0.25, fy + 90, sa + i * 0.2, 0.35, PA.o({ w: 5, head: 18 })));
+const th = A('three') - 0.2;
+[1300, 1440, 1580].forEach((x, k) => { WB.poly([[x, 520], [x + 46, 600], [x - 46, 600]], th + k * 0.25, 0.3, PA.o({ w: 6, closed: true, amp: 0.6 }));
+  PA.text('!', x, 532, th + k * 0.25 + 0.25, { align: 'center', size: 50, dur: 0.15 }); });
+// ---- phase B: three things that happen
+const CX = [340, 960, 1580];
+// 1. far more data than it needs
+const c1 = A('Each') - 0.1;
+WB.text('too much data', CX[0], 110, c1, { align: 'center', size: 50 });
+SC.web(CX[0], 520, 0.8, c1 + 0.2);
+const md = A('more') - 0.4;
+DRAW.docs(CX[0] - 110, 260, 110, 130, 5, md, { w: 5 });
+WB.arrow(CX[0], 410, CX[0], 438, md + 0.9, 0.2, { w: 5, head: 16 });
+SC.shape(0, CX[0] + 175, 520, 30, A('needs.') - 0.2, { w: 6 });
+SC.tick(CX[0] + 154, 600, A('needs.') + 0.2, { w: 6 });
+// 2. many calls to build one screen
+const c2 = A('Or') - 0.1;
+WB.text('many calls', CX[1], 110, c2, { align: 'center', size: 50 });
+WB.rect(CX[1] - 120, 200, 240, 90, c2 + 0.2, 0.4, { w: 6 });
+WB.text('API', CX[1], 218, c2 + 0.5, { align: 'center', size: 44 });
+const S2 = SC.bot(CX[1], 520, 0.8, c2 + 0.3);
+const mc = A('many') - 0.3;
+[-100, -50, 0, 50, 100].forEach((dx, k) => WB.arrow(CX[1] + dx - 10, 425, CX[1] + dx + 10, 300, mc + k * 0.2, 0.2, { w: 4, head: 14 }));
+const sc = A('screen.') - 0.4;
+WB.fill(S2.x + 6, S2.y + 6, S2.w - 12, S2.h - 12, sc, 0.5, 'var(--tint)', { opacity: 0.35 });
+// 3. special options for each client; a change for one breaks another
+const c3 = A('Or', 40) - 0.1;
+WB.text('special options', CX[2], 110, c3, { align: 'center', size: 50 });
+WB.rect(CX[2] - 210, 190, 420, 400, c3 + 0.2, 0.5, { w: 7 });
+WB.text('shared API', CX[2], 206, A('shared') - 0.1, { align: 'center', size: 44 });
+const OP = ['web?', 'bot?', 'admin?'], fo = A('fills') - 0.2, oy = (k) => 296 + k * 92;
+OP.forEach((s, k) => { const t0 = fo + k * ((A('client,', 50) - fo) / 3);
+  WB.rect(CX[2] - 170, oy(k), 84, 44, t0, 0.3, { w: 5 }); WB.circle(CX[2] - 108, oy(k) + 22, 14, t0 + 0.2, 0.15, { w: 4, amp: 0.4 });
+  WB.text(s, CX[2] - 60, oy(k) - 4, t0 + 0.1, { size: 40 }); });
+const ch = A('change') - 0.2;
+WB.fill(CX[2] - 186, oy(0) - 10, 372, 64, ch, 0.4, 'var(--tint)', { opacity: 0.35 });
+SC.bolt(CX[2] + 130, oy(1) + 30, 0.9, A('breaking') - 0.3, { w: 7, color: 'var(--accent)' });
+WB.poly([[CX[2] - 182, oy(1) + 4], [CX[2] - 150, oy(1) + 30], [CX[2] - 126, oy(1) + 10], [CX[2] - 100, oy(1) + 40], [CX[2] - 76, oy(1) + 18]], A('another.') - 0.1, 0.4, { w: 6, color: 'var(--accent)', amp: 0.6 });
+// 4. the team that owns the API becomes a queue
+const tm = A('team') - 0.2;
+WB.rect(1500, 640, 300, 230, tm, 0.5, { w: 7 });
+WB.text('API team', 1650, 650, A('owns') - 0.1, { align: 'center', size: 44 });
+[1610, 1690].forEach((x, k) => SC.person(x, 855, A('API', 60) - 0.2 + k * 0.15, { s: 0.55, w: 5 }));
+const qu = A('queue') - 0.4, QX = [1390, 1290, 1190, 1090, 990, 890, 790, 690];
+QX.forEach((x, k) => SC.person(x, 860, qu + k * 0.16, { s: 0.6 }));
+const wt = SC.stopwatch(560, 780, 46, A('waits') - 0.3, { w: 6 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(700, 420, 520, 110, A('API') + 0.6, { hold: 0.4, opacity: 0.35, parent: MK });
+MARK.hl(CX[1] - 250, 150, 500, 470, A('calls') + 0.2, { hold: 0.3, opacity: 0.2, parent: MK });
+MARK.hl(620, 660, 860, 220, A('in.') + 0.5, { hold: 0.6, opacity: 0.3, parent: MK });
+// holds
+[[A('all.') + 0.5, 300, 160, 1400, 190, 0.2], [A('happens.') + 0.1, 1240, 500, 400, 120, 0.3], [A('options') + 0.1, CX[2] - 200, 280, 400, 280, 0.25],
+ [A('risks') - 0.1, CX[2] - 200, 370, 400, 100, 0.35], [A('another.') + 0.5, CX[2] - 210, 190, 420, 400, 0.2], [A('team') + 0.4, 1500, 640, 300, 230, 0.3],
+ [A('becomes') + 0.2, 1500, 640, 300, 230, 0.3], [A('queue') + 0.5, 640, 700, 800, 170, 0.3]].forEach(([t0, x, y, w, h, op]) => MARK.hl(x, y, w, h, t0, { hold: 0.3, opacity: op, parent: MK }));
+MARK.hl(CX[2] - 200, 280, 400, 90, A('every') + 0.1, { hold: 0.3, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  wt.setAttribute('transform', `rotate(${(220 * prog(t, A('waits'), 1.6, 'linear')).toFixed(1)} 560 780)`);
+} });
+</script></body></html>

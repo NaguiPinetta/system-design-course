@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: try the numbers. The embedding service allows 24 documents a second; one task in progress does about 2
+// a second; so about 12 tasks in progress (two rows of six cards, arrows to the service) is the most that helps.
+// Extra cards above that just get "too many requests" back.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu;
+MARK.T = T;
+WB.text('try the numbers', 160, 66, A('Try') - 0.2, { size: 60 });
+WB.line(160, 150, 560, 150, A('numbers.') + 0.1, 0.4, { w: 5, color: mu });
+const sv = A('embedding') - 0.3;
+SC.svc(1560, 300, sv, { r: 2.2 });
+WB.text('24 documents a second', 1560, 440, A('twenty-four') - 0.1, { align: 'center', size: 46, cls: 'accent' });
+// one task in progress: about 2 a second
+const on = A('one') - 0.2;
+const one = SC.chip(WB.group(), 2.4);
+WB.text('one task in progress', 330, 330, A('progress', 0) - 0.3, { align: 'center', size: 44 });
+WB.text('about 2 a second', 330, 390, A('about', 0) - 0.1, { align: 'center', size: 44, color: mu });
+// about twelve in progress
+const tw = A('twelve');
+const GX = [220, 330, 440, 550, 660, 770], GY = [560, 680];
+const G = [...Array(12)].map(() => SC.chip(WB.group(), 1.9));
+WB.text('about 12 in progress', 495, 770, tw + 0.2, { align: 'center', size: 48 });
+const hp = A('helps.');
+[0, 1, 2].forEach((k) => WB.arrow(860, 610 + k * 20, 1380, 330 + k * 20, A('most') - 0.2 + k * 0.1, 0.5, { w: 5, head: 18 }));
+WB.text('the most that helps', 1120, 560, hp - 0.2, { size: 42, color: mu });
+// anything above that: too many requests
+const ab = A('Anything');
+const X = [0, 1, 2].map(() => SC.chip(WB.group(), 1.9, { color: 'var(--muted)' }));
+const tm = A('“too') - 0.3;
+SC.bubble(1260, 640, 450, 90, tm, { w: 5 });
+WB.text('too many requests', 1485, 654, tm + 0.3, { align: 'center', size: 42 });
+const DOTS = [0, 1, 2].map(() => SC.dot(WB.group(), 10));
+// hold fixes (real-voice build): short tints on the thing the voice names, so the board keeps moving
+const MK2 = WB.group();
+[
+  [150, 200, 360, 230, A('about', 18)],
+  [170, 380, 320, 70, A('second.', 21)],
+  [1250, 630, 470, 110, A('requests”', 40)],
+  [880, 750, 520, 90, A('answers.', 41)]
+].forEach(([x, y, w, h, t0]) => MARK.hl(x, y, w, h, t0, { hold: 0.6, opacity: 0.3, parent: MK2 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.place(one, 330, 240, prog(t, on, 0.3));
+  G.forEach((g, k) => SC.place(g, GX[k % 6], GY[Math.floor(k / 6)], prog(t, tw - 0.3 + k * 0.07, 0.2)));
+  // calls flow from the twelve to the service
+  DOTS.forEach((d, k) => { const s = hp + k * 0.5, p = ((t - s) / 1.5) % 1; d.setAttribute('cx', 860 + 520 * p); d.setAttribute('cy', 630 - 280 * p); d.style.opacity = t > s ? 1 : 0; });
+  // extra cards try, bounce back
+  X.forEach((g, k) => { const s = ab + k * 0.4, p = (((t - s) / 1.8) % 1);
+    const x = 900 + k * 70 + 260 * Math.sin(Math.PI * p); SC.place(g, x, 790, t > s ? 1 : 0); });
+}});
+</script></body></html>

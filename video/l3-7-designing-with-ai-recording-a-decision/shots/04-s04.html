@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = S.mu, F = S.fader();
+// Scene s04: what you give the assistant: six inputs (cards), then three clear instructions.
+const R = F.group();
+S.robot(1640, 250, 0.85, 0.3, { parent: R.g });
+WB.arrow(1330, 470, 1480, 470, A('give') - 0.2, 0.4, R.o({ w: 8, head: 26 }));
+R.text('you give it', 1640, 640, A('it.') - 0.2, { align: 'center', size: 44, color: mu });
+const out = A('clear') - 0.5;
+const C = F.group(out);
+const card = (x, y, label, t0) => { WB.rect(x, y, 370, 330, t0 - 0.3, 0.5, C.o({ w: 5 })); return C.text(label, x + 185, y + 12, t0, { align: 'center', size: 42, cps: 24 }); };
+const X = [100, 510, 920], Y = [130, 500];
+// 1 the decision, in your words, with what the group leaned towards
+const c1 = A('decision,') - 0.1;
+card(X[0], Y[0], 'the decision', c1);
+S.bubble(130, 210, 310, 80, 200, 320, A('your') - 0.3, C.o({ w: 5, dur: 0.4 }));
+C.text('your words', 285, 222, A('words,') - 0.2, { align: 'center', size: 38 });
+const gp = A('group') - 0.3;
+[170, 240, 310].forEach((x, k) => S.mini(x, 440, 1, gp + k * 0.15, C.o({ w: 5 })));
+WB.arrow(345, 400, 440, 360, A('leaned') - 0.1, 0.3, C.o({ w: 6, head: 18 }));
+// 2 the requirements it serves, copied from your design document
+const c2 = A('requirements') - 0.1;
+card(X[1], Y[0], 'requirements', c2);
+DRAW.doc(740, 220, 110, 150, c2 + 0.4, { parent: C.g, w: 5 });
+const cp = A('copied') - 0.1;
+DRAW.doc(540, 220, 110, 150, cp + 0.4, { parent: C.g, w: 5 });
+WB.arrow(665, 300, 725, 300, cp + 0.9, 0.25, C.o({ w: 5, head: 16 }));
+C.text('design doc', 595, 390, A('document.') - 0.2, { align: 'center', size: 34, color: mu });
+// 3 the facts, each marked as measured, promised by a vendor, or a guess
+const c3 = A('facts') - 0.1;
+card(X[2], Y[0], 'the facts', c3);
+const TG = [['measured', A('measured,')], ['promised', A('promised')], ['a guess', A('guess.')]];
+TG.forEach(([s, t], k) => { S.tag(960, 230 + k * 76, 300, 58, A('marked') - 0.3 + k * 0.2, C.o({ w: 4 })); C.text(s, 1120, 205 + k * 76, t - 0.1, { align: 'center', size: 36 }); });
+// 4 the options you discussed, even the ones you dropped quickly
+const c4 = A('options') - 0.1;
+card(X[0], Y[1], 'the options', c4);
+C.k(S.chip(130, 610, 'A P', A('discussed,') - 0.3, C.o({ size: 42, w: 5 })).el);
+C.k(S.chip(280, 610, 'C P', A('discussed,') + 0.1, C.o({ size: 42, w: 5 })).el);
+const dr = A('dropped') - 0.2;
+const dc = S.chip(150, 720, 'dropped', dr, C.o({ size: 40, w: 4, dashed: true, color: mu }));
+C.k(dc.el);
+// 5 the template from the decision log
+const c5 = A('template') - 0.1;
+card(X[1], Y[1], 'the template', c5);
+DRAW.doc(540, 580, 150, 210, c5 + 0.3, { parent: C.g, w: 5, lines: 0 });
+[630, 690, 750].forEach((y, k) => { WB.rect(560, y, 30, 30, c5 + 0.6 + k * 0.15, 0.15, C.o({ w: 4 })); S.talk(600, y + 15, 70, c5 + 0.7 + k * 0.15, { parent: C.g, w: 4 }); });
+const lg = A('log.') - 0.4;
+WB.rect(730, 600, 130, 160, lg, 0.4, C.o({ w: 5 })); WB.line(752, 600, 752, 760, lg + 0.3, 0.15, C.o({ w: 4 }));
+WB.line(770, 640, 840, 640, lg + 0.4, 0.15, C.o({ w: 4, color: mu }));
+C.text('decision log', 795, 770, lg + 0.3, { align: 'center', size: 34, color: mu });
+// the inputs pour in: a tint over the cards just before they go
+const all = A('log.') + 0.3;
+[[X[0], Y[0]], [X[1], Y[0]], [X[2], Y[0]], [X[0], Y[1]], [X[1], Y[1]]].forEach(([x, y], k) => C.tint(x + 4, y + 4, 362, 322, all + k * 0.1, 0.15, 0.4));
+// 6 and clear instructions
+const I = F.group();
+const ci = A('clear') - 0.1;
+I.text('clear instructions', 650, 120, ci, { align: 'center', size: 60, cps: 22 });
+WB.line(380, 200, 920, 200, A('instructions:') + 0.4, 0.4, I.o({ w: 5, color: mu }));
+const RY = [300, 480, 660];
+const r1 = A("don't") - 0.1;
+I.text('#', 190, RY[0] - 30, A('invent') - 0.1, { align: 'center', size: 110, dur: 0.15 });
+I.text('no invented numbers', 320, RY[0] - 10, r1, { size: 54, cps: 22 });
+DRAW.cross(190, RY[0] + 35, 46, A('numbers,') + 0.1, I.o({ w: 9, color: 'var(--accent)' }));
+const r2 = A("don't", 61) - 0.1;
+S.dashRect(110, RY[1] - 10, 160, 90, A('add') - 0.1, 0.5, I.o({ w: 4, dash: 14, gap: 10 }));
+I.text('option', 190, RY[1] + 8, A('options', 60) - 0.1, { align: 'center', size: 38, color: mu });
+I.text('no new options', 320, RY[1] - 10, r2, { size: 54, cps: 22 });
+DRAW.cross(190, RY[1] + 35, 46, A('discussed', 60) + 0.1, I.o({ w: 9, color: 'var(--accent)' }));
+const r3 = A("don't", 64) - 0.1;
+WB.path(WB.roughD([...Array(13)].map((_, k) => [120 + k * 12, RY[2] + 35 + 22 * Math.sin(k * 1.4)]), 1), A('leave') - 0.2, 0.6, I.o({ w: 6 }));
+I.text('no vague trade-off', 320, RY[2] - 10, r3, { size: 54, cps: 22 });
+DRAW.cross(190, RY[2] + 35, 46, A('vague.') + 0.1, I.o({ w: 9, color: 'var(--accent)' }));
+WB.arrow(1000, 470, 1460, 470, A('vague.') + 0.7, 0.5, I.o({ w: 6, head: 22, color: mu }));
+S.tick(1600, 740, A('vague.') + 1.3, R.o({ w: 8, s: 1.2 }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-32 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(500, 120, 390, 350, A('from', 0) - 0.1, { hold: 1.6, opacity: 0.3, parent: MK });   // the requirements copied from the design doc
+H_(910, 120, 400, 350, A('vendor,'), { hold: 1.5, opacity: 0.3, parent: MK });   // the facts card and its tags
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

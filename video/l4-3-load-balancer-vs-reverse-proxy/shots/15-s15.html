@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s15: our pipeline's front door. One door with four jobs inside (lock, signpost, shield, spread): it ends
+// encryption, sends /app requests to the app's files and questions to the question service, refuses anyone not
+// signed in, and spreads questions over copies.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu, B = SC.FD;
+const F = SC.fader();
+WB.text('our pipeline', 300, 40, 0.2, { align: 'center', size: 56, cps: 20 });
+const at = { people: 0.3, door: A('front') - 0.4, lock: A('End') - 0.1, route: A('Send') - 0.1, app: A('files,') - 0.4,
+  qs: A('question service') - 0.3, check: A('Refuse') - 0.2, spread: A('Spread') - 0.1, copies: A('over') - 0.2 };
+SC.frontDoor(F, at);
+WB.text('/app', 820, 196, A('app') - 0.1, { align: 'center', size: 40 });
+WB.text('/ask', 850, 316, A('question') - 0.1, { align: 'center', size: 40 });
+// refused: someone who isn't signed in
+const rf = A('Refuse');
+SC.person(200, 860, rf - 0.4, { s: 0.65, color: mu });
+SC.dashArrow(250, 760, B.door[0] - 12, 580, rf, 0.4, { w: 5, color: mu });
+DRAW.cross(400, 660, 30, A('signed') - 0.1, { w: 9, color: 'var(--accent)' });
+WB.text('not signed in', 270, 800, A('in.', 30) - 0.3, { size: 40, color: mu });
+// requests: app requests to the files, questions to the service (later over three copies)
+const dots = [...Array(5)].map(() => SC.dot(WB.group(), 12));
+const go = A('Send') + 0.2, cp = A('over') + 0.4;
+const O = [B.door[0] + B.door[2] + 10];
+MARK.T = T; const MK = WB.group();
+MARK.hl(SC.FD.door[0] - 20, SC.FD.door[1] - 20, SC.FD.door[2] + 40, SC.FD.door[3] + 40, A('question', 21) - 0.1, { opacity: 0.25, parent: MK, hold: 0.5 });
+MARK.hl(100, 640, 420, 230, A("isn't") - 0.1, { opacity: 0.25, parent: MK, hold: 0.5 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  dots.forEach((d, i) => { const ph = (t - go - i * 0.5) / 2.0, n = Math.floor(ph);
+    if (ph < 0) { d.style.opacity = 0; return; }
+    const r = (n + i) % 2, end = r === 0 ? [B.app[0] - 14, B.app[1] + 40] : [B.qs[0] - 14, B.qs[1][t > cp ? (n + i) % 3 : 0] + B.qs[3] / 2];
+    if (r === 1 && t < A('question') + 0.4) { d.style.opacity = 0; return; }
+    SC.along(d, [[290, 430], [B.door[0] - 10, 430], [O[0], r === 0 ? 330 : 420 + (t > cp ? [0, 40, 60][(n + i) % 3] : 0)], end], ph - n); });
+}});
+</script></body></html>

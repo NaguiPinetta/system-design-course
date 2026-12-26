@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: open (continues s05). Calls bounce off the open switch at once, without waiting. The app shows a
+// fallback (a reduced but useful answer) over a dashed path. No retries. A clock runs the open period (ten seconds),
+// then the state moves on to half-open.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(606);
+const T = NARR.words('s06').duration, mu = S12.mu, ac = 'var(--accent)';
+S10.strip(0, 1, { hiAt: 0.1 });
+const LN = S12.LN, L = S12.lane(0, 0.4), ST = S12.states(0.05, 0.3);
+S12.stArrow('trip', 0.2);
+// calls do not go through: the path past the switch is crossed
+DRAW.cross(1200, LN.y, 26, A('all.') - 0.3, { w: 8 });
+// fails at once: a bolt; without waiting: a crossed hourglass
+S12.bolt(550, 250, 0.55, A('once,') - 0.2, { w: 6 });
+S10.hourglass(560, 570, 0.7, A('without') - 0.1, { w: 5 });
+DRAW.cross(560, 570, 44, A('waiting,') + 0.1, { w: 7 });
+// the fallback, over a dashed path from the app
+const fb = A('fallback.');
+SC.dashArrow(200, LN.ay + LN.ah + 8, 200, 506, A('shows') - 0.2, 0.5, { w: 5, head: 16 });
+WB.rect(110, 512, 300, 176, fb - 0.3, 0.5, { w: 6, color: ac });
+WB.text('fallback', 260, 520, fb - 0.1, { align: 'center', size: 44, cls: 'accent' });
+DRAW.doc(150, 586, 70, 88, A('reduced,') - 0.2, { w: 5, lines: 2 });
+DRAW.tick(300, 620, A('useful,') - 0.1, { w: 8 });
+// no retries
+SC.again(860, 575, 46, A('No') - 0.3, { w: 6 });
+DRAW.cross(860, 575, 50, A('retries.') - 0.05, { w: 8 });
+// after a set time: the clock runs the open period
+const hand = SC.clock(1150, 575, 70, A('After') - 0.1, { w: 6 });
+WB.text('10 s', 1270, 545, A('ten') - 0.1, { size: 52 });
+S12.stArrow('wait', A('moves') - 0.2);
+// calls that bounce
+const TK = WB.group(), calls = [0, 1, 2].map(() => S11.token(TK, { r: 13 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(450, 470, 970, 220, A('ten') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(LN.bx, LN.by, LN.bw, LN.bh, 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(110, 512, 300, 176, A('answer.') + 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const mv = A('moves') + 0.2;
+  S12.lever(L.S, [[0, -34], [mv, -16]], t, 0.3);
+  ST.glows[1].style.opacity = 0.35 * (1 - prog(t, mv + 0.2, 0.3));
+  ST.glows[2].style.opacity = 0.35 * prog(t, mv + 0.2, 0.3);
+  SC.spin(hand, 1150, 575, 360 * prog(t, A('set') , A('moves') - A('set'), 'linear'));
+  // a call goes to the switch and comes straight back
+  calls.forEach((g, i) => { const ts = 1.0 + i * 0.6; if (t < ts || t > mv) { SC.place(g, 0, 0, 0); return; }
+    const p = ((t - ts) / 1.8) % 1, q = p < 0.5 ? p / 0.5 : (1 - p) / 0.5, x = 420 + (LN.bx - 30 - 420) * q;
+    SC.place(g, x, LN.y - (p < 0.5 ? 0 : 0), Math.min(1, p * 10, (1 - p) * 10)); });
+}});
+</script></body></html>

@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16 (cut from s15): checklist line five, failed jobs. A failed job goes to a dead-letter queue; a person
+// looks at it; a replay arrow takes it back to the work queue, safely (a tick).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu, F = SC.fader();
+SC.clipboard(-3, 4, { skip: [4] });
+WB.text('checklist', 792, 64, -3, { size: 44, color: mu, dur: 0.1 });
+const LINE = SC.clipLine(4, 0.3, T - 1.2);
+const R = F.group(T - 0.8, 0, 0.6);
+// a failed job goes to the dead-letter queue
+const fj = Math.min(0.5, A('failed') - 0.4);
+DRAW.doc(900, 170, 100, 130, fj, R.o({ w: 6 }));
+DRAW.cross(950, 240, 26, fj + 0.4, R.o({ w: 7 }));
+const go = A('go,') - 0.3;
+WB.arrow(1020, 240, 1140, 240, go, 0.3, R.o({ w: 5, head: 18 }));
+SC.queue(1160, 200, 360, 90, 4, go + 0.2, R.o({ w: 6 }));
+SC.env(1185, 222, 60, 44, go + 0.6, R.o({ w: 4 }));
+R.text('dead letters', 1340, 310, go + 0.5, { align: 'center', size: 44 });
+// who looks
+const wl = A('who') - 0.3;
+SC.person(1740, 400, wl, { s: 0.8, parent: R.g });
+SC.magnifier(1640, 200, 34, wl + 0.4, R.o({ w: 5 }));
+R.text('who looks?', 1740, 420, A('looks,') - 0.1, { align: 'center', size: 44 });
+// replayed safely: back to the work queue
+const rp = A('replayed') - 0.3;
+SC.queue(900, 640, 360, 90, 4, rp - 0.2, R.o({ w: 6 }));
+R.text('work queue', 1080, 750, rp, { align: 'center', size: 42, color: mu });
+SC.arc(1495, 300, 1290, 690, 120, rp, 0.6, R.o({ w: 6 }));
+R.text('replay', 1480, 500, rp + 0.3, { size: 44 });
+DRAW.tick(1480, 600, A('safely?') - 0.1, R.o({ w: 9, color: 'var(--accent)' }));
+R.text('safely', 1540, 580, A('safely?') + 0.1, { size: 44 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); SC.lineOut(LINE, t, T); }});
+</script></body></html>

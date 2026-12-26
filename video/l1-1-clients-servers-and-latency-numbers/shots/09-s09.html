@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(107);
+const T = NARR.words('s09').duration, mu = 'var(--muted)';
+const Hd = S.layer(); S.ladderHead(-2, Hd, 0.25);
+const LD = S.ladder(3, { rows: [-2, -2, A('machine') - 0.1], timeAt: [-2, -2, A('about') - 0.1], grow: [0.2, 0.2, 1.4], fast: [true, true] });
+// a round trip: there and back between the two machines
+const rt = A('round');
+const R = S.layer();
+DRAW.server(900, 670, 56, 76, rt - 0.3, R.o({ w: 5 })); DRAW.server(1444, 670, 56, 76, rt - 0.1, R.o({ w: 5 }));
+const TRIP = [[970, 690], [1060, 630], [1200, 612], [1340, 630], [1430, 690], [1340, 750], [1200, 768], [1060, 750], [970, 726]];
+WB.path(WB.roughD(TRIP.slice(0, 5), 1), rt, 0.5, R.o({ w: 5, color: mu }));
+WB.path(WB.roughD(TRIP.slice(4), 1), rt + 0.5, 0.5, R.o({ w: 5, color: mu }));
+const d = S.dot(12, 'var(--accent)', R.g);
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(880, 600, 640, 190, A('round')); H_(80, 440, 640, 120, A('about'));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  LD.update(t, S.logLerp(S.LADDER.rows[1].sec, S.LADDER.rows[2].sec, prog(t, LD.rows[2].t0 + 0.1, 1.4, 'inOutCubic')));
+  // the trip shown once above the new row, then it clears
+  const p = ((t - rt - 0.2) % 1.6) / 1.6;
+  d.set(...S.along(TRIP, p), t > rt + 0.2);
+  R.set(1 - prog(t, A('takes') + 0.2, 0.5));
+}});
+</script></body></html>

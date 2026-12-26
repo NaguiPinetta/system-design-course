@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: the problem choreography solves. A central controller calls every step: work piles up in front
+// of it (bottleneck), it fails and everything stops, and every step change means changing it too.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = 'var(--muted)', LN = L3.LN;
+const STR = S10.strip(0.1, 0, { hiAt: A('problem') - 0.1 });
+const F = SC.fader();
+// the controller
+const ct = A('central');
+const CTL = WB.group();
+DRAW.box(760, 230, 400, 130, 'controller', ct - 0.2, { w: 7, parent: CTL, size: 50 });
+const glowC = SC.glow(764, 234, 392, 122, CTL);
+// the steps, dimmed while everything is stopped
+const STP = F.group(A('fails') + 0.3, 0.3, 0.4).then(A('change') - 0.6, 1, 0.4);
+const cs = A('calls');
+LN.names.forEach((nm, i) => { WB.rect(LN.bx(i), 640, LN.bw, 120, cs - 0.1 + i * 0.12, 0.4, STP.o({ w: 6 }));
+  STP.text(nm, LN.cx(i), 670, cs + 0.15 + i * 0.12, { align: 'center', size: 46, dur: 0.25 }); });
+[0, 1, 2, 3, 4].forEach((i) => WB.arrow(960 + (i - 2) * 60, 368, LN.cx(i), 626, cs + 0.1 + i * 0.12, 0.35, { w: 5, head: 18, parent: STP.g }));
+// a bottleneck: work arrives from the left and piles up in front of the controller
+const bn = A('bottleneck');
+WB.arrow(120, 295, 740, 295, bn - 0.8, 0.4, { w: 5, head: 18 });
+const TG = WB.group(), TK = [0, 1, 2, 3, 4].map(() => SC.ticket(TG, { w: 56, h: 70 }));
+// it fails: a bolt on the controller
+const fl = A('fails');
+L4.bolt(1210, 220, 1.1, fl - 0.15, { w: 7, color: 'var(--accent)' });
+const st = A('stops');
+[0, 1, 2, 3, 4].forEach((i) => DRAW.cross(LN.cx(i), 700, 30, st - 0.1 + i * 0.08, { w: 6, parent: F.group(A('change') - 0.6).g }));
+// it has to change whenever a step changes: embed is redrawn, the controller gets a pencil
+const ch = A('changes');
+const PEN = WB.group();
+WB.poly([[650, 222], [668, 240], [748, 160], [730, 142], [650, 222]], A('change') - 0.1, 0.4, { w: 5, parent: PEN, closed: false });
+WB.poly([[650, 222], [636, 252], [668, 240]], A('change') + 0.25, 0.2, { w: 5, parent: PEN });
+WB.rect(LN.bx(3) - 12, 628, LN.bw + 24, 144, ch - 0.1, 0.45, { w: 6, color: 'var(--accent)' });
+SC.arc(LN.cx(3) + 40, 620, 1170, 360, -40, ch + 0.4, 0.5, { w: 5 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(80, 610, 1760, 160, A('whenever') - 0.1, { hold: 0.7, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  TK.forEach((g, k) => { const a = bn - 0.6 + k * 0.35; SC.track(g, [[a - 0.01, 120, 295, 0], [a, 120, 295, 1], [a + 0.7, 700 - k * 66, 295, 1]], t);
+    if (t > A('fails')) g.style.opacity = 1 - 0.6 * prog(t, A('change') - 0.6, 0.4); });
+  glowC.style.opacity = 0.35 * prog(t, bn, 0.4) - 0.1 * prog(t, fl, 0.3) + 0.15 * Math.max(0, Math.sin((t - ch) * 6)) * prog(t, ch + 0.5, 0.2);
+  const sh = t > fl && t < fl + 0.8 ? Math.sin((t - fl) * 50) * 6 : 0;
+  CTL.setAttribute('transform', `translate(${sh.toFixed(1)} 0)`);
+  const wig = Math.sin((t - A('change')) * 10) * 10 * prog(t, A('change') + 0.3, 0.2);
+  PEN.setAttribute('transform', `translate(${wig.toFixed(1)} ${(-wig * 0.6).toFixed(1)})`);
+}});
+</script></body></html>

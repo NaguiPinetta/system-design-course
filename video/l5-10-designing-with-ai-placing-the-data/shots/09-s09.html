@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = S.mu, F = S.fader();
+// Scene s09 (cut from s08): line five: cached answers keyed by the question text. Two people with different
+// permission groups ask the same question and must get different answers; with that key, the answer cached for
+// one (answer A) is handed to the other.
+const rec = S.replyFrame(F, 4, A('cached') - 0.3, { 0: 'tick', 1: 'tick', 2: 'flag', 3: 'flag' });
+const G = F.group(), PU = S.pulser();
+// the cache, keyed by the question text
+const ca = A('cached') - 0.1;
+WB.rect(1150, 100, 560, 220, ca, 0.6, G.o({ w: 6 }));
+S.icon('cache', 1196, 150, 1, ca + 0.4, G.o({ w: 6 }));
+G.text('cache', 1250, 112, A('answers,') - 0.2, { size: 44 });
+const ky = A('keyed') - 0.2;
+S.tag(1180, 248, 320, 64, ky, G.o({ w: 5 }));
+const kt = G.text('question text', 1355, 224, A('question') - 0.1, { align: 'center', size: 38 });
+WB.arrow(1515, 248, 1585, 248, A('text.') - 0.1, 0.25, G.o({ w: 5, head: 16 }));
+DRAW.doc(1600, 208, 60, 80, A('text.') + 0.1, { parent: G.g, w: 5, lines: 2 });
+S.rflag(rec, 4, A('But') - 0.1);
+// two people with different permissions
+const tw = A('two') - 0.3;
+S.mini(1010, 866, 1.5, tw, G.o({ w: 6 }));
+S.mini(1770, 866, 1.5, tw + 0.25, G.o({ w: 6 }));
+const pm = A('permissions') - 0.3;
+G.k(S.gtag(1060, 800, 'group A', pm, { parent: G.g, tw: 180 }));
+G.k(S.gtag(1530, 800, 'group B', pm + 0.3, { parent: G.g, tw: 180 }));
+// ask the same question
+const as = A('ask') - 0.2;
+S.bubble(930, 500, 170, 90, 1010, 670, as, G.o({ w: 5, dur: 0.4 }));
+G.text('?', 1015, 504, as + 0.3, { align: 'center', size: 60, dur: 0.12 });
+S.bubble(1690, 500, 170, 90, 1770, 670, as + 0.3, G.o({ w: 5, dur: 0.4 }));
+G.text('?', 1775, 504, as + 0.6, { align: 'center', size: 60, dur: 0.12 });
+G.text('same question', 1390, 520, A('same') - 0.1, { align: 'center', size: 44, color: mu });
+// must get different answers
+const df = A('different', 20) - 0.3;
+DRAW.doc(1180, 360, 64, 84, df, { parent: G.g, w: 5, lines: 2 });
+G.text('answer A', 1212, 446, df + 0.3, { align: 'center', size: 36 });
+WB.arrow(1190, 500, 1090, 640, df + 0.4, 0.3, G.o({ w: 5, head: 16 }));
+const BB = F.group(A('hand') - 0.1, 0, 0.4);
+DRAW.doc(1540, 360, 64, 84, df + 0.5, { parent: BB.g, w: 5, lines: 3 });
+BB.text('answer B', 1572, 446, df + 0.8, { align: 'center', size: 36 });
+WB.arrow(1600, 500, 1690, 640, df + 0.9, 0.3, G.o({ w: 5, head: 16 }));
+// that key could hand one person's answer to someone else
+const ke = A('key') - 0.1;
+S.ring(kt, ke, G.o({ w: 6, px: 30, py: 14 }));
+const MV = WB.group(); const mvDoc = (t0) => DRAW.doc(-32, -42, 64, 84, t0, { parent: MV, w: 6, lines: 2, color: 'var(--accent)' });
+mvDoc(A('one', 25) - 0.3);
+const mvLab = WB.text('answer A', 0, 0, A('one', 25), { align: 'center', size: 36, color: 'var(--accent)' });
+const m0 = A('person\'s') - 0.1, m1 = A('else.') - 0.2;
+PU.add(1450, 340, 260, 140, A('else.') + 0.3, 1.0, 0.25, G.g);
+MG.scene({ duration: T, render(t) { WB.render(t); PU.apply(t); F.apply(t);
+  const p = prog(t, m0, m1 - m0, 'inOutCubic'), x = 1212 + (1572 - 1212) * p, y = 402 - 60 * Math.sin(Math.PI * p);
+  MV.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  mvLab.style.left = x + 'px'; mvLab.style.top = (y + 44) + 'px';
+}});
+</script></body></html>

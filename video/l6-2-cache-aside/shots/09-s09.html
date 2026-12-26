@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: invalidation, delete don't update. The original (left) changes; the entry in the cache (right). Two
+// moves: delete the entry (tick) or write a new value into it (cross). Why: two updates race, "new" arrives first,
+// "old" arrives last and wins. A delete avoids that: the entry goes, the next request misses and fetches a fresh copy.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f); const Ak = (p, k) => SC.nth('s09', p, k);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu, F = SC.fader();
+const SX = 140, SY = 300, CX = 1320, CY = 250, SLX = 1520, SLY = 400;
+// the original and the cache
+DRAW.doc(SX, SY, 170, 220, 0.1, { w: 6 });
+WB.text('original', SX + 85, SY + 235, 0.4, { align: 'center', size: 42 });
+WB.rect(CX, CY, 400, 300, 0.3, 0.5, { w: 7 });
+WB.text('cache', CX, CY - 64, 0.6, { size: 46 });
+const ch = A('changes,', 0);
+WB.path(`M${SX + 30} ${SY + 120} q18 -24 36 0 t36 0 t36 0`, ch - 0.3, 0.4, { w: 6, color: 'var(--accent)' });
+const entry = SC.cardTok(null, 120, 160);
+// ---- the two moves
+const PA = F.group(A('If') - 0.4);
+const dl = A('delete', 0);
+SC.trash(700, 420, 1.0, dl - 0.3, PA.o({ w: 6 }));
+PA.text('delete', 860, 300, dl, { size: 48 });
+DRAW.tick(1040, 330, A('entry,') + 0.1, PA.o({ w: 8 }));
+const wr = A('write');
+WB.poly([[640, 700], [760, 580], [790, 610], [670, 730], [630, 740]], wr - 0.3, 0.5, PA.o({ w: 6, closed: true, amp: 0.6 }));
+PA.text('write a new value', 860, 600, wr, { size: 48 });
+DRAW.cross(1250, 630, 26, A('it.') - 0.2, PA.o({ w: 8 }));
+// ---- the race: two updates in the wrong order
+const tw = A('two');
+const PB = F.group(A('delete', 39) - 0.3);
+const LN = [SX + 190, SLY + 10, CX - 20, SLY + 10];
+WB.arrow(...LN, tw + 0.2, 0.5, PB.o({ w: 5, color: mu, head: 16 }));
+SC.arc(SX + 190, SY + 200, CX - 20, SLY + 90, 300, tw + 0.4, 0.6, PB.o({ w: 5, color: mu }));
+const upOld = SC.cardTok(null, 90, 118), upNew = SC.cardTok(null, 90, 118, { fill: '#f6d3c3' });
+const lOld = PB.text('old', 0, 0, tw + 0.3, { align: 'center', size: 40 }), lNew = PB.text('new', 0, 0, tw + 0.3, { align: 'center', size: 40 });
+const lEntry = WB.text('', 0, 0, 0, { align: 'center', size: 40 });
+const wo = A('wrong');
+PB.text('wrong order', 800, 170, wo - 0.1, { align: 'center', size: 46 });
+const wn = A('win.');
+PB.text('old wins', SLX, CY + 320, wn - 0.4, { align: 'center', size: 46, cls: 'accent' });
+// ---- the delete: entry to the trash, next request misses, fresh copy
+const d2 = A('delete', 39);
+SC.trash(1000, 820, 0.9, d2 - 0.3, { w: 6 });
+const nx = A('next');
+SC.person(1820, 860, nx - 0.5, { s: 0.75, w: 5 });
+DRAW.cross(SLX, SLY, 34, A('misses') - 0.1, { w: 7 });
+const fr = A('fresh');
+const fresh = SC.cardTok(null, 120, 160, { fill: '#f6d3c3' });
+const lFresh = WB.text('new', 0, 0, fr - 0.6, { align: 'center', size: 40 });
+DRAW.tick(SLX + 80, SLY - 120, A('copy.') + 0.2, { w: 8 });
+const rq = SC.dot(null, 13);
+MARK.T = T; const MK = WB.group();
+MARK.hl(560, 280, 640, 200, dl - 0.1, { hold: 1.0, parent: MK });
+const at = (el, x, y, op) => { el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.opacity = op; };
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the two updates: "old" leaves first on the long way, "new" second on the short way; new lands, then old lands
+  const o0 = tw + 0.8, n0 = A('together') - 0.1, nLand = A('land') + 0.2, oLand = wo + 0.4;
+  const pN = prog(t, n0, nLand - n0, 'inOutQuad'), pO = prog(t, o0, oLand - o0, 'inOutQuad');
+  const [nx1, ny1] = [LN[0] + (LN[2] - LN[0] + 30) * pN, SLY + 10 - 10 * pN];
+  const [ox1, oy1] = SC.arcAt(SX + 190, SY + 200, CX + 10, SLY, 300, pO);
+  const raceOp = (t > o0 ? 1 : 0) * (1 - prog(t, d2 - 0.3, 0.4));
+  SC.place(upNew, pN >= 1 ? SLX : nx1, pN >= 1 ? SLY : ny1, (t > n0 ? 1 : 0) * (1 - prog(t, oLand - 0.05, 0.1)) * (1 - prog(t, d2 - 0.3, 0.4)), pN >= 1 ? 1.33 : 1);
+  SC.place(upOld, pO >= 1 ? SLX : ox1, pO >= 1 ? SLY : oy1, raceOp, pO >= 1 ? 1.33 : 1);
+  at(lNew, pN >= 1 ? SLX : nx1, (pN >= 1 ? SLY : ny1) + 66 * (pN >= 1 ? 1.33 : 1) - 4, (t > n0 ? 1 : 0) * (1 - prog(t, oLand - 0.05, 0.1)) * (1 - prog(t, d2 - 0.3, 0.4)));
+  at(lOld, pO >= 1 ? SLX : ox1, (pO >= 1 ? SLY : oy1) + 66 * (pO >= 1 ? 1.33 : 1) - 4, raceOp);
+  // the first entry: in the cache until the race lands on it
+  SC.place(entry, SLX, SLY, prog(t, 0.6, 0.4) * (1 - prog(t, nLand - 0.1, 0.2)));
+  // the delete: the old value flies to the trash
+  if (t > d2 - 0.3) { const p = prog(t, d2, 0.8, 'inOutQuad'); const [x, y] = SC.arcAt(SLX, SLY, 1000, 740, -200, p);
+    SC.place(upOld, x, y, 1 - prog(t, d2 + 0.7, 0.2), 1.33 - 0.8 * p); at(lOld, x, y + 70, 0); }
+  // the next request: a dot from the person to the cache (miss), then to the original; the fresh copy comes back
+  const r0 = nx - 0.2;
+  if (t > r0 && t < fr) { const p = prog(t, r0, A('fetches') - r0, 'inOutQuad');
+    const [x, y] = SC.along([[1780, 700], [SLX + 60, SLY + 40], [SLX, SLY + 200], [SX + 200, SLY + 200]], p); SC.placeDot(rq, x, y, 1); } else rq.style.opacity = 0;
+  const p = prog(t, fr - 0.6, 1.0, 'inOutQuad'); const [fx, fy] = SC.arcAt(SX + 170, SY + 110, SLX, SLY, -220, p);
+  SC.place(fresh, fx, fy, t > fr - 0.6 ? 1 : 0, 1);
+  at(lFresh, fx, fy + 86, t > fr - 0.6 ? 1 : 0);
+}});
+</script></body></html>

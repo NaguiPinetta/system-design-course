@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = S.mu, F = S.fader();
+// Scene s19: checklist row 6: is every number marked as measured, promised or guessed? And are availability
+// numbers combined correctly?
+const { G } = S.ckFrame(F, 5, { labelAt: A('Is') - 0.1, hiAt: A('Is') - 0.2, tickAt: A('correctly?') + 0.7 });
+const nb = A('number') - 0.3;
+const TG = [['measured', A('measured,')], ['promised', A('promised')], ['guessed', A('guessed?')]];
+TG.forEach(([s, t], k) => { const y = 180 + k * 100;
+  G.text('#', 1010, y - 10, nb + k * 0.2, { align: 'center', size: 70, dur: 0.15 });
+  S.tag(1090, y + 34, 320, 64, t - 0.4, G.o({ w: 5 }));
+  G.text(s, 1260, y + 4, t - 0.1, { align: 'center', size: 42 }); });
+// availability numbers, combined correctly
+const av = A('availability') - 0.3;
+G.text('availability', 1100, 520, av, { size: 46, color: mu });
+WB.rect(1000, 600, 170, 110, av + 0.3, 0.4, G.o({ w: 6 })); G.text('#', 1085, 610, av + 0.6, { align: 'center', size: 60, dur: 0.15 });
+WB.line(1170, 655, 1230, 655, av + 0.7, 0.2, G.o({ w: 6 }));
+WB.rect(1230, 600, 170, 110, av + 0.8, 0.4, G.o({ w: 6 })); G.text('#', 1315, 610, av + 1.1, { align: 'center', size: 60, dur: 0.15 });
+const cb = A('combined') - 0.2;
+WB.arrow(1420, 655, 1520, 655, cb, 0.3, G.o({ w: 6, head: 20 }));
+const cc = S.chip(1540, 655, 'combined ?', cb + 0.3, G.o({ size: 44, w: 5 })); G.k(cc.el);
+S.tick(1640, 790, A('correctly?') + 0.2, G.o({ w: 8, s: 1.1 }));
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

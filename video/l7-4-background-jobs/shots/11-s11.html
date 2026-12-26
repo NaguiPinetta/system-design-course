@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: polling. The caller (laptop) keeps asking the job "done yet?". Starting the job returns 202 Accepted
+// (from Lesson 1.3) and an address to check; asking it gives queued, running (40%), finished or failed.
+// Then: simple, works everywhere; but checking often wastes calls, and checking rarely makes the answer late.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, SC.from('s11', f));
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, F = SC.fader(), R = SC.RB;
+MARK.T = T; const MK = WB.group();
+const BG = F.group();
+const B = SC.resBoard({ caller: 0.2, job: 0.5 }, { parent: BG.g }); B.els.forEach((e) => BG.k(e));
+DRAW.title('polling', A('polling.') - 0.2, { y: 60, size: 64 });
+// asking, every so often
+const as = A('asks,');
+WB.arrow(R.a, R.ask, R.b, R.ask, as - 0.4, 0.5, BG.o({ w: 5, head: 18 }));
+WB.arrow(R.b, R.ans, R.a, R.ans, as - 0.1, 0.5, BG.o({ w: 5, head: 18 }));
+SC.bubble(180, 150, 320, 90, A('done', 0) - 0.5, BG.o({ w: 5 }));
+BG.text('done yet?', 340, 164, A('done', 0) - 0.3, { align: 'center', size: 44 });
+// 202 Accepted (from lesson 1.3)
+const P1 = F.group(A('Ask') - 0.3, 0, 0.5);
+const re = A('status');
+WB.rect(760, 520, 400, 110, re - 0.3, 0.5, P1.o({ w: 6 }));
+P1.text('202 Accepted', 960, 538, A('two', 13) - 0.1, { align: 'center', size: 52, cls: 'accent' });
+P1.text('lesson 1.3', 960, 648, A('lesson') - 0.1, { align: 'center', size: 40, color: mu });
+// start the job: 202 and an address to check
+const sj = A('start'), gt = A('get', 27), ad = A('address', 30);
+P1.text('start', 980, R.ask - 62, sj - 0.1, { align: 'center', size: 40, color: mu });
+SC.tag(300, 600, 230, 80, ad - 0.3, BG.o({ w: 5 }));
+BG.text('address', 316, 576, ad, { align: 'center', size: 40 });
+// ask that address: the states
+const P2 = F.group(A('Simple,') + 0.6, 0, 0.6);
+const STATES = [['queued', A('queued,')], ['running', A('running,')], ['finished', A('finished,')], ['failed', A('failed.')]];
+STATES.forEach(([s, t0], k) => { const x = 620 + k * 320;
+  WB.rect(x - 140, 560, 280, 100, t0 - 0.35, 0.4, P2.o({ w: 5 }));
+  P2.text(s, x, 578, t0 - 0.1, { align: 'center', size: 44 }); });
+const fill = SC.bar(820, 690, 240, 46, A('running,') + 0.2, P2.o({ w: 5 }));
+P2.text('40%', 940, 746, A('forty') - 0.1, { align: 'center', size: 40 });
+SC.tick(1220, 690, A('finished,') + 0.3, P2.o({ w: 7 }));
+SC.cross(1580, 720, 26, A('failed.') + 0.2, P2.o({ w: 7 }));
+const ask2 = A('Ask');
+WB.arrow(420, 610, 470, 610, ask2 - 0.2, 0.2, P2.o({ w: 5, head: 14 }));
+// simple, works everywhere
+const si = A('Simple,');
+SC.tick(540, 180, si, BG.o({ w: 8 }));
+BG.text('simple', 680, 170, si + 0.1, { align: 'center', size: 44 });
+// wastes calls on slow jobs: a slow job, checked often
+const P3 = F.group();
+const wa = A('wastes');
+WB.text('slow job', 230, 676, wa - 0.4, { align: 'center', size: 40 });
+SC.runBar(420, 1600, 690, 46, wa - 0.4, 0.8, { parent: P3.g });
+const CK = [470, 580, 690, 800, 910, 1020, 1130, 1240, 1350, 1460];
+CK.forEach((x, k) => { WB.arrow(x, 620, x, 680, wa + 0.1 + k * 0.12, 0.12, P3.o({ w: 4, head: 12 })); });
+WB.text('wasted calls', 940, 560, A('calls') - 0.1, { align: 'center', size: 40, color: mu });
+// late if you don't check often: the job finishes, the next check comes much later
+const lt = A('late');
+WB.line(1600, 660, 1600, 760, A('answer') - 0.2, 0.2, P3.o({ w: 6 }));
+SC.tick(1590, 772, A('answer') + 0.1, P3.o({ w: 6 }));
+WB.arrow(1800, 850, 1800, 742, A('comes') - 0.1, 0.2, P3.o({ w: 5, head: 14 }));
+WB.line(1610, 812, 1790, 812, lt - 0.1, 0.3, P3.o({ w: 5, color: 'var(--accent)' }));
+WB.text('late', 1700, 820, lt, { align: 'center', size: 44, cls: 'accent' });
+MARK.hl(760, 500, 400, 150, A('two', 29) - 0.1, { hold: 1.0, parent: MK });
+MARK.hl(170, 540, 280, 130, ad + 0.6, { hold: 1.0, parent: MK });
+MARK.hl(1560, 640, 280, 200, A('often.', 60) - 0.4, { hold: 1.2, parent: MK });
+const dQ = SC.dot(BG.g, 12), dA = SC.dot(BG.g, 12), sTok = SC.msg(null, 1.1), aTok = SC.tag ? null : null;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  B.spin(t * 50);
+  // ask and answer, every so often (a pause while the job is started)
+  const loop = (t0, t1) => t > t0 && t < t1;
+  const L = 2.2, on = loop(as, sj - 0.3) || loop(ask2, si);
+  const ph = ((t - as) % L) / L;
+  if (on) { if (ph < 0.5) { SC.placeDot(dQ, R.a + 10 + (R.b - R.a - 40) * (ph * 2), R.ask, 1); dA.style.opacity = 0; }
+    else { SC.placeDot(dA, R.b - 10 - (R.b - R.a - 40) * (ph * 2 - 1), R.ans, 1); dQ.style.opacity = 0; } }
+  else { dQ.style.opacity = 0; dA.style.opacity = 0; }
+  SC.travel(sTok, t, sj, sj + 1.0, [R.a + 40, R.ask], [R.b - 60, R.ask], sj + 1.1);
+  fill(t, 0.4 * prog(t, A('forty') - 0.2, 0.8), 0.55);
+}});
+</script></body></html>

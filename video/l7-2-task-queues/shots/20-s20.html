@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: next. Work keeps arriving faster than the worker can finish: cards pour into the queue from the left
+// and pile up past its end. That's back pressure (heading, with an arrow pushing back against the flow).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu;
+MARK.T = T;
+WB.text('next', 160, 66, A('Next:') - 0.2, { size: 60, color: mu });
+const QX = 520, QY = 360, QW = 760, QH = 110, QM = QY + QH / 2;
+SC.queue(QX, QY, QW, QH, 1, 0.7, { w: 6 });
+const sl = SC.worker(1420, QY - 10, 300, 130, 1, A('workers') - 0.4, { w: 6 });
+WB.arrow(QX + QW + 14, QM, 1404, QM, A('workers') - 0.1, 0.3, { w: 5, head: 18 });
+const ar = A('arriving');
+[0, 1, 2].forEach((k) => WB.arrow(160, QM - 60 + k * 60, 380, QM - 60 + k * 60, ar - 0.6 + k * 0.15, 0.3, { w: 5, head: 18 }));
+WB.text('faster', 270, QM + 80, A('faster') - 0.1, { align: 'center', size: 44 });
+const N = 18, CH = [...Array(N)].map(() => SC.chip(WB.group(), 1.5));
+const run = SC.chip(WB.group(), 1.5);
+// back pressure
+const bp = A('back');
+SC.arc(1400, 270, 560, 270, -170, bp - 0.3, 0.8, { w: 7, color: 'var(--accent)' });
+WB.text('back pressure', 960, 640, bp, { align: 'center', size: 96, cls: 'accent', cps: 16 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // cards arrive every 0.4 s; the worker takes one every 2 s; extras pile up on top of the queue
+  const t0 = A('work') - 0.3;
+  CH.forEach((g, k) => { const s = t0 + k * 0.3; if (t < s) { g.style.opacity = 0; return; }
+    const slot = k; const row = slot < 13 ? 0 : 1, x = row ? QX + QW - 30 - (slot - 13) * 60 : QX + QW - 30 - slot * 56;
+    const p = prog(t, s, 0.5, 'outQuad');
+    SC.place(g, 380 + (x - 380) * p, (row ? QY - 34 : QM) , 1); });
+  SC.place(run, sl[0][0], sl[0][1], prog(t, A('workers'), 0.3));
+}});
+</script></body></html>

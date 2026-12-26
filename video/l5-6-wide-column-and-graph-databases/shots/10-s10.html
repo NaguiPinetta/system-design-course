@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10 (continues s09): questions about the strings, not the pins. Start at this person, follow the strings,
+// and reach every document you can.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu, F = SC.fader(), M = SC.MAP;
+const pre = -2, fl = 0.7;
+const G = SC.wallMap({ frame: pre, title: pre, pins: pre, nodes: Object.fromEntries(Object.keys(M.N).map((k) => [k, pre])),
+  edges: M.E.map(() => pre), nlab: { p1: pre, t1: pre, d1: pre }, elab: { 0: pre, 3: pre, 6: pre } }, F);
+G.nlab.then(fl, 0); G.elab.then(fl, 0);
+[[430, 260, 200, 56], [895, 242, 200, 56], [1385, 582, 150, 56]].forEach(([x, y, w, h]) => (SC.glow(x, y, w, h, G.elab.g).style.opacity = 0.35));   // label tints from the end of s09
+// legend (as at the end of s09)
+const lp = SC.dot(WB.group(), 12); lp.setAttribute('cx', 1440); lp.setAttribute('cy', 82); lp.style.opacity = 1;
+WB.text('pins', 1470, 50, pre, { size: 46 });
+SC.string(1590, 70, 1680, 90, pre, { w: 6, sag: 10 });
+WB.text('strings', 1700, 50, pre, { size: 46 });
+const gS = SC.glow(1580, 50, 270, 70, WB.group());
+DRAW.cross(1500, 84, 40, A('pins.') - 0.1, { w: 7, color: mu });
+// start at this person
+const pe = A('person,');
+WB.circle(300, 340, 120, A('this') - 0.1, 0.6, { ry: 140, w: 7, amp: 3, color: 'var(--accent)' });
+// follow the strings (breadth first): p1-t1, then t1-d1 and t1-t2, then t2-d2, then d2-d3
+const fo = A('follow');
+const ORDER = [[0, 0], [3, 0.6], [1, 0.6], [4, 1.2], [6, 1.8]];
+ORDER.forEach(([i, d]) => { const [x1, y1, x2, y2] = M.ends(i); SC.string(x1, y1, x2, y2, fo - 0.1 + d, { w: 8, sag: M.SAG(i), color: 'var(--accent)', dur: 0.55 }); });
+// every document you can reach
+const re = A('document');
+const DOCS = ['d1', 'd2', 'd3'], gD = DOCS.map((id) => { const [, x, y] = M.N[id]; return SC.glow(x - 80, y - 90, 160, 180, WB.group()); });
+DOCS.forEach((id, k) => { const [, x, y] = M.N[id]; DRAW.tick(x + 70, y + 70, re + 0.2 + k * 0.6, { w: 8 }); });
+MARK.T = T; const MK = WB.group(); const HL = (x, y, w, h, t0, o = {}) => MARK.hl(x, y, w, h, t0, { hold: 0.3, parent: MK, ...o });   // hold-fix pointer tints
+HL(180, 190, 240, 300, A('this') - 0.3);
+HL(380, 220, 1100, 180, A('strings,', 0) - 0.6, { opacity: 0.3 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); SC.showPins(t);
+  const sw = A('strings,', 0);
+  G.edgeEls.forEach((e) => e && e.setAttribute('stroke-width', 7 + 3 * prog(t, sw - 0.2, 0.3) * (1 - prog(t, sw + 1.2, 0.4))));
+  gS.style.opacity = 0.35;
+  gD.forEach((g, k) => (g.style.opacity = 0.3 * prog(t, re - 0.2 + k * 0.6, 0.4)));
+}});
+</script></body></html>

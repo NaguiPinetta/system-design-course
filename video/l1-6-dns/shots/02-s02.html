@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s02: the analogy. Reception, department and team sit where root, .com and the authoritative servers
+// will sit in s03-s04 (right column), and "you" stand where the resolver will stand.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f); const N = (p, k) => S.nth('s02', p, k);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = S.mu, F = S.fader();
+const ORG = F.group(), ASK = F.group();
+// you, with a phone
+const ty = Math.min(A('like') - 0.2, 0.3);
+DRAW.person(700, 660, ty, { s: 1.1 });
+const tph = A('phone') - 0.3;
+WB.rect(780, 500, 56, 92, tph, 0.35, { w: 5 }); WB.line(796, 578, 820, 578, tph + 0.3, 0.1, { w: 4 });
+WB.text('you', 700, 676, A('like') - 0.1, { align: 'center', size: 44 });
+// the organisation: a building with three desks
+const to = A('organisation.');
+WB.rect(1100, 80, 760, 790, A('big') - 0.2, 0.9, ORG.o({ w: 5, color: mu }));
+WB.poly([[1100, 80], [1480, 40], [1860, 80]], A('big') + 0.5, 0.4, ORG.o({ w: 5, color: mu }));
+const ROWS = [190, 465, 740], NAMES = ['reception', 'department', 'team'];
+const tRow = [A('reception.', N('reception', 1)) - 0.2, A('department', N('department', 2)) - 0.3, A('team.', N('team', 1)) - 0.3];
+ROWS.forEach((cy, i) => {
+  DRAW.person(1540, cy + 70, tRow[i], { s: 0.55, w: 5, parent: ORG.g });
+  WB.line(1470, cy + 22, 1610, cy + 22, tRow[i] + 0.4, 0.2, ORG.o({ w: 7 }));
+  ORG.k(WB.text(NAMES[i], 1630, cy - 34, tRow[i] + 0.3, { size: 44, align: 'left' }));
+});
+// the question
+const tq = A('You', N('You', 1));
+S.bubble(520, 210, 300, 96, 690, 450, tq - 0.1, { w: 5 });
+const qq = WB.text('number?', 670, 228, tq + 0.3, { align: 'center', size: 44 });
+// you ask each desk in turn; each answers in a bubble
+const arrows = [[A('ask', N('ask', 1)) + 0.2], [A('department', N('department', 2)) - 0.1], [A('team.', N('team', 1)) - 0.1]];
+ROWS.forEach((cy, i) => WB.arrow(860, 440, 1100, cy + 40, arrows[i][0], 0.4, ASK.o({ w: 5, head: 18 })));
+const REP = [['?', A("doesn't") - 0.1], ['ask the department', A('tells') - 0.1], ['ask the team', A('sends') - 0.1], ['### ####', A('gives') - 0.1]];
+// reception: first a shrug "?", then the pointer to the department
+const rq = WB.text('?', 1290, 116, REP[0][1] + 0.3, { align: 'center', size: 64, dur: 0.15 });
+S.sideBubble(1120, 116, 340, 90, REP[0][1], ORG.o({ w: 4 }));
+const r1 = ORG.k(WB.text(REP[1][0], 1290, 138, REP[1][1], { align: 'center', size: 34 }));
+S.sideBubble(1120, 391, 340, 90, REP[2][1] - 0.3, ORG.o({ w: 4 }));
+ORG.k(WB.text(REP[2][0], 1290, 412, REP[2][1], { align: 'center', size: 36 }));
+S.sideBubble(1120, 666, 340, 90, REP[3][1] - 0.3, ORG.o({ w: 4, color: 'var(--accent)' }));
+ORG.k(WB.text(REP[3][0], 1290, 680, REP[3][1], { align: 'center', size: 48, cls: 'accent' }));
+// next time: you remember it, for a while, instead of asking again
+const tn = A('next');
+S.note(290, 340, 230, tn - 0.1, { w: 6, lines: false });
+const kept = WB.text('### ####', 400, 400, tn + 0.3, { align: 'center', size: 44 });
+WB.fill(294, 344, 200, 170, tn + 0.3, 0.4, 'var(--tint)', { opacity: 0.25 });
+const sand = S.hourglass(415, 700, 70, A('remember') - 0.2, { w: 5 });
+WB.text('for a while', 415, 790, A('while') + 0.1, { align: 'center', size: 40, color: mu });
+ORG.then(A('instead') - 0.1, 0.3, 0.7); ASK.then(A('instead') - 0.1, 0.15, 0.7);
+const tw = A('while');
+// pauses: the pointer to the department lights up; the number travels back to you
+const gB = S.glow(1124, 120, 332, 82, ORG.g), dB = S.dot([[1120, 711], [860, 470]], { r: 14 }), tnum = A('number.', N('number', 2));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  rq.style.opacity = 1 - prog(t, REP[1][1] - 0.3, 0.2);
+  gB.style.opacity = 0.4 * (prog(t, A('which') - 0.2, 0.4) - prog(t, A('ask.', N('ask', 2)) + 0.2, 0.5));
+  dB(t, tnum - 0.1, 0.9);
+  sand(t, prog(t, tw + 0.3, T - tw - 0.6, 'linear') * 0.7);
+}});
+</script></body></html>

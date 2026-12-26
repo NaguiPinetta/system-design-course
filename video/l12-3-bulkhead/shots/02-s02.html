@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s02: Nygard took the ship's name for software: the small ship -> "bulkhead" -> a server. Divide a shared
+// resource (a pool of slots) with walls; a flood in one part stays in that part.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(202);
+const T = NARR.words('s02').duration, mu = SC.mu, ac = SC.ac;
+// the ship from s01, small, top left
+const G = WB.group(); G.setAttribute('transform', 'translate(380 300) scale(0.4) translate(-960 -540)');
+SC.ship(G, 0.1, { walls: 0.5 });
+WB.path(WB.roughD([...Array(14)].map((_, k) => [90 + k * 44, 300 + 5 * Math.sin(k * 1.1)]), 0.5), 0.2, 0.6, { w: 4, color: mu });
+// Nygard (a person with a book) borrows the name
+const ny = A('Michael');
+DRAW.person(960, 400, ny - 0.3, { s: 0.85, w: 6 });
+WB.rect(990, 300, 70, 54, ny + 0.2, 0.3, { w: 5 }); WB.line(1025, 302, 1025, 352, ny + 0.4, 0.1, { w: 4 });
+WB.text('Nygard', 960, 412, A('Nygard') - 0.1, { align: 'center', size: 44 });
+const bo = A('borrowed');
+SC.arc(640, 220, 1400, 220, -150, bo - 0.1, 0.8, { w: 5 });
+WB.text('bulkhead', 1020, 62, A('name') - 0.2, { align: 'center', size: 52, cls: 'accent' });
+const sw = A('software.');
+DRAW.server(1440, 170, 240, 160, sw - 0.3, { w: 6 });
+WB.text('software', 1560, 340, sw + 0.1, { align: 'center', size: 44 });
+// divide shared resources: a pool of slots split by walls
+const dv = A('Divide');
+const C = SC.pool(555, 560, 9, 2, 90, 100, dv - 0.4, { w: 7 });
+WB.text('shared resources', 960, 780, A('shared') - 0.1, { align: 'center', size: 46 });
+[825, 1095].forEach((x, k) => WB.line(x, 548, x, 772, A('resources') - 0.1 + k * 0.2, 0.3, { w: 10, color: ac, amp: 0.6 }));
+// a flood in one part
+const fd = A('flood');
+const D = WB.group(), sec1 = [0, 1, 2, 9, 10, 11].map((i) => C[i]);
+const flood = SC.popDots(D, sec1, 18);
+const fT = sec1.map((_, k) => fd - 0.2 + k * 0.12);
+const wt = WB.fill(560, 565, 260, 190, fd - 0.1, 0.9, 'var(--tint)', { opacity: 0.3 });
+// stays in that part: the other parts still take work
+const st = A('stays');
+SC.tick(1010, 500, st, { w: 8 }); SC.tick(1280, 500, st + 0.3, { w: 8 });
+const M = WB.group(), mv = [0, 1, 2, 3, 4, 5].map(() => SC.dot(M, 16));
+MARK.T = T; const MK = WB.group();
+MARK.hl(560, 565, 260, 190, A('that part') + 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  flood.show(t, fT);
+  // work keeps flowing through the other two parts (down into a slot, then gone)
+  mv.forEach((d, k) => { const lane = k % 2, a = st - 0.6 + k * 0.45, x = lane ? 1230 : 960;
+    SC.along(d, [[x, 486], [x, 610], [x, 710]], prog(t, a, 1.1, 'inOutSine')); });
+}});
+</script></body></html>

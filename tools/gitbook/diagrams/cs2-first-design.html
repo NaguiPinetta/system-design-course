@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A first crawler: one loop, every night</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;   /* white-smoke */
+      --color-ink:     #2d3142;   /* jet-black */
+      --color-muted:   #4f5d75;   /* blue-slate */
+      --color-accent:  #eb6c36;   /* atomic-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Case study 2</p>
+    <h1>A first crawler: one loop, every night</h1>
+
+    <!-- Replace cs2-first-design with a unique slug for this diagram before export. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cs2-first-design-title cs2-first-design-desc">
+        <title id="cs2-first-design-title">A first crawler: one loop, every night</title>
+        <desc id="cs2-first-design-desc">A seed list of five million URLs feeds one crawl script that, page by page, looks up each host, fetches every page every night, checks every link in a URL table and sends every page to ingestion, retrying failures at once up to five times.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+
+          <!-- OPTIONAL: dot-pattern background. Uncomment the <pattern> and the second <rect> below if you want the dotted paper look. -->
+          <!--
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+          </pattern>
+          -->
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <!-- <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/> -->
+
+        <path d="M150,106 H230" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="172.5" y="86" width="35" height="12" rx="2" fill="#f5f5f5"/><text x="190.0" y="95" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SEEDS</text>
+<path d="M560,94 H720" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="590.5" y="76" width="99" height="12" rx="2" fill="#f5f5f5"/><text x="640.0" y="85" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">FETCH ALL, NIGHTLY</text>
+<path d="M720,120 H560" fill="none" stroke="#eb6c36" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+<rect x="580.5" y="126" width="119" height="12" rx="2" fill="#f5f5f5"/><text x="640.0" y="135" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">RETRY AT ONCE, 5 TIMES</text>
+<path d="M300,142 V230" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="308" y="180.0" width="60" height="12" rx="2" fill="#f5f5f5"/><text x="338.0" y="189.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">EVERY PAGE</text>
+<path d="M455,142 V230" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="463" y="180.0" width="60" height="12" rx="2" fill="#f5f5f5"/><text x="493.0" y="189.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">EVERY LINK</text>
+<path d="M548,142 V256 Q548,264 556,264 H720" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="578.0" y="244" width="124" height="12" rx="2" fill="#f5f5f5"/><text x="640" y="253" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">EVERY PAGE, EVERY NIGHT</text>
+<rect x="20" y="70" width="130" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="20" y="70" width="130" height="72" rx="6" fill="rgba(79,93,117,0.10)" stroke="#8b93a7" stroke-width="1"/>
+<rect x="28" y="76" width="32" height="12" rx="2" fill="transparent" stroke="#8b93a7" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="44.0" y="85" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">INPUT</text>
+<text x="85.0" y="110.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Seed list</text>
+<text x="85.0" y="125.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">5 million URLs</text>
+<rect x="230" y="70" width="330" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="230" y="70" width="330" height="72" rx="6" fill="rgba(235,108,54,0.10)" stroke="#eb6c36" stroke-width="1"/>
+<rect x="238" y="76" width="58" height="12" rx="2" fill="transparent" stroke="#eb6c36" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="267.0" y="85" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">ONE PROGRAM</text>
+<text x="395.0" y="110.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Crawl script</text>
+<text x="395.0" y="125.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">one loop: look up, fetch, parse, send</text>
+<rect x="720" y="70" width="210" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="720" y="70" width="210" height="72" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="728" y="76" width="40" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<text x="748.0" y="85" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">OUTSIDE</text>
+<text x="825.0" y="110.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Public docs sites</text>
+<text x="825.0" y="125.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">2,000 hosts</text>
+<rect x="230" y="230" width="140" height="68" rx="6" fill="#f5f5f5"/>
+<rect x="230" y="230" width="140" height="68" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="238" y="236" width="40" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<text x="258.0" y="245" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">OUTSIDE</text>
+<text x="300.0" y="268.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">DNS resolver</text>
+<text x="300.0" y="283.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">asked every time</text>
+<rect x="390" y="230" width="130" height="76" rx="6" fill="#f5f5f5"/>
+<path d="M390,238 A65.0,8 0 0,1 520,238 V298 A65.0,8 0 0,1 390,298 Z" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<path d="M390,238 A65.0,8 0 0,0 520,238" fill="none" stroke="#4f5d75" stroke-width="1"/>
+<rect x="398" y="248" width="32" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="414.0" y="257" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+<text x="455.0" y="274.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">URL table</text>
+<text x="455.0" y="289.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">seen this link?</text>
+<rect x="720" y="230" width="210" height="68" rx="6" fill="#f5f5f5"/>
+<rect x="720" y="230" width="210" height="68" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="728" y="236" width="84" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<text x="770.0" y="245" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXISTING PIPELINE</text>
+<text x="825.0" y="268.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Ingestion</text>
+<text x="825.0" y="283.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">chunk, embed, index</text>
+<rect x="271.5" y="334" width="417" height="12" rx="2" fill="#f5f5f5"/><text x="480" y="343" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ONE PAGE AT A TIME · NO LIMIT PER SITE · NO ROBOTS CHECK · NO MEMORY OF LAST NIGHT</text>
+<rect x="415.5" y="350" width="129" height="12" rx="2" fill="#f5f5f5"/><text x="480" y="359" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ALL NUMBERS ARE EXAMPLES</text>
+<line x1="30" y1="378" x2="930" y2="378" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="30" y="394" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+<line x1="110" y1="391" x2="138" y2="391" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="146" y="394" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">call</text>
+<line x1="198.4" y1="391" x2="226.4" y2="391" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="234.4" y="394" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">error and retry</text>
+<rect x="354.4" y="386" width="16" height="10" rx="2" fill="rgba(235,108,54,0.10)" stroke="#eb6c36"/>
+<text x="384.4" y="394" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">where it breaks</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

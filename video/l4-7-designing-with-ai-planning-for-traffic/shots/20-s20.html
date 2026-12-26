@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = S.mu, F = S.fader();
+// Scene s20: a trick: ask the assistant to play the busiest hour forward, minute by minute (a playhead along the
+// hour), with one copy failing at the peak. A plan that looks fine on paper shows its gaps once each part has to
+// say what it is doing at that minute.
+const G = F.group();
+S.bulb(130, 120, 0.8, 0.2, G.o({ w: 6 }));
+G.text('a trick', 190, 90, A('trick.') - 0.3, { size: 52 });
+S.robot(300, 210, 0.55, A('assistant') - 0.6, { parent: G.g });
+// the busiest hour, played forward
+const X0 = 560, X1 = 1800, PX = 1180, BY = 310;
+const hr = A('busiest') - 0.4;
+const curve = [...Array(25)].map((_, k) => { const x = X0 + (X1 - X0) * k / 24; return [x, BY - 8 - 140 * Math.exp(-Math.pow((x - PX) / 260, 2))]; });
+WB.line(X0, BY, X1, BY, hr, 0.6, G.o({ w: 5 }));
+WB.path(WB.roughD(curve, 0.8), hr + 0.3, 0.9, G.o({ w: 6 }));
+G.text('busiest hour', 1560, 110, A('hour') - 0.1, { align: 'center', size: 48 });
+WB.poly([[X0 - 70, BY - 30], [X0 - 30, BY], [X0 - 70, BY + 30]], A('play') - 0.2, 0.3, G.o({ w: 6, closed: true, amp: 0.4 }));
+// minute by minute: ticks along the hour as the playhead passes
+const mn = A('minute', 12) - 0.2, pk = A('peak.') - 0.2;
+const tx = (k) => X0 + 60 + k * 100;
+for (let k = 0; k < 12; k++) { const x = tx(k), t0 = mn + (x - X0) / (PX - X0) * (pk - mn) * 0.9;
+  WB.line(x, BY - 10, x, BY + 14, Math.min(t0, k < 7 ? t0 : t0), 0.12, G.o({ w: 4, color: mu })); }
+const ph = WB.group(); G.g.appendChild(ph);
+WB.line(0, 120, 0, 336, mn - 0.3, 0.3, { w: 6, color: 'var(--accent)', parent: ph });
+// the parts, one copy failing at the peak
+const pa = A('with') - 0.4;
+S.srv(760, 380, pa, { sw: 150, sh: 90, w: 5, parent: G.g });
+const CX = [1050, 1250, 1450];
+CX.forEach((x, k) => S.srv(x, 380, pa + 0.2 + k * 0.12, { sw: 140, sh: 90, w: 5, parent: G.g }));
+DRAW.cloud(1700, 425, pa + 0.6, { r: 1.3, w: 6, parent: G.g });
+const fl = A('failing') - 0.1;
+DRAW.cross(1450, 425, 58, fl, G.o({ w: 10 }));
+// plans that look fine on paper
+const pp = A('Plans') - 0.2;
+DRAW.doc(110, 540, 220, 300, pp, { parent: G.g, w: 6, lines: 0 });
+const LN = [620, 680, 740, 800];
+LN.forEach((y, k) => WB.line(150, y, 290, y, pp + 0.4 + k * 0.1, 0.15, G.o({ w: 4, color: mu })));
+const GAPS = [];
+S.tick(250, 500, A('fine') - 0.1, G.o({ w: 8, s: 1.1 }));
+G.text('on paper', 360, 560, A('paper'), { size: 44, color: mu });
+// often show their gaps
+const gp = A('gaps') - 0.3;
+[[620, 0], [740, 0.3]].forEach(([y, d]) => { const r = document.createElementNS(S.NS, 'rect');
+  Object.entries({ x: 192, y: y - 14, width: 70, height: 28, fill: 'var(--ground)' }).forEach(([a, v]) => r.setAttribute(a, v)); G.g.appendChild(r); GAPS.push([r, gp + d]);
+  G.text('?', 226, y - 36, gp + d + 0.2, { align: 'center', size: 52, dur: 0.15 }); });
+// when each part has to say what it is doing at that minute
+const ea = A('each') - 0.4;
+[760, ...CX, 1700].forEach((x, k) => { S.bubble(x - 65, 560, 130, 80, x, 500, ea + k * 0.3, G.o({ w: 4, dur: 0.35 }));
+  G.text('?', x, 566, ea + 0.2 + k * 0.3, { align: 'center', size: 50, dur: 0.12 }); });
+G.text('at that minute', 1230, 700, A('minute.', 40) - 0.3, { align: 'center', size: 48 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(690, 540, 1100, 120, A('minute.', 40) + 0.6, { hold: 0.8, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const x = X0 + (PX - X0) * prog(t, mn, pk + 0.1 - mn, 'linear');
+  GAPS.forEach(([r, t0]) => (r.style.opacity = t >= t0 ? 1 : 0));
+  ph.setAttribute('transform', `translate(${x.toFixed(1)} 0)`);
+}});
+</script></body></html>

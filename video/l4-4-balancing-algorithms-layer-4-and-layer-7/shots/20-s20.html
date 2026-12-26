@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu; MARK.T = T;
+// Scene s20: streamed answers hold a connection open for the whole answer. Least connections sees the open
+// connections; round robin does not.
+const NS = 'http://www.w3.org/2000/svg';
+WB.text('streamed answers', 80, 50, 0.3, { size: 64 });
+SC.person(150, 560, 0.4, { s: 0.95 });
+WB.rect(380, 410, 180, 120, 0.6, 0.45, { w: 7 });
+WB.line(420, 470, 470, 470, 0.9, 0.15, { w: 5 }); [-26, 0, 26].forEach((d, i) => WB.line(470, 470, 520, 470 + d, 1.0 + i * 0.06, 0.15, { w: 5 }));
+WB.line(230, 470, 370, 470, 0.7, 0.3, { w: 5, color: mu });
+const CY = [250, 450, 650];
+CY.forEach((y, i) => { WB.rect(1300, y - 50, 230, 100, 0.8 + i * 0.15, 0.4, { w: 6 }); WB.line(570, 470, 1290, y, 1.0 + i * 0.12, 0.4, { w: 4, color: mu }); });
+// open connections: a tinted band along each line, from its start until the answer ends
+const band = CY.map((y) => { const el = document.createElementNS(NS, 'path'); el.setAttribute('d', `M570 470 L1290 ${y}`);
+  el.setAttribute('stroke', 'var(--tint)'); el.setAttribute('stroke-width', 26); el.setAttribute('stroke-linecap', 'round'); el.setAttribute('fill', 'none'); el.style.opacity = 0;
+  const g = WB.group(); g.appendChild(el); g.parentNode.insertBefore(g, g.parentNode.firstChild); return el; });
+const st = A('stream'), op = A('open');
+const open = [[st - 0.3, T], [op - 0.6, T], [A('whole') - 0.2, T]];
+// words streaming back from the copies to the person (short dashes)
+const words = [...Array(18)].map(() => { const el = document.createElementNS(NS, 'path'); el.setAttribute('stroke', 'var(--ink)'); el.setAttribute('stroke-width', 9);
+  el.setAttribute('stroke-linecap', 'round'); el.style.opacity = 0; WB.group().appendChild(el); return el; });
+WB.text('word by word', 760, 250, A('word', 5) - 0.1, { align: 'center', size: 42, color: mu });
+WB.text('open', 1620, 430, op - 0.1, { size: 46 });
+WB.arrow(1610, 456, 1545, 456, op + 0.2, 0.25, { w: 5, head: 16 });
+// least connections sees it; round robin does not
+const eye = (cx, cy, t0, o = {}) => { WB.path(`M${cx - 50} ${cy} Q${cx} ${cy - 44} ${cx + 50} ${cy} Q${cx} ${cy + 44} ${cx - 50} ${cy}`, t0, 0.4, { w: 5, ...o }); WB.circle(cx, cy, 13, t0 + 0.3, 0.2, { w: 5, ...o }); };
+const se = A('sees'), dn = A('doesn\'t');
+SC.ruleIcon(2, 160, 790, 0.8, A('Least') - 0.3, { w: 6 });
+eye(300, 790, se - 0.3); DRAW.tick(380, 792, se + 0.2, { w: 8 });
+SC.ruleIcon(0, 900, 790, 0.8, A('Round') - 0.3, { w: 6, color: mu });
+eye(1040, 790, A('robin') - 0.1, { color: mu }); WB.line(990, 830, 1090, 750, dn - 0.1, 0.25, { w: 7, color: 'var(--accent)' });
+// counts the balancer sees (least connections): a square per open connection near the balancer
+const SQ = [...Array(3)].map((_, j) => { const el = document.createElementNS(NS, 'rect'); Object.entries({ x: 390 + j * 40, y: 360, width: 28, height: 28, rx: 4, fill: 'var(--muted)' }).forEach(([k, v]) => el.setAttribute(k, v)); el.style.opacity = 0; WB.group().appendChild(el); return el; });
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['doesn\'t',null,850,740,280,110],['Also',null,1290,190,250,520],['answers',null,1290,190,250,520],['stream',null,570,240,730,240],['word',5,700,240,240,70],['each',null,90,370,140,200],['question',null,90,370,140,200],['holds',null,370,400,200,140],['connection',null,570,240,730,420],['open',null,1530,410,220,90],['whole',null,570,240,730,420],['Least',null,110,740,320,110],['sees',null,240,740,190,110],['that',null,370,370,210,160],['Round',null,850,740,280,110],['doesn\'t',null,980,740,150,110]]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.marksRender(t, T);
+  band.forEach((el, i) => (el.style.opacity = 0.35 * MG.life(t, open[i][0], open[i][1] + 1, 0.4, 0.3)));
+  words.forEach((el, k) => { const i = k % 3, t0 = open[i][0] + 0.3 + Math.floor(k / 3) * 0.75; const f = MG.prog(t, t0, 1.6, 'linear');
+    const x1 = 1290, y1 = CY[i], x2 = 240, y2 = 470; let x, y;
+    if (f < 0.68) { const u = f / 0.68; x = x1 + (570 - x1) * u; y = y1 + (470 - y1) * u; } else { const u = (f - 0.68) / 0.32; x = 570 + (x2 - 570) * u; y = 470; }
+    const a = Math.atan2(470 - y1, 570 - x1); const dx = Math.cos(a) * 16, dy = Math.sin(a) * 16;
+    el.setAttribute('d', `M${(x - dx).toFixed(1)} ${(y - dy).toFixed(1)} L${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}`);
+    el.style.opacity = t > t0 && f < 1 ? 1 : 0; });
+  SQ.forEach((el, j) => (el.style.opacity = t > se - 0.4 && t > open[j][0] ? 0.9 : 0));
+}});
+
+</script></body></html>

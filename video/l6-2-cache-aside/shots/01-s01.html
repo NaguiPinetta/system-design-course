@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the librarian behind her desk of answer cards, the shelves behind. She never fills the desk in
+// advance: a dashed "fill in advance" arrow from the shelves to the desk is crossed out (and fades before the cut).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu, F = SC.fader();
+const lb = A('librarian');
+const labels = SC.libBoard({ lib: 0.2, cards: A('answer') - 0.2, shelf: A('never') - 0.4 });
+const cl = WB.text('answer cards', 650, 370, A('cards.') - 0.1, { align: 'center', size: 42, color: mu });
+WB.text('librarian', 1010, 700, lb + 0.2, { align: 'center', size: 42 });
+// an empty dashed place on the desk, still waiting for a card
+SC.dashRect(1110, 505, 100, 130, A('desk', 10) - 0.3, 0.6, { w: 4, color: mu });
+// "fill in advance": cards from the shelves to the desk, crossed out
+const X = F.group(T - 1.0, 0, 0.7);
+SC.arc(1390, 300, 1230, 480, -60, A('fills') - 0.2, 0.6, X.o({ w: 5, color: mu }));
+const nv = A('advance.');
+DRAW.cross(1310, 362, 38, nv - 0.1, X.o({ color: 'var(--accent)', w: 8 }));
+X.text('in advance?', 1260, 220, A('in', 14) - 0.1, { align: 'center', size: 42, color: mu });
+// a card that would fly in on its own, but stops at the cross
+const tok = SC.cardTok(X.g, 70, 90);
+MARK.T = T; const MK = WB.group();
+MARK.hl(520, 490, 260, 160, A('cards.') - 0.1, { hold: 1.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const t0 = A('fills') + 0.1, p = prog(t, t0, 1.2, 'inOutQuad');
+  const [x, y] = SC.arcAt(1390, 300, 1230, 480, -60, 0.55 * p);
+  SC.place(tok, x, y, (t > t0 ? 1 : 0) * (1 - prog(t, nv + 0.3, 0.4)));
+}});
+</script></body></html>

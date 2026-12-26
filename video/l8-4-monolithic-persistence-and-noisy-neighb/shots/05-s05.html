@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: four symptoms in four panels. Bottleneck (everything queues into one database); slow periods line
+// up with the weekly import; a huge database growing with tables nobody reads; backups that take hours.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu;
+WB.line(960, 90, 960, 870, 0.2, 0.6, { w: 4, color: mu });
+WB.line(90, 480, 1830, 480, 0.5, 0.6, { w: 4, color: mu });
+// ---- 1. one database is the bottleneck for everything
+const db1 = A('database', 0);
+DRAW.db(720, 160, 170, 190, db1 - 0.3, { w: 6 });
+const ev = A('everything.');
+const SRC = [[150, 130], [130, 210], [120, 290], [130, 370], [150, 440]];
+SRC.forEach(([x, y], k) => WB.arrow(x, y, 600, 265 + (y - 290) * 0.15, ev - 0.5 + k * 0.12, 0.35, { w: 4, head: 14, color: mu }));
+WB.text('bottleneck', 720, 392, A('bottleneck') - 0.1, { align: 'center', size: 44 });
+const Q = [...Array(10)].map(() => SC.dot(WB.group(), 11));
+// ---- 2. slow periods line up with one activity
+const sl = A('slow');
+WB.line(1030, 330, 1810, 330, sl - 0.4, 0.4, { w: 5 });
+const curve = [...Array(41)].map((_, k) => { const x = 1040 + k * 19, b = Math.exp(-Math.pow((x - 1500) / 70, 2)); return [x, 290 - 150 * b]; });
+WB.path(WB.roughD(curve, 1.2), sl - 0.1, 1.0, { w: 6 });
+WB.text('slow', 1620, 140, sl + 0.5, { align: 'center', size: 44 });
+SC.dashLine(1500, 150, 1500, 326, A('line') - 0.1, 0.5, { w: 4, color: mu });
+SC.calendar(1440, 360, 120, 90, A('weekly') - 0.3, { w: 5, cols: 3, rows: 2 });
+WB.text('weekly import', 1250, 370, A('import.') - 0.2, { align: 'center', size: 40 });
+// ---- 3. huge, growing, tables nobody reads
+const BIGG = WB.group();
+const hu = A('huge');
+DRAW.db(260, 590, 180, 170, A('database', 23) - 0.2, { w: 6, parent: BIGG });
+WB.text('huge', 260, 812, hu - 0.1, { align: 'center', size: 44 });
+const tb = A('tables');
+[[520, 560], [650, 560], [520, 690], [650, 690]].forEach(([cx, y], k) => SC.kind('records', cx, y, tb - 0.5 + k * 0.15, { w: 4 }));
+const nb = A('nobody');
+SC.eye(840, 640, 1, nb - 0.1, { w: 5 });
+WB.line(790, 690, 890, 590, nb + 0.3, 0.2, { w: 7 });
+WB.text('nobody reads', 840, 712, nb + 0.2, { align: 'center', size: 38, color: mu });
+// ---- 4. backups take hours
+const bk = A('backups');
+DRAW.db(1120, 580, 150, 150, bk - 0.6, { w: 6 });
+SC.dashArrow(1210, 660, 1340, 660, bk - 0.2, 0.4, { w: 5 });
+DRAW.db(1420, 580, 150, 150, bk + 0.2, { w: 5, color: mu });
+WB.text('backup', 1420, 770, bk + 0.3, { align: 'center', size: 40, color: mu });
+const ck = SC.clock(1700, 640, 70, A('take') - 0.2, { w: 6 });
+WB.text('hours', 1700, 726, A('hours.') - 0.1, { align: 'center', size: 50, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(110, 100, 830, 360, A('bottleneck') - 0.1, { hold: 1.0, parent: MK, opacity: 0.2 });
+MARK.hl(1430, 120, 140, 220, A('line') + 0.2, { hold: 1.2, parent: MK, opacity: 0.4 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // requests crawl into the neck and pile up
+  Q.forEach((d, k) => { const p = ((t - ev) * 0.35 + k * 0.1) % 1, [sx, sy] = SRC[k % 5];
+    const x = sx + (600 - sx) * Math.min(1, p * 1.3), y = sy + (265 - sy) * Math.min(1, p * 1.3);
+    SC.placeDot(d, x, y, t > ev ? Math.min(1, (1 - p) * 5) : 0); });
+  // the database grows
+  const g = 1 + 0.3 * prog(t, A('growing') - 0.1, 1.6, 'inOutQuad');
+  BIGG.setAttribute('transform', `translate(${260 - 260 * g} ${788 - 788 * g}) scale(${g})`);
+  // hours fly by
+  const h0 = A('take') + 0.2; ck.set(Math.max(0, t - h0) * 1.6);
+}});
+</script></body></html>

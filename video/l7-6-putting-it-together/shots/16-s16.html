@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: the design's gift to the people who run it (a gift box between two people). "Just run it again"
+// becomes true (ticked); three ways to run again: re-send a batch, replay the dead letters, run an extra scan;
+// nothing doubles, nothing breaks.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu;
+const F = SC.fader();
+// ---- the gift
+const PA = F.group(A('Re-send') - 0.6, 0);
+// the whole path in one small row, put together
+const pt = 0.3;
+const MINI = [['detector', 210], ['queue', 585], ['worker', 960], ['index', 1335], ['record', 1710]];
+MINI.forEach(([s, x], k) => { PA.k(DRAW.box(x - 120, 250, 240, 90, s, pt + k * 0.25, PA.o({ w: 5, size: 40 })));
+  if (k) WB.arrow(MINI[k - 1][1] + 126, 295, x - 126, 295, pt + k * 0.25 + 0.1, 0.2, PA.o({ w: 4, head: 14 })); });
+const pp = A('people') - 0.3;
+SC.person(620, 800, pp, { s: 1.1, w: 7, parent: PA.g });
+SC.person(1300, 800, pp + 0.3, { s: 1.1, w: 7, parent: PA.g });
+PA.text('the people who run it', 960, 820, A('run', 0) - 0.2, { align: 'center', size: 44, color: mu });
+const gf = A('gift.') - 0.6, GX = 960, GY = 560;
+WB.rect(GX - 110, GY, 220, 170, gf, 0.4, PA.o({ w: 7 }));
+WB.rect(GX - 130, GY - 50, 260, 50, gf + 0.3, 0.3, PA.o({ w: 7 }));
+WB.line(GX, GY - 50, GX, GY + 170, gf + 0.5, 0.2, PA.o({ w: 6 }));
+WB.path(`M${GX} ${GY - 50} C${GX - 70} ${GY - 120} ${GX - 90} ${GY - 40} ${GX} ${GY - 50} C${GX + 90} ${GY - 40} ${GX + 70} ${GY - 120} ${GX} ${GY - 50}`, gf + 0.6, 0.4, PA.o({ w: 6 }));
+WB.fill(GX - 104, GY + 6, 208, 158, gf + 0.6, 0.4, 'var(--tint)', { opacity: 0.35, parent: PA.g });
+// ---- "just run it again" becomes true
+const jr = A('“Just') - 0.2;
+WB.text('“just run it again”', 960, 50, jr, { align: 'center', size: 76, cps: 20 });
+const tr = A('true.') - 0.3;
+DRAW.tick(1340, 110, tr, { w: 10, color: 'var(--accent)' });
+WB.text('true', 1460, 66, tr + 0.2, { size: 60, color: 'var(--accent)', cls: 'accent' });
+// ---- three ways to run it again
+const C = [330, 960, 1590];
+const rs = A('Re-send') - 0.3;
+DRAW.docs(C[0] - 110, 330, 130, 160, 3, rs, { w: 5 });
+SC.arc(C[0] - 60, 316, C[0] + 150, 400, -90, rs + 0.5, 0.5, { w: 5 });
+WB.text('re-send a batch', C[0], 560, rs + 0.3, { align: 'center', size: 46 });
+const rp = A('replay') - 0.3;
+SC.queue(C[1] - 170, 440, 340, 80, 4, rp, { w: 6 });
+const RPA = [C[1] + 150, 430, C[1] - 150, 430, -200];
+SC.arc(...RPA, rp + 0.4, 0.5, { w: 5 });
+WB.text('replay dead letters', C[1], 560, rp + 0.3, { align: 'center', size: 46 });
+const sc = A('scan.') - 0.8;
+SC.moon(C[2] - 60, 420, 50, sc, { w: 6 });
+SC.lens(C[2] + 60, 400, 44, sc + 0.3, { w: 6 });
+WB.text('an extra scan', C[2], 560, sc + 0.5, { align: 'center', size: 46 });
+// ---- nothing doubles, nothing breaks
+const nd = A('Nothing', 0) - 0.2;
+WB.text('nothing doubles', 640, 700, nd, { align: 'center', size: 56 });
+DRAW.tick(380, 760, nd + 0.5, { w: 8 });
+const nb = A('nothing', 31) - 0.2;
+WB.text('nothing breaks', 1280, 700, nb, { align: 'center', size: 56 });
+DRAW.tick(1520, 760, nb + 0.5, { w: 8 });
+MARK.T = T;
+MARK.hl(140, 680, 1640, 140, A('breaks.') + 0.4, { hold: 0.8, opacity: 0.3 });
+const mm = [0, 1, 2].map(() => SC.msg(null, 1.1));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // a message runs the small path while it is being described
+  const q = prog(t, 1.6, 3.4, 'inOutSine');
+  SC.place(mm[0], 210 + 1500 * q, 215, prog(t, 1.4, 0.2) * (1 - prog(t, 5.2, 0.4)));
+  // the replayed dead letters go round again
+  [1, 2].forEach((k) => { const f = ((t - rp - 0.6 - (k - 1) * 0.8) / 1.6); const on = f > 0 && t < T - 0.6;
+    const p = f - Math.floor(f); const [x, y] = SC.arcAt(...RPA, p); SC.place(mm[k], x, y, on ? Math.min(1, p * 6, (1 - p) * 6) : 0); });
+}});
+</script></body></html>

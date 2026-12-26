@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: the whole happy path in one row (detector, job queue, worker, index, processed record), a message
+// running along it; then bolts strike it: now the failures.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu;
+const Y = 400;
+DRAW.box(80, Y, 250, 110, 'detector', 0.1, { w: 6, size: 42 });
+WB.arrow(340, Y + 55, 410, Y + 55, 0.35, 0.2, { w: 5, head: 16 });
+SC.queue(420, Y, 340, 110, 4, 0.3, { w: 6 });
+WB.text('job queue', 590, Y + 130, 0.6, { align: 'center', size: 40, color: mu });
+WB.arrow(770, Y + 55, 850, Y + 55, 0.6, 0.2, { w: 5, head: 16 });
+SC.srv(860, Y - 5, 'worker', 0.55, { sw: 200, sh: 120, w: 6, lc: mu });
+WB.arrow(1070, Y + 55, 1150, Y + 55, 0.85, 0.2, { w: 5, head: 16 });
+DRAW.db(1250, Y - 10, 170, 110, 0.8, { w: 6 });
+WB.text('index', 1250, Y + 130, 1.1, { align: 'center', size: 40, color: mu });
+WB.arrow(1345, Y + 55, 1425, Y + 55, 1.05, 0.2, { w: 5, head: 16 });
+SC.table(1440, Y - 10, 380, 140, 2, 1.0, { w: 6, head: 46 });
+WB.text('processed record', 1630, Y + 140, 1.3, { align: 'center', size: 40, color: mu });
+// the happy path
+const hp = A('happy') - 0.2;
+WB.text('the happy path', 960, 170, hp, { align: 'center', size: 72, cps: 22 });
+DRAW.tick(1250, 210, A('path.') + 0.1, { w: 9 });
+// now the failures
+const fl = A('failures.') - 0.5;
+[[380, Y - 90], [810, Y - 90], [1110, Y - 90], [1385, Y - 90]].forEach(([x, y], k) => SC.bolt(x, y, 0.9, fl + k * 0.2, { w: 6, color: 'var(--accent)' }));
+WB.text('now the failures', 960, 680, A('Now') - 0.1, { align: 'center', size: 72, cps: 22 });
+const m = SC.msg(null, 1.2);
+MARK.T = T; MARK.hl(60, Y - 150, 1800, 340, A('failures.') + 0.5, { hold: 0.9, opacity: 0.2 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // a message runs the path, then shakes when the bolts strike
+  const q = prog(t, 1.2, 2.2, 'inOutSine');
+  const x = 340 + (1430 - 340) * q, sh = Math.sin(t * 40) * 6 * prog(t, fl, 0.2);
+  SC.place(m, x + sh, Y + 228, prog(t, 1.1, 0.2));
+}});
+</script></body></html>

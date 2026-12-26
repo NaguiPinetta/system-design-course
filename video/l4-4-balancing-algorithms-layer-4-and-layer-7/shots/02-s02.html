@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu; MARK.T = T;
+// Scene s02: three rules at the bank (next in turn, shortest line, same window for the same customer), each on a
+// card at the top; then the bank becomes a load balancer and the rules get their names.
+const B = SC.BANK, F = SC.fader();
+const BK = F.group(A('Load') - 0.3, 0, 0.7);
+// the bank, as s01 left it (cut)
+SC.bank({ bank: -3, greeter: -3, customers: -3 }, { parent: BK.g }).els.forEach(BK.k);
+const OLD = F.group(0.2, 0, 0.5);
+SC.bubble(760, 440, 150, 96, -3, { w: 5, parent: OLD.g }); OLD.text('?', 835, 448, -3, { align: 'center', size: 64 });
+B.wx.forEach((x, i) => { SC.dashArrow(780, 700, x - 30, 604, -3, 0.4, { w: 4, color: mu, head: 16, parent: OLD.g }); OLD.text('?', x + 4, 700, -3, { align: 'center', size: 48, color: mu }); });
+const wg = B.wx.map((x) => SC.glow(x - B.ww / 2 + 4, B.wy + 4, B.ww - 8, B.wh - 8, BK.g));
+// the cards
+const CX = [80, 690, 1300], CW = 540;
+const card = (i, phrase, sub, t0, tsub) => {
+  WB.rect(CX[i], 66, CW, 170, t0 - 0.2, 0.5, { w: 5 });
+  WB.text(phrase, CX[i] + 30, 80, t0, { size: 46 });
+  WB.text(sub, CX[i] + 30, 150, tsub, { size: 38, color: mu });
+};
+// 1: next window in turn
+const n0 = A('Next');
+card(0, 'next in turn', 'simple', n0, A('simple') - 0.1);
+const turn = B.wx.map((x, i) => n0 + 0.4 + i * 0.45);
+const R1 = F.group(A('The window') - 0.2, 0, 0.5);
+B.wx.forEach((x, i) => WB.arrow(780, 700, x - 24, 604, turn[i] - 0.15, 0.25, { w: 4, head: 14, parent: R1.g }));
+// 2: the shortest line (heads queueing below each window)
+const s0 = A('shortest'), a0 = A('Always');
+card(1, 'shortest line', 'smarter', A('The window') , A('smarter') - 0.1);
+const LEN = [3, 1, 2, 3];
+const R2 = F.group(a0 - 0.3, 0, 0.5);
+B.wx.forEach((x, i) => { for (let k = 0; k < LEN[i]; k++) WB.circle(x + 20, 670 + k * 60, 20, s0 - 0.6 + i * 0.12 + k * 0.08, 0.25, { w: 5, parent: R2.g, color: mu }); });
+WB.arrow(800, 708, 1330, 690, A('line') + 0.3, 0.35, { w: 4, head: 14, parent: R2.g });
+WB.circle(1380, 670, 34, A('line') + 0.1, 0.4, { w: 6, color: 'var(--accent)', parent: R2.g });
+// 3: same window for the same customer (a file follows them)
+card(2, 'same window', 'something else', a0, A('something') - 0.1);
+const sc = A('customer');
+const sw = A('same window');
+[sw, A('same', 19), A('because')].forEach((t0, k) => WB.arrow(780, 696 + k * 8, 1494, 600 + k * 4, t0 - 0.2, 0.4, { w: 5, head: 18, parent: BK.g }));
+DRAW.doc(394, 630, 52, 66, sc - 0.2, { w: 4, lines: 2, parent: BK.g });
+DRAW.doc(1556, 428, 38, 48, A('file') - 0.3, { w: 4, lines: 2, parent: BK.g });
+// each rule: well sometimes, badly other times
+const wl = A('well'), bd = A('badly');
+CX.forEach((x, i) => { DRAW.tick(x + 410, 160, wl - 0.1 + i * 0.15, { w: 6 }); DRAW.cross(x + 500, 160, 18, bd - 0.1 + i * 0.15, { w: 6 }); });
+// load balancers use the same rules; they just have names
+const lb = A('Load');
+DRAW.box(840, 600, 240, 120, '', lb + 0.1, { w: 7 });
+WB.line(880, 660, 940, 660, lb + 0.4, 0.15, { w: 5 }); [-30, 0, 30].forEach((d, i) => WB.line(940, 660, 1000, 660 + d, lb + 0.5 + i * 0.06, 0.15, { w: 5 }));
+WB.text('load balancer', 960, 740, lb + 0.4, { align: 'center', size: 44 });
+const ru = A('rules');
+const NX = CX.map((x) => x + CW / 2);
+NX.forEach((x, i) => WB.arrow(960 + (i - 1) * 60, 590, x + (1 - i) * 40, 390, ru - 0.3 + i * 0.15, 0.35, { w: 5, head: 18, color: mu }));
+const nm = A('names');
+['round robin', 'least connections', 'hashing'].forEach((s, i) => WB.text(s, NX[i], 290, A('They') + 0.1 + i * 0.4, { align: 'center', size: 52 }));
+NX.forEach((x, i) => WB.line(x - 150, 362, x + 150, 362, nm + 0.1 + i * 0.25, 0.4, { w: 5, color: mu }));
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['simple',null,80,66,540,170],['shortest',null,1180,640,580,200],['smarter',null,690,66,540,170],['customer',null,370,610,120,250],['cashier',null,1450,410,160,180],['file',null,1530,410,100,100],['something',null,1300,66,540,170],['sometimes',null,460,120,1400,90],['badly',null,520,120,1360,90],['Load',null,830,590,260,140],['exactly',null,80,66,1760,170],['They',null,100,280,1720,90],['names',null,100,280,1720,90]]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.marksRender(t, T); F.apply(t);
+  wg.forEach((g, i) => { let v = MG.life(t, turn[i] - 0.1, turn[i] + 0.55, 0.15, 0.2);
+    if (i === 1) v = Math.max(v, MG.life(t, A('line') + 0.1, a0 - 0.2));
+    if (i === 2) v = Math.max(v, MG.life(t, A('same window'), A('Each') - 0.2));
+    g.style.opacity = 0.4 * v; });
+}});
+
+</script></body></html>

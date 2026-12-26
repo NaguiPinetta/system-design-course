@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: three kinds of step (brackets under the saga row). Compensable steps first: each has its undo
+// written down; if something later fails, the saga runs those undos in reverse order (a token walks back).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, RW = S5.RW, ac = 'var(--accent)';
+const F = SC.fader(), W = S5.row;
+const b0 = A('Steps') - 0.1;
+W.boxes(F, { b0, b1: b0 + 0.2, b2: b0 + 0.4, b3: b0 + 0.6, b4: b0 + 0.8 });
+W.brackets(F, { k0: A('three') - 0.1, k1: A('three') + 0.15, k2: A('kinds.') + 0.1 });
+W.kind(F, 0, 'compensable', A('compensable') - 0.1);
+W.tint(F, [0, 1], A('steps.', 5) - 0.2);
+W.undos(F, { u0: A('undone,') - 0.1, u1: A('undone,') + 0.3, l0: A('undo') - 0.1, l1: A('undo') + 0.2 });
+// something later fails; the saga runs the undos in reverse order
+const X = F.group();
+SC.cross(RW.cx(2), RW.y + RW.h / 2, 40, A('fails,') - 0.2, { w: 9, color: ac, parent: X.g });
+const UT = W.tint(F, [], 0);
+WB.fill(RW.cx(1) - 126, RW.uy + 4, 252, RW.uh - 8, A('undos') + 0.2, 0.4, 'var(--tint)', { opacity: 0.4, parent: UT.g });
+WB.fill(RW.cx(0) - 126, RW.uy + 4, 252, RW.uh - 8, A('order.') - 0.2, 0.4, 'var(--tint)', { opacity: 0.4, parent: UT.g });
+const tk = SC.token(X.g, 18);
+const r0 = A('runs');
+const keys = [[r0, RW.cx(2), RW.y - 20, 0], [r0 + 0.2, RW.cx(2), RW.y - 20, 1], [A('undos') + 0.2, RW.cx(1) + 150, RW.uy + RW.uh / 2, 1],
+  [A('reverse') - 0.1, RW.cx(1) - 150, RW.uy + RW.uh / 2, 1], [A('order.') - 0.2, RW.cx(0) + 150, RW.uy + RW.uh / 2, 1], [A('order.') + 0.5, RW.cx(0) - 150, RW.uy + RW.uh / 2, 1]];
+MARK.T = T; const MK = WB.group();
+MARK.hl(RW.cx(0) - 150, RW.uy - 10, RW.cx(1) - RW.cx(0) + 300, RW.uh + 20, A('order.') + 0.8, { hold: 0.6, opacity: 0.2, parent: MK });
+S5.tints(MK, [[1.9, 110, 540, 1660, 100], [3.4, 110, 400, 640, 120], [5.4, 110, 160, 640, 120], [7.2, 110, 160, 640, 120], [9.0, 110, 400, 640, 120], [10.4, 790, 400, 300, 120], [12.0, 450, 160, 300, 120], [13.0, 110, 160, 300, 120, 0.4]]);
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); SC.track(tk, keys, t); } });
+</script></body></html>

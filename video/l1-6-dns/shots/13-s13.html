@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: in our pipeline every part calls the others by name; moving a part means updating DNS only.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f); const N = (p, k) => S.nth('s13', p, k);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = S.mu;
+// our pipeline: question API -> answering -> retrieval
+const tp = A('pipeline,');
+S.dashRect(110, 130, 1700, 600, tp - 0.4, 1.2, { w: 4, color: mu, dash: 18, gap: 12 });
+WB.text('our pipeline', 140, 140, tp, { size: 44, color: mu, align: 'left' });
+const tr = A('rule');
+DRAW.box(160, 260, 300, 110, 'question API', tr - 0.3, { size: 42 });
+DRAW.box(800, 260, 300, 110, 'answering', tr + 0.1, { size: 42 });
+const MOV = WB.group();
+const RL = DRAW.box(1440, 260, 300, 110, 'retrieval', tr + 0.5, { size: 42, parent: MOV });
+// calls by name
+const tn = A('name,');
+WB.arrow(470, 315, 790, 315, A('calls', N('calls', 1)) - 0.2, 0.4, { w: 6, head: 20 });
+const OLDA = WB.group();
+WB.arrow(1110, 315, 1430, 315, A('calls', N('calls', 1)) + 0.1, 0.4, { w: 6, head: 20, parent: OLDA });
+S.chip(630, 240, 'answering', tn - 0.2, { center: true, size: 38, fill: 0.25 });
+const RCG = WB.group(), RC = S.chip(1270, 240, 'retrieval', tn + 0.1, { center: true, size: 38, fill: 0.25, parent: RCG });
+// never by a fixed address
+const tf = A('fixed'), F = S.fader(), AD = F.group(A('moved') - 0.4, 0, 0.4), REC = F.group(A('internal') - 0.5, 0, 0.4);
+AD.k(S.chip(630, 410, S.ADDR, tf - 0.3, { center: true, size: 38, color: mu, parent: AD.g }).el);
+AD.k(S.chip(1270, 410, S.ADDR, tf - 0.1, { center: true, size: 38, color: mu, parent: AD.g }).el);
+DRAW.cross(630, 410, 46, A('address.') - 0.1, { w: 8, color: 'var(--accent)', parent: AD.g });
+DRAW.cross(1270, 410, 46, A('address.') + 0.1, { w: 8, color: 'var(--accent)', parent: AD.g });
+// a part is moved: only its DNS entry changes
+const tm = A('moved');
+const NEWA = WB.group();
+WB.arrow(1110, 340, 1430, 580, tm + 0.5, 0.4, { w: 6, head: 20, parent: NEWA });
+const tu = A('updating');
+S.book(330, 560, 80, tu - 0.5, { w: 5 });
+const dl = WB.text('DNS', 330, 640, tu - 0.2, { align: 'center', size: 40 });
+REC.k(WB.text('retrieval →', 450, 520, tu, { size: 38, align: 'left' }));
+REC.k(WB.text('old', 680, 520, tu + 0.2, { size: 38, color: mu, align: 'left' }));
+WB.line(676, 548, 740, 546, tu + 0.5, 0.2, REC.o({ w: 5 }));
+REC.k(WB.text('new', 760, 520, tu + 0.6, { size: 38, align: 'left' }));
+WB.fill(754, 516, 80, 56, tu + 0.7, 0.4, 'var(--tint)', { opacity: 0.35, parent: REC.g });
+// callers are not reconfigured
+const tk = A('reconfiguring');
+DRAW.tick(250, 410, tk + 0.2, { w: 7 }); DRAW.tick(890, 410, A('everyone') + 0.1, { w: 7 });
+WB.text('unchanged', 306, 384, A('calls', N('calls', 2)) - 0.2, { size: 38, color: mu, align: 'left' });
+// inside cloud platforms and container systems, an internal DNS does it
+const tc = A('cloud');
+DRAW.cloud(1100, 72, tc - 0.3, { r: 0.6, w: 5 });
+WB.text('cloud platforms', 1160, 50, tc, { size: 36, color: mu, align: 'left' });
+const tco = A('container');
+[[1460, 70], [1500, 70], [1480, 36]].forEach(([x, y], k) => WB.rect(x, y, 36, 32, tco - 0.3 + k * 0.12, 0.2, { w: 4 }));
+const ti = A('internal');
+const il = WB.text('internal DNS', 330, 640, ti, { align: 'center', size: 40 });
+[[420, 560, 800, 380], [420, 580, 1440, 600]].forEach(([x1, y1, x2, y2], k) => S.dashArrow(x1, y1, x2, y2, ti + 0.4 + k * 0.3, 0.6, { w: 4, color: mu, dash: 16, gap: 12 }));
+WB.text('containers', 1560, 50, tco, { size: 36, color: mu, align: 'left' });
+// in-between motion: the part about to move lights up; lookups travel along the internal DNS arrows
+const gRL = S.glow(1444, 264, 292, 102, MOV), tpt = A('part', N('part', 2));
+const DI = [S.dot([[420, 560], [800, 380]], { r: 13 }), S.dot([[420, 580], [1440, 600]], { r: 13 })], tdo = A('does');
+// service discovery, Module 4
+S.chip(830, 812, 'service discovery', A('discovery,') - 0.4, { center: true, size: 42, w: 5 });
+const M4 = S.chip(1175, 812, 'Module 4', A('Module') - 0.1, { center: true, size: 42, w: 5 });
+WB.fill(M4.x + 4, 812 - M4.h / 2 + 4, M4.w - 8, M4.h - 8, A('too.') - 0.2, 0.4, 'var(--tint)', { opacity: 0.35 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(160, 260, 940, 110, A('who'));   // the callers, not reconfigured
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const m = prog(t, tm - 0.1, 0.8, 'inOutCubic');
+  MOV.setAttribute('transform', `translate(0 ${(240 * m).toFixed(1)})`); RL.style.translate = `0 ${(240 * m).toFixed(1)}px`;
+  RCG.setAttribute('transform', `translate(${(60 * m).toFixed(1)} ${(130 * m).toFixed(1)})`); RC.el.style.translate = `${(60 * m).toFixed(1)}px ${(130 * m).toFixed(1)}px`;
+  gRL.style.opacity = 0.4 * (prog(t, tpt - 0.4, 0.4) - prog(t, tm + 0.9, 0.5));
+  DI.forEach((d, k) => { if (t < tdo + 1.1) d(t, tdo - 0.2 + k * 0.2, 0.9); else d(t, tdo + 1.1 + k * 0.2, 0.9); });
+  OLDA.style.opacity = 1 - prog(t, tm, 0.3);
+  dl.style.opacity = 1 - prog(t, ti - 0.3, 0.3);
+}});
+</script></body></html>

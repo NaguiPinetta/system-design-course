@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s14: read your own writes. It avoids "I just saved it, and it's gone!" and costs much less than making
+// everything strong. One way: for a short while, send a person's reads to the copy their change went to.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = S3.mu;
+DRAW.title('read your own writes', A('This') - 0.1);
+// ---- the confusing moment, and the cost (cleared on "One way")
+const C = S3.layer(), b0 = A('avoids');
+DRAW.person(170, 800, b0 - 0.3, C.o({ w: 7 }));
+WB.rect(290, 250, 520, 380, b0 - 0.1, 0.7, C.o({ w: 7 }));
+WB.line(290, 310, 810, 310, b0 + 0.4, 0.3, C.o({ w: 5 }));
+[0, 1, 2].forEach((k) => WB.circle(320 + k * 30, 280, 8, b0 + 0.5 + k * 0.05, 0.12, C.o({ w: 4 })));
+const qx = C.text('?!', 880, 250, A('confusing') - 0.1, { size: 96 });
+const EV = WB.group(); C.g.appendChild(EV);
+S3.ICON.news(920, 420, A('eventual') - 0.2, { s: 0.9, parent: EV });
+// "I just saved it ..."
+const sv = A('saved');
+const DG = WB.group(); C.g.appendChild(DG);
+DRAW.doc(480, 350, 130, 170, A('just') - 0.2, { w: 6, parent: DG });
+const savedT = C.text('saved', 470, 540, sv - 0.1, { size: 46 });
+DRAW.tick(610, 550, sv + 0.3, { w: 8, parent: DG });
+// "... and it's gone!"
+const gn = A('gone');
+const goneT = C.text('gone!', 550, 420, gn - 0.1, { align: 'center', size: 80, cls: 'accent' });
+// it costs much less than making everything strong: two bars
+const cs = A('costs');
+WB.line(1150, 800, 1800, 800, cs - 0.3, 0.5, C.o({ w: 6 }));
+C.text('cost', 1150, 690, cs, { size: 44, color: mu, align: 'center' });
+WB.rect(1240, 690, 140, 110, A('less') - 0.2, 0.4, C.o({ w: 6 }));
+WB.fill(1244, 694, 132, 102, A('less'), 0.4, 'var(--tint)', { opacity: 0.35, parent: C.g });
+C.text('own writes', 1310, 812, A('less'), { align: 'center', size: 40 });
+WB.rect(1530, 380, 140, 420, A('everything') - 0.2, 0.6, C.o({ w: 6 }));
+C.text('everything strong', 1600, 812, A('strong.') - 0.1, { align: 'center', size: 40 });
+const out = A('One') - 0.4;
+// ---- one way: the person's reads go to the copy their change went to, for a short while
+const R = S3.rep(A('way') - 0.2, { d: 0.6 }), L = R.L;
+const w0 = A('send') - 0.4;
+R.w(0, w0); R.set(0, w0 + 0.3, 'new');
+const rd = A('reads');
+WB.arrow(R.CX - R.CW / 2 - 16, R.mid(0) + 30, 330, 560, rd - 0.1, 0.5, { w: 7, head: 22, color: 'var(--accent)', parent: L.g });
+S3.bubble(150, 300, 200, 96, A('same') - 0.3, L.o({ tail: 'l' }));
+const MB = S3.swap(250, 318, ['new'], A('same'), 'new', { size: 50 });
+WB.circle(R.CX, R.mid(0) - 10, 150, A('copy') - 0.2, 0.6, { ry: 92, w: 6, amp: 3, parent: L.g });
+// someone else, reading another copy, still sees old
+R.r(2, A('change') - 0.2);
+S3.bubble(1560, 186, 220, 110, A('went') - 0.3, L.o({ tail: 'l' }));
+const OB = S3.swap(1670, 210, ['old', 'new'], A('went'), 'old', { size: 52 });
+// for a short while: a timer; then the other copies catch up
+const sh = A('short');
+const SW = S3.stopwatch(560, 690, 48, sh - 0.4, L.o({ w: 6 }));
+L.text('a short while', 560, 760, sh - 0.1, { align: 'center', size: 42, color: mu });
+const cu = A('make') - 0.2;
+R.set(1, cu, 'new'); R.set(2, cu + 0.25, 'new'); OB.at(cu + 0.6, 'new');
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  C.set(1 - prog(t, out, 0.6, 'inOutCubic'));
+  const g = 1 - prog(t, gn - 0.3, 0.4);
+  DG.style.opacity = g; savedT.style.opacity = g * C.g.style.opacity;
+  qx.style.opacity = Math.min(+C.g.style.opacity, 1);
+  R.apply(t, 1); MB.apply(t); OB.apply(t);
+  SW.setAttribute('transform', `rotate(${(330 * prog(t, sh, cu - sh + 0.2, 'linear')).toFixed(1)} 560 690)`);
+}});
+</script></body></html>

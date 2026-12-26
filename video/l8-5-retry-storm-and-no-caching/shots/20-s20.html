@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu; MARK.T = T;
+// Scene s20: next, the capsule. A design (document) under review: an AI assistant (robot) looks at it with a
+// magnifier against a checklist of ten antipatterns, sends its findings back, and we check them (tick).
+WB.path('M640 120 L1280 120 A60 60 0 0 1 1280 240 L640 240 A60 60 0 0 1 640 120', 0.15, 0.7, { w: 6 });
+WB.text('capsule', 960, 148, A('capsule,') - 0.3, { align: 'center', size: 50 });
+const ai = A('AI');
+SC.robot(1540, 520, 1.1, ai - 0.3, { w: 6 });
+WB.text('AI assistant', 1540, 700, A('assistant') - 0.1, { align: 'center', size: 42 });
+const rv = A('review');
+DRAW.doc(240, 360, 260, 340, rv - 0.5, { w: 6 });
+WB.text('design', 370, 720, A('design') - 0.1, { align: 'center', size: 42 });
+SC.magnifier(330, 470, 60, rv, { w: 6 });
+// ten antipatterns: two columns of five boxes
+const tn = A('ten');
+for (let k = 0; k < 10; k++) { const x = 720 + Math.floor(k / 5) * 220, y = 330 + (k % 5) * 80; WB.rect(x, y, 50, 50, tn - 0.3 + k * 0.08, 0.25, { w: 4 });
+  WB.line(x + 70, y + 25, x + 170, y + 25, tn - 0.2 + k * 0.08, 0.2, { w: 4, color: mu }); }
+for (let k = 0; k < 10; k++) { const x = 720 + Math.floor(k / 5) * 220, y = 330 + (k % 5) * 80; DRAW.tick(x + 6, y + 24, A('antipatterns,') + 0.3 + k * 0.12, { w: 5 }); }
+WB.text('all ten antipatterns', 940, 750, A('antipatterns,') - 0.2, { align: 'center', size: 44 });
+const ck = A('check');
+SC.arc(1440, 400, 520, 330, -170, ck - 0.4, 0.8, { w: 5 });
+DRAW.tick(520, 262, A('comes') - 0.2, { w: 9, color: 'var(--accent)' });
+MARK.hl(200, 330, 340, 420, A('back.') - 0.2, { hold: 1.2, opacity: 0.3 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

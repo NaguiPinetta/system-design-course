@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s01: before a house is built, the drawings go to people who didn't draw them: engineer, fire inspector, owner.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = SC.mu, ac = SC.ac, F = SC.fader();
+// the house plan (stays through s03)
+SC.plan(110, 190, 520, 560, 0.25, { w: 6 });
+WB.text('the drawings', 370, 770, A('drawings') - 0.1, { align: 'center', size: 46 });
+SC.pencil(560, 640, 0.9, A('built,') - 0.2, { w: 5 });
+// to people who didn't draw them
+SC.arc(660, 470, 880, 470, -40, A('go') - 0.1, 0.5, { w: 6 });
+const PX = [1060, 1390, 1720], FY = 720, s = 1.5, HY = SC.headY(FY, s);
+const QS = [A('A', 14), A('A', 17), A('The', 20)];
+PX.forEach((x, i) => { const q = F.group(QS[i] - 0.2, 0, 0.3); q.text('?', x, HY - 80, A('people') + i * 0.25, { align: 'center', size: 110, color: mu }); });
+const te = A('structural'), tf = A('fire'), to = A('future');
+SC.person(PX[0], FY, te - 0.3, { s }); SC.hardhat(PX[0], HY, 39, te + 0.2, { w: 6 });
+WB.text('engineer', PX[0], FY + 20, A('engineer.') - 0.1, { align: 'center', size: 46 });
+SC.person(PX[1], FY, tf - 0.4, { s }); SC.cap(PX[1], HY, 39, tf + 0.1, { w: 6 });
+SC.flame(PX[1] + 120, HY - 40, 0.9, tf + 0.2, { w: 5 });
+WB.text('fire inspector', PX[1], FY + 20, A('inspector.') - 0.1, { align: 'center', size: 46 });
+SC.person(PX[2], FY, to - 0.4, { s }); SC.key(PX[2] + 80, FY - 160, 0.8, A('owner.') - 0.1, { w: 5 });
+WB.text('owner', PX[2], FY + 20, A('owner.'), { align: 'center', size: 46 });
+MARK.T = T; const MK = WB.group();
+SC.tint(110, 190, 520, 560, A('them.') + 0.4, MK);
+MARK.hl(920, 360, 940, 450, A('owner.') + 0.7, { hold: 0.6, opacity: 0.16, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

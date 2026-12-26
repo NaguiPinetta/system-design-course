@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s23. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(231);
+const T = NARR.words('s23').duration, mu = 'var(--muted)', F = SC.fader();
+// PACELC: if partition, A or C; else, latency or C. Waiting for every copy makes things slower: a question of speed.
+const nm = F.group(A('PACELC.') - 0.3, 0, 0.4);
+nm.k(SC.tag('?', 760, 300, 400, A('One') - 0.1, nm.o({ h: 110, size: 72 })));
+const LX = [300, 560, 820, 1100, 1360, 1620], LS = 'PACELC'.split('');
+const WD = ['partition', 'availability', 'consistency', 'else', 'latency', 'consistency'];
+const WT = [A('partition,'), A('availability'), A('consistency.', 0), A('Else,'), A('latency'), A('consistency.', 20)];
+WB.fill(180, 80, 760, 240, A('if') - 0.2, 0.6, 'var(--tint)', { opacity: 0.2 });
+WB.fill(980, 80, 760, 240, A('Else,') - 0.2, 0.6, 'var(--tint)', { opacity: 0.2 });
+LS.forEach((c, i) => WB.text(c, LX[i], 80, A('PACELC.') - 0.1 + i * 0.12, { align: 'center', size: 120, dur: 0.15 }));
+WD.forEach((w, i) => WB.text(w, LX[i], 250, WT[i] - 0.1, { align: 'center', size: 36, color: mu }));
+WB.text('if', 140, 120, A('if') - 0.1, { align: 'center', size: 44, color: mu });
+// a healthy network: waiting for every copy to confirm
+const LO = F.group(A('So') - 0.2, 0.25, 0.7);
+const h0 = A('Even') - 0.2;
+SC.person(220, 840, h0, LO.o({ s: 0.85 }));
+WB.arrow(270, 700, 470, 610, h0 + 0.4, 0.3, LO.o({ w: 5, head: 18 }));
+DRAW.db(560, 540, 160, 100, h0 + 0.5, LO.o());
+WB.line(645, 580, 880, 450, A('healthy') - 0.1, 0.4, LO.o({ w: 5 })); WB.line(645, 620, 880, 720, A('healthy') + 0.1, 0.4, LO.o({ w: 5 }));
+DRAW.db(960, 400, 140, 85, A('network,') - 0.3, LO.o()); DRAW.db(960, 670, 140, 85, A('network,') - 0.1, LO.o());
+SC.dashArrow(880, 490, 660, 600, A('confirm') - 0.3, 0.4, LO.o({ w: 5, head: 16 }));
+SC.dashArrow(880, 700, 660, 640, A('change') - 0.2, 0.4, LO.o({ w: 5, head: 16 }));
+DRAW.tick(1060, 390, A('confirm'), LO.o()); DRAW.tick(1060, 660, A('change') + 0.1, LO.o());
+const sw = A('waiting') - 0.3;
+WB.circle(1450, 590, 110, sw, 0.5, { w: 7 });
+WB.line(1450, 480, 1450, 452, sw + 0.4, 0.1, { w: 7 }); WB.line(1420, 446, 1480, 446, sw + 0.45, 0.1, { w: 7 });
+const hand = WB.group(); WB.line(1450, 590, 1450, 500, sw + 0.5, 0.2, { w: 6, parent: hand });
+WB.text('slower', 1450, 720, A('slower.') - 0.2, { align: 'center', size: 50 });
+// the trade-off never disappears: a question of speed
+WB.circle(1490, 160, 210, A('trade-off') - 0.2, 0.8, { ry: 110, w: 6, amp: 4, color: 'var(--accent)' });
+WB.text('speed', 1700, 560, A('speed.') - 0.3, { size: 64, cls: 'accent' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-27 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(1260, 380, 380, 400, A('makes'), { opacity: 0.33 });   // waiting makes things slower: the stopwatch
+H_(1000, 60, 880, 300, A('never'), { opacity: 0.2 });   // the trade-off never disappears: latency or consistency
+H_(1260, 380, 620, 400, A('question'), { opacity: 0.21 });   // a question of speed
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const a = 360 * Math.max(0, t - sw - 0.6) / 3.2;
+  hand.setAttribute('transform', `rotate(${a.toFixed(1)} 1450 590)`);
+}});
+</script></body></html>

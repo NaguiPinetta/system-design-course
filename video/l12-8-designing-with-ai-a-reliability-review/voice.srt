@@ -1,0 +1,384 @@
+1
+00:00:00,600 --> 00:00:02,900
+Reliability patterns are easy to recommend,
+
+2
+00:00:02,700 --> 00:00:04,100
+and easy to stack.
+
+3
+00:00:04,955 --> 00:00:06,635
+Ask an assistant how to make
+
+4
+00:00:06,435 --> 00:00:07,795
+your pipeline more reliable,
+
+5
+00:00:08,115 --> 00:00:09,235
+and you'll often get the
+
+6
+00:00:09,035 --> 00:00:10,435
+whole module, everywhere.
+
+7
+00:00:11,383 --> 00:00:13,083
+Retries on every call.
+
+8
+00:00:13,503 --> 00:00:15,643
+A breaker in front of every service.
+
+9
+00:00:16,573 --> 00:00:17,993
+Copies in three regions.
+
+10
+00:00:18,233 --> 00:00:19,693
+Each one sounds sensible.
+
+11
+00:00:20,533 --> 00:00:22,553
+Together, they can make things worse.
+
+12
+00:00:24,233 --> 00:00:26,953
+So be specific about what you give it.
+
+13
+00:00:27,738 --> 00:00:29,958
+The design document and its requirements.
+
+14
+00:00:30,984 --> 00:00:32,864
+The call map, because that's where
+
+15
+00:00:32,664 --> 00:00:35,044
+retry layers and missing timeouts hide.
+
+16
+00:00:35,840 --> 00:00:36,920
+The monitoring plan.
+
+17
+00:00:37,260 --> 00:00:38,960
+Anything that has actually gone wrong.
+
+18
+00:00:39,737 --> 00:00:42,297
+And the reliability checklist as the format.
+
+19
+00:00:43,146 --> 00:00:45,586
+One row per call, and a walk-through.
+
+20
+00:00:46,616 --> 00:00:48,856
+If this fails, the person sees that,
+
+21
+00:00:48,656 --> 00:00:50,196
+and we recover like this.
+
+22
+00:00:51,700 --> 00:00:52,500
+And one rule.
+
+23
+00:00:52,820 --> 00:00:54,960
+No pattern without the failure it handles.
+
+24
+00:00:56,567 --> 00:00:58,387
+Here's a reply to that kind of prompt.
+
+25
+00:00:59,933 --> 00:01:01,693
+The access check row is good.
+
+26
+00:01:02,496 --> 00:01:03,416
+A short timeout.
+
+27
+00:01:03,616 --> 00:01:05,496
+No retry when the answer is denied.
+
+28
+00:01:06,361 --> 00:01:07,481
+And if the check is down,
+
+29
+00:01:07,621 --> 00:01:09,521
+refuse to answer and say so.
+
+30
+00:01:10,300 --> 00:01:11,440
+That's failing closed.
+
+31
+00:01:12,080 --> 00:01:14,160
+The vector index row is good too.
+
+32
+00:01:15,008 --> 00:01:17,688
+If it fails, answer from keyword search only,
+
+33
+00:01:17,488 --> 00:01:18,968
+and tell the person results
+
+34
+00:01:18,768 --> 00:01:20,028
+may be less complete.
+
+35
+00:01:21,533 --> 00:01:22,713
+Now the flaws.
+
+36
+00:01:24,367 --> 00:01:24,747
+First.
+
+37
+00:01:24,927 --> 00:01:26,907
+Add retries to the model provider call,
+
+38
+00:01:26,707 --> 00:01:28,067
+and keep the client's
+
+39
+00:01:27,867 --> 00:01:29,867
+retries and the chat app's retries,
+
+40
+00:01:29,667 --> 00:01:31,087
+for extra resilience.
+
+41
+00:01:32,296 --> 00:01:33,036
+Do the sum.
+
+42
+00:01:33,556 --> 00:01:36,016
+Three tries, times four, times four.
+
+43
+00:01:36,803 --> 00:01:38,803
+Up to forty-eight calls for one question,
+
+44
+00:01:39,323 --> 00:01:41,103
+while the provider is already struggling.
+
+45
+00:01:42,001 --> 00:01:43,421
+That's a retry storm.
+
+46
+00:01:43,881 --> 00:01:46,081
+Extra resilience is the warning phrase.
+
+47
+00:01:46,996 --> 00:01:48,456
+Retry in one layer only.
+
+48
+00:01:49,933 --> 00:01:50,393
+Second.
+
+49
+00:01:50,793 --> 00:01:52,813
+Add a circuit breaker around the provider.
+
+50
+00:01:53,662 --> 00:01:54,102
+Fine.
+
+51
+00:01:54,442 --> 00:01:56,822
+But when it opens, what does the person see?
+
+52
+00:01:57,614 --> 00:01:58,674
+The reply doesn't say.
+
+53
+00:01:58,774 --> 00:02:00,774
+So the answer is an error, just faster.
+
+54
+00:02:01,639 --> 00:02:03,859
+A breaker needs a plan for the open state.
+
+55
+00:02:04,725 --> 00:02:06,445
+Relevant documents with a note.
+
+56
+00:02:07,331 --> 00:02:08,271
+A second model.
+
+57
+00:02:08,071 --> 00:02:09,871
+Or the answer sent later.
+
+58
+00:02:11,333 --> 00:02:11,773
+Third.
+
+59
+00:02:12,253 --> 00:02:14,213
+Deploy as stamps in three regions.
+
+60
+00:02:15,136 --> 00:02:16,136
+For nine hundred people,
+
+61
+00:02:15,936 --> 00:02:18,836
+in one office region, run by a team of four.
+
+62
+00:02:19,652 --> 00:02:21,172
+That roughly triples the cost,
+
+63
+00:02:21,352 --> 00:02:23,292
+for users who are all in one place.
+
+64
+00:02:24,244 --> 00:02:26,884
+A standby index and the keyword fallback
+
+65
+00:02:26,684 --> 00:02:29,104
+would do far more, for far less.
+
+66
+00:02:30,667 --> 00:02:33,107
+So when a review comes back, check it.
+
+67
+00:02:33,809 --> 00:02:35,969
+Count the retry layers on every call.
+
+68
+00:02:36,756 --> 00:02:38,336
+Does every breaker have a
+
+69
+00:02:38,136 --> 00:02:39,416
+plan for when it's open?
+
+70
+00:02:40,282 --> 00:02:42,162
+Is every retry safe to repeat?
+
+71
+00:02:43,048 --> 00:02:44,668
+Do the timeouts fit inside
+
+72
+00:02:44,468 --> 00:02:46,088
+the time a person will wait?
+
+73
+00:02:46,916 --> 00:02:48,576
+Does every failure end
+
+74
+00:02:48,376 --> 00:02:49,756
+with what the person sees?
+
+75
+00:02:50,727 --> 00:02:52,287
+Does access fail closed?
+
+76
+00:02:52,827 --> 00:02:54,167
+Do multi-step changes,
+
+77
+00:02:53,967 --> 00:02:55,887
+like removing a source, have a saga?
+
+78
+00:02:56,770 --> 00:02:58,490
+And does the size of the protection
+
+79
+00:02:58,290 --> 00:03:00,030
+match the size of the risk?
+
+80
+00:03:01,533 --> 00:03:02,313
+Here's a trick.
+
+81
+00:03:02,553 --> 00:03:04,593
+Ask the assistant to play the failure,
+
+82
+00:03:04,653 --> 00:03:05,473
+not the fix.
+
+83
+00:03:06,411 --> 00:03:08,251
+Walk through the ten minutes after
+
+84
+00:03:08,051 --> 00:03:10,331
+the model provider starts timing out.
+
+85
+00:03:11,036 --> 00:03:14,616
+Every call, every retry, what each person sees.
+
+86
+00:03:15,586 --> 00:03:17,886
+Stacked retries and empty breakers
+
+87
+00:03:17,686 --> 00:03:19,146
+fall apart in that story.
+
+88
+00:03:20,667 --> 00:03:22,387
+This module adds the reliability
+
+89
+00:03:22,187 --> 00:03:23,607
+checklist to your kit,
+
+90
+00:03:23,647 --> 00:03:25,687
+and part three of the pattern catalog.
+
+91
+00:03:27,200 --> 00:03:29,780
+Next, Lab sixteen, pattern match.
+
+92
+00:03:30,662 --> 00:03:32,142
+Short stories from a pipeline,
+
+93
+00:03:32,522 --> 00:03:34,002
+and you pick the pattern that fits,
+
+94
+00:03:34,202 --> 00:03:36,022
+including when the answer is none.
+
+95
+00:03:36,823 --> 00:03:39,783
+After that, module thirteen, the capstone,
+
+96
+00:03:39,863 --> 00:03:41,383
+where you put the whole design together.
+

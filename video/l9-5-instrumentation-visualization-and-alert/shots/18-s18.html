@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: rule three: every alert has an owner, a threshold with a duration, and a note.
+// Example: p95 above 8 s for 10 minutes, so one bad minute wakes nobody.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration; MARK.T = T; const mu = S.mu;
+S.rules(2, A('And') - 0.3);
+// the alert card
+const ev = A('every');
+WB.rect(100, 180, 600, 480, ev - 0.2, 0.6, { w: 7 });
+S.bell(180, 250, 0.7, ev + 0.2, { w: 6 });
+WB.text('alert', 240, 214, ev + 0.4, { size: 52 });
+WB.line(130, 310, 670, 310, ev + 0.5, 0.3, { w: 4, color: mu });
+const ow = A('owner,');
+DRAW.person(170, 450, ow - 0.3, { s: 0.55, w: 5 });
+WB.text('owner', 240, 360, ow, { size: 48 });
+const th = A('threshold');
+WB.line(140, 520, 220, 520, th - 0.3, 0.2, { w: 5 }); DRAW.clock(190, 490, 20, th - 0.1, { w: 4 });
+WB.text('threshold · duration', 240, 470, th, { size: 44 });
+const nt = A('note');
+DRAW.doc(145, 560, 56, 70, nt - 0.3, { w: 4, lines: 2 });
+WB.text('what to do', 240, 566, nt, { size: 48 });
+// the example rule on a chart
+const p9 = A('P');
+WB.line(860, 200, 860, 640, p9 - 0.3, 0.3, { w: 6 }); WB.line(860, 640, 1820, 640, p9, 0.4, { w: 6 });
+WB.text('p95', 760, 200, p9 + 0.1, { size: 48 });
+const X = (k) => 880 + k * 40;
+const V = [520, 500, 530, 510, 330, 515, 505, 525, 500, 510, 520, 505, 495, 520, 330, 320, 340, 325, 335, 320, 330, 340, 330, 500];
+WB.poly(V.map((v, k) => [X(k), v]), p9 + 0.3, 2.0, { w: 5, color: mu, amp: 0.4 });
+const ab = A('above');
+S.dashLine(860, 400, 1800, 400, ab - 0.1, 0.6, { w: 5, color: 'var(--ink)' });
+WB.text('8 s', 790, 374, A('eight') - 0.1, { size: 46 });
+const tn = A('ten');
+WB.path(WB.roughD([[X(14), 290], [X(14), 270], [X(22), 270], [X(22), 290]], 0.6), tn - 0.2, 0.5, { w: 5 });
+WB.text('10 min', (X(14) + X(22)) / 2, 206, tn, { align: 'center', size: 46 });
+WB.fill(X(14), 300, X(22) - X(14), 340, tn + 0.3, 0.5, 'var(--tint)', { opacity: 0.25 });
+S.bell(X(18), 560, 0.7, A('minutes.') + 0.1, { w: 6, color: 'var(--accent)', ring: true });
+// one bad minute: no page
+const bm = A('bad');
+WB.circle(X(4), 345, 46, bm - 0.2, 0.4, { w: 5 });
+WB.text('one minute', X(4), 210, bm + 0.1, { align: 'center', size: 40, color: mu });
+const wk = A('wake');
+DRAW.person(1060, 860, A('So') - 0.2, { s: 0.8, w: 6 });
+S.zzz(1110, 760, wk - 0.1);
+const MK = WB.group();
+MARK.hl(110, 190, 580, 110, A('alert') + 0.2, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(110, 340, 580, 100, A('owner,') + 0.2, { hold: 0.3, opacity: 0.45, parent: MK });
+MARK.hl(110, 450, 580, 100, A('duration,'), { hold: 0.3, opacity: 0.45, parent: MK });
+MARK.hl(850, 190, 980, 460, A('P') + 0.6, { hold: 0.3, opacity: 0.12, parent: MK });
+MARK.hl(760, 360, 1060, 80, A('seconds,'), { hold: 0.3, opacity: 0.45, parent: MK });
+MARK.hl(1430, 190, 380, 100, A('minutes.') + 0.4, { hold: 0.3, opacity: 0.45, parent: MK });
+MARK.hl(980, 290, 160, 120, A('minute') + 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(980, 640, 260, 240, A('anyone.') + 0.1, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(90, 340, 620, 300, nt + 0.6, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

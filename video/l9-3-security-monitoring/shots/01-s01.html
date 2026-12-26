@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s01: a library, a reading room for rare books, a guard who checks cards; the lock.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = 'var(--muted)';
+// the library: a facade with a roof and columns
+const pl = A('Picture');
+WB.line(70, 760, 1800, 760, pl - 0.3, 0.8, { w: 5, color: mu });
+WB.poly([[100, 380], [370, 250], [640, 380]], pl - 0.2, 0.6, { w: 7, closed: true });
+WB.line(110, 402, 630, 402, A('library') - 0.3, 0.3, { w: 7 });
+[160, 280, 460, 580].forEach((x, k) => WB.line(x, 410, x, 744, A('library') - 0.1 + k * 0.12, 0.25, { w: 7 }));
+WB.text('library', 370, 316, A('library'), { align: 'center', size: 40 });
+// the reading room: a wall with a window of shelved books
+const rr = A('reading');
+WB.rect(1000, 240, 760, 520, rr - 0.2, 0.7, { w: 7 });
+WB.text('reading room', 1380, 258, rr + 0.2, { align: 'center', size: 44, color: mu });
+const rb = A('rare');
+WB.rect(1060, 362, 220, 64, rb - 0.2, 0.4, { w: 5 });
+WB.text('rare books', 1170, 368, rb, { align: 'center', size: 40 });
+const bk = A('books.');
+WB.rect(1360, 360, 340, 300, bk - 0.3, 0.5, { w: 6 });
+WB.line(1360, 510, 1700, 510, bk, 0.3, { w: 5 });
+[[1390, 400], [1420, 420], [1452, 395], [1490, 430], [1530, 405], [1566, 415], [1604, 398], [1640, 425]].forEach(([x, y], k) =>
+  WB.line(x, y, x, 505, bk + 0.2 + k * 0.05, 0.12, { w: 6 }));
+[[1390, 560], [1430, 545], [1470, 570], [1520, 550], [1570, 560], [1620, 548]].forEach(([x, y], k) =>
+  WB.line(x, y, x, 655, bk + 0.5 + k * 0.05, 0.12, { w: 6 }));
+WB.fill(1364, 364, 332, 292, bk + 0.6, 0.6, 'var(--tint)', { opacity: 0.2 });
+// the guard at the door, who checks cards
+const gd = A('guard');
+DRAW.person(800, 760, gd - 0.2, { s: 1 });
+WB.poly([[770, 590], [776, 568], [824, 568], [830, 590], [842, 592]], gd + 0.4, 0.3, { w: 6, amp: 0.4 });   // cap
+const dr = A('door');
+SC.door(1080, 450, 180, 310, dr - 0.2);
+WB.fill(1084, 454, 172, 302, dr + 0.2, 0.5, 'var(--tint)', { opacity: 0.18 });
+const ck = A('checks');
+SC.card(842, 466, 130, 80, ck - 0.1, { w: 5 });
+WB.line(836, 676, 860, 548, ck + 0.2, 0.15, { w: 6 });
+DRAW.tick(888, 424, A('cards.') + 0.2, { w: 7 });
+// that's the lock
+const lk = A('lock.');
+SC.lock(1150, 580, 1.5, lk - 0.4, { w: 7, color: 'var(--accent)' });
+WB.text('the lock', 1170, 790, lk - 0.1, { align: 'center', size: 48, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(740, 400, 300, 380, A('cards.') + 0.4, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1050, 356, 240, 470, lk + 0.7, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

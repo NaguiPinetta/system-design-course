@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s06 (continues s05): the person and the door fade back; the work behind the door is the open
+// question: how to divide it (trial dividing lines in the application layer).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T;
+const B = SC.frontBoard({ person: -2, door: -2, cdn: -2, proxy: -2, lb: -2, app: -2 }, F);
+const W = SC.frontBoard({ person: 99, door: 99, app: -2, code: -2, access: -2, chunks: -2, model: -2 }, F, { workSeed: 613 });
+W.app.g.style.display = 'none'; W.app.els.forEach((e) => (e.style.display = 'none'));
+const X = SC.frontExtras({ split: -2, copies: -2, cog: -2, calm: -2 }, F);
+const bq = A('bigger'), dv = A('divide');
+[B.person, B.door, X.copies, X.calm].forEach((G) => G.then(0.3, 0.25, 0.8));
+X.split.then(0.3, 0, 0.6);
+W.work.then(bq - 0.2, 0.15, 0.7);
+// the question
+const Q = WB.text('?', 1290, 330, A('question') - 0.2, { align: 'center', size: 200, dur: 0.3 });
+// trial ways to divide the work
+const D = F.group();
+SC.dashLine(1120, 300, 1120, 790, dv - 0.2, 0.5, D.o({ w: 6, color: 'var(--accent)' }));
+SC.dashLine(1460, 300, 1460, 790, dv + 0.3, 0.5, D.o({ w: 6, color: 'var(--accent)' }));
+SC.dashLine(820, 560, 1760, 560, A('work') - 0.1, 0.6, D.o({ w: 6, color: 'var(--accent)' }));
+MARK.hl(806, 196, 968, 608, A('behind') - 0.1, { hold: 1.0, opacity: 0.14 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  Q.style.opacity = 1 - 0.75 * prog(t, dv + 0.2, 0.6);
+}});
+</script></body></html>

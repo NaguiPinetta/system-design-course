@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the queue board. Producer (left) puts a ticket (a message: "document 42 changed") into the queue
+// (same place as the rail); the consumer (right, a server) takes them out one at a time. The queue keeps them
+// on disk, so they survive a restart.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(104);
+const T = NARR.words('s04').duration, mu = SC.mu, Q = SC.Q, B = SC.B, ac = 'var(--accent)';
+SC.queueBox(0.2, {});
+WB.text('queue', 960, 575, A('queue.') - 0.2, { align: 'center', size: 44 });
+const pr = A('producer,');
+SC.producer(pr - 0.4);
+WB.arrow(B.px + B.pw + 8, 465, Q.x - 14, 465, A('puts') - 0.2, 0.35, { w: 5, head: 18 });
+// the message
+const ms = A('message.');
+WB.text('message', 1440, 236, ms - 0.1, { align: 'center', size: 48, cls: 'accent' });
+WB.arrow(1400, 300, 1300, 392, ms + 0.3, 0.35, { w: 5, head: 18, color: mu });
+const dc = A('document');
+WB.rect(360, 96, 640, 110, dc - 0.4, 0.5, { w: 6 });
+WB.text('document 42 changed', 680, 118, dc - 0.1, { align: 'center', size: 50, cps: 16 });
+SC.dashLine(1000, 170, 1215, 405, dc + 0.4, 0.5, { w: 4, color: mu });
+// the consumer
+const cs = A('consumer,');
+const CX = 1560, CY = 400;
+SC.srv(CX, CY, 'consumer', cs - 0.4, { sw: 230, sh: 130, w: 7 });
+WB.arrow(Q.x + Q.w + 14, 465, CX - 14, 465, cs + 0.2, 0.35, { w: 5, head: 18 });
+const wk = A('work.');
+DRAW.tick(1655, 330, wk - 0.1, { w: 7 });
+// on disk, survives a restart
+const dk = A('disk,');
+SC.dashArrow(780, 572, 780, 680, dk - 0.4, 0.3, { w: 4, color: mu });
+DRAW.db(780, 700, 170, 80, dk - 0.2, { w: 6 });
+WB.text('disk', 900, 730, dk + 0.3, { size: 44 });
+const rs = A('restart.');
+SC.again(1080, 760, 44, rs - 0.3, { w: 6 });
+DRAW.tick(680, 300, rs + 1.1, { w: 7, color: ac });
+// tickets
+const TK = WB.group();
+const msgs = [{ arr: A('puts'), leave: A('takes') + 0.2 }, { arr: A('Another') - 1.0, leave: A('one', 31) }, { arr: A('Another') - 0.3, leave: A('time,') + 0.4 },
+  { arr: A('Another') + 0.4, leave: Infinity }, { arr: A('safe') - 1.5, leave: Infinity }, { arr: A('safe') - 0.6, leave: Infinity }];
+const tk = msgs.map(() => SC.ticket(TK));
+const qs = SC.qsim(msgs, { entry: B.px + B.pw + 50, dIn: 0.9 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(Q.x - 10, Q.y - 10, Q.w + 20, Q.h + 20, A('safe') - 0.1, { hold: 1.2, parent: MK });
+MARK.hl(B.px - 10, B.py - 10, B.pw + 20, B.ph + 20, A('part,') - 0.1, { hold: 0.6, parent: MK });
+MARK.hl(CX - 10, CY - 10, 250, 150, A('Another') - 0.1, { hold: 0.6, parent: MK });
+// hold fixes: two short tints on "that note is called a message", two on "document forty-two changed"
+MARK.hl(Q.x - 10, Q.y - 10, Q.w + 20, Q.h + 20, A('note', 12) - 0.1, { hold: 0.3, opacity: 0.35, parent: MK });
+MARK.hl(1300, 200, 300, 210, A('message.'), { hold: 0.4, parent: MK });
+MARK.hl(350, 86, 660, 130, A('forty-two') - 0.1, { hold: 0.3, parent: MK });
+MARK.hl(Q.x - 10, Q.y - 10, Q.w + 20, Q.h + 20, A('changed.'), { hold: 0.3, opacity: 0.35, parent: MK });
+const dst = [CX + 115, CY + 65];
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // a restart: the queue blinks, the tickets are still there
+  const blink = prog(t, rs, 0.4) - prog(t, rs + 0.7, 0.5);
+  tk.forEach((g, i) => {
+    const m = msgs[i], q = qs(i, t);
+    if (t < m.arr) return SC.place(g, 0, 0, 0);
+    if (!q.out) return SC.place(g, q.x, q.y, Math.min(1, (t - m.arr) * 4) * (1 - 0.7 * blink));
+    const p = prog(t, m.leave, 0.7, 'inOutCubic'), p2 = prog(t, m.leave + 0.9, 0.4);
+    SC.place(g, q.x + (dst[0] - q.x) * p, q.y + (dst[1] - q.y) * p, 1 - p2, 1 - 0.3 * p);
+  });
+}});
+</script></body></html>

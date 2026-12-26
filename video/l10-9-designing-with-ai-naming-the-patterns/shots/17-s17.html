@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: the trick. The assistant argues both sides (two bubbles, "for" and "against"). A seesaw: the
+// suggestion on the left; the best case against it and the simplest alternative land on the right and tip it;
+// then it swings back, the suggestion survives (tick) and two people talk it over: worth discussing.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = L.mu, NS = 'http://www.w3.org/2000/svg';
+DRAW.title('a trick', 0.2, { size: 60, y: 40, cps: 14 });
+const as = A('assistant') - 0.3;
+S9.bot(960, 260, 1.3, as, { w: 6 });
+const ar = A('argue') - 0.3;
+S9.bubble(470, 170, 300, 110, ar, { w: 5, right: true }); WB.text('for', 620, 196, ar + 0.3, { align: 'center', size: 46 });
+S9.bubble(1150, 170, 300, 110, A('other') - 0.3, { w: 5 }); WB.text('against', 1300, 196, A('other'), { align: 'center', size: 46 });
+// the seesaw: everything on the beam lives in one SVG group that tilts about the pivot
+const PX = 960, PY = 640, BG = WB.group();
+WB.poly([[PX - 50, 750], [PX, PY + 6], [PX + 50, 750]], A('each') - 0.6, 0.35, { w: 6, closed: true });
+WB.line(PX - 420, PY, PX + 420, PY, A('each') - 0.4, 0.4, { w: 8, parent: BG });
+const stxt = (s, x, y, size, t0) => { const e = document.createElementNS(NS, 'text'); Object.entries({ x, y, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 700, fill: 'var(--ink)' }).forEach(([k, v]) => e.setAttribute(k, v));
+  e.style.fontFamily = 'var(--hand)'; e.textContent = s; e.style.opacity = 0; BG.appendChild(e); return [e, t0]; };
+const sg = A('suggestion,') - 0.3, TX = [];
+WB.rect(PX - 400, PY - 110, 300, 104, sg, 0.4, { w: 6, parent: BG }); TX.push(stxt('suggestion', PX - 250, PY - 44, 44, sg + 0.3));
+const bc = A('best') - 0.3;
+WB.rect(PX + 110, PY - 90, 280, 84, bc, 0.35, { w: 6, parent: BG }); TX.push(stxt('case against', PX + 250, PY - 34, 40, bc + 0.3));
+const si = A('simplest') - 0.3;
+WB.rect(PX + 150, PY - 180, 200, 84, si, 0.35, { w: 6, parent: BG }); TX.push(stxt('simpler', PX + 250, PY - 124, 40, si + 0.3));
+// survives: tick and two people talking
+const sv = A('survives') - 0.2;
+DRAW.tick(PX - 280, PY - 190, sv + 0.4, { w: 9, parent: BG });
+const wd = A('worth') - 0.4;
+DRAW.person(1580, 820, wd, { s: 0.9, w: 6 }); DRAW.person(1790, 820, wd + 0.2, { s: 0.9, w: 6 });
+S9.bubble(1600, 480, 160, 80, wd + 0.5, { w: 4 });
+[0, 1, 2].forEach((k) => WB.circle(1640 + k * 40, 520, 5, wd + 0.7 + k * 0.1, 0.1, { w: 6 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(460, 160, 1000, 140, A('side.') - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(1540, 460, 320, 380, T - 1.9, { hold: 0.6, opacity: 0.45, parent: MK });
+const tip1 = bc + 0.3, tip2 = si + 0.3, back = sv;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  TX.forEach(([e, t0]) => (e.style.opacity = prog(t, t0, 0.3)));
+  const a = -6 * prog(t, sg + 0.4, 0.6, 'outBack') + 8 * prog(t, tip1, 0.7, 'outBack') + 4 * prog(t, tip2, 0.6, 'outBack') - 14 * prog(t, back, 1.0, 'inOutCubic');
+  BG.setAttribute('transform', `rotate(${a.toFixed(2)} ${PX} ${PY})`);
+}});
+</script></body></html>

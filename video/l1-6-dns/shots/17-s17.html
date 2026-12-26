@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s17: the module's lessons are done (ticked cards); next, a short capsule: an AI assistant maps who calls whom.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f); const N = (p, k) => S.nth('s17', p, k);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = S.mu;
+// the lessons of this module
+const tl = A('lessons');
+const L = ['clients', 'APIs', 'HTTP', 'TCP · UDP', 'API styles', 'DNS'];
+L.forEach((str, k) => { const x = 135 + k * 280, t0 = A('end') - 0.4 + k * 0.18;
+  WB.rect(x, 130, 250, 150, t0, 0.4, { w: 6 });
+  WB.text(str, x + 125, 176, t0 + 0.2, { align: 'center', size: 40, dur: 0.3 });
+  DRAW.tick(x + 105, 320, tl + 0.2 + k * 0.2, { w: 7 }); });
+WB.fill(1539, 134, 242, 142, A('module.') - 0.3, 0.5, 'var(--tint)', { opacity: 0.3 });
+// next: a short capsule
+const tn = A('Next,');
+WB.text('next', 330, 470, tn - 0.1, { align: 'center', size: 48, color: mu });
+WB.path('M230 560 L430 560 A80 80 0 0 1 430 720 L230 720 A80 80 0 0 1 230 560 Z', A('capsule:') - 0.5, 0.7, { w: 7 });
+WB.line(330, 562, 330, 718, A('capsule:') + 0.1, 0.25, { w: 6 });
+WB.fill(156, 564, 172, 152, A('short') - 0.1, 0.5, 'var(--tint)', { opacity: 0.35, rx: 76 });
+WB.text('capsule', 330, 740, A('capsule:'), { align: 'center', size: 44 });
+// an AI assistant
+const ta = A('AI');
+WB.rect(700, 540, 220, 170, ta - 0.3, 0.5, { w: 7 });
+WB.circle(765, 610, 16, ta + 0.1, 0.2, { w: 6 }); WB.circle(855, 610, 16, ta + 0.2, 0.2, { w: 6 });
+WB.line(770, 668, 850, 668, ta + 0.3, 0.2, { w: 6 });
+WB.line(810, 540, 810, 500, ta + 0.3, 0.15, { w: 6 }); WB.circle(810, 488, 12, ta + 0.4, 0.15, { w: 6 });
+WB.text('assistant', 810, 730, A('assistant') - 0.1, { align: 'center', size: 44 });
+// maps who calls whom in our pipeline
+const tm = A('map');
+S.sideBubble(1060, 420, 760, 330, tm - 0.4, { w: 6, left: true });
+const BX = [[1110, 470], [1400, 470], [1610, 610], [1250, 630]];
+BX.forEach(([x, y], k) => WB.rect(x, y, 170, 80, tm + k * 0.2, 0.3, { w: 5 }));
+const tw = A('who');
+WB.arrow(1285, 510, 1394, 510, tw - 0.1, 0.25, { w: 5, head: 16 });
+WB.arrow(1520, 556, 1620, 604, tw + 0.1, 0.25, { w: 5, head: 16 });
+WB.arrow(1400, 530, 1340, 624, A('whom') - 0.1, 0.25, { w: 5, head: 16 });
+WB.text('who calls whom', 1440, 780, A('whom') + 0.1, { align: 'center', size: 48, cls: 'accent' });
+// calls travelling along the map once it is drawn
+const tpl = A('pipeline.'), c1 = S.dot([[1285, 510], [1394, 510], [1470, 530], [1620, 604]], { r: 13 }), c2 = S.dot([[1400, 530], [1340, 624]], { r: 13 });
+MG.scene({ duration: T, render(t) { WB.render(t); c1(t, tpl, 1.2); c2(t, tpl + 1.0, 0.8); }});
+</script></body></html>

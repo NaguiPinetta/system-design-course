@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: DNS as a traffic tool, three panels: several addresses, nearest copy, switch when a site is down.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f); const N = (p, k) => S.nth('s11', p, k);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = S.mu, F = S.fader();
+const t1 = A('One'), t2 = A('different', N('different', 1)), t3 = A('switch');
+// a signpost: DNS decides where a name points
+const SIGN = F.group(t1 - 0.8, 0, 0.6);
+const tp = A('points,');
+WB.line(960, 300, 960, 800, A('decides', N('decides', 1)) - 0.2, 0.5, SIGN.o({ w: 8 }));
+WB.poly([[972, 360], [1300, 360], [1350, 410], [1300, 460], [972, 460]], A('where') - 0.1, 0.6, SIGN.o({ closed: true, w: 6, amp: 1 }));
+WB.poly([[948, 520], [620, 520], [570, 570], [620, 620], [948, 620]], tp - 0.2, 0.6, SIGN.o({ closed: true, w: 6, amp: 1 }));
+SIGN.k(WB.text('name', 1150, 382, A('name', N('name', 1)) - 0.1, { align: 'center', size: 44 }));
+SIGN.k(WB.text(S.ADDR, 770, 542, tp + 0.2, { align: 'center', size: 44 }));
+DRAW.title('a traffic tool', A('traffic') - 0.2, { y: 50, size: 64 });
+// panel 1: one name, several addresses, clients spread across servers
+const P1 = F.group(t2 - 0.4, 0.35, 0.6);
+P1.k(S.chip(350, 250, 'search', t1 - 0.1, { center: true, size: 44, parent: P1.g }).el);
+const SX = [150, 350, 550], ta = A('several');
+SX.forEach((x, k) => { WB.arrow(350, 290, x, 400, ta - 0.1 + k * 0.15, 0.3, P1.o({ w: 5, head: 16 }));
+  DRAW.server(x - 70, 410, 140, 84, ta + 0.2 + k * 0.15, { w: 5, parent: P1.g }); });
+const tc = A('clients', N('clients', 1));
+SX.forEach((x, k) => { DRAW.person(x, 760, tc - 0.2 + k * 0.15, { s: 0.6, w: 5, parent: P1.g });
+  WB.arrow(x, 640, x, 504, A('across') - 0.1 + k * 0.12, 0.25, P1.o({ w: 4, head: 14 })); });
+P1.k(WB.text('crude load balancing', 350, 780, A('crude') - 0.1, { align: 'center', size: 38, color: mu }));
+// panel 2: different answers in different places, the nearest copy
+const P2 = F.group(t3 - 0.4, 0.35, 0.6);
+P2.k(S.chip(960, 250, 'search', t2 - 0.3, { center: true, size: 44, parent: P2.g }).el);
+S.globe(960, 560, 92, A('places,') - 0.4, { w: 5, parent: P2.g });
+const CX = [760, 1160];
+CX.forEach((x, k) => { WB.arrow(960, 290, x, 398, A('answers') - 0.1 + k * 0.2, 0.3, P2.o({ w: 5, head: 16 }));
+  DRAW.server(x - 70, 410, 140, 84, A('copy') - 0.3 + k * 0.2, { w: 5, parent: P2.g });
+  DRAW.person(x, 760, A('people') - 0.2 + k * 0.2, { s: 0.6, w: 5, parent: P2.g });
+  WB.arrow(x, 640, x, 504, A('nearest') - 0.1 + k * 0.12, 0.25, P2.o({ w: 4, head: 14 })); });
+P2.k(WB.text('nearest copy', 960, 690, A('nearest') + 0.2, { align: 'center', size: 38, color: mu }));
+P2.k(S.chip(885, 812, 'content delivery', A('Content') - 0.1, { center: true, size: 36, parent: P2.g }).el);
+P2.k(S.chip(1165, 812, 'Module 4', A('Module') - 0.1, { center: true, size: 36, parent: P2.g }).el);
+// requests flowing: spread across panel 1's servers, then to the nearest copy in panel 2
+const D1 = SX.map((x) => S.dot([[x, 640], [x, 510]], { r: 12, parent: P1.g }));
+const D2 = CX.map((x) => S.dot([[x, 640], [x, 510]], { r: 12, parent: P2.g }));
+const tlb = A('load'), trl = A('rely');
+// panel 3: switch the answer when a site goes down; the time to live decides how fast clients notice
+const P3 = F.group(Infinity);
+P3.k(S.chip(1570, 250, 'search', t3 - 0.3, { center: true, size: 44, parent: P3.g }).el);
+const XA = 1400, XB = 1740;
+DRAW.server(XA - 70, 410, 140, 84, t3 - 0.1, { w: 5, parent: P3.g });
+DRAW.server(XB - 70, 410, 140, 84, t3 + 0.2, { w: 5, parent: P3.g });
+const OLD = WB.group(), NEW = WB.group();
+WB.arrow(1570, 290, XA, 398, t3 + 0.1, 0.3, { w: 5, head: 16, parent: OLD });
+const td = A('down.');
+DRAW.cross(XA, 452, 44, td - 0.2, { w: 9, color: 'var(--accent)' });
+WB.arrow(1570, 290, XB, 398, td + 0.4, 0.3, { w: 5, head: 16, parent: NEW });
+DRAW.person(1570, 760, A('site') - 0.2, { s: 0.6, w: 5, parent: P3.g });
+const CO = WB.group(), CN = WB.group();
+WB.arrow(1540, 640, XA + 20, 504, A('site') + 0.3, 0.3, { w: 4, head: 14, parent: CO });
+const tn = A('notice.');
+WB.arrow(1600, 640, XB - 20, 504, tn - 0.2, 0.3, { w: 4, head: 14, parent: CN });
+const sand = S.hourglass(1780, 700, 46, A('time') - 0.3, { w: 5 });
+WB.text('time to live', 1700, 790, A('live') - 0.1, { align: 'center', size: 38, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(80, 400, 540, 110, A('spread'));   // the servers clients are spread across
+H_(700, 770, 560, 90, A('rely'));   // content delivery networks
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  D1.forEach((d, k) => { if (t < tlb + 1.2) d(t, tlb - 0.2 + k * 0.3, 0.7); else d(t, tlb + 1.2 + k * 0.25, 0.7); });
+  D2.forEach((d, k) => { if (t < trl + 1.3) d(t, trl - 0.2 + k * 0.3, 0.7); else d(t, trl + 1.3 + k * 0.3, 0.7); });
+  OLD.style.opacity = 1 - 0.8 * prog(t, td + 0.3, 0.4);
+  CO.style.opacity = 1 - 0.8 * prog(t, tn, 0.4);
+  sand(t, prog(t, A('time'), tn - A('time') + 0.2, 'linear'));
+}});
+</script></body></html>

@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: scheduled runs can overlap. On a timeline of nights, the nightly scan usually takes forty minutes;
+// one night it takes twenty-six hours, and the next run starts while it is still going. Two scans queue the same
+// changes twice and fight over the same limits (gauge). Guards: skip a run if the last is still going (padlock),
+// and make the work safe to do twice (two copies -> one result). Ideally both.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, SC.from('s16', f));
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu, F = SC.fader(), NS = 'http://www.w3.org/2000/svg';
+MARK.T = T; const MK = WB.group();
+// the timeline of nights
+const AY = 470, NX = [300, 1000, 1700];
+WB.arrow(140, AY, 1820, AY, 0.2, 0.7, { w: 5, head: 22, color: mu });
+NX.forEach((x, k) => { WB.line(x, AY - 16, x, AY + 16, 0.4 + k * 0.15, 0.15, { w: 6 }); SC.moon(x, AY + 60, 26, 0.5 + k * 0.15, { w: 5 }); });
+DRAW.title('overlapping runs', A('overlap.') - 0.4, { y: 60, size: 60, cps: 30 });
+// growing run bars (plain SVG so they can stretch)
+function runRect(y) { const g = WB.group(), r = document.createElementNS(NS, 'rect');
+  Object.entries({ y, height: 50, rx: 5, fill: 'var(--tint)', 'fill-opacity': 0.4, stroke: 'var(--ink)', 'stroke-width': 5 }).forEach(([k, v]) => r.setAttribute(k, v));
+  r.style.opacity = 0; g.appendChild(r); return r; }
+const r1 = runRect(330), r2 = runRect(395);
+const ns = A('nightly'), fo = A('forty'), on = A('One', 0), tw6 = A('twenty-six'), nx = A('next'), sg = A('still', 0);
+const L40 = F.group(on, 0, 0.4);
+L40.text('40 min', 330, 250, fo - 0.1, { align: 'center', size: 44 });
+WB.text('26 hours', 700, 250, tw6 - 0.1, { align: 'center', size: 50, cls: 'accent' });
+const r2w = (t) => 120 * prog(t, nx + 0.4, 1.2, 'inOutCubic') + 40 * prog(t, sg, 3, 'linear');
+// two scans queue the same changes twice; fight over the same limits
+const LO = F.group(A('usual') - 0.4, 0, 0.6);
+const qt = A('queue');
+const slots = SC.queue(560, 640, 540, 100, 6, qt - 0.4, LO.o({ w: 6 }));
+const d1 = SC.token(LO.g, 1.3, 'var(--ink)', true), d2 = SC.token(LO.g, 1.3, 'var(--ink)', true);
+LO.text('twice', 830, 756, A('twice,', 0) - 0.1, { align: 'center', size: 48, cls: 'accent' });
+const fi = A('fight');
+const needle = SC.gauge ? null : DRAW.gauge(1480, 800, 110, fi - 0.4, { parent: LO.g, w: 6 });
+LO.text('limits', 1480, 812, A('limits.') - 0.2, { align: 'center', size: 42 });
+// the guards
+const gu = A('guards:');
+WB.text('the usual guards', 960, 590, gu - 0.2, { align: 'center', size: 50 });
+const sk = A('skip');
+SC.cross(NX[1] + 70, 420, 34, sk + 0.3, { w: 8 });
+SC.padlock(420, 720, 1.1, sk - 0.2, { w: 6 });
+WB.text('skip if still going', 420, 790, sk + 0.2, { align: 'center', size: 42 });
+const sf = A('safe');
+DRAW.doc(1250, 650, 70, 90, A('make') - 0.2, { w: 5, lines: 2 });
+DRAW.doc(1290, 670, 70, 90, A('make') + 0.1, { w: 5, lines: 2 });
+WB.arrow(1390, 715, 1480, 715, sf - 0.2, 0.25, { w: 5, head: 16 });
+DRAW.doc(1510, 670, 70, 90, sf + 0.1, { w: 5, lines: 2 });
+WB.text('safe to do twice', 1420, 790, A('twice', 60) - 0.1, { align: 'center', size: 42 });
+const bo = A('both.');
+SC.tick(600, 700, A('Ideally') - 0.1, { w: 8 });
+SC.tick(1640, 680, bo, { w: 8 });
+MARK.hl(990, 310, 220, 150, sg - 0.2, { hold: 1.0, parent: MK });
+MARK.hl(260, 620, 1460, 240, bo + 0.3, { hold: 1.2, parent: MK });
+// hold fixes (real voice)
+MARK.hl(990, 380, 240, 100, A('last', 50) - 0.1, { hold: 0.6, parent: MK });
+MARK.hl(320, 640, 220, 200, A('going.', 55) - 0.1, { hold: 0.6, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // run 1: forty minutes, then (one night) twenty-six hours
+  const w1 = 60 * prog(t, ns, 0.5) + 750 * prog(t, on + 0.3, 2.0, 'inOutCubic');
+  r1.setAttribute('x', NX[0]); r1.setAttribute('width', Math.max(1, w1)); r1.style.opacity = t > ns ? 1 : 0;
+  r2.setAttribute('x', NX[1]); r2.setAttribute('width', Math.max(1, r2w(t))); r2.style.opacity = t > nx + 0.4 ? 1 : 0;
+  // the same change queued twice, once by each scan
+  SC.travel(d1, t, qt, qt + 0.9, [NX[0] + 400, 355], slots[2]);
+  SC.travel(d2, t, qt + 0.5, qt + 1.4, [NX[1] + 60, 420], slots[3]);
+  if (needle) needle.setAttribute('transform', `rotate(${(140 * prog(t, fi, 1.2, 'outBack')).toFixed(1)} 1480 800)`);
+}});
+</script></body></html>

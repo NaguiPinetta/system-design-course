@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l02.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: "how well" drives the design (0.5 s vs 1 min); write down what's out of scope.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = 'var(--muted)';
+const S = L2.strip(-2); L2.hl(S[0], -2); L2.tickBox(S[0], A('to.') + 0.2);
+// phase A: same features, different designs
+const PA = L2.layer(), o = PA.o;
+PA.text('how well', 960, 200, A('Those') - 0.1, { align: 'center', size: 56 });
+WB.line(850, 272, 1070, 268, A('well”') + 0.2, 0.5, o({ w: 7, color: 'var(--accent)' }));
+// "how well" drives most of the design
+PA.keep(DRAW.arrow(1090, 232, 1270, 232, A('drive') - 0.1, { parent: PA.g, label: 'drives', size: 36 }));
+PA.text('most of the design', 1290, 200, A('most') - 0.1, { size: 56, cps: 22 });
+WB.fill(1270, 196, 490, 84, A('design.') - 0.2, 0.5, 'var(--tint)', { opacity: 0.5, parent: PA.g });
+WB.circle(1525, 236, 248, A('design.'), 0.5, o({ ry: 60, w: 6 }));
+const card = (x, t0) => { WB.rect(x, 330, 360, 150, t0, 0.5, o({ w: 5 }));
+  [0, 1, 2].forEach((k) => { DRAW.tick(x + 30, 360 + k * 40, t0 + 0.4 + k * 0.12, { parent: PA.g, w: 5 });
+    WB.line(x + 90, 372 + k * 40, x + 300 - k * 50, 372 + k * 40, t0 + 0.45 + k * 0.12, 0.2, o({ w: 4, color: mu })); }); };
+card(260, A('Two') - 0.1); card(1300, A('systems') + 0.1);
+PA.text('=', 960, 350, A('same') - 0.1, { align: 'center', size: 96, dur: 0.2 });
+PA.text('same features', 960, 480, A('features') - 0.1, { align: 'center', size: 40, color: mu });
+// different designs: many parts vs one
+const dd = A('different');
+const B = [[180, 600], [330, 560], [330, 700], [480, 630], [630, 560], [630, 720]];
+B.forEach(([x, y], k) => WB.rect(x, y, 110, 70, dd + k * 0.12, 0.3, o({ w: 5 })));
+[[290, 635, 330, 595], [290, 635, 330, 735], [440, 595, 480, 665], [440, 735, 480, 665], [590, 665, 630, 595], [590, 665, 630, 755]]
+  .forEach(([a, b, c, d], k) => WB.line(a, b, c, d, dd + 0.8 + k * 0.08, 0.15, o({ w: 4 })));
+DRAW.box(1380, 600, 200, 110, '', A('designs,') + 0.1, { parent: PA.g });
+WB.arrow(440, 490, 440, 545, dd - 0.2, 0.25, o({ w: 5, head: 16 })); WB.arrow(1480, 490, 1480, 585, A('designs,') - 0.1, 0.25, o({ w: 5, head: 16 }));
+// one must be fast, the other can be slow: tint each side as it is named
+WB.fill(150, 310, 760, 520, A('one') - 0.2, 0.6, 'var(--tint)', { opacity: 0.18, parent: PA.g });
+WB.fill(1250, 310, 560, 520, A('other') - 0.2, 0.6, 'var(--tint)', { opacity: 0.18, parent: PA.g });
+// half a second vs a minute
+DRAW.clock(860, 670, 50, A('half') - 0.3, { parent: PA.g });
+PA.text('half a second', 885, 745, A('second') - 0.2, { align: 'center', size: 40 });
+DRAW.clock(1700, 650, 50, A('take') - 0.3, { parent: PA.g });
+PA.text('a minute', 1700, 715, A('minute.') - 0.2, { align: 'center', size: 44 });
+// phase B: out of scope
+const PB = L2.layer(), q = PB.o, os = A('out of scope');
+DRAW.doc(140, 230, 640, 440, os - 0.4, { parent: PB.g, lines: 0 });
+PB.text('out of scope', 430, 260, os, { align: 'center', size: 56 });
+WB.line(250, 336, 610, 332, A('scope') + 0.3, 0.4, q({ w: 5, color: mu }));
+const l1 = A('“English'), l2 = A('“No');
+WB.fill(200, 384, 560, 76, A('only,') - 0.1, 0.5, 'var(--tint)', { opacity: 0.5, parent: PB.g });
+WB.fill(200, 484, 560, 76, A('payroll') - 0.1, 0.5, 'var(--tint)', { opacity: 0.5, parent: PB.g });
+DRAW.cross(230, 420, 18, l1 - 0.3, { parent: PB.g, w: 6 }); PB.text('English only, for now', 270, 390, l1, { size: 44, cps: 26 });
+DRAW.cross(230, 520, 18, l2 - 0.3, { parent: PB.g, w: 6 }); PB.text('no payroll data', 270, 490, l2, { size: 44, cps: 26 });
+// a tree of work: branches cut
+const ea = A('Each') - 0.2, RX = 1300;
+WB.line(RX, 840, RX, 620, ea, 0.4, q({ w: 8 }));
+const LV = [[1020, 430], [1160, 360], [1300, 330], [1440, 360], [1580, 430]], BR = LV.map(() => L2.layer(PB));
+LV.forEach(([x, y], k) => { const t0 = ea + 0.3 + k * 0.15, g = BR[k];
+  WB.line(RX, 620, x, y + 35, t0, 0.3, g.o({ w: 6 })); WB.rect(x - 45, y - 30, 90, 60, t0 + 0.25, 0.3, g.o({ w: 5 })); });
+const cutA = A('removes'), cutB = A('branches');
+[[0, cutA], [4, cutB]].forEach(([k, t0]) => { const [x, y] = LV[k], mx = (RX + x) / 2, my = (620 + y + 35) / 2;
+  DRAW.cross(mx, my, 30, t0 - 0.1, { parent: PB.g, color: 'var(--accent)', w: 8 }); });
+// nobody agreed to it
+const as = A('assuming') - 0.4;
+L2.person(1760, 840, 1.0, as, { parent: PB.g });
+L2.bubble(1620, 510, 240, 100, 1745, 650, as + 0.4, { parent: PB.g, w: 5 });
+PB.text('feature?', 1740, 530, as + 0.8, { align: 'center', size: 40 });
+WB.line(1650, 562, 1830, 556, A('nobody'), 0.3, q({ w: 7 }));
+// motion mark: a light tint on the thing named, so the picture keeps moving through the pause (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(190, 374, 580, 96, A('now'), { parent: PB.g });  // "English only, for now": that out-of-scope line
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  L2.focus(S, 0, t, -2);
+  PA.set(1 - prog(t, A('And write') - 0.5, 0.6, 'inOutCubic'));
+  BR[0].set(1 - 0.75 * prog(t, cutA + 0.6, 0.6)); BR[4].set(1 - 0.75 * prog(t, cutB + 0.6, 0.6));
+  PB.set(1 - prog(t, T - 0.95, 0.5, 'inOutCubic'));
+}});
+</script></body></html>

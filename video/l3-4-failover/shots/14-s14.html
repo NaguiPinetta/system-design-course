@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: the price of active-active. (1) Servers must stay in sync while all accept work; hard when they all
+// change the same data (next lesson). (2) Survivors need room: two servers at seventy percent cannot absorb each other.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+const F = SC.fader();
+const out1 = A('And') - 0.3;
+const P1 = F.group(out1, 0);
+// a price tag
+const pr = A('price.');
+WB.poly([[800, 120], [850, 70], [1120, 70], [1120, 170], [850, 170]], pr - 0.6, 0.6, P1.o({ closed: true, amp: 1, w: 6 }));
+WB.circle(848, 120, 10, pr - 0.1, 0.2, P1.o({ w: 5 }));
+P1.text('the price', 985, 90, pr - 0.3, { align: 'center', size: 52 });
+// two servers that both accept work
+const sv = A('servers', 0);
+SC.srv(300, 360, null, sv - 0.2, { sw: 260, sh: 170, w: 7, parent: P1.g });
+SC.srv(1360, 360, null, sv + 0.1, { sw: 260, sh: 170, w: 7, parent: P1.g });
+const sy = A('sync');
+SC.dashArrow(580, 420, 1340, 420, sy - 0.4, 0.7, P1.o({ w: 5 }));
+SC.dashArrow(1340, 470, 580, 470, sy - 0.1, 0.7, P1.o({ w: 5 }));
+P1.text('stay in sync', 960, 330, sy, { align: 'center', size: 44 });
+const ac = A('accept', 0);
+WB.arrow(110, 445, 290, 445, ac - 0.3, 0.4, P1.o({ w: 6, head: 22 }));
+WB.arrow(1810, 445, 1630, 445, ac - 0.1, 0.4, P1.o({ w: 6, head: 22 }));
+P1.text('work', 180, 470, ac, { align: 'center', size: 40, color: mu });
+P1.text('work', 1740, 470, ac + 0.2, { align: 'center', size: 40, color: mu });
+// both change the same data
+const ch = A('changes'), sd = A('same');
+SC.doc(400, 200, ch - 0.2, P1.o({ fresh: true, dw: 60, dh: 76 }));
+SC.doc(1460, 200, ch + 0.1, P1.o({ dw: 60, dh: 76 }));
+WB.poly([[1470, 260], [1490, 240], [1510, 262]], sd, 0.2, P1.o({ w: 5 }));
+P1.text('same data', 960, 210, sd - 0.1, { align: 'center', size: 44, color: mu });
+SC.bolt(960, 445, 0.9, A('data,') + 0.1, P1.o({ color: 'var(--accent)' }));
+// next lesson
+const nl = A('next');
+P1.text('next lesson', 900, 640, nl - 0.1, { align: 'center', size: 44, color: mu });
+WB.arrow(1030, 668, 1130, 668, A('lesson.') - 0.1, 0.3, P1.o({ w: 5, head: 18, color: mu }));
+// (2) room for the extra load: two load bars with server icons below
+const P2 = F.group();
+const BX = [640, 1140], BW = 140, BT = 260, BH = 400, BB = BT + BH;
+const sv2 = A('survivors');
+BX.forEach((x, k) => { WB.rect(x, BT, BW, BH, sv2 - 0.3 + k * 0.2, 0.5, P2.o({ w: 6 }));
+  SC.srv(x - 10, 690, null, sv2 - 0.5 + k * 0.2, { sw: 160, sh: 90, w: 6, parent: P2.g }); });
+WB.line(560, BT, 1380, BT, A('room') - 0.3, 0.5, P2.o({ w: 4, color: mu }));
+P2.text('full', 1420, BT - 30, A('room'), { size: 42, color: mu });
+const fills = BX.map((x) => { const r = document.createElementNS(NS, 'rect'); r.setAttribute('x', x + 5); r.setAttribute('width', BW - 10);
+  r.setAttribute('fill', 'var(--tint)'); r.style.opacity = 0.45; P2.g.appendChild(r); return r; });
+const mover = document.createElementNS(NS, 'rect'); mover.setAttribute('width', BW - 10); mover.setAttribute('fill', 'var(--tint)'); mover.style.opacity = 0; P2.g.appendChild(mover);
+const over = document.createElementNS(NS, 'rect'); over.setAttribute('x', BX[0] + 5); over.setAttribute('width', BW - 10); over.setAttribute('fill', 'var(--accent)'); over.style.opacity = 0; P2.g.appendChild(over);
+// headroom bracket ("room") on the first bar
+const rm = A('room');
+WB.arrow(BX[0] - 34, BT + BH * 0.3 - 8, BX[0] - 34, BT + 8, rm + 0.3, 0.3, P2.o({ w: 5, head: 14 }));
+WB.arrow(BX[0] - 34, BT + 8, BX[0] - 34, BT + BH * 0.3 - 8, rm + 0.5, 0.3, P2.o({ w: 5, head: 14 }));
+P2.text('room', BX[0] - 60, BT + 34, rm + 0.4, { size: 44 }).style.transform = 'translateX(-100%)';
+const H70 = BH * 0.7;
+const sev = A('seventy');
+const l70 = BX.map((x, k) => P2.text('70%', x + BW / 2, BB - H70 + 20, sev - 0.1 + k * 0.25, { align: 'center', size: 48 }));
+const fa = A('cannot');
+DRAW.cross(BX[1] + 70, 735, 50, fa - 0.2, { w: 9, parent: P2.g });
+P2.text("won't fit", 380, 120, A('other.') - 0.1, { size: 48, cls: 'accent' });
+SC.dashArrow(BX[1] - 20, BB - H70 / 2, BX[0] + BW + 20, BT - 80, fa + 0.1, 0.5, P2.o({ w: 5, color: mu }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-29 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(580, 240, 780, 560, A('servers', 44), { opacity: 0.15, parent: MK });   // two servers each running at seventy percent
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const f = prog(t, sv2 + 0.3, 1.0, 'inOutCubic') * 0.7 * BH;
+  const mv = prog(t, fa + 0.2, 1.0, 'inOutCubic');
+  fills.forEach((r, k) => { const h = k === 1 ? f * (1 - (mv > 0 ? 1 : 0)) : f; r.setAttribute('y', BB - h); r.setAttribute('height', h); });
+  // the second bar's load lifts across and stacks on the first
+  const fromX = BX[1] + 5, toX = BX[0] + 5, fromY = BB - f, toY = BB - 2 * f;
+  mover.setAttribute('x', fromX + (toX - fromX) * mv); mover.setAttribute('y', fromY + (toY - fromY) * mv - Math.sin(Math.PI * mv) * 120);
+  mover.setAttribute('height', f); mover.style.opacity = mv > 0 ? 0.45 : 0;
+  // what spills over the top
+  const spill = Math.max(0, 2 * f - BH), so = prog(t, fa + 1.2, 0.3);
+  over.setAttribute('y', BT - spill); over.setAttribute('height', spill); over.style.opacity = 0.75 * so;
+  l70[1].style.translate = `${((toX - fromX) * mv).toFixed(1)}px ${((toY - fromY) * mv - Math.sin(Math.PI * mv) * 120).toFixed(1)}px`;
+}});
+</script></body></html>

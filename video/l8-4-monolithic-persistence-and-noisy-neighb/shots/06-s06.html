@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: it accumulates. No plan (a crossed-out page); a time arrow; one database is sensible (tick, simple,
+// everyone knows it); then each new kind of data slides into it and it grows and fills; a new store is not added.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, F = SC.fader();
+// nobody chooses this: a plan nobody wrote
+const P0 = F.group(A('Starting') - 0.5, 0);
+DRAW.doc(150, 120, 150, 190, 0.2, P0.o({ w: 6 }));
+DRAW.cross(225, 215, 70, A('this.') - 0.3, P0.o({ w: 9 }));
+// time runs on
+const ac = A('accumulates.');
+WB.arrow(140, 840, 1780, 840, ac - 0.3, 1.4, { w: 5, head: 22, color: mu });
+WB.text('time', 1700, 770, ac + 0.6, { align: 'center', size: 42, color: mu });
+// one database: sensible, simple, everyone knows it
+const DX = 760, DTOP = 330, DW = 260, DH = 260, BOT = DTOP + DH + 36;
+const DBG = WB.group();
+const lvl = SC.bar(DBG);
+DRAW.db(DX, DTOP, DW, DH, A('database') - 0.3, { w: 7, parent: DBG });
+DRAW.tick(985, 225, A('sensible.') - 0.1, { w: 8 });
+WB.text('simple', 380, 330, A('simple,') - 0.1, { align: 'center', size: 46 });
+[300, 380, 460].forEach((x, k) => SC.person(x, 600, A('everyone') - 0.1 + k * 0.15, { s: 0.6 }));
+WB.text('everyone knows it', 380, 620, A('knows') - 0.1, { align: 'center', size: 40, color: mu });
+// each new kind of data goes there too
+const nk = A('new', 0);
+const KINDS = ['logs', 'files', 'queue', 'cache', 'search'];
+const KG = KINDS.map((k, i) => { const G = F.group(); SC.kind(k, 1500, 110 + i * 135, A('Then') - 0.2 + i * 0.25, G.o({ w: 5 })); return G; });
+const slide0 = A('goes') - 0.3, step = 0.55;
+// a new store would be the other way: not added
+const ad = A('adding');
+const NS = F.group();
+DRAW.db(1500, 300, 190, 200, ad - 0.3, NS.o({ w: 5, color: mu }));
+NS.text('new store', 1500, 550, ad + 0.2, { align: 'center', size: 42, color: mu });
+DRAW.cross(1500, 410, 90, A('store.') - 0.1, NS.o({ w: 9, color: 'var(--accent)' }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(DX - 220, 220, 440, 440, A('store.') + 0.6, { hold: 1.0, parent: MK, opacity: 0.25 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  let g = 1;
+  KG.forEach((G, i) => { const p = prog(t, slide0 + i * step, 0.8, 'inOutQuad');
+    const x0 = 1500, y0 = 155 + i * 135;
+    G.g.setAttribute('transform', `translate(${((DX - x0) * p).toFixed(1)} ${((DTOP + 120 - y0) * p).toFixed(1)}) translate(${x0} ${y0}) scale(${(1 - 0.7 * p).toFixed(3)}) translate(${-x0} ${-y0})`);
+    G.g.style.opacity = p < 0.75 ? 1 : 1 - (p - 0.75) * 4;
+    g += 0.07 * prog(t, slide0 + i * step + 0.6, 0.4, 'outCubic'); });
+  DBG.setAttribute('transform', `translate(${DX - DX * g} ${BOT - BOT * g}) scale(${g})`);
+  // the level inside rises with each kind
+  const f = Math.min(1, (g - 1) / 0.35);
+  const hh = (DH - 30) * (0.12 + 0.88 * f) * prog(t, A('database') + 0.3, 0.5);
+  SC.setBar(lvl, DX - DW / 2 + 8, DTOP + DH - hh + 10, DW - 16, hh, 0.25 * prog(t, A('database') + 0.3, 0.5));
+}});
+</script></body></html>

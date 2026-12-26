@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s06: answer clearly. The caller's bucket is empty: the service answers 429 (too many requests) with a retry-after
+// (a clock). A good caller (a tool) waits exactly that long, then gets through; a person sees a plain message.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(1406);
+const T = NARR.words('s06').duration, mu = SC.mu, ac = SC.ac;
+// caller, service, the empty bucket
+DRAW.laptop(150, 210, 220, 140, 0.25, { w: 6 });
+SC.sbox(1440, 200, 320, 190, 'service', 0.45, { w: 7, size: 46 });
+TR.bucket(1330, 236, 100, 80, A('used') - 0.2, { w: 5, dur: 0.4 });
+WB.text('empty', 1330, 330, A('up,') - 0.1, { align: 'center', size: 38, color: mu });
+WB.arrow(400, 250, 1260, 250, 0.7, 0.6, { w: 5, head: 20 });
+const an = A('answer');
+WB.text('answer clearly', 830, 70, an - 0.1, { align: 'center', size: 60 });
+WB.line(640, 146, 1020, 146, A('clearly.') + 0.4, 0.4, { w: 5, color: mu });
+// 429, too many requests
+const fr = A('four');
+WB.arrow(1260, 380, 400, 380, fr - 0.4, 0.6, { w: 5, head: 20 });
+const CG = WB.group(), c429 = TR.chip(CG, '429', { size: 50, color: ac, w: 150 });
+WB.text('too many requests', 680, 440, A('too') - 0.1, { align: 'center', size: 40, color: mu });
+// retry-after: when to come back
+const ra = A('retry-after');
+const CR = TR.chip(CG, 'retry-after', { size: 42, w: 270 });
+const hand = TR.watch(1060, 500, 34, A('says') - 0.2, { w: 5 });
+WB.text('when to come back', 1060, 556, A('come') - 0.2, { align: 'center', size: 38, color: mu, dur: 0.6 });
+// a good caller waits exactly that long
+const gc = A('good');
+SC.gear(150, 700, 1.0, gc - 0.2, { w: 6 });
+const wa = A('waits');
+SC.dashLine(220, 700, 520, 700, wa, A('long.') - wa, { w: 5, color: mu });
+WB.text('waits', 370, 620, wa, { align: 'center', size: 42, color: mu });
+WB.arrow(530, 700, 640, 700, A('long.') + 0.05, 0.3, { w: 5, head: 18 });
+SC.tick(660, 690, A('long.') + 0.4, { w: 7 });
+// a person sees a plain message
+const ps = A('person');
+DRAW.person(880, 870, ps - 0.2, { s: 0.8, w: 6 });
+SC.windowBox(1000, 636, 800, 240, A('plain') - 0.3, { w: 6 });
+WB.text("You're asking very fast.", 1400, 702, A("you're") - 0.1, { align: 'center', size: 46, dur: 1.4 });
+WB.text('Try again in 20 seconds.', 1400, 784, A('try') - 0.1, { align: 'center', size: 46, dur: 1.2 });
+MARK.T = T; const MK = WB.group();
+// hold tints (inspector: area x opacity >= 65 000)
+MARK.hl(130, 190, 1650, 230, 2.3, { hold: 0.6, opacity: 0.18, parent: MK });
+MARK.hl(380, 320, 900, 170, 4.2, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(860, 320, 400, 370, 6.5, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(860, 320, 400, 370, 8.4, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(90, 570, 680, 220, 9.9, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(90, 570, 680, 220, 11.6, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(1000, 636, 800, 240, 13.0, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(1000, 636, 800, 240, 15.0, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(1000, 636, 800, 240, 17.0, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(1000, 636, 800, 240, A('seconds.') + 0.5, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const a = prog(t, fr - 0.1, 0.4, 'outBack'); TR.place(c429, 680, 380, prog(t, fr - 0.1, 0.2), 0.6 + 0.4 * a);
+  const b = prog(t, ra - 0.1, 0.4, 'outBack'); TR.place(CR, 1060, 380, prog(t, ra - 0.1, 0.2), 0.6 + 0.4 * b);
+  const turn = 360 * prog(t, wa, A('long.') - wa, 'linear');
+  hand.setAttribute('transform', `rotate(${turn.toFixed(1)} 1060 500)`);
+}});
+</script></body></html>

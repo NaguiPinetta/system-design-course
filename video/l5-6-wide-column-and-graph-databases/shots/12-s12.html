@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: a relational database can do it, joining the member-of table to itself once per step. One or two
+// steps are fine; "as many steps as it takes" gets slow and the queries get hard to read.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, F = SC.fader();
+// relational database: same? yes
+const re = A('relational');
+DRAW.db(200, 110, 150, 120, Math.min(0.5, re - 0.4), { w: 6 });
+WB.text('relational', 200, 270, re, { align: 'center', size: 44 });
+WB.text('?', 330, 100, A('same?') - 0.2, { size: 110 });
+DRAW.tick(420, 170, A('Yes.') - 0.1, { w: 9 });
+// the member-of table, joined to itself once per step
+const TX = [480, 900, 1320], TY = 380;
+const tab = (x, t0) => { SC.grid(x, TY, 2, 4, 130, 56, t0, { w: 5 }); WB.text('member of', x + 130, TY - 64, t0 + 0.2, { align: 'center', size: 40, color: mu }); };
+tab(TX[0], A('table') - 0.2); tab(TX[1], A('itself') - 0.2); tab(TX[2], A('every') - 0.2);
+const st = A('step.');
+[0, 1].forEach((k) => { WB.arrow(TX[k] + 275, TY + 112, TX[k + 1] - 15, TY + 112, A(k ? 'every' : 'once') - 0.1, 0.35, { w: 6, head: 20 });
+  WB.text('step', TX[k] + 340, TY + 130, st - 0.1 + k * 0.3, { align: 'center', size: 40 }); });
+// one or two steps: fine
+const on = A('one');
+SC.brace(TX[0], TX[1] + 260, TY + 250, on - 0.3, { w: 6, d: 16, dur: 0.6 });
+WB.text('one or two steps', TX[0] + 330, TY + 290, on, { align: 'center', size: 46, cps: 24 });
+DRAW.tick(TX[0] + 560, TY + 310, A('fine.') - 0.1, { w: 8 });
+// as many steps as it takes: more joins, slow, hard-to-read queries
+const am = A('“as', 0);
+WB.arrow(TX[2] + 275, TY + 112, TX[2] + 380, TY + 112, am - 0.2, 0.3, { w: 6, head: 20 });
+WB.text('…', TX[2] + 400, TY + 50, am + 0.1, { size: 80 });
+WB.text('?', TX[2] + 440, TY + 140, A('takes”,') - 0.2, { size: 80 });
+WB.text('as many as it takes', 1560, TY + 290, A('many') - 0.2, { align: 'center', size: 46, cps: 24 });
+const sl = A('slow,');
+SC.stopwatch(1450, 822, 44, sl - 0.4, { w: 6 });
+WB.text('slow', 1530, 786, sl, { size: 52, cls: 'accent' });
+// the query: a page of tangled lines
+const qu = A('queries');
+DRAW.doc(110, 420, 220, 280, qu - 0.4, { w: 6, lines: 0 });
+const scr = [...Array(26)].map((_, k) => [140 + 160 * (0.5 + 0.5 * Math.sin(k * 1.9)), 480 + k * 7.5 + 18 * Math.cos(k * 2.7)]);
+WB.path(WB.roughD(scr, 2), qu, 1.2, { w: 4, color: mu });
+WB.text('hard to read', 220, 720, A('hard') - 0.1, { align: 'center', size: 44 });
+const gQ = SC.glow(104, 414, 232, 292, WB.group());
+MARK.T = T; const MK = WB.group(); const HL = (x, y, w, h, t0, o = {}) => MARK.hl(x, y, w, h, t0, { hold: 0.3, parent: MK, ...o });   // hold-fix pointer tints
+HL(110, 100, 200, 200, A('database') - 0.25);
+HL(300, 80, 200, 140, A('same?') - 0.2);
+HL(1580, 380, 300, 240, A('takes”,') - 0.35);
+HL(1390, 760, 260, 110, A('slow,') - 0.3);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); gQ.style.opacity = 0.25 * prog(t, A('read.') + 0.5, 0.6); }});
+</script></body></html>

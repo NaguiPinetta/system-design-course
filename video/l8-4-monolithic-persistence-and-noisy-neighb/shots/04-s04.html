@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: "monolithic persistence". Persistence: data goes into a store and survives a restart (loop + tick).
+// Monolithic: one big stone block. Then the one-database board: six kinds of data around one big database,
+// each arrow drawn on its name, and a ring: all in one place.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu, F = SC.fader(), D = SC.BIG;
+DRAW.title('monolithic persistence', 0.3, { size: 64, y: 50 });
+// ---- the two words
+const so = A('So', 21);
+const PA = F.group(A('putting') - 0.6, 0);
+// the first problem: the "one room" from s03, small, until the definitions start
+const pe0 = A('Persistence', 7);
+const P0 = F.group(pe0 - 0.6, 0);
+WB.rect(760, 300, 400, 250, 0.9, 0.5, P0.o({ w: 6 }));
+SC.toothbrush(860, 470, 1.4, P0.o({ w: 5 }));
+SC.tub(950, 450, 170, 1.8, P0.o({ w: 5 }));
+P0.text('one room', 960, 570, 2.3, { align: 'center', size: 42, color: mu });
+const pe = A('Persistence', 7);
+PA.text('persistence', 480, 200, pe - 0.1, { align: 'center', size: 48 });
+DRAW.db(480, 340, 220, 200, pe + 0.3, PA.o({ w: 6 }));
+const doc = SC.token(PA.g, 1.4), st = A('storing');
+const sv = A('survives');
+SC.loop(480, 450, 185, sv - 0.1, PA.o({ w: 5, dur: 0.7 }));
+DRAW.tick(640, 260, A('restarts.') + 0.3, PA.o({ w: 8 }));
+const mo = A('Monolithic', 15);
+PA.text('monolithic', 1420, 200, mo - 0.1, { align: 'center', size: 48 });
+WB.poly([[1320, 300], [1500, 290], [1530, 640], [1300, 650]], mo + 0.3, 0.6, PA.o({ closed: true, w: 7, amp: 3 }));
+WB.poly([[1380, 360], [1410, 430], [1395, 500]], mo + 0.8, 0.3, PA.o({ w: 4, color: mu }));
+WB.poly([[1470, 520], [1450, 580]], mo + 0.9, 0.2, PA.o({ w: 4, color: mu }));
+const bp = A('big');
+WB.fill(1326, 306, 196, 336, bp - 0.1, 0.5, 'var(--tint)', { opacity: 0.3, parent: PA.g });
+PA.text('one big piece', 1420, 670, bp - 0.2, { align: 'center', size: 44, color: mu });
+// ---- the one-database board
+const ek = A('every');
+const KINDS = [['records', 400, 200, 'Records,'], ['logs', 1520, 200, 'logs,'], ['files', 400, 420, 'files,'],
+  ['queue', 1520, 420, 'queues'], ['cache', 400, 640, 'cached'], ['search', 1520, 640, 'search']];
+const LAB = { records: 'records', logs: 'logs', files: 'files', queue: 'queues of work', cache: 'cached results', search: 'search data' };
+KINDS.forEach(([k, cx, y, word], i) => {
+  SC.kind(k, cx, y, ek - 0.2 + i * 0.3, { w: 5 });
+  const tw = A(word);
+  WB.text(LAB[k], cx, y + 98, tw - 0.1, { align: 'center', size: 40 });
+  const left = cx < 960, y1 = y + 45, y2 = D.top + 60 + i * 0 + (y - 200) * 0.45 + 40;
+  WB.arrow(left ? cx + 90 : cx - 90, y1, left ? D.cx - D.w / 2 - 20 : D.cx + D.w / 2 + 20, y2, tw + 0.1, 0.4, { w: 5, head: 18 });
+});
+const os = A('store,');
+SC.bigDB(os - 0.4);
+WB.text('one database', D.cx, D.top + D.h + 112, A('database,') - 0.1, { align: 'center', size: 46 });
+const al = A('All');
+WB.circle(D.cx, D.top + D.h / 2 - 2, 280, al - 0.1, 0.8, { w: 7, ry: 285, color: 'var(--accent)', amp: 4 });
+const inner = WB.group(); WB.fill(D.cx - D.w / 2 + 6, D.top + 50, D.w - 12, D.h - 50, al + 0.3, 0.8, 'var(--tint)', { opacity: 0.3, parent: inner });
+MARK.T = T; const MK = WB.group();
+// hold fixes (real voice): the database while "usually one database" is said, then the kinds as named
+MARK.hl(D.cx - 190, D.top - 20, 380, D.h + 40, A('usually') - 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(D.cx - 230, D.top + D.h + 60, 460, 260, A('database,') + 0.1, { hold: 0.4, parent: MK, opacity: 0.3 });
+MARK.hl(250, 390, 300, 400, A('files,') - 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(1370, 390, 300, 400, A('queues') - 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(330, 300, 300, 320, A('monolithic', 22) - 0.1, { hold: 0.6, parent: PA.g, opacity: 0.3 });
+MARK.hl(1280, 270, 290, 400, A('persistence', 23), { hold: 0.6, parent: PA.g, opacity: 0.3 });
+MARK.hl(D.cx - 200, D.top - 60, 400, D.h + 140, A('there.') - 0.2, { hold: 1.0, parent: MK, opacity: 0.25 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // a document drops into the store
+  const p = prog(t, st - 0.1, 0.9, 'inOutQuad');
+  SC.place(doc, 300 + 180 * p, 300 + 120 * p, p > 0 && p < 1 ? 1 : 0);
+  // the restart: the store blinks off and back on, the data is still there
+  const b = prog(t, A('restarts.') - 0.2, 0.3) - prog(t, A('restarts.') + 0.2, 0.3);
+  PA.g.style.opacity = Math.min(+PA.g.style.opacity, 1 - 0.75 * b);
+}});
+</script></body></html>

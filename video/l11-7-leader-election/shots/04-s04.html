@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s04: several identical copies of a service, for availability; one crashes, the others carry on;
+// perfect for answering questions: any copy can serve anyone.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(104);
+const T = NARR.words('s04').duration, mu = 'var(--muted)', B = L.B;
+DRAW.title('the problem', 0.45, { y: 50, size: 64 });
+// availability: a heart with a pulse
+SC.heart(1730, 250, 1.7, A('availability,') - 0.2, { w: 6 });
+WB.poly([[1630, 350], [1680, 350], [1698, 316], [1720, 384], [1742, 330], [1758, 350], [1830, 350]], A('availability,') + 0.4, 0.5, { w: 5, color: mu, amp: 0.4 });
+WB.text('availability', 1730, 380, A('availability,') + 0.3, { align: 'center', size: 44 });
+// one service, then identical copies of it
+const CG = ['A', 'B', 'C'].map((n) => { const g = WB.group(); DRAW.server(B.x, B.ys.B, B.w, B.h, n === 'B' ? A('run') - 0.3 : A('copies') - 0.5, { w: 7, parent: g }); return g; });
+const out = A('several') - 0.1;
+WB.path(`M1130 ${B.ys.A} Q1160 ${B.ys.A} 1160 ${B.ys.A + 60} L1160 460 Q1160 475 1180 475 Q1160 475 1160 490 L1160 ${B.ys.C + B.h - 60} Q1160 ${B.ys.C + B.h} 1130 ${B.ys.C + B.h}`, A('service.') - 0.3, 0.6, { w: 5, color: mu });
+WB.text('copies of a service', 1200, 446, A('service.') - 0.1, { size: 44 });
+// one crashes
+SC.cross(B.x + B.w / 2, B.ys.B + B.h / 2, 46, A('crashes,') - 0.1, { w: 8, color: 'var(--accent)' });
+// the others carry on
+[B.ys.A, B.ys.C].forEach((y, i) => SC.tick(995, y + 75, A('others') + i * 0.25, { w: 7, s: 0.8 }));
+// people with questions
+const PY = [330, 560, 790];
+PY.forEach((y, i) => { DRAW.person(200, y, A('perfect') - 0.2 + i * 0.2, { s: 0.7, w: 6 });
+  WB.text('?', 262, y - 190, A('answering') + i * 0.18, { size: 60, dur: 0.15 }); });
+// any copy can serve anyone (the crashed copy is left out)
+const ay = (n) => L.cy(n);
+[[0, 'C', 0], [1, 'A', 1], [2, 'C', 2], [0, 'A', 3]].forEach(([p, n, k]) =>
+  WB.arrow(268, PY[p] - 70, B.x - 12, ay(n) + (p - 1) * 14, A('any') - 0.1 + k * 0.32, 0.4, { w: 5, head: 18 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(B.x - 20, 140, 380, 670, A('carry') + 0.05, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(B.x - 10, B.ys.A - 10, B.w + 20, B.h + 20, A('anyone.') + 0.2, { hold: 0.4, opacity: 0.3, parent: MK });
+MARK.hl(B.x - 10, B.ys.C - 10, B.w + 20, B.h + 20, A('anyone.') + 0.7, { hold: 0.4, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const pa = prog(t, out - 0.3, 0.6, 'inOutCubic'), pc = prog(t, out + 0.2, 0.6, 'inOutCubic');
+  CG[0].setAttribute('transform', `translate(0 ${((B.ys.A - B.ys.B) * pa).toFixed(1)})`);
+  CG[2].setAttribute('transform', `translate(0 ${((B.ys.C - B.ys.B) * pc).toFixed(1)})`);
+  CG[0].style.opacity = pa > 0 ? 1 : 0; CG[2].style.opacity = pc > 0 ? 1 : 0;
+  const cr = prog(t, A('crashes,'), 0.5, 'inOutCubic');
+  CG[1].style.opacity = 1 - 0.6 * cr;
+  CG[1].setAttribute('transform', `rotate(${(-6 * cr).toFixed(2)} ${B.x + B.w / 2} ${B.ys.B + B.h})`);
+}});
+</script></body></html>

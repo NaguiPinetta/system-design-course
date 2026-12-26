@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = 'var(--muted)', F = SC.fader(); MARK.T = T;
+// Scene s15: what it costs. Deep checks run too often become load (gauge); quarantine slows freshness (hourglass);
+// checks need upkeep (wrench); false alarms hold back good documents (bell, held page); a quarantine nobody
+// reviews loses documents silently (pages fading in a box). So name an owner.
+DRAW.title('the cost', 0.3);
+const CX = [370, 960, 1550], RY = [180, 530];
+const dc = A('Deep'), ld = A('load'), qs = A('slows'), up = A('upkeep.'), fa = A('False'), gd = A('good'), nb = A('nobody'), di = A('disappear.'), ow = A('owner.');
+// 1: deep checks too often -> load
+const ND = K.gauge ? null : null;
+const NG = DRAW.gauge(CX[0], RY[0] + 190, 110, dc - 0.3, { w: 6 });
+[0, 1, 2].forEach((k) => SC.dashArrow(CX[0] - 260 + k * 30, RY[0] + 40 + k * 40, CX[0] - 130, RY[0] + 150, A('often') - 0.2 + k * 0.12, 0.3, { w: 4, head: 12, color: mu }));
+WB.text('deep checks: load', CX[0], RY[0] + 220, ld - 0.2, { align: 'center', size: 40 });
+// 2: quarantine slows freshness
+K.hourglass(CX[1] - 60, RY[0] + 120, 0.9, qs - 0.3, { w: 6 });
+K.sdoc(CX[1] + 20, RY[0] + 60, 80, 104, qs, { w: 5 });
+WB.text('slower freshness', CX[1], RY[0] + 220, A('freshness.') - 0.2, { align: 'center', size: 40 });
+// 3: upkeep
+K.wrench(CX[2], RY[0] + 110, 1.0, up - 0.5, { w: 7 });
+WB.text('upkeep', CX[2], RY[0] + 220, up - 0.1, { align: 'center', size: 40 });
+// 4: false alarms hold back good documents
+const BL = WB.group(); K.bell(CX[0] - 80, RY[1] + 110, 0.8, fa - 0.2, { w: 6, parent: BL });
+K.sdoc(CX[0] + 30, RY[1] + 60, 80, 104, gd - 0.4, { w: 5 });
+SC.tick(CX[0] + 50, RY[1] + 120, gd, { w: 6, s: 0.8 });
+[0, 1, 2].forEach((k) => WB.line(CX[0] + 20 + k * 40, RY[1] + 40, CX[0] + 20 + k * 40, RY[1] + 190, A('hold') - 0.1 + k * 0.1, 0.2, { w: 6 }));
+WB.text('false alarms', CX[0], RY[1] + 220, fa + 0.1, { align: 'center', size: 40 });
+// 5: a quarantine nobody reviews: pages silently disappear
+WB.rect(CX[1] - 120, RY[1] + 50, 240, 150, A('quarantine', 20) - 0.3, 0.5, { w: 6 });
+const PG = [0, 1, 2].map((k) => { const g = WB.group(); K.sdoc(CX[1] - 95 + k * 70, RY[1] + 80, 56, 74, nb - 0.1 + k * 0.1, { w: 4, parent: g }); return g; });
+WB.text('nobody reviews', CX[1], RY[1] + 220, nb, { align: 'center', size: 40 });
+// 6: name an owner
+DRAW.person(CX[2], RY[1] + 200, ow - 0.6, { s: 0.95 });
+WB.circle(CX[2] + 18, RY[1] + 120, 16, ow - 0.1, 0.3, { w: 6, color: 'var(--accent)' });
+WB.text('an owner', CX[2], RY[1] + 220, ow - 0.2, { align: 'center', size: 44, cls: 'accent' });
+const MK = WB.group();
+K.hls([[700, 30, 520, 130, 0.9], [130, 170, 480, 280, dc + 0.3], [130, 380, 480, 80, ld + 0.2], [720, 170, 480, 280, qs + 0.4], [1310, 170, 480, 280, up + 0.1],
+  [130, 520, 480, 280, fa + 0.3], [130, 520, 480, 280, gd + 0.6, 0.4], [720, 520, 480, 280, nb + 0.2], [720, 570, 480, 140, di - 0.3], [1310, 520, 480, 280, ow + 0.2, 0.6]], MK);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  NG.setAttribute('transform', `rotate(${(105 * prog(t, A('often'), 1.6, 'inOutCubic')).toFixed(1)} ${CX[0]} ${RY[0] + 190})`);
+  const w = t > fa ? 12 * Math.sin((t - fa) * 9) * Math.max(0, 1 - (t - fa) / 2.5) : 0; BL.setAttribute('transform', `rotate(${w.toFixed(1)} ${CX[0] - 80} ${RY[1] + 50})`);
+  PG.forEach((g, k) => (g.style.opacity = 1 - prog(t, A('silently') - 0.2 + k * 0.4, 0.6, 'inOutCubic')));
+}});
+</script></body></html>

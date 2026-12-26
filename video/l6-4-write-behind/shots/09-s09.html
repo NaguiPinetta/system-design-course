@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: three ways to shrink the risk, and a risk bar underneath. A shorter interval (the clock wedge
+// shrinks, the batch gets smaller); a log on disk; a copy on a second machine. The bar drops each time but never
+// reaches zero.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+// risk bar
+const RX = 300, RW = 1400, RY = 640, RH = 70;
+const sh = A('Shorter');
+WB.text('risk', 210, RY + 6, sh - 0.2, { align: 'center', size: 48 });
+WB.rect(RX, RY, RW, RH, sh - 0.3, 0.6, { w: 6 });
+const bar = SC.glow(RX + 5, RY + 5, RW - 10, RH - 10, null, 4);
+// ---- shorter interval
+WB.text('shorter interval', 360, 120, sh, { align: 'center', size: 48 });
+WB.circle(250, 330, 100, sh - 0.2, 0.5, { w: 7 });
+const wedge = document.createElementNS(NS, 'path'); wedge.setAttribute('fill', 'var(--tint)'); wedge.style.opacity = 0.45; WB.group().appendChild(wedge);
+const big = WB.group(), small = WB.group();
+DRAW.docs(420, 300, 66, 82, 4, A('intervals') - 0.1, { w: 4, parent: big });
+DRAW.docs(440, 300, 66, 82, 2, A('batching.') - 0.3, { w: 4, parent: small });
+WB.text('smaller batches', 490, 430, A('batching.') - 0.1, { align: 'center', size: 38, color: mu });
+// ---- log on disk
+const lg = A('log');
+WB.text('log on disk', 960, 120, lg - 0.3, { align: 'center', size: 48 });
+DRAW.doc(820, 230, 120, 150, lg - 0.2, { w: 5 });
+const dk = A('disk,');
+WB.rect(990, 260, 150, 110, dk - 0.2, 0.4, { w: 6 }); WB.circle(1065, 315, 34, dk, 0.3, { w: 5 }); WB.circle(1065, 315, 6, dk + 0.2, 0.1, { w: 5 });
+WB.arrow(948, 315, 982, 315, dk + 0.1, 0.2, { w: 5, head: 14 });
+// ---- copy on a second machine
+const cp = A('copy');
+WB.text('copy on a second machine', 1560, 120, cp - 0.3, { align: 'center', size: 44 });
+DRAW.server(1380, 250, 150, 110, cp - 0.1, { w: 6 });
+DRAW.server(1620, 250, 150, 110, A('second') - 0.1, { w: 6 });
+WB.arrow(1540, 305, 1610, 305, A('machine.') - 0.2, 0.3, { w: 5, head: 16 });
+WB.text('copy', 1695, 380, A('machine.'), { align: 'center', size: 38, color: mu });
+// never zero
+const zr = A('zero.'), no = A('None');
+WB.line(RX, RY - 30, RX, RY + RH + 30, no - 0.2, 0.3, { w: 6 });
+WB.text('0', RX, RY + RH + 34, no, { align: 'center', size: 48 });
+WB.text('never zero', RX + 420, RY + RH + 34, zr - 0.2, { align: 'center', size: 46, cls: 'accent' });
+const lvl = (t) => 1 - 0.35 * prog(t, A('lower') - 0.1, 0.8, 'inOutCubic') - 0.17 * prog(t, A('disk,') - 0.1, 0.7, 'inOutCubic')
+  - 0.15 * prog(t, A('machine.') - 0.1, 0.7, 'inOutCubic') - 0.08 * prog(t, A('shrinks') - 0.1, 0.8, 'inOutCubic');
+MARK.T = T; const MK = WB.group();
+MARK.hl(RX - 10, RY - 20, 700, RH + 40, A('risk,', 0) - 0.1, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(150, 210, 440, 250, A('give') - 0.1, { hold: 0.7, opacity: 0.4, parent: MK });
+MARK.hl(RX - 10, RY - 20, 520, RH + 40, zr + 0.2, { hold: 1.2, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const L = lvl(t); bar.setAttribute('width', (RW - 10) * L); bar.style.opacity = 0.45 * prog(t, sh, 0.4);
+  const f = 0.85 - 0.6 * prog(t, A('intervals'), 1.2, 'inOutCubic'), a = 2 * Math.PI * f, r = 90;
+  wedge.setAttribute('d', t < sh ? '' : `M250 330 L250 ${330 - r} A${r} ${r} 0 ${a > Math.PI ? 1 : 0} 1 ${(250 + r * Math.sin(a)).toFixed(1)} ${(330 - r * Math.cos(a)).toFixed(1)} Z`);
+  wedge.style.opacity = 0.45 * prog(t, sh, 0.3);
+  const sw = prog(t, A('batching.') - 0.5, 0.5); big.style.opacity = 1 - sw;
+}});
+</script></body></html>

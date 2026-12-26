@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: the modular monolith. One program, released as one unit, divided inside into five modules with
+// firm boundaries; each module has its own code and calls the others only through entry points on the borders.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T;
+const G = F.group();
+const mo = A('modular');
+G.text('modular monolith', 960, 50, 0.3, { align: 'center', size: 80, cps: 20 });
+WB.line(640, 160, 1280, 156, A('modular') - 0.1, 0.5, G.o({ w: 8, color: 'var(--accent)' }));
+const B = { x: 260, y: 220, w: 1400, h: 560 };
+const names = ['ingestion', 'chunking', 'retrieval', 'answering', 'access'];
+SC.monolith(B, 5, { box: A('monolith.') - 0.1, div: A('divided') - 0.2, names: names.map((s) => A(s.replace('answering', 'answering,').replace('ingestion', 'Ingestion,').replace('chunking', 'chunking,').replace('retrieval', 'retrieval,').replace('access', 'access.')) - 0.1),
+  code: A('code,') - 0.3, ports: A('calling') - 0.1 }, G, { dw: 9, names });
+G.text('one program', 960, 800, A('program,') - 0.1, { align: 'center', size: 42, color: mu });
+SC.release(1760, 480, 1.0, A('released') - 0.2, G.o({ w: 7 }));
+G.text('one unit', 1760, 560, A('unit,') - 0.1, { align: 'center', size: 36, color: mu });
+// firm boundaries: each divider flashes
+[1, 2, 3, 4].forEach((k) => MARK.hl(B.x + k * 280 - 14, B.y + 6, 28, B.h - 12, A('firm') - 0.1 + k * 0.15, { hold: 0.6, opacity: 0.6 }));
+names.forEach((s, k) => MARK.hl(B.x + k * 280 + 6, B.y + 8, 268, 80, A(s === 'ingestion' ? 'Ingestion,' : s) - 0.1, { hold: 0.5, opacity: 0.3 }));
+MARK.hl(B.x + 6, 640, B.w - 12, 70, A('entry') - 0.1, { hold: 1.0, opacity: 0.25 });
+const dots = [0, 1].map(() => SC.dot(WB.group(), 10));
+const MK = WB.group();
+MARK.hl(600, 40, 720, 130, A('alternative') + 0.2, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(260, 220, 1400, 560, A('monolith.') + 0.3, { hold: 0.6, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const on = A('calling') + 0.8;
+  dots.forEach((d, i) => { const p = ((t - on + i * 1.1) / 2.2) % 1; const k = i ? 2 : 0;
+    SC.place(d, B.x + (k + 0.5) * 280 + p * 560, 668, t > on ? Math.min(1, 5 * Math.sin(Math.PI * p)) : 0); });
+}});
+</script></body></html>

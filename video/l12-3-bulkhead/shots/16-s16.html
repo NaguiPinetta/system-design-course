@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s16: the same idea at a bigger scale. A small pool with a wall grows into two separate machines, answering and
+// ingesting, with a wall between; a heavy cleaning job shakes the ingesting machine, questions still flow.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(1616);
+const T = NARR.words('s16').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+// the same idea: a small pool with a wall
+const S = F.group(A('Separate') - 0.5, 0, 0.5);
+SC.pool(560, 380, 4, 1, 90, 90, 0.2, S.o({ w: 7 }));
+WB.line(740, 366, 740, 484, 0.6, 0.3, S.o({ w: 10, color: ac, amp: 0.4 }));
+S.text('same idea', 740, 270, A('idea') - 0.2, { align: 'center', size: 48 });
+const bg = A('bigger');
+WB.arrow(940, 425, 1200, 425, bg - 0.3, 0.4, S.o({ w: 6, head: 20 }));
+S.text('bigger scale', 1070, 330, bg, { align: 'center', size: 44 });
+// separate machines
+const sm = A('machines');
+const RK = (x, t0, g) => [0, 1, 2].forEach((k) => DRAW.server(x, 250 + k * 130, 320, 110, t0 + k * 0.15, { w: 6, parent: g }));
+const R1 = WB.group(), R2 = WB.group();
+RK(640, sm - 0.5, R1); RK(1220, sm - 0.2, R2);
+WB.line(1080, 210, 1080, 670, A('for') - 0.1, 0.4, { w: 12, color: ac, amp: 0.4 });
+WB.text('answering', 800, 660, A('answering') - 0.1, { align: 'center', size: 46 });
+const ig = A('ingesting,');
+const IL = WB.text('ingesting', 1380, 660, ig - 0.1, { align: 'center', size: 46 });
+// a heavy cleaning job
+const hv = A('heavy');
+const WG = WB.group(); R2.appendChild(WG);
+SC.weight(1380, 236, 1, hv - 0.3, { w: 7, parent: WG });
+WB.text('cleaning job', 1640, 170, A('cleaning') - 0.1, { align: 'center', size: 40, color: mu });
+// can't slow the question service
+const qs = A('question');
+DRAW.person(430, 600, qs - 0.8, { s: 0.85, w: 6 });
+SC.tick(780, 160, A('service.') + 0.1, { w: 9 });
+const D = WB.group(), ds = [0, 1, 2, 3, 4, 5].map(() => SC.dot(D, 13));
+MARK.T = T; const MK = WB.group();
+MARK.hl(520, 250, 720, 250, A('works'), { hold: 0.6, opacity: 0.36, parent: MK });
+MARK.hl(630, 240, 340, 400, A('service.') + 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const sh = prog(t, hv, 0.3) * 5;
+  const j = sh ? `translate(${(sh * Math.sin(t * 47)).toFixed(1)} ${(sh * 0.6 * Math.cos(t * 39)).toFixed(1)})` : '';
+  R2.setAttribute('transform', j); IL.style.translate = sh ? `${(sh * Math.sin(t * 47)).toFixed(1)}px 0px` : '';
+  ds.forEach((d, k) => SC.along(d, [[490, 470], [630, 440]], prog(t, qs - 0.4 + k * 0.5, 0.6, 'linear')));
+}});
+</script></body></html>

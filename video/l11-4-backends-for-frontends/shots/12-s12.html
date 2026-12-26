@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s12: three needs pull one API three ways. A plausible design: a gateway in front, a web, bot and admin backend,
+// each owned with its frontend, all calling the same retrieval and answer services; permissions checked once, in retrieval.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(1212);
+const T = NARR.words('s12').duration, mu = 'var(--muted)';
+const F = SC.fader(), L = SC.L, FX = L.FX;
+FX.forEach((x, i) => { SC.fe(i, x, L.FY, 0.8, 0.2 + i * 0.25, { d: 0.6 }); WB.text(SC.FEL[i], x, 236, 0.5 + i * 0.25, { align: 'center', size: 40, color: mu, dur: 0.4 }); });
+// ---- phase A: one API pulled three ways
+const PA = F.group(A('So') - 0.2, 0, 0.5), AG = WB.group(); PA.g.appendChild(AG);
+WB.rect(760, 520, 400, 110, A('pull') - 0.4, 0.5, { w: 7, parent: AG });
+const apl = PA.text('one API', 960, 540, A('one') - 0.1, { align: 'center', size: 50 });
+const dt = A('three') - 0.3;
+[[760, 540, 470, 300], [960, 515, 960, 320], [1160, 540, 1450, 300]].forEach(([x1, y1, x2, y2], i) => WB.arrow(x1, y1, x2, y2, dt + i * 0.2, 0.35, { w: 6, head: 22, parent: AG }));
+// ---- phase B: the design
+const gw = A('gateway') - 0.3;
+WB.rect(L.GW.x, L.GW.y, L.GW.w, L.GW.h, gw, 0.6, { w: 7 });
+WB.text('gateway', 960, L.GW.y + 8, gw + 0.3, { align: 'center', size: 44 });
+const BT = [A('web') - 0.2, A('bot') - 0.2, A('admin') - 0.2], BL = ['web backend', 'bot backend', 'admin backend'];
+FX.forEach((x, i) => { WB.arrow(x, L.GW.y + L.GW.h + 4, x, 434, BT[i], 0.2, { w: 5, head: 16 });
+  WB.rect(x - 170, 440, 340, 104, BT[i] + 0.1, 0.4, { w: 7 }); WB.text(BL[i], x, 466, BT[i] + 0.3, { align: 'center', size: 44 }); });
+const ow = A('owned') - 0.2;
+FX.forEach((x, i) => [0, 1].forEach((k) => SC.person(x - 240 + k * 28, 548, ow + i * 0.25 + k * 0.1, { s: 0.4, w: 4 })));
+const rt = A('retrieval') - 0.3, an = A('answer') - 0.3;
+WB.rect(420, 690, 480, 140, rt, 0.5, { w: 7 }); WB.text('retrieval', 620, 706, rt + 0.3, { align: 'center', size: 48 });
+WB.rect(1020, 690, 480, 140, an, 0.5, { w: 7 }); WB.text('answer', 1260, 730, an + 0.3, { align: 'center', size: 48 });
+const cl = A('calling') - 0.2;
+FX.forEach((x, i) => { WB.arrow(x - 30, 552, 600 + i * 60, 684, cl + i * 0.15, 0.3, { w: 4, head: 16 }); WB.arrow(x + 30, 552, 1200 + i * 60, 684, cl + 0.5 + i * 0.15, 0.3, { w: 4, head: 16 }); });
+const pm = A('permissions') - 0.2;
+SC.padlock(840, 770, 0.9, pm, { w: 6, color: 'var(--accent)' });
+WB.text('permissions', 620, 772, A('once,') - 0.1, { align: 'center', size: 36, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(L.GW.x, L.GW.y, L.GW.w, L.GW.h, A('front,') - 0.1, { hold: 0.4, opacity: 0.35, parent: MK });
+FX.forEach((x, i) => MARK.hl(x - 245, 70, 490, 490, A('frontend,') - 0.1 + i * 0.25, { hold: 0.25, opacity: 0.2, parent: MK }));
+MARK.hl(420, 690, 480, 140, A('retrieval,', 40) - 0.1, { hold: 0.4, opacity: 0.35, parent: MK });
+MARK.hl(300, 548, 1320, 136, A('three.', 40) - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+// holds
+[[A('backend,', 25) + 0.3, 1330, 440, 340, 104, 0.35], [A('owned') + 0.4, 160, 470, 1560, 90, 0.2], [A('services.') + 0.2, 1020, 690, 480, 140, 0.35],
+ [A('And', 40) + 0.0, 420, 690, 480, 140, 0.3], [A('checked') + 0.3, 760, 700, 160, 130, 0.45]].forEach(([t0, x, y, w, h, op]) => MARK.hl(x, y, w, h, t0, { hold: 0.3, opacity: op, parent: MK }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const sh = (prog(t, A('pull'), 0.2) - prog(t, A('So') - 0.3, 0.2)) * Math.sin(t * 22) * 6;
+  const sx = 1 + 0.08 * prog(t, dt + 0.3, 0.8, 'inOutCubic');
+  AG.setAttribute('transform', `translate(${(960 + sh).toFixed(1)} 575) scale(${sx.toFixed(3)} 1) translate(-960 -575)`);
+  apl.style.translate = `${sh.toFixed(1)}px 0`;
+} });
+</script></body></html>

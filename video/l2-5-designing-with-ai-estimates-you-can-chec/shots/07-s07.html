@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s07: first thing: every assumption is visible. 500 words a page is a rule of thumb, labelled as one;
+// you can check it, or replace it with a real number.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = S.mu;
+const F = S.fader(), G = F.group();
+S.three(G, 0.1, 0);
+// the line from the reply, large: 4 pages x 500 words
+const ln = A('every') - 0.3, Y = 330, X0 = 480;
+const e1 = G.text('4 pages ×', X0, Y, ln, { size: 84, cps: 22 });
+const e2 = G.text('500', X0 + e1.offsetWidth + 48, Y, ln + 0.45, { size: 84, cps: 22 });
+const e3 = G.text('words', X0 + e1.offsetWidth + e2.offsetWidth + 96, Y, ln + 0.6, { size: 84, cps: 22 });
+G.text('words per document', X0, 250, ln - 0.2, { size: 40, color: mu });
+// the assumption tag hangs from it: visible
+const [l2, r2, , b2] = S.span(e2);
+const tg = A('assumption') - 0.1, tx = r2 + 60, ty = 520;
+WB.line((l2 + r2) / 2, b2 + 6, tx + 4, ty, tg - 0.2, 0.3, G.o({ w: 4, color: 'var(--accent)' }));
+S.tag(tx, ty, 360, 80, tg, G.o({ w: 6, color: 'var(--accent)' }));
+const tgl = G.text('assumption', tx + 200, ty - 32, tg + 0.3, { align: 'center', size: 48, cls: 'accent' });
+// visible: an eye
+const ev = A('visible.') - 0.3, EX = 560, EY = 580;
+WB.path(`M${EX - 90} ${EY} Q${EX} ${EY - 80} ${EX + 90} ${EY} Q${EX} ${EY + 80} ${EX - 90} ${EY}`, ev, 0.5, G.o({ w: 6 }));
+WB.circle(EX, EY, 24, ev + 0.4, 0.25, G.o({ w: 6 }));
+G.text('visible', EX, EY + 66, ev + 0.5, { align: 'center', size: 44 });
+// a rule of thumb: a ring on 500, a ruler with a label
+S.ring(e2, A('Five') - 0.2, G.o({ w: 6, px: 16, py: 6 }));
+const rl = A('rule') - 0.3, RX = 980, RY = 690;
+WB.rect(RX, RY, 460, 70, rl, 0.45, G.o({ w: 5 }));
+for (let k = 1; k < 12; k++) WB.line(RX + k * 38, RY, RX + k * 38, RY + (k % 3 ? 22 : 38), rl + 0.3 + k * 0.03, 0.08, G.o({ w: 4 }));
+G.text('a rule of thumb', RX + 230, RY + 84, A('thumb,') - 0.3, { align: 'center', size: 44 });
+// and it says so
+G.tint(tx + 34, ty - 36, 322, 72, A('says') - 0.1, 0.25, 0.5);
+// check it: a magnifier over 500
+const ck = A('check') - 0.4, MGN = WB.group(); G.g.appendChild(MGN);
+S.magnifier(0, 0, 70, ck, { parent: MGN, w: 8 });
+// or replace it with a real number
+const rp = A('replace') - 0.1;
+S.strike(e2, rp, G.o({ w: 8 }));
+const re = G.text('real #', (l2 + r2) / 2, Y - 100, A('real') - 0.2, { align: 'center', size: 56, cps: 14 });
+S.tick((l2 + r2) / 2 + 100, Y - 60, A('number.') + 0.5, G.o({ w: 8, s: 1.1 }));
+S.under(re, A('number.') + 1.1, G.o({ w: 5, color: mu, dur: 0.4 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  // the magnifier slides in over 500, then away as it is replaced
+  const cx = (l2 + r2) / 2 + 40, cy = Y + 70;
+  const pin = prog(t, ck, 0.7, 'inOutCubic'), pout = prog(t, rp - 0.4, 0.5, 'inOutCubic');
+  MGN.setAttribute('transform', `translate(${(cx + 500 * (1 - pin) + 520 * pout).toFixed(1)} ${(cy + 260 * (1 - pin) + 340 * pout).toFixed(1)})`);
+  MGN.style.opacity = 1 - pout;
+}});
+</script></body></html>

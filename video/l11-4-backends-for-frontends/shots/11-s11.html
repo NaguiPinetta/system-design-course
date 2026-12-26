@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s11: the admin console: tables (sources, document counts, failed jobs, usage per team), filters and paging,
+// bulk data and never streaming, for operators only.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(1111);
+const T = NARR.words('s11').duration, mu = 'var(--muted)';
+// the console
+const m0 = 0.2;
+WB.rect(100, 90, 1200, 640, m0, 0.9, { w: 7 });
+WB.line(700, 730, 700, 790, m0 + 0.8, 0.15, { w: 7 }); WB.line(560, 795, 840, 795, m0 + 0.9, 0.2, { w: 7 });
+WB.text('admin console', 700, 802, A('console') - 0.1, { align: 'center', size: 40, color: mu });
+// a table
+const tb = A('tables.') - 0.4, CX = [140, 420, 700, 980], RY = [270, 336, 402, 468, 534];
+WB.rect(140, 196, 1120, 404, tb, 0.6, { w: 5 });
+RY.forEach((y, k) => WB.line(140, y, 1260, y, tb + 0.3 + k * 0.08, 0.25, { w: k ? 3 : 5, color: k ? mu : 'var(--ink)' }));
+[1, 2, 3].forEach((j) => WB.line(CX[j], 196, CX[j], 600, tb + 0.6 + j * 0.08, 0.2, { w: 3, color: mu }));
+const HD = [['sources', A('Sources,')], ['documents', A('document')], ['failed jobs', A('failed')], ['usage', A('usage')]];
+HD.forEach(([s, t0], j) => { WB.text(s, CX[j] + 140, 204, t0 - 0.1, { align: 'center', size: 42 });
+  RY.slice(0, 4).forEach((y, k) => WB.line(CX[j] + 40, y + 33, CX[j] + 240 - ((k * 53 + j * 31) % 90), y + 33, t0 + 0.2 + k * 0.08, 0.15, { w: 5 })); });
+WB.text('per team', CX[3] + 140, 140, A('team.') - 0.2, { align: 'center', size: 36, color: mu });
+// filters and paging
+const fl = A('Filters') - 0.2;
+WB.poly([[160, 112], [240, 112], [212, 146], [212, 176], [188, 168], [188, 146], [160, 112]], fl, 0.4, { w: 5, amp: 0.4 });
+WB.rect(260, 118, 300, 52, fl + 0.3, 0.3, { w: 4, color: mu });
+const pg = A('paging.') - 0.3;
+WB.text('‹', 560, 610, pg, { align: 'center', size: 64, dur: 0.15 });
+[620, 680, 740].forEach((x, k) => WB.circle(x, 655, 8, pg + 0.15 + k * 0.1, 0.1, { w: 5, amp: 0.3 }));
+WB.text('›', 820, 610, pg + 0.45, { align: 'center', size: 64, dur: 0.15 });
+// bulk data, never streaming
+const bk = A('Bulk') - 0.3;
+[0, 1, 2, 3, 4, 5].forEach((k) => WB.rect(1440 + k * 8, 130 + k * 34, 300, 28, bk + k * 0.08, 0.2, { w: 4 }));
+WB.text('bulk data', 1600, 336, bk + 0.3, { align: 'center', size: 46 });
+const ns = A('streaming.') - 0.4;
+[0, 1, 2, 3, 4].forEach((k) => WB.line(1430 + k * 66, 500, 1480 + k * 66, 500, ns + k * 0.06, 0.08, { w: 6 }));
+WB.text('streaming', 1600, 414, ns + 0.1, { align: 'center', size: 40, color: mu });
+SC.cross(1600, 500, 34, A('never') + 0.2, { w: 9, color: 'var(--accent)' });
+// operators only
+const op = A('operators') - 0.4;
+SC.person(1500, 860, op, { s: 0.9 }); WB.rect(1508, 796, 24, 20, op + 0.6, 0.15, { w: 4 });
+SC.tick(1530, 650, op + 0.7, { w: 7 });
+WB.text('operators only', 1610, 560, op + 0.2, { align: 'center', size: 44 });
+SC.person(1730, 860, A('may') - 0.2, { s: 0.9, color: mu });
+SC.padlock(1640, 760, 0.8, A('use') - 0.1, { w: 5 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(110, 100, 1180, 620, A('admin') - 0.1, { hold: 0.4, opacity: 0.1, parent: MK });
+MARK.hl(1400, 560, 420, 310, A('it.') + 0.4, { hold: 0.5, opacity: 0.35, parent: MK });
+// holds
+[[A('Sources,') + 0.2, 140, 196, 280, 404, 0.25], [A('document') + 0.3, 420, 196, 280, 404, 0.25], [A('failed') + 0.3, 700, 196, 280, 404, 0.25],
+ [A('usage') + 0.3, 980, 196, 280, 404, 0.25], [A('Filters') + 0.3, 150, 100, 420, 80, 0.4], [A('paging.') + 0.3, 520, 600, 340, 100, 0.4],
+ [A('data,') + 0.2, 1420, 120, 380, 280, 0.3], [A('never') + 0.5, 1420, 400, 380, 140, 0.35]].forEach(([t0, x, y, w, h, op]) => MARK.hl(x, y, w, h, t0, { hold: 0.3, opacity: op, parent: MK }));
+MARK.hl(1400, 560, 420, 310, A('only') + 0.3, { hold: 0.3, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

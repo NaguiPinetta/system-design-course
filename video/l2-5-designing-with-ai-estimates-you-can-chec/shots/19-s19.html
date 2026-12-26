@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: this module's piece of the design kit: the estimation sheet, with the two chains (documents to
+// storage; questions to busy-hour load and model tokens). Paste it into the assistant's instructions, let it fill
+// the sheet, then check the result with the list.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = S.mu, NS = 'http://www.w3.org/2000/svg';
+const F = S.fader(), G = F.group();
+// the design kit: a folder with earlier pieces
+const kt = A('This') - 0.1;
+const K = F.group();
+[0, 1, 2].forEach((k) => WB.rect(170 + k * 100, 180 - k * 10, 140, 110, kt + 0.5 + k * 0.15, 0.3, K.o({ w: 4, color: mu })).setAttribute('fill', 'var(--ground)'));
+WB.poly([[120, 250], [230, 250], [260, 220], [540, 220], [540, 480], [120, 480]], kt, 0.7, K.o({ w: 7, closed: true, amp: 1.2 }));
+// the new page, drawn on the right, then slides into the folder
+const PG = WB.group(); K.g.appendChild(PG);
+const pc = A('piece') - 0.3;
+S.dashRect(640, 190, 180, 230, pc, 0.6, { w: 4, color: mu, parent: PG, dash: 14, gap: 10 });
+const es = A('estimation') - 0.3;
+DRAW.doc(640, 190, 180, 230, es, { parent: PG, lines: 3, opaque: true });
+const kf = document.createElementNS(NS, 'rect');
+Object.entries({ x: 124, y: 334, width: 412, height: 142, fill: 'var(--ground)' }).forEach(([k, v]) => kf.setAttribute(k, v));
+K.g.appendChild(kf);
+WB.line(120, 330, 540, 330, kt + 0.4, 0.4, K.o({ w: 7 }));
+K.text('design kit', 330, 500, A('kit:') - 0.3, { align: 'center', size: 46 });
+const esL = K.text('estimation sheet', 730, 130, A('estimation') - 0.1, { align: 'center', size: 46, cls: 'accent' });
+const slide = A('sheet.', 0) + 0.3;
+K.then(A('It', 0) + 0.2, 0.35);
+// the sheet, large: the two chains
+const sx = 680, sy = 170, sw = 1160, sh = 410, st = A('It', 0) - 0.1;
+WB.rect(sx, sy, sw, sh, st, 0.6, G.o({ w: 6 }));
+G.text('estimation sheet', sx + sw / 2, sy + 12, st + 0.3, { align: 'center', size: 42, color: mu });
+const r1 = A('Documents') - 0.3, r2 = A('questions') - 0.3, c2 = A('two') - 0.2;
+WB.line(sx + 20, sy + 220, sx + sw - 20, sy + 220, A('pipeline') - 0.2, 0.6, G.o({ w: 4, color: mu }));
+[sy + 120, sy + 300].forEach((y, k) => WB.arrow(sx - 50, y, sx - 10, y, A('chains') + k * 0.4, 0.25, G.o({ w: 5, head: 14 })));
+G.text('two chains', sx + sw - 30, sy + 12, c2 + 0.2, { size: 38, color: mu }).style.transform = 'translateX(-100%)';
+// chain 1: documents to storage
+DRAW.docs(sx + 40, sy + 90, 56, 70, 3, r1, { parent: G.g, w: 4 });
+G.text('documents', sx + 150, sy + 92, r1 + 0.2, { size: 42 });
+WB.arrow(sx + 380, sy + 120, sx + 470, sy + 120, A('storage,') - 0.3, 0.3, G.o({ w: 5, head: 18 }));
+DRAW.db(sx + 540, sy + 96, 80, 44, A('storage,') - 0.2, { parent: G.g, w: 5 });
+G.text('storage', sx + 600, sy + 92, A('storage,'), { size: 42 });
+// chain 2: questions to busy-hour load and model tokens
+S.bubble(sx + 30, sy + 250, 90, 60, sx + 60, sy + 340, r2, G.o({ w: 4, dur: 0.4 }));
+G.text('?', sx + 75, sy + 248, r2 + 0.3, { align: 'center', size: 44, dur: 0.12 });
+G.text('questions', sx + 150, sy + 262, r2 + 0.2, { size: 42 });
+WB.arrow(sx + 380, sy + 290, sx + 470, sy + 290, A('busy-hour') - 0.3, 0.3, G.o({ w: 5, head: 18 }));
+G.text('busy-hour load', sx + 490, sy + 262, A('busy-hour') - 0.1, { size: 42 });
+G.text('+', sx + 800, sy + 262, A('model') - 0.3, { size: 42, dur: 0.12 });
+G.text('model tokens', sx + 850, sy + 262, A('model') - 0.1, { size: 42 });
+// blanks to fill in (dashed), filled by the assistant later
+const bl = A('tokens.') + 0.3;
+[[sy + 184, sx + 150, sx + 1100], [sy + 374, sx + 150, sx + 1100]].forEach(([y, a, b], k) => S.dashLine(a, y, b, y, bl + k * 0.3, 0.6, G.o({ w: 4, color: mu, dash: 16, gap: 12 })));
+// paste it into an assistant's instructions
+const pa = A('paste') - 0.3;
+S.robot(1000, 620, 0.5, A('assistant\'s') - 0.6, { head: true, parent: G.g });
+WB.rect(1240, 630, 560, 220, pa, 0.5, G.o({ w: 5 }));
+G.text('instructions', 1520, 640, A('instructions,') - 0.2, { align: 'center', size: 40, color: mu });
+WB.rect(1290, 710, 200, 110, pa + 0.5, 0.4, G.o({ w: 4 }));
+[0, 1, 2].forEach((k) => WB.line(1520, 730 + k * 36, 1760 - k * 40, 730 + k * 36, A('instructions,') + 0.2 + k * 0.12, 0.25, G.o({ w: 4, color: mu })));
+WB.arrow(1390, sy + sh + 10, 1390, 700, pa + 0.2, 0.4, G.o({ w: 6, head: 20 }));
+// it fills in the sheet, instead of inventing its own method
+const fi = A('fill') - 0.2;
+[[sy + 172, sx + 160, sx + 1080], [sy + 362, sx + 160, sx + 1080]].forEach(([y, a, b], k) => WB.path(WB.roughD([...Array(31)].map((_, j) => [a + (b - a) * j / 30, y - 4 - 10 * Math.abs(Math.sin(j * 1.7))]), 1), fi + k * 0.6, 0.7, G.o({ w: 4 })));
+const iv = A('inventing') - 0.3;
+WB.path(WB.roughD([...Array(9)].map((_, k) => [600 + k * 30, 810 + (k % 2 ? -22 : 22)]), 1), iv, 0.5, G.o({ w: 5 }));
+G.text('own method', 720, 712, iv + 0.2, { align: 'center', size: 38, color: mu });
+DRAW.cross(720, 810, 40, A('method.') - 0.2, G.o({ w: 8, color: 'var(--accent)' }));
+// then check the result with the list: the clipboard, ticked
+const ck = A('check') - 0.3;
+WB.rect(150, 600, 340, 270, ck, 0.5, G.o({ w: 5 }));
+WB.rect(270, 584, 100, 30, ck + 0.3, 0.2, G.o({ w: 5 }));
+G.tint(274, 588, 92, 22, ck + 0.4, 0.35, 0.3);
+for (let k = 0; k < 7; k++) { const y = 636 + k * 32;
+  WB.rect(176, y - 11, 22, 22, ck + 0.4 + k * 0.05, 0.12, G.o({ w: 3 }));
+  WB.line(214, y, 440 - (k % 3) * 40, y, ck + 0.5 + k * 0.05, 0.15, G.o({ w: 3, color: mu }));
+  S.tick(178, y - 1, A('list.') - 0.2 + k * 0.22, G.o({ w: 4, s: 0.45 })); }
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-25 re-voice)
+MARK.T = T; const H_ = MARK.hl; const MK = WB.group();   // MK: drawn last, above opaque cards
+H_(110, 150, 760, 350, A('piece'), { opacity: 0.2, parent: MK });   // one piece to the design kit (above the opaque kit pages)
+H_(690, 180, 1140, 390, A('inventing'), { opacity: 0.13 });   // it fills the sheet instead of inventing a method
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const p = prog(t, slide, 0.8, 'inOutCubic'), dx = -390 * p, dy = 50 * p;
+  PG.setAttribute('transform', `translate(${dx} ${dy})`);
+  esL.style.translate = `${dx}px ${dy}px`; esL.style.opacity = Math.min(+esL.style.opacity || 1, 1 - p);
+}});
+</script></body></html>

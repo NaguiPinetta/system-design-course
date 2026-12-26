@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: lab nine, sharding by hand. On a laptop: four shards; a hot shard appears; press "add a shard"; count
+// the records that move.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+const sc = DRAW.laptop(330, 120, 1260, 640, 0.1, { w: 7 });
+WB.text('lab nine', 960, 140, A('lab') - 0.1, { align: 'center', size: 56 });
+WB.text('sharding by hand', 960, 214, A('see') - 0.2, { align: 'center', size: 42, color: mu });
+// four shards on the screen
+const SX = [560, 800, 1040, 1280], X5 = 1470, SY = 380, DW = 150, DH = 110;
+const lv = [...SX, X5].map((x) => SC.level(x, SY, null, { dw: DW, dh: DH, opacity: 0.45 }));
+SX.forEach((x, k) => DRAW.db(x, SY, DW, DH, A('by') - 0.3 + k * 0.15, { w: 6 }));
+// a hot shard appears
+const ho = A('hot');
+SC.flame(SX[0], SY - 40, 0.8, ho - 0.1, { w: 5, color: 'var(--accent)' });
+WB.text('hot', SX[0] - 120, SY + 20, A('appear,') - 0.2, { align: 'center', size: 42 });
+// add a shard: a button, the cursor clicks it
+const ad = A('add');
+WB.rect(470, 600, 300, 80, ad - 0.6, 0.4, { w: 5 });
+WB.text('add a shard', 620, 614, ad - 0.4, { align: 'center', size: 40 });
+const btn = SC.glow(474, 604, 292, 72, WB.group(), 6);
+DRAW.db(X5, SY, DW, DH, A('shard', 16) - 0.1, { w: 7 });
+const CUR = WB.group();
+WB.poly([[0, 0], [0, 56], [14, 42], [26, 68], [36, 63], [24, 38], [44, 38], [0, 0]], A('this') - 0.2, 0.5, { w: 5, amp: 0.4, parent: CUR });
+// count the records that move
+const co = A('count');
+WB.text('moved:', 1180, 610, co - 0.1, { size: 46 });
+const q = WB.text('?', 1360, 600, A('records') - 0.1, { size: 60, cls: 'accent', dur: 0.15 });
+const mvd = [...Array(5)].map(() => SC.dot(null, 10));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  lv.forEach((r, k) => { r.style.opacity = 0.45 * prog(t, k < 4 ? A('by') + k * 0.15 : A('shard', 16) + 0.2, 0.3);
+    SC.lvl(r, k === 0 ? 0.3 + 0.6 * prog(t, ho - 0.2, 0.9) - 0.25 * prog(t, co, 1.5) : k < 4 ? 0.3 - 0.08 * prog(t, co, 1.5) : 0.35 * prog(t, co, 1.5)); });
+  // the cursor: from the shards down to the button, click, then rest
+  const c = prog(t, ad - 0.5, 0.5, 'inOutCubic'), x = 1450 + (738 - 1450) * c, y = 560 + (646 - 560) * c;
+  CUR.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(1 - 0.12 * Math.sin(Math.PI * prog(t, ad, 0.3, 'linear'))).toFixed(3)})`);
+  btn.style.opacity = 0.4 * Math.sin(Math.PI * prog(t, ad, 0.6, 'linear'));
+  // records move from the old shards to the new one
+  mvd.forEach((d, i) => { const k = i % 4, u = (t - co) / 1.2 - i * 0.2, p = u - Math.floor(u);
+    d.setAttribute('cx', (SX[k] + (X5 - SX[k]) * p).toFixed(1)); d.setAttribute('cy', (SY - 20 - 45 * Math.sin(Math.PI * p)).toFixed(1));
+    d.style.opacity = u > 0 && t < T - 0.4 ? 1 : 0; });
+  q.style.transform = `scale(${(1 + 0.15 * Math.sin(Math.max(0, t - A('records') - 0.3) * 5)).toFixed(3)})`;
+}});
+</script></body></html>

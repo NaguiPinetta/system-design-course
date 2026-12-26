@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: multi-primary. Two primaries accept writes and send changes to each other. Writes keep working if
+// one fails; writers use a nearby primary. But two primaries can accept different changes to the same item.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = S5.mu;
+const PXS = [600, 1320], PY = 300, PW = 230, PH = 120, ROW = PY + PH * 0.58;
+const tg = WB.group();
+const PL = PXS.map((x, i) => { const L = S5.layer(); DRAW.db(x, PY, PW, PH, 0.2 + i * 0.25, L.o()); return L; });
+WB.text('multi-primary', 960, 46, A('multi-primary.') - 0.3, { align: 'center', size: 64, cps: 20 });
+// two machines accept writes
+const mc = A('machines') - 0.2;
+PXS.forEach((x, i) => PL[i].text('primary', x, PY + PH + 40, mc + i * 0.2, { align: 'center', size: 44 }));
+const aw = A('accept', 0) - 0.3;
+DRAW.person(190, 640, aw, { w: 7 }); DRAW.person(1730, 640, aw + 0.2, { w: 7 });
+WB.text('writer', 190, 654, aw + 0.4, { align: 'center', size: 40, color: mu }); WB.text('writer', 1730, 654, aw + 0.6, { align: 'center', size: 40, color: mu });
+WB.arrow(255, 510, 470, 390, aw + 0.3, 0.35, { w: 5, head: 18 }); WB.arrow(1665, 510, 1450, 390, aw + 0.5, 0.35, { w: 5, head: 18 });
+// each sends its changes to the others
+const sd = A('sends') - 0.2;
+WB.arrow(730, 330, 1190, 330, sd, 0.4, { w: 5, head: 18 }); WB.arrow(1190, 400, 730, 400, sd + 0.2, 0.4, { w: 5, head: 18 });
+const tk = { c1: S5.token('circle', 18, tg), s2: S5.token('square', 18, tg), c2: S5.token('circle', 18, tg), s1: S5.token('square', 18, tg), t1: S5.token('tri', 18, tg) };
+const w1 = A('writes,', 0) - 0.1, w2 = w1 + 0.3, x1 = A('changes', 0) - 0.1, x2 = x1 + 0.3;
+// writes keep working if one primary fails
+const fl = A('Writes', 19) - 0.2, kw = A('working') - 0.1;
+const CR = S5.layer();
+S5.crack(PXS[1] - 100, PY - 20, PXS[1] + 100, PY + 150, fl, CR.o({ w: 9 }));
+// writers in different places use a nearby primary
+const pl = A('places') - 0.5;
+const REG = S5.layer();
+const dRect = (x, y, w, h, t0) => { const q = REG.o({ w: 4, color: mu }); S5.dashLine(x, y, x + w, y, t0, 0.3, q); S5.dashLine(x + w, y, x + w, y + h, t0 + 0.3, 0.2, q);
+  S5.dashLine(x + w, y + h, x, y + h, t0 + 0.5, 0.3, q); S5.dashLine(x, y + h, x, y, t0 + 0.8, 0.2, q); };
+dRect(70, 200, 720, 520, pl); dRect(1130, 200, 720, 520, pl + 0.3);
+REG.text('nearby', 420, 740, A('nearby') - 0.1, { align: 'center', size: 42, color: mu });
+REG.text('nearby', 1500, 740, A('nearby') + 0.1, { align: 'center', size: 42, color: mu });
+// but now you have conflicts
+const cf = A('conflicts.') - 0.4;
+WB.poly([[985, 150], [940, 225], [990, 225], [945, 300]], cf, 0.35, { w: 8, color: 'var(--accent)', amp: 0.5 });
+// different changes to the same item, before they hear about each other
+const it = A('accept', 40) - 0.3;
+const ITEM = S5.layer();
+PXS.forEach((x, i) => DRAW.doc(x - 60, 560, 120, 150, it + i * 0.2, ITEM.o({ w: 5, lines: 2 })));
+const sm = A('same', 47) - 0.2;
+const ig = PXS.map((x) => S5.glow(x - 74, 548, 148, 174, ITEM.g));
+ITEM.text('same item', 960, 610, sm, { align: 'center', size: 44 });
+const dA = S5.token('circle', 22, ITEM.g), dB = S5.token('tri', 22, ITEM.g);
+const dc = A('different', 44) - 0.1;
+const fA = S5.token('circle', 16, tg), fB = S5.token('tri', 16, tg);
+const hb = A('before') - 0.2;
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-30 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(160, 240, 620, 480, A('if'), { opacity: 0.18, parent: MK });   // writes keep working on the left primary
+H_(440, 230, 1040, 310, A('now'), { opacity: 0.16, parent: MK });   // now you have conflicts: both primaries
+H_(660, 215, 600, 300, A('hear'), { opacity: 0.28, parent: MK });   // before they hear about each other: the link
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // first writes and their copies
+  S5.travel(tk.c1, t, 260, 500, PXS[0] - 50, ROW, w1, 0.6, { arc: 30 });
+  S5.travel(tk.s2, t, 1660, 500, PXS[1] - 50, ROW, w2, 0.6, { arc: 30 });
+  S5.travel(tk.c2, t, PXS[0] - 50, ROW, PXS[1] + 10, ROW, x1, 1.0, { arc: 70 });
+  S5.travel(tk.s1, t, PXS[1] - 50, ROW, PXS[0] + 10, ROW, x2, 1.0, { arc: -40 });
+  S5.travel(tk.t1, t, 260, 500, PXS[0] + 70, ROW, kw, 0.6, { arc: 30 });
+  // the right primary fails for a moment
+  const down = prog(t, fl + 0.3, 0.4) * (1 - prog(t, A('Writers') - 0.4, 0.5));
+  PL[1].set(1 - 0.6 * down); CR.set(1 - prog(t, A('Writers') - 0.4, 0.5));
+  REG.set(1 - prog(t, A('But') - 0.2, 0.5));
+  ITEM.set(prog(t, it - 0.1, 0.2));
+  ig.forEach((g) => (g.style.opacity = 0.3 * prog(t, sm, 0.4)));
+  dA.set(PXS[0] + 10, 655, prog(t, dc, 0.25), 1 + 0.3 * Math.sin(Math.PI * prog(t, dc, 0.4, 'linear')));
+  dB.set(PXS[1] + 10, 655, prog(t, dc + 0.4, 0.25), 1 + 0.3 * Math.sin(Math.PI * prog(t, dc + 0.4, 0.4, 'linear')));
+  // the two changes are still on their way to each other
+  S5.travel(fA, t, PXS[0] + 40, 330, 1150, 330, hb, 2.6, { show: hb - 0.2 });
+  S5.travel(fB, t, PXS[1] - 40, 400, 770, 400, hb + 0.2, 2.6, { show: hb });
+}});
+</script></body></html>

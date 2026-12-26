@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: logs are the chart: one record per event, with named fields; detailed but big; kept for days, never secrets.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration; MARK.T = T; const mu = S.mu; const F = S.fader();
+// heading with the clipboard icon (thread from s02 and s04)
+S.clipboard(90, 76, 130, 110, A('Logs') - 0.4, { lines: 2, w: 6 });
+WB.text('logs', 260, 56, A('Logs') - 0.1, { size: 80 });
+const PA = F.group(A('But') - 0.3, 0, 0.6);
+// one event, one record, written when it happens
+const ev = A('record');
+WB.rect(120, 230, 1000, 80, ev - 0.2, 0.6, PA.o({ w: 4, color: mu }));
+const ROWS = [['question received', A('Question')], ['search: 20 chunks, 3 filtered', A('Search')], ['model call failed', A('Model')]];
+ROWS.forEach(([s, t0], k) => { const y = 240 + k * 100;
+  DRAW.clock(170, y + 30, 22, (k ? t0 : A('happens')) - 0.3, PA.o({ w: 4 }));
+  PA.k(WB.text(s, 220, y, t0, { size: 46, cps: 26 })); });
+DRAW.cross(590, 470, 18, A('failed.') - 0.1, PA.o({ w: 7 }));
+// named fields: time, part, outcome, duration
+const FL = [['time', A('time,'), '#'], ['part', A('part,'), 'model'], ['outcome', A('outcome'), 'failed'], ['duration', A('duration,'), '#']];
+const nf = A('named');
+FL.forEach(([s, t0, v], k) => { const x = 120 + k * 300;
+  WB.rect(x, 560, 290, 80, (k ? t0 : nf) - 0.3, 0.4, PA.o({ w: 6 }));
+  WB.fill(x + 4, 564, 282, 72, t0, 0.4, 'var(--tint)', { opacity: 0.3, parent: PA.g });
+  PA.k(WB.text(s, x + 145, 572, t0, { align: 'center', size: 44 }));
+  WB.rect(x, 640, 290, 76, t0 + 0.3, 0.4, PA.o({ w: 4, color: mu }));
+  PA.k(WB.text(v, x + 145, 652, t0 + 0.5, { align: 'center', size: 42, color: mu })); });
+// searched and counted
+S.magnifier(1400, 560, 56, A('searched') - 0.2, PA.o({ w: 7 }));
+const cn = A('counted.');
+[0, 1, 2, 3].forEach((k) => WB.line(1560 + k * 34, 610, 1560 + k * 34, 700, cn - 0.2 + k * 0.1, 0.12, PA.o({ w: 7 })));
+WB.line(1540, 690, 1690, 620, cn + 0.3, 0.2, PA.o({ w: 7 }));
+// but big: kept for days or weeks, never with secrets
+const bg = A('big,');
+DRAW.docs(260, 330, 220, 280, 5, bg - 0.3, { w: 6 });
+WB.text('big', 420, 650, bg + 0.3, { align: 'center', size: 56 });
+const dy = A('days');
+S.calendar(860, 360, 220, 220, dy - 0.3, { w: 6 });
+WB.text('days or weeks', 970, 650, dy + 0.2, { align: 'center', size: 50 });
+const sc = A('secrets');
+S.key(1430, 470, 1.6, sc - 0.4, { w: 7 });
+WB.circle(1520, 480, 150, sc + 0.1, 0.5, { w: 8, color: 'var(--accent)' });
+WB.line(1414, 586, 1626, 374, sc + 0.5, 0.3, { w: 8, color: 'var(--accent)' });
+WB.text('no secrets', 1520, 650, sc + 0.3, { align: 'center', size: 50 });
+const MK = WB.group();
+MARK.hl(80, 60, 300, 140, A('chart.'), { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(120, 230, 1000, 80, A('event,'), { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(120, 230, 1000, 80, A('received.') + 0.2, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(120, 330, 1000, 80, A('twenty'), { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(120, 330, 1000, 80, A('permission.'), { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(120, 430, 1000, 80, A('failed.') + 0.2, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(110, 550, 300, 180, A('named'), { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(410, 550, 300, 180, A('part,') + 0.1, { hold: 0.3, opacity: 0.45, parent: MK });
+MARK.hl(710, 550, 300, 180, A('outcome') + 0.2, { hold: 0.3, opacity: 0.45, parent: MK });
+MARK.hl(1320, 480, 200, 200, A('searched') + 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1520, 590, 200, 130, A('counted.') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(110, 220, 1020, 300, A('detail.') + 0.2, { hold: 0.4, opacity: 0.2, parent: MK });
+MARK.hl(240, 300, 340, 420, A('big,') + 0.4, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(840, 340, 260, 380, A('weeks.'), { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1350, 310, 340, 410, A('secrets') + 0.8, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(110, 220, 1020, 300, A('happened,') - 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(110, 550, 1220, 180, A('duration,') + 0.7, { hold: 0.4, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21: the four patterns, each ticked off (refresh-ahead tinted, the one just done). Next: the capsule (a pill),
+// deciding what to cache (cache box) with an AI assistant (chat bubble with the star), and catching its likeliest flaw
+// (magnifier over a warning sign).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s21').duration, mu = SC.mu;
+const P4 = ['cache-aside', 'write-through', 'write-behind', 'refresh-ahead'];
+P4.forEach((name, k) => { const x = 110 + k * 430, t0 = 0.2 + k * 0.35;
+  WB.rect(x, 120, 400, 150, t0, 0.5, { w: 6 });
+  if (k === 3) WB.fill(x + 6, 126, 388, 138, A('patterns.') - 0.1, 0.5, 'var(--tint)', { opacity: 0.3 });
+  WB.text(name, x + 200, 166, t0 + 0.3, { align: 'center', size: 46 });
+  DRAW.tick(x + 350, 100, A('completes') + k * 0.3, { w: 7 }); });
+WB.text('four patterns', 960, 290, A('four') - 0.1, { align: 'center', size: 44, color: mu });
+WB.line(110, 380, 1810, 380, A('Next,') - 0.3, 0.6, { w: 4, color: mu });
+// next: the capsule
+const cp = A('capsule:') - 0.3;
+WB.path('M240 520 L420 520 A60 60 0 0 1 420 640 L240 640 A60 60 0 0 1 240 520 Z', cp, 0.6, { w: 6 });
+WB.line(330, 522, 330, 638, cp + 0.5, 0.2, { w: 5 });
+WB.text('next: the capsule', 330, 670, cp + 0.2, { align: 'center', size: 44 });
+// deciding what to cache, with an AI assistant
+const dc = A('deciding') - 0.2;
+SC.cacheBox(660, 500, 220, 160, dc, { label: false });
+WB.text('?', 770, 530, A('what') - 0.1, { align: 'center', size: 72 });
+WB.text('what to cache', 770, 680, dc + 0.3, { align: 'center', size: 44 });
+const ai = A('AI') - 0.3;
+SC.bubble(980, 480, 300, 170, ai, { w: 6 });
+SC.star(1130, 565, 50, ai + 0.4, { w: 6 });
+WB.text('AI assistant', 1130, 700, A('assistant,') - 0.1, { align: 'center', size: 44 });
+// catching the flaw
+const ct = A('catching') - 0.2;
+SC.magnifier(1530, 560, 90, ct, { w: 7 });
+SC.warn(1530, 552, 0.85, A('flaw') - 0.2, { w: 6, color: 'var(--accent)' });
+WB.text('the likely flaw', 1600, 720, A('likely') - 0.3, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1420, 450, 260, 260, A('make.') - 0.2, { hold: 0.8, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

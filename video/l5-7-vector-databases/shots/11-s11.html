@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: filtering. Next to each vector (the strip) we store details on a tag: which document it came from,
+// the date, and, most important, who may see it.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, GG = WB.group(), MK = WB.group();
+// next, filtering
+SC.funnel(170, 90, 0.6, 0.3, { w: 6 });
+WB.text('filtering', 260, 90, A('filtering.') - 0.3, { size: 72 });
+WB.line(260, 190, 560, 190, A('filtering.') + 0.5, 0.4, { w: 5, color: mu });
+// next to each vector
+const ev = A('each');
+const V = SC.vec(120, 430, SC.bars(10, 13), A('Next', 2) - 0.1, { cw: 50, h: 90, dur: 0.9 });
+WB.text('a vector', V.x + V.w / 2, V.y + V.h + 20, ev + 0.2, { align: 'center', size: 44, color: mu });
+// we store details: a tag tied to the strip
+const TX = 760, TY = 180, TW = 1060, TH = 620;
+const st = A('store');
+WB.path(`M${V.x + V.w + 6} ${V.y + 45} Q 720 420 ${TX + 40} ${TY + 296}`, st + 0.4, 0.35, { w: 4 });
+WB.poly([[TX, TY + 60], [TX + 60, TY], [TX + TW, TY], [TX + TW, TY + TH], [TX + 60, TY + TH], [TX, TY + TH - 60]], st - 0.1, 0.7, { w: 6, closed: true, amp: 1 });
+WB.circle(TX + 50, TY + 300, 12, st + 0.5, 0.2, { w: 5, amp: 0.4 });
+WB.text('details', TX + TW / 2 + 30, TY + 20, A('details.') - 0.2, { align: 'center', size: 48, color: mu });
+// which document it came from
+const dc = A('document');
+SC.doc(TX + 150, TY + 120, dc - 0.3, { dw: 76, dh: 96, lines: 3 });
+WB.text('which document', TX + 280, TY + 140, dc - 0.1, { size: 52 });
+// the date
+const dt = A('date,');
+SC.calendar(TX + 150, TY + 290, 80, 84, dt - 0.4, { w: 5 });
+WB.text('the date', TX + 280, TY + 300, dt - 0.1, { size: 52 });
+// most important: who may see it
+const wh = A('who');
+SC.person(TX + 175, TY + 560, wh - 0.4, { s: 0.6 });
+SC.lock(TX + 235, TY + 500, 0.7, wh - 0.1, { w: 5 });
+WB.text('who may see it', TX + 300, TY + 460, wh - 0.1, { size: 60 });
+const gw = SC.glow(TX + 120, TY + 420, 860, 170, GG, 10);
+WB.line(TX + 300, TY + 548, TX + 665, TY + 548, A('it.', 20) + 0.1, 0.4, { w: 7, color: 'var(--accent)' });
+MARK.T = T;
+MARK.hl(TX + 130, TY + 110, 520, 120, A('from,'), { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(TX + 130, TY + 270, 520, 120, A('date,') + 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(V.x - 10, V.y - 10, V.w + 20, V.h + 20, ev - 0.1, { hold: 0.9, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  gw.style.opacity = 0.22 * prog(t, A('important,') - 0.2, 0.5);
+}});
+</script></body></html>

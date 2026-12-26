@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s03: TCP = a registered letter (tracked, signed for). UDP = shouting across a crowded room.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = S.mu;
+// TCP side
+WB.rect(350, 60, 260, 110, A('Think') - 0.2, 0.5, { w: 6 });
+WB.text('TCP', 480, 72, A('TCP') - 0.1, { align: 'center', size: 72, dur: 0.3 });
+const rg = A('registered'), lt = A('letter'), sv = A('service.');
+S.envelope(260, 300, 380, 240, rg - 0.3, { w: 7 });
+WB.rect(548, 444, 72, 80, lt - 0.1, 0.3, { w: 5 });
+WB.circle(584, 484, 24, lt + 0.15, 0.3, { w: 4, color: mu });
+// signed for: a receipt comes back with a tick
+WB.arrow(640, 600, 260, 600, sv - 0.3, 0.5, { w: 5, head: 18 });
+WB.rect(300, 640, 300, 160, sv, 0.5, { w: 6 });
+WB.path('M330 750 C 360 700, 380 790, 410 740 S 460 720, 480 760', sv + 0.4, 0.5, { w: 4, color: mu });
+DRAW.tick(520, 720, sv + 0.7, { color: 'var(--accent)' });
+WB.text('signed for', 450, 816, sv + 0.5, { align: 'center', size: 40, color: mu });
+// divider
+WB.line(960, 120, 960, 860, A('And') - 0.3, 0.5, { w: 4, color: mu });
+// UDP side
+WB.rect(1310, 60, 260, 110, A('UDP') - 0.3, 0.5, { w: 6 });
+WB.text('UDP', 1440, 72, A('UDP') - 0.1, { align: 'center', size: 72, dur: 0.3 });
+const sh = A('shouting'), ac = A('across'), cr = A('crowded');
+DRAW.person(1100, 700, sh - 0.3, { s: 1.1 });
+[0, 1, 2].forEach((k) => { const r = 30 + k * 34, x = 1150, y = 540;
+  WB.path(`M${x + r * 0.5} ${y - r * 0.87} A${r} ${r} 0 0 1 ${x + r * 0.5} ${y + r * 0.87}`, sh + 0.2 + k * 0.15, 0.25, { w: 6, color: 'var(--accent)' }); });
+WB.arrow(1290, 540, 1420, 540, ac, 0.3, { w: 5, color: mu, head: 18 });
+// a crowded room: many people, some heard, some not
+const C = [[1520, 470], [1640, 430], [1760, 480], [1500, 650], [1620, 610], [1740, 660], [1580, 820], [1700, 830], [1810, 780]];
+C.forEach(([x, y], k) => DRAW.person(x, y, cr - 0.2 + k * 0.08, { s: 0.55, w: 5 }));
+[[1640, 270], [1500, 470], [1700, 650]].forEach(([x, y], k) => WB.text('?', x, y, A('room.') + 0.3 + k * 0.3, { align: 'center', size: 56, color: mu, dur: 0.15 }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1040, 440, 260, 300, A('shouting'));   // shouting
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

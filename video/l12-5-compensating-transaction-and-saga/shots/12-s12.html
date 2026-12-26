@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: our pipeline. The owner of an old wiki asks for it to be removed; that touches five places
+// (metadata, access rules, vector index, keyword index, caches), drawn along the bottom of the removal board.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, B = S5.B, mu = 'var(--muted)';
+const F = SC.fader();
+const p0 = A('Here\'s');
+S5.places(F, { p0: p0, p1: p0 + 0.25, p2: p0 + 0.5, p3: p0 + 0.75, p4: p0 + 1.0 });
+WB.text('our pipeline', 100, 70, A('pipeline.') - 0.1, { size: 52, color: mu });
+S5.owner(F, { owner: A('owner') - 0.3, wiki: A('old') - 0.1 });
+S5.say(F, 'remove', A('asks') - 0.1);
+// touches five places: each lights up in turn
+const GL = [0, 1, 2, 3, 4].map((i) => SC.glow(B.cx(i) - 135, B.py - 20, 270, 210, null));
+const tf = A('touches') - 0.1;
+MARK.T = T; const MK = WB.group();
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  GL.forEach((g, i) => { const a = tf + i * 0.32; g.style.opacity = 0.35 * prog(t, a, 0.3) * (1 - prog(t, a + 0.9, 0.4)); }); } });
+</script></body></html>

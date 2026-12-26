@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s04: a design review is the same thing for a system: outsiders read the design to find problems while cheap;
+// not an exam, not a vote; out comes a short list of findings, each with severity, owner, next step.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(104);
+const T = NARR.words('s04').duration, mu = SC.mu, ac = SC.ac, F = SC.fader();
+DRAW.title('design review', A('design') - 0.1, { size: 64 });
+const dp = SC.docPage(130, 200, 380, 500, 0.3, { w: 6 });
+WB.text('the design', 320, 716, A('system.') - 0.3, { align: 'center', size: 44 });
+// people who didn't write it read it
+const PX = [700, 860, 1020], FY = 540;
+PX.forEach((x, i) => SC.person(x, FY, A('People') - 0.1 + i * 0.25, { s: 1.05 }));
+const tr = A('read');
+SC.arc(530, 380, 640, 380, -30, tr - 0.3, 0.4, { w: 6 });
+// on purpose, to find problems while they're still cheap
+const tf = A('find');
+SC.magnifier(300, dp.ly[1] - 10, 60, tf - 0.4, { w: 7 });
+WB.circle(300, dp.ly[1], 150, A('problems') - 0.1, 0.4, { ry: 34, w: 6, color: ac, amp: 3 });
+SC.eraser(440, 820, 0.7, A('cheap.') - 0.3, { w: 5 });
+WB.text('cheap', 530, 790, A('cheap.') - 0.1, { size: 44 });
+// not an exam, not a vote
+const NO = F.group(A('What') - 0.2, 0.25, 0.6);
+SC.exam(1250, 190, 170, 220, A('exam.') - 0.5, NO.o({ w: 6 }));
+SC.cross(1335, 300, 90, A('exam.') + 0.1, NO.o({ w: 8 }));
+SC.ballot(1640, 300, 1.3, A('vote.') - 0.5, NO.o({ w: 6 }));
+SC.cross(1640, 330, 90, A('vote.') + 0.1, NO.o({ w: 8 }));
+NO.text('exam', 1335, 430, A('exam.') - 0.2, { align: 'center', size: 42, color: mu });
+NO.text('vote', 1640, 430, A('vote.') - 0.2, { align: 'center', size: 42, color: mu });
+// a short list of findings
+const tl = A('list');
+WB.arrow(860, 580, 860, 640, A('comes') - 0.1, 0.3, { w: 6, head: 18 });
+const cols = [['findings', 380], ['severity', 240], ['owner', 220], ['next step', 260]];
+const tb = SC.table(700, 650, cols, 3, 66, A('short') - 0.3, { w: 6, size: 40, th: [A('findings.') - 0.1, A('severity,') - 0.1, A('owner') - 0.1, A('next') - 0.1] });
+[0, 1, 2].forEach((k) => { const y = tb.y + tb.rh * (k + 1.5);
+  WB.line(tb.x + 30, y, tb.x + (k === 1 ? 260 : 330), y, A('findings.') + 0.1 + k * 0.2, 0.25, { w: 5 });
+  WB.circle(tb.cx[1] + 120, y, 14, A('severity,') + 0.2 + k * 0.15, 0.2, { w: 5 });
+  WB.circle(tb.cx[2] + 110, y - 2, 14, A('owner') + 0.2 + k * 0.15, 0.2, { w: 5 });
+  WB.line(tb.cx[2] + 90, y + 18, tb.cx[2] + 130, y + 18, A('owner') + 0.3 + k * 0.15, 0.12, { w: 4 });
+  WB.arrow(tb.cx[3] + 70, y, tb.cx[3] + 190, y, A('step.') - 0.1 + k * 0.15, 0.25, { w: 5, head: 14 }); });
+MARK.T = T; const MK = WB.group();
+SC.tint(130, 200, 380, 500, A('system.'), MK);
+SC.tint(620, 180, 460, 380, A('read') + 0.2, MK);
+SC.tint(130, 200, 380, 500, A('cheap.') + 0.3, MK);
+SC.tint(tb.x + 4, tb.y + tb.rh + 4, 372, tb.rh * 3 - 8, A('findings.') + 0.6, MK);
+SC.tint(tb.cx[1] + 4, tb.y + 4, 452, tb.rh * 4 - 8, A('owner') + 0.4, MK);
+MARK.hl(tb.x + 4, tb.y + tb.rh + 4, tb.W - 8, tb.rh * 3 - 8, A('step.') + 0.8, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: version numbers in file names. app.js gets a version mark; app version forty-two and forty-three sit
+// side by side; the new release uses the new name, the old file never changes (padlock); both can stay on the edge
+// for a very long time (hourglass).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu;
+const F = SC.fader();
+DRAW.title('a common trick', 0.15, { size: 60, y: 46, cps: 30 });
+// the first file and its name
+DRAW.doc(260, 230, 170, 220, 0.4, { w: 6 });
+const old = F.group(A('forty-two,') - 0.3, 0, 0.4);
+old.text('app.js', 345, 480, 0.8, { align: 'center', size: 48 });
+const vn = A('version', 0) - 0.2;
+WB.poly([[372, 540], [380, 556], [388, 540]], vn, 0.2, old.o({ w: 5, amp: 0.2 }));
+old.text('version', 380, 560, vn + 0.2, { align: 'center', size: 40, cls: 'accent' });
+WB.text('app.v42.js', 345, 480, A('forty-two,') - 0.1, { align: 'center', size: 48 });
+// the next version
+const v3 = A('forty-three.') - 0.6;
+DRAW.doc(720, 230, 170, 220, v3, { w: 6 });
+WB.text('app.v43.js', 805, 480, A('forty-three.') - 0.1, { align: 'center', size: 48 });
+// a new release uses new names
+const nr = A('release') - 0.3;
+WB.poly([[690, 600], [920, 600], [920, 680], [690, 680], [650, 640]], nr, 0.5, { closed: true, w: 5, amp: 0.6 });
+WB.circle(676, 640, 7, nr + 0.4, 0.15, { w: 4 });
+WB.text('new release', 805, 612, nr + 0.3, { align: 'center', size: 40 });
+WB.arrow(805, 594, 805, 550, A('names,') - 0.3, 0.3, { w: 5, head: 16 });
+const nt = SC.glow(722, 232, 166, 216);
+// old files never change: a padlock on v42
+const ne = A('never') - 0.3;
+SC.padlock(345, 680, 0.9, ne, { w: 6 });
+WB.text('never changes', 345, 760, A('change,') - 0.2, { align: 'center', size: 42, color: mu });
+// cached for a very long time at the edge
+const ca = A('cached') - 0.4;
+SC.srv(1240, 300, null, ca, { sw: 260, sh: 170, w: 7 });
+WB.text('edge', 1370, 226, ca + 0.3, { align: 'center', size: 46 });
+SC.dashRect(1220, 540, 300, 130, ca + 0.3, 0.5, { w: 3, color: mu });
+DRAW.doc(1260, 556, 70, 90, ca + 0.6, { w: 4, lines: 2 }); DRAW.doc(1360, 556, 70, 90, ca + 0.8, { w: 4, lines: 2 });
+WB.arrow(940, 340, 1220, 380, ca + 0.2, 0.4, { w: 5, head: 18, color: mu });
+const sand = SC.hourglass(1700, 390, 70, A('very') - 0.4, { w: 6 });
+WB.text('very long time', 1700, 492, A('long') - 0.2, { align: 'center', size: 46 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(200, 210, 300, 600, A('never', 29) - 0.1, { hold: 1.6, opacity: 0.33, parent: MK });   // v42 and its padlock
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  nt.style.opacity = 0.3 * prog(t, A('new', 22) - 0.1, 0.5);
+  sand(t, 0.08 * prog(t, A('very') + 0.2, 8, 'linear'));
+}});
+</script></body></html>

@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: what do we do about it? A few fixes (one icon each, drawn again in s13-s16), and most designs mix them.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu;
+WB.text('?', 960, 40, 0.2, { align: 'center', size: 120, dur: 0.25 });
+WB.text('what do we do', 960, 200, A('do', 0) - 0.1, { align: 'center', size: 48, color: mu });
+// about it: the lag (a stopwatch, running)
+const ab = A('about') - 0.3, swh = SC.stopwatch(1240, 110, 44, ab, { w: 5 });
+WB.text('lag', 1310, 76, ab + 0.4, { size: 44, color: mu });
+// the fixes: four tiles with an icon each
+const fx = A('fixes,') - 0.6, X = [430, 810, 1190, 1570], TY = 300, TW = 270, TH = 230;
+WB.text('fixes', 170, 380, fx - 0.2, { align: 'center', size: 52 });
+X.forEach((x, i) => WB.rect(x - TW / 2, TY, TW, TH, fx + i * 0.2, 0.4, { w: 6 }));
+const ic = A('fixes,') - 0.2;
+// own writes: a save arrow and an eye
+SC.save(X[0] - 50, TY + 120, 1, ic, { w: 6 });
+WB.path(`M${X[0] + 10} ${TY + 120} Q${X[0] + 60} ${TY + 70} ${X[0] + 110} ${TY + 120} Q${X[0] + 60} ${TY + 170} ${X[0] + 10} ${TY + 120}`, ic + 0.3, 0.35, { w: 5 });
+WB.circle(X[0] + 60, TY + 120, 12, ic + 0.55, 0.15, { w: 5 });
+// never backwards: a forward arrow, a crossed backwards one
+WB.arrow(X[1] - 90, TY + 80, X[1] + 90, TY + 80, ic + 0.3, 0.3, { w: 6, head: 20 });
+WB.arrow(X[1] + 50, TY + 160, X[1] - 70, TY + 160, ic + 0.5, 0.3, { w: 5, head: 18, color: mu });
+DRAW.cross(X[1] - 10, TY + 160, 26, ic + 0.8, { w: 6 });
+// route: one line that forks into two arrows
+WB.line(X[2] - 100, TY + 120, X[2] - 20, TY + 120, ic + 0.6, 0.2, { w: 6 });
+WB.arrow(X[2] - 20, TY + 120, X[2] + 90, TY + 60, ic + 0.8, 0.25, { w: 6, head: 18 });
+WB.arrow(X[2] - 20, TY + 120, X[2] + 90, TY + 180, ic + 0.95, 0.25, { w: 6, head: 18 });
+// watch the lag: a gauge
+DRAW.gauge(X[3], TY + 170, 80, ic + 0.9, { w: 6 });
+// most designs mix them
+const ds = A('designs') - 0.3;
+DRAW.doc(890, 640, 140, 190, ds, { w: 6 });
+WB.text('design', 1060, 700, ds + 0.3, { size: 44, color: mu });
+const mx = A('mix') - 0.3;
+X.forEach((x, i) => WB.arrow(x, TY + TH + 14, 960 + (i - 1.5) * 30, 626, mx + i * 0.12, 0.35, { w: 5, head: 16 }));
+DRAW.tick(1200, 790, A('them.') + 0.1, { w: 8 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(880, 630, 160, 210, A('them.') + 0.5, { hold: 0.8, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  swh.setAttribute('transform', `rotate(${(360 * prog(t, ab + 0.5, 4, 'linear')).toFixed(1)} 1240 110)`); }});
+</script></body></html>

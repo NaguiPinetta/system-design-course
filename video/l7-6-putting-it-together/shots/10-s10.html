@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: a failed job at a fork. Top: retry (a loop) for what can heal. Middle: the page was deleted at the
+// source; waiting won't help (crossed clock); it becomes a "remove this document" job. Bottom: a locked page needs
+// a person, not a loop (crossed loop). Then: retry what can heal, route the rest (a bracket).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu;
+// the failed job
+SC.envelope(100, 420, 170, 110, 0.3, { w: 7 });
+SC.bolt(185, 340, 0.9, 0.6, { w: 6 });
+WB.text('failed job', 185, 548, 0.8, { align: 'center', size: 42, color: mu });
+// the fork
+const fk = A('every') - 0.3, FX = 330, Y = [220, 475, 730];
+WB.line(280, 475, FX, 475, fk, 0.15, { w: 6 });
+Y.forEach((y, k) => WB.arrow(FX, 475, 520, y, fk + 0.15 + k * 0.12, 0.3, { w: 5, head: 18 }));
+// a loop (circular arrow) at (cx, cy)
+const loop = (cx, cy, r, t0, o = {}) => { const pts = [...Array(25)].map((_, i) => { const a = -0.3 + (i / 24) * 5.6; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
+  WB.path(WB.roughD(pts, 0.8), t0, 0.5, { w: 6, ...o }); const [ex, ey] = pts[24], a = -0.3 + 5.6 + Math.PI / 2;
+  WB.poly([[ex - 18 * Math.cos(a - 0.5), ey - 18 * Math.sin(a - 0.5)], [ex, ey], [ex - 18 * Math.cos(a + 0.5), ey - 18 * Math.sin(a + 0.5)]], t0 + 0.5, 0.15, { w: 6, amp: 0.3, ...o }); };
+// top: retry
+loop(620, 220, 62, A('retry.', 0) - 0.4);
+WB.text('retry', 720, 186, A('retry.', 0) - 0.1, { size: 46 });
+// middle: deleted at the source
+const dl = A('deleted') - 0.4;
+SC.dashRect(540, 400, 120, 150, dl, 0.6, { w: 5 });
+DRAW.cross(600, 475, 34, A('source') - 0.2, { w: 8 });
+WB.text('deleted', 600, 560, A('deleted') + 0.1, { align: 'center', size: 40, color: mu });
+const wt = A('waiting.') - 0.5;
+DRAW.clock(780, 475, 44, wt, { w: 5 });
+DRAW.cross(780, 475, 40, wt + 0.5, { w: 6, color: mu });
+const rj = A('“remove') - 0.4;
+WB.arrow(840, 475, 920, 475, rj, 0.2, { w: 5, head: 16 });
+SC.envelope(930, 430, 130, 90, rj + 0.1, { w: 6 });
+WB.text('“remove this document” job', 1080, 446, rj + 0.3, { size: 42, cps: 26 });
+// bottom: not allowed to read
+const na = A('allowed') - 0.5;
+DRAW.doc(540, 660, 120, 150, na - 0.3, { w: 6 });
+SC.padlock(600, 760, 0.75, na + 0.1, { w: 6 });
+WB.text('not allowed', 600, 820, A('read') - 0.2, { align: 'center', size: 40, color: mu });
+const pe = A('person,') - 0.4;
+WB.arrow(680, 735, 920, 735, pe, 0.3, { w: 5, head: 16 });
+SC.person(990, 840, pe + 0.2, { s: 0.85, w: 6 });
+WB.text('a person', 1060, 700, pe + 0.4, { size: 46 });
+const nl = A('loop.') - 0.4;
+loop(1310, 740, 44, nl, { color: mu, w: 5 });
+DRAW.cross(1310, 740, 44, nl + 0.5, { w: 7 });
+// retry what can heal / route the rest
+const rh = A('Retry', 30) - 0.2;
+WB.text('retry what can heal', 1080, 186, rh, { size: 52, color: 'var(--accent)', cls: 'accent', cps: 24 });
+const rr = A('Route') - 0.3;
+WB.poly([[1580, 400], [1620, 400], [1620, 840], [1580, 840]], rr, 0.6, { w: 6, amp: 1 });
+WB.text('route', 1650, 560, rr + 0.4, { size: 56 });
+WB.text('the rest', 1650, 630, rr + 0.7, { size: 56 });
+MARK.T = T;
+MARK.hl(520, 140, 1340, 160, rh - 0.1, { hold: 0.8, opacity: 0.25 });
+MARK.hl(520, 390, 1360, 470, A('rest.') + 0.3, { hold: 0.9, opacity: 0.2 });
+const MK = WB.group();
+// hold fix: the failed job, then the retry branch; later the person, then the crossed loop
+MARK.hl(80, 320, 220, 240, A('not', 0) + 0.2, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(540, 140, 320, 160, A('retry.', 0) + 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(900, 660, 320, 200, A('person,') + 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1240, 670, 150, 150, A('loop.') + 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s01: the bakery. A sign on the door (two loaves per customer): everyone gets some, nobody takes the whole batch.
+// Down the road a mill delivers at most ten sacks a day: the baker spreads her orders across the week.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(1401);
+const T = NARR.words('s01').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+const dn = A('Down');
+// ---- the shop (shrinks to the top-left corner when the story moves down the road)
+const S = F.group();
+TR.shop(560, 700, 0.3, S.o({ s: 1.8, w: 7 }));
+// the sign on the door: a small plate, enlarged as a card
+const sg = A('sign');
+WB.rect(522, 590, 76, 40, sg - 0.3, 0.3, S.o({ w: 4 }));
+// ---- the rest of phase A fades at "Down the road"
+const GA = F.group(dn - 0.4, 0, 0.6);
+// a queue of customers (popular)
+const po = A('popular');
+[120, 225, 330].forEach((x, k) => DRAW.person(x, 770, po + 0.1 + k * 0.2, GA.o({ s: 0.75, w: 6 })));
+SC.dashLine(600, 600, 760, 430, sg, 0.3, GA.o({ w: 3, color: mu }));
+SC.dashLine(600, 622, 760, 590, sg + 0.1, 0.3, GA.o({ w: 3, color: mu }));
+SC.card(760, 300, 500, 290, sg + 0.2, GA.o({ w: 6, fill: 0.14 }));
+const tw = A('Two');
+GA.text('two loaves', 1010, 318, tw - 0.1, { align: 'center', size: 56 });
+TR.loaf(930, 452, 0.85, A('loaves') - 0.1, GA.o());
+TR.loaf(1090, 452, 0.85, A('loaves') + 0.15, GA.o());
+GA.text('per customer', 1010, 500, A('per') - 0.1, { align: 'center', size: 46, color: mu });
+// nobody's turned away: a tick over every customer
+const nb = A("Nobody's");
+[120, 225, 330].forEach((x, k) => SC.tick(x - 20, 594, nb + 0.2 + k * 0.25, GA.o({ w: 6 })));
+// one customer can't buy the whole morning's batch
+const oc = A('One');
+DRAW.person(1380, 830, oc, GA.o({ s: 0.8, w: 6 }));
+const wh = A('whole');
+SC.card(1470, 650, 330, 190, wh - 0.4, GA.o({ w: 6 }));
+[[1550, 715], [1640, 715], [1730, 715], [1550, 790], [1640, 790], [1730, 790]].forEach(([x, y], k) => TR.loaf(x, y, 0.55, wh - 0.1 + k * 0.1, GA.o({ w: 4, dur: 0.25 })));
+GA.text("the morning's batch", 1635, 588, A("morning's") - 0.1, { align: 'center', size: 40, color: mu });
+SC.cross(1635, 745, 105, A('batch.') + 0.2, GA.o({ w: 9, color: ac }));
+// ---- phase B: down the road, the mill
+const B = F.group();
+SC.dashLine(370, 420, 1380, 420, dn + 0.1, 0.9, B.o({ w: 5, color: mu }));
+const ML = TR.mill(1580, 480, 1, A('mill') - 0.6, B.o({ w: 7 }));
+TR.sack(1780, 480, 0.85, A('flour') - 0.1, B.o({ w: 5 }));
+const de = A('delivers');
+B.text('at most ten sacks a day', 870, 330, de, { align: 'center', size: 46 });
+WB.arrow(1380, 455, 420, 455, A('ten') - 0.1, 0.7, B.o({ w: 5, head: 18 }));
+// the week: five days
+const DX = [400, 640, 880, 1120, 1360], DW = 230, DY = 560, DH = 300;
+const ba = A('baker');
+DRAW.person(200, 860, ba - 0.1, B.o({ s: 0.8, w: 6 }));
+DX.forEach((x, k) => WB.rect(x, DY, DW, DH, ba + 0.1 + k * 0.08, 0.4, B.o({ w: 4, color: k ? mu : 'var(--ink)' })));
+['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach((d, k) => B.text(d, DX[k] + DW / 2, DY + 8, ba + 0.4 + k * 0.08, { align: 'center', size: 40, color: k ? mu : 'var(--ink)' }));
+TR.handset(262, 640, 1.0, A('phone') - 0.1, B.o({ w: 5 }));
+// fifty calls on Monday: a pile of order slips, crossed
+const PL = F.group(A('spreads') - 0.2, 0, 0.5);
+const ff = A('fifty');
+[[420, 640], [500, 660], [445, 700], [530, 720], [415, 760], [500, 780], [455, 820], [540, 820], [470, 740], [420, 820]].forEach(([x, y], k) =>
+  WB.rect(x, y, 70, 30, ff - 0.3 + k * 0.1, 0.15, PL.o({ w: 4 })));
+SC.cross(515, 735, 80, A('Monday.') + 0.4, PL.o({ w: 9, color: ac }));
+// spread across the week: one order a day, each accepted
+const sp = A('spreads');
+DX.forEach((x, k) => { const tt = sp + 0.2 + k * 0.28;
+  WB.rect(x + 70, 680, 90, 56, tt, 0.25, B.o({ w: 5 }));
+  WB.line(x + 86, 700, x + 144, 700, tt + 0.2, 0.1, B.o({ w: 3, color: mu })); WB.line(x + 86, 718, x + 128, 718, tt + 0.25, 0.1, B.o({ w: 3, color: mu })); });
+const ev = A('every');
+DX.forEach((x, k) => SC.tick(x + 96, 792, ev - 0.2 + k * 0.2, B.o({ w: 7 })));
+MARK.T = T; const MK = WB.group();
+// hold tints (inspector: area x opacity >= 65 000)
+MARK.hl(1300, 560, 520, 300, A('One') + 0.4, { hold: 0.6, opacity: 0.42, parent: MK });
+MARK.hl(760, 300, 500, 290, A('Two') + 0.1, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(40, 520, 480, 300, A("Nobody's") + 0.3, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(400, 560, 1190, 300, A('accepted.') + 0.4, { hold: 0.7, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const z = prog(t, dn - 0.2, 0.9, 'inOutCubic');
+  SC.zoom(S, 1 - 0.55 * z, 560, 520, -310 * z, -140 * z);
+  ML.g.setAttribute('transform', `rotate(${(Math.max(0, t - (A('mill') - 0.6)) * 22).toFixed(1)} ${ML.hub[0]} ${ML.hub[1]})`);
+}});
+</script></body></html>

@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: what it does badly. (1) A miss is a cache trip + the full work + a write: a longer time bar than the
+// full work alone; with a low hit rate (gauge low) it is slower than no cache. (2) The first person to ask waits
+// (stopwatch). (3) Nothing updates an entry when its original changes: the original is edited, the entry stays
+// stale while its time to live runs, unless something deletes it (into the trash).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f); const Ak = (p, k) => SC.nth('s07', p, k);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu, F = SC.fader();
+WB.text('what it does badly', 110, 60, 0.2, { size: 64, cps: 22 });
+WB.line(110, 150, 640, 146, 0.9, 0.4, { w: 5, color: mu });
+// ---- part 1: the cost of a miss
+const P1 = F.group(A('The', 30) - 0.3);
+const X0 = 420, RY = 270, RH = 90;
+const ev = A('Every');
+P1.text('a miss', 110, RY + 18, ev, { size: 46 });
+P1.k(SC.coin(330, RY + 45, 34, A('extra:') - 0.2, P1.o({ w: 5 })));
+const segs = [['cache', 170, A('trip') - 0.1], ['full work', 600, A('full') - 0.1], ['write', 170, A('write.') - 0.2]];
+let x = X0;
+segs.forEach(([lbl, w, t0]) => { WB.rect(x, RY, w, RH, t0, 0.4, P1.o({ w: 6 }));
+  WB.fill(x + 4, RY + 4, w - 8, RH - 8, t0 + 0.3, 0.4, 'var(--tint)', { opacity: lbl === 'full work' ? 0.2 : 0.4, parent: P1.g });
+  P1.text(lbl, x + w / 2, RY + 18, t0 + 0.3, { align: 'center', size: 40 }); x += w; });
+const nc = A('no');
+const RY2 = 440;
+P1.text('no cache', 110, RY2 + 18, nc - 0.2, { size: 46 });
+WB.rect(X0 + 170, RY2, 600, RH, nc - 0.1, 0.4, P1.o({ w: 6 }));
+P1.text('full work', X0 + 470, RY2 + 18, nc + 0.2, { align: 'center', size: 40 });
+// slower: the miss bar ends later
+SC.dashLine(X0 + 940, RY - 20, X0 + 940, RY2 + RH + 20, A('slower') - 0.2, 0.4, P1.o({ w: 4, color: mu }));
+SC.dashLine(X0 + 770, RY2 + RH / 2, X0 + 770, RY2 + RH + 20, A('slower') - 0.2, 0.2, P1.o({ w: 4, color: mu }));
+WB.arrow(X0 + 775, RY2 + RH + 10, X0 + 935, RY2 + RH + 10, A('slower') + 0.2, 0.3, P1.o({ w: 6, head: 16, color: 'var(--accent)' }));
+P1.text('slower', X0 + 855, RY2 + RH + 26, A('slower') + 0.4, { align: 'center', size: 42, cls: 'accent' });
+// low hit rate
+const lw = A('low');
+const needle = DRAW.gauge(1600, 470, 130, lw - 0.5, P1.o({ w: 7 }));
+P1.text('hit rate', 1600, 500, lw + 0.3, { align: 'center', size: 42 });
+P1.text('low', 1440, 330, lw + 0.1, { align: 'center', size: 40, color: mu });
+// ---- part 2: the first person waits
+const fp = A('first');
+const P2 = F.group();
+SC.person(270, 720, fp - 0.4, P2.o({ s: 1.1, w: 7 }));
+WB.circle(270, 380, 62, fp, 0.4, P2.o({ w: 6 }));
+WB.line(270, 318, 270, 300, fp + 0.3, 0.1, P2.o({ w: 6 })); WB.line(250, 296, 290, 296, fp + 0.35, 0.1, P2.o({ w: 6 }));
+const hand = WB.group(); P2.g.appendChild(hand); WB.line(270, 380, 270, 336, fp + 0.4, 0.15, { w: 5, parent: hand });
+P2.text('first to ask', 270, 740, A('ask') - 0.1, { align: 'center', size: 42 });
+P2.text('waits', 270, 190, A('waits.') - 0.2, { align: 'center', size: 42, color: mu });
+// ---- part 3: stale until the time to live runs out, unless deleted
+const ng = A('nothing');
+WB.rect(700, 250, 460, 320, ng - 0.6, 0.5, P2.o({ w: 7 }));
+P2.text('cache', 700, 186, ng - 0.4, { size: 46 });
+const card = SC.cardTok(P2.g, 120, 160);
+const og = A('original');
+DRAW.doc(1500, 270, 170, 220, ng - 0.2, P2.o({ w: 6 }));
+P2.text('original', 1585, 510, ng + 0.2, { align: 'center', size: 42 });
+SC.dashArrow(1480, 400, 1180, 400, A('updates') - 0.1, 0.5, P2.o({ w: 5, color: mu }));
+DRAW.cross(1330, 400, 30, A('updates') + 0.5, P2.o({ w: 7 }));
+const ch = A('changes.');
+WB.path('M1530 400 q20 -26 40 0 t40 0 t40 0', ch - 0.3, 0.4, P2.o({ w: 6, color: 'var(--accent)' }));
+WB.path('M1530 440 q20 -26 40 0 t40 0', ch, 0.3, P2.o({ w: 6, color: 'var(--accent)' }));
+P2.text('changed', 1585, 570, ch + 0.1, { align: 'center', size: 40, color: mu });
+const sl = A('stale');
+const dl0 = A('deletes'); const P3 = F.group(dl0 + 0.5);
+P3.text('stale', 830, 600, sl - 0.1, { align: 'center', size: 44 });
+const tl = A('time');
+const sand = SC.hourglass(1050, 400, 80, tl - 0.4, P2.o({ w: 6 }));
+const dl = A('deletes');
+SC.trash(1360, 850, 0.9, A('unless') - 0.1, P2.o({ w: 6 }));
+MARK.T = T; const MK = WB.group();
+
+MARK.hl(720, 580, 220, 80, sl - 0.1, { hold: 1.4, parent: MK });
+// hold fixes (real voice): tints on what is named
+MARK.hl(90, 250, 330, 120, A('costs') - 0.1, { hold: 0.6, parent: MK });
+MARK.hl(270, 240, 150, 140, A('extra:') + 0.2, { hold: 0.6, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  needle.setAttribute('transform', `rotate(${(8 * Math.sin((t - lw) * 2.2) * prog(t, lw + 0.6, 0.4)).toFixed(1)} 1600 470)`);
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - fp - 0.6) * 240).toFixed(1)} 270 380)`);
+  // the stale card: wobbles while stale, then goes into the trash
+  const show = prog(t, ng - 0.2, 0.4), wob = Math.sin((t - sl) * 10) * 4 * (prog(t, sl, 0.2) - prog(t, sl + 1.4, 0.3));
+  const p = prog(t, dl - 0.1, 0.8, 'inOutQuad');
+  const [cx, cy] = SC.arcAt(850, 410, 1360, 760, -200, p);
+  SC.place(card, cx + wob, cy, show * (1 - prog(t, dl + 0.6, 0.2)), 1 - 0.5 * p);
+  sand(t, prog(t, tl, A('runs') + 0.6 - tl, 'linear'));
+}});
+</script></body></html>

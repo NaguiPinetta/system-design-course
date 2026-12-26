@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu; MARK.T = T;
+// Scene s06: least connections. The balancer sends each request to the copy with the fewest in progress (shown as
+// squares beside each copy); a copy busy with a slow request gets fewer new ones; it beats round robin.
+const NS = 'http://www.w3.org/2000/svg';
+const hi = SC.ruleStrip(2, 0.3);
+WB.text('least connections', 80, 50, A('least') - 0.3, { size: 64 });
+const bd = SC.board({ lb: 0.5, copies: 0.8 });
+const busyT = A('busy'), hvT = A('heavier');
+const R = SC.stream(A('Send') - 0.2, T - 0.7, 0.6, 1.0, (k) => { const t = A('Send') - 0.2 + k * 0.6; return Math.abs(t - (busyT - 2.2)) < 0.25 || Math.abs(t - (hvT - 2.5)) < 0.25; }, 8.5);
+const F = SC.flow(bd, R, 'lc');
+// in progress: squares beside each copy
+const pr = A('progress'), SQ = WB.group(), sq = bd.copies.map((c) => [...Array(5)].map((_, j) => {
+  const el = document.createElementNS(NS, 'rect'); Object.entries({ x: 1520 + j * 38, y: c.y + c.h / 2 - 14, width: 28, height: 28, rx: 4, fill: 'var(--muted)' }).forEach(([k, v]) => el.setAttribute(k, v));
+  el.style.opacity = 0; SQ.appendChild(el); return el; }));
+WB.text('in progress', 1600, 796, pr - 0.3, { align: 'center', size: 40, color: mu });
+WB.arrow(1600, 794, 1600, 760, pr + 0.2, 0.2, { w: 4, head: 12, color: mu });
+// "right now": the copy with the fewest gets a ring when picked
+const fewest = A('fewest');
+const ring = WB.group(); WB.circle(0, 0, 70, fewest - 0.1, 0.4, { w: 6, ry: 64, color: 'var(--accent)', parent: ring });
+// it adapts
+const FD = SC.fader(), AG = FD.group(A('For') - 0.4);
+AG.text('adapts', 430, 650, A('adapts') - 0.2, { align: 'center', size: 48 });
+WB.path('M330 730 C380 680 480 780 530 720', A('adapts') + 0.2, 0.4, AG.o({ w: 6 }));
+// better than round robin, when work varies
+const bt = A('better'), fo = A('For');
+const CMP = WB.group();
+WB.text('waiting', 100, 640, fo, { size: 40, color: mu });
+SC.ruleIcon(0, 120, 740, 0.6, fo + 0.3, { w: 4, color: mu, parent: CMP });
+WB.line(180, 740, 560, 740, fo + 0.6, 0.6, { w: 16, color: mu, parent: CMP });
+SC.ruleIcon(2, 120, 830, 0.6, A('round', 40) - 0.6, { w: 4, parent: CMP });
+WB.line(180, 830, 290, 830, bt - 0.2, 0.4, { w: 16, parent: CMP });
+DRAW.tick(330, 828, bt + 0.3, { w: 8 });
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['least',1,70,40,560,100],['Send',null,320,400,220,140]]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.marksRender(t, T); F.render(t); FD.apply(t);
+  bd.glows.forEach((g, i) => (g.style.opacity = 0.35 * F.busy(i, t)));
+  sq.forEach((row, i) => { const n = F.inProg(i, t); row.forEach((el, j) => (el.style.opacity = t > pr - 0.3 && j < n ? 0.9 : 0)); });
+  hi.style.opacity = 0.35 * prog(t, A('least') - 0.2, 0.5);
+  // ring follows the copy that is picked next (fewest in progress), shown from "fewest" to "adapts"
+  let best = 0, bv = 1e9; for (let i = 0; i < 4; i++) { const v = F.inProg(i, t); if (v < bv) { bv = v; best = i; } }
+  const c = bd.copies[best]; ring.setAttribute('transform', `translate(${c.x + c.w / 2} ${c.y + c.h / 2}) scale(${(c.w / 140).toFixed(3)} ${(c.h / 120).toFixed(3)})`);
+  ring.style.opacity = MG.life(t, fewest - 0.1, A('This') + 0.2, 0.2, 0.3);
+}});
+
+</script></body></html>

@@ -1,0 +1,548 @@
+1
+00:00:00,600 --> 00:00:02,340
+Three night guards share a building.
+
+2
+00:00:03,166 --> 00:00:05,506
+Someone has to lock the front door at midnight.
+
+3
+00:00:06,521 --> 00:00:07,601
+Exactly once.
+
+4
+00:00:07,941 --> 00:00:09,021
+Not zero times.
+
+5
+00:00:09,962 --> 00:00:12,582
+And not three guards fumbling at the same lock.
+
+6
+00:00:14,667 --> 00:00:16,047
+So the building keeps one
+
+7
+00:00:15,847 --> 00:00:17,587
+torch on a hook by the door.
+
+8
+00:00:18,385 --> 00:00:20,825
+Whoever holds the torch does the midnight round.
+
+9
+00:00:21,663 --> 00:00:22,983
+If that guard falls ill,
+
+10
+00:00:23,223 --> 00:00:24,703
+the torch goes back on the hook,
+
+11
+00:00:24,763 --> 00:00:26,143
+and another guard takes it.
+
+12
+00:00:27,467 --> 00:00:29,047
+That torch is leadership.
+
+13
+00:00:29,807 --> 00:00:32,007
+And this lesson is leader election.
+
+14
+00:00:33,567 --> 00:00:34,407
+Here's the problem.
+
+15
+00:00:34,587 --> 00:00:35,567
+For availability,
+
+16
+00:00:35,827 --> 00:00:38,207
+you run several identical copies of a service.
+
+17
+00:00:39,128 --> 00:00:41,548
+If one crashes, the others carry on.
+
+18
+00:00:42,352 --> 00:00:44,512
+That's perfect for answering questions,
+
+19
+00:00:44,992 --> 00:00:46,892
+where any copy can serve anyone.
+
+20
+00:00:48,400 --> 00:00:50,400
+But some tasks must happen once.
+
+21
+00:00:51,326 --> 00:00:52,486
+Start the nightly re-index.
+
+22
+00:00:53,166 --> 00:00:54,286
+Send the daily report.
+
+23
+00:00:55,044 --> 00:00:57,164
+Decide which worker gets which source.
+
+24
+00:00:58,066 --> 00:00:59,946
+Run three copies of a scheduler,
+
+25
+00:00:59,926 --> 00:01:01,206
+and at two in the morning,
+
+26
+00:01:01,426 --> 00:01:03,266
+all three see “start the re-index”.
+
+27
+00:01:04,576 --> 00:01:07,456
+Now you re-index everything three times.
+
+28
+00:01:08,451 --> 00:01:09,431
+Triple the cost.
+
+29
+00:01:09,691 --> 00:01:11,971
+Three runs fighting over the same limits.
+
+30
+00:01:13,533 --> 00:01:15,133
+The solution is an election.
+
+31
+00:01:16,107 --> 00:01:17,467
+All copies are candidates.
+
+32
+00:01:17,847 --> 00:01:19,047
+One becomes the leader,
+
+33
+00:01:18,847 --> 00:01:20,627
+and does the once-only work.
+
+34
+00:01:21,476 --> 00:01:24,516
+The others are followers, ready to step in.
+
+35
+00:01:25,967 --> 00:01:27,587
+The usual tool is a lease.
+
+36
+00:01:28,552 --> 00:01:29,952
+It's a record in a shared,
+
+37
+00:01:29,752 --> 00:01:31,632
+reliable store that says,
+
+38
+00:01:31,812 --> 00:01:33,992
+copy B is leader until two
+
+39
+00:01:34,002 --> 00:01:35,272
+o'clock and thirty seconds.
+
+40
+00:01:36,371 --> 00:01:38,951
+The store must allow an all-or-nothing step.
+
+41
+00:01:39,820 --> 00:01:42,280
+Write this, only if nobody holds it.
+
+42
+00:01:42,959 --> 00:01:45,379
+So two copies can never both win.
+
+43
+00:01:46,867 --> 00:01:48,247
+The leader renews its lease
+
+44
+00:01:48,047 --> 00:01:49,807
+well before it runs out.
+
+45
+00:01:50,628 --> 00:01:52,188
+Say every ten seconds,
+
+46
+00:01:51,988 --> 00:01:53,568
+for a thirty-second lease.
+
+47
+00:01:54,471 --> 00:01:55,851
+The followers keep checking.
+
+48
+00:01:56,211 --> 00:01:58,431
+If the lease runs out without being renewed,
+
+49
+00:01:58,631 --> 00:01:59,971
+the first follower to claim
+
+50
+00:01:59,771 --> 00:02:01,371
+it becomes the new leader.
+
+51
+00:02:02,833 --> 00:02:04,853
+So what happens when the leader dies?
+
+52
+00:02:05,751 --> 00:02:06,831
+It stops renewing.
+
+53
+00:02:07,131 --> 00:02:08,331
+Within one lease length,
+
+54
+00:02:08,391 --> 00:02:10,771
+thirty seconds here, the lease expires.
+
+55
+00:02:11,610 --> 00:02:13,810
+A follower claims it, and takes over.
+
+56
+00:02:14,643 --> 00:02:16,283
+Anything the old leader had half
+
+57
+00:02:16,083 --> 00:02:18,043
+done has to be picked up again.
+
+58
+00:02:18,870 --> 00:02:20,810
+So the task should record its progress,
+
+59
+00:02:20,610 --> 00:02:22,410
+and be safe to repeat.
+
+60
+00:02:24,033 --> 00:02:25,033
+Now the harder case.
+
+61
+00:02:25,193 --> 00:02:26,473
+The leader doesn't die.
+
+62
+00:02:27,322 --> 00:02:28,262
+It freezes.
+
+63
+00:02:28,582 --> 00:02:31,202
+For a minute, maybe the machine is overloaded.
+
+64
+00:02:31,890 --> 00:02:33,130
+Its lease expires.
+
+65
+00:02:33,530 --> 00:02:34,910
+Someone else takes over.
+
+66
+00:02:35,755 --> 00:02:37,315
+Then the old leader wakes up,
+
+67
+00:02:37,375 --> 00:02:38,695
+still believing it's in charge.
+
+68
+00:02:39,852 --> 00:02:40,632
+Two leaders.
+
+69
+00:02:40,432 --> 00:02:42,792
+The split brain from lesson three point four.
+
+70
+00:02:44,700 --> 00:02:46,180
+Two guards stop the damage.
+
+71
+00:02:47,181 --> 00:02:49,361
+First, every new lease comes
+
+72
+00:02:49,161 --> 00:02:50,981
+with a number that only goes up.
+
+73
+00:02:52,118 --> 00:02:54,411
+Lease forty-two, then forty-three.
+
+74
+00:02:54,211 --> 00:02:55,871
+That's called a fencing token.
+
+75
+00:02:56,755 --> 00:02:58,555
+Whatever receives the leader's work
+
+76
+00:02:58,355 --> 00:03:01,215
+refuses anything with an older number.
+
+77
+00:03:02,039 --> 00:03:04,939
+Second, the work itself is safe to repeat.
+
+78
+00:03:05,765 --> 00:03:07,825
+Starting the re-index for the eighth of
+
+79
+00:03:07,625 --> 00:03:10,165
+December twice gives you one re-index.
+
+80
+00:03:12,033 --> 00:03:14,933
+On a diagram, look for several identical boxes,
+
+81
+00:03:15,213 --> 00:03:17,473
+one marked leader, all pointing at a
+
+82
+00:03:17,273 --> 00:03:19,193
+small shared store labelled lease,
+
+83
+00:03:19,393 --> 00:03:21,613
+and only the leader pointing onward to the work.
+
+84
+00:03:23,100 --> 00:03:23,900
+In our pipeline,
+
+85
+00:03:24,200 --> 00:03:27,780
+the scheduler runs as three copies, A, B and C.
+
+86
+00:03:28,565 --> 00:03:29,685
+At start-up,
+
+87
+00:03:29,485 --> 00:03:31,665
+each one tries to write “leader is me”.
+
+88
+00:03:32,419 --> 00:03:34,259
+B wins, with lease number forty-two.
+
+89
+00:03:35,369 --> 00:03:37,449
+A and C are refused,
+
+90
+00:03:37,789 --> 00:03:39,629
+and check again every ten seconds.
+
+91
+00:03:41,767 --> 00:03:43,107
+At two o'clock,
+
+92
+00:03:42,907 --> 00:03:44,967
+B puts one message on the job queue.
+
+93
+00:03:45,794 --> 00:03:47,954
+Re-index, run for the eighth of December,
+
+94
+00:03:48,074 --> 00:03:48,734
+lease forty-two.
+
+95
+00:03:49,776 --> 00:03:51,856
+The job records that the run has started,
+
+96
+00:03:51,656 --> 00:03:54,776
+and refuses a second start for the same date.
+
+97
+00:03:56,833 --> 00:03:59,613
+At seven minutes past, B's machine fails.
+
+98
+00:04:00,602 --> 00:04:02,702
+Half a minute later, its lease has expired,
+
+99
+00:04:02,502 --> 00:04:04,562
+and C claims it, as lease forty-three.
+
+100
+00:04:05,797 --> 00:04:07,990
+C sees tonight's run is already recorded.
+
+101
+00:04:08,827 --> 00:04:10,647
+So it doesn't start another.
+
+102
+00:04:11,550 --> 00:04:12,930
+The queue keeps the run going.
+
+103
+00:04:14,400 --> 00:04:16,580
+And monitoring watches the election itself.
+
+104
+00:04:17,548 --> 00:04:19,358
+An alert if nobody has held
+
+105
+00:04:19,158 --> 00:04:20,598
+the lease for over a minute.
+
+106
+00:04:21,356 --> 00:04:23,036
+And a chart of leader changes.
+
+107
+00:04:24,026 --> 00:04:25,786
+If leadership keeps jumping around,
+
+108
+00:04:25,986 --> 00:04:27,106
+one copy is unhealthy,
+
+109
+00:04:27,406 --> 00:04:28,766
+or the lease is too short.
+
+110
+00:04:30,233 --> 00:04:31,733
+But here's the honest part.
+
+111
+00:04:32,522 --> 00:04:34,742
+Ask what the leader actually does.
+
+112
+00:04:35,704 --> 00:04:37,964
+If its only job is to start the nightly run,
+
+113
+00:04:38,064 --> 00:04:39,564
+you may not need a leader at all.
+
+114
+00:04:40,967 --> 00:04:42,547
+A lock per run is simpler.
+
+115
+00:04:43,370 --> 00:04:45,750
+At two o'clock, every copy tries to create
+
+116
+00:04:45,550 --> 00:04:47,930
+the record “run for the eighth of December”.
+
+117
+00:04:48,859 --> 00:04:49,999
+Only the first succeeds.
+
+118
+00:04:50,399 --> 00:04:52,659
+The others see it exists and skip.
+
+119
+00:04:52,999 --> 00:04:54,859
+No renewing, no followers.
+
+120
+00:04:56,467 --> 00:04:59,367
+If the work splits into many jobs, use a queue.
+
+121
+00:05:00,225 --> 00:05:01,845
+Nobody needs to be in charge.
+
+122
+00:05:03,500 --> 00:05:04,920
+And if a missed night is fine,
+
+123
+00:05:05,100 --> 00:05:06,700
+one copy plus an automatic
+
+124
+00:05:06,500 --> 00:05:08,320
+restart is simplest of all.
+
+125
+00:05:09,733 --> 00:05:11,693
+Save full leader election for
+
+126
+00:05:11,493 --> 00:05:13,193
+a leader with ongoing duties.
+
+127
+00:05:14,110 --> 00:05:15,710
+Watching sources all day.
+
+128
+00:05:15,950 --> 00:05:16,770
+Assigning work.
+
+129
+00:05:18,233 --> 00:05:19,513
+For your design document,
+
+130
+00:05:19,633 --> 00:05:21,013
+list every task that must
+
+131
+00:05:20,813 --> 00:05:22,073
+happen exactly once,
+
+132
+00:05:21,873 --> 00:05:23,493
+and what makes sure it does.
+
+133
+00:05:25,000 --> 00:05:26,980
+That's the last pattern in this module.
+
+134
+00:05:27,942 --> 00:05:29,422
+Next, a short capsule on choosing
+
+135
+00:05:29,222 --> 00:05:31,622
+between patterns with an AI assistant,
+
+136
+00:05:31,982 --> 00:05:33,282
+and spotting when it hands
+
+137
+00:05:33,082 --> 00:05:33,982
+you more than you need.
+

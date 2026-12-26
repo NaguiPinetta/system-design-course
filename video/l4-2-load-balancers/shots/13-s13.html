@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: the usual answer is a pair of load balancers. One working, one ready to take over; or both
+// working at once (requests split between them). Module 3 covers the hand-over. Cloud providers sell them
+// built this way, which is one reason teams use one instead of running their own.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu, B = SC.B;
+const F = SC.fader();
+SC.board(F, { people: 0.1, copies: 0.3, label: 0.9 }, { noArrow: true });
+const YA = 330, YB = 570, H = 150, AY = YA + H / 2, BY = YB + H / 2;
+// load balancer one, with its links, and the fork from the people
+const LA = F.group();
+LA.k(SC.lb(B.lb.x, YA, B.lb.w, H, 0.4, LA.o({ w: 7 })));
+WB.arrow(B.a0, B.ay, B.lb.x - 10, AY, 0.8, 0.35, LA.o({ w: 6, head: 20 }));
+B.cy.forEach((y, k) => { WB.seed(1320 + k); WB.arrow(B.lr + 6, AY, B.cx - 6, y + 60, 1.0 + k * 0.1, 0.35, LA.o({ w: 5, head: 18 })); });
+// a pair: the second one
+const pr = A('pair.');
+const LB2 = F.group(); LB2.then(A('ready') + 0.4, 0.45, 0.4).then(A('both') - 0.1, 1, 0.4);
+LB2.k(SC.lb(B.lb.x, YB, B.lb.w, H, pr - 0.4, LB2.o({ w: 7 })));
+WB.arrow(B.a0, B.ay, B.lb.x - 10, BY, pr, 0.35, LB2.o({ w: 6, head: 20 }));
+const PR = F.group(A('Two') + 2.4, 0);
+PR.text('pair', 470, 330, pr + 0.1, { align: 'center', size: 52, cls: 'accent' });
+// one working, one ready to take over
+const ST1 = F.group();
+ST1.text('working', B.lc, YA - 66, A('working', 0) - 0.1, { align: 'center', size: 42 });
+const RD = F.group(A('both') - 0.1, 0);
+RD.text('ready', B.lc, YB + H + 12, A('ready') - 0.1, { align: 'center', size: 42, color: mu });
+SC.dashArrow(B.lc, YB - 6, B.lc, YA + H + 8, A('take') - 0.2, 0.4, RD.o({ w: 5 }));
+// or both working at once
+const bo = A('both');
+const ST2 = F.group();
+ST2.text('working', B.lc, YB + H + 12, bo + 0.1, { align: 'center', size: 42 });
+B.cy.forEach((y, k) => { WB.seed(1330 + k); WB.arrow(B.lr + 6, BY, B.cx - 6, y + 60, bo + 0.2 + k * 0.1, 0.35, ST2.o({ w: 5, head: 18 })); });
+// module three covers the hand-over
+ST2.text('module 3', 400, 760, A('Module') - 0.1, { align: 'center', size: 44, color: mu });
+WB.path('M330 740 Q400 700 470 740', A('hand') - 0.2, 0.3, ST2.o({ w: 5 })); WB.poly([[452, 724], [470, 740], [448, 750]], A('hand') + 0.1, 0.12, ST2.o({ w: 5, amp: 0.3 }));
+// cloud providers sell them built this way
+const cl = A('Cloud');
+const CL = F.group();
+SC.dashRect(B.lb.x - 30, YA - 84, B.lb.w + 60, YB + H + 76 - (YA - 84), cl - 0.2, 1.0, CL.o({ w: 4, color: mu }));
+WB.seed(1340); DRAW.cloud(B.lc, 160, cl + 0.3, CL.o({ r: 1.5, w: 6 }));
+CL.text('cloud provider', B.lc + 300, 120, A('providers') - 0.1, { align: 'center', size: 46 });
+// most teams use one, instead of running their own
+DRAW.tick(B.lc + 470, 160, A('teams') - 0.1, CL.o({ w: 8 }));
+CL.text('run their own', 300, 120, A('running') - 0.2, { align: 'center', size: 42, color: mu });
+WB.line(170, 150, 430, 150, A('own.') - 0.1, 0.3, CL.o({ w: 6 }));
+// requests: all through the first; both share them once both work
+const via = (y) => [B.lc, y], fr = [B.a0 + 6, B.ay];
+const share = (te) => te > bo + 0.4;
+const TA = SC.traffic(WB.group(), { t0: 1.4, t1: T - 0.9, period: 0.4, from: fr, via: via(AY), route: (i, te) => (share(te) && i % 2 ? null : (i >> (share(te) ? 1 : 0)) % 4) });
+const TB = SC.traffic(WB.group(), { t0: 1.4, t1: T - 0.9, period: 0.4, from: fr, via: via(BY), route: (i, te) => (share(te) && i % 2 ? ((i >> 1) + 2) % 4 : null) });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses
+MARK.T = T; const MK = WB.group();
+MARK.hl(220, 700, 360, 130, A('Module') - 0.1, { opacity: 0.45, parent: MK, hold: 1.0 });   // module 3
+MARK.hl(B.lb.x - 20, YA - 10, B.lb.w + 40, YB + H - YA + 20, A('pairs') - 0.1, { opacity: 0.3, parent: MK, hold: 1.0 });   // the pair hands over
+MARK.hl(B.lc - 200, 70, 400, 190, A('already') - 0.1, { opacity: 0.4, parent: MK, hold: 1.4 });   // built this way
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); TA.render(t); TB.render(t); } });
+</script></body></html>

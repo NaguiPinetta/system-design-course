@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s07: every change makes a new version (who, when, why) = audit trail; going back is one step;
+// values are checked before they're accepted; -1 or an unknown model name is refused.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(707);
+const T = NARR.words('s07').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// the store stays on the left
+SC.store(110, 300, 380, 250, 0.2, { rows: 3, d: 0.7 });
+WB.text('store', 300, 566, 0.6, { align: 'center', size: 44 });
+// ---- A: versions
+const GA = F.group(A('And', 25) - 0.4);
+const ch = A('change');
+SC.pencil(470, 330, 0.9, ch - 0.3, GA.o({ w: 5 }));
+const CX = [600, 840, 1080, 1320];
+CX.forEach((x, k) => { const t0 = k < 3 ? A('creates') - 0.3 + k * 0.15 : A('version.') - 0.2;
+  WB.rect(x, 320, 200, 140, t0, 0.35, GA.o({ w: 6 }));
+  WB.line(x + 30, 370, x + 150, 370, t0 + 0.25, 0.12, GA.o({ w: 4, color: mu })); WB.line(x + 30, 410, x + 120, 410, t0 + 0.3, 0.12, GA.o({ w: 4, color: mu })); });
+WB.fill(1324, 324, 192, 132, A('version.'), 0.4, 'var(--tint)', { opacity: 0.35, parent: GA.g });
+CX.slice(0, 3).forEach((x, k) => WB.arrow(x + 204, 390, x + 236, 390, A('new') + k * 0.1, 0.15, GA.o({ w: 4, head: 12 })));
+GA.text('versions', 960, 50, A('version.') - 0.1, { align: 'center', size: 64, cps: 16 });
+// who, when, why
+const wh = A('Who');
+DRAW.person(1250, 760, wh - 0.2, { s: 0.6, parent: GA.g });
+GA.text('who', 1250, 780, wh + 0.2, { align: 'center', size: 40 });
+const wn = A('when,');
+WB.circle(1420, 680, 40, wn - 0.3, 0.35, GA.o({ w: 5 })); WB.line(1420, 680, 1420, 654, wn, 0.12, GA.o({ w: 4 })); WB.line(1420, 680, 1440, 680, wn + 0.1, 0.12, GA.o({ w: 4 }));
+GA.text('when', 1420, 780, wn + 0.1, { align: 'center', size: 40 });
+const wy = A('why.');
+SC.bubble(1540, 620, 110, 80, wy - 0.3, GA.o({ w: 5, dur: 0.35 }));
+GA.text('?', 1595, 624, wy, { align: 'center', size: 56, dur: 0.15 });
+GA.text('why', 1590, 780, wy + 0.2, { align: 'center', size: 40 });
+[1250, 1420, 1590].forEach((x, k) => WB.line(1420, 470, x, 580, wh - 0.3 + k * 0.9, 0.2, GA.o({ w: 4, color: mu })));
+// the audit trail
+const au = A('audit');
+SC.dashLine(620, 500, 1500, 500, au - 0.4, 0.6, GA.o({ w: 4, color: mu }));
+GA.text('audit trail', 900, 520, au - 0.1, { align: 'center', size: 50 });
+// going back is one step
+const bk = A('back');
+SC.arc(1400, 312, 1180, 312, -120, bk - 0.1, 0.6, GA.o({ w: 7, color: 'var(--accent)', hl: 22 }));
+GA.text('one step', 1290, 170, A('one') - 0.1, { align: 'center', size: 46 });
+// ---- B: values are checked before they're accepted
+const GB = F.group();
+const va = A('values');
+SC.svc(1420, 330, 360, 110, 'new value', va - 0.2, GB.o({ size: 42 }));
+const ck = A('checked');
+SC.magnifier(980, 430, 74, ck - 0.3, GB.o({ w: 7 }));
+GB.text('check', 980, 290, ck, { align: 'center', size: 44 });
+WB.arrow(1410, 385, 1070, 410, A('before') - 0.1, 0.35, GB.o({ w: 5, head: 18 }));
+const ac = A('accepted.');
+WB.arrow(890, 425, 510, 425, ac - 0.2, 0.4, GB.o({ w: 6, head: 22 }));
+DRAW.tick(680, 370, ac + 0.2, GB.o({ w: 7 }));
+// a chunk size of minus one, a model name nobody recognises
+const m1 = A('minus');
+SC.svc(1300, 600, 480, 100, 'chunk size: -1', A('chunk') - 0.2, GB.o({ size: 42 }));
+WB.arrow(1290, 640, 1058, 454, m1 + 0.2, 0.35, GB.o({ w: 5, head: 18 }));
+SC.svc(1300, 740, 480, 100, 'model: ???', A('model') - 0.2, GB.o({ size: 42 }));
+WB.arrow(1290, 760, 1012, 500, A('recognises,') + 0.1, 0.35, GB.o({ w: 5, head: 18 }));
+const rf = A('refused.');
+DRAW.cross(1820, 650, 26, rf - 0.3, GB.o({ w: 8, color: 'var(--accent)' }));
+DRAW.cross(1820, 790, 26, rf - 0.1, GB.o({ w: 8, color: 'var(--accent)' }));
+GB.text('refused', 980, 640, rf - 0.1, { align: 'center', size: 56, cls: 'accent' });
+const D = WB.group(), d1 = SC.dot(D, 13), d2 = SC.dot(D, 13), d3 = SC.dot(D, 13);
+MARK.T = T; const MK = WB.group();
+MARK.hl(1180, 560, 500, 280, A('when,') + 0.6, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(590, 300, 940, 180, A('back') + 0.4, { hold: 0.5, opacity: 0.38, parent: MK });
+MARK.hl(1100, 150, 420, 320, A('one', 24) - 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1280, 590, 580, 270, A('recognises,'), { hold: 0.5, opacity: 0.42, parent: MK });
+MARK.hl(1290, 590, 500, 260, rf + 0.8, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  SC.runs(d1, t, [[ac - 0.6, 0.5, 1400, 385, 1060, 412], [ac + 0.1, 0.6, 890, 425, 510, 425]]);
+  SC.runs(d2, t, [[rf + 0.2, 0.7, 1058, 454, 1280, 645]]);
+  SC.runs(d3, t, [[rf + 0.4, 0.7, 1012, 500, 1280, 765]]); } });
+</script></body></html>

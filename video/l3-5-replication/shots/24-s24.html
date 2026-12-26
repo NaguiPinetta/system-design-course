@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s24: multi-primary is rarely needed here. Our writes come from one ingestion process, not from people
+// editing the same data in many places.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s24', p, f);
+WB.init($('#stage')); WB.seed(241);
+const T = NARR.words('s24').duration, mu = S5.mu;
+const tg = WB.group();
+// multi-primary (the drawing from s08, small)
+const MP = S5.layer();
+DRAW.db(800, 120, 160, 86, 0.2, MP.o()); DRAW.db(1120, 120, 160, 86, 0.4, MP.o());
+WB.arrow(890, 140, 1030, 140, 0.6, 0.3, MP.o({ w: 5, head: 16 })); WB.arrow(1030, 190, 890, 190, 0.8, 0.3, MP.o({ w: 5, head: 16 }));
+MP.text('multi-primary?', 960, 250, A('multi-primary?') - 0.2, { align: 'center', size: 48 });
+const rn = A('Rarely') - 0.2;
+WB.text('rarely needed here', 960, 320, rn, { align: 'center', size: 44, color: mu });
+// our writes come from one ingestion process
+const ow = A('writes') - 0.3;
+DRAW.box(110, 520, 280, 100, 'ingestion', ow, { w: 6, size: 42 });
+WB.arrow(400, 570, 600, 570, A('one') - 0.2, 0.35, { w: 6, head: 20 });
+DRAW.db(710, 515, 200, 110, A('one'));
+WB.text('one writer', 400, 680, A('process,') - 0.3, { align: 'center', size: 42 });
+DRAW.tick(560, 740, A('process,') + 0.2, { w: 8 });
+const wt = [S5.token('circle', 16, tg), S5.token('square', 16, tg), S5.token('tri', 16, tg)];
+// not people editing the same data in many places
+const pp = A('people') - 0.3;
+const PL = [[1180, 640], [1700, 640], [1300, 860], [1600, 860]];
+PL.forEach(([x, y], i) => DRAW.person(x, y, pp + i * 0.15, { s: 0.65, w: 5 }));
+const sd = A('same') - 0.2;
+DRAW.doc(1390, 520, 120, 150, sd, { w: 6, lines: 2 });
+WB.arrow(1230, 560, 1380, 580, sd + 0.3, 0.25, { w: 4, head: 14 }); WB.arrow(1650, 560, 1520, 580, sd + 0.4, 0.25, { w: 4, head: 14 });
+WB.arrow(1340, 740, 1410, 680, sd + 0.5, 0.25, { w: 4, head: 14 }); WB.arrow(1560, 740, 1490, 680, sd + 0.6, 0.25, { w: 4, head: 14 });
+const mp = A('places.') - 0.4;
+WB.line(1130, 470, 1770, 860, mp, 0.35, { w: 9, color: 'var(--accent)' }); WB.line(1770, 470, 1130, 860, mp + 0.3, 0.35, { w: 9, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  MP.set(1 - 0.65 * prog(t, rn, 0.5));
+  // a steady stream of writes from the one ingestion process
+  const t0 = A('one') + 0.3;
+  wt.forEach((tk, i) => { const per = 1.6, k = Math.max(0, Math.floor((t - t0 - i * 0.5) / per)), ti = t0 + i * 0.5 + k * per;
+    S5.travel(tk, t, 400, 570, 710, 585, ti, 0.7, { show: t0 + i * 0.5, out: ti + 0.9, op: t >= t0 + i * 0.5 ? 1 : 0 }); });
+}});
+</script></body></html>

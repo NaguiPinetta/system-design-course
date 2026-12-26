@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s18: next lesson. Protect our service from its callers (a shield, callers held back) and pace our own calls to
+// someone else's service (evenly spaced dots, a stopwatch): throttling and rate limiting.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(1818);
+const T = NARR.words('s18').duration, mu = SC.mu, ac = SC.ac;
+WB.text('next', 960, 60, 0.3, { align: 'center', size: 56, color: mu });
+SC.sbox(820, 300, 280, 140, 'our service', 0.4, { w: 7, size: 44 });
+// protecting it from its callers
+const pr = A('protecting');
+SC.shield(760, 370, 0.9, pr - 0.2, { w: 6 });
+const ca = A('callers,');
+[200, 330, 460].forEach((y, k) => DRAW.person(220, y + 70, ca - 0.6 + k * 0.15, { s: 0.45, w: 5 }));
+const CY = [235, 365, 495];
+CY.forEach((y, k) => WB.arrow(270, y, 700, 370 + (k - 1) * 30, ca - 0.3 + k * 0.12, 0.35, { w: 4, head: 14, color: mu }));
+const D = WB.group(), cd = [...Array(9)].map(() => SC.dot(D, 12));
+// pacing our own calls to someone else's
+const pa = A('pacing');
+DRAW.cloud(1600, 370, A('someone') - 0.3, { r: 1.6, w: 6 });
+WB.text("someone else's", 1600, 430, A('else\'s.') - 0.1, { align: 'center', size: 40 });
+WB.arrow(1110, 370, 1490, 370, pa - 0.2, 0.4, { w: 5, head: 18 });
+SC.stopwatch(1300, 260, 0.8, pa + 0.2, { w: 5 });
+const P = WB.group(), pd = [...Array(8)].map(() => SC.dot(P, 12));
+// throttling and rate limiting
+const th = A('Throttling');
+WB.text('throttling and rate limiting', 960, 600, th - 0.1, { align: 'center', size: 72, cps: 22 });
+WB.line(540, 700, 1380, 700, A('limiting.') + 0.3, 0.6, { w: 8, color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(520, 590, 880, 110, A('limiting.') + 1.0, { hold: 0.5, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // callers' requests stop at the shield
+  cd.forEach((d, k) => { const j = k % 3, p = prog(t, ca - 0.1 + k * 0.45, 0.9, 'outCubic');
+    SC.along(d, [[270, CY[j]], [690 - 26 * Math.floor(k / 3), 370 + (j - 1) * 30]], p > 0 ? Math.min(p, 0.999) : 0); });
+  // our own calls leave at an even pace
+  pd.forEach((d, k) => SC.along(d, [[1120, 370], [1480, 370]], prog(t, pa + k * 0.75, 1.2, 'linear')));
+}});
+</script></body></html>

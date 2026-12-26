@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: choice one, split by subject. The science bookcase moves to a second room, fiction stays; each room
+// gets its own librarian; a novel reader never queues behind a chemistry reader.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu;
+SC.title(null, 'choice one: by subject', 0.3, { size: 60, y: 50 });
+// the room, with a door under each half
+WB.poly([[760, 600], [140, 600], [140, 170], [1780, 170], [1780, 600], [1720, 600]], 0.4, 0.8, { w: 7, amp: 1.2 });
+WB.line(860, 600, 1620, 600, 0.9, 0.4, { w: 7 });
+// fiction bookcase stays, science bookcase moves right
+SC.bookcase(200, 210, 360, 300, 0.9, { n: 3, seed: 51 });
+const fic = WB.text('fiction', 380, 520, A('subject') - 0.1, { align: 'center', size: 44 });
+const SCI = WB.group();
+SC.bookcase(600, 210, 360, 300, A('Split') - 0.1, { n: 3, seed: 61, parent: SCI });
+const sci = WB.text('science', 780, 520, A('science') - 0.2, { align: 'center', size: 44 });
+const gs = SC.glow(604, 214, 352, 292, SCI);
+const mv = A('move');
+WB.line(1000, 170, 1000, 600, A('second') - 0.1, 0.5, { w: 7 });
+const MV = WB.group(); WB.arrow(820, 640, 1180, 640, mv - 0.1, 0.5, { w: 5, head: 18, color: mu, parent: MV });
+const ring = SC.ring(fic, A('Fiction') - 0.1, { px: 24, py: 10 });
+// each room smaller: a tint on each half in turn
+MARK.T = T;
+MARK.hl(146, 176, 848, 418, A('Each') - 0.1, { hold: 0.9, opacity: 0.25 });
+MARK.hl(1006, 176, 768, 418, A('smaller,') - 0.2, { hold: 0.9, opacity: 0.25 });
+// a librarian in each room
+SC.person(810, 590, A('each', 18) - 0.1, { s: 0.8 });
+SC.person(1660, 590, A('own') - 0.1, { s: 0.8 });
+WB.text('librarian', 810, 300, A('librarian,') - 0.1, { align: 'center', size: 38, color: mu });
+WB.text('librarian', 1660, 300, A('librarian,') + 0.2, { align: 'center', size: 38, color: mu });
+// readers at each door
+const r1 = A('someone');
+SC.person(810, 860, r1 - 0.1, { s: 0.8 });
+WB.text('novel', 900, 730, A('novel') - 0.1, { size: 42 });
+WB.arrow(810, 700, 810, 640, A('never') - 0.2, 0.25, { w: 5, head: 16 });
+SC.tick(660, 790, A('queues') - 0.1, { w: 8, color: 'var(--accent)' });
+const r2 = A('someone', 25);
+SC.person(1670, 860, r2 - 0.1, { s: 0.8 });
+WB.text('chemistry', 1470, 730, A('chemistry.') - 0.2, { align: 'center', size: 42 });
+WB.arrow(1670, 700, 1670, 640, A('chemistry.') + 0.3, 0.25, { w: 5, head: 16 });
+SC.tick(1730, 790, A('chemistry.') + 0.8, { w: 8, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  MV.style.opacity = 1 - prog(t, A('Fiction') - 0.2, 0.5);
+  gs.style.opacity = 0.35 * prog(t, A('science') - 0.1, 0.4) * (1 - prog(t, A('Fiction'), 0.4));
+  const dx = 480 * prog(t, mv, 0.9, 'inOutCubic');
+  SCI.setAttribute('transform', `translate(${dx.toFixed(1)} 0)`); sci.style.translate = dx.toFixed(1) + 'px 0';
+}});
+</script></body></html>

@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: the second answer's long name, scheduler agent supervisor: the wedding coordinator splits into three
+// people, one per job (clipboard, a call to a cloud, a clock).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = 'var(--muted)';
+const F = SC.fader();
+WB.text('the second answer', 960, 70, A('The') - 0.1, { align: 'center', size: 52, color: mu });
+// a long name: a long arrow, then the three words
+SC.arc(260, 190, 1660, 190, 0, A('long') - 0.2, 0.7, { w: 5, color: mu, head: false });
+[[260, 170, 260, 210], [1660, 170, 1660, 210]].forEach(([a, b, c, d], k) => WB.line(a, b, c, d, A('long') + (k ? 0.5 : -0.2), 0.12, { w: 5, color: mu }));
+const X = [420, 960, 1500], W = ['Scheduler', 'agent', 'supervisor'];
+W.forEach((w, i) => WB.text(w.toLowerCase(), X[i], 230, A(w) - 0.1, { align: 'center', size: 84, cps: 18 }));
+// the wedding coordinator, in the middle, then split into three
+const sp = A('split');
+const CO = F.group(sp + 0.2, 0, 0.6);
+L4.coordinator(960, 820, 1.6, A('wedding') - 0.3, { parent: CO.g, w: 7 });
+const th = A('three'), jb = A('jobs');
+[0, 2].forEach((i) => SC.arc(960, 500, X[i], 560, -60, sp - 0.1 + i * 0.1, 0.4, { w: 5, color: mu }));
+// scheduler: person with a clipboard
+L4.coordinator(X[0] - 40, 840, 1.25, sp + 0.2, { w: 6 });
+// agent: person calling a cloud
+DRAW.person(X[1] - 60, 840, th - 0.1, { s: 1.25, w: 6 });
+DRAW.cloud(X[1] + 100, 640, th + 0.3, { r: 1.1, w: 6 });
+WB.arrow(X[1] - 10, 700, X[1] + 40, 668, th + 0.6, 0.25, { w: 5, head: 16 });
+// supervisor: person with a clock
+DRAW.person(X[2] - 60, 840, jb - 0.2, { s: 1.25, w: 6 });
+const CK = SC.clock(X[2] + 90, 680, 58, jb + 0.1, { w: 6 });
+MARK.T = T; const MK = WB.group();
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  SC.spin(CK, X[2] + 90, 680, 360 * prog(t, jb + 0.4, 2.0, 'inOutSine'));
+}});
+</script></body></html>

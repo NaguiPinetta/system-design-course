@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: the pipeline's first version, everything in one database (the one-database board again): documents,
+// chunks, embeddings, job queue, question log, permissions, cached answers. Fine for a pilot. Then the weekly import
+// floods it with a million rows, twenty workers poll the job queue every second, and the permission lookup for each
+// question waits among all of it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu, F = SC.fader();
+const CX = 960, TOP = 280, W = 300, H = 260, L = CX - W / 2, R = CX + W / 2;
+const SHAKE = WB.group();
+DRAW.db(CX, TOP, W, H, 0.2, { w: 7, parent: SHAKE });
+WB.text('one database', CX, 160, A('database.') - 0.2, { align: 'center', size: 48 });
+const fill = SC.bar(SHAKE);
+// the seven kinds of data
+const then = A('Then');
+const IT = F.group(then - 0.5, 0);
+const ITEMS = [['documents', 'Documents,', 470, 230], ['chunks', 'chunks,', 470, 330], ['embeddings', 'embeddings,', 470, 430], ['job queue', 'job', 470, 530],
+  ['question log', 'question', 1450, 230], ['permissions', 'permissions,', 1450, 330], ['cached answers', 'cached', 1450, 430]];
+ITEMS.forEach(([lab, w, x, y], i) => { const t0 = A(w) - 0.1, left = x < CX;
+  IT.text(lab, x, y, t0, { align: 'center', size: 42 });
+  WB.arrow(left ? x + 150 : x - 170, y + 28, left ? L - 16 : R + 16, TOP + 70 + (y - 230) * 0.4, t0 + 0.2, 0.3, IT.o({ w: 4, head: 14, color: mu })); });
+const pi = A('pilot.');
+const PIL = F.group(A('Twenty') - 0.6, 0);
+PIL.text('pilot', 1450, 560, A('Fine') - 0.1, { align: 'center', size: 44 });
+DRAW.tick(1540, 590, pi, PIL.o({ w: 8 }));
+// the weekly import writes a million rows
+const wi = A('weekly');
+DRAW.docs(150, 280, 100, 120, 3, wi - 0.4, { w: 5 });
+WB.text('weekly import', 230, 440, wi + 0.1, { align: 'center', size: 42 });
+const mi = A('million');
+WB.text('a million rows', 230, 500, mi - 0.1, { align: 'center', size: 42, cls: 'accent' });
+const ROWS = [...Array(24)].map(() => SC.dot(WB.group(), 8));
+// twenty workers check the job queue every second
+const tw = A('Twenty');
+const WX = (c) => 1390 + c * 88, WY = (r) => 575 + r * 68;
+for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) SC.person(WX(c), WY(r), tw - 0.4 + (r * 5 + c) * 0.04, { s: 0.28, w: 4 });
+WB.text('20 workers', 1570, 450, tw + 0.2, { align: 'center', size: 42 });
+const es = A('every', 39);
+WB.text('every second', 1570, 800, es, { align: 'center', size: 36, color: mu });
+const PINGS = [...Array(20)].map(() => SC.dot(WB.group(), 6));
+// the permission lookup on every question competes with all of it
+const pe = A('permission');
+SC.person(700, 830, pe - 0.5, { s: 0.75 });
+SC.bubble(740, 600, 80, 62, pe - 0.2, { w: 4, dur: 0.3 });
+WB.text('?', 780, 598, pe, { align: 'center', size: 44, dur: 0.12 });
+SC.padlock(860, 720, 0.7, A('lookup') - 0.2, { w: 5 });
+WB.line(880, 680, CX - 40, TOP + H + 50, A('lookup') + 0.2, 0.3, { w: 4, color: mu });
+const cp = A('compete');
+const sand = SC.hourglass(1050, 720, 40, cp - 0.3, { w: 6, color: 'var(--accent)' });
+const q = SC.dot(WB.group(), 11);
+MARK.T = T; const MK = WB.group();
+// hold fixes (real voice): the kinds on the left, the database, the kinds on the right, the database again
+MARK.hl(280, 180, 380, 310, A('chunks,') - 0.3, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(CX - 175, TOP - 20, 350, H + 70, A('embeddings,') - 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(1260, 180, 400, 300, A('permissions,') - 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(CX - 175, TOP - 20, 350, H + 70, A('answers.') - 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the store fills up as data piles in
+  const lv = 0.1 + 0.2 * prog(t, 4.9, 6.5) + 0.5 * prog(t, mi - 0.5, 2.5);
+  SC.setBar(fill, L + 8, TOP + H + 10 - (H - 20) * lv, W - 16, (H - 20) * lv, 0.25 * prog(t, 0.6, 0.5));
+  const sh = t > mi - 0.6 ? Math.sin(t * 37) * 3 * (1 - prog(t, mi + 3, 0.6) * 0.4) : 0;
+  SHAKE.setAttribute('transform', `translate(${sh.toFixed(1)} 0)`);
+  ROWS.forEach((d, k) => { const p = prog(t, mi - 0.8 + (k % 8) * 0.12 + Math.floor(k / 8) * 0.9, 0.9, 'inQuad');
+    SC.placeDot(d, 300 + (L - 300) * p, 330 + ((k % 3) - 1) * 26 * (1 - p) + 60 * p, p > 0 && p < 1 ? 1 : 0); });
+  // every second, every worker pings the database
+  PINGS.forEach((d, i) => { const r = Math.floor(i / 5), c = i % 5, x0 = WX(c), y0 = WY(r) - 40;
+    const ph = t - tw - 0.6; const p = ph > 0 ? (ph % 1) / 0.6 : -1;
+    SC.placeDot(d, x0 + (R + 10 - x0) * p, y0 + (TOP + 180 - y0) * p, p > 0 && p < 1 ? 1 : 0); });
+  // the question's lookup inches up and waits
+  const qp = prog(t, A('lookup') + 0.5, 1.5, 'outCubic') * 0.6;
+  SC.placeDot(q, 880 + (CX - 40 - 880) * qp + (t > cp ? Math.sin(t * 20) * 3 : 0), 680 + (TOP + H + 50 - 680) * qp, t > A('lookup') + 0.5 ? 1 : 0);
+  sand(t, prog(t, cp, T - cp, 'linear'));
+}});
+</script></body></html>

@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: idea two, a network of shortcuts. Each point links to a few near neighbours (thin local roads), plus
+// some long links on top (thick, curved motorways). A search rides a motorway towards the question, then walks the
+// local roads to the closest points. Best known: HNSW.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu, M = SC.M, GG = WB.group(), MK = WB.group();
+const MP = SC.map(M.x, M.y, M.s, { frame: 0.1, dots: 0.4, stagger: 0.04 });
+// a network of shortcuts
+const nw = A('network');
+WB.text('2. a network of shortcuts', 100, 110, nw - 0.3, { size: 56, cps: 24 });
+WB.line(100, 192, 760, 192, nw + 1.1, 0.4, { w: 5, color: mu });
+// link every point to a few near neighbours (local roads)
+const LOCAL = [[0, 1], [0, 2], [0, 4], [1, 3], [3, 4], [2, 4], [5, 6], [5, 7], [5, 8], [6, 7], [7, 9], [4, 9],
+  [10, 11], [10, 12], [10, 13], [10, 14], [11, 13], [15, 16], [15, 17], [15, 19], [17, 18], [16, 18]];
+const lk = A('Link');
+LOCAL.forEach(([a, b], k) => WB.line(...MP.dot(a), ...MP.dot(b), lk + k * 0.13, 0.2, { w: 3, color: mu, amp: 0.4 }));
+// some long links on top (motorways), drawn as arcs above the map
+const MW = [[0, 5, -70], [0, 10, -70], [5, 15, 70], [10, 15, 70]];
+const ctrl = (a, b, off) => { const [x1, y1] = MP.dot(a), [x2, y2] = MP.dot(b), mx = (x1 + x2) / 2, my = (y1 + y2) / 2, L = Math.hypot(x2 - x1, y2 - y1);
+  return [mx + (-(y2 - y1) / L) * off, my + ((x2 - x1) / L) * off]; };
+const ln = A('long');
+MW.forEach(([a, b, off], k) => { const [cx, cy] = ctrl(a, b, off), [x1, y1] = MP.dot(a), [x2, y2] = MP.dot(b);
+  WB.path(`M${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`, ln - 0.1 + k * 0.3, 0.45, { w: 8 }); });
+// legend: like motorways above local roads
+const mo = A('motorways');
+WB.path('M110 330 Q 190 270 270 330', mo - 0.2, 0.4, { w: 8 });
+WB.text('motorways', 300, 280, mo, { size: 48 });
+const lr = A('local');
+WB.line(110, 410, 270, 410, lr - 0.2, 0.3, { w: 3, color: mu, amp: 0.4 });
+WB.text('local roads', 300, 372, lr, { size: 48, color: mu });
+// a search takes the motorways towards the question, then walks the local roads
+const se = A('search');
+const [qx, qy] = MP.q;
+SC.qpt(qx, qy, se - 0.3);
+const p15 = MP.dot(15), p5 = MP.dot(5), p7 = MP.dot(7), p9 = MP.dot(9), c1 = ctrl(5, 15, 70);
+const tk = A('takes'), ar = A('question,'), wk = A('walks'), cl = A('closest');
+WB.path(`M${p15[0]} ${p15[1]} Q ${c1[0]} ${c1[1]} ${p5[0]} ${p5[1]}`, tk, ar - tk, { w: 7, color: 'var(--accent)' });
+WB.line(...p5, ...p7, wk - 0.1, 0.6, { w: 6, color: 'var(--accent)', amp: 0.3 });
+WB.line(...p7, ...p9, wk + 0.6, cl - wk - 0.7, { w: 6, color: 'var(--accent)', amp: 0.3 });
+const tok = SC.dot(WB.group(), 17);
+WB.circle(...p15, 26, tk - 0.4, 0.3, { w: 5, amp: 0.6 });
+WB.text('start', p15[0], p15[1] + 110, tk - 0.3, { align: 'center', size: 40, color: mu });
+const pts = A('points.');
+WB.circle(...p9, 28, pts - 0.2, 0.35, { w: 6, amp: 0.6 });
+SC.nearest(SC.Q, 3).slice(1).forEach((i, k) => WB.circle(...MP.dot(i), 26, pts + 0.1 + k * 0.2, 0.3, { w: 5, amp: 0.6 }));
+WB.text('search: motorway, then local roads', 100, 500, tk - 0.2, { size: 40, color: mu });
+// the best-known version: HNSW
+const bk = A('best-known');
+WB.text('best known:', 100, 640, bk - 0.1, { size: 48, color: mu });
+WB.text('HNSW', 380, 600, A('H') - 0.1, { size: 110, dur: A('W.') - A('H') + 0.3 });
+MARK.T = T;
+MARK.hl(100, 262, 420, 90, mo, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(100, 362, 420, 80, lr + 0.2, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(90, 590, 700, 160, A('W.') + 0.6, { hold: 1.0, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the search token: motorway (quadratic) to B, then local roads to the closest point
+  let x, y;
+  if (t < tk) { [x, y] = p15; }
+  else if (t < ar) { const u = MG.prog(t, tk, ar - tk, 'inOutQuad'), v = 1 - u;
+    x = v * v * p15[0] + 2 * v * u * c1[0] + u * u * p5[0]; y = v * v * p15[1] + 2 * v * u * c1[1] + u * u * p5[1]; }
+  else if (t < wk + 0.5) { const u = MG.prog(t, wk - 0.1, 0.6); x = p5[0] + (p7[0] - p5[0]) * u; y = p5[1] + (p7[1] - p5[1]) * u; }
+  else { const u = MG.prog(t, wk + 0.6, cl - wk - 0.7); x = p7[0] + (p9[0] - p7[0]) * u; y = p7[1] + (p9[1] - p7[1]) * u; }
+  tok.setAttribute('cx', x); tok.setAttribute('cy', y);
+  tok.style.opacity = MG.prog(t, tk - 0.4, 0.3) * (1 - MG.prog(t, pts + 0.6, 0.4));
+}});
+</script></body></html>

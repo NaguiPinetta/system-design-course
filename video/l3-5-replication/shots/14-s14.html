@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: replication lag on two time lanes. A change lands on the primary, later on the replica; the gap is
+// the lag. It grows when the replica is busy or the network slow. A read from the replica inside the gap sees
+// the old data: eventual consistency from the inside.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = S5.mu;
+const NS = 'http://www.w3.org/2000/svg';
+const LP = 300, LR = 560, X0 = 300, X1 = 1780, CP = 620;
+const tg = WB.group();
+// the two lanes
+DRAW.db(170, 250, 120, 62, 0.2, { w: 5 }); WB.text('primary', 170, 340, 0.5, { align: 'center', size: 38 });
+DRAW.db(170, 510, 120, 62, 0.4, { w: 5 }); WB.text('replica', 170, 600, 0.7, { align: 'center', size: 38 });
+WB.arrow(X0, LP, X1, LP, 0.5, 0.8, { w: 5, head: 18, color: mu }); WB.arrow(X0, LR, X1, LR, 0.7, 0.8, { w: 5, head: 18, color: mu });
+WB.text('time', 1720, LR + 24, 1.4, { align: 'center', size: 38, color: mu });
+// a change on the primary, the same change on a replica
+const cp = A('change', 0) - 0.2, cr = A('change', 9) - 0.2;
+WB.line(CP, LP - 30, CP, LP + 30, cp, 0.2, { w: 5 });
+const tP = S5.token('diamond', 22, tg), tR = S5.token('diamond', 22, tg);
+const DG = document.createElementNS(NS, 'path'); DG.setAttribute('fill', 'none'); DG.setAttribute('stroke', 'var(--muted)'); DG.setAttribute('stroke-width', 4); DG.setAttribute('stroke-dasharray', '16 12'); tg.appendChild(DG);
+// the gap: replication lag (a bracket that follows the replica's copy)
+const BR = document.createElementNS(NS, 'path'); BR.setAttribute('fill', 'none'); BR.setAttribute('stroke', 'var(--accent)'); BR.setAttribute('stroke-width', 7); BR.setAttribute('stroke-linecap', 'round'); BR.setAttribute('stroke-linejoin', 'round'); tg.appendChild(BR);
+const lg = A('replication') - 0.3;
+const LBL = WB.text('replication lag', 760, 640, lg + 0.2, { align: 'center', size: 50 });
+const FR = WB.text('a fraction of a second', 760, 710, A('fraction') - 0.2, { align: 'center', size: 40, color: mu });
+const gw = S5.glow(CP, LR - 50, 280, 100);
+// it grows: the replica is busy, or the network is slow
+const gr = A('grows') - 0.2, gx = 1260;
+const bz = A('busy,') - 0.3;
+[0, 1, 2].forEach((k) => WB.rect(1440 + k * 16, 470 - k * 22, 90, 50, bz + k * 0.15, 0.25, { w: 5 }));
+WB.text('busy', 1600, 420, bz + 0.3, { size: 40, color: mu });
+const nw = A('network') - 0.3;
+DRAW.cloud(900, 410, nw, { r: 0.9, w: 5 });
+WB.text('slow', 1010, 380, A('slow.') - 0.2, { size: 40, color: mu });
+// reading from the replica inside the gap sees old data
+const rd = A('Reading', 0) - 0.3, RXd = 1165;
+S5.dashLine(RXd, 240, RXd, 600, rd, 0.5, { w: 4, color: mu });
+DRAW.person(RXd, 870, rd + 0.3, { s: 0.85, w: 6 });
+WB.arrow(RXd, 700, RXd, LR + 14, rd + 0.8, 0.3, { w: 5, head: 16 });
+WB.text('old', RXd + 60, 636, A('reading', 43) - 0.1, { size: 44, color: mu });
+const bh = A('behind') - 0.2;
+// eventual consistency, seen from the inside
+const ev = A('eventual') - 0.2;
+WB.text('eventual consistency', 1540, 770, ev, { align: 'center', size: 56, cps: 22 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-30 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(80, 220, 640, 150, A('primary', 0), { opacity: 0.25, parent: MK });   // the change lands on the primary (after the s14 re-record)
+H_(640, 240, 650, 400, A('seen'), { opacity: 0.2, parent: MK });   // seen from the inside: the read inside the gap
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the replica's copy: arrives, then lands later as the lag grows
+  const xr = CP + 280 + (gx - CP - 280) * prog(t, gr, 1.4, 'inOutCubic');
+  tP.set(CP, LP, prog(t, cp, 0.25), 1 + 0.3 * Math.sin(Math.PI * prog(t, cp, 0.4, 'linear')));
+  tR.set(xr, LR, prog(t, cr, 0.25), 1 + 0.3 * Math.sin(Math.PI * prog(t, cr, 0.4, 'linear')));
+  const dgp = prog(t, cr - 0.4, 0.5);
+  DG.setAttribute('d', `M${CP} ${LP} L${(CP + (xr - CP) * dgp).toFixed(1)} ${(LP + (LR - LP) * dgp).toFixed(1)}`);
+  DG.style.opacity = dgp > 0 ? 1 : 0;
+  const bp = prog(t, lg, 0.5), xe = CP + (xr - CP) * bp, by = LR + 40;
+  BR.setAttribute('d', `M${CP} ${by - 16} L${CP} ${by} L${xe.toFixed(1)} ${by} L${xe.toFixed(1)} ${by - 16}`);
+  BR.style.opacity = bp > 0 ? 1 : 0;
+  const mid = (CP + xr) / 2;
+  LBL.style.left = mid.toFixed(1) + 'px'; FR.style.left = mid.toFixed(1) + 'px';
+  FR.style.opacity = 1 - prog(t, gr, 0.4);
+  gw.setAttribute('width', Math.max(0, xr - CP).toFixed(1));
+  gw.style.opacity = 0.3 * (prog(t, bh, 0.4) - 0.5 * prog(t, ev, 0.6)) + 0.12 * prog(t, rd + 0.8, 0.4) * (1 - prog(t, bh, 0.4));
+}});
+</script></body></html>

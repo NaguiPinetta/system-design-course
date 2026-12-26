@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: the design document: a retry policy for every call to an outside service, with six questions.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu;
+// the document page
+DRAW.doc(160, 90, 940, 780, 0.4, { w: 6, lines: 0 });
+WB.text('design document', 600, 110, A('design') - 0.1, { align: 'center', size: 44, color: mu });
+WB.text('retry policy', 600, 170, A('retry') - 0.2, { align: 'center', size: 62 });
+WB.line(420, 250, 780, 250, A('policy') + 0.2, 0.4, { w: 5, color: mu });
+// every call to an outside service
+const ev = A('every'), CY = [260, 450, 640];
+DRAW.box(1200, 400, 200, 100, 'service', ev - 0.5, { w: 6, size: 40 });
+CY.forEach((y, i) => { DRAW.cloud(1700, y, A('outside') - 0.3 + i * 0.15, { r: 1.1, w: 5 });
+  WB.arrow(1408, 450, 1630, y + 10, ev + i * 0.15, 0.3, { w: 5, head: 16 });
+  const mx = 1519, my = (450 + y + 10) / 2;
+  WB.rect(mx - 26, my - 52, 52, 40, A('service.') + 0.1 + i * 0.2, 0.3, { w: 4 }); });
+WB.text('outside', 1700, 712, A('outside') + 0.3, { align: 'center', size: 40, color: mu });
+// the six questions
+const rows = [['which errors', A('Which')], ['how many times', A('how')], ['what waits', A('what')], ['what total budget', A('total')],
+  ['which layer', A('which', 25)], ['why it is safe to repeat', A('why')]];
+const RY = (i) => 300 + i * 92;
+rows.forEach(([s, t0], i) => {
+  WB.rect(230, RY(i) + 12, 40, 40, t0 - 0.3, 0.3, { w: 4 });
+  WB.text(s, 300, RY(i), t0 - 0.1, { size: 46, dur: 0.6 });
+  SC.tick(234, RY(i) + 28, t0 + 0.5, { w: 5, s: 0.8 });
+});
+const IX = 990;
+R12.partIcon(0, IX, RY(0) + 32, 0.38, rows[0][1] + 0.2, { w: 4 });
+R12.retry(IX, RY(1) + 32, 20, rows[1][1] + 0.2, { w: 4 });
+R12.partIcon(1, IX + 10, RY(2) + 32, 0.4, rows[2][1] + 0.2, { w: 4 });
+SC.stopwatch(IX, RY(3) + 36, 20, rows[3][1] + 0.2, { w: 4 });
+R12.partIcon(3, IX, RY(4) + 36, 0.4, rows[4][1] + 0.2, { w: 4 });
+R12.key(IX - 50, RY(5) + 32, 0.45, rows[5][1] + 0.3, { w: 4, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1180, 200, 640, 500, A('service.') + 0.8, { hold: 0.5, opacity: 0.16, parent: MK });     // every outside call
+MARK.hl(200, 280, 880, 580, A('repeat.') + 0.4, { hold: 0.4, opacity: 0.12, parent: MK });      // the whole policy
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

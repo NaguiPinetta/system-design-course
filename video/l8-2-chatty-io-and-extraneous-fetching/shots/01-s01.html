@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the errand board. A recipe card by the house, the shop on the right, a walker who goes to the shop
+// and back for each line (flour, then eggs); a tally counts trips, and on "Twenty trips" it fills while the
+// walker shuttles fast.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = SC.mu;
+const HX = 330, SX = 1580, GY = 800, X0 = 560, X1 = 1300;
+// house first (the scene must draw at once), then the recipe, then the shop and the path
+SC.house(HX, GY, 320, 0.15);
+const W = SC.walker(0.5, { s: 0.95 });
+const rc = A('recipe');
+const lines = SC.recipe(90, 60, 270, 270, 8, rc - 0.3);
+WB.text('recipe', 225, 340, rc + 0.1, { align: 'center', size: 40, color: mu });
+WB.text('twenty ingredients', 400, 150, A('twenty') - 0.1, { size: 46 });
+const sh = A('shop:');
+SC.shop(SX, GY, 380, A('way') - 0.2);
+WB.text('shop', SX, GY + 16, sh, { align: 'center', size: 44 });
+SC.dashLine(X0 - 20, GY + 22, X1 + 20, GY + 22, sh + 0.2, 0.8, { w: 4, color: mu });
+// line highlights on the recipe
+MARK.T = T;
+MARK.hl(100, lines[0] - 18, 250, 36, A('first') - 0.1, { hold: 1.4 });
+MARK.hl(100, lines[1] - 18, 250, 36, A('second') - 0.1, { hold: 1.4 });
+// what the walker carries: flour, then eggs (drawn inside the walker group, so they move with it)
+const fl = A('flour,'), eg = A('eggs,');
+const SACK = WB.group(); W.appendChild(SACK); SC.sack(56, -84, 0.7, fl - 0.1, { parent: SACK, w: 4 });
+const EGG = WB.group(); W.appendChild(EGG); SC.eggs(64, -84, 0.7, eg - 0.1, { parent: EGG });
+const lFl = WB.text('flour', SX, 430, fl, { align: 'center', size: 44 });
+const lEg = WB.text('eggs', SX, 430, eg, { align: 'center', size: 44 });
+// delivered things pile up by the house
+const home1 = A('Read', 20) - 0.2, tw = A('Twenty', 30);
+SC.sack(110, 760, 0.7, home1, { w: 4 });
+SC.eggs(110, 680, 0.6, tw - 0.15, {});
+// trips tally
+const TY = 400, tx = 740;
+const marks = [home1, tw];
+for (let k = 2; k < 20; k++) marks.push(tw + 0.1 + (k - 2) * 0.07);
+SC.tally(tx, TY, 20, marks, 0, { h: 64 });
+WB.text('trips', tx - 90, TY + 4, A('walk') + 0.4, { size: 44, color: mu, align: 'center' });
+WB.text('twenty trips', 960, 500, A('trips.') - 0.1, { align: 'center', size: 56, cls: 'accent' });
+// walker path: [t0, t1, x0, x1]
+const go1 = A('walk'), by1 = A('buy'), bk1 = A('walk', 17), go2 = A('walk', 23), by2 = A('buy', 25), bk2 = A('walk', 29);
+const SEG = [[go1, by1 - 0.1, X0, X1], [bk1, home1, X1, X0], [go2, by2 - 0.1, X0, X1], [bk2, tw, X1, X0]];
+function pos(t) {
+  if (t >= tw) { const p = (t - tw) / 0.55, k = Math.floor(p), f = p - k; return { x: k % 2 ? X1 + (X0 - X1) * f : X0 + (X1 - X0) * f, m: f, flip: k % 2 }; }
+  let x = X0, m = 0, flip = 0;
+  for (const [a, b, x0, x1] of SEG) { if (t >= b) { x = x1; continue; } if (t >= a) { const f = prog(t, a, b - a, 'inOutSine'); x = x0 + (x1 - x0) * f; m = f; flip = x1 < x0; } break; }
+  return { x, m, flip };
+}
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = pos(t); SC.place(W, p.x, GY + SC.bob(p.m), 1);
+  // carried items: flour from buying until home; eggs from buying until the shuttle starts
+  SACK.style.opacity = t < home1 ? 1 : 0; EGG.style.opacity = t < tw - 0.15 ? 1 : 0;
+  lFl.style.opacity = 1 - prog(t, A('walk', 17) + 0.6, 0.5); lEg.style.opacity = 1 - prog(t, A('walk', 29) + 0.6, 0.5);
+}});
+</script></body></html>

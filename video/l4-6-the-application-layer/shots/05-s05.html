@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s05 (continues s04): the door and the work are a useful split. The door is scaled (copies) and
+// configured (a cog) on its own; the work behind it is rewritten while the person outside notices nothing.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T;
+const ch = A('change');
+const B = SC.frontBoard({ person: -2, door: -2, cdn: -2, proxy: -2, lb: -2, app: -2, code: -2, access: -2, chunks: -2, model: -2 }, F);
+B.work.then(ch - 0.5, 0, 0.5);
+// the rewritten work (same places, new strokes): s06 draws this one
+const B2 = SC.frontBoard({ person: 99, door: 99, app: ch + 0.1, code: ch + 0.1, access: ch + 0.6, chunks: ch + 0.8, model: ch + 1.0 }, F, { workSeed: 613 });
+B2.app.g.style.display = 'none'; B2.app.els.forEach((e) => (e.style.display = 'none'));
+const X = SC.frontExtras({ split: A('separate') - 0.2, copies: A('scaled') - 0.2, cog: A('configured') - 0.2, calm: A('anyone') - 0.2 }, F);
+MARK.hl(140, 180, 540, 700, A('front') - 0.1, { hold: 0.9, opacity: 0.12 });
+MARK.hl(806, 196, 968, 608, A('work', 0) - 0.1, { hold: 0.9, opacity: 0.12 });
+MARK.hl(560, 160, 280, 720, A('useful') - 0.1, { hold: 0.9, opacity: 0.18 });
+const rf = WB.group();
+WB.path('M1240 760 A40 40 0 1 1 1300 790', ch - 0.1, 0.5, { w: 6, parent: rf }); WB.poly([[1286, 770], [1302, 792], [1278, 804]], ch + 0.35, 0.15, { w: 6, parent: rf, amp: 0.4 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  rf.style.opacity = 1 - prog(t, ch + 1.6, 0.5);
+}});
+</script></body></html>

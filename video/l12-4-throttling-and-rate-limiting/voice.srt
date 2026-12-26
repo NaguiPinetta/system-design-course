@@ -1,0 +1,532 @@
+1
+00:00:00,600 --> 00:00:02,860
+A popular bakery puts a sign on the door.
+
+2
+00:00:03,654 --> 00:00:05,074
+Two loaves per customer.
+
+3
+00:00:05,334 --> 00:00:06,554
+Nobody's turned away.
+
+4
+00:00:07,412 --> 00:00:09,192
+One customer just can't buy
+
+5
+00:00:08,992 --> 00:00:10,252
+the whole morning's batch.
+
+6
+00:00:11,191 --> 00:00:13,991
+Down the road, the same bakery orders flour from
+
+7
+00:00:13,791 --> 00:00:16,591
+a mill that delivers at most ten sacks a day.
+
+8
+00:00:17,352 --> 00:00:18,592
+The baker doesn't phone the
+
+9
+00:00:18,392 --> 00:00:20,092
+mill fifty times on Monday.
+
+10
+00:00:20,910 --> 00:00:22,710
+She spreads her orders across the week,
+
+11
+00:00:22,810 --> 00:00:24,230
+so every one is accepted.
+
+12
+00:00:25,733 --> 00:00:27,933
+The sign on the door is throttling.
+
+13
+00:00:28,734 --> 00:00:30,594
+Limiting what callers may ask of us.
+
+14
+00:00:31,436 --> 00:00:33,556
+The careful ordering is rate limiting.
+
+15
+00:00:34,426 --> 00:00:36,266
+Limiting what we ask of someone else.
+
+16
+00:00:36,406 --> 00:00:37,206
+Same arithmetic.
+
+17
+00:00:37,906 --> 00:00:39,006
+Opposite direction.
+
+18
+00:00:40,600 --> 00:00:41,440
+Throttling first.
+
+19
+00:00:41,840 --> 00:00:43,280
+Our service has a capacity,
+
+20
+00:00:43,080 --> 00:00:44,660
+and callers don't coordinate.
+
+21
+00:00:45,481 --> 00:00:47,281
+One person runs a script that
+
+22
+00:00:47,081 --> 00:00:48,901
+asks a question every second.
+
+23
+00:00:49,740 --> 00:00:51,940
+A team connects a tool that sends
+
+24
+00:00:51,993 --> 00:00:53,760
+five thousand questions in one batch.
+
+25
+00:00:54,725 --> 00:00:57,225
+The whole company opens the chat at nine.
+
+26
+00:00:58,133 --> 00:01:00,573
+Without limits, one caller can
+
+27
+00:01:00,373 --> 00:01:02,153
+use up what everyone else needs.
+
+28
+00:01:03,046 --> 00:01:05,646
+Or a sudden rush can overload the
+
+29
+00:01:05,446 --> 00:01:07,446
+service before more capacity arrives.
+
+30
+00:01:09,000 --> 00:01:09,760
+The solution:
+
+31
+00:01:10,000 --> 00:01:12,660
+measure what each caller uses, and when a caller
+
+32
+00:01:12,460 --> 00:01:15,160
+goes past its share, do something deliberate.
+
+33
+00:01:16,067 --> 00:01:17,987
+Instead of letting the service fall over.
+
+34
+00:01:19,467 --> 00:01:21,427
+That starts with a quota per caller.
+
+35
+00:01:22,254 --> 00:01:24,934
+Say thirty questions a minute per person.
+
+36
+00:01:25,759 --> 00:01:27,879
+A common way to count is a token bucket.
+
+37
+00:01:28,696 --> 00:01:30,276
+Each caller has a bucket that
+
+38
+00:01:30,076 --> 00:01:31,516
+refills at a steady rate,
+
+39
+00:01:31,516 --> 00:01:33,636
+with a few spare tokens for short bursts.
+
+40
+00:01:34,598 --> 00:01:36,178
+Each request takes a token.
+
+41
+00:01:37,044 --> 00:01:38,704
+An empty bucket means wait.
+
+42
+00:01:40,233 --> 00:01:42,453
+When the quota's used up, answer clearly.
+
+43
+00:01:43,330 --> 00:01:44,710
+A four hundred and twenty-nine,
+
+44
+00:01:44,510 --> 00:01:45,550
+too many requests,
+
+45
+00:01:45,730 --> 00:01:48,450
+with a retry-after that says when to come back.
+
+46
+00:01:49,285 --> 00:01:51,485
+A good caller waits exactly that long.
+
+47
+00:01:52,318 --> 00:01:53,818
+A person sees a plain message:
+
+48
+00:01:54,158 --> 00:01:56,078
+you're asking very fast,
+
+49
+00:01:56,298 --> 00:01:57,698
+try again in twenty seconds.
+
+50
+00:01:59,300 --> 00:02:00,840
+And when the whole service is busy,
+
+51
+00:02:01,020 --> 00:02:02,880
+refusal isn't the only option.
+
+52
+00:02:03,741 --> 00:02:05,501
+You can reduce the service instead.
+
+53
+00:02:06,443 --> 00:02:09,123
+Search results without a written answer.
+
+54
+00:02:10,033 --> 00:02:12,513
+Or people first, batch tools second.
+
+55
+00:02:13,033 --> 00:02:15,053
+That's called graceful degradation.
+
+56
+00:02:16,833 --> 00:02:17,573
+The costs?
+
+57
+00:02:17,933 --> 00:02:20,113
+Some real requests get refused or reduced.
+
+58
+00:02:21,039 --> 00:02:23,359
+Quotas have to be chosen, and explained.
+
+59
+00:02:24,338 --> 00:02:26,458
+And callers need a way to ask for more.
+
+60
+00:02:27,299 --> 00:02:29,639
+A quota so low that normal use
+
+61
+00:02:29,439 --> 00:02:31,959
+hits it is just a daily annoyance.
+
+62
+00:02:33,433 --> 00:02:35,693
+Now rate limiting, the other direction.
+
+63
+00:02:36,594 --> 00:02:38,814
+We call a model provider with a limit.
+
+64
+00:02:39,597 --> 00:02:41,557
+Say six hundred requests a
+
+65
+00:02:41,357 --> 00:02:42,837
+minute for our whole account.
+
+66
+00:02:43,699 --> 00:02:45,559
+Our calls come from many workers
+
+67
+00:02:45,359 --> 00:02:47,259
+that don't know about each other.
+
+68
+00:02:48,033 --> 00:02:49,913
+Each one sends as fast as it can.
+
+69
+00:02:50,788 --> 00:02:52,328
+Together they go over the limit,
+
+70
+00:02:52,488 --> 00:02:54,308
+collect four twenty-nines,
+
+71
+00:02:54,108 --> 00:02:56,048
+retry, and waste part of the
+
+72
+00:02:55,848 --> 00:02:57,428
+allowance on refused calls.
+
+73
+00:02:58,336 --> 00:02:59,436
+And the question path,
+
+74
+00:02:59,236 --> 00:03:02,016
+sharing that allowance, starts failing too.
+
+75
+00:03:03,533 --> 00:03:04,293
+The solution:
+
+76
+00:03:04,513 --> 00:03:05,653
+pace our own calls.
+
+77
+00:03:06,576 --> 00:03:08,816
+All workers draw from one shared counter,
+
+78
+00:03:08,976 --> 00:03:10,996
+sized just below the provider's limit.
+
+79
+00:03:11,764 --> 00:03:13,344
+A worker that finds no token
+
+80
+00:03:13,144 --> 00:03:14,904
+waits instead of calling.
+
+81
+00:03:15,735 --> 00:03:17,915
+Bursts wait in a queue in front of the workers,
+
+82
+00:03:18,055 --> 00:03:20,235
+like in lesson ten point one,
+
+83
+00:03:20,035 --> 00:03:22,115
+instead of piling up as refused calls.
+
+84
+00:03:23,258 --> 00:03:25,258
+Reserve a share for the question path.
+
+85
+00:03:26,024 --> 00:03:27,184
+That's the bulkhead again.
+
+86
+00:03:27,304 --> 00:03:29,644
+And still handle the odd four twenty-nine
+
+87
+00:03:29,444 --> 00:03:31,744
+with a retry that respects retry-after.
+
+88
+00:03:33,633 --> 00:03:34,693
+Why a shared counter?
+
+89
+00:03:34,813 --> 00:03:36,373
+Because each worker on its
+
+90
+00:03:36,173 --> 00:03:37,773
+own stays under the limit.
+
+91
+00:03:38,596 --> 00:03:40,016
+Only the total goes over.
+
+92
+00:03:40,850 --> 00:03:43,050
+And only a shared counter knows the total.
+
+93
+00:03:44,533 --> 00:03:47,233
+On a diagram, throttling shows up as a
+
+94
+00:03:47,033 --> 00:03:49,853
+note at the entrance, often on a gateway.
+
+95
+00:03:50,849 --> 00:03:51,944
+Thirty a minute per person,
+
+96
+00:03:52,091 --> 00:03:53,924
+four twenty-nine plus retry-after.
+
+97
+00:03:55,132 --> 00:03:56,712
+Rate limiting shows up between
+
+98
+00:03:56,512 --> 00:03:58,152
+our workers and the provider.
+
+99
+00:03:59,018 --> 00:04:01,838
+Pace, five hundred and forty a minute, shared.
+
+100
+00:04:03,367 --> 00:04:04,207
+In our pipeline,
+
+101
+00:04:04,507 --> 00:04:06,187
+each signed-in person gets a quota,
+
+102
+00:04:06,547 --> 00:04:07,807
+and each connected tool gets
+
+103
+00:04:07,607 --> 00:04:09,067
+its own key and a bigger one.
+
+104
+00:04:10,002 --> 00:04:12,742
+Access control already knows who's asking,
+
+105
+00:04:12,982 --> 00:04:14,722
+so the quota follows the person.
+
+106
+00:04:15,574 --> 00:04:17,454
+When the provider is the bottleneck,
+
+107
+00:04:17,474 --> 00:04:18,734
+batch tools get search
+
+108
+00:04:18,534 --> 00:04:19,554
+results only,
+
+109
+00:04:19,354 --> 00:04:21,494
+and people keep their written answers.
+
+110
+00:04:22,446 --> 00:04:25,126
+The embedding workers and the re-index share one
+
+111
+00:04:24,926 --> 00:04:25,906
+paced allowance,
+
+112
+00:04:26,006 --> 00:04:27,586
+with a slice kept for questions.
+
+113
+00:04:28,596 --> 00:04:29,736
+And if the provider still
+
+114
+00:04:29,536 --> 00:04:31,296
+answers four twenty-nine,
+
+115
+00:04:31,096 --> 00:04:33,596
+our pacing is wrong, or the limit changed.
+
+116
+00:04:34,466 --> 00:04:35,786
+That belongs on the dashboard.
+
+117
+00:04:37,400 --> 00:04:39,960
+For your design document, write the quotas,
+
+118
+00:04:40,040 --> 00:04:41,840
+what callers see when they hit them,
+
+119
+00:04:42,040 --> 00:04:44,360
+how to raise them, and the shared pace
+
+120
+00:04:44,160 --> 00:04:46,420
+for every outside service with a limit.
+
+121
+00:04:47,833 --> 00:04:49,073
+That completes the first
+
+122
+00:04:48,873 --> 00:04:50,353
+four reliability patterns:
+
+123
+00:04:50,773 --> 00:04:52,633
+retry, circuit breaker,
+
+124
+00:04:52,753 --> 00:04:54,053
+bulkhead, and throttling.
+
+125
+00:04:54,900 --> 00:04:57,720
+Now is a good moment to open Lab fifteen,
+
+126
+00:04:57,520 --> 00:04:58,540
+the retry storm
+
+127
+00:04:58,340 --> 00:05:00,000
+and circuit breaker simulator,
+
+128
+00:05:00,220 --> 00:05:01,560
+and watch them work together.
+
+129
+00:05:02,637 --> 00:05:05,197
+Then, in lesson twelve point five,
+
+130
+00:05:04,997 --> 00:05:06,857
+we turn to a different kind of failure.
+
+131
+00:05:07,774 --> 00:05:10,114
+When a job with several steps fails halfway,
+
+132
+00:05:10,674 --> 00:05:12,734
+how do you undo the steps that already happened?
+
+133
+00:05:13,590 --> 00:05:16,030
+Compensating transactions, and the saga.
+

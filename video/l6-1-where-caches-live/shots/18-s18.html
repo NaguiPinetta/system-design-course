@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: whole answers. The biggest saving (a stack of coins) and the biggest risk (warning). Served to the wrong
+// person, the answer leaks (drops); served after the document changed, it is wrong (crossed out).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+SC.answer(800, 120, 320, 180, 0.15, { w: 7 });
+WB.text('whole answers', 960, 360, A('whole') - 0.1, { align: 'center', size: 52 });
+// biggest saving, biggest risk
+const sv = A('saving,');
+[0, 1, 2].forEach((k) => SC.coin(410 + k * 60, 210 + (k % 2) * 24, 40, sv - 0.4 + k * 0.2, { w: 5 }));
+WB.text('saving', 470, 310, sv + 0.3, { align: 'center', size: 44 });
+const rk = A('risk.');
+SC.warn(1450, 210, 0.9, rk - 0.3, { w: 6 });
+WB.text('risk', 1450, 310, rk, { align: 'center', size: 44 });
+WB.line(160, 440, 1760, 440, A('Serve') - 0.6, 0.5, { w: 3, color: mu });
+// served to the wrong person: a leak
+const wp = A('wrong');
+SC.person(300, 820, A('Serve') - 0.3, { s: 0.9 });
+SC.badge(300, 560, 1.0, A('Serve') + 0.2, { w: 4 });
+SC.person(700, 820, wp - 0.3, { s: 0.9 });
+SC.badge(700, 560, 1.0, wp, { w: 4 });
+const chip = SC.chip(WB.group(), 1.0);
+const lk = A('leak.');
+const drops = [0, 1, 2].map((k) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  g.setAttribute('d', 'M0 -24 Q16 4 0 16 Q-16 4 0 -24 Z'); g.setAttribute('fill', 'var(--accent)'); g.style.opacity = 0; WB.group().appendChild(g); return g; });
+WB.text('leak', 840, 640, lk - 0.1, { size: 52, cls: 'accent' });
+// served after the document changed: wrong
+const dc = A('document');
+DRAW.doc(1080, 520, 130, 170, dc - 0.3, { w: 5, lines: 3 });
+WB.path('M1100 655 q 14 -12 28 0 t 28 0 t 28 0', A('changed,') - 0.1, 0.35, { w: 5 });
+WB.arrow(1230, 600, 1320, 600, A('changed,') + 0.3, 0.3, { w: 5, head: 16 });
+SC.answer(1340, 540, 240, 130, A('changed,') + 0.4, { w: 6 });
+const wr = A('wrong', 20);
+SC.cross(1460, 605, 60, wr - 0.2, { w: 9 });
+WB.text('wrong', 1460, 740, wr, { align: 'center', size: 52 });
+// hold-fix: tints through quiet stretches of the real voice
+H_(380, 170, 180, 170, A('saving,', 5) + 0.1, { hold: 0.5, parent: MK });
+H_(1370, 140, 160, 200, A('risk.', 9) + 0.1, { hold: 0.5, parent: MK });
+H_(620, 520, 160, 320, A('person', 15), { hold: 0.5, parent: MK });
+H_(840, 600, 160, 70, A('leak.', 19) + 0.1, { hold: 0.5, parent: MK });
+H_(1070, 510, 150, 190, A('document', 24), { hold: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the answer travels from the bubble to the wrong person
+  const p = prog(t, A('one') - 0.2, 1.6, 'inOutCubic');
+  if (t > A('one') - 0.2) SC.place(chip, 960 + (720 - 960) * p, 300 + (500 - 300) * p, 1); else chip.style.opacity = 0;
+  drops.forEach((d, k) => { const q = ((t - lk + 0.3 - k * 0.4) / 1.2); const f = q - Math.floor(q);
+    d.setAttribute('transform', `translate(${(760 + k * 26).toFixed(1)} ${(520 + f * 90).toFixed(1)})`);
+    d.style.opacity = t > lk - 0.3 + k * 0.4 ? (1 - f) : 0; });
+}});
+</script></body></html>

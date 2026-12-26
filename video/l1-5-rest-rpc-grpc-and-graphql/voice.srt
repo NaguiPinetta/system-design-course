@@ -1,0 +1,672 @@
+1
+00:00:00,600 --> 00:00:03,240
+HTTP lets programs send requests.
+
+2
+00:00:04,275 --> 00:00:05,415
+But it doesn't say how to
+
+3
+00:00:05,475 --> 00:00:07,675
+organise an API on top of it.
+
+4
+00:00:08,364 --> 00:00:10,264
+What should the addresses look like?
+
+5
+00:00:11,045 --> 00:00:13,125
+What should an operation be called?
+
+6
+00:00:13,981 --> 00:00:14,801
+What comes back?
+
+7
+00:00:15,241 --> 00:00:17,701
+Over the years, a few styles have become common.
+
+8
+00:00:18,588 --> 00:00:20,478
+They're conventions more than technologies,
+
+9
+00:00:20,678 --> 00:00:22,478
+and each one trades simplicity,
+
+10
+00:00:22,718 --> 00:00:24,738
+flexibility and speed differently.
+
+11
+00:00:25,578 --> 00:00:26,518
+Let's meet four.
+
+12
+00:00:28,000 --> 00:00:29,620
+The first is REST.
+
+13
+00:00:29,920 --> 00:00:31,980
+REST organises everything around things.
+
+14
+00:00:32,878 --> 00:00:33,718
+Nouns.
+
+15
+00:00:33,678 --> 00:00:35,078
+Each thing gets an address,
+
+16
+00:00:34,878 --> 00:00:36,238
+like “documents, forty-two”.
+
+17
+00:00:37,681 --> 00:00:40,041
+And the HTTP methods are the verbs.
+
+18
+00:00:41,034 --> 00:00:42,014
+Get it to read it.
+
+19
+00:00:42,744 --> 00:00:43,764
+Put to replace it.
+
+20
+00:00:43,964 --> 00:00:45,384
+Delete to remove it.
+
+21
+00:00:46,110 --> 00:00:47,750
+Ask for “documents from the wiki”,
+
+22
+00:00:48,130 --> 00:00:49,390
+and you get a list.
+
+23
+00:00:50,867 --> 00:00:53,707
+REST is the most common style for public APIs.
+
+24
+00:00:54,774 --> 00:00:55,874
+It's easy to read,
+
+25
+00:00:55,954 --> 00:00:57,514
+it works with ordinary web tools,
+
+26
+00:00:57,674 --> 00:00:59,994
+and its answers to “get” can be cached.
+
+27
+00:01:00,884 --> 00:01:01,654
+Its weak spot:
+
+28
+00:01:01,714 --> 00:01:02,974
+not all work is a noun.
+
+29
+00:01:03,816 --> 00:01:06,136
+“Re-index the whole wiki” is an action.
+
+30
+00:01:07,000 --> 00:01:09,520
+So REST APIs end up inventing nouns
+
+31
+00:01:09,320 --> 00:01:11,600
+like “re-index jobs” to express it.
+
+32
+00:01:12,933 --> 00:01:15,013
+The second style is RPC.
+
+33
+00:01:16,051 --> 00:01:17,231
+Remote procedure call.
+
+34
+00:01:17,411 --> 00:01:20,031
+Instead of nouns, it's organised around actions.
+
+35
+00:01:20,993 --> 00:01:21,853
+Search documents.
+
+36
+00:01:22,233 --> 00:01:23,513
+Re-index source.
+
+37
+00:01:23,913 --> 00:01:24,873
+Get document.
+
+38
+00:01:25,778 --> 00:01:27,038
+The caller asks the server
+
+39
+00:01:26,838 --> 00:01:28,558
+to run a named operation,
+
+40
+00:01:28,718 --> 00:01:30,918
+as if calling a function in its own program.
+
+41
+00:01:31,722 --> 00:01:33,422
+It fits naturally when the
+
+42
+00:01:33,222 --> 00:01:34,002
+work is action-shaped,
+
+43
+00:01:34,622 --> 00:01:36,702
+and a lot of a pipeline's internal work is.
+
+44
+00:01:37,582 --> 00:01:38,502
+The thing to watch:
+
+45
+00:01:38,662 --> 00:01:40,562
+it can slowly grow into a long
+
+46
+00:01:40,362 --> 00:01:41,862
+list of one-off operations.
+
+47
+00:01:43,567 --> 00:01:45,627
+The third is gRPC,
+
+48
+00:01:46,007 --> 00:01:48,207
+a popular way of doing RPC fast.
+
+49
+00:01:49,130 --> 00:01:50,810
+Both sides agree, in advance,
+
+50
+00:01:51,050 --> 00:01:52,850
+on a precise description of every
+
+51
+00:01:52,650 --> 00:01:54,290
+operation and every message.
+
+52
+00:01:55,195 --> 00:01:57,095
+The messages travel in a compact
+
+53
+00:01:56,895 --> 00:01:59,595
+binary form instead of readable text.
+
+54
+00:02:00,478 --> 00:02:03,038
+So it's quick, it catches mismatches early,
+
+55
+00:02:03,218 --> 00:02:05,178
+and it can stream data both ways.
+
+56
+00:02:06,116 --> 00:02:06,676
+The trade-off:
+
+57
+00:02:07,136 --> 00:02:08,276
+people can't read it,
+
+58
+00:02:08,476 --> 00:02:10,136
+and browsers can't call it easily.
+
+59
+00:02:10,986 --> 00:02:12,386
+So you mostly find it between
+
+60
+00:02:12,186 --> 00:02:13,966
+services inside a system.
+
+61
+00:02:15,467 --> 00:02:17,087
+The fourth is GraphQL.
+
+62
+00:02:17,347 --> 00:02:19,767
+One address, and a small query language.
+
+63
+00:02:20,708 --> 00:02:22,488
+The client describes exactly
+
+64
+00:02:22,288 --> 00:02:23,588
+which fields it wants.
+
+65
+00:02:24,530 --> 00:02:26,030
+The title of document forty-two.
+
+66
+00:02:27,317 --> 00:02:28,357
+Its owner's name.
+
+67
+00:02:28,717 --> 00:02:29,817
+Its first three chunks.
+
+68
+00:02:30,766 --> 00:02:33,426
+And it gets back exactly that, in one request.
+
+69
+00:02:35,100 --> 00:02:37,420
+That solves two everyday annoyances.
+
+70
+00:02:38,391 --> 00:02:39,951
+The first is called over-fetching:
+
+71
+00:02:40,791 --> 00:02:42,231
+getting a huge record when
+
+72
+00:02:42,031 --> 00:02:43,511
+you only needed two fields.
+
+73
+00:02:44,413 --> 00:02:46,593
+The second is under-fetching:
+
+74
+00:02:46,393 --> 00:02:48,273
+needing five requests to gather
+
+75
+00:02:48,073 --> 00:02:49,433
+things that belong together.
+
+76
+00:02:50,273 --> 00:02:51,753
+The price is paid on the server.
+
+77
+00:02:52,593 --> 00:02:54,233
+It has to handle any shape
+
+78
+00:02:54,033 --> 00:02:55,333
+of question efficiently,
+
+79
+00:02:55,493 --> 00:02:57,473
+guard against very expensive ones,
+
+80
+00:02:57,773 --> 00:02:59,093
+and caching gets harder,
+
+81
+00:02:58,893 --> 00:03:01,413
+because every query can be different.
+
+82
+00:03:02,900 --> 00:03:04,500
+So which one is best?
+
+83
+00:03:05,519 --> 00:03:06,299
+None of them.
+
+84
+00:03:06,559 --> 00:03:08,139
+Most real systems mix them.
+
+85
+00:03:08,904 --> 00:03:11,824
+A public REST API for people and partners.
+
+86
+00:03:13,252 --> 00:03:15,482
+gRPC between internal services.
+
+87
+00:03:15,742 --> 00:03:17,442
+A queue for background work.
+
+88
+00:03:18,257 --> 00:03:19,717
+The choice is made per boundary,
+
+89
+00:03:19,997 --> 00:03:20,937
+not per company.
+
+90
+00:03:21,759 --> 00:03:23,559
+And a good design says which
+
+91
+00:03:23,359 --> 00:03:24,939
+style each boundary uses,
+
+92
+00:03:24,739 --> 00:03:27,479
+and why, just like any other trade-off.
+
+93
+00:03:29,067 --> 00:03:31,707
+The style matters in practice, for two reasons.
+
+94
+00:03:32,636 --> 00:03:33,776
+It shapes performance:
+
+95
+00:03:34,056 --> 00:03:36,356
+many small REST calls where one GraphQL
+
+96
+00:03:36,156 --> 00:03:38,096
+query would do, or readable text
+
+97
+00:03:37,896 --> 00:03:40,036
+where a compact binary format would do,
+
+98
+00:03:40,136 --> 00:03:42,076
+can cost real time on a busy path.
+
+99
+00:03:43,007 --> 00:03:45,187
+And it shapes who can use your API.
+
+100
+00:03:46,349 --> 00:03:49,049
+A browser or a partner can call REST easily.
+
+101
+00:03:49,689 --> 00:03:51,609
+gRPC needs more setup.
+
+102
+00:03:53,000 --> 00:03:55,040
+When you read API documentation,
+
+103
+00:03:54,840 --> 00:03:56,680
+and you'll read a lot of it,
+
+104
+00:03:56,780 --> 00:03:58,560
+the style tells you how to read it.
+
+105
+00:03:59,435 --> 00:04:00,635
+Resources and methods?
+
+106
+00:04:01,095 --> 00:04:01,655
+REST.
+
+107
+00:04:01,915 --> 00:04:02,995
+A list of operations?
+
+108
+00:04:03,983 --> 00:04:04,623
+RPC.
+
+109
+00:04:05,163 --> 00:04:07,823
+Files describing services and messages?
+
+110
+00:04:08,807 --> 00:04:09,607
+gRPC.
+
+111
+00:04:09,774 --> 00:04:11,287
+A schema and queries?
+
+112
+00:04:11,307 --> 00:04:11,887
+GraphQL.
+
+113
+00:04:13,367 --> 00:04:14,807
+Here's a ten-minute exercise.
+
+114
+00:04:15,147 --> 00:04:18,747
+Find the API documentation of a product you use.
+
+115
+00:04:19,568 --> 00:04:21,328
+A vector database, a wiki,
+
+116
+00:04:21,528 --> 00:04:23,568
+a ticket system, or a model provider.
+
+117
+00:04:24,403 --> 00:04:25,543
+Most publish theirs.
+
+118
+00:04:25,763 --> 00:04:28,683
+Decide which style it uses, from those clues.
+
+119
+00:04:29,622 --> 00:04:30,822
+Then find two things:
+
+120
+00:04:30,922 --> 00:04:32,062
+how it reports errors,
+
+121
+00:04:32,262 --> 00:04:33,642
+and what its rate limits are.
+
+122
+00:04:34,394 --> 00:04:35,114
+And finally,
+
+123
+00:04:35,354 --> 00:04:37,394
+find one operation our pipeline would need,
+
+124
+00:04:37,494 --> 00:04:39,414
+and write down its inputs and outputs.
+
+125
+00:04:41,067 --> 00:04:42,607
+What you'll usually find is
+
+126
+00:04:42,407 --> 00:04:44,787
+that public APIs are REST-like,
+
+127
+00:04:45,247 --> 00:04:46,747
+often with a few action-shaped
+
+128
+00:04:46,807 --> 00:04:47,987
+addresses mixed in.
+
+129
+00:04:48,793 --> 00:04:51,573
+Some also offer gRPC for speed.
+
+130
+00:04:52,487 --> 00:04:54,387
+And the rate limits and error formats
+
+131
+00:04:54,187 --> 00:04:56,267
+usually sit on a page of their own.
+
+132
+00:04:56,707 --> 00:04:57,827
+Always read that page.
+
+133
+00:04:59,333 --> 00:05:00,273
+For our pipeline,
+
+134
+00:05:00,513 --> 00:05:02,073
+here's a reasonable starting point.
+
+135
+00:05:02,942 --> 00:05:04,962
+Something to discuss, not to adopt.
+
+136
+00:05:05,817 --> 00:05:06,897
+For the question API,
+
+137
+00:05:07,357 --> 00:05:09,097
+the one people and tools use,
+
+138
+00:05:08,897 --> 00:05:11,917
+a simple HTTP API with JSON,
+
+139
+00:05:11,717 --> 00:05:13,977
+because every tool can call it.
+
+140
+00:05:14,855 --> 00:05:16,975
+And stream the answer as it's written.
+
+141
+00:05:19,033 --> 00:05:20,993
+For the internal calls on the question path,
+
+142
+00:05:21,113 --> 00:05:22,473
+like retrieval to the index,
+
+143
+00:05:22,793 --> 00:05:24,773
+or retrieval to the embedding service,
+
+144
+00:05:24,853 --> 00:05:27,093
+use whatever the chosen products offer.
+
+145
+00:05:28,135 --> 00:05:30,175
+Many vector databases and model
+
+146
+00:05:29,975 --> 00:05:32,935
+providers offer both REST and gRPC.
+
+147
+00:05:35,133 --> 00:05:36,933
+The document path is action-shaped.
+
+148
+00:05:38,144 --> 00:05:39,744
+“Process this changed document.”
+
+149
+00:05:39,904 --> 00:05:41,524
+That's better served by a queue
+
+150
+00:05:41,324 --> 00:05:42,724
+than by direct calls,
+
+151
+00:05:42,824 --> 00:05:44,924
+and we'll design it properly in Module 7.
+
+152
+00:05:47,000 --> 00:05:48,860
+And for admin and reporting screens,
+
+153
+00:05:49,020 --> 00:05:50,260
+if they need to pull together
+
+154
+00:05:50,060 --> 00:05:51,320
+many related things,
+
+155
+00:05:51,440 --> 00:05:53,020
+sources, documents,
+
+156
+00:05:53,200 --> 00:05:54,880
+chunks and processing history,
+
+157
+00:05:55,080 --> 00:05:56,620
+GraphQL can be convenient.
+
+158
+00:05:57,670 --> 00:05:59,110
+If there are only a few screens,
+
+159
+00:05:59,270 --> 00:06:00,190
+REST is simpler.
+
+160
+00:06:01,633 --> 00:06:02,753
+That's your design note.
+
+161
+00:06:03,153 --> 00:06:04,853
+For each boundary in our pipeline,
+
+162
+00:06:05,153 --> 00:06:07,693
+write the style you'd propose, and one reason.
+
+163
+00:06:08,572 --> 00:06:10,372
+And mark the ones that depend on
+
+164
+00:06:10,172 --> 00:06:11,912
+products we haven't chosen yet.
+
+165
+00:06:13,433 --> 00:06:13,973
+Next:
+
+166
+00:06:14,093 --> 00:06:15,693
+before any of these calls can happen,
+
+167
+00:06:15,953 --> 00:06:17,713
+a program has to find the server.
+
+168
+00:06:18,493 --> 00:06:19,393
+That's DNS.
+

@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s13: continues s12 (cut). The cost: two models kept in step, and the read side lags. A document is added; a
+// search right after finds nothing yet; that surprises people.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(1212);
+const T = NARR.words('s13').duration, mu = 'var(--muted)';
+SC.cqrsBoard(0);
+// the cost
+WB.text('the cost?', 960, 680, A('cost?') - 0.4, { align: 'center', size: 58 });
+const tm = A('Two');
+WB.text('two models in step', 500, 780, tm, { align: 'center', size: 48 });
+const lg = A('lags.');
+DRAW.clock(1005, 385, 30, A('read') - 0.3, { w: 5 });
+WB.text('the read side lags', 1420, 780, A('side') - 0.1, { align: 'center', size: 48 });
+// someone adds a document: it reaches the write model at once, the read model only later
+const NS = 'http://www.w3.org/2000/svg', TOK = WB.group();
+const doc = document.createElementNS(NS, 'g'); TOK.appendChild(doc);
+const dp = document.createElementNS(NS, 'path');
+Object.entries({ d: 'M-24 -30 L12 -30 L24 -18 L24 30 L-24 30 Z', fill: 'var(--ground)', stroke: 'var(--accent)', 'stroke-width': 5, 'stroke-linejoin': 'round' }).forEach(([k, v]) => dp.setAttribute(k, v));
+doc.appendChild(dp); doc.style.opacity = 0;
+const ad = A('adds'), se = A('searches'), ny = A('isn\'t'), arr = A('surprises') + 0.3;
+// the search: a magnifier from the right person to the first read model
+const MG2 = WB.group(), mg = document.createElementNS(NS, 'g'); MG2.appendChild(mg);
+const mc = document.createElementNS(NS, 'circle'); Object.entries({ r: 20, fill: 'var(--ground)', stroke: 'var(--ink)', 'stroke-width': 6 }).forEach(([k, v]) => mc.setAttribute(k, v));
+const ml = document.createElementNS(NS, 'line'); Object.entries({ x1: 14, y1: 14, x2: 34, y2: 34, stroke: 'var(--ink)', 'stroke-width': 8, 'stroke-linecap': 'round' }).forEach(([k, v]) => ml.setAttribute(k, v));
+mg.appendChild(ml); mg.appendChild(mc); mg.style.opacity = 0;
+const QM = WB.text('?', 1450, 250, ny - 0.1, { align: 'center', size: 72 });
+WB.text('!', 1850, 230, A('surprises') - 0.1, { align: 'center', size: 96, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(560, 280, 300, 230, A('keep') - 0.2, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(1175, 195, 350, 390, A('step.') - 0.1, { hold: 0.5, opacity: 0.38, parent: MK });
+MARK.hl(1175, 195, 350, 390, arr + 0.9, { hold: 0.4, opacity: 0.38, parent: MK });
+MARK.hl(150, 760, 1620, 90, A('people.') + 0.6, { hold: 0.4, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); QM.style.opacity = 1 - prog(t, arr + 0.3, 0.3);
+  SC.track(doc, [[ad - 0.2, 260, 340, 0], [ad + 0.1, 260, 340, 1], [ad + 0.9, 660, 380, 1], [ad + 1.2, 840, 360, 1], [arr, 1150, 284, 1], [arr + 0.6, 1450, 290, 1]], t, 'linear');
+  SC.track(mg, [[se - 0.1, 1700, 300, 0], [se + 0.1, 1690, 300, 1], [se + 0.8, 1560, 262, 1], [ny + 0.9, 1560, 262, 1], [ny + 1.3, 1560, 262, 0]], t);
+} });
+</script></body></html>

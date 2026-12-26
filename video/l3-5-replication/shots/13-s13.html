@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s13: many systems mix the two: one replica synchronous (solid link, always current), the rest
+// asynchronous (dashed links, a little later).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = S5.mu;
+const PX = 720, PY = 380, PW = 240, PH = 130, RX = 1380, RY = [130, 390, 650], RW = 200, RH = 90;
+const tg = WB.group();
+DRAW.person(220, 660, 0.2, { w: 7 });
+WB.arrow(285, 540, 585, 450, 0.5, 0.35, { w: 5, head: 18 });
+DRAW.db(PX, PY, PW, PH, 0.4);
+WB.text('primary', PX, PY + PH + 42, 0.8, { align: 'center', size: 44 });
+WB.text('mix the two', 420, 60, A('mix') - 0.2, { align: 'center', size: 60, cps: 18 });
+const mx = A('mix') + 0.2;
+RY.forEach((y, i) => DRAW.db(RX, y, RW, RH, mx + i * 0.2));
+// one replica synchronous
+const sy = A('synchronous,') - 0.3;
+WB.arrow(850, 420, RX - RW / 2 - 14, RY[0] + 48, sy, 0.4, { w: 6, head: 20 });
+WB.text('sync', 1040, 196, sy + 0.3, { align: 'center', size: 44 });
+// at least one copy is always current
+const ac = A('always') - 0.3;
+const cg = S5.glow(RX - RW / 2 - 10, RY[0] - 36, RW + 20, RH + 70);
+DRAW.tick(RX + RW / 2 + 30, RY[0] + 50, ac, { color: 'var(--accent)', w: 8 });
+WB.text('always current', RX + RW / 2 + 90, RY[0] + 26, ac + 0.2, { size: 42 });
+// the rest asynchronous
+const as = A('rest') - 0.3;
+[1, 2].forEach((i) => S5.dashArrow(850, 440 + i * 20, RX - RW / 2 - 14, RY[i] + 48, as + (i - 1) * 0.25, 0.5, { w: 5, head: 18 }));
+WB.text('async', 1060, 366, as + 0.4, { align: 'center', size: 44, color: mu });
+WB.text('async', 1110, 700, as + 0.6, { align: 'center', size: 44, color: mu });
+// changes: the sync copy lands with the write, async copies follow later (repeats to the end)
+const tk = [0, 1, 2, 3].map(() => S5.token('circle', 16, tg));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  cg.style.opacity = 0.3 * prog(t, ac, 0.4);
+  S5.travel(tk[0], t, 290, 530, PX, PY + PH * 0.58, A('mix') - 0.1, 0.6, { arc: 30 });
+  const per = 2.2, t0 = sy + 0.5, k = Math.max(0, Math.floor((t - t0) / per)), tk1 = t0 + k * per;
+  S5.travel(tk[1], t, PX, PY + PH * 0.58, RX, RY[0] + RH * 0.58, tk1, 0.6, { show: t0, out: tk1 + 1.6, op: t >= t0 ? 1 : 0 });
+  const a0 = as + 0.8, ka = Math.max(0, Math.floor((t - a0) / per)), ta = a0 + ka * per;
+  [2, 3].forEach((j, i) => S5.travel(tk[j], t, PX, PY + PH * 0.58, RX, RY[i + 1] + RH * 0.58, ta + 0.6 + i * 0.3, 1.0, { show: a0 + 0.6, out: ta + 1.9, op: t >= a0 ? 1 : 0 }));
+}});
+</script></body></html>

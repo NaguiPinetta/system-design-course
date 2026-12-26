@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: changing the model means re-embedding every chunk and building a new index. The safe way: build it
+// next to the old one, fill it in the background, test it with real questions, then switch the questions over in
+// one step. And store the model name and version on every vector, so you know which map it belongs to.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu, GG = WB.group(), MK = WB.group(), F = SC.fader();
+WB.text('changing the model', 100, 60, 0.3, { size: 56, cps: 26 });
+WB.line(100, 140, 560, 140, A('model') - 0.2, 0.4, { w: 5, color: mu });
+// re-embedding every chunk
+const re = A('re-embedding');
+DRAW.docs(90, 290, 80, 100, 4, re - 0.5, { w: 5 });
+WB.arrow(230, 330, 330, 330, re + 0.2, 0.3, { w: 5, head: 18 });
+DRAW.box(340, 280, 230, 100, 're-embed', re, { size: 44 });
+WB.text('every chunk', 455, 390, A('chunk,') - 0.2, { align: 'center', size: 40, color: mu });
+// building a new index
+const NX = 850, OX = 1350, IY = 270, IW = 210, IH = 130;
+const bi = A('building');
+WB.arrow(580, 330, 730, 330, bi - 0.3, 0.3, { w: 5, head: 18 });
+const fillEl = SC.glow(NX - IW / 2 + 8, IY, IW - 16, IH, GG, 4);
+DRAW.db(NX, IY, IW, IH, bi, { w: 6 });
+WB.text('new index', NX, IY + IH + 50, A('index.') - 0.2, { align: 'center', size: 44 });
+// next to the old one
+const ol = A('old');
+DRAW.db(OX, IY, IW, IH, ol - 0.6, { w: 6 });
+WB.text('old index', OX, IY + IH + 50, ol - 0.2, { align: 'center', size: 44 });
+const sw = A('switch');
+SC.person(1720, 470, ol - 0.3, { s: 0.75 });
+const OA = F.group(sw + 0.1, 0.15, 0.4);
+WB.arrow(1660, 380, OX + IW / 2 + 16, 360, ol + 0.1, 0.35, OA.o({ w: 6, head: 20 }));
+// fill it in the background
+const fb = A('fill');
+WB.text('filled in the background', NX, IY + IH + 106, A('background,') - 0.3, { align: 'center', size: 40, color: mu });
+// test it with real questions
+const te = A('test');
+[[560, 560], [700, 600], [840, 560]].forEach(([x, y], k) => { SC.bubble(x, y, 70, 56, te - 0.1 + k * 0.2, { w: 4, dur: 0.3 });
+  WB.text('?', x + 35, y - 2, te + 0.2 + k * 0.2, { align: 'center', size: 44 }); });
+DRAW.tick(950, 600, A('questions,') + 0.1, { w: 8 });
+// switch over in one step
+WB.path(`M1680 320 Q 1150 20 ${NX + IW / 2 + 14} 300`, sw - 0.1, 0.6, { w: 7, color: 'var(--accent)' });
+WB.arrow(NX + IW / 2 + 44, 276, NX + IW / 2 + 14, 300, sw + 0.48, 0.02, { w: 7, head: 22, color: 'var(--accent)' });
+WB.text('one step', 1130, 250, A('step.') - 0.3, { align: 'center', size: 44 });
+// store the model name and version on every vector
+const st = A('store');
+SC.vec(120, 730, SC.bars(10, 21), st - 0.3, { cw: 44, h: 80, dur: 0.7 });
+WB.line(560, 770, 640, 770, A('model', 44) - 0.2, 0.25, { w: 4 });
+SC.tag(640, 720, 400, 100, A('model', 44) - 0.1, { w: 6 });
+WB.text('model + version', 860, 738, A('name') - 0.1, { align: 'center', size: 44 });
+// which map it belongs to
+const mp = A('map');
+WB.arrow(1060, 770, 1180, 770, mp - 0.4, 0.3, { w: 5, head: 18 });
+WB.rect(1200, 690, 160, 160, mp - 0.2, 0.4, { w: 5 });
+[[0.3, 0.3], [0.4, 0.4], [0.7, 0.35], [0.3, 0.72], [0.7, 0.7], [0.62, 0.62]].forEach(([u, v], k) => SC.pt(1200 + u * 160, 690 + v * 160, mp + 0.2 + k * 0.06, { R: 7 }));
+WB.text('which map', 1400, 740, A('belongs') - 0.2, { size: 44, color: mu });
+MARK.T = T;
+MARK.hl(630, 710, 420, 120, A('version') - 0.1, { hold: 1.0, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the new index fills from the bottom up in the background
+  const f = prog(t, fb - 0.1, A('test') - fb + 0.2, 'inOutQuad'), h = (IH - 6) * f;
+  fillEl.setAttribute('y', IY + IH + 6 - h); fillEl.setAttribute('height', h); fillEl.style.opacity = f > 0 ? 0.4 : 0;
+}});
+</script></body></html>

@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s23: the design note. A page of the design document with a table listing every copy of data (the view and
+// the index table icons): what it copies, how it is refreshed, how stale it may be, what checks it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(723);
+const T = NARR.words('s23').duration, mu = SC.mu, ac = SC.ac;
+// the page
+WB.poly([[140, 90], [1690, 90], [1780, 180], [1780, 860], [140, 860], [140, 90]], 0.2, 0.8, { w: 6 });
+WB.poly([[1690, 90], [1690, 180], [1780, 180]], 0.9, 0.2, { w: 4 });
+WB.text('design document', 960, 120, A('design') - 0.1, { align: 'center', size: 56 });
+// the table of copies
+const ls = A('list'), cp = A('copy');
+const tb = SC.table(200, 260, [280, 310, 310, 310, 300], 2, 150, ls - 0.2, { w: 6, d: 0.9 });
+// header row is 150 tall too: labels centred
+const H = (s, i, t0) => WB.text(s, tb.cx(i), tb.cy(0) - 28, t0, { align: 'center', size: 42 });
+H('every copy', 0, cp - 0.1);
+H('copies what', 1, A('copies,') - 0.1);
+H('refreshed how', 2, A('refreshed,') - 0.1);
+H('how stale', 3, A('stale') - 0.1);
+H('checked by', 4, A('checks') - 0.1);
+SC.icoView(tb.cx(0), tb.cy(1) + 5, 0.75, A('keep.') - 0.5, { d: 0.6 });
+SC.icoIndex(tb.cx(0), tb.cy(2) - 10, 0.75, A('keep.') - 0.1, { d: 0.6 });
+const cols = [A('copies,'), A('refreshed,'), A('stale'), A('checks')];
+cols.forEach((t0, c) => [1, 2].forEach((r) => {
+  WB.line(tb.x0(c + 1) + 40, tb.cy(r) - 14, tb.x0(c + 1) + 260, tb.cy(r) - 14, t0 + 0.2 + r * 0.15, 0.2, { w: 4, color: mu });
+  WB.line(tb.x0(c + 1) + 40, tb.cy(r) + 22, tb.x0(c + 1) + 180, tb.cy(r) + 22, t0 + 0.3 + r * 0.15, 0.2, { w: 4, color: mu }); }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(tb.x0(4), tb.y, 300, tb.h, A('it.', 24) + 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

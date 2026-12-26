@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: the brochure rack. The hotel door on the right; the manager handing a brochure to each guest in person
+// (crossed out and dimmed), then the rack by the door, and a guest taking one.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(1202);
+const T = NARR.words('s02').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+// the hotel: ground, door, awning and sign
+WB.line(100, 770, 1820, 770, 0.2, 0.6, { w: 4, color: mu });
+const ho = A('hotel') - 0.4;
+SC.door(1500, 360, 230, 410, 0.5, { w: 7 });
+WB.poly([[1450, 360], [1480, 270], [1750, 270], [1780, 360], [1450, 360]], ho, 0.5, { w: 6, amp: 0.8 });
+WB.text('hotel', 1615, 180, ho + 0.3, { align: 'center', size: 56 });
+// the manager hands out every brochure in person
+const M = F.group(A('rack') - 0.6, 0.3, 0.6);
+const mg = A('manager') - 0.3;
+DRAW.person(240, 770, mg, { s: 1.4, parent: M.g });
+WB.poly([[240, 600], [226, 636], [240, 662], [254, 636], [240, 600]], mg + 0.6, 0.25, { w: 4, parent: M.g, amp: 0.3 });
+M.text('manager', 240, 790, mg + 0.4, { align: 'center', size: 44 });
+const GX = [500, 660, 820];
+const ev = A('every') - 0.6;
+GX.forEach((x, k) => DRAW.person(x, 770, ev + k * 0.2, { s: 1.2, parent: M.g }));
+const TK = WB.group(); M.g.appendChild(TK);
+const br = GX.map(() => SC.fileTok(TK, { w: 56, h: 72 }));
+const hand = A('hand') - 0.1, giv = GX.map((_, k) => hand + 0.4 + k * 0.7);
+const no = A('person.') + 0.4;
+const X = WB.group(); M.g.appendChild(X);
+WB.line(150, 420, 900, 850, no, 0.35, { w: 9, parent: X, color: ac }); WB.line(900, 420, 150, 850, no + 0.25, 0.35, { w: 9, parent: X, color: ac });
+// the rack by the door, and anyone takes one
+const rk = A('brochures', 14) - 0.2;
+SC.rack(1130, 420, 290, 350, rk, {});
+WB.text('rack', 1275, 790, A('rack') - 0.1, { align: 'center', size: 44 });
+WB.arrow(1430, 600, 1490, 600, A('door.') - 0.2, 0.3, { w: 5, color: mu });
+const an = A('Anyone') - 0.3;
+DRAW.person(1010, 770, an, { s: 1.2 });
+const tk = SC.fileTok(WB.group(), { w: 56, h: 72 });
+const ta = A('take') - 0.1;
+MARK.T = T; const MK = WB.group();
+MARK.hl(1110, 250, 700, 540, A('sit') - 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  br.forEach((g, k) => SC.track(g, [[giv[k], 300, 630, 0], [giv[k] + 0.1, 300, 630, 1], [giv[k] + 0.6, GX[k] - 48, 665, 1]], t));
+  SC.track(tk, [[ta, 1200, 520, 0], [ta + 0.1, 1200, 520, 1], [ta + 0.7, 1062, 665, 1]], t);
+}});
+</script></body></html>

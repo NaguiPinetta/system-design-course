@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/chat.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: how to think about the assistant. The robot is fast (speed lines), tireless (full battery),
+// a junior (badge) who sounds senior (confident bubble). Two columns: great at / unreliable about.
+// This course is how you check it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(510);
+const T = NARR.words('s10').duration, mu = 'var(--muted)';
+const L = CHAT.layer();
+L.text('how to think about it', 960, 52, A('way') - 0.2, { align: 'center', size: 60, cps: 24 });
+WB.line(700, 134, 1220, 134, A('think') + 0.2, 0.5, L.o({ w: 5, color: mu }));
+// the assistant
+const as = A('assistant');
+CHAT.robot(L, 390, 236, 1.2, as - 0.4);
+// fast: speed lines
+const fs = A('fast,');
+[560, 620, 680].forEach((y, k) => WB.line(250, y, 140 + k * 14, y, fs - 0.1 + k * 0.08, 0.2, L.o({ w: 6, color: mu })));
+// tireless: a full battery
+const tl = A('tireless');
+WB.rect(600, 330, 110, 54, tl - 0.2, 0.3, L.o({ w: 5 }));
+WB.rect(710, 346, 12, 22, tl, 0.15, L.o({ w: 5 }));
+L.tint(606, 336, 98, 42, tl + 0.1, 0.55);
+// junior: a badge on its chest
+const jn = A('junior');
+WB.rect(310, 570, 160, 64, jn - 0.2, 0.3, L.o({ w: 5 }));
+L.text('junior', 390, 576, jn, { align: 'center', size: 40 });
+// who sounds senior: a confident bubble
+const sn = A('sounds');
+WB.poly([[500, 160], [840, 160], [840, 252], [600, 252], [560, 286], [570, 252], [500, 252]], sn - 0.2, 0.5, L.o({ w: 5, closed: true, amp: 1 }));
+L.text('sure, easy!', 670, 176, sn + 0.1, { align: 'center', size: 46 });
+L.text('sounds senior', 390, 736, A('senior.') - 0.1, { align: 'center', size: 46, color: mu });
+// great at
+const gr = A('great');
+L.text('great at', 1160, 220, gr - 0.1, { align: 'center', size: 54 });
+WB.line(1040, 292, 1280, 292, gr + 0.3, 0.4, L.o({ w: 5, color: mu }));
+const G = [['listing options', A('listing')], ['gaps you point at', A('spotting')], ['a clean first draft', A('producing')]];
+G.forEach(([s, t0], k) => { DRAW.tick(940, 360 + k * 110, t0 + 0.4, { parent: L.g }); L.text(s, 1000, 338 + k * 110, t0, { size: 46 }); });
+// unreliable about
+const un = A('unreliable');
+L.text('unreliable', 1620, 220, un - 0.1, { align: 'center', size: 54 });
+WB.line(1490, 292, 1750, 292, un + 0.3, 0.4, L.o({ w: 5, color: mu }));
+const U = [['your requirements', A('requirements')], ['your numbers', A('numbers,')], ["what it doesn't know", A('rarely')]];
+U.forEach(([s, t0], k) => { DRAW.cross(1424, 368 + k * 110, 16, t0 + 0.4, { parent: L.g, w: 6 }); L.text(s, 1460, 340 + k * 110, t0, { size: 42 }); });
+// this course lets you check it
+const cs = A('course');
+WB.circle(990, 790, 46, cs - 0.3, 0.4, L.o({ w: 7 }));
+WB.line(1022, 822, 1064, 864, cs, 0.2, L.o({ w: 9 }));
+L.text('this course: how you check it', 1100, 748, cs + 0.1, { size: 56, cls: 'accent', cps: 24 });
+WB.line(1100, 836, 1770, 836, A('check') - 0.1, 0.6, L.o({ w: 7, color: 'var(--accent)' }));
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+const C1 = [920, 200, 460, 440], C2 = [1400, 200, 460, 440], RB = [250, 290, 280, 420];
+const at = (r, t0) => H_(r[0], r[1], r[2], r[3], t0);
+at(C1, A('listing') + 0.3); at(C1, A('point')); at(C1, A('first'));
+at(C2, A('unreliable')); at(RB, A('about your')); at(C2, A('requirements') + 0.3); at(RB, A('numbers,'));
+at(C2, A('rarely') + 0.3); H_(250, 150, 600, 560, A("doesn't")); at(RB, A('lets')); at(C1, A('it.', 50) + 0.3);
+MG.scene({ duration: T, render(t) { WB.render(t); CHAT.render(t); MARK.marks(t); } });
+</script></body></html>

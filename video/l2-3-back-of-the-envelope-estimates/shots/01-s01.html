@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s01: two questions, five minutes and a pen, then the envelope.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu;
+const Q = SC.layer();
+// question 1: how much storage will the index need?
+const q1 = A('storage') - 0.3;
+DRAW.db(420, 200, 220, 120, q1, Q.o({ w: 7 }));
+WB.line(310, 260, 530, 260, q1 + 0.7, 0.3, Q.o({ w: 4, color: mu }));
+Q.text('index storage', 420, 380, A('index') - 0.1, { align: 'center', size: 46 });
+Q.text('?', 600, 120, A('need?') - 0.1, { size: 130, dur: 0.2 });
+// question 2: how many questions in the busiest hour?
+const q2 = A('How', 7);
+[0, 1, 2, 3, 4].forEach((k) => SC.mini(1180 + k * 70, 330, 1.2, q2 + k * 0.15, Q.o()));
+DRAW.clock(1620, 230, 78, A('busiest') - 0.4, Q.o({ w: 7 }));
+Q.text('busiest hour', 1450, 380, A('busiest') - 0.1, { align: 'center', size: 46 });
+Q.text('?', 1730, 110, A('hour?') - 0.1, { size: 130, dur: 0.2 });
+// questions like these: both lit up
+const th = A('these');
+WB.fill(260, 90, 400, 350, th - 0.3, 0.5, 'var(--tint)', { opacity: 0.18, parent: Q.g });
+WB.fill(1120, 90, 680, 350, th + 0.1, 0.5, 'var(--tint)', { opacity: 0.18, parent: Q.g });
+// five minutes, with a pen
+const fv = A('five');
+WB.circle(420, 650, 90, fv - 0.3, 0.5, Q.o({ w: 7 }));
+WB.line(420, 560, 420, 540, fv, 0.1, Q.o()); WB.line(396, 534, 444, 534, fv + 0.1, 0.1, Q.o());
+WB.path(`M420 650 L420 576 A74 74 0 0 1 482 610 Z`, fv + 0.2, 0.5, Q.o({ w: 5 }));
+const wedge = document.createElementNS('http://www.w3.org/2000/svg', 'path'); wedge.setAttribute('d', 'M420 650 L420 576 A74 74 0 0 1 482 610 Z'); wedge.setAttribute('fill', 'var(--tint)'); Q.g.insertBefore(wedge, Q.g.firstChild);
+Q.text('5 min', 420, 760, fv + 0.2, { align: 'center', size: 48 });
+SC.pen(700, 760, A('pen,') - 0.3, Q.o({ w: 6 }));
+WB.path(WB.roughD([[700, 770], [740, 752], [770, 774], [810, 750], [850, 772]], 1), A('pen,') + 0.2, 0.5, Q.o({ w: 5 }));
+// good enough to make decisions: a fork in the road, one way chosen
+const gd = A('good');
+Q.text('good enough', 1240, 560, gd - 0.1, { align: 'center', size: 48 });
+DRAW.tick(1430, 590, gd + 0.5, Q.o());
+const dc = A('decisions.');
+WB.line(1150, 780, 1360, 780, A('make') - 0.2, 0.35, Q.o({ w: 7 }));
+WB.arrow(1360, 780, 1560, 680, dc - 0.1, 0.4, Q.o({ w: 7, color: 'var(--accent)', head: 24 }));
+WB.arrow(1360, 780, 1560, 850, dc + 0.1, 0.4, Q.o({ w: 5, color: mu, head: 20 }));
+Q.text('decide', 1640, 640, dc + 0.3, { align: 'center', size: 46 });
+// the name: back-of-the-envelope estimate
+const be = A('back-of-the-envelope');
+const E = SC.layer();
+const tl = WB.text('a back-of-the-envelope estimate', 960, 90, be - 0.3, { align: 'center', size: 72, cps: 26 });
+// the back of an envelope, with a pen and a line of working
+SC.sheet(600, 280, 720, 440, A('That') - 0.2, E.o());
+SC.pen(1340, 790, be + 1.0, E.o({ w: 6, len: 240 }));
+const sc = be + 1.5;
+WB.text('? × ? = ?', 960, 420, sc, { align: 'center', size: 72, cps: 10 });
+WB.path(WB.roughD([[700, 610], [760, 592], [820, 612], [880, 590], [940, 610], [1000, 592]], 1), sc + 1.0, 0.5, E.o({ w: 5, color: mu }));
+SC.under(tl, A('estimate.') + 0.5, { color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  Q.set(1 - prog(t, be - 0.9, 0.6, 'inOutCubic'));
+  wedge.style.opacity = 0.45 * prog(t, fv + 0.6, 0.4) * (1 - prog(t, be - 0.9, 0.6, 'inOutCubic'));
+}});
+</script></body></html>

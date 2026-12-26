@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: the data grows and you add a shard. Which records have to move?
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu;
+const SX = [300, 620, 940, 1260], X5 = 1600, SY = 420, DW = 200, DH = 150;
+const lv = SX.map((x) => SC.level(x, SY, null, { dw: DW, dh: DH, opacity: 0.45 }));
+SX.forEach((x, k) => DRAW.db(x, SY, DW, DH, 0.1 + k * 0.15, { w: 7 }));
+// the data grows
+const gr = A('grows,');
+WB.arrow(120, 600, 120, 380, gr - 0.3, 0.5, { w: 7, head: 24 });
+WB.text('data', 120, 620, gr - 0.1, { align: 'center', size: 42, color: mu });
+// add a shard
+const ad = A('add');
+DRAW.db(X5, SY, DW, DH, ad - 0.2, { w: 8 });
+WB.text('new shard', X5, SY + DH + 40, ad + 0.3, { align: 'center', size: 44 });
+const gn = SC.glow(X5 - 106, SY - 36, 212, DH + 74, WB.group(), 10);
+// which records have to move?
+const wh = A('Which');
+SX.forEach((x, k) => WB.path(`M${x + 30} ${SY - 50} Q${(x + X5) / 2} ${SY - 230 - k * 20} ${X5 - 40} ${SY - 50}`, wh - 0.1 + k * 0.25, 0.5, { w: 4, color: mu }));
+WB.poly([[X5 - 70, SY - 74], [X5 - 40, SY - 50], [X5 - 76, SY - 44]], wh + 0.9, 0.2, { w: 5, color: mu, amp: 0.4 });
+const qs = SX.map((x, k) => WB.text('?', x, SY + 20, A('records') + k * 0.2, { align: 'center', size: 64, dur: 0.15 }));
+const big = WB.text('?', X5 + 150, SY - 230, A('move?') - 0.2, { align: 'center', size: 120, cls: 'accent', dur: 0.2 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  lv.forEach((r, k) => SC.lvl(r, 0.25 + 0.6 * prog(t, gr - 0.4 + k * 0.1, 1.4)));
+  lv.forEach((r, k) => (r.style.opacity = 0.45 * prog(t, 0.4 + k * 0.15, 0.3)));
+  gn.style.opacity = 0.3 * prog(t, ad + 0.3, 0.4);
+  qs.forEach((q, k) => (q.style.marginTop = (-14 * Math.sin((t - k * 0.4) * 3) * prog(t, A('move?'), 0.5)).toFixed(1) + 'px'));
+  big.style.transform = `translateX(-50%) rotate(${(8 * Math.sin(t * 2.5) * prog(t, A('move?') + 0.3, 0.5)).toFixed(2)}deg)`;
+}});
+</script></body></html>

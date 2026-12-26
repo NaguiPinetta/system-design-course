@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the same story in a computer system. One copy can't keep up (requests pile up); several identical
+// copies; the load balancer in front, passing each request to one copy; people see one address and not the
+// copies behind it (a curtain and a question mark).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu, B = SC.B;
+const F = SC.fader();
+const sv = A('several');
+// people, then one copy fed directly
+const R = SC.board(F, { people: 0.15, copies: [null, A('one', 0) - 0.3, null, null] });
+const D = F.group(sv + 0.2, 0);
+WB.arrow(B.lb.x - 10, B.ay, B.cx - 10, B.cy[1] + 60, A('copy') - 0.2, 0.5, D.o({ w: 5, head: 18 }));
+D.text('!', B.cx + B.cw + 40, B.cy[1] + 20, A('keep') - 0.1, { align: 'center', size: 72, cls: 'accent', dur: 0.15 });
+// the pile of waiting requests in front of the one copy
+const pile = [...Array(12)].map(() => SC.dot(D.g, 12));
+const p0 = A('copy') + 0.4;
+// several identical copies
+const R2 = SC.board(F, { copies: [sv - 0.2, null, sv + 0.1, sv + 0.4], label: A('identical') + 0.2 }, { seed: 432 });
+// the load balancer in front, with a link to each copy
+const lbT = A('load') - 0.3;
+const R3 = SC.board(F, { lb: lbT, links: A('front') - 0.2 }, { seed: 433 });
+// requests flow round robin
+const rc = A('receives');
+const TR = SC.traffic(WB.group(), { t0: rc - 0.3, t1: T - 1, period: 0.42, route: (i) => i % 4 });
+// one address
+
+const AD = F.group();
+SC.pin(B.lc - 130, 372, 0.62, A('address.') - 0.3, AD.o({ w: 5 }));
+AD.text('one address', B.lc + 30, 336, A('address.') - 0.1, { align: 'center', size: 46, cls: 'accent' });
+// they don't know how many copies: a curtain over the copies, a question mark
+const cu = A("don't");
+const CV = F.group();
+SC.dashRect(B.cx - 50, 186, 340, 664, cu - 0.2, 0.9, CV.o({ w: 4, color: mu }));
+const veil = SC.glow(B.cx - 46, 190, 332, 656, CV.g, 6, 'var(--ground)');
+const qm = CV.text('?', B.cx + B.cw / 2, 380, A('many') - 0.2, { align: 'center', size: 160, dur: 0.2 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(160, 300, 420, 400, A('people') - 0.1, { opacity: 0.3, parent: MK, hold: 0.8 });   // the people
+MARK.hl(B.cx - 20, 180, 280, 670, A('passes') - 0.1, { opacity: 0.3, parent: MK, hold: 1.8 });   // the copies it passes to
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t); TR.render(t);
+  const n = Math.min(12, Math.max(0, Math.floor((t - p0) / 0.32)));
+  pile.forEach((d, j) => { d.setAttribute('cx', B.cx - 30 - j * 34); d.setAttribute('cy', B.cy[1] + 60 + (j % 2 ? -14 : 14) * 0); d.style.opacity = j < n ? 1 : 0; });
+  veil.style.opacity = 0.88 * prog(t, A('care,') - 0.2, 0.8);
+} });
+</script></body></html>

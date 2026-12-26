@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s02: same average, two systems. A: every answer about two seconds. B: most take one second, one in ten
+// takes eleven. Then: ten questions a day in B means an eleven-second wait every day.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = S.mu;
+const BY = 820, PX = 60;                       // baseline; px per second
+const bx = (x0, k) => x0 + 50 + k * 70;
+// two panels, two very different things
+const LA = S.layer(), LB = S.layer(), LT = S.layer();
+const d0 = A('two', 4) - 0.1;
+LA.text('A', 180, 70, d0, { size: 72 }); LB.text('B', 1100, 70, A('different'), { size: 72 });
+WB.line(120, BY + 8, 860, BY + 8, d0 + 0.2, 0.5, LA.o({ w: 5, color: mu }));
+WB.line(1040, BY + 8, 1790, BY + 8, A('different') + 0.2, 0.5, LB.o({ w: 5, color: mu }));
+// A: ten answers, each about two seconds
+const a0 = A('every', 9);
+for (let k = 0; k < 10; k++) WB.line(bx(120, k), BY, bx(120, k), BY - 2 * PX, a0 + k * 0.14, 0.2, LA.o({ w: 30, amp: 0.6 }));
+LA.text('about 2 s each', 490, 830, A('about') + 0.1, { align: 'center', size: 40, color: mu });
+// B: nine answers of one second, one of eleven
+const b0 = A('most');
+for (let k = 0; k < 9; k++) WB.line(bx(1040, k), BY, bx(1040, k), BY - PX, b0 + k * 0.12, 0.2, LB.o({ w: 30, amp: 0.6 }));
+LB.text('1 s', 1340, 830, A('second,', 21) - 0.1, { align: 'center', size: 40, color: mu });
+const tallX = bx(1040, 9), e0 = A('eleven');
+const tallGlow = S.glow(tallX - 34, BY - 11 * PX - 10, 68, 11 * PX + 10, LT.g);
+WB.line(tallX, BY, tallX, BY - 11 * PX, A('ten', 25) - 0.1, 0.9, LT.o({ w: 30, amp: 0.6, color: 'var(--accent)' }));
+LT.text('11 s', tallX - 60, BY - 11 * PX - 10, e0 + 0.1, { size: 56, cls: 'accent' }).style.transform = 'translateX(-100%)';
+LT.text('one in ten', tallX - 60, BY - 11 * PX + 70, A('one', 22) + 0.1, { size: 40, color: mu }).style.transform = 'translateX(-100%)';
+// the average is the same: one dashed level across both panels
+const av = A('average');
+S.dashLine(120, BY - 2 * PX, 870, BY - 2 * PX, av - 0.2, 0.45, LA.o({ w: 5, color: mu }));
+S.dashLine(904, BY - 2 * PX, 1790, BY - 2 * PX, av + 0.25, 0.55, LT.o({ w: 5, color: mu }));
+LT.text('average', 950, BY - 2 * PX - 62, av + 0.3, { align: 'center', size: 44, color: mu });
+const LS = S.layer();
+LS.text('same', 950, BY - 2 * PX - 130, A('same.') - 0.1, { align: 'center', size: 56 });
+// the experience is not
+WB.circle(950, BY - 2 * PX - 98, 90, A('same.') + 0.3, 0.5, { ry: 44, w: 5, color: mu, amp: 3, parent: LS.g });
+// someone asks ten questions a day in system B
+const LP = S.layer(), p0 = A('someone');
+DRAW.person(240, 560, p0 - 0.2, LP.o({ s: 1.2 }));
+const qs = [];
+for (let k = 0; k < 10; k++) qs.push(LP.text('?', 400 + (k % 5) * 92, 180 + Math.floor(k / 5) * 110, A('asks') + k * 0.1, { size: 72, dur: 0.12, cls: k === 9 ? 'accent' : '' }));
+LP.text('a day', 590, 410, A('a', 46), { align: 'center', size: 48, color: mu });
+const hand = S.stopwatch(520, 620, 80, A('eleven-second') - 0.3, LP.o({ w: 7 }));
+LP.text('11 s wait', 630, 590, A('wait'), { size: 52 });
+const dd = A('every', 50);
+for (let k = 0; k < 5; k++) { const x = 170 + k * 136;
+  WB.rect(x, 730, 112, 110, dd - 0.3 + k * 0.32, 0.3, LP.o({ w: 5 }));
+  [22, 42, 62].forEach((xx, j) => WB.line(x + xx, 820, x + xx, 806, dd - 0.05 + k * 0.32, 0.1, LP.o({ w: 10 })));
+  WB.line(x + 88, 820, x + 88, 752, dd + 0.05 + k * 0.32, 0.15, LP.o({ w: 10 })); }
+const fadeA = A('In', 38) - 0.2;
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  LA.set(1 - prog(t, fadeA, 0.6, 'inOutCubic')); LS.set(1 - prog(t, fadeA, 0.6, 'inOutCubic'));
+  tallGlow.style.opacity = 0.3 * prog(t, A('experience') - 0.1, 0.5);
+  const sp = Math.max(0, t - (A('eleven-second') + 0.1));
+  hand.setAttribute('transform', `rotate(${(sp * 240).toFixed(1)} 520 620)`);
+}});
+</script></body></html>

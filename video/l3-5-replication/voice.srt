@@ -1,0 +1,600 @@
+1
+00:00:00,600 --> 00:00:02,880
+Imagine a choir learning a new song.
+
+2
+00:00:03,771 --> 00:00:05,351
+There are two ways to teach it.
+
+3
+00:00:06,700 --> 00:00:08,640
+In the first, there's one conductor.
+
+4
+00:00:09,530 --> 00:00:11,970
+Only she decides changes to the arrangement.
+
+5
+00:00:12,829 --> 00:00:14,269
+She tells the section leaders,
+
+6
+00:00:14,069 --> 00:00:15,729
+and they tell their singers.
+
+7
+00:00:16,686 --> 00:00:18,826
+Everyone ends up singing the same version,
+
+8
+00:00:18,946 --> 00:00:21,166
+because changes only come from one place.
+
+9
+00:00:22,097 --> 00:00:23,317
+But if the conductor is out,
+
+10
+00:00:23,437 --> 00:00:25,257
+nobody may change the song until
+
+11
+00:00:25,057 --> 00:00:26,677
+a new conductor is chosen.
+
+12
+00:00:28,233 --> 00:00:31,093
+In the second, each section has its own leader,
+
+13
+00:00:31,133 --> 00:00:33,153
+and any of them may change the arrangement.
+
+14
+00:00:33,975 --> 00:00:34,735
+It's faster,
+
+15
+00:00:34,975 --> 00:00:36,935
+and nothing stops if one leader is away.
+
+16
+00:00:37,744 --> 00:00:39,984
+But two leaders might change the same bar
+
+17
+00:00:39,784 --> 00:00:41,884
+in different ways on the same evening.
+
+18
+00:00:42,760 --> 00:00:44,540
+And someone has to decide
+
+19
+00:00:44,340 --> 00:00:45,960
+which version the choir sings.
+
+20
+00:00:47,567 --> 00:00:48,767
+That's replication.
+
+21
+00:00:49,287 --> 00:00:50,767
+Keeping copies of the same
+
+22
+00:00:50,567 --> 00:00:52,067
+data on several machines,
+
+23
+00:00:51,867 --> 00:00:55,087
+and copying every change from one to the others.
+
+24
+00:00:56,133 --> 00:00:58,213
+And those are its two main shapes.
+
+25
+00:00:59,833 --> 00:01:01,593
+The first shape is primary-replica,
+
+26
+00:01:02,333 --> 00:01:03,413
+also called leader-follower.
+
+27
+00:01:04,668 --> 00:01:06,328
+One machine, the primary,
+
+28
+00:01:06,568 --> 00:01:07,968
+accepts all the writes.
+
+29
+00:01:08,778 --> 00:01:10,798
+It sends each change to the replicas,
+
+30
+00:01:10,958 --> 00:01:12,718
+which apply them in the same order.
+
+31
+00:01:13,560 --> 00:01:15,420
+Replicas can answer reads,
+
+32
+00:01:15,680 --> 00:01:16,740
+which spreads the load.
+
+33
+00:01:17,553 --> 00:01:19,433
+But they never accept writes directly.
+
+34
+00:01:21,067 --> 00:01:22,367
+It's simple to reason about.
+
+35
+00:01:23,172 --> 00:01:24,652
+There's one order of changes,
+
+36
+00:01:24,452 --> 00:01:27,392
+decided in one place, so there are no conflicts.
+
+37
+00:01:28,434 --> 00:01:30,774
+And it's good when you have lots of reads:
+
+38
+00:01:30,994 --> 00:01:31,954
+just add replicas.
+
+39
+00:01:33,433 --> 00:01:34,293
+The weak spot?
+
+40
+00:01:34,613 --> 00:01:37,673
+If the primary fails, writes stop until a
+
+41
+00:01:37,473 --> 00:01:39,513
+replica is promoted to be the new primary.
+
+42
+00:01:40,391 --> 00:01:42,371
+That's the failover from the last lesson,
+
+43
+00:01:42,171 --> 00:01:43,591
+with all its risks.
+
+44
+00:01:45,133 --> 00:01:46,693
+The second shape is multi-primary.
+
+45
+00:01:47,966 --> 00:01:50,586
+Two or more machines accept writes,
+
+46
+00:01:50,386 --> 00:01:52,386
+and each sends its changes to the others.
+
+47
+00:01:53,284 --> 00:01:56,324
+Writes keep working if one primary fails.
+
+48
+00:01:57,244 --> 00:01:58,604
+Writers in different places
+
+49
+00:01:58,404 --> 00:02:00,364
+can each use a nearby primary.
+
+50
+00:02:01,258 --> 00:02:03,358
+But now you have conflicts.
+
+51
+00:02:04,387 --> 00:02:07,187
+Two primaries can accept different changes to
+
+52
+00:02:06,987 --> 00:02:09,387
+the same item before they hear about each other.
+
+53
+00:02:10,800 --> 00:02:11,980
+A quick note on words.
+
+54
+00:02:12,990 --> 00:02:14,910
+Older documents call these master-slave
+
+55
+00:02:15,090 --> 00:02:16,970
+and master-master replication.
+
+56
+00:02:17,772 --> 00:02:19,532
+The ideas are the same.
+
+57
+00:02:20,434 --> 00:02:22,274
+This course uses the current terms.
+
+58
+00:02:23,867 --> 00:02:26,087
+Separate from the shape is the timing.
+
+59
+00:02:26,977 --> 00:02:29,357
+When does the primary tell the writer “done”?
+
+60
+00:02:31,500 --> 00:02:32,680
+With synchronous copying,
+
+61
+00:02:32,840 --> 00:02:34,100
+it waits until a replica
+
+62
+00:02:33,900 --> 00:02:35,580
+confirms it has the change.
+
+63
+00:02:36,474 --> 00:02:37,894
+Nothing confirmed is ever
+
+64
+00:02:37,694 --> 00:02:39,674
+lost if the primary dies.
+
+65
+00:02:40,616 --> 00:02:42,716
+But every write waits for that replica,
+
+66
+00:02:42,856 --> 00:02:45,256
+and if the replica is unreachable, writes stall.
+
+67
+00:02:45,636 --> 00:02:47,116
+That's the consistency choice.
+
+68
+00:02:48,700 --> 00:02:50,020
+With asynchronous copying,
+
+69
+00:02:50,480 --> 00:02:52,480
+the primary says “done” straight away,
+
+70
+00:02:52,880 --> 00:02:55,360
+and replicas catch up shortly after.
+
+71
+00:02:56,170 --> 00:02:58,090
+It's fast, and writes carry
+
+72
+00:02:57,890 --> 00:02:59,650
+on when a replica is down.
+
+73
+00:03:00,493 --> 00:03:03,313
+But if the primary dies, the last few changes
+
+74
+00:03:03,113 --> 00:03:05,253
+that hadn't reached a replica are gone.
+
+75
+00:03:06,118 --> 00:03:08,278
+And reads from replicas may be a little behind.
+
+76
+00:03:08,778 --> 00:03:10,458
+That's the availability choice.
+
+77
+00:03:12,067 --> 00:03:13,747
+Many systems mix the two.
+
+78
+00:03:14,577 --> 00:03:15,777
+One replica synchronous,
+
+79
+00:03:15,997 --> 00:03:18,397
+so at least one copy is always current.
+
+80
+00:03:18,837 --> 00:03:20,177
+The rest asynchronous.
+
+81
+00:03:21,933 --> 00:03:22,613
+That delay,
+
+82
+00:03:22,413 --> 00:03:24,933
+between a change on the primary and the
+
+83
+00:03:24,733 --> 00:03:26,113
+same change on a replica,
+
+84
+00:03:25,913 --> 00:03:28,393
+is called replication lag.
+
+85
+00:03:29,278 --> 00:03:30,778
+Usually a fraction of a second.
+
+86
+00:03:31,564 --> 00:03:33,624
+But it grows when a replica is busy,
+
+87
+00:03:33,724 --> 00:03:35,184
+or the network is slow.
+
+88
+00:03:36,015 --> 00:03:37,815
+Reading from a replica means reading
+
+89
+00:03:37,615 --> 00:03:39,455
+data that's behind by the lag.
+
+90
+00:03:40,365 --> 00:03:42,965
+It's eventual consistency, seen from the inside.
+
+91
+00:03:44,633 --> 00:03:46,613
+What about conflicts in multi-primary?
+
+92
+00:03:47,954 --> 00:03:49,574
+There are a few common rules.
+
+93
+00:03:51,167 --> 00:03:52,227
+Last writer wins:
+
+94
+00:03:52,367 --> 00:03:54,727
+keep the change with the latest timestamp.
+
+95
+00:03:55,480 --> 00:03:58,440
+Simple, but the other change is silently lost.
+
+96
+00:03:59,390 --> 00:04:00,590
+And clocks on different
+
+97
+00:04:00,390 --> 00:04:02,550
+machines never agree perfectly.
+
+98
+00:04:04,167 --> 00:04:04,887
+Merge:
+
+99
+00:04:04,927 --> 00:04:08,027
+combine both changes, when the data allows.
+
+100
+00:04:09,005 --> 00:04:11,385
+Two people each added a different tag?
+
+101
+00:04:11,865 --> 00:04:12,865
+Keep both.
+
+102
+00:04:14,300 --> 00:04:15,160
+Ask a person:
+
+103
+00:04:15,260 --> 00:04:17,680
+keep both versions, and flag them for review.
+
+104
+00:04:17,900 --> 00:04:19,300
+Safe, but slow.
+
+105
+00:04:20,833 --> 00:04:22,473
+Or avoid conflicts altogether,
+
+106
+00:04:22,273 --> 00:04:24,473
+by sending all writes for one
+
+107
+00:04:24,273 --> 00:04:25,673
+item to the same primary.
+
+108
+00:04:27,200 --> 00:04:28,760
+So what fits our pipeline?
+
+109
+00:04:30,333 --> 00:04:32,173
+For the metadata store, primary-replica.
+
+110
+00:04:33,614 --> 00:04:34,804
+Writes go to one primary.
+
+111
+00:04:35,772 --> 00:04:37,492
+A replica gives us failover,
+
+112
+00:04:37,292 --> 00:04:39,892
+and can answer reads that tolerate a little lag.
+
+113
+00:04:40,692 --> 00:04:42,532
+But reads that must be current,
+
+114
+00:04:42,592 --> 00:04:43,752
+like the permission check,
+
+115
+00:04:43,952 --> 00:04:45,072
+should go to the primary.
+
+116
+00:04:46,700 --> 00:04:47,720
+Here's why that matters.
+
+117
+00:04:48,100 --> 00:04:50,220
+Picture an editor removing the sales team's
+
+118
+00:04:50,020 --> 00:04:51,880
+access to a document at ten o'clock.
+
+119
+00:04:52,893 --> 00:04:55,573
+One second later, a salesperson asks a question,
+
+120
+00:04:55,873 --> 00:04:57,453
+and their read goes to a replica
+
+121
+00:04:57,253 --> 00:04:58,633
+that's two seconds behind.
+
+122
+00:04:59,595 --> 00:05:01,975
+That replica might not have the change yet.
+
+123
+00:05:02,694 --> 00:05:04,874
+The salesperson could get an answer built from
+
+124
+00:05:04,674 --> 00:05:07,394
+the very document they just lost access to.
+
+125
+00:05:08,833 --> 00:05:10,993
+For the index, there's one writer,
+
+126
+00:05:11,253 --> 00:05:13,293
+ingestion, and many readers.
+
+127
+00:05:14,234 --> 00:05:16,574
+Several index replicas can serve search.
+
+128
+00:05:17,525 --> 00:05:19,945
+Their lag simply adds to the freshness delay,
+
+129
+00:05:20,325 --> 00:05:21,145
+so measure it,
+
+130
+00:05:20,945 --> 00:05:23,245
+and include it in your freshness requirement.
+
+131
+00:05:24,800 --> 00:05:25,360
+And multi-primary?
+
+132
+00:05:25,800 --> 00:05:27,260
+Rarely needed here.
+
+133
+00:05:28,025 --> 00:05:30,325
+Our writes come from one ingestion process,
+
+134
+00:05:30,485 --> 00:05:31,945
+not from people editing the
+
+135
+00:05:31,745 --> 00:05:33,165
+same data in many places.
+
+136
+00:05:34,733 --> 00:05:35,573
+One more thought.
+
+137
+00:05:35,813 --> 00:05:37,413
+The index can always be
+
+138
+00:05:37,213 --> 00:05:38,333
+rebuilt from the sources.
+
+139
+00:05:39,302 --> 00:05:41,002
+The metadata store might hold
+
+140
+00:05:40,802 --> 00:05:42,402
+data that exists nowhere else.
+
+141
+00:05:43,273 --> 00:05:44,673
+So that's where replication
+
+142
+00:05:44,473 --> 00:05:45,973
+deserves the most care.
+
+143
+00:05:47,467 --> 00:05:48,627
+A question for your team:
+
+144
+00:05:49,007 --> 00:05:51,207
+do any of our reads go to replicas today?
+
+145
+00:05:52,078 --> 00:05:52,738
+Which ones?
+
+146
+00:05:52,978 --> 00:05:54,278
+And could they be stale?
+
+147
+00:05:55,733 --> 00:05:58,093
+Next, we put numbers on all of this.
+
+148
+00:05:58,982 --> 00:06:00,462
+Availability in numbers:
+
+149
+00:06:00,642 --> 00:06:01,962
+what ninety-nine point
+
+150
+00:06:01,762 --> 00:06:03,422
+nine percent really means.
+

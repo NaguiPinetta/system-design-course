@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: the reply's steps as a chain of seven boxes, each on its word. Then the crash line (mini reply's
+// fourth line): a crash after "insert", the message comes back along a loop to "take", and the steps run again
+// (a tint sweeps the chain from take to insert).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, F = SC.fader(), C = SC.CH, M = SC.MR;
+// the mini reply, top left; tints on its lines move as the voice reads them
+SC.miniReply(-1, 0.1, null);
+const lineGlow = (i) => SC.glow(M.x + 8, M.y + 26 + i * 18, M.w - 16, 16, null, 3);
+const g0 = lineGlow(0), g3 = lineGlow(3);
+const cl = A('crash') - 0.3;
+const H1 = F.group(cl, 0, 0.5);
+H1.text('the steps', M.x + M.w + 30, M.y + 20, 0.3, { size: 56, cps: 26 });
+WB.text('the crash line', M.x + M.w + 30, M.y + 20, cl + 0.4, { size: 56, cps: 26 });
+// the chain
+const ts = [A('take'), A('fetch,'), A('chunk,'), A('embed,'), A('insert'), A('mark'), A('acknowledge.')].map((t) => t - 0.25);
+SC.chain(ts);
+// the crash after inserting
+const ins = A('inserting,') - 0.4, bx = C.x0 + 5 * (C.w + C.gap) - C.gap / 2;
+SC.bolt(bx, 440, 1.1, ins, { w: 7, color: 'var(--accent)' });
+WB.text('crash after insert', bx + 95, 470, ins + 0.3, { size: 44 });
+// the message comes back: a loop from the crash to "take"
+const cb = A('comes') - 0.4, LOOP = [bx - 30, 520, C.cx[0], C.y + C.h + 14, 330];
+SC.arc(...LOOP, cb, 1.0, { w: 6 });
+WB.text('message comes back', 700, 700, A('back') - 0.2, { align: 'center', size: 44, color: mu });
+const tok = SC.envTok(null, 1.1);
+// processed again
+const pa = A('processed again') - 0.2;
+WB.text('processed again', 720, 440, pa, { align: 'center', size: 48, cls: 'accent' });
+const sweep = [0, 1, 2, 3, 4].map((k) => SC.glow(C.x0 + k * (C.w + C.gap) + 4, C.y + 4, C.w - 8, C.h - 8));
+MARK.T = T; const H_ = MARK.hl;
+H_(70, 245, 1720, 110, A('acknowledge.') + 0.5, { hold: 0.8, opacity: 0.2 });
+H_(70, 60, 520, 150, A('further') - 0.1, { hold: 0.8, opacity: 0.3 });
+H_(C.x0 + 4 * (C.w + C.gap) - 10, C.y - 10, C.w + 20, C.h + 20, A('crashes') - 0.1, { hold: 0.6, opacity: 0.4 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  g0.style.opacity = 0.6 * prog(t, 0.4, 0.3) * (1 - prog(t, cl, 0.4));
+  g3.style.opacity = 0.6 * prog(t, cl + 0.2, 0.3);
+  // the envelope rides the loop back to take
+  const p = prog(t, cb + 0.3, 1.6, 'inOutCubic'), [x, y] = SC.arcAt(...LOOP, p);
+  SC.place(tok, x, y, t > cb + 0.3 && p < 1 ? 1 : 0);
+  // the steps run again: a tint sweeps take -> insert, twice
+  sweep.forEach((el, k) => { let o = 0;
+    for (let r = 0; r < 2; r++) { const s = pa + 0.2 + r * 2.2 + k * 0.35; o = Math.max(o, prog(t, s, 0.25) * (1 - prog(t, s + 0.6, 0.4))); }
+    el.style.opacity = 0.4 * o * (1 - prog(t, T - 0.8, 0.5)); });
+}});
+</script></body></html>

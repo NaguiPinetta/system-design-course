@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: the two labs. Lab 11: a flood of documents into a queue, four arrows pushing back. Lab 12: a worker
+// crashes, a batch runs twice, duplicate chunks appear in the index, then fade when the job is made idempotent.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu;
+// see it for yourself
+WB.text('see it for yourself', 960, 50, 0.3, { align: 'center', size: 60, cps: 24 });
+SC.eye(640, 95, 110, A('see') - 0.2, { w: 6 });
+WB.line(960, 160, 960, 860, A('yourself.') - 0.1, 0.6, { w: 4, color: mu });
+// ---- lab 11: flood a queue, push back
+const l1 = A('eleven,') - 0.3;
+WB.text('lab 11', 480, 170, l1, { align: 'center', size: 56 });
+WB.line(390, 250, 570, 250, l1 + 0.4, 0.3, { w: 5, color: mu });
+const fl = A('flood') - 0.3;
+SC.queue(330, 470, 520, 100, 5, fl, { w: 6 });
+WB.text('queue', 700, 410, A('queue') - 0.1, { align: 'center', size: 42, color: mu });
+const tt = A('thousand') - 0.4;
+DRAW.docs(110, 380, 70, 90, 4, tt, { w: 4 });
+WB.text('10,000 documents', 230, 280, tt + 0.3, { align: 'center', size: 42 });
+const fdoc = [0, 1, 2].map(() => SC.envTok(null, 0.8));
+const fw = A('four') - 0.2;
+[0, 1, 2, 3].forEach((k) => SC.arc(560 + k * 70, 600, 330 + k * 40, 690 + k * 40, 50, fw + k * 0.3, 0.4, { w: 5 }));
+WB.text('four ways of pushing back', 480, 820, A('pushing') - 0.3, { align: 'center', size: 42 });
+// ---- lab 12: crash, run twice, duplicates appear, then disappear
+const l2 = A('twelve,') - 0.3;
+WB.text('lab 12', 1440, 170, l2, { align: 'center', size: 56 });
+WB.line(1350, 250, 1530, 250, l2 + 0.4, 0.3, { w: 5, color: mu });
+const cw = A('crash') - 0.3;
+WB.rect(1030, 330, 200, 110, cw, 0.4, { w: 6 });
+WB.text('worker', 1130, 352, cw + 0.2, { align: 'center', size: 40 });
+SC.bolt(1270, 330, 0.8, cw + 0.3, { w: 6 });
+const bt = A('batch') - 0.3;
+WB.arrow(1240, 470, 1470, 520, bt, 0.35, { w: 5, head: 18 });
+WB.arrow(1240, 520, 1470, 570, A('twice,') - 0.3, 0.35, { w: 5, head: 18 });
+WB.text('twice', 1310, 590, A('twice,') - 0.1, { align: 'center', size: 42 });
+DRAW.db(1640, 430, 260, 250, bt + 0.2, { w: 6 });
+WB.text('index', 1640, 750, bt + 0.5, { align: 'center', size: 42 });
+const CK = [[1550, 500], [1610, 500], [1670, 500]];
+CK.forEach(([x, y], k) => WB.rect(x, y, 46, 34, bt + 0.6 + k * 0.15, 0.2, { w: 4, amp: 0.4 }));
+const dp = A('duplicates') - 0.3, dis = A('disappear') - 0.2;
+const DUP = WB.group();
+CK.forEach(([x, y], k) => { WB.rect(x, y + 60, 46, 34, dp + k * 0.15, 0.2, { w: 4, amp: 0.4, parent: DUP });
+  WB.fill(x + 3, y + 63, 40, 28, dp + 0.2 + k * 0.15, 0.3, 'var(--tint)', { opacity: 0.6, parent: DUP }); });
+const id = A('idempotent.') - 0.4;
+WB.text('idempotent', 1400, 800, id, { align: 'center', size: 50, cls: 'accent' });
+DRAW.tick(1700, 570, id + 0.4, { w: 8 });
+MARK.T = T; const H_ = MARK.hl;
+H_(1520, 480, 230, 150, A('appear,') - 0.1, { hold: 0.8, opacity: 0.25 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  DUP.style.opacity = 1 - prog(t, dis, 0.9, 'inOutCubic');
+  // documents keep flooding into the queue
+  fdoc.forEach((g, k) => { const p = ((t - tt) * 0.9 + k * 0.33) % 1, on = t > tt + 0.3;
+    SC.place(g, 210 + 160 * p, 500 + 20 * p, on ? Math.min(1, p * 5, (1 - p) * 5) : 0); });
+}});
+</script></body></html>

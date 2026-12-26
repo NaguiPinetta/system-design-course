@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: flaw 3, stamps in three regions (three framed copies of the stack, each with its region label). For
+// nine hundred people (a small crowd) in one office region (a building), run by a team of four (four people).
+// That roughly triples the cost (a coin under each stamp), for users all in one place (an arrow from the crowd to
+// one stamp; the other two fade). A standby index and the keyword fallback (bottom right, one coin, accent tick)
+// would do far more, for far less.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = N.mu, F = S9.fader();
+N.flaw(3, 0.6);
+// three stamps
+const sx = [760, 1140, 1520], st = A('stamps') - 0.4, fd = A('place.') - 0.2;
+const SG = sx.map((x, k) => F.group(k ? fd : Infinity, 0.22, 0.6));
+sx.forEach((x, k) => { const t0 = st + k * 0.35;
+  N.stamp(x, 230, 320, 190, t0, { parent: SG[k].g, w: 6 });
+  SG[k].text('region', x + 160, 432, A('regions.') - 0.4 + k * 0.15, { align: 'center', size: 40, color: mu }); });
+// nine hundred people, one office region, a team of four
+const pp = A('nine') - 0.3;
+[[140, 370], [235, 370], [330, 370], [425, 370], [520, 370], [185, 490], [280, 490], [375, 490], [470, 490]]
+  .forEach(([x, y], k) => DRAW.person(x, y, pp + k * 0.06, { s: 0.5, w: 5 }));
+WB.text('900 people', 330, 506, A('people,') - 0.1, { align: 'center', size: 44 });
+N.office(130, 600, 170, 180, A('office') - 0.4, { w: 6 });
+WB.text('one office region', 215, 796, A('region,') - 0.1, { align: 'center', size: 40 });
+const tm = A('team') - 0.4;
+[420, 490, 560, 630].forEach((x, k) => DRAW.person(x, 770, tm + k * 0.1, { s: 0.6, w: 5 }));
+WB.text('team of 4', 525, 796, A('four.') - 0.1, { align: 'center', size: 40 });
+// roughly triples the cost
+const tc = A('triples') - 0.3;
+sx.forEach((x, k) => SC.coin(x + 160, 530, 32, tc + k * 0.2, { w: 6, parent: SG[k].g }));
+SG[1].text('roughly triple cost', 1300, 580, A('cost,') - 0.1, { align: 'center', size: 42 });
+// users all in one place
+S9.arc(560, 300, 748, 300, -70, A('users') - 0.2, 0.5, { w: 6 });
+// a standby index and the keyword fallback
+const sb = A('standby') - 0.3;
+DRAW.db(880, 690, 150, 70, sb, { w: 6 });
+WB.arrow(965, 725, 1010, 725, sb + 0.4, 0.15, { w: 4, head: 12, color: mu });
+DRAW.db(1090, 690, 150, 70, sb + 0.4, { w: 5, color: mu });
+WB.text('standby index', 985, 796, A('index') - 0.1, { align: 'center', size: 40 });
+const kf = A('keyword') - 0.3;
+DRAW.db(1380, 690, 150, 70, kf, { w: 6 });
+S9.magnifier(1368, 728, 22, kf + 0.4, { w: 5 });
+WB.text('keyword fallback', 1380, 796, A('fallback') - 0.1, { align: 'center', size: 40 });
+SC.coin(1660, 720, 28, A('far') - 0.2, { w: 6 });
+WB.poly([[1716, 720], [1742, 752], [1800, 680]], A('more,') - 0.1, 0.35, { w: 10, amp: 0.6, color: 'var(--accent)' });
+WB.text('far more, far less', 1702, 798, A('less.') - 0.4, { align: 'center', size: 38 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(740, 210, 1110, 250, A('regions.') + 0.4, { hold: 0.4, opacity: 0.2, parent: MK });
+MARK.hl(100, 250, 500, 300, A('people,') + 0.4, { hold: 0.4, opacity: 0.35, parent: MK });
+MARK.hl(740, 480, 1110, 150, A('cost,') + 0.4, { hold: 0.4, opacity: 0.35, parent: MK });
+MARK.hl(740, 210, 340, 240, A('place.') + 0.4, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(840, 660, 1000, 210, A('less.') + 0.3, { hold: 0.5, opacity: 0.25, parent: MK });
+// pacing tints (short marks where only thin strokes move)
+MARK.hl(100, 580, 600, 260, 8.4, { hold: 0.4, opacity: 0.42, parent: MK });
+MARK.hl(1250, 630, 480, 250, 16.4, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

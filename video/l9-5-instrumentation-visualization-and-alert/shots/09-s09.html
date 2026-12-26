@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: "my answer at 10:42 was wrong and slow": search one ID, see the whole story in order.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration; MARK.T = T; const mu = S.mu;
+// someone complains
+const sm = A('someone');
+DRAW.person(200, 620, A('So') - 0.1, { s: 1 });
+S.bubble(270, 170, 520, 220, 250, 440, sm - 0.1, { w: 6 });
+DRAW.clock(330, 236, 30, A('ten') - 0.4, { w: 5 });
+WB.text('10:42', 380, 196, A('ten') - 0.1, { size: 56 });
+WB.text('wrong & slow', 310, 280, A('wrong') - 0.1, { size: 52, cps: 22 });
+// a pile of log lines; some carry this ID
+const NAMES = ['access check', 'embedding', 'search', 'model'], MATCH = [1, 3, 4, 6];
+const lg = A('my') + 0.2;
+[0, 1, 2, 3, 4, 5, 6].forEach((k) => { const y = 160 + k * 66, m = MATCH.indexOf(k);
+  S.tag(960, y, 120, 50, lg + k * 0.18, { w: 4, dur: 0.3, label: m >= 0 ? 'ID' : '#', size: 34, color: m >= 0 ? undefined : mu });
+  if (m >= 0) WB.text(NAMES[m], 1110, y + 2, lg + 0.2 + k * 0.18, { size: 38, color: mu });
+  WB.line(m >= 0 ? 1400 : 1110, y + 26, 1780, y + 26, lg + 0.2 + k * 0.18, 0.3, { w: 4, color: mu }); });
+// search for one ID
+const se = A('search');
+S.magnifier(380, 640, 70, se - 0.3, { w: 7 });
+S.tag(320, 610, 130, 56, se + 0.1, { label: 'ID', size: 36, w: 5, fill: 0.5 });
+const hit = A('ID') + 0.2;
+MATCH.forEach((k, i) => WB.fill(950, 152 + k * 66, 860, 64, hit + i * 0.15, 0.3, 'var(--tint)', { opacity: 0.3 }));
+// the whole story, in order
+const st = A('whole');
+const SHORT = ['access', 'embed', 'search', 'model'];
+SHORT.forEach((s, k) => { const x = 960 + k * 225, t0 = st + k * 0.3;
+  WB.rect(x, 660, 190, 84, t0, 0.35, { w: 6 });
+  WB.text(s, x + 95, 674, t0 + 0.15, { align: 'center', size: 40 });
+  if (k) WB.arrow(x - 32, 702, x - 4, 702, t0 - 0.1, 0.15, { w: 5, head: 12 }); });
+const od = A('order.');
+WB.arrow(960, 790, 1820, 790, od - 0.3, 0.6, { w: 6, head: 22, color: 'var(--accent)' });
+WB.text('in order', 1390, 810, od, { align: 'center', size: 44, color: mu });
+const MK = WB.group();
+MARK.hl(950, 150, 860, 470, A('answer') + 0.1, { hold: 0.3, opacity: 0.15, parent: MK });
+MARK.hl(300, 186, 300, 90, A('forty-two') + 0.2, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(300, 276, 400, 90, A('slow,') + 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(290, 560, 220, 200, A('search') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(950, 770, 880, 110, A('order.') + 0.4, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(950, 650, 880, 104, A('story,') + 0.5, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

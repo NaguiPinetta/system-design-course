@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s15 (cut from s14): at seven minutes past, B's machine fails; half a minute later its lease has expired and C
+// claims it as lease 43. C sees tonight's run is already recorded, so it does not start another; the queue keeps it going.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(113);
+const T = NARR.words('s15').duration, mu = 'var(--muted)', B = L.B;
+const F = SC.fader();
+// s14's end state, drawn before 0
+const BD = L.board(-5);
+const HB = F.group(A('expired,') - 0.1, 0, 0.5); HB.k(L.holder('B', -5)); HB.k(L.tag('42', -5));
+WB.line(B.kx + B.kw - 110, B.ky + 4, B.kx + B.kw - 110, B.ky + 92, -5, 0.2, { w: 4, color: mu });
+const EA = F.group(Infinity), EC = F.group(A('claims') - 0.1, 0, 0.4);
+SC.eye(L.TS('A')[0], L.cy('A'), 80, -5, EA.o({ w: 5 }));
+SC.eye(L.TS('C')[0], L.cy('C'), 80, -5, EC.o({ w: 5 }));
+const TO = L.torch(null, -5, { w: 6 });
+const HAND = SC.clock(1790, 190, 56, -5, { w: 6, hour: 2 });
+const T0 = F.group(A('seven') + 0.3, 0, 0.3); T0.text('2:00', 1790, 254, -5, { align: 'center', size: 44 });
+WB.arrow(...L.toWork('B'), -5, 0.4, { w: 6, head: 20 });
+SC.queueBox(B.wx, B.wy, B.ww, B.wh, -5, { label: 'job queue', size: 42 });
+const MSG = SC.ticket(null, { w: 80, h: 100 });
+WB.rect(1250, 132, 440, 200, -5, 0.4, { w: 6 });
+WB.text('re-index', 1280, 142, -5, { size: 48 }); WB.text('run: 8 December', 1280, 200, -5, { size: 44 }); WB.text('lease 42', 1280, 260, -5, { size: 44 });
+SC.dashLine(1520, 336, 1600, 420, -5, 0.3, { w: 4, color: mu });
+WB.rect(B.rx, B.ry + 10, B.rw, B.rh, -5, 0.5, { w: 6 });
+WB.text('started: 8 December', B.rx + 24, B.ry + 30, -5, { size: 42 });
+SC.tick(B.rx + 34, B.ry + 120, -5, { w: 7, s: 0.9 });
+WB.line(B.rx + 222, B.ry + 92, B.rx + 410, B.ry + 92, -5, 0.4, { w: 6, color: mu });
+const OLD = F.group(0.05, 0, 0.5); SC.cross(1300, 730, 28, -5, OLD.o({ w: 8, color: 'var(--accent)' }));
+// seven minutes past
+WB.text('2:07', 1790, 254, A('minutes') - 0.1, { align: 'center', size: 44 });
+// B's machine fails
+SC.cross(L.TS('B')[0] - 150, L.cy('B'), 54, A('fails.') - 0.3, { w: 9, color: 'var(--accent)' });
+// half a minute later the lease has expired
+WB.text('half a minute', 665, 800, A('Half') - 0.1, { align: 'center', size: 40 });
+// C claims it as lease 43
+L.holder('C', A('it,', 17) + 0.1); L.tag('43', A('forty-three.') - 0.1);
+const TKC = SC.ticket(null, { w: 56, h: 70, label: 'C', size: 36, ly: 12 });
+// C sees the run is already recorded
+SC.dashArrow(B.x + B.w + 10, L.cy('C') + 20, B.rx - 10, B.ry + 110, A('sees') - 0.1, 0.5, { w: 5, color: mu });
+// so it doesn't start another
+const ST = SC.ticket(null, { w: 64, h: 80 });
+// the queue keeps the run going
+const GR = WB.group(); SC.gear(1480, B.wy + B.wh / 2, 30, A('queue') - 0.2, { w: 5, n: 7, parent: GR });
+MARK.T = T; const MK = WB.group();
+MARK.hl(B.rx - 10, B.ry, B.rw + 20, B.rh + 30, A('start', 30) + 0.05, { hold: 0.6, opacity: 0.8, parent: MK });
+MARK.hl(B.rx - 10, B.ry, B.rw + 20, B.rh + 20, A('already') - 0.1, { hold: 0.7, opacity: 0.3, parent: MK });
+MARK.hl(B.wx - 10, B.wy - 10, B.ww + 20, B.wh + 20, A('going.') + 0.3, { hold: 0.5, opacity: 0.25, parent: MK });
+const fail = A('fails.') - 0.3, exp = A('expired,'), claim = A('C', 15) - 0.2, over = A('C', 15) + 0.3, no = A("doesn't") - 0.3;
+const along = (n, p) => { const [x1, y1, x2, y2] = L.toStore[n]; return [x1 - 30 + (x2 - x1 + 50) * p, y1 + (y2 - y1) * p]; };
+const cross2 = SC.cross(1190, 640, 30, A('another.') - 0.2, { w: 8 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  SC.spin(HAND, 1790, 190, 42 * prog(t, A('seven') - 0.1, 1.0, 'inOutCubic'));
+  const lv0 = 0.9 - 0.15 * Math.abs(Math.sin(fail * 0.6));
+  const lv = t < fail ? 0.9 - 0.15 * Math.abs(Math.sin(t * 0.6)) : lv0 * (1 - prog(t, A('Half'), exp - A('Half') + 0.3, 'linear'));
+  L.bar(BD.card, t >= claim + 0.8 ? 1 - (t - claim - 0.8) / 40 : lv);
+  BD.card.fill.style.opacity = 0.55 + 0.4 * Math.sin(Math.PI * prog(t, exp + 0.2, 0.8));
+  BD.dim('B', 1 - 0.55 * prog(t, fail, 0.5));
+  SC.place(MSG, 1600 + 60 * prog(t, A('keeps') - 0.2, 1.2, 'inOutCubic'), L.cy('B'), 1);
+  const pc = prog(t, claim, 0.8, 'inOutCubic'), [cx, cyy] = along('C', pc);
+  SC.place(TKC, cx, cyy, prog(t, claim - 0.1, 0.15) * (1 - prog(t, claim + 0.8, 0.2)));
+  const pt = prog(t, over, 0.8, 'inOutCubic'), [bx, by] = L.TS('B'), [qx, qy] = L.TS('C');
+  L.tplace(TO, bx + (qx - bx) * pt, by + (qy - by) * pt - Math.sin(Math.PI * pt) * 60, 0, L.TSC);
+  TO.beam.style.opacity = (0.5 * (1 - prog(t, fail, 0.4)) + 0.5 * prog(t, over + 0.7, 0.3)).toFixed(3);
+  SC.place(ST, 1190, 640, prog(t, no, 0.3) * (1 - 0.5 * prog(t, A('another.') + 0.2, 0.4)));
+  SC.spin(GR, 1480, B.wy + B.wh / 2, 160 * Math.max(0, t - A('queue')));
+}});
+</script></body></html>

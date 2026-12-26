@@ -1,0 +1,552 @@
+1
+00:00:00,600 --> 00:00:03,260
+You need every page of a nine-hundred-page
+
+2
+00:00:03,060 --> 00:00:05,160
+manual that mentions refunds.
+
+3
+00:00:06,500 --> 00:00:08,400
+If the manual has no index at the back,
+
+4
+00:00:08,780 --> 00:00:10,520
+you read all nine hundred pages.
+
+5
+00:00:11,453 --> 00:00:14,193
+If it has one, you look up refunds,
+
+6
+00:00:14,493 --> 00:00:18,857
+it says pages one hundred and twelve,
+
+7
+00:00:18,657 --> 00:00:19,504
+three hundred and forty,
+
+8
+00:00:19,304 --> 00:00:20,313
+and three hundred and forty-one,
+
+9
+00:00:20,113 --> 00:00:21,813
+and you turn straight to them.
+
+10
+00:00:22,824 --> 00:00:24,444
+Same book, same answer.
+
+11
+00:00:24,864 --> 00:00:26,264
+One way takes an afternoon.
+
+12
+00:00:27,214 --> 00:00:28,414
+The other takes a minute.
+
+13
+00:00:29,900 --> 00:00:32,260
+A database works exactly the same way.
+
+14
+00:00:33,667 --> 00:00:35,287
+When you ask a database something like,
+
+15
+00:00:35,447 --> 00:00:36,347
+which documents
+
+16
+00:00:36,147 --> 00:00:37,287
+from the wiki failed,
+
+17
+00:00:37,567 --> 00:00:39,347
+it has to find the matching rows.
+
+18
+00:00:40,462 --> 00:00:42,382
+Without help, it reads every row
+
+19
+00:00:42,182 --> 00:00:43,862
+in the table and checks each one.
+
+20
+00:00:44,639 --> 00:00:46,479
+That's called a full table scan.
+
+21
+00:00:47,330 --> 00:00:49,210
+With a hundred rows, nobody cares.
+
+22
+00:00:50,203 --> 00:00:51,623
+With ten million rows,
+
+23
+00:00:51,623 --> 00:00:53,283
+asked thousands of times a day,
+
+24
+00:00:53,483 --> 00:00:54,763
+it's the most common reason
+
+25
+00:00:54,563 --> 00:00:55,963
+a database feels slow.
+
+26
+00:00:57,433 --> 00:00:58,793
+An index is a separate,
+
+27
+00:00:58,593 --> 00:01:00,113
+sorted list the database
+
+28
+00:00:59,913 --> 00:01:01,213
+keeps next to the table.
+
+29
+00:01:02,034 --> 00:01:03,274
+The values of a column,
+
+30
+00:01:03,434 --> 00:01:05,454
+each with a pointer to the rows that hold it.
+
+31
+00:01:06,176 --> 00:01:08,616
+An index on the source column lets the
+
+32
+00:01:08,416 --> 00:01:10,516
+database jump straight to the wiki's rows.
+
+33
+00:01:12,000 --> 00:01:14,420
+An index can also cover two columns in order,
+
+34
+00:01:14,480 --> 00:01:16,120
+like source, then status.
+
+35
+00:01:17,134 --> 00:01:18,694
+Think of a phone book sorted by
+
+36
+00:01:18,494 --> 00:01:20,294
+surname and then first name.
+
+37
+00:01:21,073 --> 00:01:22,753
+It finds Anna Smith instantly.
+
+38
+00:01:23,669 --> 00:01:24,269
+But notice:
+
+39
+00:01:24,549 --> 00:01:26,809
+it's useless for finding everyone called Anna.
+
+40
+00:01:27,661 --> 00:01:29,361
+An index helps only the
+
+41
+00:01:29,161 --> 00:01:30,821
+questions that match its order.
+
+42
+00:01:32,267 --> 00:01:34,207
+So why not index everything?
+
+43
+00:01:35,132 --> 00:01:36,672
+Because indexes aren't free.
+
+44
+00:01:37,192 --> 00:01:38,632
+Every time a row is written,
+
+45
+00:01:38,812 --> 00:01:41,432
+every index on that table has to be updated too.
+
+46
+00:01:42,428 --> 00:01:44,468
+Six indexes means seven pieces
+
+47
+00:01:44,268 --> 00:01:46,068
+of work for every new row.
+
+48
+00:01:46,861 --> 00:01:48,581
+On a table that's written all day,
+
+49
+00:01:48,881 --> 00:01:49,881
+like job history,
+
+50
+00:01:50,061 --> 00:01:51,961
+too many indexes make the writes slow.
+
+51
+00:01:52,827 --> 00:01:54,147
+They take space as well.
+
+52
+00:01:55,600 --> 00:01:56,540
+The rule of thumb:
+
+53
+00:01:56,600 --> 00:01:58,200
+index the columns your frequent
+
+54
+00:01:58,000 --> 00:01:59,880
+questions filter or sort by.
+
+55
+00:02:00,000 --> 00:02:00,900
+And not much else.
+
+56
+00:02:02,433 --> 00:02:04,033
+Here's a word you'll hear from developers:
+
+57
+00:02:04,913 --> 00:02:05,713
+the query plan.
+
+58
+00:02:06,543 --> 00:02:07,543
+With a SQL database,
+
+59
+00:02:07,823 --> 00:02:10,183
+you say what you want, not how to get it.
+
+60
+00:02:10,984 --> 00:02:12,424
+A part of the database called
+
+61
+00:02:12,224 --> 00:02:14,144
+the planner decides how.
+
+62
+00:02:14,944 --> 00:02:17,824
+Which index to use, which table to read first.
+
+63
+00:02:18,788 --> 00:02:20,348
+That decision is the plan,
+
+64
+00:02:20,568 --> 00:02:22,608
+and you can ask the database to show it.
+
+65
+00:02:23,933 --> 00:02:25,373
+You don't need to read one.
+
+66
+00:02:26,208 --> 00:02:28,108
+But know what a developer looks for.
+
+67
+00:02:28,878 --> 00:02:30,918
+A scan on a big table where
+
+68
+00:02:30,718 --> 00:02:31,938
+an index was expected.
+
+69
+00:02:32,828 --> 00:02:34,968
+Estimates that are way off, which means the
+
+70
+00:02:34,768 --> 00:02:37,428
+database has an out-of-date picture of its data.
+
+71
+00:02:38,229 --> 00:02:40,429
+Or a join that rereads one
+
+72
+00:02:40,229 --> 00:02:42,049
+table for every row of another.
+
+73
+00:02:43,567 --> 00:02:45,807
+Tuning usually goes in this order.
+
+74
+00:02:46,634 --> 00:02:48,674
+First, find the slow questions.
+
+75
+00:02:49,659 --> 00:02:51,459
+Most databases can log every
+
+76
+00:02:51,259 --> 00:02:52,839
+query slower than a set limit.
+
+77
+00:02:53,740 --> 00:02:55,640
+Fix the ones that are slow and frequent,
+
+78
+00:02:55,900 --> 00:02:56,900
+and ignore the rest.
+
+79
+00:02:57,724 --> 00:02:58,804
+Add the missing index.
+
+80
+00:02:59,004 --> 00:02:59,924
+Ask for less:
+
+81
+00:03:00,044 --> 00:03:01,224
+only the columns you need,
+
+82
+00:03:01,364 --> 00:03:03,484
+and a page of twenty results, not ten thousand.
+
+83
+00:03:04,829 --> 00:03:06,869
+And avoid asking one at a time.
+
+84
+00:03:07,723 --> 00:03:09,603
+Fetching a list of documents and then
+
+85
+00:03:09,403 --> 00:03:11,683
+asking separately about each one is slow.
+
+86
+00:03:12,143 --> 00:03:13,903
+Asking once is fast.
+
+87
+00:03:15,500 --> 00:03:17,320
+Now the second half of the title.
+
+88
+00:03:18,600 --> 00:03:19,280
+Denormalization.
+
+89
+00:03:20,800 --> 00:03:22,980
+A relational database is normally designed
+
+90
+00:03:22,780 --> 00:03:25,380
+so every fact lives in exactly one place.
+
+91
+00:03:26,275 --> 00:03:27,575
+The source's name lives
+
+92
+00:03:27,375 --> 00:03:28,915
+only in the sources table.
+
+93
+00:03:29,745 --> 00:03:31,085
+That's called normalized.
+
+94
+00:03:31,665 --> 00:03:32,885
+Change the name once,
+
+95
+00:03:32,685 --> 00:03:34,205
+and it's changed everywhere,
+
+96
+00:03:34,005 --> 00:03:36,585
+and the data can never disagree with itself.
+
+97
+00:03:37,506 --> 00:03:38,566
+The cost is joins.
+
+98
+00:03:39,026 --> 00:03:41,146
+To show documents with their source names,
+
+99
+00:03:41,286 --> 00:03:43,026
+the database combines two tables.
+
+100
+00:03:44,567 --> 00:03:46,427
+Denormalizing means copying
+
+101
+00:03:46,227 --> 00:03:47,747
+a fact into more places,
+
+102
+00:03:47,927 --> 00:03:48,647
+on purpose,
+
+103
+00:03:48,987 --> 00:03:50,827
+so a frequent question needs no join.
+
+104
+00:03:51,685 --> 00:03:53,705
+Reads get simpler and faster.
+
+105
+00:03:54,686 --> 00:03:57,146
+But every copy must be kept in step.
+
+106
+00:03:57,964 --> 00:04:00,044
+Rename a source, and every one of
+
+107
+00:03:59,844 --> 00:04:01,324
+its documents must change too.
+
+108
+00:04:02,116 --> 00:04:04,936
+Miss one, and your data disagrees with itself.
+
+109
+00:04:06,567 --> 00:04:08,827
+A middle way is a materialized view.
+
+110
+00:04:09,602 --> 00:04:12,242
+A stored result of a question that
+
+111
+00:04:12,042 --> 00:04:13,582
+gets refreshed on a schedule.
+
+112
+00:04:14,459 --> 00:04:16,219
+The truth stays in one place,
+
+113
+00:04:16,319 --> 00:04:18,199
+and you read from the prepared answer.
+
+114
+00:04:19,700 --> 00:04:20,900
+And the order matters.
+
+115
+00:04:21,320 --> 00:04:23,540
+Tune first, denormalize second.
+
+116
+00:04:24,450 --> 00:04:26,530
+Many we-need-to-denormalize problems
+
+117
+00:04:26,330 --> 00:04:28,310
+disappear with one good index.
+
+118
+00:04:29,967 --> 00:04:30,767
+In our pipeline,
+
+119
+00:04:31,047 --> 00:04:33,667
+here's a strong case for copying on purpose.
+
+120
+00:04:34,592 --> 00:04:36,152
+When retrieval returns chunks,
+
+121
+00:04:36,692 --> 00:04:38,212
+each one must be checked against
+
+122
+00:04:38,012 --> 00:04:39,312
+what the person may read.
+
+123
+00:04:40,099 --> 00:04:41,739
+If every chunk carries a
+
+124
+00:04:41,539 --> 00:04:42,879
+copy of its access group,
+
+125
+00:04:43,079 --> 00:04:44,699
+that check needs no join.
+
+126
+00:04:45,574 --> 00:04:47,414
+But when a source's access changes,
+
+127
+00:04:47,634 --> 00:04:50,034
+every chunk must be updated, fast.
+
+128
+00:04:50,986 --> 00:04:52,706
+A stale copy here is a leak.
+
+129
+00:04:54,200 --> 00:04:55,520
+For your design document,
+
+130
+00:04:55,700 --> 00:04:57,480
+list the three most frequent
+
+131
+00:04:57,280 --> 00:04:59,420
+questions the metadata store answers,
+
+132
+00:04:59,220 --> 00:05:00,880
+and the index for each.
+
+133
+00:05:01,779 --> 00:05:04,019
+Then record any data you copy on purpose,
+
+134
+00:05:04,159 --> 00:05:05,339
+where the truth lives,
+
+135
+00:05:05,519 --> 00:05:07,479
+and how fast the copies must follow.
+
+136
+00:05:08,967 --> 00:05:11,367
+Next, we look at the simplest stores of all.
+
+137
+00:05:12,098 --> 00:05:13,998
+Key-value and document stores,
+
+138
+00:05:14,198 --> 00:05:16,158
+and what they're perfect for in our pipeline.
+

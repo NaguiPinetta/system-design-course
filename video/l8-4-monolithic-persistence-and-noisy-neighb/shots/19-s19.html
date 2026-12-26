@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: one more neighbor. A team's tool asks questions in a loop (spinning loop arrow, a stream of "?"). With no
+// limit per caller (a dashed gate, crossed out) it fills the whole allowance tank, and everyone else's questions stop.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu, PL = SC.PL;
+const [TX, TY, TW, TH] = PL.tank;
+SC.eye(960, 110, 1.1, 0.2, { w: 6 });
+WB.text('one more neighbor', 960, 160, A('neighbor') - 0.2, { align: 'center', size: 46 });
+// the allowance (thread from s17-s18)
+WB.rect(TX, TY, TW, TH, 0.6, 0.5, { w: 7 });
+WB.text('allowance', TX + TW / 2, TY - 70, 0.9, { align: 'center', size: 44 });
+const fillT = SC.bar(WB.group(), { stroke: 'var(--ink)', sw: 3, rx: 2 }), fillO = SC.bar(WB.group(), { stroke: 'var(--ink)', sw: 3, rx: 2 });
+// everyone else asks now and then
+const EV = [[230, 840], [340, 840], [450, 840]];
+EV.forEach(([x, y], k) => SC.person(x, y, 1.2 + k * 0.15, { s: 0.6 }));
+WB.arrow(540, 740, TX - 20, 740, 1.8, 0.6, { w: 4, head: 16, color: mu });
+const xs = A('takes');
+// a team's tool
+const tt = A('tool');
+[150, 210, 270].forEach((x, k) => SC.person(x, 470, A("team's") - 0.2 + k * 0.12, { s: 0.45 }));
+WB.rect(470, 330, 220, 150, tt - 0.2, 0.5, { w: 7 });
+SC.gear(580, 405, 42, tt + 0.1, { w: 5 });
+WB.text("team's tool", 580, 568, tt + 0.3, { align: 'center', size: 42 });
+const lo = A('loop.');
+const spin = SC.spinner();
+SC.loop(580, 405, 150, lo - 0.4, { w: 6, color: 'var(--accent)', parent: spin, head: 22 });
+WB.arrow(740, 405, TX - 20, 420, A('asks') - 0.1, 0.5, { w: 5, head: 18 });
+const QS = [...Array(9)].map(() => { const el = WB.text('?', 0, 0, A('questions') - 0.1, { size: 40, dur: 0.1 }); el.style.opacity = 0; return el; });
+// no limit per caller
+const li = A('limit');
+SC.dashRect(1000, 330, 90, 170, li - 0.4, 0.6, { w: 4 });
+WB.text('limit per caller', 1045, 252, li - 0.1, { align: 'center', size: 42 });
+DRAW.cross(1045, 415, 55, A('caller,') + 0.2, { w: 9 });
+// it takes everyone's allowance
+const ev = A("everyone's");
+[300, 400].forEach((x, k) => DRAW.cross(1000 + k * 80, 740, 22, ev + 0.3 + k * 0.15, { w: 7 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  SC.rot(spin, t > lo ? (t - lo) * 160 : 0, 580, 405);
+  const H = TH - 12, x0 = TX + 6, w0 = TW - 12, bot = TY + TH - 6;
+  const g = prog(t, xs - 0.3, 1.6, 'inOutCubic');
+  const oh = H * 0.15 * prog(t, 2.2, 0.6) * (1 - g), th = (H * 0.2 * prog(t, A('questions'), 1.5) + H * 0.65 * prog(t, li, 1.5)) * (1 - g) + (H) * g;
+  SC.setBar(fillO, x0, bot - oh, w0, oh, oh > 1 ? 1 : 0); fillO.style.fillOpacity = 0.6;
+  const thh = Math.min(H - oh, th);
+  SC.setBar(fillT, x0, bot - oh - thh, w0, thh, thh > 1 ? 1 : 0); fillT.style.fillOpacity = 0.25;
+  // a stream of questions from the tool
+  QS.forEach((el, k) => { const q0 = A('questions'); const p = ((t - q0) * 0.8 + k / 9) % 1;
+    el.style.left = (750 + (TX - 40 - 750) * p).toFixed(1) + 'px'; el.style.top = (360 + 15 * p).toFixed(1) + 'px';
+    el.style.opacity = t > q0 ? Math.min(1, p * 6, (1 - p) * 6) : 0; });
+}});
+</script></body></html>

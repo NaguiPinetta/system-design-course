@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = 'var(--muted)', F = SC.fader();
+SC.errorSign(110, 112, 0.8, A('Second:') - 0.2, { w: 6 });
+WB.text('second', 180, 76, A('Second:') - 0.1, { size: 56 });
+
+SC.person(470, 400, A('system') - 0.6, { s: 0.6 });
+SC.bubble(560, 80, 860, 140, 520, 300, A('“A', 0) - 0.3, { w: 5 });
+WB.text('either C P or A P, full stop', 990, 112, A('“A', 0) + 0.1, { align: 'center', size: 52, cps: 18 });
+// per operation, tunable: a slider
+const t0 = A('practice,') - 0.2;
+WB.line(640, 400, 1440, 400, t0, 0.6, { w: 7 });
+WB.text('C P', 568, 368, A('C') - 0.1, { align: 'center', size: 52 }); WB.text('A P', 1520, 368, A('A', 2) - 0.1, { align: 'center', size: 52 });
+const WL = F.group(t0 + 0.2, 0, 0.4);
+WB.line(1040, 340, 1040, 460, A('stop.”') - 0.2, 0.3, WL.o({ w: 9 }));
+const K = WB.group(); WB.circle(1040, 400, 26, A('per') - 0.1, 0.3, { w: 7, parent: K });
+const kf = WB.fill(1020, 380, 40, 40, A('per') + 0.2, 0.3, 'var(--tint)', { opacity: 0.6, rx: 20, parent: K });
+WB.text('per operation', 1040, 446, A('operation,') - 0.2, { align: 'center', size: 42, color: mu });
+// same database, two requests
+DRAW.db(960, 590, 200, 120, A('same') - 0.1);
+WB.text('database', 960, 760, A('database') - 0.1, { align: 'center', size: 42 });
+SC.person(300, 860, A('careful') - 0.6, { s: 0.8 });
+WB.arrow(350, 760, 840, 670, A('careful') - 0.2, 0.5, { w: 5, head: 18 });
+WB.text('careful', 590, 620, A('careful'), { align: 'center', size: 46 });
+SC.person(1620, 860, A('fast,') - 0.6, { s: 0.8 });
+WB.arrow(1570, 760, 1080, 670, A('fast,') - 0.2, 0.5, { w: 5, head: 18 });
+WB.text('fast, maybe stale', 1380, 610, A('fast,'), { align: 'center', size: 46 });
+WB.fill(856, 560, 208, 170, A('another.') + 0.1, 0.6, 'var(--tint)', { opacity: 0.3 });
+SC.doc(1662, 600, A('stale') - 0.2, {});
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-27 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(540, 60, 900, 180, A('stop.”'), { opacity: 0.31, hold: 1.4 });   // "either C P or A P, full stop"
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const x = keys(t, [[A('tune') - 0.2, 0], [A('it.', 20) + 0.3, -220], [A('it.', 20) + 0.9, 200], [A('careful') - 0.3, 200], [A('careful') + 0.4, -330], [A('fast,') - 0.3, -330], [A('fast,') + 0.4, 330]]);
+  K.setAttribute('transform', `translate(${x.toFixed(1)} 0)`);
+}});
+</script></body></html>

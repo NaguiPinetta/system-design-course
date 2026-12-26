@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s06: the solution is the cloakroom. Big file -> object storage; a small message with a pointer (the claim
+// check: name, size, hash) goes on the queue; the consumer reads it and fetches the file itself.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(106);
+const T = NARR.words('s06').duration, mu = SC.mu, ac = 'var(--accent)';
+WB.text('the solution', 960, 70, 0.3, { align: 'center', size: 64, cps: 26 });
+WB.line(780, 156, 1140, 156, A('solution') + 0.2, 0.5, { w: 5, color: mu });
+// the cloakroom, small, top left
+const ck = A('cloakroom');
+SC.coat(180, 90, 0.5, ck - 0.4, { w: 4, d: 0.5 });
+SC.ticket(250, 180, 100, 46, ck + 0.1, { w: 4, color: ac, d: 0.5, lines: false });
+// producer with the big file
+const pu = A('Put');
+DRAW.server(110, 430, 190, 110, pu - 0.4, { w: 6, label: 'producer', size: 40 });
+// object storage
+const sw = A('somewhere');
+SC.bucket(960, 250, 320, 170, sw - 0.2, { w: 7 });
+WB.text('object storage', 960, 455, A('object') - 0.1, { align: 'center', size: 48 });
+WB.text('whole files', 1290, 200, A('whole') - 0.1, { size: 40, color: mu });
+WB.text('by name', 1290, 256, A('name') - 0.2, { size: 40, color: mu });
+WB.arrow(310, 445, 780, 330, A('big items') - 0.3, 0.4, { w: 5, head: 18 });
+// queue
+const sd = A('send');
+const S = SC.queue(560, 620, 800, 90, 8, sd - 0.3, { w: 7, label: 'queue', size: 40 });
+WB.arrow(310, 520, 548, 650, sd, 0.3, { w: 5, head: 18 });
+// pointer: dashed line from the ticket to the file
+const pt = A('pointer');
+SC.dashLine(1240, 640, 1240, 360, pt - 0.1, 0.4, { w: 4, color: ac }); SC.dashLine(1240, 360, 1030, 340, pt + 0.3, 0.3, { w: 4, color: ac });
+// the ticket, enlarged: name, size, hash
+const nm = A("file's name") + 0.5;
+WB.rect(560, 786, 800, 90, nm - 0.6, 0.45, { w: 6, color: ac });
+WB.circle(600, 831, 10, nm - 0.3, 0.15, { w: 4, color: ac });
+WB.text('name', 760, 798, nm - 0.1, { align: 'center', size: 44 });
+WB.text('size', 990, 798, A('size') - 0.1, { align: 'center', size: 44 });
+WB.text('hash', 1220, 798, A('hash') - 0.2, { align: 'center', size: 44 });
+WB.line(1170, 858, 1270, 858, A('hash') + 0.2, 0.3, { w: 4, color: mu });
+// claim check label
+const cc = A('claim check');
+WB.text('claim check', 1095, 548, cc - 0.2, { align: 'center', size: 46, cls: 'accent' });
+// consumer
+const co = A('consumer');
+DRAW.server(1620, 430, 190, 110, co - 0.3, { w: 6, label: 'consumer', size: 40 });
+WB.arrow(1372, 655, 1610, 525, A('reads') - 0.2, 0.3, { w: 5, head: 18 });
+const fe = A('fetches');
+WB.arrow(1610, 445, 1140, 330, fe - 0.2, 0.4, { w: 5, head: 18 });
+SC.tick(1830, 400, A('ready') - 0.1, { w: 8 });
+// moving tokens
+const TOK = WB.group();
+const big = SC.token('file', TOK, 1), tk = SC.token('ticket', TOK, 1, ac), mini = SC.token('file', TOK, 1);
+MARK.T = T; const MK = WB.group();
+MARK.hl(780, 200, 360, 300, A('read and') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(950, 530, 360, 200, cc + 0.4, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(760, 200, 480, 320, A('built') - 0.05, { hold: 0.6, opacity: 0.42, parent: MK });
+MARK.hl(1340, 320, 520, 290, A('itself') - 0.05, { hold: 0.6, opacity: 0.43, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  const b0 = prog(t, pu - 0.2, 0.3), bm = prog(t, A('big', 6) - 0.2, 1.2, 'inOutCubic');
+  SC.place(big, 205 + (960 - 205) * bm, 330 + (320 - 330) * bm, b0, 0.9 - 0.25 * bm);
+  const t0 = prog(t, A('small') - 0.2, 0.3), tm = prog(t, A('message') , 1.0, 'inOutCubic'), tr = prog(t, A('reads') + 0.1, 0.8, 'inOutCubic');
+  const tx = tm < 1 ? 330 + (1240 - 330) * tm : 1240 + (1600 - 1240) * tr, ty = tm < 1 ? 560 + (665 - 560) * tm : 665 + (480 - 665) * tr;
+  SC.place(tk, tx, ty, t0, 1.2);
+  const m0 = prog(t, A('file itself') - 0.2, 0.2), mm = prog(t, A('file itself'), 1.0, 'inOutCubic');
+  SC.place(mini, 1000 + (1715 - 1000) * mm, 330 + (390 - 330) * mm, m0, 0.4);
+} });
+</script></body></html>

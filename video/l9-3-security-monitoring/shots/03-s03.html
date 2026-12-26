@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s03: none of that stops anyone; it finds out the lock wasn't enough, or that a valid card is misused.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// the three watchers from s02, in a row; someone walks straight past them
+const TP = F.group(A("It's") - 0.1, 0.35, 0.7);
+SC.book(420, 150, 200, 110, 0.2, { ...TP.o({ w: 5 }), lines: 2, linesAt: 0.6, lineGap: 0.06 });
+SC.door(780, 130, 70, 130, 0.5, TP.o({ w: 5 })); SC.door(880, 130, 70, 130, 0.65, TP.o({ w: 5 }));
+SC.eye(1170, 196, 120, 0.8, TP.o({ w: 5 }));
+const st = A('stops');
+DRAW.person(180, 470, st - 0.5, { s: 0.75, parent: TP.g });
+WB.arrow(250, 340, 1560, 340, st - 0.1, 1.0, TP.o({ w: 6, head: 22 }));
+TP.k(WB.text('stops no one', 1580, 300, A('anyone.') + 0.1, { size: 44 }));
+// left: the library finds out the lock wasn't enough
+const L = F.group();
+const fo = A('finds');
+SC.magnifier(460, 600, 150, fo - 0.4, L.o({ w: 7 }));
+const lk = A('lock');
+SC.lock(460, 590, 1.6, lk - 0.3, L.o({ w: 6 }));
+WB.poly([[440, 590], [460, 620], [446, 645], [470, 675]], A("wasn't") - 0.1, 0.3, L.o({ w: 6, amp: 0.4 }));
+L.k(WB.text('not enough', 460, 800, A('enough.') - 0.2, { align: 'center', size: 46 }));
+WB.line(960, 440, 960, 840, A('Or') - 0.2, 0.5, { w: 4, color: mu });
+// right: a perfectly valid card, doing something it shouldn't
+const so = A('someone');
+DRAW.person(1180, 820, so - 0.2, { s: 1 });
+const vc = A('valid');
+SC.card(1260, 460, 150, 90, A('perfectly') - 0.1, { w: 5 });
+WB.line(1214, 736, 1270, 556, A('perfectly') + 0.3, 0.2, { w: 6 });
+DRAW.tick(1430, 470, vc + 0.1, { w: 7 });
+WB.text('valid card', 1330, 400, A('card') - 0.1, { align: 'center', size: 42 });
+const dg = A('doing');
+[[1480, 770], [1560, 770], [1640, 770], [1520, 720], [1600, 720], [1560, 670]].forEach(([x, y], k) =>
+  WB.rect(x, y, 72, 50, dg - 0.2 + k * 0.1, 0.25, { w: 5 }));
+const sw = A('something');
+[[1590, 640, 1580, 600], [1620, 640, 1630, 600], [1650, 645, 1680, 615]].forEach(([a, b, c, d], k) =>
+  WB.line(a, b, c, d, sw + k * 0.1, 0.12, { w: 5 }));
+const sh = A("shouldn't.");
+DRAW.cross(1600, 720, 110, sh - 0.3, { w: 9, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(980, 380, 860, 480, sh + 0.6, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (continues s01): the attendant never asks the colour, never searches the racks, needs to know nothing
+// about coats. Ticket in, coat out, in seconds.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu, F = SC.fader(), CC = SC.CC;
+MARK.T = T; const MK = WB.group();
+// the board as s01 left it
+SC.checkBoard({ counter: -3, att: -3, rack: -3 }, { fast: true });
+WB.seed(12);
+let d = 'M80 50'; for (let k = 0; k < 11; k++) d += ` q 80 60 160 0`;
+WB.path(d, -3, 0.5, { w: 6 }); WB.line(70, 48, 1850, 48, -3, 0.5, { w: 6 });
+WB.text('coat check', 960, 120, -3, { align: 'center', size: 64 });
+WB.line(800, 202, 1120, 202, -3, 0.4, { w: 5, color: mu });
+const Y = F.group(0.2, 0, 0.6);
+DRAW.person(CC.you, 860, -3, { s: 1, w: 7, parent: Y.g });
+SC.coat(470, 560, CC.cs, -3, Y.o({ w: 5 }));
+WB.path('M250 300 A70 70 0 1 0 330 400 A56 56 0 1 1 250 300', -3, 0.6, Y.o({ w: 6 }));
+[[150, 280], [400, 270]].forEach(([x, y]) => { WB.line(x - 16, y, x + 16, y, -3, 0.12, Y.o({ w: 5 })); WB.line(x, y - 16, x, y + 16, -3, 0.12, Y.o({ w: 5 })); });
+WB.seed(22);
+const out = A('Ticket') - 0.4;
+// never asks what colour
+const B1 = F.group(A('Never', 8) - 0.1, 0.35, 0.5).then(out, 0, 0.5);
+const as = A('asks');
+SC.bubble(470, 250, 400, 120, A('never', 0) - 0.3, B1.o({ w: 5, tx: 0.95, tx2: 1.12 }));
+B1.text('what colour?', 670, 276, A('what') - 0.1, { align: 'center', size: 48 });
+DRAW.cross(670, 310, 70, A('is.') - 0.1, B1.o({ w: 9 }));
+// never searches the racks
+const se = A('searches');
+const B2 = F.group(A("Doesn't") - 0.1, 0.35, 0.5).then(out, 0, 0.5);
+const L = F.group(A("Doesn't") - 0.1, 0.35, 0.5).then(out, 0, 0.5);
+SC.lens(1400, 270, 56, se - 0.3, L.o({ w: 7 }));
+L.move(se + 0.2, 280, 0, 0.9);
+DRAW.cross(1580, 300, 80, A('racks.') + 0.1, B2.o({ w: 9 }));
+// doesn't need to know a thing about coats: a thought cloud with a coat inside
+const kn = A('know');
+const B3 = F.group(out, 0, 0.5);
+WB.circle(1028, 442, 8, A("Doesn't") - 0.1, 0.15, B3.o({ w: 5 }));
+WB.circle(1056, 418, 11, A("Doesn't"), 0.15, B3.o({ w: 5 }));
+DRAW.cloud(1150, 320, A('need') - 0.2, { r: 2.7, w: 6, parent: B3.g });
+SC.coat(1150, 268, 0.42, kn, B3.o({ w: 4, sp: 0.6 }));
+DRAW.cross(1150, 320, 70, A('coats.') - 0.1, B3.o({ w: 9 }));
+// ticket in, coat out
+const ti = A('Ticket');
+const R = F.group();
+SC.tag(100, 560, 220, 76, ti - 0.3, R.o({ w: 6 }));
+R.text('214', 224, 572, ti, { align: 'center', size: 46, dur: 0.4 });
+WB.arrow(350, 600, 715, 600, A('in,', 0) - 0.2, 0.4, R.o({ w: 7, head: 24 }));
+R.text('in', 530, 520, A('in,', 0), { align: 'center', size: 48 });
+const co = A('coat');
+WB.arrow(715, 790, 400, 790, co - 0.1, 0.4, R.o({ w: 7, head: 24 }));
+SC.coat(250, 650, 0.7, co, R.o({ w: 5, sp: 0.6 }));
+R.text('out', 560, 800, A('out,') - 0.1, { align: 'center', size: 48 });
+const sc = A('seconds.');
+SC.stopwatch(530, 380, 58, A('in', 23) - 0.1, R.o({ w: 7, color: 'var(--accent)' }));
+MARK.hl(80, 500, 680, 380, sc + 0.4, { hold: 1.3, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

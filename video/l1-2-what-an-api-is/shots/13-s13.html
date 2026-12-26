@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s13: outside APIs bring their own contracts, limits and outages. A calls-per-minute limit caps our busiest moment.
+// For each outside API, know three things: its limits, how it reports errors, what happens when it is slow or down.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(1313);
+const T = NARR.words('s13').duration, mu = 'var(--muted)', NS = 'http://www.w3.org/2000/svg', F = S.fader();
+const outAB = A('So') - 0.3;
+// ---- phase A: our pipeline depends on an outside provider
+const PA = F.group(outAB);
+const o0 = A('outside');
+S.dashRect(120, 130, 440, 250, o0 - 0.4, 0.9, PA.o({ w: 4, color: mu, dash: 16, gap: 10 }));
+PA.k(WB.text('our pipeline', 340, 158, o0 - 0.2, { align: 'center', size: 48 }));
+WB.arrow(580, 255, 1080, 255, o0 + 0.3, 0.5, PA.o({ w: 6, head: 22 }));
+DRAW.cloud(1300, 260, o0 + 0.1, { r: 3.0, w: 6, parent: PA.g });
+PA.k(WB.text('outside provider', 1300, 360, o0 + 0.4, { align: 'center', size: 44 }));
+// its own contract, limits, outages
+const ct = A('contracts,');
+DRAW.doc(1560, 120, 70, 90, ct - 0.3, { w: 5, lines: 2, parent: PA.g });
+PA.k(WB.text('contract', 1660, 140, ct, { size: 40, color: mu }));
+const lm = A('limits');
+const GA = DRAW.gauge(1600, 300, 48, lm - 0.4, { w: 5, parent: PA.g });
+PA.k(WB.text('limits', 1670, 254, lm, { size: 40, color: mu }));
+const ot = A('outages,');
+WB.poly([[1610, 340], [1585, 390], [1612, 390], [1590, 440]], ot - 0.2, 0.35, PA.o({ w: 6, amp: 0.5 }));
+PA.k(WB.text('outages', 1670, 374, ot, { size: 40, color: mu }));
+// our design has to live with them: a tether from the pipeline box to the provider
+const lv = A('live');
+WB.fill(124, 134, 432, 242, lv - 0.2, 0.6, 'var(--tint)', { opacity: 0.18, parent: PA.g });
+// ---- phase B: calls per minute caps the busiest moment
+const ex = A('example,');
+const X0 = 200, X1 = 1500, Y0 = 860, CAP = 640;
+WB.line(X0, Y0, X1, Y0, ex - 0.2, 0.6, PA.o({ w: 5 }));
+WB.line(X0, Y0, X0, 480, ex, 0.5, PA.o({ w: 5 }));
+PA.k(WB.text('calls per minute', X0 + 20, 470, A('calls') - 0.1, { size: 40, color: mu }));
+// demand through a day, with one busy peak (no numbers)
+const curve = [...Array(41)].map((_, k) => { const x = X0 + 20 + k * (X1 - X0 - 40) / 40, u = k / 40;
+  return [x, Y0 - 40 - 90 * Math.sin(Math.PI * u) - 260 * Math.exp(-Math.pow((u - 0.62) / 0.08, 2))]; });
+const capped = curve.map(([x, y]) => [x, Math.max(y, CAP)]);
+const DEM = WB.group(); PA.g.appendChild(DEM);
+WB.path(WB.roughD(curve, 1), A('allows') - 0.2, 1.6, { w: 5, color: mu, parent: DEM });
+WB.path(WB.roughD(capped, 1), A('caps') - 0.1, 1.2, { w: 7, parent: PA.g });
+const nm = A('certain');
+S.dashLine(X0, CAP, X1 + 40, CAP, nm - 0.2, 0.9, PA.o({ w: 6, color: 'var(--accent)', dash: 22, gap: 14 }));
+PA.k(WB.text('provider limit', X1 + 60, CAP - 26, A('number') - 0.1, { size: 40, cls: 'accent' }));
+PA.k(WB.text('busiest moment', 760, 470, A('busiest') - 0.1, { align: 'center', size: 40 }));
+WB.arrow(870, 530, 960, 560, A('busiest') + 0.4, 0.3, PA.o({ w: 4, head: 14, color: mu }));
+// whatever else we build: more servers on our side, still capped
+const wb = A('whatever');
+[0, 1, 2].forEach((k) => DRAW.server(170 + k * 130, 280, 100, 72, wb - 0.2 + k * 0.3, { w: 5, parent: PA.g }));
+// ---- phase C: three things to know for each outside API
+const tk = A('three');
+WB.text('for each outside API, know', 960, 90, A('each') - 0.1, { align: 'center', size: 56, cps: 26 });
+WB.line(620, 168, 1300, 168, A('know') + 0.2, 0.5, { w: 5, color: mu });
+const Y = [300, 470, 640], XL = 520;
+const items = [['its limits', A('limits', 55)], ['how it reports errors', A('reports')], ['what happens when it\'s slow or down', A('happens')]];
+items.forEach(([str, t0], i) => { WB.rect(XL - 100, Y[i] + 4, 52, 52, t0 - 0.4, 0.35, { w: 5 }); WB.text(str, XL, Y[i], t0 - 0.1, { size: 54, cps: 24 }); });
+// icons on the left of each line
+DRAW.gauge(300, Y[0] + 50, 50, A('limits', 55) - 0.5, { w: 5 });
+S.warn(300, Y[1] + 30, 0.7, A('reports') - 0.4, { w: 5 });
+DRAW.clock(270, Y[2] + 30, 34, A('slow') - 0.3, { w: 5 });
+DRAW.cross(340, Y[2] + 30, 18, A('down.') - 0.2, { w: 7, color: 'var(--accent)' });
+items.forEach(([, t0], i) => DRAW.tick(XL - 94, Y[i] + 14, t0 + 1.2, { w: 6 }));
+// pointer tints on the things the voice names (keep the picture moving)
+MARK.T = T;
+MARK.hl(1550, 110, 260, 110, A('contracts,') + 0.3);           // their own contracts
+MARK.hl(1570, 330, 260, 120, A('outages,') + 0.3);             // their own outages
+MARK.hl(1150, 180, 300, 200, A('provider'));                   // a model provider
+MARK.hl(X0 + 10, 460, 320, 60, A('minute,'));                  // calls per minute
+MARK.hl(880, 560, 260, 100, A('moment,'));                     // our busiest moment, capped
+MARK.hl(560, 80, 800, 80, A('API,', 50));                      // for each outside API
+MARK.hl(200, 280, 1000, 110, A('limits', 55) + 0.3);           // its limits
+MARK.hl(200, 450, 1100, 110, A('errors.') + 0.2);              // how it reports errors
+MARK.hl(200, 620, 1500, 110, A('down.') + 0.3, { opacity: 0.3 });   // slow or down
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  GA.setAttribute('transform', `rotate(${(30 + 100 * prog(t, lm, 0.6)).toFixed(1)} 1600 300)`);
+  DEM.style.opacity = 1 - 0.65 * prog(t, A('caps'), 0.6);
+} });
+</script></body></html>

@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: next, the bulkhead. Two kinds of work share one pool of workers: a flood of one kind fills every slot
+// and the other kind waits (starving). Then a ship's hull with walls between compartments: the bulkhead.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(1818);
+const T = NARR.words('s18').duration, mu = S12.mu, ac = 'var(--accent)', NS = 'http://www.w3.org/2000/svg';
+WB.text('next', 960, 90, 0.3, { align: 'center', size: 64 });
+WB.line(880, 176, 1040, 176, 0.8, 0.3, { w: 5, color: mu });
+// a pool of four worker slots
+const F = SC.fader(), P = F.group(A('The') - 0.4);
+const PX = 760, PY = 300;
+WB.rect(PX, PY, 400, 280, A('how') - 0.3, 0.5, { w: 6, parent: P.g });
+P.text('workers', PX + 200, PY + 290, A('how'), { align: 'center', size: 40, color: mu });
+[0, 1, 2, 3].forEach((k) => WB.rect(PX + 30, PY + 24 + k * 62, 340, 46, A('stop') - 0.1 + k * 0.08, 0.25, { w: 4, color: mu, parent: P.g }));
+// one kind floods in (dots), the other kind waits (a square)
+const TK = WB.group(); P.g.appendChild(TK);
+const flood = [0, 1, 2, 3, 4, 5, 6].map(() => S11.token(TK, { r: 16 }));
+const sq = document.createElementNS(NS, 'rect'); Object.entries({ x: -18, y: -18, width: 36, height: 36, fill: 'var(--accent)' }).forEach(([k, v]) => sq.setAttribute(k, v));
+const SQ = WB.group(); SQ.appendChild(sq); P.g.appendChild(SQ);
+P.text('waiting', 1420, 470, A('starving') - 0.1, { align: 'center', size: 40 });
+// the bulkhead: a hull with walls
+const bh = A('bulkhead.') - 0.4;
+WB.path(`M 420 500 L 1500 500 L 1400 760 L 520 760 Z`, bh, 0.7, { w: 7 });
+[700, 960, 1220].forEach((x, k) => WB.line(x, 506, x, 754, bh + 0.6 + k * 0.15, 0.25, { w: 7 }));
+WB.text('bulkhead', 960, 290, A('bulkhead.') - 0.1, { align: 'center', size: 96, cps: 14 });
+WB.line(760, 420, 1160, 416, A('bulkhead.') + 0.6, 0.4, { w: 8, color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(420, 500, 1080, 260, A('bulkhead.') + 1.0, { hold: 0.4, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const f0 = A('one') - 0.3;
+  flood.forEach((g, i) => { const ts = f0 + i * 0.2, slot = Math.min(i, 3);
+    const tx = i < 4 ? PX + 200 : PX - 60 - (i - 4) * 50, ty = i < 4 ? PY + 47 + slot * 62 : PY + 140;
+    SC.track(g, [[ts, 400, PY + 140, 0], [ts + 0.1, 400, PY + 140, 1], [ts + 0.6, tx, ty, 1]], t); });
+  const s0 = A('another.') - 0.6;
+  SC.track(SQ, [[s0, 1700, 440, 0], [s0 + 0.1, 1700, 440, 1], [s0 + 0.6, 1420, 440, 1]], t);
+  const wob = Math.sin(t * 9) * 4 * prog(t, s0 + 0.6, 0.2);
+  SQ.setAttribute('transform', SQ.getAttribute('transform') + ` rotate(${wob.toFixed(1)})`);
+}});
+</script></body></html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A polite crawler: frontier, lanes and checks</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;   /* white-smoke */
+      --color-ink:     #2d3142;   /* jet-black */
+      --color-muted:   #4f5d75;   /* blue-slate */
+      --color-accent:  #eb6c36;   /* atomic-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Case study 2</p>
+    <h1>A polite crawler: frontier, lanes and checks</h1>
+
+    <!-- Replace cs2-better-design with a unique slug for this diagram before export. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cs2-better-design-title cs2-better-design-desc">
+        <title id="cs2-better-design-title">A polite crawler: frontier, lanes and checks</title>
+        <desc id="cs2-better-design-desc">A scheduler sets due times from each page's change rate; the URL frontier releases at most one URL per host at a time to many fetch workers, which use a DNS and robots cache, ask sites only for changed pages, store raw pages and pass references to process workers; these drop duplicates, add only new URLs back to the frontier and send changed text to the existing ingestion queue, whose length slows the scheduler down.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+
+          <!-- OPTIONAL: dot-pattern background. Uncomment the <pattern> and the second <rect> below if you want the dotted paper look. -->
+          <!--
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+          </pattern>
+          -->
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <!-- <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/> -->
+
+        <path d="M100.0,124 V200" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="108.0" y="156.0" width="35" height="12" rx="2" fill="#f5f5f5"/><text x="125.5" y="165.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SEEDS</text>
+<path d="M170,236.0 H250" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="182.5" y="216.0" width="55" height="12" rx="2" fill="#f5f5f5"/><text x="210.0" y="225.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">DUE TIMES</text>
+<path d="M400,236.0 H480" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="422.5" y="216.0" width="35" height="12" rx="2" fill="#f5f5f5"/><text x="440.0" y="225.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">READY</text>
+<path d="M630,222 H720" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="635.5" y="202" width="79" height="12" rx="2" fill="#f5f5f5"/><text x="675.0" y="211" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">GET IF CHANGED</text>
+<path d="M720,252 H630" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="633.0" y="258" width="84" height="12" rx="2" fill="#f5f5f5"/><text x="675.0" y="267" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">200 · 304 · 429</text>
+<path d="M504,200 V100.0 Q504,92.0 496,92.0 H400" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="429.5" y="72.0" width="45" height="12" rx="2" fill="#f5f5f5"/><text x="452.0" y="81.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">LOOK UP</text>
+<path d="M610,200 V100.0 Q610,92.0 618,92.0 H720" fill="none" stroke="#eb6c36" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+<rect x="642.5" y="72.0" width="45" height="12" rx="2" fill="#f5f5f5"/><text x="665.0" y="81.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">GAVE UP</text>
+<path d="M535.0,272 V340" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="480.0" y="300.0" width="50" height="12" rx="2" fill="#f5f5f5"/><text x="505.0" y="309.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">PAGE REF</text>
+<path d="M610,272 V302 Q610,310 618,310 H817.0 Q825.0,310 825.0,318 V340" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="712.5" y="290" width="50" height="12" rx="2" fill="#f5f5f5"/><text x="737.5" y="299" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">RAW PAGE</text>
+<path d="M535.0,404 V470" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M480,502.0 H400" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="407.5" y="482.0" width="65" height="12" rx="2" fill="#f5f5f5"/><text x="440.0" y="491.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">BATCH CHECK</text>
+<path d="M630,502.0 H720" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="640.0" y="482.0" width="70" height="12" rx="2" fill="#f5f5f5"/><text x="675.0" y="491.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CHANGED ONLY</text>
+<path d="M325.0,470 V272" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="333.0" y="365.0" width="74" height="12" rx="2" fill="#f5f5f5"/><text x="370.0" y="374.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">NEW URLS ONLY</text>
+<path d="M825.0,534 V560 Q825.0,568 817.0,568 H108.0 Q100.0,568 100.0,560 V272" fill="none" stroke="#eb6c36" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+<rect x="373.0" y="576" width="179" height="12" rx="2" fill="#f5f5f5"/><text x="462.5" y="585" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">QUEUE TOO LONG? RELEASE FEWER URLS</text>
+<rect x="30" y="60" width="140" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="30" y="60" width="140" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#8b93a7" stroke-width="1"/>
+<rect x="38" y="66" width="32" height="12" rx="2" fill="transparent" stroke="#8b93a7" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="54.0" y="75" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">INPUT</text>
+<text x="100.0" y="96.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Site list</text>
+<text x="100.0" y="111.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">allow-list, owners</text>
+<rect x="250" y="54" width="150" height="76" rx="6" fill="#f5f5f5"/>
+<path d="M250,62 A75.0,8 0 0,1 400,62 V122 A75.0,8 0 0,1 250,122 Z" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<path d="M250,62 A75.0,8 0 0,0 400,62" fill="none" stroke="#4f5d75" stroke-width="1"/>
+<rect x="258" y="72" width="32" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="274.0" y="81" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CACHE</text>
+<text x="325.0" y="98.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">DNS + robots</text>
+<text x="325.0" y="113.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">kept per host</text>
+<rect x="720" y="60" width="170" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="720" y="60" width="170" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="880" y1="70" x2="880" y2="114" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" opacity="0.6"/>
+<line x1="872" y1="70" x2="872" y2="114" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" opacity="0.6"/>
+<line x1="864" y1="70" x2="864" y2="114" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" opacity="0.6"/>
+<rect x="728" y="66" width="62" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<text x="759.0" y="75" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FOR A PERSON</text>
+<text x="805.0" y="96.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Dead letters</text>
+<text x="805.0" y="111.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">reviewed daily</text>
+<rect x="30" y="200" width="140" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="30" y="200" width="140" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="38" y="206" width="49" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="62.5" y="215" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SCHEDULER</text>
+<text x="100.0" y="240.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Scheduler</text>
+<text x="100.0" y="255.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">due by change rate</text>
+<rect x="250" y="200" width="150" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="250" y="200" width="150" height="72" rx="6" fill="rgba(235,108,54,0.10)" stroke="#eb6c36" stroke-width="1"/>
+<line x1="390" y1="210" x2="390" y2="262" stroke="#eb6c36" stroke-width="0.8" opacity="0.6"/>
+<line x1="382" y1="210" x2="382" y2="262" stroke="#eb6c36" stroke-width="0.8" opacity="0.6"/>
+<line x1="374" y1="210" x2="374" y2="262" stroke="#eb6c36" stroke-width="0.8" opacity="0.6"/>
+<rect x="258" y="206" width="45" height="12" rx="2" fill="transparent" stroke="#eb6c36" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="280.5" y="215" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FRONTIER</text>
+<text x="325.0" y="240.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">URL frontier</text>
+<text x="325.0" y="255.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">lane per host</text>
+<rect x="480" y="200" width="150" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="480" y="200" width="150" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="488" y="206" width="40" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="508.0" y="215" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WORKERS</text>
+<text x="555.0" y="240.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Fetch workers</text>
+<text x="555.0" y="255.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">many at once</text>
+<rect x="720" y="200" width="210" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="720" y="200" width="210" height="72" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="728" y="206" width="101" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<text x="778.5" y="215" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">OUTSIDE · THEIR RULES</text>
+<text x="825.0" y="240.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Public docs sites</text>
+<text x="825.0" y="255.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">2,000 hosts</text>
+<rect x="480" y="340" width="150" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="480" y="340" width="150" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<line x1="620" y1="350" x2="620" y2="394" stroke="#2d3142" stroke-width="0.8" opacity="0.6"/>
+<line x1="612" y1="350" x2="612" y2="394" stroke="#2d3142" stroke-width="0.8" opacity="0.6"/>
+<line x1="604" y1="350" x2="604" y2="394" stroke="#2d3142" stroke-width="0.8" opacity="0.6"/>
+<rect x="488" y="346" width="32" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="504.0" y="355" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">QUEUE</text>
+<text x="555.0" y="376.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Process queue</text>
+<text x="555.0" y="391.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">page references</text>
+<rect x="720" y="340" width="210" height="76" rx="6" fill="#f5f5f5"/>
+<path d="M720,348 A105.0,8 0 0,1 930,348 V408 A105.0,8 0 0,1 720,408 Z" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<path d="M720,348 A105.0,8 0 0,0 930,348" fill="none" stroke="#4f5d75" stroke-width="1"/>
+<rect x="728" y="358" width="32" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="744.0" y="367" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+<text x="825.0" y="384.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Raw page store</text>
+<text x="825.0" y="399.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">latest copy per URL</text>
+<rect x="250" y="470" width="150" height="76" rx="6" fill="#f5f5f5"/>
+<path d="M250,478 A75.0,8 0 0,1 400,478 V538 A75.0,8 0 0,1 250,538 Z" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<path d="M250,478 A75.0,8 0 0,0 400,478" fill="none" stroke="#4f5d75" stroke-width="1"/>
+<rect x="258" y="488" width="32" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="274.0" y="497" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+<text x="325.0" y="514.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Seen URLs</text>
+<text x="325.0" y="529.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">+ fingerprints</text>
+<rect x="480" y="470" width="150" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="480" y="470" width="150" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="488" y="476" width="40" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="508.0" y="485" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WORKERS</text>
+<text x="555.0" y="506.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Process workers</text>
+<text x="555.0" y="521.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">clean, dedupe, links</text>
+<rect x="720" y="470" width="210" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="720" y="470" width="210" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<line x1="920" y1="480" x2="920" y2="524" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" opacity="0.6"/>
+<line x1="912" y1="480" x2="912" y2="524" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" opacity="0.6"/>
+<line x1="904" y1="480" x2="904" y2="524" stroke="rgba(45,49,66,0.30)" stroke-width="0.8" opacity="0.6"/>
+<rect x="728" y="476" width="84" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.30)" stroke-width="0.8"/>
+<text x="770.0" y="485" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EXISTING PIPELINE</text>
+<text x="825.0" y="506.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Ingestion queue</text>
+<text x="825.0" y="521.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">bulk lane</text>
+<line x1="30" y1="618" x2="930" y2="618" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="30" y="634" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+<line x1="110" y1="631" x2="138" y2="631" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="146" y="634" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">call or message</text>
+<line x1="260.0" y1="631" x2="288.0" y2="631" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="296.0" y="634" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">reply, new work or signal</text>
+<rect x="472.0" y="626" width="16" height="10" rx="2" fill="rgba(235,108,54,0.10)" stroke="#eb6c36"/>
+<text x="502.0" y="634" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">politeness lives here</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03 (continues s02): left is simpler (one menu, one set of keys); right grows without limit and survives
+// a breakdown, but someone must spread the orders and every truck needs the same recipes.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu, B = SC.TB;
+const TBd = SC.trucksBoard({ div: 0, hl: 0, big: 0.05, grill: 0.15, cooks: 0.2, hr: 0.1, first: 0.15, more: [0.2, 0.25, 0.3], side: 0.35 }, { fast: true });
+const F = SC.fader();
+const tints = B.xs.map((x) => SC.glow(x + 2, 497, 121, 76, WB.group(), 6));
+// left: simpler, one menu, one set of keys
+const si = A('simpler.');
+const gb = SC.glow(114, 290, 367, 245, WB.group(), 8);
+WB.text('simpler', 440, 640, si - 0.2, { align: 'center', size: 52 });
+DRAW.tick(560, 670, si + 0.3, { w: 8 });
+const mn = A('menu,');
+SC.doc(260, 720, mn - 0.3, { dw: 70, dh: 90, lines: 3, w: 5 });
+WB.text('menu', 295, 818, mn, { align: 'center', size: 40, color: mu });
+const ky = A('keys.');
+SC.key(480, 770, 0.9, ky - 0.5, { w: 6 });
+WB.text('keys', 530, 818, ky - 0.1, { align: 'center', size: 40, color: mu });
+// right: grows without limit
+const br = A('breaks');
+const GL = F.group(br - 0.3);
+const gr = A('grow');
+WB.arrow(1010, 720, 1840, 720, gr - 0.2, 0.8, GL.o({ w: 6, head: 22 }));
+GL.text('no limit', 1420, 740, A('limit,') - 0.2, { align: 'center', size: 48 });
+// one breaks down, the others keep selling
+DRAW.cross(1300, 540, 42, br - 0.1, { w: 9, color: 'var(--accent)' });
+const ev = A('every');
+const GT = F.group(ev - 0.3);
+const ot = A('others');
+[0, 2, 3].forEach((k, i) => DRAW.tick(B.xs[k] + 66, 440, ot - 0.1 + i * 0.25, GT.o({ w: 7 })));
+// someone spreads the orders (not to the broken truck)
+const so = A('someone');
+SC.person(1420, 872, so - 0.3, { s: 0.7, w: 6 });
+const sp = A('spread');
+const ends = [0, 2, 3].map((k) => B.xs[k] + 70);
+ends.forEach((x, i) => WB.arrow(1420, 730, x, 618, sp - 0.1 + i * 0.15, 0.35, { w: 5, head: 16 }));
+const dots = [0, 1, 2].map(() => SC.dot(WB.group(), 10));
+// every truck needs the same recipes
+const sa = A('same');
+B.xs.forEach((x, k) => SC.doc(x + 36, 380, ev + k * 0.25, { dw: 54, dh: 68, fresh: true }));
+[0, 1, 2].forEach((k) => WB.text('=', B.xs[k] + 150, 384, sa - 0.2 + k * 0.15, { align: 'center', size: 56 }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(110, 285, 380, 260, A('One') - 0.1, { hold: 0.4, opacity: 0.25, parent: MK });
+H_(240, 700, 130, 160, A('menu,') - 0.2, { hold: 0.4, opacity: 0.3, parent: MK });
+H_(450, 730, 200, 130, A('keys.') - 0.2, { hold: 0.4, opacity: 0.3, parent: MK });
+H_(1215, 480, 190, 130, A('breaks') - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+H_(1000, 420, 840, 180, A('keep') - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  tints.forEach((g) => (g.style.opacity = 0.35 * (1 - prog(t, 0.6, 0.6))));
+  gb.style.opacity = 0.3 * prog(t, si - 0.6, 0.5) * (1 - prog(t, A('extra') - 0.2, 0.6));
+  TBd.brace.style.opacity = 1 - prog(t, so - 0.6, 0.5);
+  const on = t > A('orders') - 0.2;
+  dots.forEach((d, i) => { const p = (((t - sp) / 1.4 + i * 0.33) % 1 + 1) % 1, x = 1420 + (ends[i] - 1420) * p, y = 730 + (618 - 730) * p;
+    d.setAttribute('cx', x); d.setAttribute('cy', y); d.style.opacity = on ? 1 : 0; });
+}});
+</script></body></html>

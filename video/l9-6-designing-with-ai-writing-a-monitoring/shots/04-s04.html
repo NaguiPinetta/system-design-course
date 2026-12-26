@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: attach the monitoring plan template (a page with a paperclip, sent to the assistant). Every signal
+// comes back as a row with seven columns: what, why, where, target, dashboard, alert?, who acts.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu;
+// the template, with a paperclip
+const at = 0.2;
+DRAW.doc(140, 110, 150, 190, at, { w: 6, lines: 0 });
+for (let r = 0; r < 4; r++) WB.line(160, 170 + r * 30, 270, 170 + r * 30, at + 0.4 + r * 0.06, 0.12, { w: 3, color: mu });
+[200, 235].forEach((x, k) => WB.line(x, 160, x, 280, at + 0.6 + k * 0.06, 0.12, { w: 3, color: mu }));
+WB.path('M178 140 L178 70 Q178 52 196 52 Q214 52 214 70 L214 150 Q214 162 202 162 Q190 162 190 150 L190 84', A('Attach') - 0.1, 0.6, { w: 6, color: 'var(--accent)' });
+WB.text('monitoring plan template', 340, 150, A('monitoring') - 0.2, { size: 54 });
+const tp = A('template,') + 0.1;
+SC.bot(1700, 200, 1.1, tp - 0.3, { w: 6 });
+WB.arrow(1060, 205, 1590, 205, tp, 0.4, { w: 5, head: 18 });
+// every signal comes back as a row
+const X0 = 90, X1 = 1830, Y0 = 380, CW = (X1 - X0) / 7, ROWS = 4, RH = 86;
+const es = A('signal') - 0.3;
+WB.rect(X0, Y0, X1 - X0, 90 + ROWS * RH, es, 0.6, { w: 6 });
+WB.line(X0, Y0 + 90, X1, Y0 + 90, es + 0.4, 0.4, { w: 5 });
+WB.arrow(1700, 290, 1700, 370, A('back') - 0.2, 0.3, { w: 5, head: 18 });
+const COL = [['what', A('what')], ['why', A('why,')], ['where', A('where')], ['target', A('target,')], ['dashboard', A('dashboard,')], ['alert?', A('alerts,')], ['who acts', A('who')]];
+COL.forEach(([s, t1], c) => { const t0 = t1 - 0.2, x = X0 + c * CW;
+  if (c) WB.line(x, Y0, x, Y0 + 90 + ROWS * RH, t0 - 0.2, 0.3, { w: 4, color: mu });
+  WB.text(s, x + CW / 2, Y0 + 20, t0, { align: 'center', size: 42 });
+  for (let r = 0; r < ROWS; r++) { const y = Y0 + 90 + RH / 2 + r * RH;
+    if (c === 5) { if (r % 2) DRAW.cross(x + CW / 2, y, 14, t0 + 0.2 + r * 0.08, { w: 5, color: mu }); else DRAW.tick(x + CW / 2 - 20, y, t0 + 0.2 + r * 0.08, { w: 5, color: mu }); }
+    else if (c === 6) SC.person(x + CW / 2, y + 34, t0 + 0.2 + r * 0.08, { s: 0.36, w: 4, color: mu });
+    else WB.line(x + 26, y, x + CW - 26 - ((r + c) % 3) * 30, y, t0 + 0.2 + r * 0.08, 0.15, { w: 4, color: mu }); } });
+WB.text('one row per signal', 960, Y0 + 104 + ROWS * RH, es + 0.5, { align: 'center', size: 40, color: mu });
+MARK.T = T; const MK = WB.group(), H_ = MARK.hl;
+H_(X0 + 4, Y0 + 94, X1 - X0 - 8, RH - 8, A('signal') + 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+H_(X0 + 6 * CW + 4, Y0 + 4, CW - 8, 90 + ROWS * RH - 8, A('acts.') + 0.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

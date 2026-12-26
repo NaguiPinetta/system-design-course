@@ -1,0 +1,572 @@
+1
+00:00:00,600 --> 00:00:01,480
+Think of a laundry.
+
+2
+00:00:01,800 --> 00:00:04,280
+A washer, a dryer, a folding table,
+
+3
+00:00:04,340 --> 00:00:05,380
+and baskets in between.
+
+4
+00:00:06,313 --> 00:00:07,653
+Washing takes forty minutes.
+
+5
+00:00:07,853 --> 00:00:09,153
+Drying takes an hour.
+
+6
+00:00:09,353 --> 00:00:10,473
+Folding takes ten.
+
+7
+00:00:12,533 --> 00:00:14,093
+When the dryer becomes the hold-up,
+
+8
+00:00:14,533 --> 00:00:16,233
+the owner buys a second dryer.
+
+9
+00:00:17,112 --> 00:00:18,192
+Not a second everything.
+
+10
+00:00:18,772 --> 00:00:21,192
+When a dryer breaks, the wet baskets wait.
+
+11
+00:00:22,033 --> 00:00:24,153
+Nothing already washed is lost.
+
+12
+00:00:25,100 --> 00:00:27,040
+And if customers want shirts pressed,
+
+13
+00:00:27,220 --> 00:00:28,200
+a pressing station
+
+14
+00:00:28,000 --> 00:00:29,700
+slots in after drying,
+
+15
+00:00:29,800 --> 00:00:31,240
+without touching the washers.
+
+16
+00:00:32,700 --> 00:00:34,140
+That's pipes and filters.
+
+17
+00:00:35,667 --> 00:00:36,327
+The problem:
+
+18
+00:00:36,687 --> 00:00:38,187
+a job with several steps
+
+19
+00:00:38,207 --> 00:00:39,547
+is written as one program.
+
+20
+00:00:40,428 --> 00:00:41,948
+To speed up the slowest step,
+
+21
+00:00:42,068 --> 00:00:43,968
+you have to copy the whole program.
+
+22
+00:00:44,754 --> 00:00:46,234
+A crash in the last step
+
+23
+00:00:46,034 --> 00:00:47,694
+means redoing the first ones.
+
+24
+00:00:48,544 --> 00:00:51,784
+And changing one step means testing all of them.
+
+25
+00:00:53,233 --> 00:00:53,953
+The solution:
+
+26
+00:00:54,313 --> 00:00:55,533
+split the job into filters.
+
+27
+00:00:56,522 --> 00:00:57,942
+Each filter takes an input,
+
+28
+00:00:57,962 --> 00:01:00,142
+does one thing, and passes on an output.
+
+29
+00:01:00,962 --> 00:01:02,142
+Connect them with pipes,
+
+30
+00:01:02,422 --> 00:01:03,662
+which are usually queues.
+
+31
+00:01:04,742 --> 00:01:07,322
+Each filter runs as its own group of workers.
+
+32
+00:01:09,533 --> 00:01:11,733
+Notice how this stacks on last lessons.
+
+33
+00:01:12,651 --> 00:01:14,211
+Every pipe is a small queue
+
+34
+00:01:14,011 --> 00:01:15,371
+that levels the load.
+
+35
+00:01:16,198 --> 00:01:17,878
+Every filter is its own
+
+36
+00:01:17,678 --> 00:01:19,298
+pool of competing workers.
+
+37
+00:01:20,287 --> 00:01:22,367
+So each step scales on its own.
+
+38
+00:01:23,173 --> 00:01:24,313
+And if a step fails,
+
+39
+00:01:24,593 --> 00:01:26,353
+its input just waits in the pipe.
+
+40
+00:01:27,867 --> 00:01:28,467
+One detail.
+
+41
+00:01:28,827 --> 00:01:30,847
+The pipe usually carries a reference,
+
+42
+00:01:31,047 --> 00:01:32,727
+like a document number and version.
+
+43
+00:01:33,598 --> 00:01:35,998
+The text itself waits in shared storage.
+
+44
+00:01:37,071 --> 00:01:39,291
+Queues are bad at carrying big things.
+
+45
+00:01:40,298 --> 00:01:41,638
+We'll give that trick its own
+
+46
+00:01:41,438 --> 00:01:42,898
+name in lesson ten point five.
+
+47
+00:01:44,867 --> 00:01:45,967
+When not to use it?
+
+48
+00:01:46,673 --> 00:01:47,873
+When the steps are tiny,
+
+49
+00:01:48,053 --> 00:01:49,853
+the queues cost more than the work.
+
+50
+00:01:50,719 --> 00:01:53,879
+When a person is waiting, every pipe adds delay.
+
+51
+00:01:54,797 --> 00:01:56,897
+And when the job must be all or nothing,
+
+52
+00:01:57,177 --> 00:01:58,737
+splitting it makes that harder.
+
+53
+00:02:00,267 --> 00:02:01,127
+On a diagram,
+
+54
+00:02:01,567 --> 00:02:03,927
+look for a row of boxes named with verbs.
+
+55
+00:02:04,881 --> 00:02:06,601
+Fetch, clean, chunk.
+
+56
+00:02:06,881 --> 00:02:08,541
+Arrows all pointing one way,
+
+57
+00:02:08,341 --> 00:02:09,801
+with queues between them.
+
+58
+00:02:11,233 --> 00:02:14,173
+In our pipeline, ingestion is the perfect fit.
+
+59
+00:02:15,034 --> 00:02:16,034
+Fetch gets the file.
+
+60
+00:02:16,174 --> 00:02:17,754
+Clean turns it into plain text.
+
+61
+00:02:18,602 --> 00:02:20,342
+Chunk splits it into passages.
+
+62
+00:02:21,446 --> 00:02:23,826
+Embed turns each passage into numbers.
+
+63
+00:02:24,756 --> 00:02:26,216
+Index writes them to the vector
+
+64
+00:02:26,016 --> 00:02:27,976
+store and the keyword index.
+
+65
+00:02:30,267 --> 00:02:33,727
+Embed is usually the slowest and costliest step.
+
+66
+00:02:34,473 --> 00:02:36,053
+So it gets the most copies.
+
+67
+00:02:36,996 --> 00:02:39,836
+And if we change how we chunk, we re-run chunk,
+
+68
+00:02:39,876 --> 00:02:42,676
+embed and index from the stored clean text.
+
+69
+00:02:43,538 --> 00:02:45,358
+We don't fetch every source again.
+
+70
+00:02:46,867 --> 00:02:47,807
+And when the embedding
+
+71
+00:02:47,607 --> 00:02:49,207
+service has a slow afternoon,
+
+72
+00:02:49,527 --> 00:02:51,087
+fetch and clean keep going.
+
+73
+00:02:51,937 --> 00:02:53,697
+The queue in front of embed grows,
+
+74
+00:02:53,497 --> 00:02:54,977
+and drains again later.
+
+75
+00:02:55,812 --> 00:02:57,352
+Nothing upstream notices.
+
+76
+00:02:57,752 --> 00:02:58,872
+A new kind of source,
+
+77
+00:02:59,012 --> 00:03:01,092
+say spreadsheets, only needs its
+
+78
+00:03:00,892 --> 00:03:02,572
+own fetch and clean steps,
+
+79
+00:03:02,372 --> 00:03:04,132
+and then joins the same line.
+
+80
+00:03:05,720 --> 00:03:06,300
+The price:
+
+81
+00:03:06,340 --> 00:03:07,340
+four queues to watch,
+
+82
+00:03:07,480 --> 00:03:09,380
+somewhere to keep the text between steps,
+
+83
+00:03:09,460 --> 00:03:11,800
+and a document id carried all the way through,
+
+84
+00:03:12,160 --> 00:03:14,400
+so someone can answer “where's my edit?”
+
+85
+00:03:15,800 --> 00:03:17,320
+Now the second pattern.
+
+86
+00:03:17,660 --> 00:03:18,900
+Sequential convoy.
+
+87
+00:03:20,267 --> 00:03:21,087
+Here's the problem.
+
+88
+00:03:21,307 --> 00:03:23,067
+Competing workers break order.
+
+89
+00:03:23,897 --> 00:03:25,937
+Picture document forty-two.
+
+90
+00:03:25,737 --> 00:03:27,037
+Created at nine o'clock.
+
+91
+00:03:28,231 --> 00:03:29,531
+Edited a minute later.
+
+92
+00:03:29,711 --> 00:03:31,411
+Deleted a minute after that.
+
+93
+00:03:32,160 --> 00:03:33,880
+Three messages, three workers.
+
+94
+00:03:34,280 --> 00:03:35,780
+If the delete finishes first
+
+95
+00:03:35,580 --> 00:03:37,340
+and the create finishes last,
+
+96
+00:03:37,420 --> 00:03:39,040
+the document is back in the index.
+
+97
+00:03:40,160 --> 00:03:41,660
+Even though someone deleted it.
+
+98
+00:03:43,033 --> 00:03:44,593
+Making the whole queue strictly
+
+99
+00:03:44,393 --> 00:03:46,333
+ordered would mean one worker.
+
+100
+00:03:47,175 --> 00:03:48,135
+Far too slow.
+
+101
+00:03:48,455 --> 00:03:50,495
+But order only matters within a group.
+
+102
+00:03:51,298 --> 00:03:53,278
+All the messages about one document.
+
+103
+00:03:54,867 --> 00:03:56,147
+So the solution:
+
+104
+00:03:55,947 --> 00:03:57,967
+give each message a group key,
+
+105
+00:03:58,127 --> 00:03:59,327
+like the document id.
+
+106
+00:04:00,129 --> 00:04:01,569
+The queue hands out one
+
+107
+00:04:01,369 --> 00:04:02,909
+group's messages in order,
+
+108
+00:04:02,709 --> 00:04:04,529
+to one worker at a time.
+
+109
+00:04:05,316 --> 00:04:07,256
+Different groups run side by side.
+
+110
+00:04:08,061 --> 00:04:10,001
+Picture several convoys of trucks.
+
+111
+00:04:10,966 --> 00:04:12,566
+Each convoy stays in line.
+
+112
+00:04:13,401 --> 00:04:15,181
+But many convoys drive at once.
+
+113
+00:04:16,767 --> 00:04:17,607
+The costs?
+
+114
+00:04:17,747 --> 00:04:18,987
+Less parallel work.
+
+115
+00:04:19,770 --> 00:04:21,970
+If one document gets a flood of edits,
+
+116
+00:04:22,290 --> 00:04:24,310
+its messages still go one at a time.
+
+117
+00:04:25,160 --> 00:04:26,120
+That's a hot key.
+
+118
+00:04:26,380 --> 00:04:28,060
+And if one message keeps failing,
+
+119
+00:04:28,440 --> 00:04:30,080
+its whole group is stuck behind it.
+
+120
+00:04:30,766 --> 00:04:32,566
+So retry limits and the dead-letter
+
+121
+00:04:32,606 --> 00:04:33,906
+queue matter even more.
+
+122
+00:04:35,367 --> 00:04:36,707
+And here's the honest part.
+
+123
+00:04:37,677 --> 00:04:39,617
+Often you don't need a convoy at all.
+
+124
+00:04:40,443 --> 00:04:42,563
+Put a version number on every message.
+
+125
+00:04:43,476 --> 00:04:45,136
+Let the index refuse anything
+
+126
+00:04:44,936 --> 00:04:46,476
+older than what it holds.
+
+127
+00:04:47,436 --> 00:04:48,816
+And when a document is deleted,
+
+128
+00:04:49,096 --> 00:04:50,636
+keep a short note saying so.
+
+129
+00:04:51,472 --> 00:04:54,932
+Then a late “created” message is simply refused.
+
+130
+00:04:55,492 --> 00:04:57,232
+Right answer, no ordering.
+
+131
+00:04:58,800 --> 00:05:00,560
+Use the convoy for steps where the
+
+132
+00:05:00,360 --> 00:05:02,500
+sequence itself really matters.
+
+133
+00:05:03,422 --> 00:05:05,682
+And on a diagram, if you see “in
+
+134
+00:05:05,482 --> 00:05:07,802
+order” with no group named, ask:
+
+135
+00:05:07,602 --> 00:05:08,922
+in order for what?
+
+136
+00:05:10,467 --> 00:05:11,627
+For your design document,
+
+137
+00:05:11,847 --> 00:05:14,307
+draw the document path as filters and pipes,
+
+138
+00:05:14,447 --> 00:05:16,987
+with copies per filter, and write down what
+
+139
+00:05:16,787 --> 00:05:19,387
+stops an old version from overwriting a new one.
+
+140
+00:05:20,767 --> 00:05:21,307
+Next:
+
+141
+00:05:21,567 --> 00:05:23,947
+who decides what happens next in a workflow.
+
+142
+00:05:24,869 --> 00:05:26,429
+Everyone reacting on their own,
+
+143
+00:05:26,489 --> 00:05:27,729
+or someone in charge.
+

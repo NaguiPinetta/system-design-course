@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s08: when not to use the claim check (small messages: a second store and read are pure cost), and its costs
+// even when it fits: two places in step, a delete rule, too early = pointer at nothing, never = storage grows;
+// always write the file first, then send the message.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(108);
+const T = NARR.words('s08').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+WB.text('when not to use it', 960, 70, 0.3, { align: 'center', size: 64, cps: 26 });
+WB.line(700, 156, 1220, 156, A('not?') + 0.1, 0.5, { w: 5, color: mu });
+// phase A: small messages -> second store and second read are pure cost
+const PA = F.group(A('even') - 0.2, 0, 0.6);
+const sm = A('small');
+[0, 1, 2].forEach((k) => SC.env(300 + k * 90, 420, 1.1, sm - 0.5 + k * 0.15, PA.o({ w: 5 })));
+PA.text('small messages', 390, 480, sm, { align: 'center', size: 44 });
+const s2 = A('second');
+SC.bucket(860, 330, 200, 120, s2 - 0.1, PA.o({ w: 6 }));
+PA.text('second store', 860, 500, A('store') - 0.1, { align: 'center', size: 40, color: mu });
+SC.dashArrow(540, 420, 740, 400, A('store') + 0.2, 0.4, PA.o({ w: 5 }));
+SC.dashArrow(980, 400, 1180, 420, A('read') - 0.3, 0.4, PA.o({ w: 5 }));
+PA.text('second read', 1080, 300, A('read') - 0.1, { align: 'center', size: 40, color: mu });
+const cs = A('cost.');
+[[1350, 440], [1420, 420], [1390, 370]].forEach(([x, y], k) => { WB.circle(x, y, 36, cs - 0.6 + k * 0.15, 0.25, PA.o({ w: 6 })); WB.circle(x, y, 21, cs - 0.45 + k * 0.15, 0.15, PA.o({ w: 4 })); });
+PA.text('pure cost', 1390, 500, cs - 0.1, { align: 'center', size: 48 });
+// phase B: costs even when it fits
+const ft = A('fits');
+WB.text('even when it fits: costs', 960, 190, ft - 0.2, { align: 'center', size: 48, color: mu, cps: 30 });
+// 1. two places stay in step
+const tp = A('Two places');
+SC.bucket(220, 330, 150, 90, tp - 0.3, { w: 6 });
+SC.queue(320, 340, 160, 60, 3, tp, { w: 6 });
+SC.arc(240, 500, 400, 470, 50, A('stay') - 0.2, 0.4, { w: 5 });
+SC.arc(400, 455, 240, 485, -50, A('step.') - 0.4, 0.4, { w: 5 });
+WB.text('stay in step', 300, 580, A('step.') - 0.1, { align: 'center', size: 42 });
+// 2. a rule for deleting old files: a bin
+const rl = A('rule');
+WB.line(640, 330, 800, 330, rl - 0.3, 0.2, { w: 6 }); WB.line(695, 330, 705, 310, rl - 0.15, 0.1, { w: 5 }); WB.line(705, 310, 735, 310, rl - 0.1, 0.1, { w: 5 }); WB.line(735, 310, 745, 330, rl - 0.05, 0.1, { w: 5 });
+WB.poly([[655, 340], [675, 500], [765, 500], [785, 340]], rl, 0.4, { w: 6, amp: 0.8 });
+[690, 720, 750].forEach((x, k) => WB.line(x, 365, x + (k - 1) * 4, 475, rl + 0.3 + k * 0.06, 0.12, { w: 4, color: mu }));
+DRAW.doc(800, 380, 60, 76, A('old') - 0.2, { w: 4, lines: 2 });
+WB.text('delete rule', 730, 580, A('files.') - 0.3, { align: 'center', size: 42 });
+// 3. too early: the pointer points at nothing
+const de = A('Delete');
+SC.ticket(1000, 360, 140, 64, de - 0.1, { w: 5, color: ac, lines: true });
+SC.dashArrow(1150, 392, 1230, 392, A('points') - 0.3, 0.3, { w: 5 });
+SC.dashRect(1245, 330, 120, 130, A('points'), 0.6, { w: 4 });
+WB.text('?', 1282, 340, A('nothing') - 0.1, { size: 90 });
+WB.text('too early', 1180, 580, A('early') - 0.1, { align: 'center', size: 42 });
+// 4. never delete: storage grows forever
+const nv = A('Never'), GR = WB.group();
+SC.bucket(1620, 360, 150, 90, nv - 0.2, { w: 6, parent: GR });
+WB.text('grows forever', 1620, 580, A('grows') - 0.1, { align: 'center', size: 42 });
+[1490, 1750].forEach((x, k) => WB.arrow(x, 470, x, 300, A('grows') + k * 0.15, 0.4, { w: 5, head: 16 }));
+// phase C: file first, then the message
+const wr = A('write');
+WB.line(330, 660, 1590, 660, A('always') - 0.2, 0.5, { w: 4, color: mu });
+DRAW.doc(520, 700, 90, 115, wr - 0.2, { w: 6, lines: 3 });
+WB.text('file first', 630, 730, A('first') - 0.2, { size: 48 });
+WB.arrow(850, 760, 1000, 760, A('then send') - 0.2, 0.3, { w: 6, head: 18 });
+SC.ticket(1030, 726, 150, 68, A('send the') - 0.3, { w: 6, color: ac });
+WB.text('then the message', 1200, 730, A('send the message') + 0.3, { size: 48 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1200, 300, 210, 200, A('nothing') + 0.3, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(490, 685, 1300, 150, A('send the message') + 1.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(110, 280, 400, 360, A('now') - 0.05, { hold: 0.6, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  const g = 1 + 0.45 * prog(t, A('grows') - 0.1, 2.2, 'inOutCubic');
+  GR.setAttribute('transform', `translate(1620 470) scale(${g.toFixed(3)}) translate(-1620 -470)`); } });
+</script></body></html>

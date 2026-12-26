@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: "p95 is four seconds" means one request in twenty takes four seconds or more. Twenty questions a
+// week: you will probably hit one of those.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = S.mu;
+// someone says it
+DRAW.person(200, 500, 0.15, { s: 1.2 });
+S.bubble(300, 90, 560, 150, A('someone') - 0.2, { w: 6 });
+WB.text('p95 = 4 seconds', 580, 126, A('says') + 0.1, { align: 'center', size: 60, cps: 14 });
+// one request in twenty takes four seconds or more
+const BY = 470, X = (k) => 990 + k * 42, Hh = (k) => (k < 19 ? 46 + 4 * k : 270);
+WB.line(960, BY + 8, 1820, BY + 8, A('means') - 0.2, 0.5, { w: 5, color: mu });
+const r0 = A('one', 11);
+for (let k = 0; k < 19; k++) WB.line(X(k), BY, X(k), BY - Hh(k), r0 + k * 0.06, 0.15, { w: 22, amp: 0.4 });
+WB.line(X(19), BY, X(19), BY - Hh(19), A('twenty', 14) - 0.1, 0.4, { w: 22, amp: 0.4, color: 'var(--accent)' });
+WB.text('1 in 20', X(19) - 40, BY - Hh(19) - 10, A('twenty', 14) + 0.2, { size: 48 }).style.transform = 'translateX(-100%)';
+const lv = BY - 200, f0 = A('four', 10);
+S.dashLine(940, lv, 1830, lv, f0 - 0.2, 0.6, { w: 5, color: mu });
+WB.text('4 s', 960, lv - 66, f0 + 0.2, { size: 52 });
+WB.arrow(X(19) + 40, BY - Hh(19) + 70, X(19) + 40, BY - Hh(19) - 40, A('more.') - 0.2, 0.35, { w: 6, head: 18 });
+// a person can feel it
+const fe = A('feel.');
+[[-1, 0], [1, 0]].forEach(([s], i) => { [0, 1, 2].forEach((j) => WB.line(200 + s * (52 + j * 4), 340 + j * 22, 200 + s * (76 + j * 6), 334 + j * 26, fe - 0.4 + i * 0.1 + j * 0.06, 0.12, { w: 5 })); });
+WB.text('!', 262, 252, A('person') - 0.1, { size: 72, dur: 0.15 });
+// twenty questions a week; probably one of them is slow
+const qx = (k) => 330 + k * 72, a0 = A('Ask');
+const qs = [];
+for (let k = 0; k < 20; k++) qs.push(WB.text('?', qx(k), 620, a0 + k * 0.07, { align: 'center', size: 68, dur: 0.12 }));
+WB.text('a week', 120, 636, A('week,') - 0.1, { size: 48, color: mu });
+WB.line(300, 730, 1730, 730, A('week,') + 0.2, 0.7, { w: 5, color: mu });
+const K = 13, h0 = A('hit');
+const hq = WB.text('?', qx(K), 620, h0 - 0.1, { align: 'center', size: 68, cls: 'accent', dur: 0.12 });
+WB.circle(qx(K), 664, 40, h0 + 0.2, 0.5, { ry: 60, w: 5, amp: 3 });
+S.dashLine(qx(K) + 30, 600, X(19) - 10, BY + 30, A('those.') - 0.1, 0.9, { w: 5, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(310, 96, 540, 140, A('four'));   // p ninety-five is four seconds: the speech bubble
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  qs[K].style.opacity = 1 - prog(t, h0 - 0.1, 0.2);
+}});
+</script></body></html>

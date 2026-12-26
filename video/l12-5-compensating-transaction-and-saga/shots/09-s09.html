@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09 (cut from s08): the pivot, the point of no return (accent frame, flag). Once it succeeds the saga
+// will finish (arrow to the finish flag). Put it as late as you can, with checks in front of it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, RW = S5.RW, mu = 'var(--muted)', ac = 'var(--accent)';
+const F = SC.fader(), W = S5.row;
+W.boxes(F, null); W.brackets(F, null); W.kind(F, 0, 'compensable', -3); W.tint(F, [0, 1], -3); W.undos(F, null);
+// s08's failure marks, cleared at the start
+const X = F.group(0.1, 0, 0.6), cx = RW.cx(2);
+WB.seed(81); SC.cross(cx, RW.y + RW.h / 2, 40, -3, { w: 9, color: ac, parent: X.g });
+WB.fill(RW.cx(1) - 126, RW.uy + 4, 252, RW.uh - 8, -3, 0.01, 'var(--tint)', { opacity: 0.4, parent: X.g });
+WB.fill(RW.cx(0) - 126, RW.uy + 4, 252, RW.uh - 8, -3, 0.01, 'var(--tint)', { opacity: 0.4, parent: X.g });
+const tk = SC.token(X.g, 18); SC.place(tk, RW.cx(0) - 150, RW.uy + RW.uh / 2, 1);
+// the pivot: the point of no return
+W.pivot(F, { pivot: A('pivot.') - 0.3 });
+W.kind(F, 1, 'pivot', A('pivot.'));
+WB.seed(92);
+S5.flag(cx + RW.w / 2 - 24, RW.y - 12, 90, A('point') - 0.2, { w: 6, color: ac });
+WB.text('point of no return', cx, 660, A('point') + 0.1, { align: 'center', size: 40 });
+// once it succeeds, the saga will finish
+SC.tick(cx + 70, RW.y + 70, A('succeeds,') - 0.1, { w: 7, s: 0.9 });
+WB.arrow(cx + 40, 760, 1740, 760, A('saga') - 0.2, 0.8, { w: 6, head: 22 });
+S5.flag(1790, 800, 110, A('finish.') - 0.2, { w: 6 });
+WB.text('finish', 1400, 780, A('finish.'), { align: 'center', size: 44, color: mu });
+// as late as you can: an arrow pushing it right; checks in front of it
+WB.arrow(cx - 120, 330, cx + 60, 330, A('late') - 0.3, 0.4, { w: 7, head: 22 });
+WB.text('late', cx - 180, 302, A('late'), { align: 'center', size: 44 });
+const ck = A('checks') - 0.3;
+[0, 1].forEach((k) => { WB.rect(cx - 134, 186 + k * 64, 44, 44, ck + k * 0.25, 0.3, { w: 5 });
+  SC.tick(cx - 128, 206 + k * 64, ck + 0.3 + k * 0.25, { w: 6, s: 0.75 });
+  WB.line(cx - 76, 208 + k * 64, cx + 40 - k * 40, 208 + k * 64, ck + 0.35 + k * 0.25, 0.25, { w: 5, color: mu }); });
+WB.text('checks', cx - 60, 116, A('checks'), { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(cx - 160, 170, 340, 380, A('it.', 25) + 0.3, { hold: 0.6, opacity: 0.2, parent: MK });
+S5.tints(MK, [[2.4, 780, 280, 320, 420], [4.2, 780, 390, 320, 140], [5.6, 980, 700, 850, 120], [7.3, 640, 280, 460, 100], [8.8, 780, 90, 320, 240]]);
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: a vending machine. "buy" pressed twice: two cans drop into the tray and roll out to the count on the
+// right, and two coins are paid. The heading from s01 comes back as "not idempotent".
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu;
+// ---- the machine
+const MX = 330, MY = 170, MW = 560, MH = 690;
+WB.rect(MX, MY, MW, MH, 0.15, 0.6, { w: 7 });
+const WX = MX + 30, WY = MY + 30, WW = 340, WH = 430;
+WB.rect(WX, WY, WW, WH, 0.5, 0.45, { w: 6 });
+[0, 1].forEach((k) => WB.line(WX + 10, WY + 150 + k * 140, WX + WW - 10, WY + 150 + k * 140, 0.8 + k * 0.1, 0.25, { w: 4, color: mu }));
+// cans on the shelves (static drawings), and two movable cans
+const canD = (x, y, t0, o = {}) => { WB.rect(x - 22, y - 76, 44, 76, t0, 0.25, { w: 4, amp: 0.4, ...o }); WB.line(x - 22, y - 60, x + 22, y - 60, t0 + 0.2, 0.1, { w: 4, color: mu, ...o }); };
+const SHELF = [];
+[0, 1, 2].forEach((r) => [0, 1, 2, 3].forEach((c) => SHELF.push([WX + 55 + c * 78, WY + 140 + r * 140, 1.0 + (r * 4 + c) * 0.05])));
+SHELF.forEach(([x, y, t0], k) => { if (k !== 1 && k !== 2) canD(x, y, t0); });
+const NS = 'http://www.w3.org/2000/svg';
+const can = () => { const g = SC.mk('g', {}); SC.mk('rect', { x: -22, y: -38, width: 44, height: 76, rx: 6, fill: 'var(--ground)', stroke: 'var(--ink)', 'stroke-width': 4 }, g);
+  SC.mk('line', { x1: -22, x2: 22, y1: -22, y2: -22, stroke: mu, 'stroke-width': 3 }, g); g.style.opacity = 0; WB.group().appendChild(g); return g; };
+const C1 = can(), C2 = can();
+// panel: the "buy" button and a coin slot
+const BX = WX + WW + 90, BY = WY + 150;
+const BF = SC.button(BX, BY, 58, A('Press') - 0.3, { w: 6 });
+WB.text('buy', BX, BY - 30, A('“buy”') - 0.2, { align: 'center', size: 42, dur: 0.3 });
+WB.rect(BX - 12, BY + 110, 24, 70, 1.3, 0.25, { w: 5 });
+// the tray
+const TX = WX + 30, TY = MY + MH - 150;
+WB.rect(TX, TY, WW - 60, 90, 1.4, 0.35, { w: 6 });
+WB.text('not', 805, 50, A('not.') - 0.25, { align: 'center', size: 72, cls: 'accent', dur: 0.3 });
+WB.text('idempotent', 1050, 50, A('not.') - 0.0, { align: 'center', size: 72, cps: 22 });
+// ---- the counts: cans and money
+const CX = 1180;
+WB.text('cans', CX, 230, A('get') - 0.2, { size: 56 });
+WB.text('paid', CX, 540, A('pay') - 0.25, { size: 56 });
+const pays = [A('pay') + 0.1, A('twice.', 10) - 0.05];
+pays.forEach((tk, k) => SC.coin(CX + 60 + k * 130, 700, 50, tk, { w: 6 }));
+WB.text('twice', CX + 330, 680, A('twice.', 10) + 0.25, { size: 56, cls: 'accent', dur: 0.4 });
+const presses = [A('twice,', 0) - 0.1, A('twice,', 0) + 0.35];
+const ripG = WB.group(), rip = SC.mk('circle', { cx: BX, cy: BY, r: 58, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 4 }, ripG);
+MARK.T = T;
+// hold fixes (real voice): short tints on what the voice names; MK is the last group so tints sit on top
+const MK = WB.group(); const H = (x, y, w, h, t) => MARK.hl(x, y, w, h, t, { hold: 0.6, parent: MK });
+H(640, 220, 300, 380, A('“buy”', 0));   // the buy button
+H(1150, 190, 380, 300, A('you', 0));   // cans: you get two cans
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  BF.style.opacity = 0.55 * SC.flash(t, presses, 0.4);
+  const rp = presses.map((tk) => (t >= tk && t < tk + 0.5 ? (t - tk) / 0.5 : -1)).filter((v) => v >= 0);
+  if (rp.length) { const q = rp[rp.length - 1]; rip.setAttribute('r', 58 + q * 50); rip.style.opacity = 0.6 * (1 - q); } else rip.style.opacity = 0;
+  // each press: a can falls from its shelf into the tray, then slides to the count
+  [C1, C2].forEach((g, k) => { const [sx, sy] = SHELF[k + 1], t0 = presses[k] + 0.1;
+    if (t < 1.25) { g.style.opacity = 0; return; }
+    const fall = prog(t, t0, 0.55, 'inQuad'), out = prog(t, A('two') - 0.3 + k * 0.25, 0.7, 'inOutCubic');
+    const tx = TX + 80 + k * 90, ty = TY + 45;
+    let x = sx + (tx - sx) * fall, y = sy - 38 + (ty - (sy - 38)) * fall;
+    const fx = CX + 70 + k * 110, fy = 400;
+    x += (fx - x) * out; y += (fy - y) * out;
+    SC.place(g, x, y, 1, 1 + out * 0.5); });
+}});
+</script></body></html>

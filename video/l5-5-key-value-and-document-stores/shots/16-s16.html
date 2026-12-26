@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16 (continues s15): the seen-before check. The key is a fingerprint of the cleaned text; before chunking
+// and embedding, ingestion asks the cabinet "already here?"; if yes, it skips the expensive steps.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu;
+MARK.T = T; const MK = WB.group();
+const S = SC.pipe(SC.pipeBefore(), { vec2: -3 });
+const ch = A('check.');
+SC.slots(-3, [['seen before?', ch - 0.3]]);
+WB.text('jobs', 1500, 690, -3, { size: 40, color: mu });
+const keep = ['clean', 'chunk', 'embed', 'kv', 'sources', 'collect', 'index'];
+// the fingerprint of the cleaned text
+const fp = A('fingerprint', 0);
+WB.arrow(602, 306, 602, 395, A('cleaned') - 0.2, 0.3, { w: 6, head: 20 });
+SC.fingerprint(602, 450, 46, fp - 0.3, { w: 6 });
+WB.text('fingerprint', 602, 510, fp + 0.2, { align: 'center', size: 40 });
+// before chunking and embedding
+const tc = S.tint('chunk', A('chunking') - 0.2), te = S.tint('embed', A('embedding') - 0.2);
+// ingestion asks: is this fingerprint already here?
+const as = A('asks:');
+WB.arrow(660, 480, 850, 640, as - 0.1, 0.45, { w: 6, head: 22 });
+WB.text('already here?', 640, 590, A('already') - 0.3, { align: 'center', size: 44 });
+// if yes, skip the expensive steps
+const ye = A('yes,');
+DRAW.tick(1080, 560, ye - 0.1, { w: 8 });
+WB.text('yes', 1010, 540, ye, { align: 'center', size: 44 });
+const sk = A('skips');
+WB.path('M600 190 C 700 110, 1150 110, 1290 152', sk - 0.2, 0.7, { w: 7, color: 'var(--accent)' });
+WB.poly([[1252, 148], [1290, 153], [1270, 120]], sk + 0.5, 0.15, { w: 7, color: 'var(--accent)', amp: 0.4 });
+WB.text('skip', 950, 44, sk + 0.1, { align: 'center', size: 48 });
+const ex = A('expensive');
+MARK.hl(720, 190, 440, 130, A('steps.') + 0.2, { hold: 1.1, opacity: 0.3, parent: MK });
+// hold-fix marks
+MARK.hl(500, 400, 200, 160, A('fingerprint', 20), { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  SC.focus(S, keep, prog(t, 0.2, 0.6), 0.25);
+  const off = 1 - prog(t, ex - 0.2, 0.5);
+  tc.style.opacity = 0.35 * off; te.style.opacity = 0.35 * off;
+  S.op(['chunk', 'embed'], 1 - 0.6 * prog(t, ex, 0.5));
+} });
+</script></body></html>

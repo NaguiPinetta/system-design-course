@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: the order matters. Tune first, denormalize second; one good index often makes the problem go away.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu, F = SC.fader();
+// the order
+WB.text('order', 960, 50, 0.3, { align: 'center', size: 60 });
+const tu = A('Tune');
+DRAW.box(330, 170, 420, 150, 'tune', tu - 0.3, { w: 7, size: 56 });
+WB.text('first', 540, 340, A('first,') - 0.1, { align: 'center', size: 46, color: mu });
+WB.arrow(770, 245, 1090, 245, A('first,') + 0.1, 0.5, { w: 7, head: 26 });
+const dn = A('denormalize');
+DRAW.box(1110, 170, 480, 150, 'denormalize', dn - 0.2, { w: 7, size: 56 });
+WB.text('second', 1350, 340, A('second.') - 0.1, { align: 'center', size: 46, color: mu });
+// "we need to denormalize!" ... and one good index
+const ma = A('Many');
+SC.person(260, 850, ma - 0.5, { s: 1, w: 7 });
+const P = F.group(A('disappear') + 0.3, 0.15, 0.8);
+SC.bubble(360, 470, 620, 120, ma - 0.2, P.o({ w: 5 }));
+P.text('we need to denormalize!', 670, 496, A('we-need-to-denormalize') - 0.1, { align: 'center', size: 46, cps: 30 });
+const gi = A('good');
+WB.rect(1240, 460, 120, 200, A('one') - 0.3, 0.4, { w: 6 });
+[0, 1, 2].forEach((k) => WB.line(1262, 510 + k * 50, 1338, 510 + k * 50, A('one') + k * 0.08, 0.12, { w: 3, color: mu }));
+WB.text('one good index', 1300, 690, gi - 0.1, { align: 'center', size: 50 });
+WB.arrow(1220, 560, 1010, 540, A('disappear') - 0.3, 0.35, { w: 6, head: 22 });
+DRAW.tick(1430, 560, A('index.') + 0.1, { w: 9 });
+const gT = SC.glow(334, 174, 412, 142, WB.group(), 6);
+MARK.T = T;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  gT.style.opacity = 0.35 * prog(t, tu, 0.4) * (1 - 0.6 * prog(t, ma, 0.5)) + 0.25 * prog(t, A('index.') + 0.4, 0.5);
+}});
+</script></body></html>

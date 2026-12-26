@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s09: caution one: "eventually" doesn't say how long. Milliseconds and hours are both eventual; a good
+// requirement adds a number (the script's own example: within fifteen minutes, for ninety-five changes of a hundred).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = S3.mu;
+S3.warn(150, 96, 0.7, A('First,') - 0.3, { w: 6 });
+WB.text('first', 220, 76, A('First,') + 0.1, { size: 44, color: mu });
+DRAW.title('how long?', A("doesn't") - 0.1);
+// a few milliseconds ... a few hours
+const m0 = A('milliseconds');
+const SW = S3.stopwatch(480, 300, 60, A('few', 0) - 0.2, { w: 6 });
+WB.text('a few milliseconds', 480, 384, m0 - 0.1, { align: 'center', size: 46 });
+const h0 = A('hours');
+WB.poly([[1400, 230], [1480, 230], [1400, 370], [1480, 370]], A('few', 6) - 0.2, 0.6, { w: 6, closed: true, amp: 0.8 });
+WB.line(1380, 230, 1500, 230, A('few', 6) + 0.3, 0.2, { w: 7 }); WB.line(1380, 370, 1500, 370, A('few', 6) + 0.4, 0.2, { w: 7 });
+WB.text('a few hours', 1440, 384, h0 - 0.1, { align: 'center', size: 46 });
+// both eventual
+const b0 = A('both');
+WB.arrow(600, 450, 820, 500, b0 - 0.2, 0.3, { w: 5, head: 18 });
+WB.arrow(1320, 450, 1100, 500, b0, 0.3, { w: 5, head: 18 });
+WB.text('eventual', 960, 474, A('eventual.') - 0.2, { align: 'center', size: 56 });
+// a good requirement adds a number
+const rq = A('requirement');
+WB.rect(420, 590, 1080, 280, rq - 0.3, 0.6, { w: 6 });
+WB.fill(424, 594, 1072, 272, rq + 0.2, 0.5, 'var(--tint)', { opacity: 0.18 });
+WB.text('requirement', 460, 600, rq, { size: 40, color: mu });
+const hash = WB.text('#', 960, 650, A('number.') - 0.1, { align: 'center', size: 110 });
+// something like: within fifteen minutes, for ninety-five changes out of a hundred
+WB.text('something like:', 1460, 600, A('Something') - 0.1, { size: 40, color: mu, align: 'center' }).style.transform = 'translateX(-100%)';
+WB.text('within 15 minutes', 500, 660, A('within') - 0.1, { size: 64 });
+const CK = WB.group();
+WB.circle(1380, 770, 54, A('fifteen') - 0.2, 0.4, { w: 6 }); WB.line(1380, 770, 1380, 730, A('fifteen') + 0.2, 0.15, { w: 6, parent: CK });
+WB.text('for 95 of 100 changes', 500, 760, A('ninety-five') - 0.4, { size: 64 });
+WB.line(500, 846, 1130, 842, A('hundred.') - 0.1, 0.5, { w: 8, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  SW.setAttribute('transform', `rotate(${(900 * Math.max(0, t - A('few', 0))).toFixed(0)} 480 300)`);
+  CK.setAttribute('transform', `rotate(${(90 * prog(t, A('minutes,'), T - A('minutes,'), 'linear')).toFixed(1)} 1380 770)`);
+  hash.style.opacity = 1 - prog(t, A('Something') - 0.3, 0.4);
+}});
+</script></body></html>

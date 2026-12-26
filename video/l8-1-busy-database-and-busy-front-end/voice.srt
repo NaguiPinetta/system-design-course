@@ -1,0 +1,608 @@
+1
+00:00:00,600 --> 00:00:03,320
+Picture a busy restaurant with one head chef.
+
+2
+00:00:04,241 --> 00:00:05,561
+The owner is proud of her,
+
+3
+00:00:05,621 --> 00:00:07,341
+so he starts sending her everything.
+
+4
+00:00:08,329 --> 00:00:09,289
+Peeling potatoes.
+
+5
+00:00:09,589 --> 00:00:10,849
+Folding napkins.
+
+6
+00:00:11,109 --> 00:00:12,829
+Counting the till at lunchtime.
+
+7
+00:00:14,867 --> 00:00:16,107
+Each job is small.
+
+8
+00:00:16,167 --> 00:00:17,427
+But together they leave
+
+9
+00:00:17,227 --> 00:00:18,847
+the one person nobody can
+
+10
+00:00:18,647 --> 00:00:20,567
+replace with no time for
+
+11
+00:00:20,367 --> 00:00:21,907
+the job only she can do.
+
+12
+00:00:22,878 --> 00:00:24,738
+And the fix isn't a faster chef.
+
+13
+00:00:25,666 --> 00:00:27,606
+It's giving the potatoes to someone else.
+
+14
+00:00:29,133 --> 00:00:31,073
+This module is about performance antipatterns.
+
+15
+00:00:32,531 --> 00:00:34,291
+An antipattern is a common way of
+
+16
+00:00:34,091 --> 00:00:35,791
+building something that looks reasonable,
+
+17
+00:00:36,011 --> 00:00:38,791
+often works at first, and causes trouble later.
+
+18
+00:00:39,841 --> 00:00:41,401
+A performance antipattern is
+
+19
+00:00:41,201 --> 00:00:42,721
+one that makes a system slow,
+
+20
+00:00:42,521 --> 00:00:44,821
+or unstable, as the load grows.
+
+21
+00:00:46,433 --> 00:00:48,353
+We'll meet ten of them, two per lesson.
+
+22
+00:00:49,188 --> 00:00:50,608
+They're worth learning by name,
+
+23
+00:00:50,548 --> 00:00:51,808
+because they repeat.
+
+24
+00:00:52,701 --> 00:00:55,721
+The same few mistakes explain a lot of “it
+
+25
+00:00:55,521 --> 00:00:58,761
+was fine in testing, and slow in real use”.
+
+26
+00:01:00,300 --> 00:01:02,100
+Today's two are mirror images.
+
+27
+00:01:03,055 --> 00:01:05,275
+Both put heavy work in the wrong place.
+
+28
+00:01:06,867 --> 00:01:08,867
+The first is the busy database.
+
+29
+00:01:09,878 --> 00:01:11,878
+That's when the database is asked to do work
+
+30
+00:01:11,678 --> 00:01:14,658
+that isn't storing, finding, or protecting data.
+
+31
+00:01:15,474 --> 00:01:16,614
+Reformatting text.
+
+32
+00:01:17,114 --> 00:01:18,294
+Calculating scores.
+
+33
+00:01:18,654 --> 00:01:20,894
+Building a giant report in one go.
+
+34
+00:01:21,728 --> 00:01:23,428
+Many databases can run small
+
+35
+00:01:23,228 --> 00:01:24,848
+programs inside themselves,
+
+36
+00:01:25,188 --> 00:01:27,008
+so it's easy to do this by accident.
+
+37
+00:01:28,600 --> 00:01:29,620
+What does it look like?
+
+38
+00:01:30,427 --> 00:01:31,887
+The database's processor
+
+39
+00:01:31,687 --> 00:01:33,487
+is busy most of the time.
+
+40
+00:01:34,271 --> 00:01:36,831
+Simple lookups that used to be quick get slow.
+
+41
+00:01:37,719 --> 00:01:39,099
+And everything that uses the
+
+42
+00:01:38,899 --> 00:01:40,879
+database slows down together,
+
+43
+00:01:41,339 --> 00:01:42,779
+even parts that have nothing
+
+44
+00:01:42,579 --> 00:01:43,879
+to do with the heavy job.
+
+45
+00:01:45,333 --> 00:01:46,313
+Why does it happen?
+
+46
+00:01:46,853 --> 00:01:49,113
+Putting logic next to the data feels efficient,
+
+47
+00:01:48,913 --> 00:01:50,593
+and at first it is.
+
+48
+00:01:51,406 --> 00:01:53,506
+Less data travels over the network.
+
+49
+00:01:54,396 --> 00:01:56,276
+And when one team owns the database,
+
+50
+00:01:56,376 --> 00:01:58,636
+it's easy to add just one more calculation.
+
+51
+00:02:00,367 --> 00:02:01,267
+Why does it hurt?
+
+52
+00:02:01,547 --> 00:02:03,487
+Because the database is usually
+
+53
+00:02:03,287 --> 00:02:05,027
+the hardest part to scale out.
+
+54
+00:02:05,821 --> 00:02:08,181
+You can add copies of a service in minutes.
+
+55
+00:02:09,120 --> 00:02:11,100
+Adding power to a database usually
+
+56
+00:02:10,900 --> 00:02:13,420
+means a bigger machine, or a redesign.
+
+57
+00:02:14,457 --> 00:02:16,457
+Every job you put on it competes
+
+58
+00:02:16,257 --> 00:02:17,837
+with the lookups everyone needs.
+
+59
+00:02:19,333 --> 00:02:20,973
+The fix is to let the database
+
+60
+00:02:20,773 --> 00:02:21,913
+do what it's good at.
+
+61
+00:02:22,643 --> 00:02:25,663
+Store, filter, sort, use its indexes,
+
+62
+00:02:25,583 --> 00:02:26,603
+keep data consistent.
+
+63
+00:02:27,545 --> 00:02:29,525
+Move the formatting and scoring and
+
+64
+00:02:29,325 --> 00:02:31,845
+assembling into a service that can scale out.
+
+65
+00:02:32,668 --> 00:02:34,748
+Run heavy reports on a read-only copy,
+
+66
+00:02:34,548 --> 00:02:35,968
+or on a schedule.
+
+67
+00:02:37,500 --> 00:02:38,460
+But there's a balance.
+
+68
+00:02:38,980 --> 00:02:40,680
+Filtering in the database is good,
+
+69
+00:02:40,780 --> 00:02:42,460
+because it sends back less data.
+
+70
+00:02:43,285 --> 00:02:44,365
+Move everything out,
+
+71
+00:02:44,465 --> 00:02:46,305
+and you get the opposite problem,
+
+72
+00:02:46,345 --> 00:02:47,485
+fetching far too much.
+
+73
+00:02:48,387 --> 00:02:50,067
+We'll see that in the next lesson.
+
+74
+00:02:50,907 --> 00:02:51,747
+So ask:
+
+75
+00:02:51,927 --> 00:02:53,667
+is this work about finding data,
+
+76
+00:02:53,467 --> 00:02:55,067
+or about doing something
+
+77
+00:02:54,867 --> 00:02:55,987
+with it once it's found?
+
+78
+00:02:57,500 --> 00:02:59,420
+The second is the busy front end.
+
+79
+00:03:00,191 --> 00:03:02,491
+By front end, I mean the service that
+
+80
+00:03:02,291 --> 00:03:04,811
+receives people's requests and answers them.
+
+81
+00:03:05,595 --> 00:03:07,775
+In our pipeline, the question service.
+
+82
+00:03:08,683 --> 00:03:10,643
+It's busy when it does slow,
+
+83
+00:03:10,643 --> 00:03:12,623
+heavy work itself while people wait.
+
+84
+00:03:14,067 --> 00:03:15,027
+Here's how it looks.
+
+85
+00:03:15,427 --> 00:03:17,967
+Response times go up for everyone whenever
+
+86
+00:03:17,767 --> 00:03:19,587
+a few heavy requests are running.
+
+87
+00:03:20,417 --> 00:03:23,157
+Even tiny requests, which need almost no work,
+
+88
+00:03:23,317 --> 00:03:25,077
+are slow at exactly the same moments.
+
+89
+00:03:26,600 --> 00:03:28,520
+It happens because doing the work right
+
+90
+00:03:28,320 --> 00:03:30,600
+there is the simplest thing to build.
+
+91
+00:03:31,393 --> 00:03:34,193
+With one tester and one small file, it's fast.
+
+92
+00:03:35,151 --> 00:03:37,151
+The heavy work and the light requests
+
+93
+00:03:36,951 --> 00:03:39,111
+only start fighting under real traffic.
+
+94
+00:03:40,633 --> 00:03:42,353
+Each copy of the service has
+
+95
+00:03:42,153 --> 00:03:43,553
+a limited number of workers.
+
+96
+00:03:44,498 --> 00:03:47,338
+A heavy job holds one for seconds, or minutes.
+
+97
+00:03:48,320 --> 00:03:50,020
+Light requests queue behind it.
+
+98
+00:03:50,766 --> 00:03:52,246
+More copies help a little,
+
+99
+00:03:52,486 --> 00:03:55,366
+but every copy suffers in the same way.
+
+100
+00:03:56,800 --> 00:03:57,440
+The fix:
+
+101
+00:03:57,240 --> 00:03:59,700
+move heavy work off the request path.
+
+102
+00:04:00,473 --> 00:04:01,933
+The service accepts the request,
+
+103
+00:04:02,133 --> 00:04:03,333
+puts a job on a queue,
+
+104
+00:04:03,553 --> 00:04:04,673
+and answers straight away.
+
+105
+00:04:05,500 --> 00:04:06,940
+Received, processing.
+
+106
+00:04:08,000 --> 00:04:09,480
+Separate workers do the job.
+
+107
+00:04:10,293 --> 00:04:12,133
+The person is told when it's ready.
+
+108
+00:04:12,944 --> 00:04:15,084
+We'll build that properly in module seven.
+
+109
+00:04:16,633 --> 00:04:18,513
+Not every slow step can move, though.
+
+110
+00:04:19,284 --> 00:04:20,924
+The answer itself has to
+
+111
+00:04:20,724 --> 00:04:22,524
+happen while the person waits.
+
+112
+00:04:23,458 --> 00:04:24,178
+That's the point.
+
+113
+00:04:24,458 --> 00:04:25,878
+So the test is simple.
+
+114
+00:04:26,715 --> 00:04:28,435
+Does the person need this result
+
+115
+00:04:28,235 --> 00:04:30,335
+before they can do anything else?
+
+116
+00:04:31,220 --> 00:04:33,540
+If not, it doesn't belong in the request.
+
+117
+00:04:35,200 --> 00:04:36,860
+Let's find both in our pipeline.
+
+118
+00:04:38,433 --> 00:04:40,833
+The metadata store could become a busy database
+
+119
+00:04:40,633 --> 00:04:43,933
+if we ask it to work out, with one huge query on
+
+120
+00:04:43,733 --> 00:04:44,693
+every question,
+
+121
+00:04:44,973 --> 00:04:46,973
+which of twenty chunks this person may see,
+
+122
+00:04:47,253 --> 00:04:49,513
+and then to rank and format them too.
+
+123
+00:04:50,532 --> 00:04:50,952
+Better:
+
+124
+00:04:51,072 --> 00:04:53,152
+the store finds the person's groups and the
+
+125
+00:04:53,062 --> 00:04:55,472
+chunks' labels, quickly, with its indexes.
+
+126
+00:04:56,242 --> 00:04:57,602
+The question service compares
+
+127
+00:04:57,402 --> 00:04:59,382
+them and builds the context.
+
+128
+00:05:00,374 --> 00:05:02,214
+Permission checks stay strict.
+
+129
+00:05:02,674 --> 00:05:04,014
+Only the place where the
+
+130
+00:05:03,814 --> 00:05:05,054
+computing happens moves.
+
+131
+00:05:06,667 --> 00:05:08,347
+And the question service could
+
+132
+00:05:08,147 --> 00:05:09,587
+become a busy front end.
+
+133
+00:05:10,372 --> 00:05:12,092
+Imagine people can upload a
+
+134
+00:05:11,892 --> 00:05:13,692
+long report and ask about it.
+
+135
+00:05:14,364 --> 00:05:16,664
+Version one turns the file into text
+
+136
+00:05:16,464 --> 00:05:18,604
+and embeds it while the person waits.
+
+137
+00:05:19,520 --> 00:05:20,960
+One three-hundred-page file
+
+138
+00:05:20,760 --> 00:05:22,140
+holds a worker for a minute.
+
+139
+00:05:22,883 --> 00:05:24,423
+Ten uploads at the busy hour,
+
+140
+00:05:24,603 --> 00:05:26,343
+and ordinary questions start to queue.
+
+141
+00:05:27,188 --> 00:05:28,948
+Version two puts the file in
+
+142
+00:05:28,748 --> 00:05:30,628
+storage and a job on the queue.
+
+143
+00:05:31,447 --> 00:05:33,047
+Document workers do the rest.
+
+144
+00:05:33,367 --> 00:05:35,167
+Ordinary questions never notice.
+
+145
+00:05:36,767 --> 00:05:38,107
+For your design document,
+
+146
+00:05:38,287 --> 00:05:40,107
+list every heavy job in the pipeline.
+
+147
+00:05:41,040 --> 00:05:43,740
+Where it runs, whether anyone waits for it,
+
+148
+00:05:43,720 --> 00:05:45,220
+and whether it shares a database
+
+149
+00:05:45,020 --> 00:05:46,420
+with the question path.
+
+150
+00:05:47,867 --> 00:05:48,427
+Next:
+
+151
+00:05:48,547 --> 00:05:51,007
+two antipatterns about how much we ask for,
+
+152
+00:05:50,807 --> 00:05:51,927
+and how often.
+

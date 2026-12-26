@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: the cost. A row of copies, each with its own sidecar; then forty of them, and a memory bar filling.
+// Then one copy close up: the local hop adds a little delay; the sidecar fails (cross); logs are lost, callers are
+// refused; so the sidecar gets its own health check (a heart).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(606);
+const T = NARR.words('s06').duration, mu = S11.mu, ac = 'var(--accent)';
+S10.strip(0.1, 3, { hiAt: A('cost.') - 0.2 });
+const F = SC.fader(), G1 = F.group(A('Each local') - 0.5);
+// the bill: a small coin, then copies with their sidecars
+const EC = A('Every copy'), FO = A('Forty'), FS = A('forty sidecars');
+const GC = F.group(EC - 0.4, 0, 0.4);
+GC.k(SC.coin(960, 420, 80, A('honest') - 0.2, { parent: GC.g }));
+const MINI = WB.group(); G1.g.appendChild(MINI);
+for (let r = 0; r < 4; r++) for (let c = 0; c < 10; c++) {
+  const x = 140 + c * 128, y = 190 + r * 120, t0 = r === 0 ? EC - 0.2 + c * 0.12 : FO - 0.3 + ((r - 1) * 10 + c) * 0.035;
+  WB.rect(x, y, 100, 44, t0, 0.25, { w: 5, parent: MINI });
+  WB.rect(x, y + 44, 100, 28, t0 + 0.15, 0.2, { w: 5, color: c === 0 && r === 0 ? ac : 'var(--ink)', parent: MINI });
+  WB.fill(x + 3, y + 47, 94, 22, (r === 0 ? t0 + 0.3 : FS + c * 0.03 + r * 0.05), 0.25, 'var(--tint)', { opacity: 0.45, parent: MINI });
+}
+G1.text('forty worker copies', 770, 690, FO, { align: 'center', size: 46 });
+G1.text('forty sidecars', 770, 760, FS - 0.1, { align: 'center', size: 46, cls: 'accent' });
+// memory: a bar that fills as the sidecars add up
+const mm = A('memory');
+WB.rect(1580, 200, 120, 460, A('using') - 0.5, 0.5, { w: 7, parent: G1.g });
+const BAR = SC.glow(1584, 204, 112, 452, G1.g, 4);
+G1.text('memory', 1640, 690, mm - 0.2, { align: 'center', size: 46 });
+// one copy up close
+const G2 = F.group();
+const X = 600, Y = 200, W = 600, lh = A('local');
+WB.rect(X, Y, W, 170, lh - 0.4, 0.5, { w: 7, parent: G2.g });
+G2.text('worker', X + 200, Y + 50, lh - 0.2, { align: 'center', size: 46 });
+const SCAR = WB.group(); G2.g.appendChild(SCAR);
+WB.rect(X, Y + 170, W, 120, lh - 0.2, 0.5, { w: 7, parent: SCAR });
+WB.fill(X + 4, Y + 174, W - 8, 112, lh + 0.1, 0.4, 'var(--tint)', { opacity: 0.25, parent: SCAR });
+const sl = G2.text('sidecar', X + 200, Y + 200, lh, { align: 'center', size: 46 });
+SC.dashRect(X - 24, Y - 24, W + 48, 338, lh, 0.7, { w: 4, color: mu, parent: G2.g });
+WB.arrow(X + W - 140, Y + 90, X + W - 140, Y + 200, A('hop') - 0.2, 0.3, { w: 6, head: 16, parent: G2.g });
+WB.arrow(X + W - 100, Y + 200, X + W - 100, Y + 90, A('hop') + 0.1, 0.3, { w: 6, head: 16, parent: G2.g });
+S10.hourglass(X + W + 150, Y + 150, 0.9, A('delay') - 0.5, { w: 6, parent: G2.g });
+G2.text('a little delay', X + W + 150, Y + 210, A('delay') - 0.2, { align: 'center', size: 40, color: mu });
+// it fails
+const fl = A('fail.');
+DRAW.cross(X + W / 2, Y + 230, 56, fl - 0.2, { w: 10, color: ac, parent: G2.g });
+// lost logs
+const lg = A('logs,');
+SC.dashArrow(X + 60, Y + 296, 420, 640, lg - 0.6, 0.4, { w: 5, color: mu, parent: G2.g });
+S11.logIcon(370, 700, 1.1, lg - 0.3, { parent: G2.g });
+DRAW.cross(370, 700, 46, lg + 0.1, { w: 8, parent: G2.g });
+G2.text('logs lost', 370, 770, lg, { align: 'center', size: 42 });
+// refused callers
+const rc = A('refuse');
+DRAW.person(1460, 860, rc - 0.5, { s: 0.85, w: 6, parent: G2.g });
+WB.arrow(1410, 690, X + W - 40, Y + 300, rc - 0.2, 0.35, { w: 5, head: 16, parent: G2.g });
+S11.noEntry(1330, 600, 40, rc + 0.1, { w: 6, parent: G2.g });
+G2.text('refused', 1580, 600, rc + 0.3, { align: 'center', size: 42 });
+// its own health check
+const hc = A('health');
+S11.heart(X + W / 2, 700, 1.4, hc - 0.4, { w: 7, parent: G2.g });
+WB.poly([[X + W / 2 - 150, 790], [X + W / 2 - 50, 790], [X + W / 2 - 25, 755], [X + W / 2, 830], [X + W / 2 + 25, 790], [X + W / 2 + 150, 790]], hc, 0.5, { w: 5, amp: 0.3, color: mu, parent: G2.g });
+WB.arrow(X + W / 2, 650, X + W / 2, Y + 296, hc + 0.2, 0.3, { w: 5, head: 16, parent: G2.g });
+G2.text('health check', X + W / 2 - 230, 680, hc + 0.1, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1250, 520, 450, 360, A("can't") - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const k = prog(t, A('using') - 0.2, 1.6, 'inOutCubic');
+  BAR.style.opacity = 0.45; BAR.style.clipPath = `inset(${(100 - 92 * k).toFixed(1)}% 0 0 0)`;
+  SCAR.style.opacity = 1 - 0.5 * prog(t, fl, 0.4) + 0.5 * prog(t, hc + 0.4, 0.5); sl.style.opacity = SCAR.style.opacity;
+}});
+</script></body></html>

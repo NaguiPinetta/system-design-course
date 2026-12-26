@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s27: next lesson. Numbers on all of this (question marks on the replication drawing), then
+// "availability in numbers" and what 99.9% really means.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s27', p, f);
+WB.init($('#stage')); WB.seed(271);
+const T = NARR.words('s27').duration, mu = S5.mu;
+WB.text('next', 960, 46, 0.3, { align: 'center', size: 56, color: mu, cps: 12 });
+// all of this: the replication drawing, with question marks where numbers will go
+const D = S5.layer();
+DRAW.db(700, 190, 200, 100, 0.6, D.o()); DRAW.db(1220, 150, 160, 76, 0.9, D.o()); DRAW.db(1220, 300, 160, 76, 1.1, D.o());
+WB.arrow(805, 230, 1135, 190, 1.0, 0.3, D.o({ w: 5, head: 16 })); WB.arrow(805, 260, 1135, 340, 1.2, 0.3, D.o({ w: 5, head: 16 }));
+const nb = A('numbers', 0) - 0.2;
+[[700, 330], [970, 150], [970, 300], [1220, 412]].forEach(([x, y], i) => D.text('?', x, y, nb + i * 0.25, { align: 'center', size: 56, dur: 0.15 }));
+// availability in numbers
+const av = A('Availability') - 0.2;
+WB.text('availability in numbers', 960, 470, av, { align: 'center', size: 76, cps: 22 });
+WB.line(600, 568, 1320, 564, A('numbers:', 9) + 0.3, 0.6, { w: 6, color: mu });
+// what 99.9% really means
+const nn = A('ninety-nine') - 0.1;
+const big = WB.text('99.9%', 960, 610, nn, { align: 'center', size: 150, dur: 1.4 });
+WB.circle(960, 700, 240, A('really') - 0.2, 0.7, { ry: 110, w: 8, amp: 5, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  D.set(1 - 0.6 * prog(t, av - 0.2, 0.6));
+  const s = 1 + 0.03 * Math.sin((t - A('means.')) * 2.5) * prog(t, A('means.'), 0.5);
+  big.style.transform = `translateX(-50%) scale(${s.toFixed(4)})`;
+}});
+</script></body></html>

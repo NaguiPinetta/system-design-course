@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = S.mu, F = S.fader();
+// Scene s14: checklist row 3: for each part, what happens when one copy dies? Four copies under the line; one dies,
+// its load moves to the survivors, which rise but stay under the line.
+const { G } = S.ckFrame(F, 2, { labelAt: A('For') - 0.1, hiAt: 0.3, tickAt: A('line?') + 0.8 });
+const CX = [1060, 1270, 1480, 1690], MY = 250, MH = 440;
+const M = CX.map((x, k) => { S.srv(x, 120, 0.3 + k * 0.12, { sw: 140, sh: 90, w: 5, parent: G.g }); return S.meter(x - 40, MY, 80, MH, 0.5 + k * 0.12, { parent: G.g }); });
+const LY = MY + MH - 0.7 * MH;
+S.dashLine(990, LY, 1770, LY, 1.0, 0.6, G.o({ w: 5 }));
+G.text('?', 1380, 740, A('happens') - 0.1, { align: 'center', size: 80, color: mu, dur: 0.15 });
+const dd = A('dies?') - 0.3;
+DRAW.cross(CX[3], 165, 56, dd, G.o({ w: 10 }));
+const sv = A('survivors') - 0.3;
+[0, 1, 2].forEach((k) => WB.arrow(CX[3] - 60, 560 + k * 0, CX[k] + 50, 560, sv + k * 0.15, 0.4, G.o({ w: 4, head: 14, color: mu })));
+const un = A('under') - 0.1;
+WB.fill(990, LY, 780, MY + MH - LY, un, 0.6, 'var(--tint)', { opacity: 0.12, parent: G.g });
+G.text('the line', 1770, LY - 64, A('line?') - 0.2, { align: 'center', size: 42 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  const f = prog(t, 0.7, 0.8), mv = prog(t, sv + 0.2, 1.0);
+  M.forEach((m, k) => m.set(k === 3 ? 0.5 * f * (1 - prog(t, dd + 0.2, 0.5)) : (0.5 + 0.17 * mv) * f));
+}});
+</script></body></html>

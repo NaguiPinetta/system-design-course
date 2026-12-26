@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: story three. A permission (a key) is removed on the primary; a question is answered from a lagging
+// replica that still has the old key, so the answer reaches someone who may no longer see it: a leak.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+WB.circle(110, 110, 44, 0.2, 0.4, { w: 6 });
+WB.text('3', 110, 76, 0.4, { align: 'center', size: 56, dur: 0.15 });
+const PX = 640, PY = 150, RY = 570, DW = 300, DH = 140;
+SC.dbL(PX, PY, DW, DH, 'primary', 0.5, { w: 7 });
+SC.dbL(PX, RY, DW, DH, 'replica', 0.8, { w: 7 });
+SC.dashArrow(PX, PY + DH + 100, PX, RY - 46, 1.2, 0.5, { w: 5, color: mu });
+// a key (permission) in each database
+const KY = (y) => y + DH * 0.58;
+SC.key(PX - 50, KY(PY), 1, 1.3, { w: 6 });
+SC.key(PX - 50, KY(RY), 1, 1.5, { w: 6 });
+WB.text('permission', PX + DW / 2 + 30, KY(PY) - 30, A('permission', 0) - 0.2, { size: 42, color: mu });
+const rm = A('removed') - 0.1;
+DRAW.cross(PX, KY(PY), 56, rm, { w: 9, color: 'var(--accent)' });
+// the removal creeps down to the replica (not there yet)
+const tg = WB.group(), cT = SC.token('diamond', 15, tg);
+// a question, answered from the lagging replica
+const qs = A('question') - 0.3, QX = 1700;
+DRAW.person(QX, 820, qs, { w: 7 });
+SC.bubble(1610, 330, 150, 110, qs + 0.3, { w: 5, tail: 'r' });
+WB.text('?', 1685, 336, qs + 0.6, { align: 'center', size: 64, dur: 0.15 });
+const an = A('answered') - 0.2;
+WB.arrow(PX + DW / 2 + 14, RY + 10, 1380, 490, an, 0.5, { w: 5, head: 18 });
+DRAW.doc(1400, 420, 110, 140, an + 0.4, { w: 5 });
+WB.text('lagging', PX + DW / 2 + 30, RY + 130, A('lagging') - 0.2, { size: 44 });
+const st = A('still') - 0.2, kg = SC.glow(PX - 90, KY(RY) - 36, 180, 72, WB.group());
+WB.text('old permission', PX + DW / 2 + 30, RY + 66, A('old') - 0.2, { size: 42, color: mu });
+// not just confusing: a leak
+WB.text('not just confusing', 1500, 120, A('just') - 0.2, { align: 'center', size: 44, color: mu });
+const lk = A('leak.') - 0.3;
+const dropG = WB.group();
+SC.drop(1455, 640, 1.1, lk, { w: 6, color: 'var(--accent)', parent: dropG });
+WB.text('a leak', 1455, 720, lk + 0.2, { align: 'center', size: 60 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(PX - 170, RY - 60, 340, 280, A('lagging') + 0.3, { hold: 0.7, opacity: 0.3, parent: MK });
+MARK.hl(PX - 120, KY(RY) - 70, 240, 140, A('old') + 0.1, { hold: 0.7, opacity: 0.35, parent: MK });
+MARK.hl(1380, 400, 160, 190, A('That', 20) - 0.1, { hold: 0.9, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  kg.style.opacity = 0.45 * (prog(t, st, 0.3) - prog(t, st + 2.2, 0.4));
+  SC.travel(cT, t, PX, PY + DH + 110, PX, RY - 60, rm + 0.5, 30, { ease: 'linear', show: rm + 0.4 });
+  // the drop falls a little and comes back, over and over
+  const f = t > lk + 0.4 ? ((t - lk - 0.4) % 1.2) / 1.2 : 0;
+  dropG.setAttribute('transform', `translate(0 ${(40 * MG.ease.inQuad(f)).toFixed(1)})`); dropG.style.opacity = t > lk + 0.4 ? 1 - 0.6 * f : 1;
+}});
+</script></body></html>

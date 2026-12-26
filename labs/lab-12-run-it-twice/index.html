@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 12 · Run it twice</title>
+<style>
+  :root {
+    --paper: #f5f5f5; --panel: #ffffff; --ink: #2d3142; --muted: #4f5d75; --soft: #8b93a7;
+    --rule: rgba(45,49,66,0.14); --accent: #eb6c36; --accent-tint: rgba(235,108,54,0.10);
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); }
+  body { font-family: var(--sans); color: var(--ink); overflow-x: hidden; }
+  header { padding: 20px 24px 12px; border-bottom: 1px solid var(--rule); }
+  .eyebrow { font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 900px; line-height: 1.45; }
+  main { padding: 16px 24px 32px; display: grid; gap: 18px; max-width: 1100px; }
+  .group { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+  h2 { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 24px; margin-bottom: 12px; }
+  .ctl .lbl { font-size: 13px; margin-bottom: 4px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; touch-action: manipulation; }
+  button:hover { border-color: var(--muted); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button.crash { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  button.on { border-color: var(--accent); background: var(--accent-tint); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 4px 0 12px; }
+  .stat { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; background: var(--paper); min-width: 0; }
+  .stat .k { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { font: 600 18px var(--mono); margin-top: 2px; }
+  .stat.bad .v { color: var(--accent); }
+  .stat.good .v { color: var(--ink); }
+  .msgs { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }
+  .msg { font: 500 12px var(--mono); border: 1px solid var(--muted); border-radius: 5px; padding: 4px 7px; background: var(--paper); }
+  .msg.retry { border-color: var(--accent); color: var(--accent); }
+  .msg.dup { border-style: dashed; }
+  .empty { font-size: 13px; color: var(--soft); }
+  .worker { border: 1px solid var(--rule); border-radius: 8px; padding: 10px; background: var(--paper); }
+  .worker.down { background: repeating-linear-gradient(135deg, #f5f5f5 0 8px, #ececec 8px 16px); }
+  .worker .state { font: 600 13px var(--mono); }
+  .worker .state.bad { color: var(--accent); }
+  .stages { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .stages span { font: 500 11px var(--mono); padding: 3px 6px; border-radius: 4px; border: 1px solid var(--rule); color: var(--soft); }
+  .stages span.cur { border-color: var(--ink); color: var(--ink); background: #fff; font-weight: 600; }
+  .stages span.off { text-decoration: line-through; }
+  .index { display: grid; gap: 6px; }
+  .drow { display: grid; grid-template-columns: minmax(110px, 160px) 1fr; gap: 8px; align-items: center; }
+  .drow .dn { font-size: 13px; overflow-wrap: anywhere; }
+  .drow .dn small { display: block; font: 500 10px var(--mono); color: var(--muted); }
+  .tiles { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; }
+  .tile { font: 600 10px var(--mono); min-width: 26px; padding: 4px 3px; border-radius: 4px; text-align: center; background: var(--muted); color: #fff; border: 1.5px solid var(--muted); }
+  .tile.dup { background: var(--accent); border-color: var(--accent); }
+  .tile.old { background: repeating-linear-gradient(135deg, #fff 0 4px, #e6e8ee 4px 8px); color: var(--muted); border-color: var(--soft); }
+  .tile.miss { background: transparent; color: var(--soft); border: 1.5px dashed var(--soft); }
+  table { width: 100%; border-collapse: collapse; font: 12px var(--mono); }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 600; color: var(--muted); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+  .tablewrap { overflow-x: auto; }
+  .note { font-size: 14px; line-height: 1.5; color: var(--ink); margin-top: 10px; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+  .log { font: 12px/1.6 var(--mono); color: var(--muted); max-height: 180px; overflow-y: auto; overflow-wrap: anywhere; }
+  .log div.bad { color: var(--accent); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); margin-top: 8px; align-items: center; }
+  .legend .tile { display: inline-block; min-width: 22px; margin-right: 4px; }
+  @media (max-width: 760px) {
+    header { padding: 16px; }
+    main { padding: 16px; }
+    .group { padding: 12px; }
+    .drow { grid-template-columns: 1fr; gap: 3px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Lab 12 · Module 7 · Simulator</div>
+  <h1>Run it twice</h1>
+  <p>A worker takes "document changed" messages from a queue and writes each document's chunks into the index. The queue promises every message at least once, not exactly once: the worker may crash halfway, and a message may arrive twice. Turn idempotency on and off, crash the worker, retry, run the whole batch again, and count the duplicate chunks. Documents and numbers are examples.</p>
+</header>
+<main>
+  <section class="group">
+    <h2>Settings</h2>
+    <div class="controls">
+      <div class="ctl">
+        <div class="lbl">Idempotency: processed record by content hash, upsert chunks</div>
+        <div class="row" id="idem"><button data-v="0" class="on">Off</button><button data-v="1">On</button></div>
+      </div>
+      <div class="ctl">
+        <div class="lbl">Retry after a crash (message comes back)</div>
+        <div class="row" id="retry"><button data-v="0">Off</button><button data-v="1" class="on">On</button></div>
+      </div>
+      <div class="ctl">
+        <div class="lbl">Planned crash</div>
+        <div class="row" id="plan"><button data-v="0">None</button><button data-v="1" class="on">Midway through document 4</button></div>
+      </div>
+      <div class="ctl">
+        <div class="lbl">The queue delivers some messages twice</div>
+        <div class="row" id="dups"><button data-v="0" class="on">No</button><button data-v="1">Yes (documents 2 and 5)</button></div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="ctl">
+        <div class="lbl">Worker</div>
+        <div class="row">
+          <button class="primary" id="play">Run</button>
+          <button id="stepBtn">One step</button>
+          <button id="finish">Skip to the end</button>
+          <button class="crash" id="crash">Crash now</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="lbl">Send more messages</div>
+        <div class="row">
+          <button id="again">Send the whole batch again</button>
+          <button id="edit">Edit document 3</button>
+          <button id="reset">Start again (empty index)</button>
+        </div>
+      </div>
+    </div>
+    <p class="hint">Settings apply to the next message the worker takes. "Start again" empties the index and the processed record and puts the original batch of six messages back in the queue.</p>
+  </section>
+
+  <section class="group">
+    <h2>Queue and worker</h2>
+    <div class="two">
+      <div>
+        <div class="lbl" style="font-size:13px;margin-bottom:6px">Messages waiting <span class="hint" style="margin:0">(orange = redelivered after a crash, dashed = duplicate delivery)</span></div>
+        <div class="msgs" id="queue"></div>
+      </div>
+      <div class="worker" id="worker">
+        <div class="state" id="wstate"></div>
+        <div class="stages" id="stages"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>The index</h2>
+    <div class="stats">
+      <div class="stat"><div class="k">Chunks in the index</div><div class="v" id="sAll"></div></div>
+      <div class="stat"><div class="k">Should be</div><div class="v" id="sWant"></div></div>
+      <div class="stat" id="dupBox"><div class="k">Duplicate chunks</div><div class="v" id="sDup"></div></div>
+      <div class="stat" id="oldBox"><div class="k">Old-version chunks</div><div class="v" id="sOld"></div></div>
+      <div class="stat" id="missBox"><div class="k">Missing chunks</div><div class="v" id="sMiss"></div></div>
+    </div>
+    <div class="index" id="index"></div>
+    <div class="legend">
+      <span><span class="tile">c1</span>chunk, once</span>
+      <span><span class="tile dup">c1</span>duplicate copy</span>
+      <span><span class="tile old">c1</span>left over from an old version</span>
+      <span><span class="tile miss">c1</span>missing</span>
+    </div>
+    <p class="note" id="story"></p>
+  </section>
+
+  <section class="group">
+    <h2>Processed record</h2>
+    <div class="tablewrap"><table><thead><tr><th>Document</th><th>Content hash</th><th>Processed</th></tr></thead><tbody id="record"></tbody></table></div>
+    <p class="hint">With idempotency on, the worker writes one row here after a document's chunks are all in the index: "this document, with this exact content, is done". Before working, it computes the content hash (a short fingerprint of the text: the same text always gives the same hash) and skips the document if the row already says that hash. Chunks are written with a fixed key, document plus chunk number, so writing one again replaces it instead of adding a copy (an upsert).</p>
+  </section>
+
+  <section class="group">
+    <h2>What happened</h2>
+    <div class="log" id="log" aria-live="polite"></div>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var TITLES = ['Holiday policy', 'VPN setup guide', 'Expense rules', 'Onboarding checklist', 'Printer FAQ', 'Security training'];
+  var CHUNKS = [4, 3, 5, 4, 2, 3];
+  var STAGES = [['take', 'take message'], ['hash', 'hash + check'], ['write', 'write chunks'], ['record', 'write record'], ['ack', 'acknowledge']];
+
+  function fnv(str) { var h = 0x811c9dc5; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return ('0000000' + (h >>> 0).toString(16)).slice(-8); }
+
+  var opt = { idem: false, retry: true, plan: true, dups: false };
+  var S;
+  function reset() {
+    S = {
+      docs: TITLES.map(function (t, i) { return { id: i + 1, title: t, version: 1, chunks: CHUNKS[i] }; }),
+      queue: [], index: [], record: {}, w: null, down: 0, tick: 0, log: [], msgId: 0, planned: opt.plan, stepsDone: 0, planFired: false
+    };
+    sendBatch(true);
+    addLog('Start: empty index. Six messages in the queue.');
+    render();
+  }
+  function text(d) { return d.title + ' | version ' + d.version + ' | ' + d.chunks + ' chunks'; }
+  function hashOf(d) { return fnv(text(d)); }
+  function msg(doc, kind) { return { id: ++S.msgId, doc: doc, attempt: 1, kind: kind || '' }; }
+  function sendBatch(first) {
+    var list = [];
+    S.docs.forEach(function (d) {
+      list.push(msg(d.id));
+      if (opt.dups && (d.id === 2 || d.id === 5)) list.push(null);
+    });
+    // a duplicate delivery arrives one place after the original
+    for (var i = 0; i < list.length; i++) if (list[i] === null) list[i] = msg(list[i - 1].doc, 'dup');
+    S.queue = S.queue.concat(list);
+    if (!first) addLog('The whole batch was sent again: ' + list.length + ' messages.');
+  }
+  function addLog(m, bad) { S.log.unshift({ n: S.tick, m: m, bad: !!bad }); if (S.log.length > 120) S.log.pop(); }
+  function doc(id) { return S.docs[id - 1]; }
+
+  function crash(reason) {
+    var w = S.w;
+    if (!w) { addLog('Crash: the worker was idle, so nothing was lost. It restarts.', true); S.down = 2; return; }
+    var d = doc(w.m.doc);
+    var where = w.stage === 'write' ? 'after writing ' + w.i + ' of ' + w.n + ' chunks of document ' + d.id : 'at "' + STAGES.filter(function (s) { return s[0] === w.stage; })[0][1] + '" for document ' + d.id;
+    addLog('CRASH ' + where + (reason ? ' (' + reason + ')' : '') + '. The message was never acknowledged.', true);
+    if (opt.retry) {
+      w.m.attempt++; w.m.kind = 'retry';
+      S.queue.unshift(w.m);
+      addLog('Retry: the queue hands the message for document ' + d.id + ' out again (attempt ' + w.m.attempt + ').');
+    } else {
+      addLog('No retry: the message for document ' + d.id + ' is gone. Whatever was written stays as it is.', true);
+    }
+    S.w = null; S.down = 2;
+  }
+
+  function step() {
+    S.tick++;
+    if (S.down > 0) { S.down--; if (S.down === 0) addLog('Worker restarted.'); return; }
+    var w = S.w;
+    if (!w) {
+      if (!S.queue.length) return false;
+      var m = S.queue.shift();
+      S.w = { m: m, stage: 'take', i: 0, n: 0, skip: false, idem: opt.idem };
+      addLog('Took the message for document ' + m.doc + (m.attempt > 1 ? ' (attempt ' + m.attempt + ')' : '') + (m.kind === 'dup' ? ' (a duplicate delivery)' : '') + '.');
+      return true;
+    }
+    var d = doc(w.m.doc);
+    if (w.stage === 'take') {
+      w.stage = 'hash'; w.hash = hashOf(d); w.n = d.chunks; w.version = d.version;
+      if (w.idem) {
+        if (S.record[d.id] && S.record[d.id].hash === w.hash) { w.skip = true; addLog('Hash ' + w.hash + ' is already in the processed record: skip document ' + d.id + '.'); }
+        else addLog('Hash ' + w.hash + ' is not in the processed record: process document ' + d.id + '.');
+      } else addLog('No check: process document ' + d.id + '.');
+      return true;
+    }
+    if (w.stage === 'hash') {
+      w.stage = w.skip ? 'ack' : 'write';
+      if (w.skip) return step2ack();
+      return writeChunk();
+    }
+    if (w.stage === 'write') {
+      if (w.i < w.n) return writeChunk();
+      w.stage = w.idem ? 'record' : 'ack';
+      if (w.idem) {
+        // remove chunks this document no longer has (an edit made it shorter)
+        var before = S.index.length;
+        S.index = S.index.filter(function (c) { return !(c.doc === d.id && c.k >= w.n); });
+        var nr = before - S.index.length; if (nr > 0) addLog('Removed ' + nr + (nr === 1 ? ' chunk' : ' chunks') + ' that the new version of document ' + d.id + ' no longer has.');
+        S.record[d.id] = { hash: w.hash, at: S.tick };
+        addLog('Wrote the processed record: document ' + d.id + ', hash ' + w.hash + '.');
+        return true;
+      }
+      return step2ack();
+    }
+    if (w.stage === 'record') { w.stage = 'ack'; return step2ack(); }
+    return step2ack();
+  }
+  function writeChunk() {
+    var w = S.w, d = doc(w.m.doc);
+    if (S.planned && !S.planFired && d.id === 4 && w.m.attempt === 1 && w.i === 2) { S.planFired = true; crash('planned'); return true; }
+    if (w.idem) {
+      var found = false;
+      S.index.forEach(function (c) { if (c.doc === d.id && c.k === w.i) { c.version = w.version; found = true; } });
+      if (!found) S.index.push({ doc: d.id, k: w.i, version: w.version });
+    } else {
+      S.index.push({ doc: d.id, k: w.i, version: w.version });
+    }
+    w.i++;
+    if (w.i === w.n) addLog((w.idem ? 'Upserted ' : 'Added ') + w.n + ' chunks of document ' + d.id + '.');
+    return true;
+  }
+  function step2ack() {
+    var w = S.w;
+    w.stage = 'ack';
+    addLog('Acknowledged the message for document ' + w.m.doc + ': the queue deletes it.');
+    S.w = null;
+    return true;
+  }
+  function busy() { return S.w || S.queue.length || S.down > 0; }
+
+  function counts() {
+    var want = 0, all = S.index.length, dup = 0, old = 0, miss = 0;
+    S.docs.forEach(function (d) {
+      want += d.chunks;
+      for (var k = 0; k < d.chunks; k++) {
+        var cur = S.index.filter(function (c) { return c.doc === d.id && c.k === k && c.version === d.version; }).length;
+        if (cur === 0) miss++; else dup += cur - 1;
+      }
+    });
+    S.index.forEach(function (c) { var d = doc(c.doc); if (c.version !== d.version || c.k >= d.chunks) old++; });
+    return { want: want, all: all, dup: dup, old: old, miss: miss };
+  }
+
+  function render() {
+    var q = $('queue'); q.textContent = '';
+    if (!S.queue.length) { var e = document.createElement('span'); e.className = 'empty'; e.textContent = 'Empty'; q.appendChild(e); }
+    S.queue.forEach(function (m) {
+      var e = document.createElement('span'); e.className = 'msg' + (m.kind ? ' ' + m.kind : '');
+      e.textContent = 'doc ' + m.doc + (m.attempt > 1 ? ' · try ' + m.attempt : '') + (m.kind === 'dup' ? ' · copy' : '');
+      q.appendChild(e);
+    });
+    var w = S.w;
+    $('worker').classList.toggle('down', S.down > 0);
+    var st = $('wstate');
+    st.classList.toggle('bad', S.down > 0);
+    st.textContent = S.down > 0 ? 'Crashed: restarting…' : w ? 'Working on document ' + w.m.doc + ' · ' + doc(w.m.doc).title + (w.stage === 'write' ? ' (' + w.i + ' of ' + w.n + ' chunks written)' : '') : (S.queue.length ? 'Idle: press Run or One step' : 'Idle: queue empty');
+    var sg = $('stages'); sg.textContent = '';
+    var idemNow = w ? w.idem : opt.idem;
+    STAGES.forEach(function (s) {
+      var e = document.createElement('span'); e.textContent = s[1];
+      if (w && w.stage === s[0]) e.className = 'cur';
+      if (s[0] === 'record' && !idemNow) e.className += ' off';
+      if (s[0] === 'hash' && !idemNow) e.textContent = 'no check';
+      sg.appendChild(e);
+    });
+    var c = counts();
+    $('sAll').textContent = c.all; $('sWant').textContent = c.want;
+    $('sDup').textContent = c.dup; $('sOld').textContent = c.old; $('sMiss').textContent = c.miss;
+    $('dupBox').classList.toggle('bad', c.dup > 0); $('oldBox').classList.toggle('bad', c.old > 0); $('missBox').classList.toggle('bad', c.miss > 0);
+    var ix = $('index'); ix.textContent = '';
+    S.docs.forEach(function (d) {
+      var row = document.createElement('div'); row.className = 'drow';
+      var dn = document.createElement('div'); dn.className = 'dn';
+      dn.textContent = d.id + ' · ' + d.title;
+      var sm = document.createElement('small'); sm.textContent = 'version ' + d.version + ' · ' + d.chunks + ' chunks'; dn.appendChild(sm);
+      var tiles = document.createElement('div'); tiles.className = 'tiles';
+      for (var k = 0; k < d.chunks; k++) {
+        var mine = S.index.filter(function (x) { return x.doc === d.id && x.k === k && x.version === d.version; });
+        if (!mine.length) addTile(tiles, 'miss', k);
+        mine.forEach(function (x, j) { addTile(tiles, j ? 'dup' : '', k); });
+      }
+      S.index.filter(function (x) { return x.doc === d.id && (x.version !== d.version || x.k >= d.chunks); }).forEach(function (x) { addTile(tiles, 'old', x.k); });
+      row.appendChild(dn); row.appendChild(tiles); ix.appendChild(row);
+    });
+    var rec = $('record'); rec.textContent = '';
+    var ids = Object.keys(S.record);
+    if (!ids.length) { var tr = document.createElement('tr'); tr.innerHTML = '<td colspan="3" style="color:#8b93a7">' + (opt.idem ? 'Empty so far' : 'Not used: idempotency is off') + '</td>'; rec.appendChild(tr); }
+    ids.forEach(function (id) {
+      var tr2 = document.createElement('tr'); var d = doc(+id);
+      tr2.innerHTML = '<td></td><td></td><td></td>';
+      tr2.children[0].textContent = id + ' · ' + d.title; tr2.children[1].textContent = S.record[id].hash; tr2.children[2].textContent = 'step ' + S.record[id].at;
+      rec.appendChild(tr2);
+    });
+    $('story').textContent = story(c);
+    var log = $('log'); log.textContent = '';
+    S.log.forEach(function (l) { var e = document.createElement('div'); if (l.bad) e.className = 'bad'; e.textContent = 'step ' + l.n + '  ' + l.m; log.appendChild(e); });
+    $('crash').disabled = !busy();
+    window.__lab12 = { counts: c, queue: S.queue.length, working: !!S.w, down: S.down, record: Object.keys(S.record).length, opt: JSON.parse(JSON.stringify(opt)) };
+  }
+  function addTile(box, cls, k) { var t = document.createElement('span'); t.className = 'tile' + (cls ? ' ' + cls : ''); t.textContent = 'c' + (k + 1); box.appendChild(t); }
+
+  function story(c) {
+    if (busy()) return 'The worker is going through the queue. Watch the index fill, chunk by chunk.';
+    if (c.all === 0 && c.miss === c.want) return 'Press Run to process the batch.';
+    var t = [];
+    if (c.dup) t.push(c.dup + ' duplicate chunks: the same passage is in the index more than once, so search returns it twice and pushes other results out. Each retry or repeat wrote its chunks again as new rows.');
+    if (c.old) t.push(c.old + ' chunks are left over from an old version of a document: search can return text that is no longer true.');
+    if (c.miss) t.push(c.miss + ' chunks are missing: a crash interrupted a document and nothing tried again, so it is only half in the index.');
+    if (!t.length) t.push('Every document is in the index exactly once, at its current version. ' + (opt.idem ? 'Run it again: with idempotency on, the worker skips what it has already done.' : 'Now try a crash, a duplicate delivery or sending the batch again.'));
+    return t.join(' ');
+  }
+
+  var timer = null;
+  function setPlaying(p) {
+    if (timer) { clearInterval(timer); timer = null; }
+    $('play').textContent = p ? 'Pause' : 'Run';
+    if (p) timer = setInterval(function () { if (!busy()) { setPlaying(false); render(); return; } step(); render(); }, 260);
+  }
+  function finish() { var n = 0; while (busy() && n < 2000) { step(); n++; } render(); }
+
+  function toggle(groupId, key) {
+    $(groupId).addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      Array.prototype.forEach.call($(groupId).children, function (x) { x.classList.toggle('on', x === b); });
+      opt[key] = b.getAttribute('data-v') === '1';
+      if (key === 'plan') { S.planned = opt.plan; S.planFired = false; }
+      addLog('Setting: ' + ({ idem: 'idempotency', retry: 'retry after a crash', plan: 'planned crash', dups: 'duplicate deliveries' })[key] + ' ' + (opt[key] ? 'on' : 'off') + '.');
+      render();
+    });
+  }
+  toggle('idem', 'idem'); toggle('retry', 'retry'); toggle('plan', 'plan'); toggle('dups', 'dups');
+  $('play').addEventListener('click', function () { setPlaying(!timer); });
+  $('stepBtn').addEventListener('click', function () { setPlaying(false); step(); render(); });
+  $('finish').addEventListener('click', function () { setPlaying(false); finish(); });
+  $('crash').addEventListener('click', function () { if (S.down > 0) return; crash(); render(); });
+  $('again').addEventListener('click', function () { sendBatch(false); render(); });
+  $('edit').addEventListener('click', function () {
+    var d = doc(3); d.version++; d.chunks = d.chunks === 5 ? 4 : 5;
+    S.queue.push(msg(3));
+    addLog('Document 3 was edited: now version ' + d.version + ' with ' + d.chunks + ' chunks. A message for it joins the queue.');
+    render();
+  });
+  $('reset').addEventListener('click', function () { setPlaying(false); reset(); });
+  window.__lab12api = { finish: finish, step: function () { step(); render(); }, crash: function () { crash(); render(); } };
+  reset();
+})();
+</script>
+</body>
+</html>

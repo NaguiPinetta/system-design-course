@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s06: what helps. A better oven: a little faster on both days. A second baker: a lot on the holiday,
+// nothing on Tuesday. Different problems, different fixes.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, ac = 'var(--accent)';
+DRAW.title('what helps?', 0.4, { size: 64 });
+// the grid: fixes down the side, the two days across the top
+const g0 = A('helps.', 0) - 0.2;
+WB.line(100, 335, 1800, 335, g0, 0.6, { w: 4, color: mu });
+WB.line(100, 605, 1800, 605, g0 + 0.2, 0.6, { w: 4, color: mu });
+WB.line(640, 170, 640, 860, g0 + 0.3, 0.5, { w: 4, color: mu });
+WB.line(1180, 170, 1180, 860, g0 + 0.4, 0.5, { w: 4, color: mu });
+WB.text('Tuesday', 910, 165, g0 + 0.4, { align: 'center', size: 48 });
+WB.text('holiday', 1490, 165, g0 + 0.6, { align: 'center', size: 48 });
+SC.crowd(880, 318, 2, 60, 0.4, g0 + 0.7, 0.1, { w: 4 });
+SC.crowd(1340, 318, 7, 50, 0.4, g0 + 0.8, 0.07, { w: 4 });
+// row 1: a better oven -> a little faster, both days
+const o0 = A('better') - 0.2;
+SC.oven(150, 380, 160, 150, o0, {});
+WB.text('better oven', 340, 400, A('oven') - 0.1, { size: 44 });
+const R1 = SC.glow(104, 339, 1692, 262);
+const h1 = SC.stopwatch(790, 470, 56, A('little') - 0.4, {});
+WB.text('a little faster', 1000, 440, A('faster,') - 0.3, { align: 'center', size: 40 });
+const h2 = SC.stopwatch(1310, 470, 56, A('both') - 0.4, {});
+WB.text('a little faster', 1550, 440, A('days.') - 0.3, { align: 'center', size: 40 });
+// row 2: a second baker -> a lot on the holiday, nothing on Tuesday
+const s0 = A('second') - 0.3;
+SC.baker(190, 835, s0 - 0.3, { s: 0.8, w: 6 });
+SC.baker(290, 835, s0 + 0.2, { s: 0.8, w: 6 });
+WB.text('second baker', 345, 670, A('baker') - 0.1, { size: 42 });
+const R2 = SC.glow(1184, 609, 612, 255);
+const QA = WB.group(), QB = WB.group();
+[0, 1, 2, 3, 4, 5, 6].forEach((k) => DRAW.person(1240 + k * 52, 835, A('baker') + 0.1 + k * 0.08, { s: 0.5, w: 5, parent: k < 3 ? QA : QB }));
+DRAW.tick(1640, 700, A('lot') - 0.1, { w: 8 });
+WB.text('a lot', 1700, 740, A('lot') + 0.1, { align: 'center', size: 44 });
+SC.crowd(820, 835, 2, 60, 0.5, A('not') - 0.6, 0.15, { w: 5 });
+WB.text('not at all', 1010, 700, A('not') - 0.1, { align: 'center', size: 44, color: mu });
+// different problems, different fixes
+WB.text('performance', 340, 470, A('problems,') - 0.3, { size: 44, cls: 'accent' });
+WB.text('scalability', 345, 740, A('fixes.') - 0.3, { size: 44, cls: 'accent' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // the oven trims every loaf a little: both hands speed up slightly
+  SC.turn(h1, 330 * prog(t, A('little') - 0.2, 1.4, 'outCubic'), 790, 470);
+  SC.turn(h2, 330 * prog(t, A('both') - 0.2, 1.4, 'outCubic'), 1310, 470);
+  // the second baker halves the holiday queue: the back of it leaves
+  const go = prog(t, A('lot') - 0.3, 0.7, 'inOutCubic');
+  QB.style.opacity = 1 - go; QB.setAttribute('transform', `translate(${(80 * go).toFixed(1)} 0)`);
+  R1.style.opacity = 0.12 * prog(t, A('problems,') - 0.4, 0.5);
+  R2.style.opacity = 0.16 * prog(t, A('fixes.') - 0.4, 0.5);
+}});
+</script></body></html>

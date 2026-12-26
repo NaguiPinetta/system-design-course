@@ -1,0 +1,90 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: what to give the assistant. The prompt page on the left (a thread into s03) gets one row per thing.
+// Right, one picture at a time: the design document and its requirements; the call map (chat app -> service ->
+// provider) where retry layers (stacked retry arrows) and missing timeouts (a stopwatch under a magnifier) hide;
+// the monitoring plan (chart and bell) and what went wrong (bolt, calendar); then the reliability checklist as the
+// format: one row per call, and a walk-through (fails -> the person sees -> recover).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = N.mu, F = S9.fader(), PG = F.group();
+M.prompt(PG, 0.2);
+// intro: the assistant, what you give it
+const G0 = F.group(A('The') - 0.4, 0, 0.4);
+S9.bot(1350, 470, 1.6, A('specific') - 0.4, G0.o({ w: 6 }));
+WB.arrow(1190, 470, 520, 470, A('give') - 0.3, 0.4, G0.o({ w: 6, head: 22 }));
+// 1. design document and requirements
+const G1 = F.group(A('The', 14) - 0.4, 0, 0.4), d1 = A('design') - 0.3;
+M.prow(PG, 0, A('design'));
+DRAW.doc(690, 190, 380, 470, d1, G1.o({ w: 6, lines: 0 }));
+WB.rect(740, 300, 110, 70, d1 + 0.4, 0.25, G1.o({ w: 5 })); WB.rect(910, 300, 110, 70, d1 + 0.5, 0.25, G1.o({ w: 5 }));
+WB.arrow(856, 335, 902, 335, d1 + 0.7, 0.15, G1.o({ w: 4, head: 12 }));
+DRAW.db(965, 450, 100, 60, d1 + 0.8, G1.o({ w: 5 })); WB.arrow(965, 376, 965, 440, d1 + 0.9, 0.15, G1.o({ w: 4, head: 12 }));
+G1.text('design doc', 880, 680, A('document') - 0.1, { align: 'center', size: 44 });
+const rq = A('requirements.') - 0.2;
+G1.text('requirements', 1230, 200, rq, { size: 50 });
+WB.line(1230, 266, 1560, 266, rq + 0.5, 0.25, G1.o({ w: 4, color: mu }));
+['who gets an answer', 'how fast', 'how fresh'].forEach((s, k) => { const y = 320 + k * 100;
+  WB.circle(1250, y + 28, 7, rq + 0.6 + k * 0.3, 0.1, G1.o({ w: 7 })); G1.text(s, 1280, y, rq + 0.65 + k * 0.3, { size: 44, cps: 40 }); });
+// 2. the call map
+const G2 = F.group(A('The', 26) - 0.4, 0, 0.4), c2 = A('call') - 0.3;
+M.prow(PG, 1, A('call'));
+G2.text('call map', 700, 150, c2, { size: 52 });
+WB.rect(680, 330, 250, 110, c2 + 0.2, 0.35, G2.o()); G2.text('chat app', 805, 360, c2 + 0.4, { align: 'center', size: 42 });
+WB.arrow(940, 385, 1050, 385, c2 + 0.5, 0.2, G2.o({ w: 5, head: 16 }));
+WB.rect(1060, 330, 250, 110, c2 + 0.6, 0.35, G2.o()); G2.text('service', 1185, 360, c2 + 0.8, { align: 'center', size: 42 });
+WB.arrow(1320, 385, 1478, 385, c2 + 0.9, 0.2, G2.o({ w: 5, head: 16 }));
+DRAW.cloud(1620, 382, c2 + 1.0, G2.o({ r: 2.0, w: 7 })); G2.text('provider', 1620, 446, c2 + 1.2, { align: 'center', size: 42 });
+const rl = A('retry') - 0.3;
+N.retry(995, 280, 30, rl, G2.o({ w: 6, parent: G2.g })); N.retry(1399, 280, 30, rl + 0.3, G2.o({ parent: G2.g })); N.retry(1399, 196, 30, A('layers') - 0.1, G2.o({ parent: G2.g }));
+G2.text('retry layers', 1450, 150, A('layers'), { size: 40, color: mu });
+const mt = A('missing') - 0.3;
+M.stopwatch(1399, 610, 1.0, mt, G2.o({ w: 6 }));
+G2.text('?', 1530, 560, A('timeouts') - 0.1, { align: 'center', size: 60 });
+S9.magnifier(1399, 610, 88, A('hide.') - 0.3, G2.o({ w: 7 }));
+G2.text('missing timeouts', 1110, 700, A('timeouts'), { align: 'center', size: 40, color: mu });
+// 3. monitoring plan; 4. what went wrong
+const G3 = F.group(A('And', 35) - 0.4, 0, 0.4), m3 = A('monitoring') - 0.3;
+M.prow(PG, 2, A('monitoring'));
+S9.chart(690, 260, 440, 260, [[0, 0.3], [0.2, 0.35], [0.4, 0.3], [0.55, 0.5], [0.7, 0.42], [0.85, 0.8], [1, 0.7]], m3, G3.o({ w: 6 }));
+S9.bell(1190, 290, 1.2, m3 + 0.5, G3.o({ w: 6, ring: true }));
+G3.text('monitoring plan', 920, 560, A('plan.') - 0.2, { align: 'center', size: 44 });
+const g4 = A('Anything') - 0.3;
+M.prow(PG, 3, A('Anything'));
+S9.bolt(1440, 370, 1.6, g4, G3.o({ w: 8 }));
+S9.calendar(1580, 300, 210, 170, A('gone') - 0.4, G3.o({ w: 6 }));
+DRAW.cross(1685, 420, 24, A('wrong.') - 0.2, G3.o({ w: 7 }));
+G3.text('what went wrong', 1600, 560, A('wrong.') - 0.1, { align: 'center', size: 44 });
+// 5. the checklist as the format
+const c5 = A('checklist') - 0.4;
+M.prow(PG, 4, A('checklist'));
+WB.rect(670, 180, 540, 670, c5, 0.5, { w: 7 });
+WB.rect(880, 154, 120, 52, c5 + 0.3, 0.25, { w: 6 });
+WB.text('checklist', 940, 220, c5 + 0.3, { align: 'center', size: 48 });
+const RW = [0, 1, 2, 3, 4].map((k) => 340 + k * 100);
+RW.forEach((y, k) => { WB.rect(710, y - 22, 44, 44, c5 + 0.5 + k * 0.08, 0.2, { w: 5, amp: 0.6 });
+  WB.line(780, y, 780 + (k % 2 ? 300 : 360), y, A('format.') - 0.2 + k * 0.08, 0.25, { w: 4, color: mu, amp: 0.8 }); });
+WB.text('one row per call', 940, 790, A('row') - 0.1, { align: 'center', size: 40, color: mu });
+// the walk-through
+const wk = A('walk-through.') - 0.3;
+WB.arrow(1220, 500, 1310, 500, wk, 0.25, { w: 6, head: 18 });
+WB.text('walk-through', 1580, 160, wk + 0.1, { align: 'center', size: 48 });
+S9.bolt(1400, 320, 1.0, A('fails,') - 0.3, { w: 7 });
+WB.text('fails', 1480, 290, A('fails,'), { size: 42 });
+WB.arrow(1400, 390, 1400, 440, A('person') - 0.5, 0.2, { w: 5, head: 14 });
+DRAW.person(1400, 630, A('person') - 0.3, { s: 0.85, w: 6 });
+WB.text('the person sees', 1470, 500, A('sees') - 0.1, { size: 42 });
+WB.arrow(1400, 650, 1400, 700, A('recover') - 0.5, 0.2, { w: 5, head: 14 });
+N.retry(1400, 760, 34, A('recover') - 0.3, { w: 6 });
+WB.text('we recover', 1470, 730, A('recover'), { size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(100, 120, 380, 720, 1.4, { hold: 0.5, opacity: 0.18, parent: MK });
+MARK.hl(1200, 180, 640, 460, A('requirements.') + 1.6, { hold: 0.4, opacity: 0.2, parent: MK });
+MARK.hl(940, 150, 520, 180, A('layers') + 0.5, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(1060, 500, 520, 300, A('hide.') + 0.4, { hold: 0.4, opacity: 0.25, parent: MK });
+MARK.hl(680, 300, 520, 90, A('call,', 42) - 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1330, 240, 500, 600, A('this.', 55) - 0.3, { hold: 0.6, opacity: 0.18, parent: MK });
+// pacing tints (short marks where only thin strokes move)
+MARK.hl(680, 190, 520, 650, 18.6, { hold: 0.4, opacity: 0.19, parent: MK });
+MARK.hl(1320, 200, 500, 320, 22.6, { hold: 0.4, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

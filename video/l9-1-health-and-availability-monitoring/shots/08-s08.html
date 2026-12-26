@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: the nasty loop. The alive check (a heart in each copy of the question service) calls the model
+// provider. The provider goes down, every heart is crossed, every copy restarts again and again; the problem
+// was the provider's.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu;
+const BOX = [[160, 200], [160, 360], [160, 520], [160, 680]], BW = 340, BH = 120;
+const ev = A('every'), cp = A('copy');
+const t0s = [0.3, cp - 0.2, cp + 0.1, cp + 0.4];
+BOX.forEach(([x, y], k) => { WB.rect(x, y, BW, BH, t0s[k], 0.45, { w: 7 });
+  SC.heart(x + 62, y + BH / 2, 0.62, t0s[k] + 0.3, { w: 6 });
+  WB.text('copy', x + 180, y + BH / 2 - 28, t0s[k] + 0.3, { align: 'center', size: 44 }); });
+WB.text('question service', 330, 100, A('up,') - 0.2, { align: 'center', size: 50 });
+// mix them up: the nasty loop
+const lp = A('loop.'), mx = A('Mix');
+const LOOP = SC.restart(960, 170, 70, lp - 0.4, { w: 8, color: 'var(--accent)', head: 24 });
+// the alive check calls the model provider
+const ca = A('calls'), md = A('model');
+const CX = 1540, CY = 470;
+SC.dashArrow(BOX[0][0] + BW + 10, BOX[0][1] + BH / 2, CX - 150, CY - 20, ca - 0.1, 0.6, { w: 5 });
+DRAW.cloud(CX, CY, md - 0.3, { r: 2.6, w: 7 });
+WB.text('model provider', CX, CY + 96, md + 0.1, { align: 'center', size: 46 });
+// a provider outage
+const ou = A('outage');
+WB.poly([[CX + 10, CY - 120], [CX - 30, CY - 20], [CX + 20, CY - 20], [CX - 20, CY + 70]], ou - 0.2, 0.4, { w: 8, amp: 0.6 });
+SC.cross(CX + 120, CY - 110, 32, ou + 0.2, { w: 8 });
+// every copy calls it too, and looks dead
+[1, 2, 3].forEach((k) => { const [x, y] = BOX[k]; SC.dashArrow(x + BW + 10, y + BH / 2, CX - 150, CY + (k - 1) * 14, t0s[k] + 0.4, 0.5, { w: 5, color: mu }); });
+const de = A('dead.');
+BOX.forEach(([x, y], k) => SC.cross(x + 62, y + BH / 2, 30, de - 0.4 + k * 0.12, { w: 7 }));
+// restarted, again and again
+const rs = A('restarted,'), ag = A('again', 0);
+const RS = BOX.map(([x, y], k) => SC.restart(x + BW - 48, y + BH / 2, 26, rs - 0.3 + k * 0.1, { w: 5, head: 12 }));
+// not theirs: the problem sits with the provider
+const pr = A('problem'), th = A('theirs.');
+WB.circle(CX, CY + 30, 260, pr - 0.1, 0.7, { ry: 200, w: 6, amp: 4 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(60, 131, 624, 278, A('get', 0) - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(150, 190, 360, 620, A("isn't") - 0.1, { hold: 0.5, opacity: 0.18, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const spin = 360 * prog(t, rs + 0.2, 0.8, 'inOutCubic') + 360 * prog(t, ag, 0.8, 'inOutCubic') + 360 * prog(t, A('again,', 35) - 0.1, 0.8, 'inOutCubic');
+  RS.forEach((g, k) => { const [x, y] = BOX[k]; g.setAttribute('transform', `rotate(${spin.toFixed(1)} ${x + BW - 48} ${y + BH / 2})`); });
+  const ls = 360 * prog(t, lp + 0.2, 1.2, 'inOutCubic') + 720 * prog(t, rs, 2.8, 'inOutSine');
+  LOOP.setAttribute('transform', `rotate(${ls.toFixed(1)} 960 170)`);
+}});
+</script></body></html>

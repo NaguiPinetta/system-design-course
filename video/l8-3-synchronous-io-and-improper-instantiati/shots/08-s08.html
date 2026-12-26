@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: Little's law at work. One copy with eight workers, each call waits five seconds for the model:
+// 8 ÷ 5 seconds = at most 1.6 answers a second, with the processor gauge low. Then six questions a second need
+// four copies, every worker busy waiting, every gauge low.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(108);
+const T = NARR.words('s08').duration, mu = SC.mu;
+const F = SC.fader();
+DRAW.title('why it hurts', 0.15);
+WB.text("Little's law", 960, 150, A("Little's") - 0.2, { align: 'center', size: 48, color: mu });
+const ph2 = A('To') - 0.4;
+const P1 = F.group(ph2, 0, 0.6);
+// one copy, eight workers
+const cp = A('copy');
+DRAW.box(100, 240, 520, 380, null, cp - 0.4, P1.o({ w: 7 }));
+P1.text('one copy', 360, 180, cp - 0.1, { align: 'center', size: 46 });
+const ei = A('eight');
+const WK = []; for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) WK.push([180 + c * 120, 420 + r * 170]);
+WK.forEach(([x, y], k) => SC.worker(x, y, ei - 0.3 + k * 0.07, { s: 0.6, parent: P1.g }));
+P1.text('8 workers', 360, 630, A('workers,') - 0.1, { align: 'center', size: 46 });
+// each call waits five seconds for the model
+const ca = A('call');
+WB.arrow(640, 400, 1420, 400, ca - 0.2, 0.6, P1.o({ w: 6, head: 22 }));
+const sand = SC.hourglass(1030, 320, 46, A('waits') - 0.2, { w: 6, parent: P1.g });
+P1.text('5 seconds', 1030, 420, A('five') - 0.1, { align: 'center', size: 46 });
+const md = A('model.');
+DRAW.cloud(1580, 400, md - 0.6, P1.o({ r: 2.2, w: 7 }));
+P1.text('model', 1580, 480, md - 0.1, { align: 'center', size: 46 });
+// at most 1.6 answers a second; processors nearly idle
+const fi = A('finish');
+WB.text('8 ÷ 5 seconds', 520, 740, fi - 0.1, { align: 'center', size: 58 });
+WB.text('= at most 1.6 answers a second', 1240, 740, A('one') - 0.3, { align: 'center', size: 58, cls: 'accent' });
+const pr = A('processors');
+DRAW.gauge(1030, 610, 80, pr - 0.5, { w: 6, parent: P1.g });
+P1.text('processors', 1230, 560, pr - 0.1, { align: 'center', size: 42 });
+// six questions a second need four copies, all waiting
+const sx = A('six', 40);
+WB.text('6 questions a second', 330, 230, sx - 0.2, { align: 'center', size: 50 });
+const QT = [0, 1, 2, 3, 4, 5].map(() => SC.token(WB.group(), 1.4));
+WB.arrow(540, 390, 640, 390, sx + 0.3, 0.3, { w: 6, head: 20 });
+const fo = A('four');
+WB.text('4 copies', 1195, 196, fo - 0.1, { align: 'center', size: 52, cls: 'accent' });
+const CX = [790, 1060, 1330, 1600], fl = A('flat'), an = A('almost');
+const sands = [];
+CX.forEach((x, k) => { const t0 = fo - 0.2 + k * 0.2;
+  DRAW.box(x - 120, 280, 240, 220, null, t0, { w: 6 });
+  [0, 1, 2, 3].forEach((c) => SC.worker(x - 78 + c * 52, 400, t0 + 0.3 + c * 0.05, { s: 0.38, w: 4 }));
+  WB.fill(x - 116, 284, 232, 212, fl - 0.2 + k * 0.1, 0.5, 'var(--tint)', { opacity: 0.3 });
+  sands.push(SC.hourglass(x, 450, 26, fl + 0.2 + k * 0.1, { w: 4 }));
+  DRAW.gauge(x, 600, 60, an - 0.4 + k * 0.15, { w: 5 }); });
+// motion marks
+MARK.T = T; const MK = WB.group();
+MARK.hl(120, 260, 480, 340, A('workers,') + 0.4, { hold: 0.7, parent: MK });
+MARK.hl(900, 230, 260, 160, A('seconds') + 0.4, { hold: 0.8, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  sand(t, prog(t, A('waits'), 5, 'linear') % 1);
+  sands.forEach((s, k) => s(t, prog(t, fl + 0.5, T - fl - 0.6, 'linear')));
+  QT.forEach((g, k) => { const t1 = sx + k * 0.45; SC.fly(g, t, t1, t1 + 0.6, [120, 320 + (k % 3) * 70], [490, 320 + (k % 3) * 70], t1 + 0.9); });
+}});
+</script></body></html>

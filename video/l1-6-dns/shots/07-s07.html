@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s07: every answer carries a time to live (an hourglass); how long to set it is a trade-off (a balance).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f); const N = (p, k) => S.nth('s07', p, k);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = S.mu;
+// the answer
+const ta = A('answer');
+WB.rect(520, 110, 880, 170, ta - 0.4, 0.6, { w: 7 });
+WB.text('answer', 960, 40, ta - 0.2, { align: 'center', size: 44, color: mu });
+WB.text('search', 670, 164, ta, { align: 'center', size: 48 });
+WB.arrow(770, 195, 880, 195, ta + 0.3, 0.3, { w: 5, head: 18 });
+S.chip(900, 195, S.ADDR, ta + 0.4, { size: 48, color: 'var(--accent)' });
+// with a time to live, tied to it like a tag
+const tt = A('time');
+WB.line(1200, 282, 1200, 352, tt - 0.3, 0.25, { w: 4 });
+const tag = S.chip(1040, 400, 'time to live', tt - 0.1, { size: 48, w: 6 });
+WB.fill(1044, 365, tag.w - 8, 72, tt + 0.3, 0.4, 'var(--tint)', { opacity: 0.25 });
+// how many seconds: an hourglass running
+const ts = A('seconds');
+const sand = S.hourglass(1580, 400, 80, ts - 0.4, { w: 6 });
+WB.text('? seconds', 1580, 494, ts, { align: 'center', size: 40, color: mu });
+// it may be remembered: a kept copy
+const tr = A('remembered.');
+S.dashArrow(600, 290, 480, 360, tr - 0.7, 0.3, { w: 4, color: mu, dash: 14, gap: 10 });
+S.note(330, 330, 130, tr - 0.5, { w: 6 });
+WB.fill(334, 334, 110, 110, tr - 0.2, 0.4, 'var(--tint)', { opacity: 0.35 });
+WB.text('kept', 395, 470, tr - 0.1, { align: 'center', size: 40, color: mu });
+// a real trade-off: a balance
+const tb = A('trade-off.');
+WB.poly([[910, 740], [960, 640], [1010, 740]], A('real') - 0.4, 0.4, { w: 7, closed: true });
+const beam = WB.group(), bo = (o = {}) => ({ w: 7, parent: beam, ...o });
+WB.line(620, 636, 1300, 636, A('real') - 0.1, 0.5, bo());
+[640, 1280].forEach((x, i) => { WB.line(x, 636, x, 670, tb - 0.3 + i * 0.1, 0.15, bo({ w: 5 }));
+  WB.path(`M${x - 70} 670 Q${x} 730 ${x + 70} 670 Z`, tb - 0.2 + i * 0.1, 0.35, bo({ w: 5 })); });
+const qa = WB.text('?', 640, 570, tb + 0.2, { align: 'center', size: 64, dur: 0.15 });
+const qb = WB.text('?', 1280, 570, tb + 0.35, { align: 'center', size: 64, dur: 0.15 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  sand(t, prog(t, ts, T - ts, 'linear'));
+  const a = 5 * Math.sin((t - tb) * 2.2) * prog(t, tb, 0.6);
+  beam.setAttribute('transform', `rotate(${a.toFixed(2)} 960 636)`);
+  const dy = Math.sin(a * Math.PI / 180) * 320;
+  qa.style.translate = `0 ${(-dy).toFixed(1)}px`; qb.style.translate = `0 ${dy.toFixed(1)}px`;
+}});
+</script></body></html>

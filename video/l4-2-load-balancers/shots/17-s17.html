@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s17: the document path usually needs no load balancer (crossed). Its workers take jobs from a queue:
+// each free worker grabs the next job, which spreads the work on its own. Queues: module 7.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+const at = STRIP.before(SC.PIPE); at.llm = -3; at.queue = A('queue.') - 0.6;
+const S = SC.pipe(at);
+const keep = ['docLabel', 'sources', 'collect', 'clean', 'chunk', 'embed', 'queue'];
+const dp = A('document') - 0.2;
+const tints = ['collect', 'clean', 'chunk', 'embed'].map((n, k) => S.tint(n, dp + k * 0.15, { opacity: 0.3 }));
+// no load balancer needed
+const ne = A('need');
+SC.lb(200, 430, 290, 130, ne - 0.6, { w: 6 });
+DRAW.cross(345, 495, 90, ne + 0.1, { w: 9, color: 'var(--accent)' });
+// workers
+const wk = A('Workers');
+const WX = [1080, 1230, 1380];
+WX.forEach((x, k) => { WB.seed(1710 + k); SC.person(x, 790, wk - 0.2 + k * 0.2, { s: 0.75 }); });
+WB.text('workers', 1230, 800, wk + 0.4, { align: 'center', size: 42 });
+// each free worker grabs the next job
+const gr = A('grabs') - 0.3, JG = WB.group(), jobs = [];
+for (let t0 = gr, i = 0; t0 < T - 1.2; t0 += 0.75, i++) {
+  const r = document.createElementNS(NS, 'rect'); r.setAttribute('width', 38); r.setAttribute('height', 48); r.setAttribute('rx', 4);
+  r.setAttribute('fill', 'var(--tint)'); r.setAttribute('fill-opacity', 0.45); r.setAttribute('stroke', 'var(--ink)'); r.setAttribute('stroke-width', 4); r.style.opacity = 0; JG.appendChild(r);
+  jobs.push({ r, t0, k: i % 3 }); }
+// spreads the work on its own
+const sp = A('spreads');
+WB.text('spreads on its own', 1060, 470, sp - 0.1, { align: 'center', size: 46 });
+DRAW.tick(1270, 490, A('own.') - 0.1, { w: 8 });
+// queues: module 7
+WB.text('module 7', 720, 812, A('module') - 0.1, { align: 'center', size: 42, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); TR_render(t);
+  SC.focus(S, keep, prog(t, 0.2, 0.6));
+} });
+function TR_render(t) {
+  for (const j of jobs) { const a = (t - j.t0) / 0.6, x0 = 774, y0 = 658, x1 = WX[j.k] + 40, y1 = 690;
+    const f = Math.max(0, Math.min(1, a)), e = f * f * (3 - 2 * f);
+    j.r.setAttribute('x', (x0 + (x1 - x0) * e).toFixed(1)); j.r.setAttribute('y', (y0 + (y1 - y0) * e - Math.sin(Math.PI * f) * 60).toFixed(1));
+    j.r.style.opacity = a < 0 ? 0 : a < 1 ? 1 : Math.max(0, 1 - (a - 1) * 0.8); }
+}
+</script></body></html>

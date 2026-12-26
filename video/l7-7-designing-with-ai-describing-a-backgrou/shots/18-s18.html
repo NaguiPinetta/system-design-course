@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: the trick. The assistant plays one document through three bad days, one column each: a crash after
+// embedding (vector + bolt), the same message twice a second apart (twin envelopes, a small clock), a document
+// that crashes the cleaner every time (cleaner box, bolt, loop). Then two rows to fill for each day: what's in
+// the index, what's in the processed record ("?" cells). The "?" cells are where tidy designs show their gaps.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu;
+// a trick: the assistant and one document
+WB.text('a trick', 300, 70, A('trick.') - 0.4, { align: 'center', size: 56 });
+WB.line(200, 150, 400, 150, A('trick.'), 0.3, { w: 5, color: mu });
+SC.bot(200, 290, 1.0, A('Ask', 0) - 0.2, { w: 6 });
+DRAW.doc(330, 210, 110, 140, A('document', 0) - 0.3, { w: 6 });
+WB.text('one document', 330, 370, A('document', 0) - 0.1, { align: 'center', size: 40, color: mu });
+// three bad days: three calendar pages
+const CX = [820, 1220, 1620], CW = 380;
+const cal = (cx, t0) => { WB.rect(cx - 70, 60, 140, 100, t0, 0.35, { w: 5 }); WB.line(cx - 70, 90, cx + 70, 90, t0 + 0.25, 0.15, { w: 4 });
+  [-30, 30].forEach((d, k) => WB.line(cx + d, 46, cx + d, 72, t0 + 0.3 + k * 0.05, 0.1, { w: 5 }));
+  SC.bolt(cx, 128, 0.4, t0 + 0.4, { w: 4, color: mu }); };
+const bd = A('three') - 0.2;
+CX.forEach((x, k) => cal(x, bd + k * 0.3));
+WB.text('three bad days', 1220, 180, A('bad') - 0.1, { align: 'center', size: 46 });
+// column dividers
+[620, 1020, 1420, 1820].forEach((x, k) => WB.line(x, 250, x, 860, A('days.') + k * 0.1, 0.4, { w: 4, color: mu }));
+// day: crash after embedding
+const ce = A('crashes', 0) - 0.3;
+SC.vec(770, 330, 100, ce, { w: 5 });
+SC.bolt(870, 330, 0.9, A('embedding.') - 0.3, { w: 6, color: 'var(--accent)' });
+WB.text('crash after embed', 820, 400, A('embedding.') - 0.1, { align: 'center', size: 38 });
+// day: the same message twice, a second apart
+const sm = A('same') - 0.3;
+SC.env(1120, 300, 80, 56, sm, { w: 5 });
+SC.env(1240, 300, 80, 56, A('twice,') - 0.3, { w: 5 });
+SC.dashArrow(1205, 328, 1235, 328, A('second') - 0.2, 0.2, { w: 4, head: 10 });
+WB.text('twice, a second apart', 1220, 400, A('second') - 0.1, { align: 'center', size: 38 });
+// day: the document crashes the cleaner every time
+const cc = A('cleaner') - 0.4;
+WB.rect(1530, 290, 130, 80, cc, 0.35, { w: 5 });
+WB.text('cleaner', 1595, 300, cc + 0.2, { align: 'center', size: 36 });
+SC.bolt(1700, 320, 0.8, cc + 0.4, { w: 6 });
+WB.path('M1740 300 C1790 270 1800 360 1750 360', A('every') - 0.1, 0.35, { w: 5 });
+WB.poly([[1762, 348], [1748, 362], [1766, 374]], A('every') + 0.25, 0.1, { w: 5, amp: 0.3 });
+WB.text('crashes every time', 1620, 400, A('time.') - 0.3, { align: 'center', size: 38 });
+// at the end of each day: index, processed record
+WB.line(80, 460, 1820, 460, A('end') - 0.3, 0.6, { w: 4, color: mu });
+const ix = A('index,') - 0.4, pr = A('processed') - 0.4;
+DRAW.db(140, 500, 90, 60, ix, { w: 5 });
+WB.text('index', 380, 520, ix + 0.2, { align: 'center', size: 46 });
+DRAW.doc(100, 690, 80, 104, pr, { w: 5, lines: 0 });
+[0, 1].forEach((k) => DRAW.tick(116, 726 + k * 30, pr + 0.4 + k * 0.1, { w: 4 }));
+WB.text('processed', 380, 700, pr + 0.2, { align: 'center', size: 46 });
+WB.text('record', 380, 755, pr + 0.4, { align: 'center', size: 46 });
+WB.line(80, 660, 1820, 660, pr - 0.3, 0.5, { w: 4, color: mu });
+const CELL = [];
+CX.forEach((x, k) => { [[ix, 515], [pr, 700]].forEach(([t0, y], r) => {
+  CELL.push(WB.text('?', x, y, t0 + 0.3 + k * 0.2, { align: 'center', size: 80, dur: 0.12 })); }); });
+// each day, step by step: a tint walks the columns
+const ed = A('each') - 0.2;
+// tidy designs show their gaps: the "?" cells tint one by one
+const gp = A('gaps') - 0.4, glows = [];
+CX.forEach((x, k) => [500, 690].forEach((y, r) => glows.push([SC.glow(x - 150, y, 300, 130, null, 10), gp + (k * 2 + r) * 0.25])));
+const st = A('stored.') - 0.6;
+WB.circle(1220, 665, 630, st, 0.9, { ry: 200, w: 7, amp: 5, color: 'var(--accent)' });
+MARK.T = T; const H_ = MARK.hl;
+CX.forEach((x, k) => H_(x - 190, 250, 380, 600, ed + k * 0.8, { hold: 0.3, opacity: 0.2 }));
+H_(1430, 250, 380, 190, A('document', 20) - 0.1, { hold: 0.6, opacity: 0.3 });
+H_(80, 190, 420, 230, A('Then') - 0.1, { hold: 0.8, opacity: 0.3 });
+H_(640, 480, 1160, 370, A('Tidy') - 0.1, { hold: 0.7, opacity: 0.12 });
+H_(640, 480, 1160, 370, A('stored.') + 0.4, { hold: 0.8, opacity: 0.12 });
+H_(630, 260, 380, 300, A('crashes', 0) - 0.1, { hold: 0.5, opacity: 0.3 });
+H_(630, 260, 380, 300, A('embedding.') + 0.1, { hold: 0.5, opacity: 0.3 });
+H_(1030, 260, 380, 300, A('same') + 0.1, { hold: 0.6, opacity: 0.3 });
+H_(1030, 260, 380, 300, A('second') + 0.0, { hold: 0.5, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  glows.forEach(([el, t0]) => (el.style.opacity = 0.35 * prog(t, t0, 0.4)));
+}});
+</script></body></html>

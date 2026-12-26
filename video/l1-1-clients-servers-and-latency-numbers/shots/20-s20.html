@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(120);
+const T = NARR.words('s20').duration, mu = 'var(--muted)';
+const L = S.layer();
+const ord = ['First', 'Second', 'Third', 'Fourth', 'fifth:'];
+const tm = { head: A('walk') - 0.1, sub: A('example') - 0.1, row: [
+  { n: A('First'), a: A('chat'), b: A('retrieval'), time: A('Tens') - 0.1 },
+  { n: A('Second'), a: A('retrieval', 36) - 0.1, b: A('embedding') - 0.1, time: A('Tens', 47) - 0.1 },
+  { n: A('Third'), a: A('retrieval', 54) - 0.1, b: A('index.') - 0.2, time: A('Tens', 58) - 0.1 },
+  { n: A('Fourth'), a: A('retrieval', 63) - 0.1, b: A('language') - 0.1, time: A('One') - 0.1 },
+  { n: A('fifth:'), a: A('answer', 79) - 0.3, b: A('chat', 84) - 0.1, time: A('Tens', 86) - 0.1 } ] };
+S.pathRows(tm, L);
+// embedding: the question turned into numbers (a row of little cells)
+const tn = A('numbers.');
+[0, 1, 2, 3, 4].forEach((k) => WB.rect(904 + k * 30, S.PATH.Y[1] + 80, 22, 22, tn - 0.3 + k * 0.08, 0.15, { w: 4, color: mu }));
+// a stopwatch on the right: each hop moves the hand on (the fourth by far the most)
+const SW = S.stopwatch(1640, 470, 150, A('walk') + 0.3, { w: 7 });
+const steps = [10, 22, 10, 210, 10], stepT = tm.row.map((r) => r.time);
+// a request dot walks each hop while it is talked about
+const dot = S.dot(13);
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(560, 100, 800, 70, A('rough')); H_(1490, 320, 300, 300, A('system.')); H_(170, 218, 280, 70, A('window')); H_(586, 218, 280, 70, A('retrieval'));
+H_(900, 218, 500, 70, A('milliseconds')); H_(450, 218, 140, 70, A('network.')); H_(170, 348, 280, 70, A('asks')); H_(586, 348, 280, 70, A('embedding')); H_(890, 420, 170, 50, A('numbers.'));
+H_(900, 348, 500, 70, A('hundreds')); H_(586, 478, 280, 70, A('searches')); H_(900, 478, 500, 70, A('milliseconds.', 60)); H_(586, 608, 280, 70, A('model'));
+H_(1490, 320, 300, 300, A('seconds.', 75)); H_(900, 738, 500, 70, A('milliseconds', 89));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const ang = steps.reduce((a, d, i) => a + d * prog(t, stepT[i], i === 3 ? 1.8 : 0.5, 'inOutCubic'), 0);
+  SW.setAttribute('transform', `rotate(${ang.toFixed(1)} 1640 470)`);
+  const k = tm.row.map((r) => r.b).filter((b) => t >= b + 0.1).length - 1;
+  if (k >= 0) { const r0 = tm.row[k].b + 0.1, u = ((t - r0) % 1.4) / 1.0, y = S.PATH.Y[k] + 35;
+    dot.set(460 + 110 * Math.min(1, u), y, u <= 1); } else dot.set(0, 0, false);
+}});
+</script></body></html>

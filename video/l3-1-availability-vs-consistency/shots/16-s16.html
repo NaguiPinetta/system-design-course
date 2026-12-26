@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s16: the module question: how fresh must search results be after a document changes?
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = S.mu;
+// the question card
+WB.rect(300, 90, 1320, 340, 0.3, 0.8, { w: 7 });
+const gC = S.glow(304, 94, 1312, 332);
+WB.text('module question', 960, 110, A('module') - 0.2, { align: 'center', size: 44, color: mu });
+WB.text('How fresh must search results be', 960, 200, A('How') - 0.1, { align: 'center', size: 68, cps: 22 });
+WB.text('after a document changes?', 960, 300, A('after') - 0.1, { align: 'center', size: 68, cps: 22 });
+// search results on the right
+const fr = A('fresh');
+WB.rect(1260, 520, 400, 300, fr - 0.1, 0.5, { w: 6 });
+WB.circle(1320, 580, 26, fr + 0.2, 0.3, { w: 6 }); WB.line(1340, 600, 1362, 622, fr + 0.4, 0.15, { w: 7 });
+[0, 1, 2].forEach((k) => WB.line(1300, 670 + k * 50, 1600 - (k === 2 ? 100 : 0), 670 + k * 50, A('search') + k * 0.15, 0.25, { w: 5, color: mu }));
+// a document on the left changes
+const dc = A('document');
+const pg = WB.group(); const gD = S.glow(334, 534, 132, 192, pg, 4);
+DRAW.doc(330, 530, 140, 200, dc - 0.3, { w: 6, parent: pg });
+WB.line(355, 690, 430, 690, A('changes?') - 0.2, 0.3, { w: 7, color: 'var(--accent)' });
+// how long until the results show it?
+WB.arrow(500, 640, 820, 640, A('changes?') + 0.1, 0.4, { w: 6, head: 20 });
+const ck = S.clock(960, 640, 70, A('changes?') + 0.3, { w: 7 });
+WB.arrow(1100, 640, 1240, 640, A('changes?') + 0.7, 0.35, { w: 6, head: 20 });
+WB.text('?', 960, 470, A('changes?') + 1.2, { align: 'center', size: 80, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  gC.style.opacity = 0.18 * prog(t, A('question.') - 0.2, 0.6);
+  gD.style.opacity = 0.45 * prog(t, A('changes?'), 0.4);
+  ck.turn(t, keys(t, [[A('changes?') + 0.5, 0], [T, 540, 'linear']]));
+}});
+</script></body></html>

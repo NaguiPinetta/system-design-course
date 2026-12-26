@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: try it in a terminal. nslookup, dig, several addresses, the time to live counting down (from a cache).
+// Numbers are never shown: '#' stands for the time to live and the address digits.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f); const N = (p, k) => S.nth('s15', p, k);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = S.mu, F = S.fader();
+const Y = (i) => 160 + i * 70, X0 = 150, SZ = 40;
+const line = (str, i, t0, o = {}) => WB.text(str, X0, Y(i), t0, { size: SZ, cps: o.cps || 20, color: o.color, align: 'left' });
+// an answer line in columns, so the time to live sits at a known x: name | # | IN | A | address
+const COL = { ttl: 540, cls: 610, typ: 690, adr: 750 };
+function answer(name, i, t0, g) { const k = (el) => (g ? g.k(el) : el);
+  k(WB.text(name, X0, Y(i), t0, { size: SZ, cps: 30, align: 'left', color: mu }));
+  k(WB.text('#', COL.ttl, Y(i), t0 + 0.35, { size: SZ, align: 'left', dur: 0.1 }));
+  k(WB.text('IN', COL.cls, Y(i), t0 + 0.45, { size: SZ, align: 'left', color: mu, dur: 0.15 }));
+  k(WB.text('A', COL.typ, Y(i), t0 + 0.55, { size: SZ, align: 'left', dur: 0.1 }));
+  k(WB.text(S.ADDR, COL.adr, Y(i), t0 + 0.65, { size: SZ, cps: 30, align: 'left' })); }
+// the terminal
+const tw = A('terminal.');
+S.terminal(100, 70, 1200, 800, Math.min(tw - 0.6, 0.4));
+// nslookup
+const tn = A('nslookup');
+line('$ nslookup example.com', 0, tn - 0.3);
+line('Address:', 1, A('works') - 0.2, { color: mu });
+WB.text(S.ADDR, 340, Y(1), A('works'), { size: SZ, cps: 30, align: 'left' });
+// works on a Mac and on Windows
+const tm = A('Mac', N('Mac', 1));
+const lap = (x, label, t0) => { DRAW.laptop(x, 120, 170, 105, t0, { w: 5 }); WB.text(label, x + 85, 262, t0 + 0.3, { align: 'center', size: 40 }); };
+lap(1400, 'Mac', tm - 0.3); lap(1640, 'Windows', A('Windows.') - 0.3);
+const md = A('Mac', N('Mac', 2));
+WB.fill(1404, 124, 162, 97, md - 0.2, 0.5, 'var(--tint)', { opacity: 0.35 });
+// dig shows a bit more
+const td = A('dig', N('dig', 1));
+line('$ dig example.com', 2, td - 0.2);
+answer('example.com.', 3, A('more.', N('more', 1)) - 0.3);
+// find the address that comes back
+const tf = A('Find');
+WB.fill(336, Y(1) + 2, 266, 52, tf - 0.1, 0.5, 'var(--tint)', { opacity: 0.35 });
+WB.fill(COL.adr - 4, Y(3) + 2, 266, 52, A('back.') - 0.3, 0.5, 'var(--tint)', { opacity: 0.35 });
+// a large site may return more than one address
+const BIG = F.group(A('number') - 0.7, 0, 0.5);
+const tl = A('large');
+BIG.k(line('$ dig big.example', 4, A('look') + 0.2));
+const tr = A('returns');
+[5, 6, 7].forEach((i, k) => answer('big.example.', i, tr - 0.3 + k * 0.45, BIG));
+WB.path(`M1040 ${Y(5) + 4} Q1070 ${Y(5) + 4} 1070 ${Y(5) + 40} L1070 ${Y(7) + 20} Q1070 ${Y(7) + 52} 1040 ${Y(7) + 52}`, A('than') - 0.3, 0.5, BIG.o({ w: 5 }));
+BIG.k(WB.text('several', 1100, Y(5) + 34, A('one', N('one', 1)) - 0.1, { size: 40, align: 'left', color: mu }));
+BIG.k(WB.text('addresses', 1100, Y(6) + 34, A('one', N('one', 1)) + 0.3, { size: 40, align: 'left', color: mu }));
+// the number before the record type: the remaining time to live, in seconds
+const tnum = A('number');
+WB.circle(COL.ttl + 12, Y(3) + 28, 36, tnum - 0.1, 0.5, { w: 6, color: 'var(--accent)' });
+WB.line(COL.typ - 4, Y(3) + 58, COL.typ + 30, Y(3) + 58, A('type.', N('type', 2)) - 0.3, 0.3, { w: 5, color: mu });
+const tt = A('remaining');
+WB.arrow(COL.ttl + 12, Y(4) + 30, COL.ttl + 12, Y(3) + 70, tt - 0.3, 0.3, { w: 5, head: 16 });
+WB.text('time to live, in seconds', COL.ttl - 120, Y(4) + 36, tt, { size: 40, align: 'left' });
+// run it again a minute later: it counts down
+const ta = A('again');
+line('$ dig example.com', 6, A('Run') - 0.1);
+WB.text('a minute later', 640, Y(6), A('minute') - 0.1, { size: 40, align: 'left', color: mu });
+answer('example.com.', 7, A('later,') + 0.1);
+const tc = A('count');
+WB.circle(COL.ttl + 12, Y(7) + 28, 36, tc - 0.3, 0.5, { w: 6, color: 'var(--accent)' });
+WB.text('lower', 1100, Y(7), tc + 0.1, { size: 40, align: 'left' });
+WB.arrow(1080, Y(7) - 10, 1080, Y(7) + 50, tc, 0.25, { w: 5, head: 16 });
+// so the answer comes from a cache
+const tca = A('cache.');
+S.note(1420, 600, 110, A('tells') - 0.2, { w: 6 });
+WB.fill(1424, 604, 92, 92, tca - 0.5, 0.4, 'var(--tint)', { opacity: 0.35 });
+WB.text('from a cache', 1560, 626, A('coming') - 0.2, { size: 44, align: 'left' });
+S.dashArrow(1410, 650, 1240, 668, tca + 0.2, 0.5, { w: 4, color: mu, dash: 14, gap: 10 });
+// pauses: the big-site line, the whole answer row, then the time-to-live digits light up in turn
+const gBig = S.glow(140, Y(4) + 2, 420, 52, BIG.g), gRow = S.glow(140, Y(3) + 2, 880, 52), gT = S.glow(COL.ttl - 8, Y(3) + 2, 44, 52);
+const cur = S.glow(X0, Y(0) + 6, 22, 44, null, 2);
+const pulse = (t, a, b) => 0.35 * (prog(t, a, 0.4) - prog(t, b, 0.5));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(100, 70, 1200, 60, A('work'));   // the terminal
+H_(150, 160, 560, 60, A('example'));   // the nslookup example.com line
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  gBig.style.opacity = pulse(t, A('every') - 0.2, A('whether'));
+  cur.style.opacity = t > A('watch', N('watch', 1)) && t < tn - 0.35 && Math.floor(t * 2) % 2 === 0 ? 0.5 : 0;
+  gRow.style.opacity = pulse(t, A('answer', N('answer', 1)) - 0.2, A('type.', N('type', 2)));
+  gT.style.opacity = pulse(t, A('seconds.') - 0.3, A('Run') + 0.3);
+}});
+</script></body></html>

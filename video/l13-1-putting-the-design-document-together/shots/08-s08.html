@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08 (cut): section two, requirements, collects a lot: the first draft (module 0), latency numbers as
+// percentiles (module 2), freshness and availability targets (module 3). Then each requirement gets a short label
+// (R4), and later rows of the document point back to it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(600);
+const T = NARR.words('s08').duration, mu = SC.mu, ac = SC.ac;
+L.page(0.02, { d: 0.3 });
+WB.seed(808);
+L.num(1, A('two,') - 0.2, { cls: 'accent' }); L.rowTint(1, A('Section') - 0.1);
+const F = SC.fader(); const out = A('Give') - 0.4;
+const G = F.group(out);
+const into = (x, y, t0) => WB.arrow(x, y, L.PG.x - 16, L.rowC(1) + 4, t0, 0.45, G.o({ w: 5, head: 18 }));
+G.text('collects a lot', 560, 70, A('collects') - 0.1, { align: 'center', size: 50 });
+WB.line(400, 136, 720, 136, A('lot.') - 0.1, 0.3, G.o({ w: 4, color: mu }));
+// 1 first draft, module 0
+const d1 = A('first') - 0.3;
+DRAW.doc(120, 200, 150, 190, d1, G.o({ w: 6, lines: 3 }));
+G.text('first draft', 400, 230, A('draft') - 0.2, { size: 44 });
+G.text('module 0', 400, 290, A('zero.') - 0.3, { size: 40, color: mu });
+into(640, 290, A('zero.') + 0.1);
+// 2 latency as percentiles: a skewed histogram with a line near the tail
+const d2 = A('latency') - 0.3, HX = 120, HB = 610;
+const hs = [40, 90, 120, 100, 70, 46, 30, 20, 12];
+hs.forEach((h, k) => WB.rect(HX + k * 20, HB - h, 16, h, d2 + k * 0.06, 0.12, G.o({ w: 3 })));
+WB.line(HX - 10, HB, HX + 190, HB, d2, 0.3, G.o({ w: 5 }));
+WB.line(HX + 152, HB - 140, HX + 152, HB + 6, A('percentiles.') - 0.3, 0.3, G.o({ w: 5, color: ac }));
+G.text('latency', 400, 450, A('latency'), { size: 44 });
+G.text('percentiles · module 2', 400, 510, A('two,', 15) - 0.2, { size: 40, color: mu });
+into(840, 520, A('percentiles.') + 0.2);
+// 3 freshness (clock) and availability (heartbeat), module 3
+const d3 = A('freshness') - 0.3;
+DRAW.clock(165, 750, 50, d3, G.o({ w: 5 }));
+WB.path(WB.roughD([[230, 760], [262, 760], [276, 720], [292, 800], [306, 750], [338, 750]], 0.6), A('availability') - 0.2, 0.4, G.o({ w: 5 }));
+G.text('freshness, availability', 400, 690, A('freshness'), { size: 44 });
+G.text('module 3', 400, 750, A('three.') - 0.3, { size: 40, color: mu });
+into(860, 730, A('three.') + 0.2);
+// short labels: a requirements list, each with a tag; R4 marked
+const lt = A('Give') - 0.1, RY = [230, 370, 510, 650];
+WB.text('requirements', 520, 100, lt, { align: 'center', size: 50 });
+RY.forEach((y, k) => { L.tag(160, y, 150, k === 3 ? 'R4' : null, A('short') - 0.2 + k * 0.15, { w: 5, cls: k === 3 ? 'accent' : '' });
+  L.scribble(350, y, 420 - (k % 2) * 90, A('requirement') + k * 0.15, { w: 4 }); });
+// the rest of the document points back to it: arrows from rows design and decisions
+const pb = A('point') - 0.4;
+SC.arc(L.PG.x - 10, L.rowC(4), 330, RY[3] - 40, 120, pb, 0.6, { w: 4, color: mu });
+SC.arc(L.PG.x - 10, L.rowC(6), 330, RY[3] + 36, 60, pb + 0.35, 0.6, { w: 4, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(L.PG.x + 10, L.rowC(1) - 100, L.PG.w - 20, 200, A('requirements,') + 0.05, { hold: 0.6, opacity: 0.55, parent: MK });
+MARK.hl(100, 120, 380, 700, A('lot.') + 0.2, { hold: 0.5, opacity: 0.18, parent: MK });
+MARK.hl(140, RY[3] - 46, 680, 92, A('four,') + 0.1, { hold: 0.6, opacity: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

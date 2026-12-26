@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06 (continues s05's board): the catch. One change's event never arrives: the source fails to send it,
+// or sends it while the system is down and never again. The change is silently missed (a gap in the results).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, SC.from('s06', f));
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s06').duration, mu = SC.mu, E = SC.EV, F = SC.fader();
+MARK.T = T; const MK = WB.group();
+// s05's end state, quickly
+const BG = F.group(A('catch?') + 0.2, 0.35, 0.6);
+const OLDT = F.group(0.5, 0, 0.5);
+OLDT.k(DRAW.title('event-driven', 0, { y: 60, size: 64, cps: 400 }));
+const B = SC.evBoard({ bolt: 0, doc: 0, folder: 0, btn: 0, queue: 0, worker: 0, db: 0 }, { parent: BG.g, d: 0.05 }); B.els.forEach((e) => BG.k(e));
+const FR = F.group(0.5, 0, 0.5);
+FR.text('fresh', E.dbx, E.dby - 110, 0, { align: 'center', size: 56, cls: 'accent', dur: 0.05 });
+SC.tick(E.dbx + 80, E.dby - 70, 0, FR.o({ w: 7 }));
+DRAW.title('the catch', A('catch?') - 0.3, { y: 60, size: 64 });
+// the source's path stays dark: the event must arrive
+const PATH = F.group();
+const dp = A('depend');
+DRAW.doc(E.doc[0], E.doc[1], E.doc[2], E.doc[3], dp - 0.4, PATH.o({ w: 6, d: 0.4 }));
+WB.arrow(E.doc[0] + E.doc[2] + 14, E.doc[1] + E.doc[3] / 2 + 20, E.jx - 60, E.jy - 40, dp - 0.1, 0.4, PATH.o({ w: 6, head: 18 }));
+SC.bolt(E.jx, E.jy, 0.8, A('event') - 0.2, PATH.o({ w: 6 }));
+// 1: the source fails to send it
+const fl = A('fails');
+SC.cross(410, 330, 34, fl, { w: 8 });
+// 2: sends it while the system is down
+const dn = A('down');
+SC.cross(E.gx, E.gy, 70, dn - 0.2, { w: 9, color: 'var(--accent)' });
+WB.text('down', E.gx, E.gy - 150, dn, { align: 'center', size: 48 });
+const msg = SC.msg(null, 1.2), sd = A('sends', 15);
+// never again: a dashed retry that never comes
+const nv = A('never');
+SC.dashArrow(330, 190, 980, 190, nv - 0.1, 0.6, { w: 5, color: mu });
+SC.cross(1016, 190, 24, nv + 0.6, { w: 6 });
+WB.text('never again', 650, 206, A('again,') - 0.1, { align: 'center', size: 40, color: mu });
+// missed: a dashed gap at the results
+const ms = A('missed.');
+SC.dashRect(E.dbx - 60, 660, 120, 130, A('silently') - 0.2, 0.7, { w: 5, color: mu });
+WB.text('?', E.dbx, 680, A('silently') + 0.3, { align: 'center', size: 70 });
+WB.text('missed', 1480, 696, ms - 0.1, { align: 'center', size: 50, cls: 'accent' });
+MARK.hl(E.doc[0] - 20, E.doc[1] - 20, 480, 300, dp - 0.1, { hold: 1.2, parent: MK });
+MARK.hl(1380, 640, 420, 170, ms + 0.4, { hold: 0.9, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  B.spin(t < dn - 0.2 ? t * 50 : (dn - 0.2) * 50);
+  // the message gets to the queue but the worker is down: it falls off
+  if (t < sd) msg.style.opacity = 0;
+  else if (t < sd + 1.0) SC.travel(msg, t, sd, sd + 1.0, [E.jx + 40, E.jy], [E.q[0] + E.q[2] + 40, E.gy]);
+  else { const p = prog(t, sd + 1.2, 0.9, 'inCubic'); SC.place(msg, E.q[0] + E.q[2] + 40, E.gy + p * 300, 1 - p); }
+}});
+</script></body></html>

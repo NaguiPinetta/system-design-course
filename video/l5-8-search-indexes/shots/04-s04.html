@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the inverted index. A document flips inside out: "document -> words" becomes "word -> documents".
+// Then the build: a new chunk is split into words, tidied (lower case, one root), and added to each word's list.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu, F = SC.fader();
+DRAW.title('inverted index', 0.15, { size: 72, y: 40 });
+const bd = A('Building');
+// ---- part 1: inside out
+const FL = F.group(A('Instead') - 0.3, 0, 0.4);
+const flipG = WB.group(); FL.g.appendChild(flipG);
+DRAW.doc(860, 300, 200, 260, A('called') - 0.2, { w: 7, parent: flipG });
+SC.refresh(960, 430, 200, A('inside') - 0.3, { w: 5, color: mu, parent: FL.g });
+SC.dashLine(820, 680, 1100, 680, A('because') - 0.2, 0.4, { w: 4, color: mu, parent: FL.g });
+const P1 = F.group(bd - 0.4, 0, 0.5);
+const L = F.group(A('stores') - 0.1, 0.3, 0.5).then(bd - 0.4, 0, 0.5);
+const ins = A('Instead');
+DRAW.doc(170, 300, 150, 200, ins, { w: 6, parent: L.g });
+WB.arrow(350, 400, 470, 400, A('contains') - 0.2, 0.3, L.o({ w: 6, head: 20 }));
+['sign', 'in', 'error'].forEach((w, k) => SC.chip(w, 500, 260 + k * 100, A('these') - 0.2 + k * 0.2, { parent: L.g, G: L, size: 42 }));
+L.text('doc → words', 380, 600, A('words”,') - 0.3, { align: 'center', size: 44, color: mu });
+const st = A('word', 19);
+SC.chip('sign', 1120, 360, st - 0.2, { parent: P1.g, G: P1, size: 42 });
+WB.arrow(1290, 400, 1400, 400, A('appears') - 0.1, 0.3, P1.o({ w: 6, head: 20 }));
+[1430, 1570, 1710].forEach((x, k) => DRAW.doc(x, 320, 110, 150, A('these', 22) - 0.2 + k * 0.2, { w: 5, parent: P1.g }));
+P1.text('word → docs', 1440, 600, A('documents”.', 20) - 0.1, { align: 'center', size: 44 });
+WB.line(1300, 690, 1580, 690, A('documents”.', 20) + 0.4, 0.4, P1.o({ w: 7, color: 'var(--accent)' }));
+// ---- part 2: building it, when a chunk is added
+const IX = SC.invIndex(1110, 190, 740, [{ word: 'failed', n: 2 }, { word: 'in', n: 3 }, { word: 'sign', n: 1 }], bd, { rh: 150, wordW: 210 });
+const ch = A('chunk', 30);
+WB.rect(110, 190, 720, 110, ch - 0.3, 0.5, { w: 6 });
+WB.fill(114, 194, 712, 102, ch, 0.4, 'var(--tint)', { opacity: 0.3 });
+WB.text('Signing in failed', 470, 212, ch + 0.1, { align: 'center', size: 52 });
+// split into words
+const sp = A('Split');
+const X1 = [110, 360, 500];
+['Signing', 'in', 'failed'].forEach((w, k) => { WB.arrow(X1[k] + 70, 310, X1[k] + 70, 384, sp - 0.1 + k * 0.15, 0.2, { w: 4, head: 14, color: mu });
+  SC.chip(w, X1[k], 390, sp + 0.1 + k * 0.2, { size: 44 }); });
+WB.text('split', 900, 400, A('words.', 35) - 0.2, { size: 44, color: mu });
+// tidy them up
+const td = A('Tidy');
+['sign', 'in', 'failed'].forEach((w, k) => { WB.arrow(X1[k] + 70, 474, X1[k] + 70, 548, td - 0.1 + k * 0.15, 0.2, { w: 4, head: 14, color: mu });
+  SC.chip(w, X1[k], 554, td + 0.2 + k * 0.2, { size: 44, fill: k === 0 ? 0.35 : 0 }); });
+WB.text('tidy', 900, 564, A('up,') - 0.1, { size: 44, color: mu });
+WB.circle(176, 434, 32, A('capital') - 0.1, 0.4, { w: 6, color: 'var(--accent)' });
+// sign, signed, signing: one word
+const FM = [['sign', 150, A('“sign”,')], ['signed', 400, A('“signed”')], ['signing', 610, A('“signing”')]];
+FM.forEach(([w, x, t]) => { WB.text(w, x, 770, t - 0.1, { align: 'center', size: 40, color: mu });
+  WB.arrow(x, 762, 190 + (x - 380) * 0.08, 650, A('all') - 0.2 + (x - 150) / 1500, 0.3, { w: 4, head: 14, color: mu }); });
+// then add the chunk to each word's list
+const ad = A('add');
+const hlr = [];
+[2, 1, 0].forEach((row, k) => { const n = [2, 3, 1][row], t0 = ad + 0.3 + k * 0.45;
+  SC.page(IX.endX(row, n), IX.rowY(row) + 6, t0, { dw: 46, dh: 64, w: 4, fresh: 0.4 });
+  hlr.push([SC.glow(1124, IX.rowY(row) - 4, 712, 84, WB.group()), t0]); });
+WB.text('add', 900, 262, ad - 0.1, { size: 44, color: mu });
+WB.arrow(870, 245, 1090, 245, ad - 0.1, 0.4, { w: 6, head: 20 });
+const MK = WB.group(); MARK.T = T;
+// hold fixes (real voice)
+MARK.hl(80, 750, 620, 80, A('“sign”,'), { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(100, 545, 170, 100, A('“signed”') + 0.4, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  const fl = prog(t, A('turns') - 0.1, 1.4, 'inOutCubic'), sx = Math.cos(fl * Math.PI);
+  flipG.setAttribute('transform', `translate(960 430) scale(${sx.toFixed(3)} 1) translate(-960 -430)`);
+  hlr.forEach(([g, t0]) => (g.style.opacity = 0.3 * prog(t, t0, 0.3) * (1 - prog(t, t0 + 1.2, 0.5))));
+}});
+</script></body></html>

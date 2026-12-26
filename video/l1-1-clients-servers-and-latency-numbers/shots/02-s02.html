@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s02. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s02').duration, mu = 'var(--muted)';
+const L = S.csLayers(), K = S.layer();
+// s01's end state, redrawn in the first half second
+S.csBoard({ lap: -2, srv: -2, head: -2, ask: -2, ans: -2, fast: true }, L);
+// the side that asks: the client
+const cl = A('client');
+L.c.text('client', 370, 600, cl - 0.1, { align: 'center', size: 60, cls: 'accent' });
+const sd = A('side');
+WB.fill(206, 366, 328, 188, cl + 0.3, 0.6, 'var(--tint)', { opacity: 0.25, parent: L.c.g });
+// kinds of client
+const path = S.clientKinds({ br: A('browser'), ph: A('phone'), ch: A('chat'), pr: A('programs') - 0.3, an: A('another') }, K);
+const rq = S.dot(14), pq = S.dot(11);
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // the server side and the heading step back
+  const dim = 1 - 0.7 * prog(t, sd, 0.7, 'inOutCubic');
+  L.s.set(dim); L.b.set(dim); L.h.set(1 - 0.6 * prog(t, sd, 0.7, 'inOutCubic'));
+  // the laptop keeps asking; the program keeps asking the other program
+  const u = (t - (A('client') + 0.6)) % 2.4;
+  rq.set(...S.along(S.CS.req, u / 1.1), t > A('client') + 0.6 && u < 1.1);
+  const v = (t - (A('another') + 0.5)) % 1.6;
+  pq.set(...S.along(path, v / 0.8), t > A('another') + 0.5 && v < 0.8);
+}});
+</script></body></html>

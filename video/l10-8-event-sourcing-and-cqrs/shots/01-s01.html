@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s01: the bank statement. A lone balance card, then the statement's lines; the balance is their sum; the
+// balance on the third of March is the sum of the lines above a date line.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// the lone balance card (left)
+const bc = A('balance,') - 0.3;
+WB.rect(120, 330, 400, 200, A('doesn\'t') - 0.2, 0.6, { w: 7 });
+WB.text('balance', 320, 356, bc, { align: 'center', size: 44, color: mu });
+const num = WB.text('1,240', 320, 420, A('one'), { align: 'center', size: 72, dur: 1.6 });
+// the statement (right of it)
+const SX = 680, SW = 640, st = A('bank');
+WB.poly([[SX, 80], [SX + SW, 80], [SX + SW, 860], [SX, 860]], st - 0.3, 0.8, { w: 7, closed: true });
+WB.text('statement', SX + SW / 2, 100, st + 0.3, { align: 'center', size: 56 });
+WB.line(SX + 40, 186, SX + SW - 40, 186, st + 0.9, 0.4, { w: 5, color: mu });
+const RY = [215, 295, 375, 455, 535, 615], rows = [
+  ['account opened', '', A('opened.') - 0.4], ['deposit', '+', A('deposit')], ['payment', '−', A('payment')],
+  ['deposit', '+', A('deposit') + 0.4], ['payment', '−', A('payment') + 0.35], ['deposit', '+', A('payment') + 0.7]];
+const RG = rows.map(([lab, sg, t0], i) => {
+  const G = F.group();
+  WB.line(SX + 50, RY[i] + 32, SX + 110, RY[i] + 32, A('It') - 0.1 + i * 0.15, 0.2, G.o({ w: 4, color: mu }));
+  G.text(lab, SX + 140, RY[i], t0, { size: 44 });
+  if (sg) G.text(sg, SX + SW - 70, RY[i] - 6, t0 + 0.3, { align: 'center', size: 56 });
+  return G;
+});
+// sum: line under the rows, the total, arrow to the card
+const su = A('add');
+WB.line(SX + 40, 705, SX + SW - 40, 705, A('balance', 24) - 0.1, 0.5, { w: 6 });
+WB.text('= balance', SX + SW / 2, 730, A('what') - 0.1, { align: 'center', size: 50 });
+SC.arc(SX - 10, 770, 470, 545, 60, A('lines') - 0.1, 0.6, { w: 6 });
+// someone asks about a past date
+const ak = A('Ask');
+SC.person(1600, 860, ak - 0.2, { s: 0.85 });
+SC.bubble(1440, 560, 260, 110, A('balance', 36) - 0.3, { w: 5, right: true });
+WB.text('then?', 1570, 580, A('was') - 0.1, { align: 'center', size: 50 });
+WB.fill(124, 334, 392, 192, A('to.') - 0.1, 0.5, 'var(--tint)', { opacity: 0.25 });
+// the third of March: a date line across the statement, rows below dim, bracket over the rows above
+const mt = A('third');
+SC.dashLine(SX - 30, 435, SX + SW + 30, 435, mt - 0.3, 0.7, { w: 6, color: 'var(--accent)' });
+WB.text('3 March', SX + SW + 60, 446, mt, { size: 50, cls: 'accent' });
+const dimAt = A('adds');
+RG.slice(3).forEach((G) => G.then(dimAt - 0.3, 0.3, 0.6));
+WB.poly([[SX + SW + 40, 222], [SX + SW + 64, 222], [SX + SW + 64, 425], [SX + SW + 40, 425]], A('and', 43), 0.5, { w: 6, amp: 0.5 });
+WB.text('= balance then', SX + SW + 90, 290, A('lines', 45), { size: 48 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(SX + 20, 205, SW - 40, 228, A('until'), { hold: 0.7, opacity: 0.3, parent: MK });
+MARK.hl(SX + SW + 30, 205, 500, 240, A('date.') + 0.5, { hold: 0.6, opacity: 0.42, parent: MK });
+MARK.hl(100, 310, 440, 240, A('thousand') + 1.1, { hold: 0.6, opacity: 0.45, parent: MK });  // hold fix: the lone balance
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

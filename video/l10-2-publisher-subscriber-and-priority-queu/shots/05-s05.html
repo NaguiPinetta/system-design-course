@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the solution, the pub-sub board used for the rest of the lesson. Publisher -> topic; each subscriber
+// has its own subscription (a small private queue); a copy of every message lands in every subscription. Then the
+// right side dims: the publisher only knows the topic.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(205);
+const T = NARR.words('s05').duration, mu = SC.mu, ac = 'var(--accent)', PS = SC.PS;
+const F = SC.fader();
+WB.text('the solution', 330, 60, 0.3, { align: 'center', size: 56, color: mu });
+// publisher
+const pb = A('publisher,');
+DRAW.box(PS.px, PS.py, PS.pw, PS.ph, null, A('sender,') - 0.2, { w: 7 });
+WB.text('sender', PS.px + PS.pw / 2, PS.py + 22, A('sender,'), { align: 'center', size: 40, color: mu });
+WB.text('publisher', PS.px + PS.pw / 2, PS.py + 68, pb - 0.1, { align: 'center', size: 48 });
+WB.arrow(PS.px + PS.pw + 10, PS.cy, PS.tx - 14, PS.cy, A('sends') - 0.1, 0.35, { w: 5, head: 20 });
+// topic: a named channel
+const ch = A('channel,'), tp = A('topic.');
+SC.topic(ch - 0.5, { label: false });
+WB.text('topic', PS.tx + 100, PS.ty + 40, tp - 0.1, { align: 'center', size: 52, cls: 'accent' });
+// subscribers, each with a subscription
+const R = F.group(A('only') - 0.2, 0.35, 0.6);
+const names = ['indexer', 'audit log', 'freshness tracker'];
+const ea = A('Each');
+PS.rows.forEach((cy, i) => DRAW.box(PS.sx, cy - PS.sh / 2, PS.sw, PS.sh, null, ea - 0.2 + i * 0.3, { w: 6, parent: R.g }));
+PS.rows.forEach((cy, i) => R.text(names[i], PS.sx + PS.sw / 2, cy - 26, ea + 0.1 + i * 0.3, { align: 'center', size: 42 }));
+R.text('subscribers', PS.sx + PS.sw / 2, 70, A('subscriber,') - 0.1, { align: 'center', size: 46, color: mu });
+const su = A('subscription.');
+PS.rows.forEach((cy, i) => SC.tube(cy, su - 0.6 + i * 0.2, { parent: R.g }));
+SC.fan(PS.rows, PS.rows.map((_, i) => su - 0.2 + i * 0.15), { parent: R.g });
+PS.rows.forEach((cy, i) => WB.arrow(PS.qx + PS.qw + 8, cy, PS.sx - 12, cy, su + 0.2 + i * 0.1, 0.25, { w: 5, head: 16, parent: R.g }));
+R.text('subscriptions', PS.qx + PS.qw / 2, 70, su + 0.3, { align: 'center', size: 46, color: mu });
+// its own private queue: each tube tinted in turn, a small padlock on each
+const pq = A('private');
+PS.rows.forEach((cy, i) => { const x = PS.qx + 30, y = cy - 20;
+  WB.rect(x - 22, y, 44, 34, pq - 0.2 + i * 0.25, 0.25, { w: 4, parent: R.g });
+  WB.path(`M${x - 13} ${y} L${x - 13} ${y - 10} A13 13 0 0 1 ${x + 13} ${y - 10} L${x + 13} ${y}`, pq + i * 0.25, 0.2, { w: 4, parent: R.g }); });
+// messages: one goes to the topic, and a copy lands in every subscription
+const TK = WB.group(); R.g.appendChild(TK);
+const TT = WB.group();
+const m1 = A('one') - 0.1, cp1 = A('puts'), m2 = A('every') - 0.3, cp2 = A('every', 44) - 0.2;
+const orig = [SC.small(TT), SC.small(TT)];
+const copies = [0, 1].map(() => PS.rows.map(() => SC.small(TK)));
+const tc = PS.tx + 222;
+DRAW.tick(440, 400, A('topic.', 50) + 0.2, { w: 7 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(PS.qx - 10, PS.rows[0] - 60, PS.qw + 20, PS.rows[2] - PS.rows[0] + 120, A('queue.') - 0.2, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(PS.px - 10, PS.py - 10, PS.tx + PS.tw - PS.px + 20, PS.ph + 20, A('knows') - 0.1, { hold: 0.9, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  [[m1, cp1], [m2, cp2]].forEach(([ma, ca], k) => {
+    const p = prog(t, ma, 0.8, 'inOutCubic'), gone = t > ca + 0.1;
+    SC.track(orig[k], [[ma, PS.px + PS.pw - 20, PS.cy, 0], [ma + 0.15, PS.px + PS.pw, PS.cy, 1], [ma + 0.9, tc, PS.cy, 1]], t);
+    if (t < ma || gone) orig[k].style.opacity = 0;
+    copies[k].forEach((g, i) => { const t0 = ca + i * 0.25, cy = PS.rows[i];
+      SC.track(g, [[t0, tc, PS.cy, 0], [t0 + 0.1, tc, PS.cy, 1], [t0 + 0.9, SC.tslot(k), cy, 1]], t);
+      if (t < t0) g.style.opacity = 0; });
+  });
+}});
+</script></body></html>

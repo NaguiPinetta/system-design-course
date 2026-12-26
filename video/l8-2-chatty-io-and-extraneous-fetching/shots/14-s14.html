@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: what an unneeded byte costs. Top: its journey, read from the store, sent over the network, held in
+// memory, thrown in the bin (a small tinted block travels the chain). Bottom: a slow decline: step time creeping
+// up month by month, while the code card beside it stays the same.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(241);
+const T = NARR.words('s14').duration, mu = SC.mu;
+DRAW.title('every unneeded byte', 0.2, { size: 60, y: 30 });
+// ---- top: the journey
+const rd = A('read,'), sn = A('sent,'), hd = A('held'), th = A('thrown');
+SC.store(240, 200, 180, 120, null, 0.6, {});
+WB.text('read', 240, 380, rd - 0.1, { align: 'center', size: 42 });
+WB.arrow(360, 270, 760, 270, sn - 0.3, 0.4, { w: 6, head: 20 });
+WB.text('sent', 560, 300, sn - 0.1, { align: 'center', size: 42 });
+SC.chip(980, 270, 220, 120, hd - 0.4, { w: 6 });
+WB.text('held in memory', 980, 380, A('memory,') - 0.2, { align: 'center', size: 42 });
+WB.arrow(1120, 270, 1460, 270, th - 0.3, 0.35, { w: 6, head: 20 });
+SC.bin(1600, 360, 140, th - 0.2, {});
+WB.text('thrown away', 1600, 380, A('away.') - 0.1, { align: 'center', size: 42, cls: 'accent' });
+const BYTE = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+Object.entries({ x: -18, y: -18, width: 36, height: 36, rx: 4, fill: 'var(--accent)' }).forEach(([k, v]) => BYTE.setAttribute(k, v));
+const BG = WB.group(); BG.appendChild(BYTE); BG.style.opacity = 0;
+// ---- bottom: the slow decline
+const dc = A('decline.'), sl = A('slower'), mo = A('month'), cd = A('code.');
+SC.dashLine(100, 470, 1820, 470, A('hides') - 0.6, 0.5, { w: 4, color: mu });
+WB.text('a slow decline', 560, 490, A('slow') - 0.1, { align: 'center', size: 46 });
+const OX = 200, OY = 840, XE = 1000, YE = 580;
+WB.arrow(OX, OY, XE, OY, dc - 0.3, 0.4, { w: 5, head: 16 });
+WB.arrow(OX, OY, OX, YE, dc - 0.1, 0.3, { w: 5, head: 16 });
+WB.text('step time', OX + 20, YE - 20, A('step') - 0.1, { size: 38, color: mu });
+WB.text('months', 1022, 816, mo - 0.1, { size: 38, color: mu });
+for (let k = 1; k < 9; k++) WB.line(OX + k * 85, OY - 8, OX + k * 85, OY + 8, mo + k * 0.1, 0.08, { w: 4 });
+const LINE = []; for (let k = 0; k <= 16; k++) LINE.push([OX + 20 + k * 46, OY - 40 - Math.pow(k / 16, 1.6) * 200]);
+WB.poly(LINE, sl - 0.2, A('month,') + 0.3 - sl, { w: 7, amp: 0.8 });
+// the code stays the same
+WB.rect(1250, 560, 400, 230, A('no') - 0.4, 0.45, { w: 6 });
+[600, 640, 680, 720, 760].forEach((y, k) => WB.line(1280 + (k % 2) * 40, y, 1280 + 180 + ((k * 53) % 4) * 40, y, A('no') - 0.1 + k * 0.06, 0.12, { w: 4, color: mu }));
+WB.text('code', 1450, 500, A('change') - 0.2, { align: 'center', size: 42 });
+WB.text('no change', 1450, 800, cd - 0.2, { align: 'center', size: 44 });
+MARK.T = T;
+MARK.hl(OX + 10, YE, XE - OX, OY - YE - 10, A('gets') - 0.1, { hold: 1.0, opacity: 0.25 });
+MARK.hl(1250, 560, 400, 230, cd + 0.2, { hold: 0.9, opacity: 0.35 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the byte: read (at the store) -> sent -> held -> thrown
+  const P = [[240, 260], [240, 260], [980, 270], [980, 270], [1600, 300]];
+  const K = [rd - 0.2, sn, hd, th, A('away.') + 0.2];
+  if (t < K[0]) BG.style.opacity = 0;
+  else { let x = P[0][0], y = P[0][1];
+    for (let i = 0; i < 4; i++) { const f = prog(t, K[i], K[i + 1] - K[i], 'inOutSine'); if (f > 0) { x = P[i][0] + (P[i + 1][0] - P[i][0]) * f; y = P[i][1] + (P[i + 1][1] - P[i][1]) * f - (i === 3 ? Math.sin(f * Math.PI) * 80 : 0); } }
+    const gone = prog(t, A('away.') + 0.1, 0.3);
+    BG.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); BG.style.opacity = 1 - gone; }
+}});
+</script></body></html>

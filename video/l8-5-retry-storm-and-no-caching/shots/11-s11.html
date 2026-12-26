@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu; MARK.T = T;
+// Scene s11: the rest of the fix, four rules in four quarters. (1) Retry only errors that can succeed later:
+// loop with a tick, "not allowed" style errors crossed. (2) Respect "retry after": an hourglass. (3) A time
+// budget: a bar that runs out, then stop and tell the person (person, bubble). (4) When failures keep coming,
+// stop calling for a while: the circuit breaker opens (module twelve).
+WB.line(960, 90, 960, 850, 0.15, 0.6, { w: 4, color: mu });
+WB.line(100, 470, 1820, 470, 0.3, 0.6, { w: 4, color: mu });
+// (1)
+SC.loop(230, 250, 56, 0.4, { w: 6, head: 22 });
+DRAW.tick(205, 250, A('succeed') - 0.2, { w: 7 });
+WB.text('errors that can', 600, 170, A('errors') - 0.1, { align: 'center', size: 46 });
+WB.text('succeed later', 600, 240, A('succeed'), { align: 'center', size: 46 });
+// (2)
+const ra = A('Respect');
+const sand = SC.hourglass(1130, 280, 90, ra - 0.2, { w: 6 });
+WB.text('“retry after”', 1480, 200, A('retry', 7) - 0.1, { align: 'center', size: 52 });
+WB.text('if the service gives one', 1480, 290, A('gives') - 0.3, { align: 'center', size: 38, color: mu });
+// (3)
+const st = A('Set');
+WB.rect(130, 600, 460, 70, st - 0.2, 0.4, { w: 6 });
+const bud = SC.glow(134, 604, 452, 62);
+WB.text('time budget', 360, 520, A('budget,') - 0.2, { align: 'center', size: 46 });
+const sp = A('stop', 0);
+WB.text('stop', 360, 700, sp - 0.1, { align: 'center', size: 46, cls: 'accent' });
+const tl = A('tell');
+SC.person(790, 830, tl - 0.3, { s: 0.85 });
+SC.bubble(650, 500, 260, 100, tl, { w: 5, right: true });
+SC.warn(780, 550, 0.45, tl + 0.4, { w: 5 });
+// (4)
+const sc = A('stop calling');
+const lever = SC.breaker(1200, 1360, 690, A('failures') - 0.2, { w: 6 });
+WB.text('circuit breaker', 1580, 530, A('circuit') - 0.1, { align: 'center', size: 48 });
+WB.text('module 12', 1580, 760, A('module') - 0.1, { align: 'center', size: 42, color: mu });
+const wl = A('while.');
+const sandW = SC.hourglass(1700, 680, 44, wl - 0.4, { w: 5 });
+MARK.hl(1000, 500, 820, 340, A('circuit') - 0.1, { hold: 1.2, opacity: 0.2 });
+const G = WB.group(), FL = [0, 1, 2].map(() => SC.dot(G, 10));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  sand(t, prog(t, ra, 4.5, 'linear')); sandW(t, prog(t, wl, 4.5, 'linear'));
+  const b = prog(t, st, sp - st, 'linear'); bud.style.opacity = 0.4 * (b > 0 ? 1 : 0); bud.setAttribute('width', (452 * (1 - b)).toFixed(1));
+  const ang = -35 * prog(t, sc, 0.5, 'outBack');
+  lever.setAttribute('transform', `rotate(${ang.toFixed(1)} 1200 690)`);
+  // failures keep coming down the wire, until the breaker opens
+  FL.forEach((d, k) => { const p = ((t - A('failures')) / 1.2 + k / 3) % 1; const on = t > A('failures') && t < sc;
+    d.setAttribute('cx', 1080 + p * 110); d.setAttribute('cy', 690); d.style.opacity = on ? 1 : 0; });
+}});
+</script></body></html>

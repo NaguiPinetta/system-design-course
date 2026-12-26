@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s16: the claim check in our pipeline. The change detector saves a new manual to object storage under a name
+// with its hash (not on the queue), then queues a small message (document, version, address, size, hash); the
+// worker fetches the file, gets the same file on a retry, and the keyword indexer uses the same pointer.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(116);
+const T = NARR.words('s16').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+WB.text('claim check in our pipeline', 960, 60, 0.2, { align: 'center', size: 60, cps: 30 });
+WB.line(620, 140, 1300, 140, A('detector') + 0.2, 0.5, { w: 5, color: mu });
+// change detector and the manual
+const cd = A('change');
+DRAW.box(70, 420, 330, 110, 'change detector', cd - 0.4, { w: 6, size: 40 });
+const mn = A('two-hundred-page');
+WB.text('200 pages', 330, 250, mn, { size: 44 });
+// not on the queue
+const qu = A('queue.');
+SC.queue(560, 610, 800, 80, 8, qu - 0.6, { w: 7, label: 'queue', size: 40 });
+const NQ = F.group(A('saves') - 0.2, 0, 0.5);
+SC.dashArrow(405, 520, 550, 635, A('put') - 0.2, 0.4, NQ.o({ w: 5 }));
+SC.cross(480, 590, 36, qu, NQ.o({ w: 9 }));
+// saves it to object storage under a name with its hash
+const sv = A('saves');
+SC.bucket(960, 240, 320, 160, sv - 0.2, { w: 7 });
+WB.text('object storage', 960, 440, A('object') - 0.1, { align: 'center', size: 44 });
+WB.arrow(405, 440, 780, 320, sv, 0.4, { w: 5, head: 18 });
+WB.rect(1170, 230, 300, 76, A('name') - 0.3, 0.4, { w: 5 });
+WB.text('name + hash', 1320, 242, A('name') - 0.1, { align: 'center', size: 42 });
+WB.line(1130, 280, 1165, 270, A('name') - 0.3, 0.15, { w: 4 });
+// a small message: document 812, version 4, address, size, hash
+const sm = A('small');
+WB.arrow(405, 510, 550, 645, A('queues') - 0.2, 0.3, { w: 5, head: 18 });
+const dc = A('Document');
+WB.rect(250, 786, 1420, 88, dc - 0.6, 0.5, { w: 6, color: ac });
+WB.circle(290, 830, 10, dc - 0.3, 0.15, { w: 4, color: ac });
+[['doc 812', A('Document')], ['version 4', A('version')], ['address', A('address')], ['size', A('size')], ['hash', A('hash', 40)]]
+  .forEach(([s, t0], k) => WB.text(s, 440 + k * 270, 798, t0 - 0.1, { align: 'center', size: 44 }));
+// the worker fetches the file
+const wk = A('worker');
+DRAW.box(1560, 410, 290, 110, 'worker', wk - 0.4, { w: 6, size: 44 });
+WB.arrow(1372, 645, 1555, 520, wk - 0.1, 0.3, { w: 5, head: 18 });
+WB.arrow(1555, 430, 1130, 320, A('fetches') - 0.1, 0.5, { w: 5, head: 18 });
+// crash and retry: exactly the same file
+const cr = A('crashes');
+SC.bolt(1590, 355, 0.6, cr - 0.2, { w: 6 });
+SC.loop(1665, 372, 28, A('retries') - 0.3, { w: 5 });
+WB.text('same file', 1705, 262, A('same') - 0.2, { align: 'center', size: 42 });
+SC.tick(1800, 290, A('file.', 60) + 0.1, { w: 7 });
+// the keyword indexer uses the same pointer
+const ki = A('keyword');
+DRAW.box(1550, 590, 310, 110, 'keyword indexer', ki - 0.3, { w: 6, size: 36 });
+WB.arrow(1372, 675, 1545, 650, ki, 0.3, { w: 5, head: 18 });
+// moving tokens
+const TOK = WB.group(), big = SC.token('file', TOK, 1), tk = SC.token('ticket', TOK, 1, ac), tk2 = SC.token('ticket', TOK, 1, ac);
+const m1 = SC.token('file', TOK, 1), m2 = SC.token('file', TOK, 1);
+MARK.T = T; const MK = WB.group();
+MARK.hl(1150, 210, 340, 116, A('hash') - 0.1, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(1530, 570, 330, 150, A('pointer') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+const fly = (g, t, t0, dur, x1, y1, x2, y2, sc, keep) => { const p = prog(t, t0, dur, 'inOutCubic');
+  SC.place(g, x1 + (x2 - x1) * p, y1 + (y2 - y1) * p, p > 0 && (keep || p < 1) ? 1 : 0, sc); };
+MARK.hl(250, 600, 700, 280, A('eight') - 0.05, { hold: 0.6, opacity: 0.33, parent: MK });
+MARK.hl(760, 600, 600, 280, A('address') - 0.05, { hold: 0.6, opacity: 0.39, parent: MK });
+MARK.hl(1180, 600, 520, 280, A('this', 46) - 0.05, { hold: 0.6, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  // the manual: appears by the detector, then goes into object storage
+  const b0 = prog(t, mn - 0.4, 0.3), bm = prog(t, sv, 1.2, 'inOutCubic');
+  SC.place(big, 240 + (960 - 240) * bm, 300 + (310 - 300) * bm, b0, 0.9 - 0.3 * bm);
+  // the small message: to the queue, then to the worker
+  const t0 = prog(t, sm - 0.3, 0.3), q = prog(t, A('message') - 0.2, 0.9, 'inOutCubic'), r = prog(t, wk, 0.8, 'inOutCubic');
+  SC.place(tk, q < 1 ? 330 + (1250 - 330) * q : 1250 + (1505 - 1250) * r, q < 1 ? 560 + (650 - 560) * q : 650 + (500 - 650) * r, t0, 1.2);
+  fly(tk2, t, ki - 0.1, 0.8, 1250, 650, 1500, 625, 1.2, true);
+  fly(m1, t, A('fetches') - 0.2, 0.9, 1010, 330, 1500, 430, 0.4, false);
+  fly(m2, t, A('gets') - 0.2, 0.9, 1010, 330, 1500, 430, 0.4, false);
+} });
+</script></body></html>

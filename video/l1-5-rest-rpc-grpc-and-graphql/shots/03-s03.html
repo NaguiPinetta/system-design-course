@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s03: REST is the most common public style: easy to read, web tools, GET answers cached. Weak spot: actions
+// are not nouns, so REST APIs invent nouns ("re-index jobs").
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = S.mu, F = S.fader();
+const H = F.group();
+S.styleHead(0, null, -0.4, H);   // continues the REST badge from s02
+const ws = A('weak');
+const H1 = F.group(ws - 0.5);
+H1.text('the most common style', 440, 82, A('most') - 0.2, { size: 52, color: mu });
+// ---- phase A: public APIs and three strengths
+const PA = F.group(ws - 0.4);
+const pu = A('public');
+S.globe(270, 450, 110, pu - 0.4, PA.o());
+PA.text('public APIs', 270, 590, pu, { align: 'center', size: 48 });
+const R = [[A('easy') - 0.1, 'easy to read'], [A('works') - 0.1, 'ordinary web tools'], [A('answers') - 0.1, 'GET answers cached']];
+R.forEach(([t0, s], i) => { const y = 240 + i * 210;
+  DRAW.tick(560, y + 34, t0 + 0.6, PA.o());
+  PA.text(s, 640, y, t0, { size: 52 }); });
+// icons: a readable address; a browser; a stored copy of an answer
+PA.text('GET /documents', 1350, 252, A('read,') - 0.1, { size: 44, color: mu, dur: 0.6 });
+const br = A('web');
+S.win(1350, 420, 280, 160, br - 0.3, PA.o({ w: 5 }));
+WB.line(1380, 510, 1580, 510, br + 0.3, 0.2, PA.o({ w: 4, color: mu })); WB.line(1380, 545, 1520, 545, br + 0.4, 0.2, PA.o({ w: 4, color: mu }));
+const ca = A('cached.');
+WB.seed(36); DRAW.doc(1350, 640, 80, 100, A('answers') + 0.3, PA.o({ w: 5, lines: 2 }));
+WB.arrow(1446, 690, 1530, 690, ca - 0.3, 0.3, PA.o({ w: 5, head: 16 }));
+WB.seed(37); DRAW.db(1620, 640, 130, 90, ca - 0.1, PA.o({ w: 5 }));
+PA.text('copy kept', 1620, 770, ca + 0.4, { align: 'center', size: 38, color: mu });
+// ---- phase B: the weak spot
+const PB = F.group();
+PB.text('weak spot', 440, 82, ws, { size: 56, cls: 'accent' });
+const na = A('not');
+[0, 1, 2].forEach((k) => { WB.seed(40 + k); DRAW.doc(150 + k * 130, 300, 100, 125, na - 0.3 + k * 0.2, PB.o({ w: 5 })); });
+PB.text('nouns', 340, 450, na + 0.4, { align: 'center', size: 46, color: mu });
+DRAW.tick(470, 470, na + 0.9, PB.o());
+// re-index the whole wiki: an action, not a thing
+const ri = A('“Re-index', 0);
+const gg = S.gear(960, 380, 62, ri - 0.3, PB.o({ w: 6 }));
+PB.text('re-index the whole wiki', 960, 500, ri, { align: 'center', size: 46, dur: 1.2 });
+PB.text('an action', 960, 570, A('action.') - 0.2, { align: 'center', size: 46, color: mu });
+PB.text('?', 1090, 260, A('noun.') - 0.1, { size: 96, dur: 0.2 });
+// so REST invents a noun: the action wrapped in a document, with its own address
+const inv = A('inventing');
+WB.arrow(1080, 400, 1300, 400, inv - 0.2, 0.4, PB.o({ w: 6, head: 20 }));
+WB.seed(45); DRAW.doc(1340, 270, 220, 260, inv + 0.1, PB.o({ w: 6, lines: 0 }));
+const gs = S.gear(1450, 410, 38, inv + 0.4, PB.o({ w: 5 }));
+const jb = A('jobs”') - 0.5;
+WB.seed(46); WB.rect(1250, 590, 400, 76, jb - 0.3, 0.4, PB.o({ w: 5 }));
+PB.text('/reindex-jobs', 1450, 600, jb - 0.1, { align: 'center', size: 46, cls: 'accent', dur: 0.8 });
+PB.text('an invented noun', 1450, 700, A('express') - 0.3, { align: 'center', size: 42, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  gg.setAttribute('transform', `rotate(${(Math.max(0, t - ri) * 60).toFixed(1)} 960 380)`);
+  gs.setAttribute('transform', `rotate(${(Math.max(0, t - inv - 0.6) * 60).toFixed(1)} 1450 410)`);
+}});
+</script></body></html>

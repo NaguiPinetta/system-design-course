@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: real traffic. People send questions to the service; each question lands on a timeline. A window
+// marks the last five minutes; each question in it gets a tick or a cross. Ticks over all = availability.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu;
+// people and the service
+[[110, 0.2], [200, 0.4], [290, 0.6]].forEach(([x, t0]) => DRAW.person(x, 430, t0, { s: 0.75, w: 6 }));
+DRAW.box(560, 260, 300, 140, 'service', 0.8, { w: 7 });
+WB.arrow(340, 330, 550, 330, 1.2, 0.35, { w: 5, head: 18 });
+const fu = A('fullest'), rt = A('Real');
+WB.text('real traffic', 1340, 250, rt - 0.1, { align: 'center', size: 72, cps: 18 });
+WB.line(1150, 340, 1530, 340, rt + 0.6, 0.4, { w: 5, color: mu });
+// the timeline: one mark per question
+const qs = A('questions'), TY = 560, N = 16, X0 = 340, DXS = 80;
+WB.arrow(300, TY, 1720, TY, fu - 0.2, 0.8, { w: 6, head: 22 });
+WB.text('now', 1690, TY + 30, fu + 0.4, { align: 'center', size: 40, color: mu });
+SC.dashArrow(710, 410, 710, TY - 30, fu + 0.2, 0.5, { w: 4, color: mu });
+const slot = (k) => X0 + k * DXS;
+const ARR = (k) => qs - 0.8 + k * 0.16;
+for (let k = 0; k < N; k++) WB.circle(slot(k), TY, 16, ARR(k), 0.2, { w: 5 });
+// the last five minutes: a window over the right end
+const la = A('last'), W0 = 6;
+WB.path(`M${slot(W0) - 40} ${TY - 40} L${slot(W0) - 40} ${TY - 70} L${slot(N - 1) + 40} ${TY - 70} L${slot(N - 1) + 40} ${TY - 40}`, la - 0.2, 0.6, { w: 6 });
+WB.text('last five minutes', (slot(W0) + slot(N - 1)) / 2, TY - 140, la, { align: 'center', size: 48, cps: 22 });
+const win = SC.glow(slot(W0) - 40, TY - 40, slot(N - 1) - slot(W0) + 80, 80);
+// answered without an error? tick or cross on each
+const hm = A('how'), er = A('error?');
+const BAD = new Set([9, 13]);
+for (let k = W0; k < N; k++) { const t0 = hm + (k - W0) * ((er - hm) / (N - W0)), x = slot(k);
+  if (BAD.has(k)) SC.cross(x, TY + 70, 16, t0, { w: 6 }); else SC.tick(x - 18, TY + 70, t0, { w: 6, s: 0.8 }); }
+// ticks over all = availability
+const hn = A('honest'), av = A('availability');
+WB.text('without an error', 760, 710, A("That's") - 0.2, { align: 'center', size: 44 });
+WB.line(570, 776, 950, 776, A("That's") + 0.3, 0.3, { w: 6 });
+WB.text('all questions', 760, 790, A("That's") + 0.5, { align: 'center', size: 44 });
+WB.text('=', 1020, 740, av - 0.3, { align: 'center', size: 60, dur: 0.1 });
+WB.text('availability', 1250, 734, av - 0.1, { align: 'center', size: 60, cls: 'accent', cps: 20 });
+WB.circle(1250, 772, 190, av + 0.7, 0.6, { ry: 58, w: 6, amp: 4 });
+// what people actually lived through
+const pe = A('people', 30);
+const DOTS = [...Array(6)].map(() => SC.dot(null, 10));
+MARK.T = T; const MK = WB.group();
+MARK.hl(60, 200, 820, 250, pe - 0.1, { hold: 0.7, opacity: 0.24, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  win.style.opacity = 0.22 * prog(t, la + 0.3, 0.4) * (1 - 0.5 * prog(t, hn, 0.5)) + 0.2 * prog(t, A('lived') - 0.2, 0.4);
+  // questions keep flowing from the people to the service
+  DOTS.forEach((d, k) => { const ph = ((t - 1.4 - k * 0.55) % 3.3) / 0.8;
+    if (t < 1.4 + k * 0.55 || ph > 1 || t > T - 0.6) { d.style.opacity = 0; return; }
+    d.setAttribute('cx', 350 + 190 * ph); d.setAttribute('cy', 330); d.style.opacity = 1; });
+}});
+</script></body></html>

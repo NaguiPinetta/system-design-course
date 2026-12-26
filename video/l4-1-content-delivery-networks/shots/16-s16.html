@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: try it. A browser with developer tools: the network list (page, image, script) and the headers. For
+// an image or a script the cache time is huge (shown as ########); divided by the seconds in a day it is a year.
+// For a personal page the header says private, no store: no shared cache (the edge) may keep it.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu;
+const F = SC.fader();
+// the browser window and a page
+WB.rect(90, 110, 920, 740, 0.15, 0.8, { w: 7 });
+WB.line(90, 170, 1010, 170, 0.6, 0.4, { w: 5 });
+[0, 1, 2].forEach((k) => WB.circle(124 + k * 30, 140, 8, 0.7 + k * 0.05, 0.12, { w: 4 }));
+const op = A('open') - 0.2;
+WB.rect(130, 200, 220, 200, op, 0.4, { w: 5 });
+WB.poly([[140, 390], [200, 310], [250, 360], [290, 320], [340, 390]], op + 0.3, 0.4, { w: 4, amp: 0.5 });
+[0, 1, 2, 3].forEach((k) => WB.line(400, 220 + k * 50, 960 - (k === 3 ? 200 : 0), 220 + k * 50, op + 0.3 + k * 0.1, 0.3, { w: 4, color: mu }));
+// developer tools: the network list
+const dt = A('developer') - 0.2;
+WB.line(90, 440, 1010, 440, dt, 0.5, { w: 6 });
+WB.text('developer tools', 550, 452, dt + 0.2, { align: 'center', size: 42 });
+const RY = [540, 630, 720], NAMES = ['page', 'image', 'script'];
+const rw = A('big') - 0.2;
+RY.forEach((y, k) => { WB.rect(130, y, 840, 70, rw + k * 0.2, 0.35, { w: 4, color: mu });
+  WB.text(NAMES[k], 180, y + 6, rw + 0.2 + k * 0.2, { size: 44 }); });
+const rowTint = RY.map((y) => SC.glow(132, y + 2, 836, 66));
+// the headers panel
+const hd = A('headers') - 0.3;
+WB.rect(1080, 150, 760, 470, hd, 0.6, { w: 6 });
+WB.text('headers', 1460, 166, hd + 0.3, { align: 'center', size: 48 });
+WB.line(1080, 240, 1840, 240, hd + 0.5, 0.3, { w: 4 });
+// image / script: a cache time of a whole year
+const H1 = F.group(A('Then') - 0.2, 0);
+const ct = A('cache', 0) - 0.2;
+H1.text('cache time', 1110, 270, ct, { size: 44 });
+H1.text('########  seconds', 1380, 270, A('time', 33), { size: 44 });
+const yr = A('year.') - 0.3;
+WB.circle(1490, 298, 125, yr, 0.5, H1.o({ ry: 40, w: 5, amp: 2 }));
+const dv = A('Divide') - 0.1;
+H1.text('÷  seconds in a day', 1380, 370, A('seconds', 42) - 0.2, { size: 44 });
+WB.line(1110, 450, 1800, 450, A('day,') + 0.1, 0.4, H1.o({ w: 4, color: mu }));
+H1.text('=  a year', 1380, 470, A('see', 50) - 0.1, { size: 48, cls: 'accent' });
+DRAW.tick(1640, 490, A('it.', 0) - 0.1, H1.o({ w: 7 }));
+// a personal page: private, no store
+const pe = A('personal.') - 0.5;
+SC.person(940, 610, pe, { s: 0.35, w: 4 });
+const H2 = F.group();
+const pr = A('private,') - 0.2;
+H2.text('private', 1460, 280, pr, { align: 'center', size: 56, cls: 'accent' });
+H2.text('no store', 1460, 400, A('store.') - 0.3, { align: 'center', size: 56, cls: 'accent' });
+// every shared cache: don't keep this
+const sc = A('shared') - 0.4;
+SC.srv(1120, 680, null, sc, { sw: 200, sh: 120, w: 6 });
+WB.text('shared cache', 1220, 812, sc + 0.3, { align: 'center', size: 40 });
+SC.dashArrow(1080, 600, 1180, 670, A('telling') - 0.2, 0.4, { w: 4, color: mu });
+DRAW.doc(1420, 680, 80, 100, A('keep') - 0.3, { w: 5, lines: 2 });
+DRAW.cross(1460, 730, 56, A('this.', 70) - 0.1, { w: 9 });
+WB.text("don't keep", 1650, 700, A('keep') - 0.1, { align: 'center', size: 46 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(1100, 440, 720, 160, A('see', 51) - 0.1, { hold: 1.6, opacity: 0.45, parent: MK });   // = a year
+H_(1100, 260, 720, 340, A('say', 65) - 0.1, { hold: 1.6, opacity: 0.25, parent: MK });   // the personal page's header
+H_(1090, 660, 760, 190, A('shared', 75) - 0.1, { hold: 1.6, opacity: 0.4, parent: MK });   // the shared cache and don't keep
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const im = A('image') - 0.2, sp = A('script.') - 0.2;
+  rowTint[1].style.opacity = 0.3 * prog(t, im, 0.4) * (1 - prog(t, sp, 0.4));
+  rowTint[2].style.opacity = 0.3 * prog(t, sp, 0.4) * (1 - prog(t, A('page') - 0.2, 0.4));
+  rowTint[0].style.opacity = 0.3 * prog(t, A('page') - 0.2, 0.4);
+}});
+</script></body></html>

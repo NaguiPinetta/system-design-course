@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: two ways to run a saga (Lesson 10.4). Left, orchestrated: a coordinator runs the steps, writes each
+// one down (a state table) and decides when to undo; you can ask it where a run is. Right, choreographed: services
+// react to the previous step's event on a bus; nobody holds the whole picture. Many steps, access, deletion:
+// pick the orchestrator.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = 'var(--muted)', ac = 'var(--accent)';
+WB.line(960, 170, 960, 860, A('You') - 0.1, 0.8, { w: 4, color: mu });
+WB.text('two ways', 960, 34, A('two') - 0.1, { align: 'center', size: 64 });
+WB.text('lesson 10.4', 1250, 52, A('lesson') - 0.1, { size: 40, color: mu });
+// ---- orchestrated
+WB.text('orchestrated', 480, 130, A('Orchestrated,') - 0.1, { align: 'center', size: 52 });
+const co = A('coordinator') - 0.3;
+WB.rect(260, 250, 320, 100, co, 0.5, { w: 7 });
+WB.text('coordinator', 420, 272, co + 0.3, { align: 'center', size: 44 });
+const SX = [200, 470, 740], rs = A('runs') - 0.1;
+SX.forEach((x, i) => { WB.arrow(420 + (i - 1) * 60, 358, x, 548, rs + i * 0.2, 0.3, { w: 5, head: 16 });
+  S5.step(x - 100, 560, 200, 90, ['step'], rs + 0.2 + i * 0.2, { size: 42 }); });
+// writes each one down: a small table, rows ticked
+const wr = A('writes') - 0.2;
+WB.arrow(586, 300, 634, 300, wr, 0.2, { w: 5, head: 14 });
+const G = SC.grid(640, 220, [130, 130], 52, 3, wr + 0.1, { w: 5 });
+[1, 2, 3].forEach((j) => { WB.line(G.cx(0) - 40, G.cy(j), G.cx(0) + 40, G.cy(j), A('each', 20) + (j - 1) * 0.2, 0.15, { w: 4, color: mu });
+  if (j < 3) SC.tick(G.cx(1) - 18, G.cy(j) - 2, A('down,') - 0.2 + (j - 1) * 0.2, { w: 5, s: 0.6 }); });
+// decides when to undo
+SC.dashArrow(200, 658, 200, 728, A('decides') - 0.1, 0.3, { w: 5, head: 14 });
+S5.undo(100, 736, 200, 90, ['undo'], A('undo.') - 0.3, { size: 42 });
+// you can always ask it where a run is
+const as = A('ask') - 0.3;
+DRAW.person(130, 420, as, { s: 0.75, w: 6 });
+SC.bubble(64, 190, 170, 70, as + 0.4, { w: 5 });
+WB.text('where?', 149, 196, A('where', 30) - 0.1, { align: 'center', size: 40 });
+const ans = SC.glow(644, G.y(2) + 4, 252, 44); 
+// ---- choreographed
+WB.text('choreographed', 1420, 130, A('choreographed,') - 0.1, { align: 'center', size: 52 });
+const BX = [1140, 1430, 1720], sv = A('each', 40) - 0.2;
+BX.forEach((x, i) => { S5.step(x - 110, 310, 220, 96, ['service'], sv + i * 0.2, { size: 42 });
+  WB.line(x, 412, x, 594, sv + 0.3 + i * 0.2, 0.25, { w: 4, color: mu }); });
+const by = 600, bt = A('reacts') - 0.3;
+WB.line(1000, by, 1850, by, bt, 0.5, { w: 7 }); WB.line(1000, by + 64, 1850, by + 64, bt + 0.1, 0.5, { w: 7 });
+WB.fill(1003, by + 3, 844, 58, bt + 0.4, 0.5, 'var(--tint)', { opacity: 0.16 });
+WB.text('events', 1420, by + 78, A('event.') - 0.1, { align: 'center', size: 42, color: mu });
+const ev = [SC.token(null, 16, 'var(--ink)'), SC.token(null, 16, 'var(--ink)')], e0 = A('previous') - 0.2;
+const evKeys = (a, b, t0) => [[t0, a, 420, 0], [t0 + 0.1, a, 420, 1], [t0 + 0.5, a, by + 32, 1], [t0 + 1.1, b, by + 32, 1], [t0 + 1.5, b, 420, 1], [t0 + 1.6, b, 420, 0]];
+const K1 = evKeys(BX[0], BX[1], e0 - 0.9), K2 = evKeys(BX[1], BX[2], e0 + 0.6);
+// fewer central parts: an empty dashed box; nobody holds the whole picture
+const fc = A('Fewer') - 0.1;
+SC.dashRect(1300, 206, 260, 84, fc, 0.6, { w: 4, color: mu });
+WB.text('?', 1430, 202, A('nobody') - 0.1, { align: 'center', size: 72, dur: 0.3 });
+// many steps, access and deletion: pick the orchestrator
+const mx = A('few');
+[0, 1, 2].forEach((i) => WB.fill(SX[i] - 96, 564, 192, 82, mx - 0.3 + i * 0.12, 0.3, 'var(--tint)', { opacity: 0.25 }));
+SC.lock(500, 760, 1.3, A('access') - 0.1, { w: 6 });
+const dl = A('deletion,') - 0.2;
+WB.line(620, 742, 730, 742, dl, 0.15, { w: 6 }); WB.line(658, 742, 662, 728, dl + 0.1, 0.1, { w: 5 }); WB.line(662, 728, 688, 728, dl + 0.15, 0.1, { w: 5 }); WB.line(688, 728, 692, 742, dl + 0.2, 0.1, { w: 5 });
+WB.poly([[632, 750], [642, 830], [708, 830], [718, 750]], dl + 0.2, 0.3, { w: 6, amp: 0.5 });
+[655, 675, 695].forEach((x, k) => WB.line(x, 764, x + (k - 1) * 2, 816, dl + 0.4 + k * 0.05, 0.1, { w: 4, color: mu }));
+WB.circle(420, 298, 225, A('pick') - 0.2, 0.8, { ry: 82, w: 8, color: ac, amp: 4 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1000, 180, 860, 520, A('whole') - 0.1, { hold: 0.7, opacity: 0.15, parent: MK });
+MARK.hl(60, 200, 880, 480, A('orchestrator.') + 0.8, { hold: 0.6, opacity: 0.15, parent: MK });
+S5.tints(MK, [[0.6, 60, 170, 880, 680, 0.5], [2.2, 980, 170, 880, 680, 0.5], [3.6, 1220, 40, 300, 90], [5.0, 260, 120, 440, 90], [9.8, 90, 720, 220, 120], [11.3, 90, 550, 760, 110], [12.4, 60, 180, 240, 260], [13.5, 640, 270, 260, 60], [15.0, 1180, 120, 480, 90], [16.8, 1020, 300, 820, 120], [18.4, 1000, 590, 850, 90], [20.2, 1290, 196, 280, 104], [21.7, 1290, 196, 280, 104, 0.4], [24.0, 90, 550, 760, 110], [25.8, 420, 700, 340, 160]]);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  SC.track(ev[0], K1, t); SC.track(ev[1], K2, t);
+  ans.style.opacity = 0.4 * prog(t, A('is.', 38) - 0.2, 0.3) * (1 - prog(t, A('Or') + 0.3, 0.5)); } });
+</script></body></html>

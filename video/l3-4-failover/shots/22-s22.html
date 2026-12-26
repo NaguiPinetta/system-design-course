@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s22: the index can be rebuilt from the sources (never truly loses data), but a rebuild might take hours,
+// so a second live copy, or at least a warm standby, keeps search working during a repair.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(221);
+const T = NARR.words('s22').duration, mu = SC.mu;
+const at = STRIP.before(SC.PIPE); at.llm = -3;
+const S = SC.pipe(at);
+let keep = ['index', 'vec', 'sources'];
+const ti = S.tint('index', A('index') - 0.1);
+// rebuilt from the sources: an arc from the sources back to the index
+const rb = A('rebuilt');
+WB.path('M150 172 Q700 20 1250 150', rb - 0.2, 0.9, { w: 5, color: mu });
+WB.poly([[1222, 128], [1252, 152], [1216, 156]], rb + 0.7, 0.15, { w: 5, color: mu, amp: 0.3 });
+WB.text('rebuild', 700, 112, rb + 0.2, { align: 'center', size: 42, color: mu });
+DRAW.tick(1170, 372, A('loses') - 0.1, { w: 8 });
+WB.text('no data lost', 1060, 420, A('data.') - 0.2, { align: 'center', size: 38 });
+// a rebuild might take hours
+const hr = A('hours.');
+WB.circle(640, 740, 64, A('rebuild', 15) - 0.2, 0.4, { w: 6 }); WB.circle(640, 740, 6, A('rebuild', 15), 0.1, { w: 5 });
+const HW = WB.group(); WB.line(640, 740, 640, 690, A('rebuild', 15) + 0.1, 0.2, { w: 6, parent: HW });
+WB.text('hours', 730, 700, hr - 0.1, { size: 56 });
+// a second live copy, or a warm standby
+const sc = A('second');
+DRAW.db(1080, 640, 160, 70, sc - 0.2, { w: 6 });
+WB.text('second copy', 1080, 764, A('copy,') - 0.1, { align: 'center', size: 40 });
+WB.arrow(1290, 350, 1120, 620, sc + 0.1, 0.4, { w: 5, head: 18 });
+SC.warm(1260, 690, 0.55, A('warm') - 0.2, { w: 5 });
+WB.text('warm', 1330, 668, A('warm'), { size: 40, color: mu });
+// keeps search working during a repair
+const kp = A('keeps');
+WB.arrow(1170, 650, 1470, 320, kp - 0.1, 0.5, { w: 6, head: 22, color: 'var(--accent)' });
+const tr = S.tint('retrieve', A('search') - 0.1);
+WB.text('repair', 1340, 108, A('repair.') - 0.3, { align: 'center', size: 40, cls: 'accent' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-29 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(1100, 120, 400, 420, A('can', 0), { opacity: 0.3, parent: MK });   // the index can be rebuilt
+H_(1380, 120, 480, 350, A('search', 0), { opacity: 0.3, parent: MK });   // keeps search working
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.focus(S, t > kp ? [...keep, 'retrieve'] : keep, prog(t, 0.3, 0.6));
+  HW.setAttribute('transform', `rotate(${(720 * prog(t, hr - 0.6, 2.0, 'inOutSine')).toFixed(1)} 640 740)`);
+  tr.style.opacity = t > A('search') - 0.1 ? 0.3 : 0;
+}});
+</script></body></html>

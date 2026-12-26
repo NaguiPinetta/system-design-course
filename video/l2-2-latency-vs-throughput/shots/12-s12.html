@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s12 (continues s11 after a cut): 20 a second x 3 seconds = 60 in progress; 60 is how many connections,
+// workers or model slots must be open at once.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage'));
+const T = NARR.words('s12').duration, B = S.LB, mu = S.mu;
+const z = -3;   // the s11 board, already drawn (same calls and seed, so the cut is seamless)
+const L = S.littleBoard({ pre: -99, links: z, lat: z, thr: z, title: z, wip: z, eq: z, tw: z, x: z, lw: z });
+WB.seed(121);
+// a service: the box gets a light tint
+WB.fill(B.wip - 136, B.iy - 76, 272, 152, A('service') - 0.2, 0.5, 'var(--tint)', { opacity: 0.15 });
+// the numbers under the formula
+const NY = 560;
+WB.text('20 a second', B.thr, NY, A('twenty') - 0.1, { align: 'center', size: 52 });
+WB.text('3 seconds', B.lat, NY, A('three') - 0.1, { align: 'center', size: 52 });
+WB.text('60', B.wip, NY - 8, A('sixty') - 0.1, { align: 'center', size: 72, cls: 'accent' });
+WB.circle(B.wip, NY + 36, 92, A('matters.') - 0.4, 0.6, { ry: 58, w: 6, amp: 3 });
+// sixty items in progress fill the box (12 x 5 small squares)
+const grid = [...Array(60)].map(() => S.item(16, null, { w: 2 }));
+const sx = A('sixty') - 0.3;
+// what must be open at once: connections, workers, model slots
+const IY = 735, cn = A('connections,'), wk = A('workers'), ms = A('slots');
+const plug = (x, y, t0) => { WB.line(x - 90, y, x - 30, y, t0, 0.2, { w: 5 }); WB.rect(x - 30, y - 24, 50, 48, t0 + 0.15, 0.25, { w: 5 });
+  WB.line(x + 20, y - 12, x + 44, y - 12, t0 + 0.35, 0.1, { w: 5 }); WB.line(x + 20, y + 12, x + 44, y + 12, t0 + 0.4, 0.1, { w: 5 }); };
+plug(560, IY - 30, cn - 0.3); plug(560, IY + 30, cn - 0.1);
+WB.text('connections', 560, IY + 70, cn + 0.1, { align: 'center', size: 42 });
+[-60, 0, 60].forEach((dx, k) => DRAW.person(960 + dx, IY + 50, wk - 0.3 + k * 0.15, { s: 0.5, w: 5 }));
+WB.text('workers', 960, IY + 70, wk + 0.1, { align: 'center', size: 42 });
+S.robot(1300, IY - 4, 0.6, ms - 0.5, { w: 5 });
+[0, 1, 2].forEach((k) => WB.rect(1376 + k * 44, IY - 30, 34, 50, ms - 0.2 + k * 0.1, 0.2, { w: 4 }));
+WB.text('model slots', 1360, IY + 70, ms + 0.1, { align: 'center', size: 42 });
+WB.text('open at once', 1700, IY - 26, A('open') - 0.1, { align: 'center', size: 42, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  L.render(t, { inside: 1 - prog(t, sx - 0.3, 0.3) });
+  grid.forEach((it, k) => { const c = k % 12, r = Math.floor(k / 12);
+    it.set(B.wip - 121 + c * 22, B.iy - 50 + r * 25, t > sx + k * 0.015, 1); });
+}});
+</script></body></html>

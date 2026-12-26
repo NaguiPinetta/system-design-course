@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: three guard rails on the housekeeping unit. Each job row gets a usage bar with a limit line (one
+// job's bar climbs and stops at it), then its own log page, metric and bell (one bell rings: a failure by name),
+// then a timeline where a second run of the same job would overlap and is crossed out, with a padlock.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(1601);
+const T = NARR.words('s16').duration, mu = 'var(--muted)', NS = 'http://www.w3.org/2000/svg';
+// heading with a little fence
+WB.text('guard rails', 960, 40, A('guard') - 0.2, { align: 'center', size: 60 });
+[600, 660, 720].forEach((x, k) => WB.line(x, 60, x, 130, A('Three') - 0.1 + k * 0.1, 0.15, { w: 6 }));
+[80, 112].forEach((y, k) => WB.line(584, y, 736, y, A('rails') - 0.1 + k * 0.1, 0.25, { w: 5 }));
+[1200, 1260, 1320].forEach((x, k) => WB.line(x, 60, x, 130, A('Three') + 0.1 + k * 0.1, 0.15, { w: 6 }));
+[80, 112].forEach((y, k) => WB.line(1184, y, 1336, y, A('rails') + 0.1 + k * 0.1, 0.25, { w: 5 }));
+// the housekeeping unit
+const UX = 100, UY = 180, UW = 920, UH = 660;
+L6.unit(UX, UY, UW, UH, A('shared') - 0.4, { w: 8, hb: 56 });
+WB.text('housekeeping unit', UX + 110, UY + 4, A('unit') - 0.1, { size: 42 });
+const JOBS = ['change detector', 'dashboard refresh', 'old-file clean-up', 'freshness report'];
+const RY = (k) => UY + 100 + k * 132;
+JOBS.forEach((s, k) => DRAW.box(UX + 30, RY(k), 360, 80, s, A('safe.') - 0.4 + k * 0.12, { w: 5, fill: 0.35, size: 36 }));
+// rail 1: a limit on processor and memory for each job
+const li = A('limit'), ev = A('everything.');
+const BX = UX + 420, BW = 190, LIM = 0.7;
+const fills = JOBS.map((_, k) => { const y = RY(k) + 22;
+  WB.rect(BX, y, BW, 36, li + 0.2 + k * 0.12, 0.3, { w: 4 });
+  WB.line(BX + BW * LIM, y - 10, BX + BW * LIM, y + 46, A('each') - 0.2 + k * 0.1, 0.15, { w: 6, color: 'var(--accent)' });
+  const r = document.createElementNS(NS, 'rect'); Object.entries({ x: BX + 3, y: y + 3, height: 30, fill: 'var(--ink)', rx: 3 }).forEach(([a, v]) => r.setAttribute(a, v));
+  r.style.opacity = 0.45; document.querySelector('svg').appendChild(r); return r; });
+const R1 = 1090;
+WB.rect(R1, 230, 50, 50, li - 0.3, 0.3, { w: 5 }); [-12, 12].forEach((d) => { WB.line(R1 + 25 + d, 230, R1 + 25 + d, 218, li, 0.08, { w: 4 }); WB.line(R1 + 25 + d, 280, R1 + 25 + d, 292, li + 0.05, 0.08, { w: 4 }); });
+WB.rect(R1 + 80, 240, 80, 32, A('memory') - 0.3, 0.3, { w: 5 });
+WB.text('limit per job', R1 + 200, 222, li + 0.1, { size: 46 });
+// rail 2: separate logs, metrics and alerts for each job
+const lg = A('logs,'), mt = A('metrics'), al = A('alerts'), fa = A('failure');
+JOBS.forEach((_, k) => { const y = RY(k);
+  L6.logIcon(UX + 650, y + 6, 0.95, lg - 0.2 + k * 0.12);
+  L6.metric(UX + 720, y + 10, 0.85, mt - 0.2 + k * 0.12);
+  L4.bell(UX + 850, y + 34, 0.75, al - 0.2 + k * 0.12, { w: 5, color: k === 2 ? 'var(--accent)' : 'var(--ink)', ring: false }); });
+[-1, 1].forEach((s) => WB.path(`M${UX + 850 + s * 36} ${RY(2) + 12} Q${UX + 850 + s * 46} ${RY(2) + 30} ${UX + 850 + s * 38} ${RY(2) + 48}`, fa - 0.1, 0.2, { w: 5, color: 'var(--accent)' }));
+L6.logIcon(R1, 420, 1, lg - 0.4); L6.metric(R1 + 80, 424, 1, mt - 0.3); L4.bell(R1 + 220, 452, 0.85, al - 0.3, { w: 5 });
+WB.text('own logs, metrics, alerts', R1 + 300, 426, lg - 0.1, { size: 42, cps: 26 });
+WB.text('failure shows its name', R1 + 300, 490, A('name.') - 0.6, { size: 38, color: mu });
+// rail 3: no two runs of the same job overlapping
+const us = A('usual'), tw = A('two'), ov = A('overlapping.');
+WB.arrow(R1, 760, 1830, 760, us - 0.2, 0.6, { w: 5, head: 18 });
+WB.text('time', 1830, 772, us + 0.3, { size: 36, color: mu }).style.transform = 'translateX(-100%)';
+WB.rect(R1 + 40, 650, 380, 60, tw - 0.2, 0.4, { w: 5 }); WB.fill(R1 + 43, 653, 374, 54, tw + 0.1, 0.4, 'var(--tint)', { opacity: 0.4 });
+WB.text('run', R1 + 230, 656, tw + 0.1, { align: 'center', size: 38, dur: 0.2 });
+SC.dashRect(R1 + 260, 590, 380, 60, A('same') - 0.2, 0.5, { w: 4, color: mu });
+WB.text('run', R1 + 330, 594, A('same'), { align: 'center', size: 38, color: mu, dur: 0.2 });
+DRAW.cross(R1 + 520, 620, 34, ov - 0.1, { w: 7 });
+L6.padlock(R1 + 710, 620, 0.8, ov + 0.3, { w: 5 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(R1 - 10, 570, 760, 220, A('overlapping.') - 0.3, { hold: 0.6, opacity: 0.39, parent: MK });
+MARK.hl(UX + 20, RY(2) - 8, UW - 40, 96, A('name.') - 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(R1 - 10, 570, 760, 220, ov + 1.0, { hold: 0.3, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const base = [0.35, 0.25, 0.4, 0.2];
+  fills.forEach((r, k) => { let v = base[k] * prog(t, li + 0.4 + k * 0.12, 0.5, 'outCubic');
+    if (k === 2) v += (LIM - base[k]) * prog(t, A('one') - 0.2, 1.0, 'inOutCubic');
+    r.setAttribute('width', Math.max(0, v * (BW - 6)).toFixed(1)); r.style.visibility = v > 0 ? 'visible' : 'hidden'; });
+}});
+</script></body></html>

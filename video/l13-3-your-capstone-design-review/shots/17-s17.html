@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s17: for each area (nine rows, the names), there's "meets" (the bar to pass: a high-jump bar) and "strong"
+// (what a design ready for real use looks like: a star and a "ready" tag).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(117);
+const T = NARR.words('s17').duration, mu = SC.mu, ac = SC.ac;
+const names = ['requirements', 'estimates', 'design', 'trade-offs', 'data', 'reliability', 'monitoring', 'security and access', 'clarity'];
+const X0 = 100, X1 = 620, X2 = 1200, X3 = 1820, Y0 = 130, YH = 300, RH = 62;
+WB.rect(X0, Y0, X3 - X0, YH - Y0 + RH * 9, 0.2, 0.6, { w: 6 });
+WB.line(X0, YH, X3, YH, 0.5, 0.4, { w: 5 });
+WB.line(X1, Y0, X1, YH + RH * 9, 0.6, 0.4, { w: 4, color: mu });
+WB.line(X2, Y0, X2, YH + RH * 9, 0.7, 0.4, { w: 4, color: mu });
+const fe = A('each');
+names.forEach((n, k) => { if (k) WB.line(X0 + 8, YH + RH * k, X3 - 8, YH + RH * k, fe - 0.3 + k * 0.06, 0.25, { w: 3, color: mu });
+  WB.text(n, X0 + 30, YH + RH * k + 10, fe - 0.2 + k * 0.12, { size: 38, dur: 0.3 }); });
+WB.text('area', (X0 + X1) / 2, Y0 + 30, fe - 0.3, { align: 'center', size: 52, color: mu });
+// meets: the bar to pass
+const me = A('“meets”,');
+WB.text('meets', (X1 + X2) / 2, Y0 + 12, me - 0.1, { align: 'center', size: 60 });
+const br = A('bar');
+WB.line(780, 290, 780, 220, br - 0.4, 0.2, { w: 6 }); WB.line(1040, 290, 1040, 220, br - 0.3, 0.2, { w: 6 });
+WB.line(770, 228, 1050, 228, br - 0.05, 0.3, { w: 8, color: ac });
+WB.text('pass', 910, 236, A('pass,') - 0.1, { align: 'center', size: 36, color: mu });
+// strong: ready for real use
+const sg = A('“strong”,');
+WB.text('strong', (X2 + X3) / 2, Y0 + 12, sg - 0.1, { align: 'center', size: 60 });
+C.star(1700, 175, 36, sg + 0.3, { w: 6 });
+const rd = A('ready');
+L.tag(1330, 250, 300, 'ready for use', rd - 0.2, { h: 56, size: 36 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(X0, YH, X1 - X0, RH * 9, fe + 1.2, { hold: 0.4, opacity: 0.2, parent: MK });
+MARK.hl(X1, Y0, X2 - X1, YH - Y0 + RH * 9, A('pass,') + 0.2, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(X2, Y0, X3 - X2, YH - Y0 + RH * 9, A('like.') - 0.4, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(1200, 130, 620, 170, A('which', 12) + 0.2, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

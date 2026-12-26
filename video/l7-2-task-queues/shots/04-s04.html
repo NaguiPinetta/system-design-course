@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: most teams don't build it. A person building it by hand is crossed out; a ready-made library (books)
+// and a cloud service instead. Then three teams, each with the same three troubles.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu;
+MARK.T = T;
+// building it yourself
+SC.person(260, 480, 0.15, { s: 1.0 });
+SC.dashRect(360, 330, 220, 150, 0.5, 0.8, { w: 5 });
+SC.gear(470, 405, 26, 0.9, { w: 5, color: mu });
+WB.text('build it yourself', 410, 525, A('build') - 0.3, { align: 'center', size: 42, color: mu });
+DRAW.cross(440, 400, 100, A('themselves.') - 0.2, { w: 9, color: 'var(--accent)' });
+// a ready-made library
+const lb = A('library') - 0.3;
+[[820, 230, 60, 250], [890, 250, 54, 230], [954, 220, 66, 260]].forEach(([x, y, w, h], k) => WB.rect(x, y, w, h, lb + k * 0.15, 0.35, { w: 6 }));
+WB.line(1030, 480, 1090, 250, lb + 0.5, 0.3, { w: 6 });
+WB.line(800, 480, 1110, 480, lb + 0.6, 0.3, { w: 6 });
+WB.text('library', 955, 510, lb + 0.4, { align: 'center', size: 44 });
+// or a cloud service
+const cs = A('cloud') - 0.2;
+DRAW.cloud(1520, 380, cs, { r: 2.2, w: 6 });
+WB.text('cloud service', 1520, 510, cs + 0.4, { align: 'center', size: 44 });
+const rm = A('ready-made') - 0.1;
+WB.text('ready-made', 1230, 110, rm, { align: 'center', size: 50 });
+WB.line(1060, 176, 1400, 176, rm + 0.4, 0.4, { w: 5, color: mu });
+// the troubles are the same everywhere: three teams, same three icons
+const tr = A('troubles') - 0.2, sm = A('same');
+[340, 960, 1580].forEach((cx, k) => { const t0 = tr + k * 0.35, x = cx - 230;
+  WB.rect(x, 600, 460, 190, t0, 0.45, { w: 6 });
+  SC.hourglass(cx - 130, 695, 40, t0 + 0.3, { w: 5, d: 0.6 });
+  DRAW.cross(cx, 695, 32, t0 + 0.5, { w: 7 });
+  SC.clock(cx + 130, 695, 42, t0 + 0.6, { w: 5, h: 120, m: 0 }); });
+WB.text('the same everywhere', 960, 810, A('everywhere.') - 0.3, { align: 'center', size: 46 });
+const MK = WB.group();
+MARK.hl(100, 590, 1720, 210, sm - 0.1, { hold: 1.4, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

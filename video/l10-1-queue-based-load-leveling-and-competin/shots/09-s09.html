@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/scene10.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: what the pattern adds. A spiky load chart: the receiver is sized for the average, not the peak
+// (cheaper). Capacity question -> waiting question. The example: a service at 600 calls a minute, 12,000 changes
+// at once, the last one waits about 20 minutes. Is that fine? That's the decision.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(109);
+const T = NARR.words('s09').duration, mu = SC.mu, ac = 'var(--accent)';
+const ST = S10.strip(0.1, 1);
+const F = SC.fader(), cA = A('But') - 0.4, cB = A('Say') - 0.5;
+const GA = F.group(cA);
+GA.text('what the pattern adds', 960, 160, 0.4, { align: 'center', size: 56, cps: 26 });
+WB.line(760, 236, 1160, 236, A('adds') - 0.1, 0.4, GA.o({ w: 5, color: mu }));
+// module 7 already showed: a queue absorbs bursts
+const m7 = A('module');
+SC.queueBox(m7 - 0.3, { x: 1460, y: 300, w: 230, h: 80, d: 0.5, parent: GA.g });
+GA.text('module 7', 1575, 392, m7 + 0.1, { align: 'center', size: 38, color: mu });
+// the chart: load over time
+const X0 = 200, X1 = 1100, YB = 760;
+WB.line(X0, YB, X1, YB, A('size') - 0.6, 0.4, GA.o({ w: 5 })); WB.line(X0, YB, X0, 300, A('size') - 0.5, 0.3, GA.o({ w: 5 }));
+GA.text('load', X0 - 10, 250, A('size') - 0.4, { size: 36, color: mu, align: 'center' });
+GA.text('time', X1 - 40, YB + 10, A('size') - 0.3, { size: 36, color: mu });
+const pts = [[X0, 700], [260, 690], [300, 420], [340, 690], [420, 700], [470, 680], [510, 360], [550, 700], [640, 690], [700, 520], [740, 700], [840, 690], [880, 330], [920, 700], [1000, 690], [1040, 560], [1080, 700]];
+WB.path(WB.roughD(pts, 1.2), A('size') - 0.1, 1.0, GA.o({ w: 6 }));
+const av = A('average,'), pk = A('peak.');
+WB.line(X0, 640, X1, 640, av - 0.3, 0.6, GA.o({ w: 7, color: ac }));
+GA.text('average', X1 + 20, 612, av, { size: 42, cls: 'accent' });
+SC.dashLine(X0, 340, X1, 340, pk - 0.4, 0.6, GA.o({ w: 5, color: mu }));
+GA.text('peak', X1 + 20, 312, pk - 0.1, { size: 42, color: mu });
+// the receiver: sized for the average (solid), not the peak (dashed, crossed)
+const rc = A('receiver');
+SC.dashRect(1400, 450, 300, 310, pk - 0.2, 0.7, GA.o({ w: 4, color: mu }));
+DRAW.cross(1550, 600, 60, pk + 0.5, { w: 7, color: mu, parent: GA.g });
+WB.rect(1400, 650, 300, 110, rc - 0.2, 0.5, GA.o({ w: 7 }));
+GA.text('receiver', 1550, 672, rc + 0.2, { align: 'center', size: 42 });
+const ch = A('cheaper.');
+const c1 = SC.coin(1770, 705, 32, ch - 0.2, { w: 5, parent: GA.g }); GA.k(c1);
+GA.text('cheaper', 1770, 760, ch, { align: 'center', size: 40 });
+// capacity question -> waiting question
+const GB = F.group(cB);
+const cq = A('capacity');
+const ND = DRAW.gauge(560, 560, 130, cq - 0.5, { w: 7, parent: GB.g });
+GB.text('capacity question', 560, 600, cq, { align: 'center', size: 50 });
+WB.arrow(800, 520, 1100, 520, A('into') - 0.2, 0.4, GB.o({ w: 7, head: 26 }));
+const wq = A('waiting');
+const CK = SC.clock(1360, 470, 100, wq - 0.4, { w: 7, parent: GB.g });
+GB.text('waiting question', 1360, 600, wq, { align: 'center', size: 50 });
+// the example: 600 a minute, 12,000 changes, the last one waits about 20 minutes
+const em = A('embedding');
+WB.rect(1400, 420, 400, 170, em - 0.3, 0.5, { w: 7 });
+WB.text('embedding', 1600, 438, em, { align: 'center', size: 44 }); WB.text('service', 1600, 500, em + 0.3, { align: 'center', size: 44 });
+S10.limitTag(1600, 300, '600 calls a minute', A('six') - 0.2, { tw: 380 });
+const tw = A('twelve');
+DRAW.docs(120, 420, 110, 140, 3, tw - 0.4, { w: 5 });
+WB.text('12,000 changes', 210, 600, tw, { align: 'center', size: 42 });
+SC.queueBox(A('changes') - 0.4, { x: 420, y: 420, w: 800, h: 170, d: 0.6, label: 'queue', size: 42 });
+WB.arrow(290, 505, 410, 505, A('arrive') - 0.2, 0.3, { w: 5, head: 18 });
+WB.arrow(1230, 505, 1390, 505, A('arrive') - 0.1, 0.3, { w: 5, head: 18 });
+const N = 10, TG = WB.group(), sx = (i) => 1165 - i * 76, at0 = A('arrive');
+const qt = [...Array(N)].map((_, i) => SC.ticket(TG, { w: 50, h: 64, color: i === N - 1 ? ac : undefined, fill: i === N - 1 ? 0.3 : 0 }));
+const flyer = SC.ticket(TG, { w: 50, h: 64 });
+const ls = A('last');
+WB.text('the last one', sx(N - 1), 330, ls - 0.1, { align: 'center', size: 40, cls: 'accent' });
+const CK2 = SC.clock(700, 750, 56, A('waits', 50) - 0.3, { w: 6 });
+WB.text('about 20 minutes', 790, 694, A('about') - 0.1, { size: 46 });
+WB.text('fine?', 790, 766, A('fine?') - 0.3, { size: 46, color: mu });
+const dc = A('decision.');
+WB.circle(935, 760, 330, A('real') - 0.4, 0.8, { ry: 90, w: 6, amp: 4, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(600, 660, 680, 210, dc - 0.1, { hold: 0.7, opacity: 0.3, parent: MK });
+MARK.hl(1370, 290, 460, 330, A('six') - 0.4, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(460, 130, 1000, 170, A('adds') + 0.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(80, 400, 380, 440, A('calls') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(600, 660, 680, 210, A('fine?') - 0.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(600, 660, 680, 210, A('minutes.', 50) + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  ND.setAttribute('transform', `rotate(${(120 * prog(t, cq, 0.8, 'outBack')).toFixed(1)} 560 560)`);
+  CK.setAttribute('transform', `rotate(${(360 * prog(t, wq, 1.6, 'inOutSine')).toFixed(1)} 1360 470)`);
+  CK2.setAttribute('transform', `rotate(${(540 * prog(t, A('waits', 50), 6, 'linear') + 40 * (t - A('waits', 50)) * (t > A('waits', 50) + 6)).toFixed(1)} 700 750)`);
+  qt.forEach((g, i) => { const ta = at0 - 0.3 + (N - 1 - i) * 0.08;
+    const p = prog(t, ta, 0.6, 'inOutCubic'); SC.place(g, 300 + (sx(i) - 300) * p, 505 - 40 * Math.sin(Math.PI * p), Math.min(1, (t - ta) / 0.12)); });
+  // the front of the queue drains at the service's pace; the queue stays long (it holds thousands)
+  const d0 = at0 + 1.2, per = 1.1;
+  if (t > d0) { const k = (t - d0) % per, q = prog(k, 0, 0.6, 'inOutCubic');
+    SC.place(flyer, sx(0) + (1560 - sx(0)) * q, 505 - 30 * Math.sin(Math.PI * q), 1 - prog(k, 0.5, 0.15));
+    qt[0].style.opacity = prog(k, 0.7, 0.3); } else flyer.style.opacity = 0;
+} });
+</script></body></html>

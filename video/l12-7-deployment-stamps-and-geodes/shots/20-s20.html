@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: the last pattern of the module; next, the capsule: an AI assistant reviews a design for reliability, and you catch it adding too much.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration; MARK.T = T;
+const mu = 'var(--muted)', ac = 'var(--accent)';
+// the module's patterns as a row of cards, the last one ticked
+const CX = (k) => 120 + k * 245, CY = 120;
+const icon = [
+  (x, y, t) => SC.again(x, y, 34, t, { w: 5 }),                                                     // retry
+  (x, y, t) => { WB.circle(x - 30, y + 10, 8, t, 0.15, { w: 5 }); WB.line(x - 30, y + 10, x + 26, y - 26, t + 0.1, 0.2, { w: 6 }); WB.circle(x + 34, y + 10, 8, t + 0.2, 0.15, { w: 5 }); }, // breaker
+  (x, y, t) => { WB.rect(x - 50, y - 30, 100, 60, t, 0.3, { w: 5 }); WB.line(x - 16, y - 30, x - 16, y + 30, t + 0.2, 0.1, { w: 5 }); WB.line(x + 16, y - 30, x + 16, y + 30, t + 0.25, 0.1, { w: 5 }); }, // bulkhead
+  (x, y, t) => DRAW.gauge(x, y + 24, 44, t, { w: 5 }),                                             // throttling
+  (x, y, t) => SC.arc(x + 44, y + 10, x - 44, y + 10, -60, t, 0.4, { w: 5 }),                       // saga: undo
+  (x, y, t) => SC.heart(x, y, 0.9, t, { w: 5 }),                                                    // health
+  (x, y, t) => { const g = WB.group(); g.setAttribute('transform', `translate(${x} ${y}) scale(0.32)`); S.stamp(g, t, { w: 300, h: 220, d: 0.6 }); }, // stamps
+];
+icon.forEach((f, k) => { const t0 = A("That's") - 0.3 + k * 0.12; WB.rect(CX(k), CY, 200, 150, t0, 0.3, { w: 5 }); f(CX(k) + 100, CY + 75, t0 + 0.15); });
+SC.tick(CX(6) + 150, CY - 10, A('last') - 0.1, { s: 1.2, w: 8 });
+WB.path(`M${CX(0)} ${CY + 175} Q${CX(0)} ${CY + 200} ${CX(0) + 40} ${CY + 200} L${CX(6) + 160} ${CY + 200} Q${CX(6) + 200} ${CY + 200} ${CX(6) + 200} ${CY + 175}`, A('module') - 0.3, 0.7, { w: 5, color: mu });
+WB.text('this module', 960, CY + 214, A('module') + 0.1, { align: 'center', size: 44, color: mu });
+// next: the capsule
+WB.text('next', 600, 430, A('Next') - 0.1, { align: 'center', size: 52, color: mu });
+WB.path('M820 430 L1100 430 A65 65 0 0 1 1100 560 L820 560 A65 65 0 0 1 820 430 Z', A('capsule') - 0.3, 0.7, { w: 8, color: ac });
+WB.line(960, 432, 960, 558, A('capsule') + 0.3, 0.2, { w: 5, color: ac });
+WB.text('capsule', 1260, 470, A('capsule') + 0.3, { size: 52 });
+// an AI assistant reviews a design for reliability
+SC.robot(470, 870, A('AI') - 0.4, { s: 0.85, w: 6 });
+DRAW.doc(640, 660, 160, 200, A('review') - 0.3, { w: 6, lines: 0 });
+[[665, 700], [735, 700], [700, 780]].forEach(([x, y], k) => WB.rect(x, y, 50, 40, A('design') - 0.2 + k * 0.1, 0.2, { w: 4 }));
+SC.magnifier(800, 700, 34, A('reliability') - 0.3, { w: 6 });
+SC.heart(880, 860, 0.6, A('reliability') + 0.1, { w: 5 });
+// it adds too much: you catch it
+const EX = [[1000, 680], [1100, 650], [1200, 700], [1060, 770], [1180, 790], [1300, 740]];
+EX.forEach(([x, y], k) => WB.rect(x, y, 80, 56, A('adds') - 0.3 + k * 0.1, 0.2, { w: 4, color: mu }));
+WB.line(980, 640, 1400, 860, A('too') - 0.1, 0.3, { w: 9, color: ac }); WB.line(1400, 640, 980, 860, A('much') - 0.1, 0.3, { w: 9, color: ac });
+WB.text('too much', 1560, 720, A('much') + 0.1, { align: 'center', size: 48 });
+const MK = WB.group();
+const TT = (t0, x, y, w, h, hold = 0.6) => MARK.hl(x, y, w, h, t0, { hold, opacity: Math.min(0.45, 66000 / (w * h)), parent: MK });
+TT(A('module') + 0.4, 110, 110, 1700, 180);
+TT(A('capsule') + 0.5, 740, 420, 440, 150);
+TT(A('AI') + 0.2, 380, 680, 200, 200);
+TT(A('review') + 0.3, 620, 640, 200, 240);
+TT(A('adds') + 0.3, 980, 630, 440, 250);
+MARK.hl(CX(6) - 10, CY - 10, 220, 170, A('last') + 0.4, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(960, 630, 460, 250, A('much') + 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); S.render(t); MARK.marks(t); } });
+</script></body></html>

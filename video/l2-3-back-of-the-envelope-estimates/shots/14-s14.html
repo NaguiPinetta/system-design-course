@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: sanity check: a few GB slides into one ordinary server's memory; storage is not the problem.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu;
+const W = SC.work('example: storage', -3);
+W.line(0, '≈ 4 or 5 GB', 0.1, { color: mu, dur: 0.4 });
+const sc = W.line(1, 'sanity check:', A('Sanity') - 0.1, { size: 56 });
+// one ordinary server, with its memory
+const sv = A('few') - 0.4;
+WB.rect(120, 220, 680, 470, sv, 0.7, { w: 7 });
+[0, 1, 2].forEach((k) => { WB.line(160, 270 + k * 36, 360, 270 + k * 36, sv + 0.5 + k * 0.08, 0.15, { w: 4, color: mu }); });
+WB.circle(740, 290, 10, sv + 0.7, 0.15, { w: 5 }); WB.circle(700, 290, 10, sv + 0.75, 0.15, { w: 5 });
+WB.text('one ordinary server', 460, 710, A('ordinary') - 0.2, { align: 'center', size: 48 });
+const mm = A('memory') - 0.3;
+WB.rect(170, 400, 580, 230, mm, 0.6, { w: 6 });
+WB.text('memory', 250, 410, mm + 0.3, { size: 44, color: mu });
+// the index: a small block that fits with room to spare
+const blk = WB.group();
+WB.rect(0, 0, 200, 120, A('gigabytes') - 0.2, 0.4, { w: 6, parent: blk });
+WB.fill(4, 4, 192, 112, A('gigabytes'), 0.4, 'var(--tint)', { opacity: 0.45, parent: blk });
+const bl = WB.text('a few GB', 100, 34, A('gigabytes') + 0.1, { align: 'center', size: 40 });
+const fi = A('fits') - 0.1;
+// the working: it fits; storage is not our problem
+const r2 = W.line(2, 'fits in one server’s memory', fi + 0.4);
+const s2 = SC.span(r2); DRAW.tick(s2[1] + 24, s2[2] + 22, A('server.') + 0.3, { w: 8 });
+const np = W.line(4, 'storage: not our problem', A('storage') - 0.2, { size: 52 });
+SC.ring(np, A('problem.') + 0.7, { color: 'var(--accent)', px: 30, py: 14 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(930, 596, 720, 96, A('storage'));   // storage is not our problem: that row of the working
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = prog(t, fi, 1.0, 'inOutCubic');
+  const x = 1330 + (520 - 1330) * p, y = 150 + (480 - 150) * p;   // from beside the total on the sheet into the memory
+  blk.setAttribute('transform', `translate(${(x).toFixed(1)} ${y.toFixed(1)})`);
+  bl.style.left = (x + 100) + 'px'; bl.style.top = (y + 34) + 'px';
+}});
+</script></body></html>

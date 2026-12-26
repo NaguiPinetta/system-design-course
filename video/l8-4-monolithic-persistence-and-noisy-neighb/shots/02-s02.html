@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (cut from s01): the bathroom board again. The shower fades; a teenager takes the room at 7:15 for a
+// forty-minute bath (tub, "40 min"), and the whole queue is late.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu, B = SC.BATH, F = SC.fader();
+// ---- quick redraw of the end of s01
+SC.room(0, { d: 0.5 });
+WB.text('bathroom', B.rx + B.rw / 2, 150, 0.05, { align: 'center', size: 50, dur: 0.25 });
+const ck = SC.clock(B.cx, B.cy, B.cr, 0, { w: 6 });
+const L78 = F.group(A('quarter') - 0.2, 0);
+L78.text('7–8', B.cx, B.cy + B.cr + 12, 0.1, { align: 'center', size: 48, dur: 0.2 });
+[B.nextX, 830, 680, 530].forEach((x, k) => SC.person(x, B.feet, 0.05 + k * 0.05, { s: 0.9 }));
+const tn = A('teenager');
+const OLD = F.group(tn - 0.5, 0);
+SC.person(B.inX, B.feet, 0.1, { s: 0.9, parent: OLD.g });
+const drops = SC.shower(1530, B.ry, 0.05, { w: 6, parent: OLD.g });
+const L20 = F.group(A('forty-minute') - 0.4, 0);
+L20.text('20 min', 1370, 290, 0.15, { align: 'center', size: 50, dur: 0.2 });
+WB.text('30 s', B.nextX, 430, 0.15, { align: 'center', size: 50, dur: 0.15 });
+SC.toothbrush(B.nextX, 548, 0.1, { w: 6 });
+const sand = SC.hourglass(905, 500, 44, 0.1, { w: 6, d: 0.5, color: 'var(--accent)' });
+// ---- a teenager walks in
+const TEEN = F.group(A('bath,') - 0.2, 0);
+SC.person(B.inX, B.feet, tn - 0.1, { s: 0.9, parent: TEEN.g });
+// quarter past seven
+const qp = A('quarter');
+WB.text('7:15', B.cx, B.cy + B.cr + 12, qp + 0.3, { align: 'center', size: 48 });
+// a forty-minute bath: tub with the teenager in it, bubbles rising
+const fm = A('forty-minute'), bt = A('bath,');
+WB.text('40 min', 1370, 290, fm - 0.1, { align: 'center', size: 56 });
+SC.tub(1385, 640, 290, bt - 0.4, { w: 7 });
+WB.circle(1520, 610, 28, bt, 0.3, { w: 7 });
+WB.path('M1470 640 Q1480 612 1494 626', bt + 0.2, 0.2, { w: 6 }); WB.path('M1570 640 Q1560 612 1546 626', bt + 0.25, 0.2, { w: 6 });
+const BUB = [0, 1, 2, 3].map(() => SC.dot(WB.group(), 9, 'none'));
+BUB.forEach((c) => { c.setAttribute('stroke', 'var(--muted)'); c.setAttribute('stroke-width', 4); });
+// the whole family is late
+const wf = A('whole');
+const EX = [B.nextX, 830, 680, 530];
+EX.forEach((x, k) => WB.text('!', x + 34, 560, wf + 0.1 + k * 0.15, { align: 'center', size: 56, dur: 0.12 }));
+WB.text('late', B.cx, 440, A('late.') - 0.1, { align: 'center', size: 64, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(470, 600, 640, 210, wf - 0.2, { hold: 1.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the clock goes back to a quarter past seven, then the minutes run
+  const h0 = 8 + 0.02 * (NARR.words('s01').duration - NARR.at('s01', 'eight,')), h1 = 7.25;   // where s01 left the hands
+  ck.set(h0 + (h1 - h0) * prog(t, qp - 0.1, 0.9, 'inOutQuad') + 0.03 * Math.max(0, t - qp - 0.8));
+  drops(t, t < tn);
+  sand(t, 0.6 + 0.4 * prog(t, 0, T, 'linear'));
+  BUB.forEach((c, k) => { const p = ((t * 0.5 + k * 0.27) % 1); SC.placeDot(c, 1450 + k * 60, 630 - p * 160, t > bt + 0.5 ? Math.min(1, (1 - p) * 3) : 0); });
+}});
+</script></body></html>

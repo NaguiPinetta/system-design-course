@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: lag grows exactly when things are busy. A full re-index at night: every document gets a status
+// change, many writes, replicas fall behind and stale reads appear under the most pressure. For those nights,
+// send metadata reads to the primary, or slow the writes so the replicas keep up.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu, F = SC.fader();
+// left: a chart over time, busy and lag rise together (the night is the peak)
+const X0 = 120, X1 = 780, BY = 560, TOP = 180;
+WB.line(X0, TOP - 20, X0, BY, 0.2, 0.4, { w: 5, color: mu });
+WB.arrow(X0, BY, X1 + 20, BY, 0.5, 0.5, { w: 5, head: 18, color: mu });
+WB.text('time', X1 - 40, BY + 14, 1.1, { size: 40, color: mu });
+const curve = (pk, h, w) => [...Array(23)].map((_, k) => { const x = X0 + 20 + (k / 22) * (X1 - X0 - 60); return [x, BY - 30 - h * Math.exp(-Math.pow((x - pk) / w, 2))]; });
+const lg = A('Lag') - 0.2;
+WB.path(WB.roughD(curve(520, 300, 95), 1.2), lg, 1.2, { w: 7, color: 'var(--accent)' });
+WB.text('lag', 640, 230, lg + 0.8, { size: 44 });
+const bs = A('things') - 0.3;
+WB.path(WB.roughD(curve(470, 270, 120), 1.2), bs, 1.2, { w: 5 });
+WB.text('busy', 260, 330, A('busy.') - 0.2, { size: 44 });
+const nt = A('night.') - 0.4;
+SC.moon(480, 100, 38, nt, { w: 6 });
+WB.text('night', 490, BY + 14, nt + 0.3, { align: 'center', size: 40 });
+// right: the re-index board (fades for the two remedies)
+const R = F.group(A('So', 0) - 0.4, 0, 0.5);
+const ri = A('re-index') - 0.4;
+DRAW.docs(930, 230, 90, 110, 3, ri, R.o({ w: 5 }));
+SC.reload(1110, 200, 28, ri + 0.5, R.o({ w: 5 }));
+R.text('re-index', 1000, 380, ri + 0.4, { align: 'center', size: 44 });
+const ev = A('Every') - 0.2, dg = SC.glow(920, 190, 150, 170, R.g);
+R.text('status change', 1000, 440, A('status') - 0.2, { align: 'center', size: 40, color: mu });
+const PX = 1330, PY = 240, PW = 220, PH = 110, RX = 1700, RY = [140, 470], RW = 200, RH = 100;
+const mw = A('Millions') - 0.3;
+WB.arrow(1080, 290, PX - PW / 2 - 14, PY + 60, mw - 0.3, 0.3, R.o({ w: 5, head: 18 }));
+SC.dbL(PX, PY, PW, PH, 'primary', mw - 0.2, R.o({ w: 7, els: R.els }));
+R.text('millions of writes', 1250, 90, mw + 0.2, { align: 'center', size: 44 });
+const fb = A('replicas', 0) - 0.4;
+const AR = RY.map((y) => [PX + PW / 2 + 14, PY + 55, RX - RW / 2 - 14, y + 55]);
+AR.forEach(([x1, y1, x2, y2], i) => WB.arrow(x1, y1, x2, y2, fb + i * 0.15, 0.35, R.o({ w: 5, head: 18 })));
+RY.forEach((y, i) => SC.dbL(RX, y, RW, RH, 'replica', fb + 0.2 + i * 0.2, R.o({ w: 6, els: R.els })));
+R.text('behind', RX, 352, A('behind,') - 0.1, { align: 'center', size: 42, color: mu });
+// stale reads appear
+const sr = A('stale') - 0.3;
+DRAW.person(1520, 860, sr, R.o({ s: 0.7, w: 6 }));
+WB.arrow(RX - 80, 600, 1560, 720, sr + 0.3, 0.35, R.o({ w: 5, head: 18 }));
+SC.warn(1700, 790, 0.7, A('appear') - 0.3, R.o({ w: 6, color: 'var(--accent)' }));
+R.text('stale reads', 1330, 800, A('reads', 0) - 0.1, { align: 'center', size: 42 });
+// the hours under the most pressure: the chart's peak
+WB.text('most pressure', 490, BY + 70, A('most') - 0.2, { align: 'center', size: 44 });
+// remedies: send metadata reads to the primary, or slow the writes
+const P3 = F.group();
+const e1 = A('either') - 0.3;
+DRAW.person(1000, 470, e1, P3.o({ s: 0.8, w: 6 }));
+WB.arrow(1060, 360, 1480, 300, A('send') - 0.2, 0.45, P3.o({ w: 6, head: 20 }));
+P3.text('metadata reads', 1270, 230, A('metadata') - 0.2, { align: 'center', size: 44 });
+SC.dbL(1640, 250, 240, 120, 'primary', A('primary,') - 0.5, P3.o({ w: 7, els: P3.els }));
+P3.text('or', 1300, 480, A('or', 50) - 0.2, { align: 'center', size: 56 });
+const sw = A('slow') - 0.3;
+SC.dbL(1040, 650, 200, 100, 'primary', sw - 0.3, P3.o({ w: 6, els: P3.els }));
+WB.arrow(1154, 700, 1536, 700, sw, 0.5, P3.o({ w: 5, head: 18 }));
+SC.dbL(1650, 650, 200, 100, 'replica', sw + 0.3, P3.o({ w: 6, els: P3.els }));
+P3.text('slow the writes', 1345, 600, A('writes', 55) - 0.2, { align: 'center', size: 44 });
+DRAW.tick(1770, 640, A('keep') - 0.1, P3.o({ w: 8 }));
+// tokens: the write flood and the queues on the copy arrows; later, slow evenly spaced writes
+const tg = WB.group(); R.g.appendChild(tg);
+const flood = [...Array(10)].map(() => SC.token('diamond', 11, tg));
+const qs = AR.map(() => [0, 1, 2].map(() => SC.token('diamond', 11, tg)));
+const tg2 = WB.group(); P3.g.appendChild(tg2);
+const slow = [0, 1, 2].map(() => SC.token('diamond', 12, tg2));
+MARK.T = T; const MK = WB.group();
+MARK.hl(910, 180, 180, 290, A('Every') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(880, 400, 240, 80, A('change.') - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(370, TOP - 10, 260, BY - TOP + 10, A('very') - 0.2, { hold: 1.0, opacity: 0.3, parent: MK });
+MARK.hl(1580, 100, 260, 560, A('system') - 0.1, { hold: 0.8, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  dg.style.opacity = 0.4 * (prog(t, ev, 0.3) - prog(t, ev + 2.2, 0.4));
+  flood.forEach((k, i) => { const t0 = mw + 0.1 + i * 0.22, p = prog(t, t0, 0.5, 'linear');
+    k.set(1080 + (PX - PW / 2 - 1080) * p, 290 + (PY + 60 - 290) * p, t > t0 && p < 1 && t < A('So', 0) - 0.4 ? 1 : 0); });
+  qs.forEach((row, r) => row.forEach((k, i) => { const [x1, y1, x2, y2] = AR[r], f = 0.25 + i * 0.25;
+    SC.place(k, t, x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, fb + 0.6 + i * 0.4 + r * 0.2); }));
+  slow.forEach((k, i) => { const u = (t - (sw + 0.6) - i * 0.9) / 2.7, p = u - Math.floor(u);
+    k.set(1170 + (1520 - 1170) * p, 700, t > sw + 0.6 + i * 0.9 && p < 0.95 ? 1 : 0); });
+}});
+</script></body></html>

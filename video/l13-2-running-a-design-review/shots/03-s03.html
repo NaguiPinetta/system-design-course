@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s03: a problem found on paper costs an eraser; in concrete, a wall.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(103);
+const T = NARR.words('s03').duration, mu = SC.mu, ac = SC.ac;
+WB.line(960, 120, 960, 840, 0.1, 0.6, { w: 4, color: mu });
+// on paper
+const pl = SC.plan(250, 130, 420, 430, 0.2, { w: 6, d: 0.45 });
+WB.circle(pl.ix + pl.iw * 0.55, pl.iy + pl.ih * 0.3, 36, A('problem') - 0.1, 0.4, { ry: 96, w: 7, amp: 3 });
+WB.text('on paper', 460, 580, A('paper') - 0.2, { align: 'center', size: 50 });
+WB.arrow(460, 660, 460, 730, A('costs') - 0.1, 0.3, { w: 6, head: 18 });
+SC.eraser(460, 790, 1.1, A('eraser.') - 0.3, { w: 7 });
+// in concrete
+const tc = A('problem', 8);
+SC.wall(1220, 190, 480, 330, tc - 0.3, { w: 7, rows: 4 });
+WB.poly([[1440, 190], [1470, 270], [1430, 330], [1480, 420], [1450, 520]], tc + 0.3, 0.45, { w: 6, amp: 0.6 });
+WB.text('in concrete', 1460, 580, A('concrete') - 0.2, { align: 'center', size: 50 });
+WB.arrow(1460, 660, 1460, 730, A('costs', 12) - 0.1, 0.3, { w: 6, head: 18 });
+const tw = A('wall.');
+SC.wall(1370, 750, 180, 110, tw - 0.4, { w: 6, rows: 2 });
+SC.cross(1460, 805, 70, tw - 0.05, { w: 9, color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1210, 180, 500, 350, tw + 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

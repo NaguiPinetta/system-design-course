@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: chunk text. Retrieval returns chunk ids; the question service fetches their text from the cabinet in
+// one batch of gets, and the texts travel back to the answer.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const MK = WB.group();
+const S = SC.pipe(SC.pipeBefore(), { vec2: -3 });
+SC.slots(-3, [['seen before?', -3], ['chunk text', A('text.', 0) - 0.2]]);
+WB.text('jobs', 1500, 690, -3, { size: 40, color: mu });
+const keep = ['index', 'vec', 'retrieve', 'answer', 'ask', 'ret', 'kv'];
+// retrieval returns chunk ids
+const rr = A('returns');
+WB.arrow(1500, 306, 1420, 380, rr - 0.2, 0.35, { w: 6, head: 20 });
+[0, 1, 2].forEach((k) => SC.tag(1180, 390 + k * 64, 240, 54, A('ids,') - 0.3 + k * 0.2, { w: 5, label: 'chunk:…', size: 36 }));
+// the question service fetches their text in one batch of gets
+const qs = A('question');
+WB.text('question service', 1560, 120, qs - 0.1, { align: 'center', size: 38, color: mu });
+const fe = A('fetches');
+WB.arrow(1200, 585, 1110, 612, fe - 0.2, 0.3, { w: 6, head: 20 });
+const ba = A('batch');
+SC.dashRect(1160, 378, 280, 210, ba - 0.4, 0.6, { w: 4, color: 'var(--accent)' });
+WB.text('one batch of gets', 960, 470, ba - 0.1, { align: 'center', size: 44 });
+// the texts come back up to the answer
+const D = F.group(T, 0, 0.3);
+[0, 1, 2].forEach((k) => DRAW.doc(1010 + k * 22, 650 - k * 16, 60, 76, A('text', 12) - 0.3 + k * 0.1, { w: 4, lines: 2, parent: D.g, opaque: true }));
+D.move(A('gets.') - 0.1, 480, -95, 1.0);
+MARK.hl(1452, 196, 188, 330, A('gets.') + 0.9, { hold: 0.8, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); SC.focus(S, keep, prog(t, 0.2, 0.6), 0.25); } });
+</script></body></html>

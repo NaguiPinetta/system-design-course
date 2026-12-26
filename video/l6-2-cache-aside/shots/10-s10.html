@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: the time to live is the safety net. Invalidation deletes two cards but misses one; that one runs out
+// and drops into a net under the cache. Set the time to live from the freshness number (module 3): if changes
+// must show within thirty minutes, nothing lives longer: a card slides along a time line and stops at the wall.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f); const Ak = (p, k) => SC.nth('s10', p, k);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu, F = SC.fader();
+const CX = 150, CY = 230, CW = 540, CH = 260;
+WB.rect(CX, CY, CW, CH, 0.1, 0.5, { w: 7 });
+WB.text('cache', CX + 400, CY - 66, 0.3, { size: 46 });
+const SL = [[CX + 110, CY + 130], [CX + 270, CY + 130], [CX + 430, CY + 130]];
+const CG = [0, 1].map(() => WB.group());
+SL.slice(0, 2).forEach(([x, y], k) => SC.cardD(x - 50, y - 65, 100, 130, 0.4 + k * 0.2, { w: 5, parent: CG[k] }));
+// the time to live: an hourglass by the cache
+const tl = A('time');
+const sand1 = SC.hourglass(CX + CW + 70, CY + 130, 70, tl - 0.4, { w: 6 });
+// the safety net under the cache
+const sn = A('safety');
+const NY = 700;
+WB.path(`M${CX - 20} ${NY - 60} Q${CX + CW / 2} ${NY + 100} ${CX + CW + 20} ${NY - 60}`, sn - 0.3, 0.6, { w: 6 });
+for (let k = 1; k < 8; k++) { const x = CX - 20 + k * (CW + 40) / 8, f = k / 8, y = NY - 60 + 2 * 80 * f * (1 - f) * 2;
+  WB.line(x, NY - 60, x, y, sn + 0.1 + k * 0.04, 0.15, { w: 3, color: mu }); }
+WB.line(CX - 20, NY - 60, CX + CW + 20, NY - 60, sn + 0.3, 0.3, { w: 3, color: mu });
+WB.text('safety net', CX + CW / 2, NY + 70, sn + 0.2, { align: 'center', size: 42 });
+const c3 = SC.cardTok(null, 100, 130);
+// invalidation hits two cards, misses the third
+const iv = A('invalidation');
+WB.text('invalidation', CX + 200, 60, iv - 0.5, { align: 'center', size: 42, color: mu });
+WB.arrow(CX + 150, 120, SL[0][0], CY - 6, iv - 0.2, 0.3, { w: 5, head: 16 });
+WB.arrow(CX + 250, 120, SL[1][0], CY - 6, iv, 0.3, { w: 5, head: 16 });
+DRAW.cross(SL[0][0], SL[0][1], 40, iv + 0.3, { w: 7 }); DRAW.cross(SL[1][0], SL[1][1], 40, iv + 0.45, { w: 7 });
+// ---- the freshness number from module three
+const fn = A('freshness');
+DRAW.doc(900, 190, 230, 290, A('Set') - 0.2, { w: 6, lines: 0 });
+WB.text('freshness', 1000, 290, fn - 0.1, { align: 'center', size: 40 });
+WB.text('module 3', 1000, 360, A('module') - 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(1150, 330, 1380, 330, A('agreed') - 0.2, 0.4, { w: 5, head: 18 });
+const sand2 = SC.hourglass(1490, 330, 80, A('from') - 0.3, { w: 6 });
+const th = A('thirty');
+WB.text('30 min', 1660, 300, th - 0.1, { size: 52, cls: 'accent' });
+// nothing lives longer: a time line with a wall at thirty minutes
+const nl = A('nothing');
+WB.arrow(900, 720, 1640, 720, nl - 0.4, 0.5, { w: 5, head: 16, color: mu });
+WB.line(1600, 600, 1600, 790, nl, 0.3, { w: 9, color: 'var(--accent)' });
+WB.text('30 min', 1600, 800, nl + 0.2, { align: 'center', size: 40 });
+WB.text('time in the cache', 1150, 760, nl + 0.3, { align: 'center', size: 38, color: mu });
+const slide = SC.cardTok(null, 60, 78);
+MARK.T = T; const MK = WB.group();
+MARK.hl(880, 170, 270, 330, fn - 0.1, { hold: 1.2, parent: MK });
+MARK.hl(1620, 280, 220, 90, th - 0.1, { hold: 1.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  CG.forEach((g, k) => (g.style.opacity = 1 - prog(t, iv + 0.8 + k * 0.15, 0.4)));
+  // the missed card: wobbles, then drops into the net when its time runs out
+  const drop = A('misses.') + 0.2, p = prog(t, drop, 0.7, 'inQuad'), bounce = Math.sin(Math.PI * prog(t, drop + 0.7, 0.4)) * 20;
+  const wob = Math.sin(t * 9) * 4 * (prog(t, iv + 0.6, 0.2) - prog(t, drop, 0.1));
+  SC.place(c3, SL[2][0] + wob - 160 * p, SL[2][1] + (NY - 20 - SL[2][1]) * p - bounce, prog(t, 0.5, 0.3), 1 - 0.2 * p);
+  sand1(t, prog(t, tl, drop - tl, 'linear'));
+  sand2(t, prog(t, A('from'), T - A('from') - 0.5, 'linear') * 0.7);
+  // a card slides along the time line and stops at the wall, again and again
+  const s0 = nl + 0.4;
+  if (t > s0) { const q = ((t - s0) / 2.2) % 1, x = 940 + Math.min(1, q / 0.75) * 610;
+    SC.place(slide, x, 672, Math.min(1, q * 8) * (1 - prog(q, 0.85, 0.15))); } else slide.style.opacity = 0;
+}});
+</script></body></html>

@@ -1,0 +1,83 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s08: why choose UDP: late is as bad as lost. A video call cannot wait. Voice, video, games and address lookups use UDP.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = S.mu, AC = 'var(--accent)';
+WB.rect(830, 40, 260, 110, 0.1, 0.4, { w: 6 });
+WB.text('UDP', 960, 52, 0.3, { align: 'center', size: 72, dur: 0.3 });
+const F = S.fader();
+// A: why the unreliable one? late = lost
+const PA = F.group(A('In', 0) - 0.5);
+PA.text('?', 1150, 30, A('why') , { align: 'center', size: 110, dur: 0.2 });
+PA.text('unreliable', 960, 190, A('unreliable') - 0.1, { align: 'center', size: 48, color: mu });
+const lt = A('late', 0), ls = A('lost.');
+const p1 = S.packet(620, 470, '', lt - 0.3, { s: 1.3, parent: PA });
+DRAW.clock(740, 380, 44, lt, PA.o({ w: 5 }));
+PA.text('late', 620, 560, lt + 0.1, { align: 'center', size: 52 });
+PA.text('=', 960, 410, A('bad') , { align: 'center', size: 110, dur: 0.2 });
+const p2 = S.packet(1300, 470, '', ls - 0.6, { s: 1.3, parent: PA });
+DRAW.cross(1300, 470, 54, ls - 0.1, PA.o({ color: AC }));
+PA.text('lost', 1300, 560, ls + 0.1, { align: 'center', size: 52 });
+// B: a video call
+const PB = F.group(A('So', 20) - 0.6);
+const vc = A('video', 0);
+DRAW.laptop(560, 240, 640, 400, vc - 0.4, PB.o({ w: 7 }));
+const sc = { x: 560, y: 240, w: 640, h: 400 }, TW = sc.w / 3, TH = sc.h / 2;
+[1, 2].forEach((k) => WB.line(sc.x + TW * k, sc.y + 8, sc.x + TW * k, sc.y + sc.h - 8, vc + 0.3 + k * 0.1, 0.25, PB.o({ w: 3, color: mu })));
+WB.line(sc.x + 8, sc.y + TH, sc.x + sc.w - 8, sc.y + TH, vc + 0.5, 0.3, PB.o({ w: 3, color: mu }));
+// the person on the call
+WB.circle(880, 400, 70, vc + 0.4, 0.4, PB.o({ w: 6 }));
+WB.path('M760 620 C 770 520, 990 520, 1000 620', vc + 0.7, 0.4, PB.o({ w: 6 }));
+[[855, 385], [905, 385]].forEach(([x, y], k) => WB.circle(x, y, 6, vc + 0.8 + k * 0.05, 0.1, PB.o({ w: 5 })));
+const smile = S.layer(PB); WB.path('M850 425 Q 880 450 910 425', vc + 0.9, 0.2, smile.o({ w: 5 }));
+const ooh = S.layer(PB); WB.circle(880, 432, 12, A('late', 20) - 0.6, 0.2, ooh.o({ w: 5 }));
+// the missing piece of picture
+const hole = S.glow(sc.x + 2 * TW + 6, sc.y + 6, TW - 12, TH - 12, PB.g);
+const pc = A('piece');
+const tile = S.layer(PB);
+WB.rect(1440, 300, 200, 180, pc - 0.1, 0.4, tile.o({ w: 6 }));
+WB.path('M1460 460 L 1520 380 L 1560 430 L 1590 400 L 1620 460', pc + 0.3, 0.4, tile.o({ w: 4, color: mu }));
+const hl = A('half');
+tile.text('half a second late', 1540, 520, hl - 0.1, { align: 'center', size: 42, color: mu });
+const us = A('useless.');
+DRAW.cross(1540, 390, 70, us - 0.2, tile.o({ color: AC, w: 9 }));
+const fz = A('freeze');
+const FZ = S.layer(PB);
+WB.line(850, 330, 850, 470, fz - 0.1, 0.2, FZ.o({ w: 16, color: mu })); WB.line(910, 330, 910, 470, fz + 0.05, 0.2, FZ.o({ w: 16, color: mu }));
+S.hourglass(1540, 660, 1.1, A('Waiting') - 0.1, PB.o({ w: 6 }));
+// C: who uses UDP
+const lv = A('live'), vi = A('video', 30), gm = A('games');
+const PC = F.group();
+S.mic(500, 400, 1.1, lv - 0.2, PC.o()); PC.text('voice', 500, 500, lv + 0.2, { align: 'center', size: 44 });
+S.camera(800, 400, 1.1, vi - 0.2, PC.o()); PC.text('video', 790, 500, vi + 0.2, { align: 'center', size: 44 });
+S.gamepad(1100, 400, 1.1, gm - 0.2, PC.o()); PC.text('games', 1100, 500, gm + 0.2, { align: 'center', size: 44 });
+const us2 = A('use');
+[[500, 300], [800, 310], [1100, 320]].forEach(([x, y], k) => WB.arrow(x, y, 900 + k * 60, 172, us2 - 0.3 + k * 0.15, 0.35, PC.o({ w: 4, color: mu, head: 16 })));
+// a little loss: a row of pieces with one gap
+const lo = A('little');
+[0, 1, 2, 3, 4, 5, 6].forEach((k) => { if (k !== 4) WB.rect(560 + k * 90, 610, 60, 60, lo - 0.3 + k * 0.08, 0.2, PC.o({ w: 5 })); });
+WB.circle(560 + 4 * 90 + 30, 640, 34, lo + 0.4, 0.3, PC.o({ w: 4, color: mu, amp: 1.5 }));
+PC.text('a little loss', 860, 700, A('loss.') - 0.1, { align: 'center', size: 42, color: mu });
+// quick address lookups
+const qk = A('quick'), fd = A('find');
+S.magnifier(1430, 380, 46, qk - 0.2, PC.o({ w: 6 }));
+DRAW.server(1560, 300, 110, 150, fd - 0.2, PC.o({ w: 6 }));
+PC.text('address lookup', 1520, 490, A('address,') - 0.1, { align: 'center', size: 44 });
+WB.arrow(1420, 300, 1110, 160, A('address,') + 0.4, 0.4, PC.o({ w: 4, color: mu, head: 16 }));
+const ml = A('meet');
+S.tag(1340, 600, 360, 84, ml - 0.3, PC.o({ w: 5 }));
+PC.text('a later lesson', 1540, 614, ml, { align: 'center', size: 42 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(720, 170, 480, 90, A('unreliable'));   // the unreliable one
+H_(1420, 290, 240, 280, A('second'));   // the piece half a second late
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const late20 = A('late', 20);
+  smile.set(PB.op * (1 - prog(t, late20 - 0.6, 0.2))); ooh.set(PB.op);
+  hole.style.opacity = 0.35 * prog(t, pc - 0.4, 0.4);
+  const [x, y] = keys(t, [[pc, [260, 0]], [pc + 1.2, [0, 0]], [us + 0.8, [0, 0]], [us + 1.6, [0, 120]]]);
+  tile.move(x, y); tile.set(PB.op * (1 - prog(t, us + 1.0, 0.6)));
+  FZ.set(PB.op * prog(t, fz - 0.1, 0.1));
+}});
+</script></body></html>

@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05 (step four): check, then work. Top row: the worker fetches the page, computes its fingerprint, asks
+// "already done?"; yes -> "done, stop". No -> bottom row: chunk, embed, upsert each chunk as "doc · #" in the
+// index, strike the chunk the new version lacks, write the processed record last, then "done".
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu;
+const F = SC.fader();
+SC.step('four', 'check, then work', 0.3);
+// ---- top row: the check
+const wk = A('Check,') - 0.1;
+SC.srv(80, 200, 'worker', wk, { sw: 190, sh: 120, w: 7 });
+WB.arrow(285, 260, 345, 260, A('fetches') - 0.4, 0.25, { w: 5, head: 16 });
+DRAW.doc(360, 180, 120, 150, A('fetches') - 0.2, { w: 6 });
+WB.text('fetch', 420, 340, A('document', 0) - 0.2, { align: 'center', size: 40, color: mu });
+WB.arrow(495, 260, 575, 260, A('computes') - 0.3, 0.25, { w: 5, head: 16 });
+SC.fingerprint(650, 262, 56, A('computes'), { w: 6 });
+WB.text('fingerprint', 650, 340, A('fingerprint.') - 0.2, { align: 'center', size: 40, color: mu });
+WB.arrow(725, 260, 800, 260, A('Already') - 0.4, 0.25, { w: 5, head: 16 });
+const al = A('Already') - 0.2, DX = 1000, DY = 262;
+WB.poly([[DX - 190, DY], [DX, DY - 112], [DX + 190, DY], [DX, DY + 112]], al, 0.6, { w: 6, closed: true, amp: 1 });
+WB.text('already done?', DX, DY - 26, al + 0.3, { align: 'center', size: 40 });
+// yes: done, stop
+const YES = F.group(A('Otherwise') + 0.2, 0.3);
+const sy = A('Say', 0) - 0.3;
+WB.arrow(DX + 196, DY, 1380, DY, sy, 0.3, YES.o({ w: 5, head: 18 }));
+YES.text('yes', 1288, DY - 62, sy + 0.1, { align: 'center', size: 40, color: mu });
+SC.bubble(1400, 196, 360, 110, sy + 0.2, YES.o({ w: 6 }));
+YES.text('done, stop', 1580, 216, A('done,', 20) - 0.1, { align: 'center', size: 52 });
+// no: down to the work row
+const ow = A('Otherwise') - 0.3;
+WB.poly([[DX, DY + 118], [DX, 430], [190, 430], [190, 520]], ow, 0.8, { w: 5, amp: 1 });
+WB.poly([[176, 502], [190, 522], [204, 502]], ow + 0.8, 0.15, { w: 5, amp: 0.4 });
+WB.text('no', DX + 36, 384, ow + 0.1, { size: 40, color: mu });
+// ---- bottom row: the work
+const ch = A('chunk', 0) - 0.3;
+[0, 1, 2].forEach((k) => WB.rect(110, 540 + k * 66, 160, 50, ch + k * 0.15, 0.3, { w: 5 }));
+WB.text('chunk', 190, 744, ch + 0.4, { align: 'center', size: 40, color: mu });
+const em = A('embed') - 0.3;
+[0, 1, 2].forEach((k) => { WB.arrow(280, 565 + k * 66, 340, 565 + k * 66, em + k * 0.12, 0.2, { w: 4, head: 12 });
+  [0.6, 1, 0.35, 0.8, 0.5].forEach((hh, d) => WB.line(362 + d * 22, 565 + k * 66 + 20, 362 + d * 22, 565 + k * 66 + 20 - 40 * hh, em + 0.2 + k * 0.12 + d * 0.04, 0.12, { w: 7 })); });
+WB.text('embed', 410, 744, em + 0.4, { align: 'center', size: 40, color: mu });
+const up = A('upsert') - 0.3;
+WB.arrow(500, 630, 600, 630, up, 0.3, { w: 5, head: 18 });
+WB.text('upsert', 550, 520, up + 0.1, { align: 'center', size: 40 });
+DRAW.db(700, 560, 170, 150, up + 0.2, { w: 6 });
+WB.text('index', 700, 744, up + 0.6, { align: 'center', size: 40, color: mu });
+// each chunk under its document and number: "doc · #" keys, one per chunk; the old extra one is removed
+const KEYS = [A('each') - 0.1, A('document', 20) - 0.1, A('number.') - 0.2, A('number.') + 0.1];
+KEYS.forEach((t0, k) => WB.text('doc · #', 820, 528 + k * 64, t0, { size: 40 }));
+const rm = A('Remove') - 0.2;
+WB.line(810, 744, 980, 736, rm, 0.3, { w: 7 });
+DRAW.cross(1010, 742, 18, rm + 0.3, { w: 6 });
+// write the processed record, last
+const wr = A('Write') - 0.3;
+WB.arrow(1050, 640, 1140, 640, wr, 0.25, { w: 5, head: 16 });
+const rows = SC.table(1160, 540, 380, 230, 3, wr + 0.1, { w: 6 });
+WB.text('processed record', 1350, 548, A('processed') - 0.1, { align: 'center', size: 38 });
+const rowTint = WB.fill(1166, rows[0] - 30, 368, 60, A('record') - 0.1, 0.4, 'var(--tint)', { opacity: 0.45 });
+WB.text('last', 1350, rows[0] - 26, A('last.') - 0.2, { align: 'center', size: 42, color: 'var(--accent)', cls: 'accent' });
+// then say done
+const dn = A('done.', 40) - 0.5;
+WB.arrow(1550, 640, 1610, 640, dn - 0.2, 0.2, { w: 5, head: 16 });
+SC.bubble(1620, 560, 230, 100, dn, { w: 6 });
+WB.text('done', 1735, 574, dn + 0.3, { align: 'center', size: 52 });
+DRAW.tick(1700, 740, dn + 0.7, { w: 8, color: 'var(--accent)' });
+MARK.T = T;
+MARK.hl(DX - 200, DY - 120, 400, 240, A('exact') - 0.1, { hold: 0.8, opacity: 0.35 });
+MARK.hl(800, 510, 230, 200, A('under') - 0.1, { hold: 1.0, opacity: 0.35 });
+const MK = WB.group();
+// hold fix: the chunk keys, then the removed one
+MARK.hl(800, 510, 220, 260, A('chunks', 30) + 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(800, 700, 240, 90, A('have.') - 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

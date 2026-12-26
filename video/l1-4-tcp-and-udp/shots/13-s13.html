@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s13: TCP keeps trying, so a call to a dead server can hang, and everyone waiting hangs too. Every call needs a timeout.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = S.mu, AC = 'var(--accent)';
+const Y = 440;
+// the caller and the server
+const L1 = S.layer();
+DRAW.box(760, Y - 60, 300, 120, 'caller', 0.6, L1.o());
+const SVL = S.layer(); WB.seed(902);
+DRAW.server(1560, 330, 210, 250, 1.0, SVL.o({ w: 7 }));
+SVL.text('server', 1665, 594, 1.3, { align: 'center', size: 44 }); WB.seed(132);
+const AR = S.layer(); WB.arrow(1070, Y, 1546, Y, 1.4, 0.5, AR.o({ w: 6, head: 20 }));
+// TCP keeps trying (under the hood): tries keep going out; a turning arrow above
+const kt = A('keeps');
+const RF = WB.group(); S.refresh(1310, 340, 34, kt - 0.3, { w: 6, parent: RF });
+const LBL = S.layer(); LBL.text('keeps trying', 1310, 250, kt + 0.2, { align: 'center', size: 40, color: mu });
+const tries = [...Array(14)].map(() => S.dot(11, 'var(--ink)'));
+// the server has died
+const dd = A('died');
+DRAW.cross(1665, 455, 80, dd - 0.2, { color: AC, w: 10 });
+// the call hangs, for a long time
+const hg = A('hang.');
+const HC = S.layer(); S.hourglass(910, 290, 0.9, hg - 0.3, HC.o({ w: 6 }));
+// everything waiting on it hangs too
+const ev = A('everything');
+const L2 = S.layer();
+DRAW.box(330, Y - 60, 240, 120, 'app', ev - 0.3, L2.o());
+WB.arrow(580, Y, 750, Y, ev, 0.3, L2.o({ w: 6, head: 18 }));
+DRAW.person(170, 560, ev + 0.3, { s: 0.9, parent: L2.g });
+WB.arrow(230, Y, 320, Y, ev + 0.6, 0.3, L2.o({ w: 6, head: 18 }));
+const hw = A('hangs');
+const HA = S.layer(); S.hourglass(450, 290, 0.9, hw - 0.3, HA.o({ w: 6 }));
+const HP = S.layer(); S.hourglass(250, 300, 0.8, hw + 0.1, HP.o({ w: 6 }));
+// every call needs a timeout
+const to = A('timeout.');
+const sw1 = S.stopwatch(1310, 560, 44, to - 0.4, { w: 7, color: AC });
+WB.text('timeout', 1310, 630, to, { align: 'center', size: 48, cls: 'accent' });
+const sw2 = S.stopwatch(665, 610, 30, A('every') - 0.2, { w: 5 });
+const sw3 = S.stopwatch(275, 630, 26, A('every') + 0.1, { w: 5 });
+// the caller gives up and does something sensible
+const gu = A('gives');
+const sn = A('sensible');
+WB.arrow(750, 520, 590, 520, sn - 0.6, 0.4, { w: 6, head: 18 });
+WB.rect(240, 730, 420, 110, sn - 0.4, 0.5, { w: 6 });
+WB.text('clear message', 450, 756, sn - 0.1, { align: 'center', size: 44, cps: 18 });
+WB.line(588, 530, 470, 720, sn - 0.5, 0.3, { w: 4, color: mu });
+DRAW.tick(130, 330, A('instead.') + 0.1, { w: 8 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1220, 230, 180, 160, A('trying'));   // keeps trying
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the turning arrow and the hourglasses move while things hang
+  RF.setAttribute('transform', `rotate(${(t > kt ? 120 * (Math.min(t, gu) - kt) : 0).toFixed(1)} 1310 340)`);
+  RF.style.opacity = 1 - prog(t, gu, 0.4); LBL.set(1 - prog(t, gu, 0.4));
+  const flip = (L, cx, cy, t0, tEnd) => { const n = Math.max(0, Math.min(t, tEnd) - t0) / 1.4, f = Math.floor(n), r = 180 * (f + prog(n - f, 0.7, 0.3, 'inOutCubic'));
+    L.g.setAttribute('transform', `rotate(${r.toFixed(1)} ${cx} ${cy})`); L.set(1 - prog(t, tEnd, 0.4)); };
+  flip(HC, 910, 290, hg, gu); flip(HA, 450, 290, hw, sn + 0.4); flip(HP, 250, 300, hw + 0.4, A('instead.'));
+  SVL.set(1 - 0.5 * prog(t, dd, 0.6)); AR.set(1 - 0.7 * prog(t, gu, 0.5));
+  tries.forEach((d, i) => { const e = kt - 0.4 + i * 1.3, p = (t - e) / 0.9;
+    if (p < 0 || p > 1 || e > gu) return d.set(0, 0, false); d.set(1080 + p * 460, Y, true); });
+  sw1.setAttribute('transform', `rotate(${(300 * prog(t, to, gu - to, 'linear')).toFixed(1)} 1310 560)`);
+}});
+</script></body></html>

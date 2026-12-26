@@ -1,0 +1,464 @@
+1
+00:00:00,600 --> 00:00:03,520
+Ask an AI assistant to design an ingestion job,
+
+2
+00:00:03,640 --> 00:00:05,220
+and you'll get a tidy happy path.
+
+3
+00:00:05,979 --> 00:00:08,179
+Watch for changes, queue a message,
+
+4
+00:00:08,419 --> 00:00:10,779
+chunk, embed, write to the index.
+
+5
+00:00:11,179 --> 00:00:11,999
+It reads well.
+
+6
+00:00:14,033 --> 00:00:16,233
+What it usually doesn't say is what
+
+7
+00:00:16,033 --> 00:00:18,153
+happens when the worker crashes halfway.
+
+8
+00:00:19,167 --> 00:00:21,367
+Or when the same message arrives twice.
+
+9
+00:00:22,349 --> 00:00:25,489
+Or when one document fails every single time.
+
+10
+00:00:26,278 --> 00:00:27,918
+And those are exactly the
+
+11
+00:00:27,718 --> 00:00:29,238
+cases this module was about.
+
+12
+00:00:30,733 --> 00:00:32,333
+So give it what starts the job,
+
+13
+00:00:32,393 --> 00:00:34,853
+the numbers, meaning normal changes a day,
+
+14
+00:00:35,173 --> 00:00:37,133
+the biggest burst and the embedding limit,
+
+15
+00:00:37,313 --> 00:00:38,633
+and what the queue promises.
+
+16
+00:00:39,864 --> 00:00:42,124
+If unsure, say at least once.
+
+17
+00:00:43,110 --> 00:00:44,830
+Ask for the job template's lines back,
+
+18
+00:00:45,230 --> 00:00:46,890
+every number traced or labelled.
+
+19
+00:00:49,000 --> 00:00:51,200
+And add one instruction that does
+
+20
+00:00:51,000 --> 00:00:52,840
+more work than all the others.
+
+21
+00:00:53,763 --> 00:00:56,203
+For each step, say what happens if
+
+22
+00:00:56,003 --> 00:00:57,803
+the worker crashes right after it,
+
+23
+00:00:57,883 --> 00:00:59,563
+and what happens if the same
+
+24
+00:00:59,363 --> 00:01:01,043
+message is processed twice.
+
+25
+00:01:02,667 --> 00:01:04,487
+Here's a reply to that kind of prompt.
+
+26
+00:01:06,033 --> 00:01:06,633
+The steps:
+
+27
+00:01:06,753 --> 00:01:08,773
+take the message, fetch, chunk,
+
+28
+00:01:08,893 --> 00:01:10,533
+embed, insert the chunks,
+
+29
+00:01:10,593 --> 00:01:12,473
+mark the document processed, acknowledge.
+
+30
+00:01:13,535 --> 00:01:15,335
+And further down, the crash line:
+
+31
+00:01:15,435 --> 00:01:16,855
+if it crashes after inserting,
+
+32
+00:01:17,075 --> 00:01:19,295
+the message comes back and is processed again.
+
+33
+00:01:21,367 --> 00:01:22,907
+Put those two lines together.
+
+34
+00:01:23,824 --> 00:01:25,724
+Insert, then process again.
+
+35
+00:01:26,084 --> 00:01:27,204
+That's every chunk of that
+
+36
+00:01:27,004 --> 00:01:28,624
+document in the index twice.
+
+37
+00:01:29,622 --> 00:01:31,102
+The reply wrote its own bug
+
+38
+00:01:30,902 --> 00:01:32,402
+down and didn't notice.
+
+39
+00:01:33,318 --> 00:01:34,918
+What it needs is an upsert by
+
+40
+00:01:34,718 --> 00:01:36,238
+document and chunk number,
+
+41
+00:01:36,518 --> 00:01:37,518
+a fingerprint check,
+
+42
+00:01:37,658 --> 00:01:38,898
+and the processed record
+
+43
+00:01:38,698 --> 00:01:39,918
+written after the chunks.
+
+44
+00:01:40,978 --> 00:01:43,318
+That crash instruction is what exposed it.
+
+45
+00:01:44,667 --> 00:01:45,227
+Next:
+
+46
+00:01:45,307 --> 00:01:46,307
+retry immediately,
+
+47
+00:01:46,107 --> 00:01:48,847
+on any error, up to ten times.
+
+48
+00:01:49,684 --> 00:01:50,544
+Three problems.
+
+49
+00:01:50,824 --> 00:01:53,184
+Immediately means hammering a service
+
+50
+00:01:52,984 --> 00:01:55,284
+that's already saying “too many requests”.
+
+51
+00:01:56,386 --> 00:01:58,126
+Any error means retrying a
+
+52
+00:01:57,926 --> 00:01:59,726
+deleted document ten times.
+
+53
+00:02:00,709 --> 00:02:02,789
+And after ten tries, then what?
+
+54
+00:02:03,528 --> 00:02:05,148
+No dead-letter queue.
+
+55
+00:02:04,948 --> 00:02:07,508
+So a poison document either vanishes, or loops.
+
+56
+00:02:09,100 --> 00:02:09,600
+Then:
+
+57
+00:02:09,670 --> 00:02:10,460
+twenty workers,
+
+58
+00:02:10,260 --> 00:02:12,340
+to clear a ten-thousand-document
+
+59
+00:02:12,140 --> 00:02:13,760
+burst in about four minutes.
+
+60
+00:02:14,685 --> 00:02:15,365
+Do the arithmetic.
+
+61
+00:02:15,635 --> 00:02:17,065
+Twenty workers at two a
+
+62
+00:02:16,865 --> 00:02:18,365
+second is forty a second.
+
+63
+00:02:19,139 --> 00:02:21,379
+The service allows twenty-four.
+
+64
+00:02:21,179 --> 00:02:23,039
+So it takes about seven minutes,
+
+65
+00:02:23,139 --> 00:02:24,619
+and eight of those workers
+
+66
+00:02:24,419 --> 00:02:25,939
+just collect refusals.
+
+67
+00:02:26,801 --> 00:02:28,441
+And nothing is left for questions,
+
+68
+00:02:28,621 --> 00:02:30,021
+which use the same service.
+
+69
+00:02:31,567 --> 00:02:33,087
+And the only alert is on queue length.
+
+70
+00:02:33,928 --> 00:02:35,988
+The age of the oldest message says
+
+71
+00:02:35,788 --> 00:02:38,128
+far more about how stale search is.
+
+72
+00:02:38,934 --> 00:02:40,454
+And nobody owns the job.
+
+73
+00:02:41,967 --> 00:02:44,387
+When a design comes back, run a checklist.
+
+74
+00:02:46,633 --> 00:02:47,953
+For every step that writes,
+
+75
+00:02:48,053 --> 00:02:50,453
+does a second run add, or replace?
+
+76
+00:02:51,514 --> 00:02:54,374
+Look for words like insert, append, add.
+
+77
+00:02:55,250 --> 00:02:57,530
+Each one needs a stable key or a check.
+
+78
+00:02:59,667 --> 00:03:01,987
+Is the “done” mark written after the work,
+
+79
+00:03:01,787 --> 00:03:02,767
+never before?
+
+80
+00:03:04,867 --> 00:03:07,587
+What happens on a crash after each step?
+
+81
+00:03:08,444 --> 00:03:10,344
+Does anything end half done,
+
+82
+00:03:10,544 --> 00:03:11,904
+with nothing to finish it?
+
+83
+00:03:13,900 --> 00:03:15,280
+Do retries have a limit,
+
+84
+00:03:15,560 --> 00:03:17,400
+a growing wait, some randomness,
+
+85
+00:03:17,420 --> 00:03:18,780
+and a list of failures
+
+86
+00:03:18,580 --> 00:03:19,880
+that shouldn't be retried?
+
+87
+00:03:21,933 --> 00:03:24,133
+Where do failed jobs go, who looks,
+
+88
+00:03:24,233 --> 00:03:25,593
+and can they be replayed safely?
+
+89
+00:03:27,733 --> 00:03:29,413
+Recompute the throughput yourself,
+
+90
+00:03:29,893 --> 00:03:31,373
+capped by the shared limit.
+
+91
+00:03:32,163 --> 00:03:34,543
+Ask what catches an event that never arrives.
+
+92
+00:03:35,441 --> 00:03:37,181
+And look for an oldest-message alert,
+
+93
+00:03:37,561 --> 00:03:39,381
+a dead-letter alert, and an owner.
+
+94
+00:03:40,900 --> 00:03:41,680
+Here's a trick.
+
+95
+00:03:41,920 --> 00:03:43,520
+Ask the assistant to play one
+
+96
+00:03:43,320 --> 00:03:45,200
+document through three bad days.
+
+97
+00:03:46,109 --> 00:03:48,209
+The worker crashes after embedding.
+
+98
+00:03:48,939 --> 00:03:51,619
+The same message arrives twice, a second apart.
+
+99
+00:03:52,526 --> 00:03:55,166
+The document crashes the cleaner every time.
+
+100
+00:03:56,060 --> 00:03:56,840
+Then ask:
+
+101
+00:03:56,940 --> 00:03:59,680
+at the end of each day, what's in the index,
+
+102
+00:03:59,480 --> 00:04:01,460
+and what's in the processed record?
+
+103
+00:04:02,295 --> 00:04:05,595
+Tidy designs show their gaps when someone
+
+104
+00:04:05,395 --> 00:04:07,655
+has to say what's actually stored.
+
+105
+00:04:09,133 --> 00:04:10,913
+This module adds the job and
+
+106
+00:04:10,713 --> 00:04:12,593
+queue template to the design kit.
+
+107
+00:04:13,427 --> 00:04:15,827
+One card per job, from trigger to owner.
+
+108
+00:04:16,652 --> 00:04:18,512
+Paste it into an assistant's instructions
+
+109
+00:04:18,312 --> 00:04:20,492
+and ask for one card per job.
+
+110
+00:04:22,000 --> 00:04:23,780
+Now go and see it for yourself.
+
+111
+00:04:24,673 --> 00:04:27,593
+In lab eleven, flood a queue with ten thousand
+
+112
+00:04:27,393 --> 00:04:30,453
+documents and try four ways of pushing back.
+
+113
+00:04:31,300 --> 00:04:33,180
+In lab twelve, crash a worker,
+
+114
+00:04:33,420 --> 00:04:34,360
+run a batch twice,
+
+115
+00:04:34,660 --> 00:04:36,120
+and watch duplicates appear,
+
+116
+00:04:36,340 --> 00:04:38,740
+then disappear when the job is made idempotent.
+

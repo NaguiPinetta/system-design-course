@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script src="../lib/callmap.js"></script><script>
+// Scene s06 (cut from s05): do the sum on row 1. A call and three retries of thirty seconds: two minutes for a
+// waiting person. Each row is fine; the path as a whole is not. You catch it because the question path has a
+// total budget (Lesson 1.4).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = S.mu, TB = S.TB;
+const F = S.fader();
+// the table as s05 left it
+const tab = F.group();
+tab.k(S.header([-2, -2, -2, -2, -2, -2, -2, -2], { parent: tab.g, accent: [7], d: 0.01 }));
+S.row2(-2, { parent: tab.g, d: 0.01 });
+const R = CALLMAP.rows({}, { k: (e) => e }, { fast: true });
+const H = F.group();
+S.title(H, 'do the sum', A('sum') - 0.6);
+const g1 = S.glow(TB.x + 4, TB.rowY(0) + 4, TB.right - TB.x - 8, TB.rh - 8, tab.g);
+// the waiting person stays for the whole scene
+const P = F.group();
+DRAW.person(140, 850, A('person') - 0.3, { parent: P.g, s: 0.95, w: 7 });
+// ---- phase 1: a call and three retries, thirty seconds each
+const P1 = F.group(A('Each') - 0.5);
+const BX = (k) => 280 + k * 300, BY = 620;
+[0, 1, 2, 3].forEach((k) => { const t0 = k ? A('retries') - 0.2 + (k - 1) * 0.3 : A('Three') - 0.3;
+  WB.rect(BX(k), BY, 270, 80, t0, 0.4, P1.o());
+  P1.text(k ? 'retry' : 'call', BX(k) + 135, BY - 56, t0 + 0.2, { align: 'center', size: 40, color: k ? 'var(--ink)' : mu });
+  P1.text('30 s', BX(k) + 135, BY + 18, A('thirty-second') - 0.1 + k * 0.18, { align: 'center', size: 40 }); });
+P1.tint(BX(0) + 4, BY + 4, 1162, 72, A('waiting') - 0.3, 0.2, 0.9);
+const tw = A('two') - 0.3;
+WB.path(`M ${BX(0)} 722 Q ${BX(0)} 744 ${BX(0) + 30} 744 L ${BX(2) - 45} 744 Q ${BX(2) - 15} 744 ${BX(2) - 15} 766 Q ${BX(2) - 15} 744 ${BX(2) + 15} 744 L ${BX(3) + 240} 744 Q ${BX(3) + 270} 744 ${BX(3) + 270} 722`, tw, 0.7, P1.o({ w: 5 }));
+P1.text('two minutes', BX(2) - 15, 774, tw + 0.4, { align: 'center', size: 50, cls: 'accent' });
+// ---- phase 2: each row fine on its own; the whole path is not
+const P2 = F.group(A('The', 38) - 0.3);
+const SX = (k) => 300 + k * 330, ea = A('Each') - 0.2;
+[0, 1, 2].forEach((k) => {
+  P2.k(DRAW.box(SX(k), 640, 250, 84, 'row', ea + k * 0.25, P2.o({ size: 40 })));
+  WB.arrow(SX(k) - 64, 682, SX(k) - 10, 682, ea + k * 0.25 - 0.1, 0.2, P2.o({ w: 5, head: 16 }));
+  DRAW.tick(SX(k) + 105, 590, A('fine') - 0.2 + k * 0.3, P2.o({ w: 8 }));
+});
+WB.arrow(SX(2) + 262, 682, SX(2) + 330, 682, A('own.') - 0.2, 0.2, P2.o({ w: 5, head: 16 }));
+P2.text('answer', SX(2) + 345, 654, A('own.'), { size: 44 });
+const wh = A('whole') - 0.4;
+WB.path(`M ${SX(0) - 60} 742 Q ${SX(0) - 60} 768 ${SX(0) - 30} 768 L ${SX(2) + 420} 768 Q ${SX(2) + 450} 768 ${SX(2) + 450} 742`, wh, 0.7, P2.o({ w: 5 }));
+P2.text('the whole path', 900, 784, wh + 0.4, { align: 'center', size: 44 });
+DRAW.cross(1200, 816, 24, A('not.') - 0.1, P2.o({ color: 'var(--accent)', w: 9 }));
+// ---- phase 3: the assistant missed it; you set a total budget for the question path
+const P3 = F.group();
+const as = A('assistant') - 0.3;
+S.robot(1690, 590, 0.62, as, { parent: P3.g, head: true });
+P3.text('?', 1810, 560, A('catch') - 0.1, { size: 72, dur: 0.15 });
+DRAW.tick(210, 640, A('did,') - 0.1, P3.o({ w: 9 }));
+P3.text('you', 250, 760, A('You', 0) - 0.1, { align: 'center', size: 40, color: mu });
+const qb = A('because') - 0.1, bx0 = 300, bx1 = 1480, bud = 960;
+WB.rect(bx0, 640, bx1 - bx0, 80, qb, 0.6, P3.o());
+P3.text('question path', 630, 656, A('question') - 0.2, { align: 'center', size: 42 });
+const bd = A('total') - 0.3;
+S.dashLine(bud, 592, bud, 790, bd, 0.5, P3.o({ w: 6, dash: 16, gap: 10 }));
+P3.text('total budget', bud, 528, bd + 0.3, { align: 'center', size: 44 });
+P3.text('Lesson 1.4', bud, 796, A('Lesson') - 0.1, { align: 'center', size: 40, color: mu });
+P3.tint(bud + 6, 644, bx1 - bud - 10, 72, A('Lesson') + 0.6, 0.35, 0.8);
+P3.text('over', (bud + bx1) / 2, 656, A('Lesson') + 1.0, { align: 'center', size: 42 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(304, 644, 1172, 72, A('path in'));   // the question path and its budget
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const dim = 1 - 0.7 * prog(t, 0.4, 0.6);
+  R.r2.forEach((el) => (el.style.opacity = dim));
+  g1.style.opacity = 0.18 * prog(t, A('first') - 0.2, 0.5);
+}});
+</script></body></html>

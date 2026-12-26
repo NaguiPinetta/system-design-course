@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: copying is asynchronous, so a replica is always a little behind: replication lag. Usually a fraction
+// of a second; under heavy load or a big batch of writes it grows to seconds, even minutes. Top: primary and
+// replica with tokens (the replica misses the newest); bottom: a time line where the gap is the lag.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu, F = SC.fader(), NS = 'http://www.w3.org/2000/svg';
+const PX = 620, PY = 200, RX = 1340, W = 250, H = 120;
+const Pd = SC.dbL(PX, PY, W, H, 'primary', 0.2, { w: 7 });
+const Rd = SC.dbL(RX, PY, W, H, 'replica', 0.5, { w: 7 });
+WB.arrow(PX + W / 2 + 14, PY + 70, RX - W / 2 - 14, PY + 70, 0.9, 0.5, { w: 5, head: 18 });
+WB.text('!', 980, 40, A('surprise.') - 0.2, { align: 'center', size: 110, dur: 0.2 });
+WB.text('copying', 980, PY + 100, A('Copying') - 0.2, { align: 'center', size: 40, color: mu });
+WB.text('asynchronous', 980, PY + 150, A('asynchronous,') - 0.1, { align: 'center', size: 40, color: mu });
+// the writer
+const wr = A('always') - 0.5;
+DRAW.person(180, 430, wr - 0.6, { s: 0.85, w: 6 });
+WB.arrow(250, 300, PX - W / 2 - 14, PY + 70, wr - 0.2, 0.35, { w: 5, head: 18 });
+const tg = WB.group(), pT = SC.KINDS.map((k) => SC.token(k, 17, tg)), rT = SC.KINDS.map((k) => SC.token(k, 17, tg));
+// the replica's empty slot: a dashed outline where the newest change should be
+const bh = A('behind.') - 0.2, [sx, sy] = Rd.slot(3);
+SC.dashRect(sx - 22, sy - 22, 44, 44, bh, 0.5, { w: 4, dash: 8, gap: 6, color: 'var(--accent)' });
+// bottom: time line
+const AY = 700, NX = 1500;
+const tl = A("That's") - 0.3;
+WB.arrow(160, AY, 1740, AY, tl, 0.7, { w: 5, head: 20, color: mu });
+WB.text('time', 1760, AY - 30, tl + 0.5, { size: 40, color: mu });
+WB.line(NX, AY - 40, NX, AY + 40, tl + 0.5, 0.2, { w: 7 });
+WB.text('primary', NX + 14, AY + 36, tl + 0.6, { size: 40 });
+// the replica marker and the lag bracket (moved every frame)
+const mk = WB.group(), mL = WB.line(0, AY - 40, 0, AY + 40, tl + 0.7, 0.2, { w: 7, parent: mk });
+const rLab = WB.text('replica', 0, AY + 36, tl + 0.8, { size: 40 }); rLab.style.transform = 'translateX(-100%)';
+const gap = (t) => 90 + 410 * prog(t, A('grow') - 0.2, 1.0, 'inOutCubic') + 600 * prog(t, A('minutes.') - 0.3, 1.0, 'inOutCubic');
+const fillR = document.createElementNS(NS, 'rect'); fillR.setAttribute('fill', 'var(--tint)'); fillR.setAttribute('y', AY - 34); fillR.setAttribute('height', 30);
+WB.group().appendChild(fillR);
+const br = document.createElementNS(NS, 'path'); br.setAttribute('fill', 'none'); br.setAttribute('stroke', 'var(--accent)'); br.setAttribute('stroke-width', 6);
+br.setAttribute('stroke-linecap', 'round'); br.setAttribute('stroke-linejoin', 'round'); WB.group().appendChild(br);
+const lg = A('lag.') - 0.2;
+const lagLab = WB.text('replication lag', 0, AY - 160, lg, { align: 'center', size: 52 });
+// how big: a fraction of a second, then seconds, even minutes
+const L1 = F.group(A('grow') - 0.2, 0, 0.4);
+L1.text('a fraction of a second', NX - 45, AY + 112, A('fraction') - 0.2, { align: 'center', size: 40, color: mu });
+WB.text('seconds', NX - 250, AY + 112, A('seconds,') - 0.1, { align: 'center', size: 44 });
+WB.text('even minutes', NX - 800, AY + 112, A('minutes.') - 0.1, { align: 'center', size: 44 });
+// heavy load / a big batch of writes: more tokens pour in and queue on the copy arrow
+const hv = A('heavy') - 0.2;
+WB.text('heavy load', 180, 470, hv, { align: 'center', size: 40, color: mu });
+const bt = A('batch') - 0.4;
+DRAW.docs(120, 560, 70, 86, 3, bt, { w: 5 });
+const Q = [...Array(9)].map(() => SC.token('diamond', 13, tg));
+MARK.T = T; const MK = WB.group();
+MARK.hl(RX - W / 2 - 20, PY - 50, W + 40, H + 120, A('replica', 0) - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(sx - 110, sy - 110, 220, 220, A('little') - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(NX - 340, AY - 110, 400, 270, A('second.') - 0.1, { hold: 1.0, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // tokens: circle, square in both from the start; triangle copied slowly; diamond only in the primary
+  [0, 1, 2, 3].forEach((i) => SC.place(pT[i], t, ...Pd.slot(i), i < 3 ? 0.9 + i * 0.12 : A('always') + 0.2));
+  [0, 1].forEach((i) => SC.place(rT[i], t, ...Rd.slot(i), 1.2 + i * 0.12));
+  SC.travel(rT[2], t, ...Pd.slot(2), ...Rd.slot(2), A('asynchronous,') - 0.3, 2.0, { arc: 30, ease: 'inOutQuad' });
+  rT[3].set(0, 0, 0);
+  // the queue on the copy arrow grows under load
+  Q.forEach((q, k) => SC.travel(q, t, 300, 300, PX + W / 2 + 40 + k * 46, PY + 70, hv + 0.2 + k * 0.4, 0.8, { arc: 60 }));
+  // the time line marker and bracket
+  const g = gap(t), x = NX - g, op = prog(t, tl + 0.7, 0.3);
+  mk.setAttribute('transform', `translate(${x.toFixed(1)} 0)`); rLab.style.left = (x - 14) + 'px';
+  const bo = prog(t, lg, 0.4);
+  br.setAttribute('d', `M${x} ${AY - 60} L${x} ${AY - 80} L${NX} ${AY - 80} L${NX} ${AY - 60}`); br.style.opacity = bo;
+  fillR.setAttribute('x', x); fillR.setAttribute('width', g); fillR.style.opacity = 0.35 * bo;
+  lagLab.style.left = (x + NX) / 2 + 'px';
+}});
+</script></body></html>

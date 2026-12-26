@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: the queue protects shared limits. The embedding service has a limit (gauge). 10,000 documents move
+// to a new folder: with a queue they become a long, steady line of tickets (needle steady). Instead, 10,000 calls
+// at once hammer the service (needle to the end) and slow down answers for everyone (people waiting).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(119);
+const T = NARR.words('s19').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+// the shared service and its limit
+const SX = 1480, SY = 420;
+SC.srv(SX, SY, 'embedding service', 0.2, { sw: 300, sh: 150, w: 7 });
+const lm = A('limits.');
+const needle = DRAW.gauge(1630, 360, 80, A('shared') - 0.4, { w: 6 });
+WB.text('limit', 1780, 290, lm - 0.1, { size: 44, color: mu });
+// the documents and the new folder
+const tn = A('Ten');
+DRAW.docs(90, 190, 70, 90, 3, tn - 0.5, { w: 5 });
+WB.text('10,000 documents', 210, 200, tn, { size: 44 });
+const fo = A('folder');
+WB.arrow(150, 300, 310, 372, A('moved') - 0.1, 0.4, { w: 5, head: 16 });
+WB.poly([[300, 470], [300, 380], [350, 380], [365, 400], [470, 400], [470, 470]], fo - 0.4, 0.5, { w: 6, closed: true, amp: 0.6 });
+WB.text('new folder', 385, 490, fo - 0.1, { align: 'center', size: 40, color: mu });
+// with the queue: a long, steady line
+const GQ = F.group(A('instead') - 0.2, 0.3, 0.6);
+const ln = A('long,');
+SC.queueBox(ln - 0.6, { x: 560, y: 380, w: 760, h: 110, parent: GQ.g, d: 0.7 });
+GQ.text('long, steady line', 940, 318, A('steady') - 0.1, { align: 'center', size: 44 });
+WB.arrow(1330, 435, SX - 12, 470, A('line') - 0.2, 0.3, GQ.o({ w: 5, head: 18 }));
+const TQ = WB.group(); GQ.g.appendChild(TQ);
+const NT = 13, tq = [...Array(NT)].map(() => SC.ticket(TQ, { w: 44, h: 60 }));
+// instead: everything at once
+const at = A('once');
+const GB = F.group(Infinity);
+[...Array(9)].map((_, k) => { const ty = SY + 20 + k * 14, sy = 640 + (k % 3) * 40;
+  WB.arrow(480 + (k % 3) * 30, sy, SX - 12, ty, A('calls') - 0.3 + k * 0.08, 0.3, GB.o({ w: 4, head: 14 })); });
+GB.text('10,000 calls at once', 760, 760, A('calls') - 0.1, { align: 'center', size: 48, cls: 'accent' });
+// slow answers for everyone
+const ev = A('everyone.');
+[0, 1, 2].forEach((k) => SC.person(1520 + k * 120, 860, A('answers') - 0.3 + k * 0.15, { s: 0.6 }));
+const hands = [0, 1, 2].map((k) => SC.clock(1575 + k * 120, 700, 26, A('slow') - 0.1 + k * 0.1, { w: 5 }));
+const hm = A('hammer');
+MARK.T = T; const MK = WB.group();
+MARK.hl(SX - 10, SY - 10, 320, 170, hm - 0.1, { hold: 1.2, parent: MK, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // needle: calm, then pinned at the end while hammered
+  const calm = 40 * prog(t, lm - 0.3, 0.6), wob = t > ln ? 4 * Math.sin(t * 3) : 0, slam = 110 * prog(t, hm - 0.2, 0.4, 'outBack');
+  needle.setAttribute('transform', `rotate(${(calm + wob + slam).toFixed(1)} 1630 360)`);
+  hands.forEach((h, k) => SC.spin(h, 1575 + k * 120, 700, 200 * Math.max(0, t - A('slow'))));
+  // steady conveyor of small tickets
+  const L = 760, pitch = L / NT;
+  tq.forEach((g, k) => { const on = t > ln - 0.2;
+    const x = 570 + ((k * pitch + (t - ln) * 70) % L + L) % L;
+    SC.place(g, x, 435, on ? Math.min(1, (x - 570) / 40, (1310 - x) / 40) * Math.min(1, (t - ln + 0.2) * 2) : 0); });
+}});
+</script></body></html>

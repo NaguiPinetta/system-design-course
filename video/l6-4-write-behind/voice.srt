@@ -1,0 +1,552 @@
+1
+00:00:00,600 --> 00:00:02,780
+Picture a busy café that takes
+
+2
+00:00:02,580 --> 00:00:04,380
+orders on a notepad at the counter.
+
+3
+00:00:05,182 --> 00:00:06,902
+The cashier says got it,
+
+4
+00:00:06,922 --> 00:00:08,442
+the moment she writes the order down.
+
+5
+00:00:10,500 --> 00:00:11,480
+Every half hour,
+
+6
+00:00:11,640 --> 00:00:13,400
+someone carries the notepad's pages
+
+7
+00:00:13,200 --> 00:00:15,660
+to the office and types them into the accounts.
+
+8
+00:00:16,583 --> 00:00:18,523
+Customers never wait for the typing.
+
+9
+00:00:20,633 --> 00:00:21,933
+But if the notepad is lost
+
+10
+00:00:21,733 --> 00:00:23,173
+before it reaches the office,
+
+11
+00:00:23,533 --> 00:00:25,533
+those orders vanish from the accounts.
+
+12
+00:00:26,428 --> 00:00:28,088
+Even though every customer was told:
+
+13
+00:00:28,288 --> 00:00:28,868
+got it.
+
+14
+00:00:30,200 --> 00:00:32,340
+That's write-behind, also called write-back.
+
+15
+00:00:33,491 --> 00:00:35,311
+The application writes to the cache
+
+16
+00:00:35,111 --> 00:00:37,231
+and gets its OK straight away.
+
+17
+00:00:38,092 --> 00:00:39,612
+The cache saves the change
+
+18
+00:00:39,412 --> 00:00:40,652
+to the database later,
+
+19
+00:00:40,452 --> 00:00:42,912
+in the background, often in batches.
+
+20
+00:00:44,367 --> 00:00:45,367
+Compare it with write-through.
+
+21
+00:00:46,067 --> 00:00:48,827
+There, the OK waited for both saves.
+
+22
+00:00:49,728 --> 00:00:51,308
+Here, it waits for one.
+
+23
+00:00:51,488 --> 00:00:52,268
+The fast one.
+
+24
+00:00:53,667 --> 00:00:54,547
+What does that buy?
+
+25
+00:00:55,247 --> 00:00:56,687
+Writes are very fast,
+
+26
+00:00:56,747 --> 00:00:58,687
+because the writer only waits for memory.
+
+27
+00:00:59,548 --> 00:01:00,808
+Bursts are absorbed:
+
+28
+00:01:01,148 --> 00:01:03,228
+a thousand changes in one second,
+
+29
+00:01:03,248 --> 00:01:05,888
+passed on at a pace the database can handle.
+
+30
+00:01:06,644 --> 00:01:07,864
+And batches are cheaper.
+
+31
+00:01:08,004 --> 00:01:10,104
+A hundred changes in one go cost much
+
+32
+00:01:09,904 --> 00:01:11,744
+less than a hundred separate saves.
+
+33
+00:01:12,666 --> 00:01:15,266
+If the same value changes ten times before the
+
+34
+00:01:15,066 --> 00:01:17,846
+batch goes out, only the last one needs saving.
+
+35
+00:01:19,300 --> 00:01:21,140
+Now the heart of this lesson.
+
+36
+00:01:21,951 --> 00:01:25,291
+Between the OK and the save, the only copy of
+
+37
+00:01:25,091 --> 00:01:27,831
+the change is in the cache, usually in memory.
+
+38
+00:01:28,739 --> 00:01:31,139
+If that machine crashes, restarts,
+
+39
+00:01:31,279 --> 00:01:32,719
+or is replaced in that window,
+
+40
+00:01:33,099 --> 00:01:34,079
+the changes are gone.
+
+41
+00:01:34,918 --> 00:01:37,818
+And everyone who wrote them was already told OK.
+
+42
+00:01:39,400 --> 00:01:40,560
+How much can be lost?
+
+43
+00:01:41,537 --> 00:01:42,637
+It's simple arithmetic.
+
+44
+00:01:43,077 --> 00:01:45,397
+Writes per second, times seconds between saves.
+
+45
+00:01:46,287 --> 00:01:47,707
+Say fifty writes a second,
+
+46
+00:01:47,767 --> 00:01:49,187
+saved every thirty seconds.
+
+47
+00:01:50,109 --> 00:01:52,309
+That's up to one thousand five hundred confirmed
+
+48
+00:01:52,349 --> 00:01:54,949
+writes sitting in the cache at any moment.
+
+49
+00:01:55,808 --> 00:01:58,648
+A crash at the wrong second loses all of them.
+
+50
+00:02:00,067 --> 00:02:02,347
+Shorter intervals lower the risk,
+
+51
+00:02:02,147 --> 00:02:04,107
+and give up some of the batching.
+
+52
+00:02:04,841 --> 00:02:06,661
+Some products keep a log on disk,
+
+53
+00:02:06,721 --> 00:02:08,841
+or a copy on a second machine.
+
+54
+00:02:09,722 --> 00:02:11,322
+That shrinks the risk again.
+
+55
+00:02:12,189 --> 00:02:13,849
+None of it makes the risk zero.
+
+56
+00:02:15,367 --> 00:02:16,607
+And the loss is silent.
+
+57
+00:02:17,525 --> 00:02:18,685
+Nobody gets an error.
+
+58
+00:02:18,905 --> 00:02:20,005
+The writes were confirmed,
+
+59
+00:02:19,805 --> 00:02:21,285
+and then they weren't there.
+
+60
+00:02:22,733 --> 00:02:23,973
+There are other costs.
+
+61
+00:02:24,533 --> 00:02:26,593
+The database is always a little behind,
+
+62
+00:02:26,713 --> 00:02:27,833
+so anything that reads it
+
+63
+00:02:27,633 --> 00:02:28,993
+directly sees old data.
+
+64
+00:02:29,998 --> 00:02:32,358
+If one change in a batch is rejected,
+
+65
+00:02:32,658 --> 00:02:35,078
+the writer is long gone and can't be told.
+
+66
+00:02:35,921 --> 00:02:37,081
+And it's the most complex
+
+67
+00:02:36,881 --> 00:02:38,101
+pattern in this module:
+
+68
+00:02:38,481 --> 00:02:40,521
+background saving, retries,
+
+69
+00:02:40,781 --> 00:02:42,961
+monitoring, and a plan for a crash.
+
+70
+00:02:44,567 --> 00:02:46,087
+In module seven you'll meet a
+
+71
+00:02:45,887 --> 00:02:47,567
+safer tool for the same wish:
+
+72
+00:02:47,927 --> 00:02:48,847
+a durable queue.
+
+73
+00:02:49,776 --> 00:02:52,196
+Changes wait somewhere that stores them safely,
+
+74
+00:02:52,496 --> 00:02:54,356
+and a worker saves them later.
+
+75
+00:02:55,200 --> 00:02:58,040
+Most of the speed, most of the risk removed.
+
+76
+00:02:59,600 --> 00:03:00,460
+So in our pipeline,
+
+77
+00:03:00,540 --> 00:03:02,740
+ask one question of every piece of data.
+
+78
+00:03:03,574 --> 00:03:05,774
+If the last thirty seconds of changes vanished,
+
+79
+00:03:05,954 --> 00:03:07,214
+would anyone be harmed?
+
+80
+00:03:09,333 --> 00:03:10,213
+Usage counters,
+
+81
+00:03:10,393 --> 00:03:12,433
+like how often each document was cited?
+
+82
+00:03:13,283 --> 00:03:14,183
+No real harm.
+
+83
+00:03:14,523 --> 00:03:17,143
+A dashboard is off by a fraction of a percent.
+
+84
+00:03:19,300 --> 00:03:21,600
+Last used times, for tidying up?
+
+85
+00:03:21,860 --> 00:03:22,420
+Harmless.
+
+86
+00:03:24,533 --> 00:03:26,593
+Thumbs up and down on answers?
+
+87
+00:03:27,512 --> 00:03:28,432
+Usually fine,
+
+88
+00:03:28,232 --> 00:03:30,652
+unless they feed something stricter.
+
+89
+00:03:32,667 --> 00:03:33,727
+But permission changes?
+
+90
+00:03:34,227 --> 00:03:35,887
+If remove this person from Finance
+
+91
+00:03:35,687 --> 00:03:37,367
+sits in a cache and is lost,
+
+92
+00:03:37,687 --> 00:03:40,207
+the person keeps access, and nobody knows.
+
+93
+00:03:40,627 --> 00:03:41,207
+Never write-behind.
+
+94
+00:03:43,633 --> 00:03:45,613
+Document deletions and takedowns?
+
+95
+00:03:45,433 --> 00:03:45,913
+Never.
+
+96
+00:03:46,762 --> 00:03:47,922
+Ingestion progress,
+
+97
+00:03:48,262 --> 00:03:50,702
+which documents were collected at which version?
+
+98
+00:03:51,514 --> 00:03:54,234
+Losing it means documents silently skipped,
+
+99
+00:03:54,034 --> 00:03:55,294
+or embedded twice.
+
+100
+00:03:56,254 --> 00:03:57,034
+Audit records?
+
+101
+00:03:57,654 --> 00:03:59,914
+A log with silent gaps defeats its purpose.
+
+102
+00:04:01,533 --> 00:04:03,193
+Remember what OK means here.
+
+103
+00:04:04,000 --> 00:04:04,880
+Not saved.
+
+104
+00:04:05,080 --> 00:04:05,560
+Just:
+
+105
+00:04:05,360 --> 00:04:06,520
+the cache has it.
+
+106
+00:04:07,196 --> 00:04:09,536
+Everyone who relies on that OK has
+
+107
+00:04:09,336 --> 00:04:10,616
+to be fine with the difference.
+
+108
+00:04:11,604 --> 00:04:12,904
+If you can't name the data,
+
+109
+00:04:13,044 --> 00:04:14,604
+the window, and why losing that
+
+110
+00:04:14,404 --> 00:04:15,504
+window is acceptable,
+
+111
+00:04:15,744 --> 00:04:18,104
+use write-through or a queue instead.
+
+112
+00:04:19,700 --> 00:04:21,840
+Here's the trap in the exercise on the page.
+
+113
+00:04:22,703 --> 00:04:23,503
+Someone says:
+
+114
+00:04:23,863 --> 00:04:26,143
+there are only twenty permission changes a day,
+
+115
+00:04:26,383 --> 00:04:27,703
+so the risk is tiny.
+
+116
+00:04:28,629 --> 00:04:29,849
+The chance is small.
+
+117
+00:04:29,909 --> 00:04:32,329
+But risk is chance times harm.
+
+118
+00:04:33,155 --> 00:04:35,655
+And here the harm is a security failure.
+
+119
+00:04:37,133 --> 00:04:39,673
+The arithmetic in the exercise is quick.
+
+120
+00:04:40,684 --> 00:04:42,034
+Forty cited counts a second,
+
+121
+00:04:42,054 --> 00:04:43,694
+saved every sixty seconds.
+
+122
+00:04:44,556 --> 00:04:45,956
+That's two thousand four hundred
+
+123
+00:04:45,756 --> 00:04:47,236
+writes a crash could lose.
+
+124
+00:04:48,143 --> 00:04:50,063
+Shorten the interval to five seconds,
+
+125
+00:04:50,203 --> 00:04:51,063
+and it's two hundred.
+
+126
+00:04:52,138 --> 00:04:53,798
+For a counter, either is fine.
+
+127
+00:04:54,694 --> 00:04:56,234
+For anything that controls access,
+
+128
+00:04:56,514 --> 00:04:57,854
+even one is too many.
+
+129
+00:04:59,300 --> 00:05:00,640
+For your design document,
+
+130
+00:05:00,900 --> 00:05:02,460
+list the data the pipeline
+
+131
+00:05:02,260 --> 00:05:03,780
+writes at high volume.
+
+132
+00:05:04,615 --> 00:05:07,335
+For each, write how much loss is acceptable.
+
+133
+00:05:08,224 --> 00:05:10,564
+None, a few seconds, or a few minutes.
+
+134
+00:05:11,505 --> 00:05:13,725
+And name at least one thing that must
+
+135
+00:05:13,525 --> 00:05:15,785
+never be confirmed before it's saved.
+
+136
+00:05:17,267 --> 00:05:18,767
+Next, the last pattern:
+
+137
+00:05:19,047 --> 00:05:21,507
+refresh-ahead, where the cache reloads
+
+138
+00:05:21,307 --> 00:05:23,267
+popular answers before they expire.
+

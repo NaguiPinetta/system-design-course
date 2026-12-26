@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: header. The trio (as in s04); the third, the index table, is picked; the library's card file
+// (s02) is drawn under it as a reminder.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(716);
+const T = NARR.words('s16').duration, mu = SC.mu, ac = SC.ac, X = SC.TRIO.x, PICK = 2;
+const F = SC.fader(), pk = A('index');
+const others = F.group(pk - 0.3, 0.25, 0.6);
+X.forEach((x, i) => { const G = i === PICK ? null : others;
+  SC.ICO[i](x, 300, 1, 0.15 + i * 0.2, { d: 0.5, parent: G && G.g });
+  const el = WB.text(SC.TRIO.names[i], x, 410, 0.35 + i * 0.2, { align: 'center', size: 50, cls: i === PICK ? 'accent' : '' });
+  if (G) G.k(el); });
+WB.circle(X[PICK], 350, 250, pk - 0.2, 0.6, { ry: 150, color: ac, w: 6, amp: 4 });
+// the card file from the library
+const nb = A('table.') + 0.1;
+SC.cardFile(X[PICK] - 130, 650, 260, 120, nb, { d: 0.7 });
+WB.text('like the card file', X[PICK] - 500, 680, nb + 0.4, { size: 42, color: mu });
+WB.arrow(X[PICK], 520, X[PICK], 575, nb - 0.2, 0.2, { w: 5, color: mu, head: 16 });
+MARK.T = T; const MK = WB.group();
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

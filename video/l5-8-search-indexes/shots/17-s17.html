@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: the cost of hybrid search. Two indexes (build, keep fresh, keep secure); two searches per
+// question, run at the same time; one more setting to tune (a knob).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu, F = SC.fader();
+DRAW.title('what does it cost?', 0.15, { size: 64, y: 36 });
+// two indexes
+const ti = A('Two');
+WB.text('two indexes', 90, 230, ti - 0.1, { size: 50 });
+WB.rect(520, 190, 190, 140, ti + 0.1, 0.4, { w: 6 }); SC.kwBadge(615, 262, ti + 0.3, { w: 5 });
+WB.rect(760, 190, 190, 140, A('indexes') + 0.1, 0.4, { w: 6 }); SC.vecBadge(855, 262, A('indexes') + 0.3, { w: 5 });
+const bu = A('build,');
+SC.gear(1160, 250, 42, bu - 0.3, { w: 6 });
+WB.text('build', 1160, 318, bu, { align: 'center', size: 42 });
+const fr = A('fresh');
+SC.refresh(1420, 254, 44, fr - 0.3, { w: 6 });
+WB.text('keep fresh', 1420, 318, fr, { align: 'center', size: 42 });
+const se = A('secure.');
+SC.lock(1680, 250, 1.2, se - 0.4, { w: 6 });
+WB.text('keep secure', 1680, 318, se, { align: 'center', size: 42 });
+WB.line(90, 400, 1830, 400, se + 0.4, 0.5, { w: 3, color: mu });
+// two searches per question, at the same time
+const ts = A('Two', 6);
+WB.text('two searches', 90, 470, ts - 0.1, { size: 50 });
+SC.chip('question', 520, 500, A('question,') - 0.4, { size: 40 });
+WB.arrow(800, 520, 1000, 470, ts + 0.2, 0.3, { w: 5, head: 18 });
+WB.arrow(800, 560, 1000, 610, ts + 0.4, 0.3, { w: 5, head: 18 });
+SC.kwBadge(1070, 470, ts + 0.4, { w: 5 }); SC.vecBadge(1070, 610, ts + 0.6, { w: 5 });
+const DG = WB.group(), dA = SC.dot(DG, 11), dB = SC.dot(DG, 11);
+const sm = A('same');
+SC.stopwatch(1480, 545, 52, A('run') - 0.2, { w: 6 });
+WB.text('same time', 1680, 515, sm - 0.1, { align: 'center', size: 44 });
+WB.line(90, 700, 1830, 700, A('time.') + 0.3, 0.5, { w: 3, color: mu });
+// one more setting to tune
+const on = A('one');
+WB.text('one more setting', 90, 760, on - 0.2, { size: 50 });
+const KN = SC.knob(600, 790, 46, A('setting') - 0.3, { w: 6 });
+WB.text('to tune', 700, 760, A('tune.') - 0.2, { size: 44, color: mu });
+const MK = WB.group(); MARK.T = T;
+MARK.hl(500, 720, 400, 150, A('tune.') + 0.8, { hold: 0.7, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  // both searches travel at the same time
+  const u = (t - (A('run') - 0.2)) / 1.2, p = u - Math.floor(u), on2 = t > A('run') - 0.2 && t < A('And', 20) + 0.2;
+  [[dA, 470], [dB, 610]].forEach(([d, y]) => { d.setAttribute('cx', (800 + 180 * p).toFixed(1)); d.setAttribute('cy', (540 + (y - 540) * p).toFixed(1)); d.style.opacity = on2 && p < 0.92 ? 1 : 0; });
+  const a = keys(t, [[0, -60], [A('tune.') - 0.3, -60], [A('tune.') + 0.5, 50, 'inOutCubic'], [A('tune.') + 1.2, 10, 'inOutCubic']]);
+  KN.setAttribute('transform', `rotate(${a} 600 790)`);
+}});
+</script></body></html>

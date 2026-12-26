@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (cut from s01): the same kitchen. Each card is small (a tint on each), together they press down on
+// the chef (a brace, she squashes), nobody can replace her (ring), no time for her own pot (hourglass). Not a
+// faster chef (speed lines, crossed). The potato card flies to a helper; she straightens up.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu, K = KIT.K;
+const F = SC.fader();
+const R = KIT.kitchen({ awning: -3, counter: -3, chef: -3, pot: -3, owner: -3, heart: -3, arc: -3, c0: -3, c1: -3, c2: -3, clock: -3 }, F);
+const fx = A('fix') - 0.3;
+R.awn.then(fx, 0);
+// each job is small
+MARK.T = T; const MK = WB.group();
+const CG = K.cards.map(([x, y]) => SC.glow(x + 4, y + 4, K.cw - 8, K.ch - 8, MK));
+// together they press on her
+const tg = A('together');
+const BR = F.group(fx, 0);
+WB.path('M520 352 q0 18 20 18 L840 370 q20 0 20 18 q0 -18 20 -18 L1160 370 q20 0 20 -18', tg - 0.1, 0.6, BR.o({ w: 5, color: mu }));
+const SW = F.group(A('else.') - 0.2, 0);
+[[960, 470], [985, 525]].forEach(([x, y], k) => WB.path(`M${x} ${y} q-12 18 0 26 q12 -8 0 -26`, tg + 0.6 + k * 0.2, 0.25, SW.o({ w: 4, color: mu })));
+// nobody can replace her
+const RG = F.group(fx, 0);
+WB.circle(860, 590, 140, A('nobody') - 0.1, 0.6, RG.o({ ry: 200, w: 6, color: 'var(--accent)', amp: 4 }));
+// no time for her own pot
+const HG = F.group(A('giving') - 0.3, 0);
+const sand = SC.hourglass(1400, 640, 62, A('no', 0) - 0.2, HG.o({ w: 6 }));
+const nt = A('no', 0);
+MARK.hl(1040, 480, 280, 300, A('only') - 0.1, { hold: 1.2, parent: MK });   // the job only she can do
+// not a faster chef
+const FG = F.group(A('giving') - 0.3, 0);
+[0, 1, 2].forEach((k) => WB.line(640, 520 + k * 50, 730, 520 + k * 50, A('faster') - 0.2 + k * 0.1, 0.2, FG.o({ w: 5, color: mu })));
+SC.cross(685, 570, 70, A('chef.') - 0.1, FG.o({ w: 8, color: 'var(--accent)' }));
+// someone else takes the potatoes
+const gv = A('giving');
+const HP = F.group();
+SC.person(K.helper[0], K.helper[1], gv - 0.2, HP.o({ s: 1.1, w: 7 }));
+HP.text('someone else', K.helper[0], 806, A('someone') - 0.1, { align: 'center', size: 40 });
+const END = [1540, 340], C0 = K.cards[0], CTRL = [1035, -150];
+const mv0 = A('potatoes') - 0.1, mv1 = mv0 + 1.1;
+const TK = F.group();
+SC.tick(1000, 470, A('else.') + 0.2, TK.o({ w: 7 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); SC.kbs(t); MARK.marks(t);
+  CG.forEach((g, k) => (g.style.opacity = (0.45 * Math.sin(Math.PI * prog(t, A('Each') - 0.1 + k * 0.45, 0.9, 'linear'))).toFixed(3)));
+  // squash under the load, straighten once the potatoes go
+  const sq = 0.1 * prog(t, tg + 0.3, 0.6, 'inOutCubic') * (1 - prog(t, A('else.') - 0.2, 0.6, 'inOutCubic'));
+  R.chef.g.setAttribute('transform', `translate(860 740) scale(${(1 + sq * 0.4).toFixed(4)} ${(1 - sq).toFixed(4)}) translate(-860 -740)`);
+  sand(t, prog(t, nt + 0.4, 6, 'linear'));
+  // the potato card flies over to the helper
+  const p = prog(t, mv0, mv1 - mv0, 'inOutCubic'), q = 1 - p;
+  const x = q * q * C0[0] + 2 * q * p * CTRL[0] + p * p * END[0], y = q * q * C0[1] + 2 * q * p * CTRL[1] + p * p * END[1];
+  SC.shift(R.cards[0], x - C0[0], y - C0[1]);
+  if (R.clockSpin) R.clockSpin(0);
+}});
+</script></body></html>

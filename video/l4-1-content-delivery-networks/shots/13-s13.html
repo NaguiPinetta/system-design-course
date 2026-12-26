@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: where the waiting goes. A time line: a short bar (the app opens) and a long bar (the model writes the
+// answer). The CDN does nothing for the long bar (crossed); it shrinks the short one (tick). Answers: not faster.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+// a person waits; the time line
+SC.person(110, 540, 0.15, { s: 0.75 });
+WB.arrow(170, 560, 1790, 560, 0.4, 0.9, { w: 5, head: 22, color: mu });
+WB.text('!', 110, 290, 0.9, { align: 'center', size: 80, dur: 0.15 });
+WB.text('our pipeline', 960, 70, A('pipeline,') - 0.3, { align: 'center', size: 56 });
+WB.line(800, 150, 1120, 150, A('pipeline,') + 0.2, 0.4, { w: 5, color: mu });
+// the two bars (scene moves them as the app bar shrinks)
+const G1 = WB.group(), G2 = WB.group();
+const ap = A('pipeline,') + 0.1, mo = A('most') - 0.2;
+WB.rect(200, 440, 240, 110, ap, 0.5, { w: 6, parent: G1 });
+const f1 = WB.fill(204, 444, 232, 102, ap + 0.4, 0.4, 'var(--tint)', { opacity: 0.3, parent: G1 });
+const l1 = WB.text('app opens', 320, 370, ap + 0.3, { align: 'center', size: 42 });
+WB.rect(440, 440, 1260, 110, mo, 0.9, { w: 6, parent: G2 });
+WB.fill(444, 444, 1252, 102, mo + 0.6, 0.6, 'var(--tint)', { opacity: 0.18, parent: G2 });
+const l2 = WB.text('model writes the answer', 1070, 466, A('model') - 0.1, { align: 'center', size: 46 });
+WB.text('waiting', 1480, 378, A('waiting') - 0.1, { align: 'center', size: 42, color: mu });
+// the answer being written above the long bar
+const wr = A('writing') - 0.3;
+WB.rect(1000, 190, 150, 200, wr, 0.5, { w: 5 });
+const lines = [0, 1, 2, 3, 4].map((k) => { const el = WB.path(WB.roughD([[1022, 230 + k * 32], [1128 - (k === 4 ? 40 : 0), 230 + k * 32]], 1), wr + 0.6 + k * 0.6, 0.5, { w: 4, color: mu }); return el; });
+const pen = WB.group(); WB.line(0, 0, 34, -60, wr + 0.3, 0.3, { w: 7, parent: pen }); WB.line(0, 0, 6, -12, wr + 0.5, 0.1, { w: 4, parent: pen });
+// the CDN: nothing for the long bar, a tick for the short one
+const cd = A('CDN') - 0.3;
+DRAW.box(860, 680, 200, 90, 'CDN', cd, { w: 6, size: 46 });
+WB.arrow(1000, 676, 1150, 560, cd + 0.4, 0.4, { w: 5, head: 18 });
+DRAW.cross(1075, 618, 30, A('nothing') - 0.1, { w: 8 });
+const mk = A('makes') - 0.2;
+WB.arrow(870, 690, 380, 570, mk, 0.5, { w: 5, head: 18 });
+WB.text('quickly', 560, 650, A('quickly.') - 0.2, { align: 'center', size: 44 });
+DRAW.tick(650, 668, A('quickly.') + 0.2, { w: 8 });
+// answers do not come back faster
+const nf = A('not') - 0.2;
+WB.text('answers faster', 1500, 690, nf, { align: 'center', size: 46, color: mu });
+WB.line(1340, 724, 1660, 718, A('faster.') - 0.1, 0.4, { w: 7, color: 'var(--accent)' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(440, 440, 1260, 110, A('answers', 33) - 0.1, { hold: 1.6, opacity: 0.41, parent: MK });   // the long answer bar
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the app bar shrinks; the long bar slides left by the same amount
+  const s = prog(t, A('open') - 0.2, 1.0, 'inOutCubic'), w1 = 240 - 150 * s;
+  G1.setAttribute('transform', `translate(200 0) scale(${(w1 / 240).toFixed(3)} 1) translate(-200 0)`);
+  G2.setAttribute('transform', `translate(${(-150 * s).toFixed(1)} 0)`);
+  l1.style.translate = `${(-75 * s).toFixed(1)}px 0px`; l2.style.translate = `${(-150 * s).toFixed(1)}px 0px`;
+  // the pen writes along the lines
+  const k = Math.max(0, Math.min(4, Math.floor((t - wr - 0.6) / 0.6))), f = Math.max(0, ((t - wr - 0.6) % 0.6) / 0.5);
+  const done = t > wr + 3.6, x = done ? 1022 + 106 * ((t * 0.7) % 1) : 1022 + 106 * Math.min(1, f), y = done ? 358 : 230 + k * 32;
+  pen.setAttribute('transform', `translate(${x.toFixed(1)} ${(y - 4).toFixed(1)})`);
+}});
+</script></body></html>

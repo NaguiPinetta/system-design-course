@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the hotel valet. A car (facing right), the valet with a cap, the special key with its tag; a list of
+// what the key opens (engine, door: ticks; boot, glovebox: crosses), each part tinted on the car as it is named.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(1101);
+const T = NARR.words('s01').duration, mu = SC.mu, ac = 'var(--accent)';
+// ground and car
+WB.line(100, 770, 1120, 770, 0.25, 0.5, { w: 4, color: mu });
+const c0 = 0.5;
+WB.poly([[250, 700], [160, 700], [160, 600], [360, 590], [460, 470], [820, 470], [940, 590], [1060, 610], [1060, 700], [970, 700]], c0, 1.0, { w: 7, amp: 1.2 });
+WB.line(390, 700, 830, 700, c0 + 0.9, 0.3, { w: 7 });
+[320, 900].forEach((x, k) => { WB.circle(x, 705, 58, c0 + 1.0 + k * 0.15, 0.35, { w: 7 }); WB.circle(x, 705, 18, c0 + 1.2 + k * 0.15, 0.15, { w: 5 }); });
+WB.poly([[385, 585], [470, 488], [600, 488], [600, 585]], c0 + 1.2, 0.35, { w: 5, closed: true });
+WB.poly([[820, 488], [915, 585], [820, 585]], c0 + 1.3, 0.3, { w: 5, closed: true });
+// the valet: a person with a cap
+const va = A('valet,') - 0.2;
+DRAW.person(1690, 770, va, { s: 1.15 });
+WB.poly([[1652, 578], [1662, 548], [1718, 548], [1728, 578], [1752, 580]], va + 0.4, 0.3, { w: 6, amp: 0.5 });
+WB.text('valet', 1690, 790, va + 0.6, { align: 'center', size: 44 });
+// the special key, with a tag
+const sk = A('special') - 0.2;
+SC.vkey(1260, 170, 1.3, sk, {});
+WB.text('valet key', 1500, 140, A('key.') - 0.1, { size: 44, cls: 'accent' });
+// what it opens: a list, each part tinted on the car
+const L = [['engine', A('engine') - 0.3, true, [945, 600, 112, 96]], ['door', A('door.') - 0.3, true, [624, 488, 186, 206]],
+  ['boot', A('boot') - 0.3, false, [166, 604, 190, 92]], ['glovebox', A('glovebox.') - 0.3, false, [826, 540, 72, 40]]];
+const LX = 1260, LY = [320, 410, 500, 590];
+WB.line(1220, 330, 1220, 650, A('starts') - 0.2, 0.4, { w: 4, color: mu });
+L.forEach(([s, t0, ok, [x, y, w, h]], i) => {
+  WB.text(s, LX, LY[i], t0 + 0.1, { size: 46 });
+  if (ok) DRAW.tick(LX + (i ? 130 : 170), LY[i] + 26, t0 + 0.4, { w: 8 });
+  else DRAW.cross(LX + (i === 2 ? 145 : 225), LY[i] + 28, 18, t0 + 0.4, { w: 8 });
+  if (i === 1) { WB.rect(x, y, w, h, t0, 0.4, { w: 5 }); WB.line(x + w - 50, y + 120, x + w - 20, y + 120, t0 + 0.3, 0.15, { w: 5 }); }
+  if (i === 3) WB.rect(x, y, w, h, t0, 0.3, { w: 5 });
+  WB.fill(x, y, w, h, t0 + 0.2, 0.5, 'var(--tint)', { opacity: ok ? 0.3 : 0.18 });
+});
+// one job, and nothing more
+const oj = A('one job,');
+WB.circle(1690, 680, 150, A('valet', 30) - 0.1, 0.6, { ry: 185, w: 6, amp: 4, color: mu });
+WB.text('one job', 1420, 700, oj - 0.1, { align: 'center', size: 56 });
+WB.line(1340, 772, 1500, 772, oj + 0.4, 0.3, { w: 7, color: ac });
+SC.arc(1450, 250, 1640, 480, -40, A('nothing') - 0.2, 0.5, { w: 5, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1230, 300, 400, 200, A('opens') - 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(1230, 480, 400, 200, A('doesn\'t') - 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

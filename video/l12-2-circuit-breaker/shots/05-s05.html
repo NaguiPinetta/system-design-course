@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: closed (continues s04). Calls go through; each result lands in a window of recent results that slides
+// along (the last twenty seconds). Failures start; a meter fills towards the threshold (half, at least twenty calls);
+// the breaker trips: the switch opens and the state moves from closed to open.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(505);
+const T = NARR.words('s05').duration, mu = S12.mu, ac = 'var(--accent)', NS = 'http://www.w3.org/2000/svg';
+S10.strip(0, 1, { hiAt: 0.1 });
+const LN = S12.LN, L = S12.lane(0, 0.4), ST = S12.states(0.05, 0.3);
+// calls go through: dots run from the app to the service
+const TK = WB.group(), calls = [0, 1, 2, 3].map(() => S11.token(TK, { r: 13 }));
+// the window of recent results
+const X0 = 560, DX = 70, NV = 9, WY = 565, c0 = A('counts') + 0.1, trip = A('trips.') - 0.1;
+const times = [], oks = [];
+for (let tt = c0, i = 0; tt < trip - 0.2; tt += 0.6, i++) { times.push(tt); oks.push(tt < A('failures') ? true : [false, false, true, false, false, false, false, false][Math.min(7, times.length - 1 - times.findIndex((x) => x >= A('failures')))] ?? false); }
+const MW = WB.group(), mg = times.map((tt, i) => { const g = document.createElementNS(NS, 'g'); MW.appendChild(g); S12.mark(oks[i], X0 + i * DX, WY, tt, { parent: g, w: 6 }); return g; });
+WB.rect(X0 - 40, WY - 52, NV * DX + 10, 104, A('window.') - 0.3, 0.5, { w: 5, color: mu });
+WB.text('results', X0 - 60, WY - 30, A('results') - 0.1, { size: 40, color: mu, align: 'center', cls: '' }).style.transform = 'translateX(-100%)';
+WB.text('last 20 s', X0 - 40 + (NV * DX + 10) / 2, WY + 62, A('twenty') - 0.1, { align: 'center', size: 42 });
+// the failure meter and its threshold
+const MX = 1300, MY = 452, MH = 190;
+WB.rect(MX, MY, 70, MH, A('failures') - 0.3, 0.4, { w: 5 });
+const bar = document.createElementNS(NS, 'rect'); Object.entries({ x: MX + 4, width: 62, fill: 'var(--tint)' }).forEach(([k, v]) => bar.setAttribute(k, v));
+bar.style.opacity = 0.6; WB.group().appendChild(bar);
+WB.text('failures', MX + 35, MY + MH + 6, A('failures'), { align: 'center', size: 38, color: mu });
+WB.line(MX - 20, MY + MH / 2, MX + 90, MY + MH / 2, A('threshold,') - 0.1, 0.3, { w: 6, color: ac });
+WB.text('half', MX + 110, MY + MH / 2 - 30, A('half') - 0.1, { size: 44 });
+WB.text('of at least 20 calls', MX + 110, MY + MH / 2 + 24, A('least') - 0.2, { size: 38, color: mu });
+// it trips
+S12.stArrow('trip', trip + 0.2, { color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(400, 280, 1060, 140, A('through,') + 0.3, { hold: 0.6, opacity: 0.44, parent: MK });
+MARK.hl(ST.glows ? 395 : 0, 718, 250, 104, A('Closed') - 0.05, { hold: 0.6, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  S12.lever(L.S, [[0, 0], [trip, -34]], t, 0.3);
+  ST.glows[0].style.opacity = 0.35 * prog(t, 0.6, 0.3) * (1 - prog(t, trip + 0.5, 0.3));
+  ST.glows[1].style.opacity = 0.35 * prog(t, trip + 0.5, 0.3);
+  calls.forEach((g, i) => { const ts = A('Calls') - 0.2 + i * 0.6; if (t < ts || t > trip + 0.1) { SC.place(g, 0, 0, 0); return; }
+    const p = ((t - ts) / 2.4) % 1, x = 420 + (LN.cx - 150 - 420) * p; SC.place(g, x, LN.y, x > LN.bx - 20 && x < LN.bx + LN.bw + 20 ? 0 : Math.min(1, p * 8, (1 - p) * 8)); });
+  // slide the window: the newest NV results stay inside
+  const n = times.filter((x) => x <= t).length;
+  let sh = 0; times.forEach((x, i) => { if (i >= NV) sh += DX * prog(t, x - 0.3, 0.3); });
+  MW.setAttribute('transform', `translate(${-sh} 0)`);
+  mg.forEach((g, i) => { const x = X0 + i * DX - sh; g.style.opacity = Math.max(0, Math.min(1, (x - X0 + 30) / 40)); });
+  // meter: share of failures among the results in the window
+  const vis = times.map((x, i) => [x, oks[i]]).filter(([x], i) => x <= t && i >= n - NV);
+  const fr = vis.length ? vis.filter(([, ok]) => !ok).length / vis.length : 0, h = (MH - 8) * Math.min(1, fr * 1.0);
+  bar.setAttribute('y', MY + MH - 4 - h); bar.setAttribute('height', Math.max(0, h));
+}});
+</script></body></html>

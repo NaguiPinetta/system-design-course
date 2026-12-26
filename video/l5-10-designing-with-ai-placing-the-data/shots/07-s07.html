@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = S.mu, F = S.fader();
+// Scene s07 (cut from s06): line three: chunk text stored with the vectors, no search index (crossed out),
+// because vector search handles meaning. Stop (a flag). Vector search blurs exact terms: error codes, product
+// names, ticket numbers go fuzzy. Dropping keyword search is a quality loss (gauge falls) nobody sees (eye shut).
+const rec = S.replyFrame(F, 2, A('chunk') - 0.3, { 0: 'tick', 1: 'tick' });
+const PU = S.pulser();
+// ---- phase A: what the reply says
+const vt = A('Vector', 19) - 0.3;
+const PA = F.group(vt);
+const ch = A('chunk') - 0.2;
+[0, 1, 2].forEach((k) => DRAW.doc(1240 + k * 24, 170 - k * 18, 70, 90, ch + k * 0.15, { parent: PA.g, w: 5, opaque: true, lines: k === 2 ? 3 : 0 }));
+PA.text('chunk text', 1300, 290, A('text') - 0.1, { align: 'center', size: 40, color: mu });
+PA.k(S.store(1040, 140, 'vec', A('stored') - 0.3, { parent: PA.g, label: 'vector DB' }));
+WB.arrow(1225, 210, 1140, 210, A('vectors,') - 0.2, 0.3, PA.o({ w: 6, head: 18 }));
+const ns = A('no') - 0.2;
+S.dashRect(1480, 130, 340, 220, ns, 0.6, PA.o({ w: 4, color: mu }));
+S.magnifier(1620, 210, 36, ns + 0.3, PA.o({ w: 6 }));
+PA.text('search index', 1650, 290, A('index') - 0.1, { align: 'center', size: 38, color: mu });
+DRAW.cross(1622, 212, 62, A('needed,') - 0.1, PA.o({ w: 8 }));
+const bc = A('because') - 0.1;
+S.icon('vec', 1060, 500, 1.3, bc, PA.o({ w: 6 }));
+WB.arrow(1150, 500, 1270, 500, A('handles') - 0.2, 0.3, PA.o({ w: 6, head: 18 }));
+PA.text('meaning', 1300, 466, A('meaning.') - 0.2, { size: 56 });
+S.tick(1560, 500, A('meaning.') + 0.4, PA.o({ w: 7 }));
+// stop there
+S.rflag(rec, 2, A('Stop') - 0.1);
+PU.add(100, S.rowY(2) - 8, 700, 94, A('Stop'), 1.0, 0.22, WB.group());
+// ---- phase B: vector search blurs exact terms
+const PB = F.group();
+const BL = [];
+S.magnifier(1030, 200, 50, vt + 0.1, PB.o({ w: 7 }));
+PB.text('vector search', 1050, 300, vt + 0.4, { align: 'center', size: 40, color: mu });
+const bl = A('blurs') - 0.2;
+const ex = S.chip(1240, 210, 'exact terms', bl, PB.o({ size: 50, w: 5 })); PB.k(ex.el); BL.push([ex.el, A('terms.') - 0.1]);
+WB.arrow(1110, 210, 1220, 210, bl + 0.2, 0.25, PB.o({ w: 5, head: 16 }));
+[['error codes', A('Error')], ['product names', A('product')], ['ticket numbers', A('ticket')]].forEach(([s, t], k) => {
+  const c = S.chip(1240 + k * 40, 350 + k * 96, s, t - 0.2, PB.o({ size: 44, w: 4 })); PB.k(c.el); BL.push([c.el, t + 0.7]); });
+// dropping keyword search is a quality loss nobody will see
+const dr = A('Dropping') - 0.2;
+S.magnifier(1030, 730, 40, dr, PB.o({ w: 6 }));
+PB.text('keyword search', 1060, 816, A('keyword') - 0.1, { align: 'center', size: 38 });
+DRAW.cross(1060, 760, 60, A('search', 30) + 0.2, PB.o({ w: 8, color: 'var(--accent)' }));
+const ql = A('quality') - 0.4;
+const needle = DRAW.gauge(1420, 790, 90, ql, { parent: PB.g, w: 6 });
+PB.text('quality', 1420, 806, ql + 0.6, { align: 'center', size: 38 });
+const nb = A('nobody') - 0.2;
+S.eyeOff(1720, 750, 1, nb, PB.o({ w: 6 }));
+PB.text('nobody sees', 1720, 806, A('see.') - 0.2, { align: 'center', size: 38, color: mu });
+PU.add(930, 680, 920, 190, A('see.') + 0.5, 0.9, 0.18, PB.g);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); PU.apply(t); F.apply(t);
+  BL.forEach(([el, t0]) => (el.style.filter = `blur(${(3.2 * prog(t, t0, 0.7)).toFixed(2)}px)`));
+  const a = 80 * (1 - prog(t, A('loss') - 0.1, 0.9, 'inOutCubic'));
+  needle.setAttribute('transform', `rotate(${a.toFixed(1)} 1420 790)`);
+}});
+</script></body></html>

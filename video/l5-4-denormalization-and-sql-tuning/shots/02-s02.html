@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: two rows. Top: no index, read every page (a slow sweep). Bottom: the index at the back points to
+// three pages. Same answer; an afternoon against a minute.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu;
+const TY = 150, BY = 520;           // top row and bottom row
+// top: the manual, no index
+SC.book(110, TY, 230, 300, 0.1, { w: 7 });
+WB.text('manual', 230, TY + 110, 0.4, { align: 'center', size: 44 });
+const ni = A('no');
+SC.page(380, TY + 40, 150, 210, ni - 0.3, { w: 5, lines: 0, dashed: true });
+WB.text('index', 455, TY + 100, ni - 0.1, { align: 'center', size: 40, color: mu });
+DRAW.cross(455, TY + 145, 60, A('back,') - 0.1, { w: 8 });
+// read all the pages: a long row of pages swept by a magnifier
+const ra = A('read');
+const SX = [...Array(9)].map((_, k) => 620 + k * 112), hitTop = [1, 5, 6];
+SX.forEach((x, k) => SC.page(x, TY + 70, 90, 130, ra - 0.4 + k * 0.1, { w: 4, lines: 3 }));
+const topT = hitTop.map((k) => SC.glow(SX[k] + 3, TY + 73, 84, 124, WB.group(), 3));
+WB.text('all 900 pages', 1070, TY - 20, A('nine', 2) - 0.1, { align: 'center', size: 46 });
+const MAG = WB.group(); SC.magnifier(0, 0, 40, ra + 0.3, { w: 6, parent: MAG });
+// bottom: the manual with an index at the back
+const ho = A('has', 10);
+SC.book(110, BY, 230, 300, ho - 0.3, { w: 7 });
+WB.text('manual', 230, BY + 110, ho, { align: 'center', size: 44 });
+const ix = A('one,') - 0.2;
+SC.page(380, BY - 10, 330, 340, ix, { w: 6, lines: 0 });
+WB.text('index', 545, BY + 5, ix + 0.3, { align: 'center', size: 44, color: mu });
+WB.line(470, BY + 66, 620, BY + 66, ix + 0.6, 0.2, { w: 4, color: mu });
+const lu = A('look');
+WB.text('refunds', 545, BY + 100, A('refunds,') - 0.1, { align: 'center', size: 46 });
+const nums = ['112', '340', '341'], nt = [A('twelve,') - 0.6, A('forty,') - 0.5, A('forty-one,') - 0.6];
+nums.forEach((s, k) => WB.text(s, 545, BY + 170 + k * 52, nt[k], { align: 'center', size: 42, dur: 0.3 }));
+// turn straight to them
+const tu = A('turn');
+const PX = [960, 1140, 1320];
+WB.arrow(730, BY + 150, 930, BY + 150, tu - 0.3, 0.35, { w: 6, head: 20 });
+PX.forEach((x, k) => {
+  SC.page(x, BY + 70, 120, 160, tu + 0.1 + k * 0.15, { w: 5, lines: 3 });
+  WB.text(nums[k], x + 60, BY + 240, tu + 0.3 + k * 0.15, { align: 'center', size: 40, color: mu });
+});
+const botT = PX.map((x) => SC.glow(x + 3, BY + 73, 114, 154, WB.group(), 3));
+// same book, same answer: a brace on the right joins the two rows
+const sb = A('Same');
+WB.text('=', 230, TY + 290, sb - 0.1, { align: 'center', size: 60, dur: 0.2 });
+const sa = A('answer.');
+WB.text('same answer', 1140, 405, sa - 0.1, { align: 'center', size: 46 });
+DRAW.tick(1290, 440, sa + 0.4, { w: 7 });
+// an afternoon against a minute
+const af = A('afternoon.');
+DRAW.clock(1700, TY + 120, 70, A('One', 40) - 0.1, { w: 6 });
+const SW = WB.group();
+WB.path(WB.roughD([...Array(25)].map((_, k) => { const a = -Math.PI / 2 + k * (Math.PI * 1.5) / 24; return [1700 + 92 * Math.cos(a), TY + 120 + 92 * Math.sin(a)]; }), 0.6), af - 0.4, 0.8, { w: 6, color: 'var(--accent)', parent: SW });
+WB.text('an afternoon', 1700, TY + 225, af - 0.2, { align: 'center', size: 42 });
+const mi = A('minute.');
+DRAW.clock(1700, BY + 160, 70, A('other') - 0.1, { w: 6 });
+WB.path(WB.roughD([...Array(9)].map((_, k) => { const a = -Math.PI / 2 + k * 0.1; return [1700 + 92 * Math.cos(a), BY + 160 + 92 * Math.sin(a)]; }), 0.4), mi - 0.3, 0.3, { w: 7 });
+WB.text('a minute', 1700, BY + 265, mi - 0.2, { align: 'center', size: 42 });
+// keep the board alive: tint the row the voice is on
+MARK.T = T; const MK = WB.group();
+MARK.hl(380, BY - 10, 330, 340, A('look') - 0.5, { hold: 0.9, opacity: 0.3, parent: MK });
+MARK.hl(370, BY - 20, 350, 360, A('pages', 18) - 0.2, { hold: 1.4, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the magnifier sweeps the row of pages slowly, tinting the three refund pages as it passes
+  const p = prog(t, ra + 0.3, Math.max(2.5, ho - ra - 0.6), 'linear');
+  const mx = 650 + p * (SX[8] - 590), my = TY + 120 + Math.sin(p * 30) * 18;
+  MAG.setAttribute('transform', `translate(${mx.toFixed(1)} ${my.toFixed(1)})`);
+  MAG.style.opacity = 1 - prog(t, ho - 0.4, 0.4);
+  topT.forEach((g, i) => (g.style.opacity = 0.4 * (mx > SX[hitTop[i]] + 30 ? 1 : 0) * (0.5 + 0.5 * prog(t, sb, 0.4))));
+  botT.forEach((g, i) => (g.style.opacity = 0.4 * prog(t, tu + 0.5 + i * 0.15, 0.3)));
+}});
+</script></body></html>

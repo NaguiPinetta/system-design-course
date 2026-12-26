@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: normalized. The source's name lives only in the sources table; documents point to it. Rename
+// once, changed everywhere. The cost: a join to show documents with their source names.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu, F = SC.fader();
+// the two tables
+const D = SC.table(120, 200, [360, 260], ['title', 'source'], 4, 80, 0.3, { hh: 70, sp: 0.8 });
+WB.text('documents', 430, 110, 0.5, { align: 'center', size: 50 });
+const S = SC.table(1260, 200, [440], ['name'], 3, 80, A('database') - 0.3, { hh: 70, sp: 0.8 });
+WB.text('sources', 1480, 110, A('database'), { align: 'center', size: 50 });
+const TI = ['refunds', 'holidays', 'pricing', 'onboarding'], SRC = [0, 1, 0, 2];
+SC.cells(D, TI.map((s) => [s]), A('designed') - 0.3, 0.2, { size: 40 });
+// every fact in exactly one place: the source names
+const nm = A('name');
+const old = WB.text('wiki', S.cellX(0), S.rowY(0) + 15, A('fact') - 0.2, { align: 'center', size: 44 });
+WB.text('chat', S.cellX(0), S.rowY(1) + 15, A('fact') + 0.1, { align: 'center', size: 44 });
+WB.text('drive', S.cellX(0), S.rowY(2) + 15, A('fact') + 0.3, { align: 'center', size: 44 });
+const gW = SC.glow(1264, S.rowY(0) + 3, 432, 74, WB.group(), 4);
+// documents only point to their source
+const on = A('only');
+const PTH = SRC.map((r, i) => [D.cellX(1) + 14, D.rowY(i) + 40, 1250, S.rowY(r) + 40]);
+PTH.forEach(([x1, y1, x2, y2], i) => { WB.circle(x1 - 14, y1, 10, on - 0.4 + i * 0.2, 0.15, { w: 7 });
+  WB.arrow(x1, y1, x2, y2, on - 0.3 + i * 0.2, 0.4, { w: 4, head: 16, color: mu }); });
+// normalized
+const no = A('normalized.');
+const N = F.group(A('cost') - 0.4);
+N.text('normalized', 960, 650, no - 0.2, { align: 'center', size: 64 });
+WB.line(790, 735, 1130, 735, no + 0.4, 0.4, N.o({ w: 6, color: 'var(--accent)' }));
+// change the name once: changed everywhere, never disagrees
+const ch = A('Change');
+const nw = WB.text('team wiki', S.cellX(0), S.rowY(0) + 15, A('once,') - 0.2, { align: 'center', size: 44 });
+const dots = [0, 2].map(() => SC.dot(WB.group(), 11));
+const ev = A('everywhere,');
+const gR = [0, 2].map((i) => SC.glow(D.xs[0] + 4, D.rowY(i) + 3, 612, 74, WB.group(), 4));
+DRAW.tick(1170, 670, A('disagree') - 0.1, N.o({ w: 9 }));
+// the cost is joins: combine the two tables
+const co = A('cost');
+const J = F.group();
+J.text('join', 960, 570, A('joins.') - 0.2, { align: 'center', size: 60 });
+const sh = A('show');
+const R = SC.table(600, 700, [360, 360], ['title', 'source name'], 1, 80, sh - 0.2, { hh: 60, sp: 0.7, parent: J.g });
+R.els.forEach((el) => J.k(el));
+WB.arrow(430, 602, 700, 692, A('combines') - 0.2, 0.4, J.o({ w: 6, head: 20 }));
+WB.arrow(1480, 522, 1240, 692, A('combines'), 0.4, J.o({ w: 6, head: 20 }));
+J.text('refunds', 780, 770, A('names,') - 0.2, { align: 'center', size: 40 });
+J.text('team wiki', 1140, 770, A('names,') + 0.1, { align: 'center', size: 40 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(120, 200, 620, 390, A('two') - 0.1, { hold: 0.7, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  gW.style.opacity = 0.4 * prog(t, A('exactly') - 0.1, 0.4) * (1 - prog(t, A('normalized.') - 0.5, 0.4)) + 0.4 * prog(t, A('once,') - 0.3, 0.3) * (1 - prog(t, A('never') + 0.4, 0.5));
+  old.style.opacity = 1 - prog(t, ch, 0.4);
+  // the new name flows to every document that points to it
+  [0, 2].forEach((r, k) => { const [x1, y1, x2, y2] = PTH[r], p = prog(t, ev - 0.4 + k * 0.25, 0.7, 'inOutCubic');
+    dots[k].setAttribute('cx', x2 + (x1 - x2) * p); dots[k].setAttribute('cy', y2 + (y1 - y2) * p);
+    dots[k].style.opacity = p > 0 && p < 1 ? 1 : 0;
+    gR[k].style.opacity = 0.35 * prog(t, ev + 0.3 + k * 0.25, 0.3) * (1 - prog(t, co, 0.5)); });
+}});
+</script></body></html>

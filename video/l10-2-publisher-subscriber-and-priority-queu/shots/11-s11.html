@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: the race. The answer cache subscribes to "document changed" and clears; the indexer is still writing
+// the new version; the next question refills the cache from the old index; the stale answer is cached again.
+// A timeline at the bottom records the order. Fix: the indexer publishes "document indexed" and the cache listens to that.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s11').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader(), NS = 'http://www.w3.org/2000/svg';
+const fx = A('fix');
+// indexer, index, cache, topic
+const IX = [640, 140, 280, 100], CX = [640, 380, 280, 140];
+WB.text('that last one', 960, 30, 0.3, { align: 'center', size: 44, color: mu });
+DRAW.box(IX[0], IX[1], IX[2], IX[3], 'indexer', 0.6, { w: 6, size: 42 });
+DRAW.db(1650, 150, 220, 100, 0.9, { label: 'index', size: 42 });
+WB.arrow(IX[0] + IX[2] + 10, 190, 1520, 190, 1.2, 0.35, { w: 5, head: 18 });
+const sc = A('subscribe');
+DRAW.box(CX[0], CX[1], CX[2], CX[3], null, sc - 0.2, { w: 6 });
+WB.text('answer cache', CX[0] + CX[2] / 2, CX[1] + 10, A('answer') - 0.1, { align: 'center', size: 42 });
+const dc = A('“document');
+SC.topic(dc - 0.6, { x: 100, y: 140, w: 400, h: 100, size: 40, label: 'document changed' });
+WB.arrow(510, 190, IX[0] - 14, 190, dc + 0.2, 0.3, { w: 5, head: 18 });
+const OA = F.group(fx + 0.6, 0.25);
+WB.arrow(470, 250, CX[0] - 14, 440, dc + 0.4, 0.35, OA.o({ w: 5, head: 18 }));
+DRAW.cross(560, 350, 34, fx - 0.1, { color: ac, w: 8 });
+// cache contents: answer lines, cleared on "clears", refilled (old) later
+const cl = A('clears');
+const C1 = F.group(cl + 0.2, 0, 0.5);
+[0, 1, 2].forEach((k) => WB.line(670, 460 + k * 22, k === 2 ? 800 : 890, 460 + k * 22, sc + 0.4 + k * 0.1, 0.2, C1.o({ w: 5, color: mu })));
+const rf = A('refills');
+const C2 = F.group(fx + 0.3, 0, 0.6);
+[0, 1, 2].forEach((k) => WB.line(670, 460 + k * 22, k === 2 ? 780 : 860, 460 + k * 22, rf + 1.4 + k * 0.1, 0.2, C2.o({ w: 5, color: mu })));
+const st = A('stale');
+WB.fill(CX[0] + 4, CX[1] + 4, CX[2] - 8, CX[3] - 8, st - 0.1, 0.4, 'var(--tint)', { opacity: 0.4, parent: C2.g });
+C2.text('stale', CX[0] + CX[2] + 70, CX[1] + 40, st, { align: 'center', size: 48, cls: 'accent' });
+// the index holds the old version until the indexer has written the new one
+const nv = A('now');
+const IO = F.group(nv - 0.1, 0, 0.4);
+IO.text('old', 1650, 192, 1.3, { align: 'center', size: 40, color: mu, dur: 0.2 });
+WB.text('new', 1650, 192, nv + 0.2, { align: 'center', size: 40, dur: 0.3 });
+// progress bar under the indexer: writing the new version
+const wr = A('indexer') - 0.2;
+WB.rect(IX[0], 262, IX[2], 26, wr, 0.4, { w: 4 });
+const bar = document.createElementNS(NS, 'rect'); Object.entries({ x: IX[0] + 4, y: 266, height: 18, width: 0, fill: 'var(--muted)', rx: 3 }).forEach(([k, v]) => bar.setAttribute(k, v)); WB.group().appendChild(bar);
+// the next question
+const qn = A('question'), Q = F.group(fx + 0.3, 0.2, 0.6);
+SC.person(370, 600, qn - 0.6, Q.o({ s: 0.8 }));
+WB.arrow(420, 500, CX[0] - 14, 470, qn + 0.1, 0.3, Q.o({ w: 5, head: 18 }));
+Q.text('?', 300, 410, qn, { align: 'center', size: 56, dur: 0.1 });
+const QA = F.group(fx + 0.3, 0, 0.5);
+SC.dashArc(CX[0] + CX[2] + 10, 420, 1540, 230, -60, rf - 0.1, 0.5, QA.o({ w: 4, color: mu }));
+const TK = WB.group(), old = SC.ticket(TK, { w: 74, h: 60, label: 'old', size: 34, ly: 12 });
+// the timeline
+const TL = F.group(fx, 0, 0.6), TY = 720;
+WB.arrow(140, TY, 1780, TY, A('clear') - 0.6, 0.6, TL.o({ w: 4, head: 18, color: mu }));
+TL.text('time', 1800, TY + 16, A('clear') - 0.1, { size: 36, color: mu });
+const mk = (x, str, t0, o = {}) => { WB.circle(x, TY, 12, t0 - 0.1, 0.25, TL.o({ w: 6, color: o.color }));
+  TL.text(str, x, TY + 30, t0, { align: 'center', size: 40, cls: o.cls }); };
+mk(400, 'cache cleared', A('clear'));
+mk(820, 'refilled: old', A('old', 38));
+mk(1220, 'new version', nv);
+mk(1600, 'stale cached', A('cached'));
+// the fix: the indexer publishes "document indexed"; the cache listens to that
+const pb = A('publish'), di = A('“document', 59), ls = A('listen');
+SC.topic(di - 0.6, { x: 1160, y: 400, w: 400, h: 100, size: 40, label: 'document indexed' });
+WB.arrow(IX[0] + IX[2] + 10, 230, 1240, 392, pb - 0.1, 0.4, { w: 5, head: 18 });
+WB.arrow(1150, 450, CX[0] + CX[2] + 14, 450, ls - 0.2, 0.4, { w: 6, head: 20 });
+const N = F.group(Infinity);
+const mk2 = (x, str, t0) => { WB.circle(x, TY, 12, t0 - 0.1, 0.25, N.o({ w: 6 })); N.text(str, x, TY + 30, t0, { align: 'center', size: 40 }); };
+WB.arrow(140, TY, 1780, TY, ls - 0.4, 0.5, N.o({ w: 4, head: 18, color: mu }));
+mk2(500, 'new version', ls + 0.1); mk2(960, 'document indexed', ls + 0.5); mk2(1420, 'cache cleared', ls + 0.9);
+DRAW.tick(1520, 660, A('that.', 67) + 0.4, { w: 8 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(IX[0] - 10, IX[1] - 10, IX[2] + 20, 160, A('indexer', 54) - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  bar.setAttribute('width', ((IX[2] - 8) * prog(t, wr + 0.3, nv - wr - 0.4, 'linear')).toFixed(1));
+  SC.track(old, [[rf + 0.3, 1570, 230, 0], [rf + 0.5, 1560, 230, 1], [rf + 1.4, CX[0] + CX[2] + 50, 420, 1], [rf + 1.7, CX[0] + CX[2] + 50, 420, 0]], t);
+}});
+</script></body></html>

@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s16: decision two: what never goes into any log: passwords, access tokens, keys. A token in a log is a second copy of the key.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = 'var(--muted)';
+const F = SC.fader();
+WB.text('never in any log', 960, 66, 0.3, { align: 'center', size: 64, cps: 22 });
+WB.line(720, 154, 1200, 154, A('never') - 0.1, 0.5, { w: 5, color: mu });
+// the log
+const gl = A('goes');
+SC.book(1300, 260, 560, 320, gl - 0.2, { lines: 4, linesAt: A('log.') - 0.2, lineGap: 0.08 });
+WB.text('log', 1300, 610, A('log.') - 0.1, { align: 'center', size: 46 });
+// passwords, access tokens, keys: kept out
+const L = F.group(A('A') - 0.3, 0.3, 0.6);
+const RY = [290, 460, 630];
+const pw = A('passwords,');
+WB.rect(190, RY[0] - 40, 320, 80, pw - 0.3, 0.4, L.o({ w: 6 }));
+L.k(WB.text('• • • • • •', 350, RY[0] - 38, pw, { align: 'center', size: 50 }));
+L.k(WB.text('passwords', 350, RY[0] + 48, pw + 0.2, { align: 'center', size: 40, color: mu }));
+const tk = A('tokens', 10);
+WB.poly([[200, RY[1] - 40], [500, RY[1] - 40], [500, RY[1] - 14], [486, RY[1]], [500, RY[1] + 14], [500, RY[1] + 40], [200, RY[1] + 40], [200, RY[1] + 14], [214, RY[1]], [200, RY[1] - 14]], A('Access') - 0.1, 0.6, L.o({ w: 6, closed: true, amp: 0.6 }));
+SC.dashLine(250, RY[1], 450, RY[1], tk - 0.1, 0.4, L.o({ w: 5, dash: 16, gap: 10 }));
+L.k(WB.text('access tokens', 350, RY[1] + 48, tk + 0.1, { align: 'center', size: 40, color: mu }));
+const ky = A('keys.');
+SC.key(280, RY[2], 1.6, ky - 0.3, L.o({ w: 7 }));
+L.k(WB.text('keys', 350, RY[2] + 48, ky + 0.1, { align: 'center', size: 40, color: mu }));
+[[pw, 0], [tk, 1], [ky, 2]].forEach(([t, i]) => {
+  const ym = (RY[i] + 300 + i * 120) / 2;
+  WB.arrow(540, RY[i], 724, ym, t + 0.1, 0.3, L.o({ w: 5, head: 18 }));
+  SC.noEntry(770, ym, 36, t + 0.35, L.o({ w: 6 })); });
+// a token in a log is a second copy of the key
+const tl = A('token');
+WB.poly([[1340, 400], [1520, 400], [1520, 414], [1510, 424], [1520, 434], [1520, 448], [1340, 448], [1340, 434], [1350, 424], [1340, 414]], tl - 0.3, 0.5, { w: 6, closed: true, amp: 0.5, color: 'var(--accent)' });
+const sc = A('second', 10);
+SC.key(1080, 760, 1.4, sc - 0.3, { w: 7 });
+WB.text('=', 1260, 720, A('copy') - 0.2, { align: 'center', size: 72 });
+SC.key(1370, 760, 1.4, A('copy') + 0.1, { w: 7, color: 'var(--accent)' });
+WB.text('second copy', 1660, 726, A('key,') - 0.1, { align: 'center', size: 44 });
+// readable by everyone who can read logs
+const ev = A('everyone');
+[[1700, 380], [1810, 380], [1700, 560], [1810, 560]].forEach(([x, y], k) => DRAW.person(x, y, A('readable') - 0.2 + k * 0.2, { s: 0.5, w: 5 }));
+const rl = A('read', 28);
+[[1650, 300], [1650, 480]].forEach(([x, y], k) => WB.arrow(x, y, 1600, y + 10, rl - 0.2 + k * 0.2, 0.25, { w: 5, head: 14 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1010, 240, 580, 360, A('logs.') + 0.5, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

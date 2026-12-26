@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = 'var(--muted)', F = SC.fader();
+// A writer updates the document in replica A; a copy of the change sets off along the link to replica B.
+const pre = SC.before(['bldA', 'bldB', 'link', 'repA', 'repB', 'docA', 'oldB']);
+const bd = SC.board({ ...pre, writer: A('writer') - 0.3, newA: A('updates') - 0.1, newLab: A('new') - 0.1, stuck: A('change') - 0.2 });
+const NS = 'http://www.w3.org/2000/svg';
+const glowA = SC.glow(370, 300, 210, 300, null, 16), glowB = SC.glow(1350, 300, 210, 300, null, 16), glowL = SC.glow(560, 478, 800, 24, null, 10);
+const arrive = A('Replica', 0) + 0.3;
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-27 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(300, 280, 420, 400, A('has'), { opacity: 0.3 });   // replica A now has the new version
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t); bd.render(t);
+  // the new version travels from the writer's hand into replica A
+  const p = prog(t, A('document.') - 0.1, arrive - A('document.') + 0.1, 'inOutCubic');
+  SC.shift(bd.parts.newA, -210 * (1 - p), 284 * (1 - p));
+  bd.op('docA', 1 - prog(t, arrive - 0.3, 0.4));
+  // the change on its way along the link
+  const s = keys(t, [[0, [-334, -92]], [A('change') + 0.3, [-334, -92]], [A('way') + 0.2, [-244, 0]], [T, [-60, 0], 'linear']]);
+  SC.shift(bd.parts.stuck, s[0], s[1]);
+  bd.op('stuck', prog(t, A('change') - 0.2, 0.2));
+  glowA.style.opacity = 0.35 * life(t, A('Replica', 0) - 0.1, A('version.') + 0.6, 0.4, 0.5);
+  glowB.style.opacity = 0.35 * life(t, A('B,') - 0.2, A('through') + 0.4, 0.3, 0.4);
+  glowL.style.opacity = 0.45 * life(t, A('network') - 0.2, A('buildings.') + 0.8, 0.3, 0.5);
+}});
+</script></body></html>

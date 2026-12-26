@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s13: the modular monolith still scales out: identical copies of the whole program behind a load
+// balancer. What it cannot do: take one module out to scale or release it on its own.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T;
+const G = F.group();
+const Y = [150, 400, 650], H = 190, X0 = 600, W = 1000;
+const cp = A('copies'), lb = A('load');
+[1, 0, 2].forEach((r, k) => { const t0 = k === 0 ? 0.2 : cp - 0.3 + (k - 1) * 0.4;
+  SC.monolith({ x: X0, y: Y[r], w: W, h: H }, 5, { box: t0, div: t0 + 0.4, code: t0 + 0.6 }, G, { w: 7, dw: 6 }); });
+MARK.hl(X0 - 10, Y[0] - 10, W + 20, 3 * H + 140, A('whole') - 0.1, { hold: 0.8, opacity: 0.12 });
+// scale out: arrows growing up and down from the first copy
+const so = A('scale', 0);
+SC.dashRect(X0, Y[0], W, H, so - 0.2, 0.8, G.o({ w: 4, color: mu })); SC.dashRect(X0, Y[2], W, H, so + 0.1, 0.8, G.o({ w: 4, color: mu }));
+// the load balancer
+SC.router(300, 500, 70, lb - 0.3, G.o({ w: 7 }));
+G.text('load balancer', 300, 590, lb, { align: 'center', size: 40 });
+[0, 1, 2].forEach((r) => WB.arrow(376, 500, X0 - 14, Y[r] + H / 2, lb + 0.3 + r * 0.15, 0.35, G.o({ w: 5, head: 16 })));
+SC.person(110, 560, 0.4, { s: 0.6, parent: G.g });
+WB.arrow(150, 500, 222, 500, 0.9, 0.25, G.o({ w: 5, head: 14 }));
+// one module on its own: a dashed copy pulled out of the middle program, then crossed
+const ct = A("can't"), md = A('module');
+const M = { x: X0 + 2 * 200, y: Y[1] };
+MARK.hl(M.x + 4, M.y + 4, 192, H - 8, ct - 0.2, { hold: 2.5, opacity: 0.45 });
+SC.dashRect(1680, 405, 170, 180, A('scale', 8) - 0.2, 0.7, G.o({ w: 5 }));
+WB.poly([[M.x + 100, M.y - 4], [M.x + 100, M.y - 28], [1650, M.y - 28]], A('scale', 8) - 0.4, 0.4, G.o({ w: 5, color: mu, amp: 0.6 }));
+WB.arrow(1650, M.y - 28, 1700, M.y - 2, A('scale', 8), 0.15, G.o({ w: 5, head: 16, color: mu }));
+SC.release(1765, 480, 0.8, A('release') - 0.2, G.o({ w: 6 }));
+DRAW.cross(1765, 495, 76, A('own.') - 0.6, { w: 10, color: 'var(--accent)', parent: G.g });
+const dots = [0, 1, 2].map(() => SC.dot(WB.group(), 11));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  dots.forEach((d, r) => { const p = ((t - lb - 0.8 + r * 0.5) / 1.5) % 1;
+    SC.place(d, 376 + (X0 - 14 - 376) * p, 500 + (Y[r] + H / 2 - 500) * p, t > lb + 0.8 ? Math.min(1, 5 * Math.sin(Math.PI * p)) : 0); });
+}});
+</script></body></html>

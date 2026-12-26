@@ -1,0 +1,548 @@
+1
+00:00:00,600 --> 00:00:02,740
+How much storage will our index need?
+
+2
+00:00:03,526 --> 00:00:04,666
+How many questions will
+
+3
+00:00:04,466 --> 00:00:06,446
+arrive in the busiest hour?
+
+4
+00:00:07,244 --> 00:00:08,364
+You can answer questions
+
+5
+00:00:08,164 --> 00:00:09,824
+like these in five minutes,
+
+6
+00:00:09,904 --> 00:00:11,744
+with a pen, and get an answer
+
+7
+00:00:11,544 --> 00:00:12,964
+good enough to make decisions.
+
+8
+00:00:14,071 --> 00:00:16,911
+That is a back-of-the-envelope estimate.
+
+9
+00:00:18,433 --> 00:00:19,953
+The goal is not precision.
+
+10
+00:00:20,903 --> 00:00:23,103
+The goal is the order of magnitude.
+
+11
+00:00:24,085 --> 00:00:26,145
+Is it about ten, about a thousand,
+
+12
+00:00:26,225 --> 00:00:27,185
+or about a million?
+
+13
+00:00:28,067 --> 00:00:31,027
+Is storage a few gigabytes, or a few terabytes?
+
+14
+00:00:32,700 --> 00:00:34,360
+That matters because the order
+
+15
+00:00:34,160 --> 00:00:36,460
+of magnitude decides the design.
+
+16
+00:00:37,357 --> 00:00:38,777
+A system that answers one
+
+17
+00:00:38,577 --> 00:00:40,017
+question every few seconds,
+
+18
+00:00:40,257 --> 00:00:41,577
+and a system that answers
+
+19
+00:00:41,377 --> 00:00:43,417
+a thousand questions every second,
+
+20
+00:00:43,217 --> 00:00:45,497
+are not the same system made bigger.
+
+21
+00:00:46,509 --> 00:00:48,089
+They are different designs.
+
+22
+00:00:48,649 --> 00:00:50,229
+An estimate tells you which
+
+23
+00:00:50,029 --> 00:00:50,929
+one you are building,
+
+24
+00:00:51,009 --> 00:00:52,789
+before anyone builds anything.
+
+25
+00:00:54,333 --> 00:00:55,853
+You only need a few conversions.
+
+26
+00:00:58,300 --> 00:00:59,410
+There are about a hundred
+
+27
+00:00:59,210 --> 00:01:00,300
+thousand seconds in a day.
+
+28
+00:01:01,259 --> 00:01:03,587
+Eighty-six thousand four hundred, to be exact,
+
+29
+00:01:03,887 --> 00:01:05,787
+but a hundred thousand is close enough.
+
+30
+00:01:06,691 --> 00:01:08,651
+So a million requests a day is
+
+31
+00:01:08,451 --> 00:01:10,171
+about ten a second, on average.
+
+32
+00:01:11,733 --> 00:01:13,333
+Storage units go up by
+
+33
+00:01:13,133 --> 00:01:14,773
+about a thousand each step.
+
+34
+00:01:15,073 --> 00:01:18,653
+Kilobytes, megabytes, gigabytes, terabytes.
+
+35
+00:01:20,233 --> 00:01:22,253
+A page of plain prose is
+
+36
+00:01:22,053 --> 00:01:23,233
+about five hundred words.
+
+37
+00:01:24,183 --> 00:01:26,823
+Language models read and write in tokens,
+
+38
+00:01:27,163 --> 00:01:28,103
+and a token is
+
+39
+00:01:27,903 --> 00:01:29,623
+roughly three quarters of a word,
+
+40
+00:01:29,823 --> 00:01:31,623
+or about four characters.
+
+41
+00:01:32,781 --> 00:01:35,261
+So a thousand words is about
+
+42
+00:01:35,241 --> 00:01:36,321
+thirteen hundred tokens.
+
+43
+00:01:37,933 --> 00:01:39,913
+And each number in an embedding
+
+44
+00:01:39,713 --> 00:01:41,293
+usually takes four bytes.
+
+45
+00:01:42,867 --> 00:01:43,627
+Now the method.
+
+46
+00:01:43,867 --> 00:01:45,847
+State what you are estimating, and why.
+
+47
+00:01:46,660 --> 00:01:47,580
+List your inputs,
+
+48
+00:01:47,820 --> 00:01:49,400
+and mark which ones are guesses.
+
+49
+00:01:50,375 --> 00:01:53,695
+Multiply along a chain, one small step per line,
+
+50
+00:01:53,775 --> 00:01:55,255
+with units on every number.
+
+51
+00:01:56,053 --> 00:01:56,853
+Round freely.
+
+52
+00:01:57,153 --> 00:01:58,333
+Then check the result
+
+53
+00:01:58,133 --> 00:01:59,293
+against something you know.
+
+54
+00:02:00,733 --> 00:02:01,553
+Let's try it.
+
+55
+00:02:01,713 --> 00:02:03,433
+Every number here is an example,
+
+56
+00:02:03,593 --> 00:02:04,793
+not our real pipeline.
+
+57
+00:02:06,333 --> 00:02:08,153
+Say we have fifty thousand documents,
+
+58
+00:02:08,333 --> 00:02:09,553
+each about four pages.
+
+59
+00:02:10,528 --> 00:02:12,088
+At five hundred words a page,
+
+60
+00:02:12,348 --> 00:02:13,488
+that is two thousand words,
+
+61
+00:02:13,688 --> 00:02:15,096
+or about two thousand six
+
+62
+00:02:14,896 --> 00:02:16,248
+hundred tokens per document.
+
+63
+00:02:17,867 --> 00:02:19,920
+We cut documents into chunks of four
+
+64
+00:02:19,720 --> 00:02:22,487
+hundred tokens, overlapping by fifty.
+
+65
+00:02:23,300 --> 00:02:25,380
+So each chunk adds about three
+
+66
+00:02:25,180 --> 00:02:26,700
+hundred and fifty new tokens.
+
+67
+00:02:27,708 --> 00:02:29,668
+That gives about eight chunks per document.
+
+68
+00:02:30,763 --> 00:02:32,670
+Fifty thousand documents times eight
+
+69
+00:02:32,470 --> 00:02:34,330
+is four hundred thousand chunks.
+
+70
+00:02:35,933 --> 00:02:37,813
+Each chunk gets an embedding
+
+71
+00:02:37,613 --> 00:02:39,353
+of about a thousand numbers.
+
+72
+00:02:40,299 --> 00:02:41,559
+At four bytes each,
+
+73
+00:02:41,359 --> 00:02:43,479
+that is about four kilobytes per chunk.
+
+74
+00:02:44,629 --> 00:02:47,284
+Four hundred thousand times four kilobytes
+
+75
+00:02:47,084 --> 00:02:48,984
+is about one point six gigabytes.
+
+76
+00:02:50,087 --> 00:02:51,567
+The text itself adds a bit
+
+77
+00:02:51,367 --> 00:02:53,127
+more than half a gigabyte.
+
+78
+00:02:53,888 --> 00:02:56,868
+Indexes and metadata might double the total.
+
+79
+00:02:57,710 --> 00:02:59,790
+So, about four or five gigabytes.
+
+80
+00:03:01,533 --> 00:03:02,333
+Sanity check:
+
+81
+00:03:02,713 --> 00:03:04,193
+a few gigabytes fits in the
+
+82
+00:03:03,993 --> 00:03:05,653
+memory of one ordinary server.
+
+83
+00:03:06,510 --> 00:03:09,510
+At this size, storage is not our problem.
+
+84
+00:03:11,033 --> 00:03:11,913
+Now the questions.
+
+85
+00:03:12,313 --> 00:03:14,333
+Say two thousand people each
+
+86
+00:03:14,133 --> 00:03:15,733
+ask three questions a day.
+
+87
+00:03:16,498 --> 00:03:18,798
+That is six thousand questions a day.
+
+88
+00:03:19,584 --> 00:03:21,464
+Divide by a hundred thousand seconds,
+
+89
+00:03:21,264 --> 00:03:22,344
+and you get about
+
+90
+00:03:22,314 --> 00:03:24,404
+six hundredths of a question per second,
+
+91
+00:03:24,484 --> 00:03:25,224
+on average.
+
+92
+00:03:27,467 --> 00:03:29,027
+But traffic is not even.
+
+93
+00:03:29,913 --> 00:03:31,873
+People ask questions on weekday mornings,
+
+94
+00:03:32,193 --> 00:03:33,353
+not at three in the morning.
+
+95
+00:03:34,194 --> 00:03:35,914
+So we apply a busy-hour factor.
+
+96
+00:03:36,834 --> 00:03:39,474
+For internal tools, somewhere between three and
+
+97
+00:03:39,404 --> 00:03:42,014
+ten times the average is a common first guess.
+
+98
+00:03:42,960 --> 00:03:44,200
+Take ten.
+
+99
+00:03:44,000 --> 00:03:45,580
+The busy hour is about six
+
+100
+00:03:45,380 --> 00:03:46,740
+tenths of a question a second.
+
+101
+00:03:47,585 --> 00:03:49,685
+Roughly one question every two seconds.
+
+102
+00:03:51,267 --> 00:03:52,467
+Finally, the model.
+
+103
+00:03:52,927 --> 00:03:54,407
+Each question sends five
+
+104
+00:03:54,207 --> 00:03:55,767
+chunks of four hundred tokens,
+
+105
+00:03:55,967 --> 00:03:57,487
+plus about three hundred tokens
+
+106
+00:03:57,287 --> 00:03:58,627
+of question and instructions.
+
+107
+00:03:59,846 --> 00:04:02,446
+That is twenty-three hundred tokens in.
+
+108
+00:04:03,266 --> 00:04:05,486
+The answer is about three hundred tokens out.
+
+109
+00:04:06,298 --> 00:04:08,042
+So about two thousand six
+
+110
+00:04:07,842 --> 00:04:09,238
+hundred tokens per question.
+
+111
+00:04:10,078 --> 00:04:11,698
+Times six thousand questions,
+
+112
+00:04:11,998 --> 00:04:14,378
+that is about sixteen million tokens a day.
+
+113
+00:04:15,800 --> 00:04:17,160
+So what did we learn?
+
+114
+00:04:18,035 --> 00:04:18,975
+Storage is small.
+
+115
+00:04:19,215 --> 00:04:20,535
+The question rate is low.
+
+116
+00:04:21,359 --> 00:04:23,439
+The numbers to watch are the model's tokens,
+
+117
+00:04:23,699 --> 00:04:25,859
+because model usage is often billed
+
+118
+00:04:25,659 --> 00:04:27,699
+by the token and is usually the biggest
+
+119
+00:04:27,499 --> 00:04:29,659
+running cost, and the model's latency.
+
+120
+00:04:30,770 --> 00:04:32,950
+This design does not need many servers.
+
+121
+00:04:33,963 --> 00:04:35,963
+It needs care around the model step.
+
+122
+00:04:37,433 --> 00:04:38,513
+Notice something else.
+
+123
+00:04:38,673 --> 00:04:41,053
+If we sent ten chunks instead of five,
+
+124
+00:04:40,853 --> 00:04:42,833
+tokens per question would nearly double.
+
+125
+00:04:43,634 --> 00:04:45,594
+Often the cheapest change to a design
+
+126
+00:04:45,394 --> 00:04:47,334
+is how much you send to the model.
+
+127
+00:04:48,800 --> 00:04:50,000
+For our real pipeline,
+
+128
+00:04:50,120 --> 00:04:52,220
+the team needs to supply the inputs:
+
+129
+00:04:52,460 --> 00:04:54,020
+document counts per source,
+
+130
+00:04:54,240 --> 00:04:56,120
+typical lengths, chunk size,
+
+131
+00:04:56,240 --> 00:04:58,180
+embedding size, how many people,
+
+132
+00:04:58,360 --> 00:04:59,900
+and when the busy hours are.
+
+133
+00:05:00,846 --> 00:05:02,266
+Lab three is a calculator
+
+134
+00:05:02,066 --> 00:05:03,566
+for exactly this chain.
+
+135
+00:05:05,033 --> 00:05:07,953
+Next, why the average latency can lie to you,
+
+136
+00:05:08,053 --> 00:05:09,293
+and what to measure instead:
+
+137
+00:05:09,473 --> 00:05:10,353
+percentiles.
+

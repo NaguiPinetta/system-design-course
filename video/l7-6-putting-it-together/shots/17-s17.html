@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: lab twelve. Two switches (idempotency on, retry off), a worker that crashes; four documents with
+// progress bars: document 4 stays half indexed. Idempotency alone doesn't finish (only makes repeating safe).
+// Retry on: document 4 completes, no duplicates. Both switches boxed: you need both.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+const F = SC.fader();
+WB.text('lab twelve', 100, 60, 0.3, { size: 64, cps: 18 });
+WB.line(100, 140, 400, 140, 0.8, 0.3, { w: 5, color: mu });
+// a switch: pill + knob (moved by the scene) + tint when on
+function toggle(x, y, t0) {
+  const w = 140, h = 64, g = WB.group();
+  const fill = document.createElementNS(NS, 'rect');
+  Object.entries({ x: x + 5, y: y + 5, width: w - 10, height: h - 10, rx: h / 2 - 5, fill: 'var(--tint)' }).forEach(([k, v]) => fill.setAttribute(k, v));
+  g.appendChild(fill);
+  WB.path(`M${x + h / 2} ${y} L${x + w - h / 2} ${y} A${h / 2} ${h / 2} 0 0 1 ${x + w - h / 2} ${y + h} L${x + h / 2} ${y + h} A${h / 2} ${h / 2} 0 0 1 ${x + h / 2} ${y}`, t0, 0.5, { w: 6, parent: g });
+  const k = document.createElementNS(NS, 'circle'); k.setAttribute('r', h / 2 - 11); k.setAttribute('cy', y + h / 2); k.setAttribute('fill', 'var(--ink)'); g.appendChild(k);
+  return (t, on) => { const s = MG.prog(t, t0 + 0.4, 0.2); k.setAttribute('cx', x + h / 2 + on * (w - h)); k.style.opacity = s; fill.style.opacity = 0.5 * on * s; };
+}
+const ti = A('idempotency', 0) - 0.3, tr = A('retry', 0) - 0.3;
+WB.text('idempotency', 110, 212, ti, { size: 48 });
+const sw1 = toggle(450, 210, ti + 0.2);
+const on1 = WB.text('on', 620, 212, A('on', 0) - 0.1, { size: 46 });
+WB.text('retry', 110, 342, tr, { size: 48 });
+const sw2 = toggle(450, 340, tr + 0.2);
+const off2 = WB.text('off', 620, 342, A('off,') - 0.1, { size: 46 });
+const on2 = WB.text('on', 620, 342, A('on,', 30) - 0.1, { size: 46 });
+// the worker crashes
+const cr = A('crash') - 0.4;
+SC.srv(130, 540, 'worker', cr, { sw: 220, sh: 140, w: 7, lc: mu });
+SC.bolt(420, 610, 1.2, A('crash') - 0.1, { w: 7 });
+// four documents with progress bars
+const RY = [200, 330, 460, 590], BX = 1040, BW = 560, BH = 56;
+const dc = A('Document') - 0.8;
+const FILLS = RY.map((y, k) => { DRAW.doc(920, y - 10, 70, 88, 0.6 + k * 0.2, { w: 5 });
+  WB.rect(BX, y + 6, BW, BH, 0.8 + k * 0.2, 0.4, { w: 5 }); return SC.glow(BX + 5, y + 11, 1, BH - 10, null, 6); });
+WB.text('document 4', BX + BW + 30, RY[3] + 10, A('four') - 0.2, { size: 42 });
+const HI = F.group(A('complete,') - 0.3, 0);
+HI.text('half indexed', BX + BW / 2, RY[3] + 80, A('half') - 0.1, { align: 'center', size: 44, color: mu });
+// idempotency alone doesn't finish the work; it only makes repeating safe
+const PX = F.group(A('Turn', 20) - 0.2, 0);
+PX.text('idempotency alone:', 1340, 744, A('alone') - 0.4, { align: 'center', size: 44 });
+PX.text('not finished', 1340, 800, A('finish') - 0.2, { align: 'center', size: 44, color: mu });
+PX.text('repeating: safe', 600, 744, A('repeating') - 0.3, { align: 'center', size: 48 });
+DRAW.tick(800, 790, A('safe.') - 0.2, { w: 8, parent: PX.g });
+// retry on: complete, no duplicates
+const cp = A('complete,') - 0.3;
+DRAW.tick(BX + BW + 60, RY[3] + 100, cp + 0.3, { w: 9 });
+WB.text('complete, no duplicates', 1340, 770, A('duplicates.') - 0.6, { align: 'center', size: 50 });
+// you need both
+const nb = A('need') - 0.3;
+WB.rect(84, 186, 640, 240, nb, 0.6, { w: 6, color: 'var(--accent)' });
+WB.text('you need both', 400, 444, nb + 0.4, { align: 'center', size: 50, color: 'var(--accent)', cls: 'accent' });
+MARK.T = T;
+MARK.hl(BX - 140, RY[3] - 20, BW + 160, BH + 50, A('half') - 0.2, { hold: 1.0, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  sw1(t, prog(t, A('on', 0) - 0.2, 0.3)); sw2(t, prog(t, A('on,', 30) - 0.2, 0.3, 'inOutCubic'));
+  off2.style.opacity = 1 - prog(t, A('on,', 30) - 0.3, 0.2);
+  // bars: documents 1-3 fill; document 4 stops at half when the worker crashes; completes with retry on
+  RY.forEach((y, k) => { let f = prog(t, 1.4 + k * 0.6, 1.6, 'inOutSine');
+    if (k === 3) f = 0.5 * prog(t, 3.2, 1.6, 'inOutSine') + 0.5 * prog(t, cp, 1.0, 'inOutSine');
+    FILLS[k].setAttribute('width', Math.max(1, f * (BW - 10)).toFixed(1)); FILLS[k].style.opacity = f > 0.005 ? 0.5 : 0; });
+}});
+</script></body></html>

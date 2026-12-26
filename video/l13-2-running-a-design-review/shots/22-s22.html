@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s22: a review where nobody speaks up finds nothing.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(122);
+const T = NARR.words('s22').duration, mu = SC.mu, ac = SC.ac;
+// a silent table
+const tr = A('review');
+WB.circle(520, 560, 300, tr - 0.3, 0.6, { ry: 110, w: 7, amp: 2 });
+const HX = [[300, 360], [520, 330], [740, 360], [520, 790]];
+HX.forEach(([x, y], k) => { WB.circle(x, y, 44, tr + 0.1 + k * 0.15, 0.3, { w: 6 });
+  WB.line(x - 18, y + 16, x + 18, y + 16, A('speaks') - 0.2 + k * 0.1, 0.15, { w: 5 }); });
+[0, 1, 2].forEach((k) => WB.circle(470 + k * 50, 560, 7, A('nobody') + k * 0.2, 0.12, { w: 6, color: mu }));
+// finds nothing: an empty findings list
+const tn = A('finds');
+const tb = SC.table(1080, 300, [['findings', 620]], 3, 100, tn - 0.5, { w: 6, size: 46 });
+[0, 1, 2].forEach((k) => SC.dashLine(tb.x + 60, tb.y + tb.rh * (k + 1.5), tb.x + 560, tb.y + tb.rh * (k + 1.5), A('nothing.') - 0.1 + k * 0.12, 0.3, { w: 4, color: mu }));
+WB.circle(1390, 500, 360, A('nothing.') + 0.3, 0.6, { ry: 230, w: 7, color: ac, amp: 5 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1084, 404, 612, 292, A('nothing.') + 0.9, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

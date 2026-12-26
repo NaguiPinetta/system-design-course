@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s11: job 5, hiding the inside. The services behind the proxy disappear behind a curtain; the outsider sees
+// one address (a tag on the proxy). How many, their names, where they run: question marks. It stays private.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+const gl = SC.jobStrip(4, 0.1);
+const PX = 600, PY = 380, PW = 280, PH = 240, RX = 1080, RY = 230, RW = 740, RH = 600;
+SC.person(200, 720, 0.2, { s: 1 });
+SC.proxy(PX, PY, PW, PH, 'proxy', 0.3, { w: 8 });
+WB.arrow(270, 620, PX - 12, 560, 0.7, 0.4, { w: 6, head: 22 });
+// the inside: several services of different sizes
+const IN = [[1140, 280, 200, 100], [1420, 300, 180, 90], [1640, 270, 140, 120], [1170, 480, 160, 120], [1400, 520, 230, 100], [1200, 690, 200, 90], [1500, 690, 260, 100]];
+IN.forEach(([x, y, w, h], k) => DRAW.server(x, y, w, h, 0.2 + k * 0.12, { w: 5 }));
+WB.arrow(PX + PW + 10, PY + PH / 2, RX + 40, 530, 0.9, 0.4, { w: 6, head: 20 });
+// the curtain: ground-coloured cover + hatching + a frame
+const hd = A('hides');
+const G = WB.group(), cov = document.createElementNS(NS, 'rect');
+Object.entries({ x: RX, y: RY, width: RW, height: RH, fill: 'var(--ground)' }).forEach(([k, v]) => cov.setAttribute(k, v)); G.appendChild(cov);
+for (let k = 0; k < 13; k++) { const x0 = RX + 20 + k * 60; WB.line(x0, RY + RH - 10, Math.min(x0 + 220, RX + RW - 10), RY + RH - 10 - (Math.min(x0 + 220, RX + RW - 10) - x0) * 2.4, hd + 0.4 + k * 0.05, 0.2, { w: 3, color: mu, parent: G, amp: 0.8 }); }
+WB.rect(RX, RY, RW, RH, hd - 0.1, 0.7, { w: 7, parent: G });
+// outsiders see one address
+const se = A('see');
+SC.eye(200, 450, 0.8, se - 0.4, { w: 5 });
+SC.dashLine(260, 450, PX - 20, 450, se - 0.1, 0.4, { w: 5, color: mu });
+SC.tag(PX + 50, PY + 110, 180, 70, A('one') - 0.2, { w: 6 });
+WB.text('one address', PX + PW / 2, PY + PH + 16, A('address.') - 0.2, { align: 'center', size: 46 });
+// how many? what are they called? where do they run?
+const q1 = A('How'), q2 = A('called,'), q3 = A('where');
+WB.text('how many?', 1250, 300, q1 - 0.1, { align: 'center', size: 48, cps: 20 });
+SC.tag(1360, 470, 170, 60, q2 - 0.5, { w: 5 });
+WB.text('?', 1470, 462, q2 - 0.1, { align: 'center', size: 56 });
+WB.path('M1650 760 C1600 700 1600 640 1650 630 C1700 640 1700 700 1650 760', q3 - 0.1, 0.5, { w: 6 });
+WB.circle(1650, 670, 12, q3 + 0.3, 0.15, { w: 5 });
+WB.text('?', 1730, 640, q3 + 0.3, { size: 56 });
+// stays private
+const pv = A('private.');
+SC.lock(1250, 690, 1.1, pv - 0.4, { w: 7, color: 'var(--accent)' });
+// requests go in and vanish behind the curtain
+const dots = [0, 1, 2].map(() => SC.dot(WB.group(), 12));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  gl.style.opacity = 0.3 * prog(t, hd - 0.4, 0.5);
+  cov.style.opacity = 0.93 * prog(t, hd - 0.1, 0.8, 'inOutCubic');
+  dots.forEach((d, i) => { const ph = (t - 2.5 - i * 0.8) / 2.4, f = ph - Math.floor(ph);
+    SC.along(d, [[270, 620], [PX - 12, 560], [PX + PW + 10, PY + PH / 2], [RX + 10, 535]], ph < 0 ? -1 : f); });
+}});
+</script></body></html>

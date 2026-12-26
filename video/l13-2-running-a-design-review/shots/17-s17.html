@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s17: after the meeting every finding ends one of three ways: decision log (changes a choice), task with owner and
+// date (work), open question (nobody knows yet).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(117);
+const T = NARR.words('s17').duration, mu = SC.mu, ac = SC.ac;
+DRAW.title('after the meeting', A('After') - 0.1, { size: 60, x: 360 });
+// the findings list
+const tb = SC.table(90, 300, [['findings', 460]], 3, 90, A('every') - 0.5, { w: 6, size: 44 });
+const RY = [0, 1, 2].map((k) => tb.y + tb.rh * (k + 1.5));
+RY.forEach((y, k) => WB.line(tb.x + 40, y, tb.x + (k === 1 ? 330 : 400), y, A('finding') - 0.2 + k * 0.15, 0.25, { w: 5 }));
+// three ways out
+const DX = 1000, DY = [210, 480, 750], tw = A('three');
+DY.forEach((y, k) => SC.arc(570, RY[k], DX - 30, y, (k - 1) * 10, tw - 0.2 + k * 0.2, 0.45, { w: 5 }));
+const D = WB.group(), dots = [0, 1, 2].map(() => SC.dot(D, 15, 'var(--accent)'));
+const tr = A('record'), tt = A('task'), to = A('open');
+// decision log
+SC.logBook(DX, DY[0] - 70, 120, 140, tr - 0.3, { w: 6 });
+WB.text('decision log', DX + 160, DY[0] - 62, A('decision') - 0.1, { size: 50 });
+WB.text('changes a choice', DX + 160, DY[0] + 4, A('changes') - 0.1, { size: 40, color: mu });
+// task with an owner and a date
+SC.card(DX, DY[1] - 60, 120, 120, tt - 0.3, { w: 6 });
+SC.tick(DX + 30, DY[1], tt, { w: 7, s: 0.9 });
+WB.text('task', DX + 160, DY[1] - 62, tt + 0.1, { size: 50 });
+SC.person(DX + 330, DY[1] + 60, A('owner') - 0.3, { s: 0.55 });
+SC.calendar(DX + 400, DY[1] - 30, 100, 80, A('date,') - 0.3, { w: 4, cols: 3, rows: 2 });
+WB.text('work', DX + 560, DY[1] - 20, A('work.') - 0.1, { size: 40, color: mu });
+// open question
+SC.bubble(DX, DY[2] - 70, 120, 110, to - 0.3, { w: 6 });
+WB.text('?', DX + 60, DY[2] - 70, to, { align: 'center', size: 80 });
+WB.text('open question', DX + 160, DY[2] - 62, A('question,') - 0.1, { size: 50 });
+WB.text('nobody knows yet', DX + 160, DY[2] + 4, A('nobody') - 0.1, { size: 40, color: mu });
+MARK.T = T; const MK = WB.group();
+SC.tint(570, 150, 450, 650, A('ways.') + 0.3, MK);
+SC.tint(980, 120, 800, 170, A('log,') + 0.3, MK);
+SC.tint(980, 400, 880, 170, A('date,') + 0.4, MK);
+MARK.hl(960, 640, 900, 240, A('yet.') + 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+const PATH = (k) => { const pts = []; const x1 = 570, y1 = RY[k], x2 = DX - 30, y2 = DY[k], mx = (x1 + x2) / 2, my = (y1 + y2) / 2 + (k - 1) * 10;
+  for (let i = 0; i <= 12; i++) { const u = i / 12; pts.push([(1 - u) * (1 - u) * x1 + 2 * u * (1 - u) * mx + u * u * x2, (1 - u) * (1 - u) * y1 + 2 * u * (1 - u) * my + u * u * y2]); } return pts; };
+const P3 = [0, 1, 2].map(PATH), T3 = [tr - 0.4, tt - 0.4, to - 0.4];
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  dots.forEach((d, k) => SC.along(d, P3[k], prog(t, T3[k], 0.7, 'inOutCubic'))); } });
+</script></body></html>

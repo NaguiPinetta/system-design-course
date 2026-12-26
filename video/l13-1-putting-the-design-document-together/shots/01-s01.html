@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: a house being renovated (ladder, months on a calendar), then the folder of notes fills with the
+// electrician's circuits, the plumber's drawing, room measurements, quotes and a napkin with a decision.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = SC.mu, ac = SC.ac;
+const h0 = A('Picture') - 0.3;
+L.house(290, 560, 1.15, h0, { w: 7 });
+WB.line(80, 562, 520, 562, h0 + 0.5, 0.4, { w: 5, color: mu });
+L.ladder(430, 300, 262, A('renovated.') - 0.2, { w: 5 });
+WB.circle(470, 250, 26, A('renovated.') + 0.3, 0.3, { w: 4, color: mu });
+L.calendar(170, 640, 200, 170, A('months,') - 0.4, { w: 6 });
+[0, 1, 2].forEach((k) => DRAW.cross(214 + k * 56, 740, 14, A('months,') + 0.1 + k * 0.2, { w: 5 }));
+// the folder
+const fx = 640, fy = 150, fw = 1200, fh = 720, ft = A('folder') - 0.3;
+L.folder(fx, fy, fw, fh, ft, { w: 7 });
+WB.text('folder of notes', fx + 230, fy - 66, A('folder') - 0.1, { align: 'center', size: 44 });
+// 1 circuits: sheet with a bolt and a wiring line
+const it = (x, y, t0, h = 230) => { const e = WB.rect(x, y, 300, h, t0, 0.4, { w: 5 }); e.setAttribute('fill', 'var(--ground)'); };
+const c1 = A('electrician\'s') - 0.1; it(700, 280, c1);
+SC.bolt(770, 395, 0.9, c1 + 0.3, { w: 6 });
+WB.poly([[830, 330], [960, 330], [960, 400], [860, 400], [860, 460], [970, 460]], c1 + 0.5, 0.6, { w: 4, color: mu });
+[[960, 330], [860, 460]].forEach(([x, y], k) => WB.circle(x, y, 8, c1 + 0.9 + k * 0.1, 0.12, { w: 4 }));
+WB.text('circuits', 850, 520, A('circuits.') - 0.1, { align: 'center', size: 40 });
+// 2 plumbing: pipes with a tap
+const c2 = A('plumber\'s') - 0.1; it(1080, 280, c2);
+WB.poly([[1110, 470], [1180, 470], [1180, 340], [1300, 340], [1300, 400]], c2 + 0.2, 0.6, { w: 9 });
+WB.poly([[1110, 450], [1160, 450], [1160, 320], [1320, 320], [1320, 400]], c2 + 0.3, 0.6, { w: 3, color: mu });
+WB.line(1286, 410, 1334, 410, c2 + 0.8, 0.12, { w: 6 });
+WB.text('plumbing', 1230, 520, A('drawings.') - 0.1, { align: 'center', size: 40 });
+// 3 measurements: floor plan with a dimension arrow
+const c3 = A('Measurements') - 0.1; it(1460, 280, c3);
+L.floorplan(1500, 320, 220, 140, c3 + 0.2, { w: 5 });
+WB.arrow(1510, 480, 1710, 480, c3 + 0.7, 0.3, { w: 3, head: 12, color: mu }); WB.arrow(1710, 480, 1510, 480, c3 + 0.8, 0.3, { w: 3, head: 12, color: mu });
+WB.text('rooms', 1610, 520, A('room.') - 0.1, { align: 'center', size: 40 });
+// 4 quotes: a sheet with lines and a total
+const c4 = A('Quotes.') - 0.2; it(860, 590, c4, 200);
+[0, 1, 2].forEach((k) => { WB.line(890, 635 + k * 40, 1040, 635 + k * 40, c4 + 0.3 + k * 0.1, 0.15, { w: 4, color: mu }); WB.line(1080, 635 + k * 40, 1130, 635 + k * 40, c4 + 0.35 + k * 0.1, 0.1, { w: 4, color: mu }); });
+WB.line(1060, 755, 1140, 755, c4 + 0.7, 0.15, { w: 6 });
+WB.text('quotes', 1010, 796, c4 + 0.2, { align: 'center', size: 40 });
+// 5 napkin with a scribbled decision
+const c5 = A('napkins.') - 0.9;
+L.napkin(1320, 600, 1.1, c5, { w: 5 });
+L.balance(1414, 740, 0.45, A('scribbled') - 0.2, { w: 4 });
+WB.text('napkin', 1414, 796, A('napkins.'), { align: 'center', size: 40 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(70, 250, 470, 580, A('months,') + 0.5, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(690, 270, 1120, 260, A('Measurements') + 0.9, { hold: 0.5, opacity: 0.22, parent: MK });
+MARK.hl(fx + 10, fy + 70, fw - 20, fh - 80, A('napkins.') + 0.6, { hold: 0.6, opacity: 0.12, parent: MK });
+MARK.hl(120, 220, 400, 350, A('being') + 0.2, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(680, 260, 340, 320, A('circuits.') + 0.3, { hold: 0.5, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

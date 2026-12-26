@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s04: the motorway. One car's drive = latency; cars past a post = throughput; more lanes; a higher speed limit; a jam.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = S.mu;
+const RX0 = 60, RX1 = 1860, TOP = 420, LW = 80;              // road: top edge, lane width
+const laneY = (k) => TOP + LW / 2 + k * LW;
+// the road (two lanes), then two more lanes
+const m0 = A('motorway.') - 0.4;
+WB.line(RX0, TOP, RX1, TOP, m0, 0.6, { w: 7 });
+const bottom = WB.group();
+WB.line(RX0, TOP + 2 * LW, RX1, TOP + 2 * LW, m0 + 0.2, 0.6, { w: 7, parent: bottom });
+S.dashLine(RX0, TOP + LW, RX1, TOP + LW, m0 + 0.4, 0.6, { w: 4, color: mu, dash: 40, gap: 30 });
+const wd = A('Adding');
+S.dashLine(RX0, TOP + 2 * LW, RX1, TOP + 2 * LW, wd + 0.4, 0.5, { w: 4, color: mu, dash: 40, gap: 30 });
+S.dashLine(RX0, TOP + 3 * LW, RX1, TOP + 3 * LW, wd + 0.6, 0.5, { w: 4, color: mu, dash: 40, gap: 30 });
+WB.text('more lanes', 960, TOP + 4 * LW + 20, A('lanes') + 0.1, { align: 'center', size: 44, color: mu });
+// latency: your drive, timed by a stopwatch
+const l0 = A('Latency', 0) - 0.2;
+const hand = S.stopwatch(150, 250, 52, l0, { w: 6 });
+WB.text('your drive', 230, 210, l0 + 0.3, { size: 48 });
+const d0 = A('Latency', 0) + 0.2, dD = A('Throughput', 0) - 0.5 - d0;   // your drive: start, length
+const you = S.car(d0 - 0.4, { style: { color: 'var(--accent)', w: 6 } });
+// throughput: a post that counts the cars passing it
+const th = A('Throughput', 0);
+const PX = 1300;
+WB.line(PX, 380, PX, 260, th - 0.1, 0.3, { w: 7 });
+WB.rect(PX - 14, 236, 28, 28, th + 0.2, 0.2, { w: 5 });
+S.dashLine(PX, TOP + 8, PX, TOP + 2 * LW - 8, A('point') - 0.2, 0.3, { w: 4, color: mu });
+S.dashLine(PX, TOP + 2 * LW + 8, PX, TOP + 4 * LW - 8, wd + 0.8, 0.3, { w: 4, color: mu });
+WB.text('cars per hour', PX, 160, A('cars') - 0.1, { align: 'center', size: 48 });
+DRAW.clock(PX + 220, 200, 34, A('hour.') - 0.3, { w: 5 });
+// no single car gets there faster: a ring rides along with one car
+const ringG = WB.group();
+WB.circle(0, 0, 76, A('single') - 0.3, 0.5, { ry: 44, w: 6, parent: ringG, amp: 2 });
+// the speed limit goes up
+const sp = A('speed');
+WB.line(1700, 380, 1700, 300, sp - 0.4, 0.2, { w: 6 });
+WB.circle(1700, 250, 52, sp - 0.3, 0.4, { w: 7 });
+WB.arrow(1700, 280, 1700, 222, sp + 0.1, 0.25, { w: 6, head: 16 });
+WB.text('speed limit', 1700, 140, sp, { align: 'center', size: 42 });
+// the jam: both worse
+const jm = A('traffic');
+WB.text('both worse', 960, 260, A('both') - 0.1, { align: 'center', size: 60, cls: 'accent' });
+// cars: a stream in lanes 0-1, lanes 2-3 join after "Adding"; a static dense jam fades in at the end
+const vb = 300, v2 = 480, spT = sp + 0.4, RAMP = 1.0;
+const D = (t) => t < spT ? vb * t : t < spT + RAMP ? vb * t + (v2 - vb) * (t - spT) ** 2 / (2 * RAMP) : vb * (spT + RAMP) + (v2 - vb) * RAMP / 2 + v2 * (t - spT - RAMP);
+const stream = WB.group(), GAP = 300, LOOP = 1980;
+const lanes = [[0, th - 0.3, 0], [1, th + 0.2, 150], [2, wd + 0.5, 60], [3, wd + 0.8, 210]];
+const cars = [];
+lanes.forEach(([k, t0, off]) => { for (let j = 0; j < 7; j++) cars.push({ lane: k, t0, j, off, g: S.car(t0 + 0.2 + j * 0.05, { parent: stream }) }); });
+const jamG = WB.group(), jamCars = [];
+for (let k = 0; k < 4; k++) for (let j = 0; j < 14; j++) jamCars.push({ x: 120 + j * 128 + (k % 2) * 50, y: laneY(k), g: S.car(jm, { parent: jamG }) });
+const carX = (c, t) => { const s = D(t) - D(c.t0) - c.j * GAP + c.off * 0; return s < 0 ? null : -40 + (s % LOOP); };
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  bottom.setAttribute('transform', `translate(0 ${(2 * LW * prog(t, wd, 0.8, 'inOutCubic')).toFixed(1)})`);
+  hand.setAttribute('transform', `rotate(${(360 * prog(t, d0, dD, 'linear')).toFixed(1)} 150 250)`);
+  // your car: one drive across, while the stopwatch runs
+  const yx = 120 + 1640 * prog(t, d0, dD, 'inOutSine');
+  you.setAttribute('transform', `translate(${yx.toFixed(1)} ${laneY(0)})`);
+  you.style.opacity = 1 - prog(t, th - 0.4, 0.4);
+  // the stream
+  const sOp = (1 - prog(t, jm - 0.2, 0.6)) * prog(t, th - 0.3, 0.3);
+  stream.style.opacity = sOp;
+  cars.forEach((c) => { const x = carX(c, t);
+    c.g.style.display = x == null || x > 1900 ? 'none' : '';
+    if (x != null) { c.g.setAttribute('transform', `translate(${x.toFixed(1)} ${laneY(c.lane)})`); c.g.style.opacity = Math.max(0, Math.min(1, (x + 20) / 80, (1890 - x) / 80)); } });
+  // ring follows the car in lane 1 that is nearest the middle when it appears
+  const r0 = A('single') - 0.3;
+  const target = cars.filter((c) => c.lane === 1).map((c) => [c, carX(c, r0)]).filter(([, x]) => x != null && x < 1100).sort((a, b) => b[1] - a[1])[0];
+  if (target) { const x = carX(target[0], t); ringG.setAttribute('transform', `translate(${(x || 0).toFixed(1)} ${laneY(1)})`);
+    ringG.style.opacity = (x != null && x < 1820 ? 1 : 0) * (1 - prog(t, sp - 0.6, 0.4)); }
+  // the jam crawls
+  jamG.style.opacity = prog(t, jm - 0.2, 0.6);
+  jamCars.forEach((c) => c.g.setAttribute('transform', `translate(${(c.x + 14 * Math.max(0, t - jm)).toFixed(1)} ${c.y})`));
+}});
+</script></body></html>

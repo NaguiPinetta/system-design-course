@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = S.mu, F = S.fader();
+// Scene s08 (cut from s07): line four: question logs in a wide-column store, "for scalability". Which number
+// needs that? Six thousand questions a day is about two million rows a year: a table in the database we already
+// run is fine for years. "For scalability" with no number: push back (an arrow back to the line).
+const rec = S.replyFrame(F, 3, A('question') - 0.3, { 0: 'tick', 1: 'tick', 2: 'flag' });
+const G = F.group(), PU = S.pulser();
+// question logs into a wide-column store, for scalability
+const ql = A('question') - 0.1;
+DRAW.docs(960, 150, 70, 88, 3, ql, { parent: G.g, w: 5 });
+G.text('question logs', 1030, 250, A('logs') - 0.1, { align: 'center', size: 38, color: mu });
+const wc = A('wide-column') - 0.3;
+G.k(S.store(1720, 110, 'wide', wc, { parent: G.g, label: 'wide-column' }));
+WB.arrow(1150, 190, 1610, 190, wc + 0.3, 0.5, G.o({ w: 6, head: 20 }));
+const sc = S.chip(1180, 330, '“for scalability”', A('scalability.') - 0.2, G.o({ size: 46, w: 4 })); G.k(sc.el);
+S.rflag(rec, 3, A('Which') - 0.2);
+// which number needs that?
+const H = F.group(A('Six') - 0.2, 0.35);
+H.text('#', 1600, 306, A('number') - 0.2, { align: 'center', size: 70, dur: 0.15 });
+H.text('?', 1690, 300, A('that?') - 0.1, { align: 'center', size: 80, dur: 0.15 });
+// six thousand questions a day is about two million rows a year
+G.text('6,000 questions a day', 1170, 420, A('Six') - 0.1, { size: 52, cps: 18 });
+G.text('≈ 2 million rows a year', 1170, 510, A('about') - 0.1, { size: 52, cps: 18 });
+PU.add(1150, 500, 640, 80, A('year.') - 0.1, 0.8, 0.22, G.g);
+// a table in the database we already run is fine for years
+const tb = A('table') - 0.3;
+G.k(S.store(1060, 660, 'rel', tb, { parent: G.g, sw: 160, sh: 100, label: 'our database' }));
+WB.arrow(1300, 590, 1170, 680, A('database') - 0.2, 0.35, G.o({ w: 6, head: 18 }));
+G.text('fine for years', 1220, 720, A('fine') - 0.1, { size: 50 });
+S.tick(1560, 754, A('years.') - 0.1, G.o({ w: 8 }));
+// "for scalability", with no number, is a reason to push back
+const fs = A('scalability', 30) - 0.3;
+S.ring(sc.el, fs, G.o({ w: 6, color: 'var(--accent)', px: 34, py: 18 }));
+DRAW.cross(1600, 350, 34, A('number', 30) - 0.1, H.o({ w: 7 }));
+const pb = A('push') - 0.4;
+WB.arrow(1150, 350, 880, rec.R[3].band[0] + 40, pb, 0.5, G.o({ w: 8, head: 26 }));
+G.text('push back', 1010, 556, A('back.') - 0.2, { align: 'center', size: 48 });
+PU.add(100, rec.R[3].band[0], 700, 94, A('back.') + 0.3, 1.0, 0.22, G.g);
+MG.scene({ duration: T, render(t) { WB.render(t); PU.apply(t); F.apply(t); }});
+</script></body></html>

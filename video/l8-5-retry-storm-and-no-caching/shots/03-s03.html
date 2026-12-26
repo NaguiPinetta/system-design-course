@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu; MARK.T = T;
+// Scene s03: the clerk board. Front desk on the left (phone, the clerk), the office on the right with the binder.
+// The same question comes in again and again (bubbles, tally); each time she walks to the office, opens the
+// binder, reads the answer, walks back. The empty card by the phone (dashed, accent) is never written.
+const DESK = 560, OF = [1300, 190, 480, 590];
+WB.line(140, DESK, 760, DESK, 0.15, 0.5, { w: 7 });
+WB.line(180, DESK, 180, 780, 0.4, 0.25, { w: 6 }); WB.line(720, DESK, 720, 780, 0.45, 0.25, { w: 6 });
+SC.phone(300, DESK - 50, 0.8, 0.6, { w: 6 });
+// the office with the binder
+const ba = A('back');
+WB.poly([[OF[0], OF[1] + 400], [OF[0], OF[1]], [OF[0] + OF[2], OF[1]], [OF[0] + OF[2], OF[1] + OF[3]], [OF[0], OF[1] + OF[3]]], ba - 0.3, 0.7, { w: 6 });
+WB.text('office', OF[0] + OF[2] / 2, OF[1] - 76, A('back') + 0.3, { align: 'center', size: 46 });
+// the clerk: a group that walks
+const CG = WB.group(); const cx0 = 560;
+const ck = A('clerk');
+DRAW.person(cx0, DESK + 200, ck - 0.2, { s: 0.85, w: 6, parent: CG });
+WB.text('clerk', cx0, DESK + 210, ck + 0.1, { align: 'center', size: 40, color: mu });
+const clerkLabel = document.querySelectorAll('.wb-text'); const cLab = clerkLabel[clerkLabel.length - 1];
+// the question, again and again
+const as = A('asked');
+SC.bubble(130, 120, 420, 150, as - 0.1, { w: 5 });
+WB.text('?', 340, 140, as + 0.3, { align: 'center', size: 80, dur: 0.15 });
+const ff = A('fifty');
+WB.text('50 times a day', 340, 360, ff - 0.1, { align: 'center', size: 44, color: mu });
+const Q = A('What');
+WB.text('close on Saturday?', 340, 160, Q, { align: 'center', size: 40, cls: 'qtext' });
+const qmark = document.querySelectorAll('.wb-text')[document.querySelectorAll('.wb-text').length - 3];
+// a tally of the same question
+const sa = A('Saturday?');
+[0, 1, 2, 3].forEach((k) => WB.line(620 + k * 26, 150, 620 + k * 26, 230, sa + 0.3 + k * 0.6, 0.15, { w: 6 }));
+WB.line(600, 220, 720, 160, sa + 2.7, 0.2, { w: 6 });
+// the binder
+SC.binder(OF[0] + 160, OF[1] + 90, 170, 220, A('office,') - 0.1, { w: 6 });
+const op = A('opens');
+const rdT = A('reads');
+WB.text('answer', OF[0] + 245, OF[1] + 330, rdT, { align: 'center', size: 40, color: mu });
+// walking path
+const wk = A('walks');
+SC.dashArrow(780, 470, OF[0] - 20, 470, wk - 0.2, 0.6, { w: 5, color: mu });
+SC.dashArrow(OF[0] - 20, 530, 780, 530, A('answer.') - 0.2, 0.6, { w: 5, color: mu });
+// the card by the phone, never written
+const cd = A('card');
+SC.dashRect(410, DESK - 120, 130, 100, cd - 0.3, 0.6, { w: 4, color: 'var(--accent)' });
+WB.text('card', 560, DESK - 100, cd, { size: 40, cls: 'accent' });
+// tally of trips (one per walk)
+MARK.hl(OF[0] + 150, OF[1] + 80, 190, 240, op - 0.1, { hold: 1.0 });
+MARK.hl(120, 110, 440, 180, Q - 0.2, { hold: 1.0, opacity: 0.25 });
+const outA = A('office,') - 0.1, inA = A('opens') - 0.2, backA = A('answer.') + 0.1, homeA = A('She', 40) + 0.2;
+const tripX = OF[0] + 90 - cx0;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // walk out, stay, walk back; then repeat faster while she "never writes it" (the loop goes on)
+  let dx = tripX * (prog(t, wk, inA - wk, 'inOutQuad') - prog(t, backA, homeA - backA, 'inOutQuad'));
+  if (t > homeA + 0.4) { const p = ((t - homeA - 0.4) / 3.2) % 1; dx = tripX * Math.sin(Math.PI * p) ** 2; }
+  CG.setAttribute('transform', `translate(${dx.toFixed(1)} 0)`); cLab.style.opacity = 1 - prog(t, wk - 0.3, 0.4);
+  qmark.style.opacity = 1 - prog(t, Q - 0.3, 0.3);
+}});
+</script></body></html>

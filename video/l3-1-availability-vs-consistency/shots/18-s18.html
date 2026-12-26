@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: every step of the document path is a delay between the source changing and the indexes catching up, so
+// the pipeline is never perfectly consistent with its sources. How far behind is acceptable, and for which data?
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = S.mu;
+const k0 = 0.1;
+const ST = STRIP.make({ sources: k0, collect: k0 + 0.15, clean: k0 + 0.3, chunk: k0 + 0.45, embed: k0 + 0.6, index: k0 + 0.75, vec: k0 + 0.9,
+  retrieve: k0 + 1.0, ask: k0 + 1.1, answer: k0 + 1.2, ret: k0 + 1.3 }, { vec2: k0 + 0.95 });
+// every step of the document path: a small clock over each step
+const SX = [258, 489, 715, 941, 1172], sp = A('step');
+const CK = SX.map((x, i) => S.clock(x, 130, 26, sp - 0.2 + i * 0.35, { w: 4 }));
+// the source changes, the change travels, the index catches up
+const sc = A('source');
+ST.tint('sources', sc - 0.1, { opacity: 0.4 });
+const PATH = [[150, 280], [376, 250], [602, 250], [828, 250], [1054, 250], [1300, 250]];
+const dt = S.dot(150, 280, 16, null, 'var(--accent)');
+const t1 = A('changing') + 0.2, t2 = A('up.');
+ST.tint('index', t2 - 0.1, { opacity: 0.35 });
+// a time line underneath: change ... caught up = the delay
+const TL = S.layer(), TY = 680;
+WB.arrow(180, TY, 1500, TY, A('delay') - 0.3, 0.6, TL.o({ w: 6, head: 22 }));
+WB.line(300, TY - 30, 300, TY + 30, sc - 0.1, 0.2, TL.o({ w: 7 }));
+TL.text('change', 300, TY + 40, sc + 0.1, { align: 'center', size: 42 });
+WB.line(1200, TY - 30, 1200, TY + 30, t2 - 0.1, 0.2, TL.o({ w: 7 }));
+TL.text('caught up', 1200, TY + 40, t2 + 0.1, { align: 'center', size: 42 });
+WB.arrow(320, TY - 70, 1180, TY - 70, t2 + 0.3, 0.4, TL.o({ w: 5, head: 18, color: mu }));
+WB.arrow(1180, TY - 70, 320, TY - 70, t2 + 0.5, 0.4, TL.o({ w: 5, head: 18, color: mu }));
+TL.text('delay', 750, TY - 160, t2 + 0.5, { align: 'center', size: 52 });
+// never perfectly consistent with its sources
+S.neq(720, 470, 0.9, A('never') - 0.1, TL.o({ w: 9, color: 'var(--accent)' }));
+// how far behind is acceptable? a scale from current to far behind
+const SC = S.layer(), sy = 720, rq = A('real');
+WB.line(260, sy, 1400, sy, rq - 0.1, 0.6, SC.o({ w: 7 }));
+WB.line(260, sy - 20, 260, sy + 20, rq + 0.3, 0.1, SC.o({ w: 6 })); WB.line(1400, sy - 20, 1400, sy + 20, rq + 0.4, 0.1, SC.o({ w: 6 }));
+SC.text('current', 260, sy + 30, rq + 0.4, { align: 'center', size: 42, color: mu });
+SC.text('far behind', 1400, sy + 30, A('far') - 0.1, { align: 'center', size: 42, color: mu });
+const zone = WB.fill(264, sy - 40, 520, 80, A('acceptable.') - 0.3, 0.6, 'var(--tint)', { opacity: 0.35, parent: SC.g });
+SC.text('acceptable?', 520, sy - 120, A('acceptable.') - 0.1, { align: 'center', size: 52 });
+// for which data?
+const wd = A('which');
+DRAW.doc(1560, 640, 90, 120, wd - 0.2, SC.o({ w: 5 }));
+S.lock(1760, 690, 0.9, A('data.') - 0.2, SC.o({ w: 5 }));
+SC.text('?', 1660, 560, A('data.') + 0.5, { align: 'center', size: 72, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-26 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(70, 180, 1330, 200, A('changing'), { opacity: 0.2 });   // from the source changing to the indexes catching up
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  CK.forEach((c, i) => c.turn(t, 300 * prog(t, sp + i * 0.35, 1.2)));
+  const p = prog(t, t1, t2 - t1, 'linear') * (PATH.length - 1), i = Math.min(PATH.length - 2, Math.floor(p)), f = p - i;
+  dt.setAttribute('cx', (PATH[i][0] + (PATH[i + 1][0] - PATH[i][0]) * f).toFixed(1));
+  dt.setAttribute('cy', (PATH[i][1] + (PATH[i + 1][1] - PATH[i][1]) * f).toFixed(1));
+  dt.style.opacity = prog(t, t1 - 0.3, 0.3) * (1 - prog(t, t2 + 0.1, 0.3));
+  TL.set(1 - prog(t, rq - 0.5, 0.5));
+  // the edge of the acceptable zone slides while the question is open
+  const w = keys(t, [[A('acceptable.'), 520], [A('And', 30) , 380], [T, 640]]);
+  zone.setAttribute('width', w.toFixed(1));
+}});
+</script></body></html>

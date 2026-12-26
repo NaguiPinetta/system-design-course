@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: a stateful service keeps a person's conversation in one copy's memory. That forces sticky sessions:
+// uneven load, and the session is lost when that copy goes (as in the last lesson).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu, FM = SC.FARM, Y = FM.ys, F = SC.fader();
+SC.farm3({ people: 0.1, lb: 0.4, copies: [0.6, 0.8, 1.0] });
+// a person's conversation, kept in one copy
+const gp = SC.glow(70, 400, 120, 200, WB.group());
+const co = A('conversation');
+const GB = F.group(A('lost') + 0.1, 0);
+SC.bubble(1170, 196, 100, 56, co - 0.2, GB.o({ w: 5 }));
+[0, 1].forEach((k) => WB.line(1186, 214 + k * 18, 1250 - k * 20, 214 + k * 18, co + 0.2 + k * 0.1, 0.15, GB.o({ w: 4, color: mu })));
+GB.text('in memory', 1220, 300, A('memory') - 0.2, { align: 'center', size: 38, color: mu });
+WB.text('stateful', 1560, 80, A('stateful.') - 0.2, { align: 'center', size: 64, cls: 'accent' });
+// sticky sessions: every request of that person goes to the same copy
+const st = A('sticky');
+WB.text('sticky', 640, 250, st - 0.1, { align: 'center', size: 46 });
+// uneven load
+const un = A('uneven');
+WB.line(1370, 200, 1370, 680, un - 0.3, 0.3, { w: 5, color: mu });
+WB.fill(1380, 225, 420, 50, un - 0.1, 0.6, 'var(--tint)', { opacity: 0.6 });
+WB.fill(1380, 415, 50, 50, un + 0.2, 0.3, 'var(--tint)', { opacity: 0.6 });
+WB.fill(1380, 605, 50, 50, un + 0.3, 0.3, 'var(--tint)', { opacity: 0.6 });
+WB.text('uneven load', 1600, 690, A('load', 18) - 0.3, { align: 'center', size: 44 });
+// lost sessions
+const lo = A('lost');
+DRAW.cross(FM.cx + FM.cw / 2, Y[0] + FM.ch / 2, 46, lo - 0.15, { w: 10, color: 'var(--accent)' });
+WB.text('?', 130, 300, A('sessions', 21) - 0.1, { align: 'center', size: 90 });
+WB.text('lost session', 1220, 300, A('sessions', 21) + 0.3, { align: 'center', size: 38 });
+// the last lesson
+const la = A('last');
+WB.rect(1380, 770, 360, 90, la - 0.4, 0.5, { w: 5, color: mu });
+WB.text('last lesson', 1560, 784, la, { align: 'center', size: 46, color: mu });
+WB.arrow(1370, 815, 1250, 815, la + 0.3, 0.3, { w: 5, head: 18, color: mu });
+const flow = SC.flow(5, (t) => (t > lo - 0.2 ? [] : t > st - 0.3 ? [Y[0]] : Y), (t) => t > 1.0, { per: 1.4 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(1150, 180, 140, 120, A('conversation') - 0.1, { hold: 0.4, opacity: 0.3, parent: MK });
+H_(1420, 70, 280, 100, A('stateful.') - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t); flow(t);
+  gp.style.opacity = 0.35 * prog(t, A("person's") - 0.2, 0.5);
+}});
+</script></body></html>

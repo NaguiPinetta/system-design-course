@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/scene10.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s22: next lesson. Left: one event fans out to many parts. Right: a queue where one message that matters more
+// moves ahead of the rest.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(122);
+const T = NARR.words('s22').duration, mu = SC.mu, ac = 'var(--accent)';
+WB.text('next', 960, 60, 0.2, { align: 'center', size: 72, cps: 14 });
+WB.line(880, 160, 1040, 160, 0.6, 0.3, { w: 6, color: mu });
+WB.line(960, 240, 960, 820, 0.5, 0.5, { w: 4, color: mu });
+// one event matters to many parts
+const ev = A('event'), mp = A('many');
+const TG = WB.group(), e0 = SC.ticket(TG, { w: 70, h: 90 });
+const PY = [300, 500, 700];
+PY.forEach((y, k) => { WB.arrow(320, 500, 600, y + 40, mp - 0.3 + k * 0.15, 0.35, { w: 5, head: 18 }); WB.rect(610, y, 220, 80, mp - 0.1 + k * 0.15, 0.4, { w: 6 }); });
+WB.text('one event, many parts', 480, 200, ev - 0.2, { align: 'center', size: 46 });
+const cp = PY.map(() => SC.ticket(TG, { w: 40, h: 50 }));
+// some work matters more than the rest
+const sw = A('some'), mm = A('more');
+SC.queueBox(sw - 0.6, { x: 1080, y: 440, w: 640, h: 130, d: 0.6 });
+WB.text('some work matters more', 1400, 200, sw - 0.1, { align: 'center', size: 46 });
+const RG = WB.group(), rest = [0, 1, 2, 3, 4].map(() => SC.ticket(RG, { w: 46, h: 58 })), pri = SC.ticket(RG, { w: 46, h: 58, color: ac, fill: 0.35 });
+WB.text('the rest', 1330, 600, A('rest.') - 0.2, { align: 'center', size: 40, color: mu });
+WB.arrow(1730, 505, 1810, 505, mm, 0.25, { w: 5, head: 16 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1060, 400, 680, 260, A('rest.') + 0.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(700, 30, 520, 330, 0.9, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.place(e0, 260, 500, prog(t, ev - 0.4, 0.3));
+  cp.forEach((g, k) => { const s = mp + 0.4 + k * 0.15, q = prog(t, s, 0.6, 'inOutCubic');
+    SC.place(g, 300 + (720 - 300) * q, 500 + (PY[k] + 40 - 500) * q, prog(t, s, 0.15)); });
+  rest.forEach((g, k) => { const sh = prog(t, mm, 0.6, 'inOutCubic');
+    SC.place(g, 1660 - k * 80 - 80 * sh, 505, prog(t, sw - 0.3 + k * 0.08, 0.2) * (1 - 0.45 * prog(t, A('rest.') - 0.3, 0.4))); });
+  const q = prog(t, mm - 0.1, 0.8, 'inOutCubic');
+  SC.place(pri, 1180 + (1660 - 1180) * q, 505 - 90 * Math.sin(Math.PI * q), prog(t, sw - 0.1, 0.2));
+} });
+</script></body></html>

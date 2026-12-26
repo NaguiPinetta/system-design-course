@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: a notebook with millions of pages, kept in alphabetical order by title; pages hold different
+// numbers of lines.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu;
+// the notebook, with many pages behind it
+const nb = Math.min(0.5, A('notebook') - 0.4);
+SC.notebook(120, 250, 340, 400, nb, { w: 7 });
+const mi = A('millions');
+[1, 2, 3, 4].forEach((k) => { const d = k * 12;
+  WB.poly([[460 + d - 12, 250 + d], [460 + d, 250 + d], [460 + d, 650 + d], [120 + d, 650 + d], [120 + d, 650 + d - 12]], mi - 0.2 + k * 0.12, 0.3, { w: 4, color: mu, amp: 0.5 }); });
+WB.text('millions of pages', 300, 740, A('pages.', 0) - 0.2, { align: 'center', size: 46 });
+// the pages, in order by title
+const X0 = 640, PW = 220, GAP = 30, PY = 280, PH = 360;
+const titles = ['Abe', 'Alice', 'Bea', 'Carl', 'Dan'], lines = [2, 5, 3, 1, 4];
+const pg = A('pages', 8), li = A('each', 24);
+titles.forEach((s, k) => SC.page(X0 + k * (PW + GAP), PY, PW, PH, s, lines[k], pg - 0.1 + k * 0.32, { size: 42, linesAt: li - 0.1 + k * 0.4 }));
+// alphabetical: an arrow under the row
+const al = A('alphabetical');
+WB.arrow(X0, 700, X0 + 5 * PW + 4 * GAP, 700, al - 0.2, 0.9, { w: 7, head: 26, color: 'var(--accent)' });
+WB.text('A', X0 + 10, 720, al, { size: 48 });
+WB.text('Z', X0 + 5 * PW + 4 * GAP - 40, 720, al + 0.7, { size: 48 });
+WB.text('alphabetical', X0 + (5 * PW + 4 * GAP) / 2, 724, A('order,') - 0.1, { align: 'center', size: 46, color: mu });
+// the title at the top of each page
+const ti = A('title');
+titles.forEach((_, k) => WB.fill(X0 + k * (PW + GAP) + 6, PY + 6, PW - 12, 66, ti - 0.2 + k * 0.4, 0.3, 'var(--tint)', { opacity: 0.3 }));
+WB.text('title', 330, 150, ti - 0.1, { align: 'center', size: 48, color: mu });
+WB.arrow(400, 180, X0 - 14, PY + 36, ti + 0.2, 0.35, { w: 5, head: 18, color: mu });
+// different number of lines: point at the longest and the shortest page
+const G = [1, 3, 0, 2, 4].map((k) => SC.glow(X0 + k * (PW + GAP) + 6, PY + 84, PW - 12, PH - 90, WB.group()));
+const gl = A('number') - 0.2;
+MG.scene({ duration: T, render(t) { WB.render(t);
+  G.forEach((g, i) => (g.style.opacity = 0.28 * prog(t, gl + i * 0.9, 0.4) * (1 - prog(t, gl + i * 0.9 + 1.4, 0.4)))); }});
+</script></body></html>

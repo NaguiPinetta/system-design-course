@@ -1,0 +1,536 @@
+1
+00:00:00,600 --> 00:00:02,980
+A school library outgrows its one room.
+
+2
+00:00:03,825 --> 00:00:05,485
+The librarian has two choices.
+
+3
+00:00:07,100 --> 00:00:08,300
+Choice one.
+
+4
+00:00:08,100 --> 00:00:09,400
+Split by subject.
+
+5
+00:00:10,242 --> 00:00:12,242
+The science books move to a second room.
+
+6
+00:00:13,064 --> 00:00:13,884
+Fiction stays.
+
+7
+00:00:14,224 --> 00:00:15,244
+Each room is smaller,
+
+8
+00:00:15,484 --> 00:00:16,784
+each gets its own librarian,
+
+9
+00:00:17,184 --> 00:00:19,324
+and someone looking for a novel never queues
+
+10
+00:00:19,124 --> 00:00:20,744
+behind someone looking for chemistry.
+
+11
+00:00:22,333 --> 00:00:23,653
+Choice two comes later,
+
+12
+00:00:23,453 --> 00:00:25,373
+when even fiction overflows.
+
+13
+00:00:26,326 --> 00:00:27,566
+Split the alphabet.
+
+14
+00:00:27,846 --> 00:00:29,346
+Authors A to M stay.
+
+15
+00:00:30,246 --> 00:00:31,846
+N to Z go to a third room.
+
+16
+00:00:32,703 --> 00:00:34,443
+Same kind of books in each room,
+
+17
+00:00:34,603 --> 00:00:36,363
+and a sign at the door says
+
+18
+00:00:36,163 --> 00:00:37,903
+which room has which authors.
+
+19
+00:00:39,500 --> 00:00:42,480
+Splitting by subject is called federation.
+
+20
+00:00:43,322 --> 00:00:44,742
+Splitting one collection by
+
+21
+00:00:44,542 --> 00:00:46,422
+a rule is called sharding.
+
+22
+00:00:47,157 --> 00:00:48,577
+Both answer the same problem:
+
+23
+00:00:48,937 --> 00:00:50,677
+one machine isn't enough anymore.
+
+24
+00:00:52,233 --> 00:00:54,393
+Read replicas, from the last lesson,
+
+25
+00:00:54,413 --> 00:00:55,893
+help when there are too many reads.
+
+26
+00:00:56,823 --> 00:00:59,763
+They don't help when there are too many writes,
+
+27
+00:00:59,563 --> 00:01:01,443
+or simply too much data.
+
+28
+00:01:02,298 --> 00:01:04,858
+For that, you have to divide the data itself.
+
+29
+00:01:06,400 --> 00:01:08,840
+Federation is the gentler step.
+
+30
+00:01:09,699 --> 00:01:11,819
+Each kind of data gets its own database.
+
+31
+00:01:12,884 --> 00:01:15,204
+Documents in one, job history in another,
+
+32
+00:01:15,584 --> 00:01:16,984
+users and permissions in a third.
+
+33
+00:01:17,807 --> 00:01:20,347
+A burst of job-history writes no longer
+
+34
+00:01:20,147 --> 00:01:21,607
+slows down the permission check.
+
+35
+00:01:22,451 --> 00:01:23,111
+The cost:
+
+36
+00:01:23,311 --> 00:01:25,331
+a question that needs two databases
+
+37
+00:01:25,131 --> 00:01:27,871
+must ask both and combine the answers,
+
+38
+00:01:28,131 --> 00:01:30,671
+and one transaction can't cover both anymore.
+
+39
+00:01:32,267 --> 00:01:33,467
+Sharding goes further.
+
+40
+00:01:33,887 --> 00:01:35,267
+You take one kind of data,
+
+41
+00:01:35,387 --> 00:01:36,987
+say the processed-document records,
+
+42
+00:01:37,167 --> 00:01:39,367
+and divide the rows across several databases,
+
+43
+00:01:39,607 --> 00:01:40,487
+called shards.
+
+44
+00:01:41,526 --> 00:01:44,066
+Same tables on every shard, different rows.
+
+45
+00:01:44,988 --> 00:01:47,948
+A small router decides where each row goes,
+
+46
+00:01:48,188 --> 00:01:50,488
+using one field called the shard key.
+
+47
+00:01:51,867 --> 00:01:54,187
+There are three common ways to use that key.
+
+48
+00:01:55,787 --> 00:01:56,607
+By range.
+
+49
+00:01:56,887 --> 00:01:58,667
+Each shard takes a range of values,
+
+50
+00:01:58,947 --> 00:02:01,227
+like source names A to H.
+
+51
+00:02:02,212 --> 00:02:03,332
+Easy to understand,
+
+52
+00:02:03,512 --> 00:02:05,952
+and records that belong together stay together.
+
+53
+00:02:06,759 --> 00:02:09,019
+But ranges rarely hold equal amounts.
+
+54
+00:02:09,962 --> 00:02:11,802
+One big source fills its shard.
+
+55
+00:02:13,233 --> 00:02:13,893
+By hash.
+
+56
+00:02:14,273 --> 00:02:15,953
+You run the key through a calculation
+
+57
+00:02:15,753 --> 00:02:17,533
+that turns any value into a
+
+58
+00:02:17,333 --> 00:02:18,573
+number that looks random,
+
+59
+00:02:18,373 --> 00:02:20,853
+but is always the same for the same value.
+
+60
+00:02:21,876 --> 00:02:23,556
+That number picks the shard.
+
+61
+00:02:24,304 --> 00:02:26,204
+Hashing the document id spreads
+
+62
+00:02:26,004 --> 00:02:27,484
+records beautifully evenly.
+
+63
+00:02:28,395 --> 00:02:29,055
+The price:
+
+64
+00:02:29,355 --> 00:02:31,375
+all the documents of one source
+
+65
+00:02:31,175 --> 00:02:32,615
+are scattered everywhere.
+
+66
+00:02:34,200 --> 00:02:35,220
+Or by directory.
+
+67
+00:02:35,820 --> 00:02:37,760
+A lookup table that says which
+
+68
+00:02:37,560 --> 00:02:39,400
+key lives on which shard.
+
+69
+00:02:40,137 --> 00:02:42,377
+Most flexible, but it's one more thing
+
+70
+00:02:42,177 --> 00:02:44,417
+that must be fast and must never fail.
+
+71
+00:02:45,900 --> 00:02:47,300
+Now, the classic trap.
+
+72
+00:02:47,560 --> 00:02:48,240
+A hot key.
+
+73
+00:02:49,138 --> 00:02:51,538
+Say the shard key is the owning team,
+
+74
+00:02:51,658 --> 00:02:54,058
+and one team asks half of all questions.
+
+75
+00:02:55,043 --> 00:02:56,703
+That team's shard gets half the
+
+76
+00:02:56,503 --> 00:02:58,383
+traffic while the others sit idle.
+
+77
+00:02:59,198 --> 00:03:00,838
+And adding more shards doesn't help,
+
+78
+00:03:00,838 --> 00:03:03,398
+because one key always lands on one shard.
+
+79
+00:03:04,767 --> 00:03:05,327
+The fixes:
+
+80
+00:03:05,667 --> 00:03:07,667
+choose a key with many more different values,
+
+81
+00:03:07,847 --> 00:03:09,327
+or add a second part to the key
+
+82
+00:03:09,127 --> 00:03:11,167
+so one team's records spread out,
+
+83
+00:03:10,967 --> 00:03:13,227
+or give the hot key a shard of its own.
+
+84
+00:03:14,667 --> 00:03:15,627
+There's another cost.
+
+85
+00:03:16,087 --> 00:03:17,387
+Any question that doesn't
+
+86
+00:03:17,187 --> 00:03:18,587
+include the shard key has
+
+87
+00:03:18,387 --> 00:03:19,687
+to go to every shard,
+
+88
+00:03:19,487 --> 00:03:20,927
+and the answers get merged.
+
+89
+00:03:21,974 --> 00:03:23,234
+That's called scatter-gather.
+
+90
+00:03:24,014 --> 00:03:26,634
+It works, but it's as slow as the slowest shard.
+
+91
+00:03:28,033 --> 00:03:30,453
+And then the data grows, and you add a shard.
+
+92
+00:03:31,204 --> 00:03:32,684
+Which records have to move?
+
+93
+00:03:34,200 --> 00:03:36,360
+With the simplest rule, take the hash,
+
+94
+00:03:36,600 --> 00:03:38,200
+divide by the number of shards,
+
+95
+00:03:38,300 --> 00:03:40,520
+and keep the remainder, changing the number of
+
+96
+00:03:40,320 --> 00:03:42,560
+shards changes the remainder for most keys.
+
+97
+00:03:43,673 --> 00:03:45,253
+Go from four shards to five,
+
+98
+00:03:45,433 --> 00:03:47,373
+and about four records in five move.
+
+99
+00:03:48,177 --> 00:03:49,337
+That's most of your data,
+
+100
+00:03:49,137 --> 00:03:51,077
+moving while the system runs.
+
+101
+00:03:52,633 --> 00:03:54,173
+Consistent hashing fixes that.
+
+102
+00:03:54,673 --> 00:03:55,513
+Picture a ring.
+
+103
+00:03:56,348 --> 00:03:58,508
+Each shard sits at many points around it,
+
+104
+00:03:58,508 --> 00:04:00,088
+and each key goes to the
+
+105
+00:03:59,888 --> 00:04:01,288
+next shard point after it.
+
+106
+00:04:02,090 --> 00:04:03,890
+A new shard only takes over the
+
+107
+00:04:03,690 --> 00:04:05,610
+stretches just before its own points.
+
+108
+00:04:06,531 --> 00:04:08,271
+Four shards to five now moves
+
+109
+00:04:08,071 --> 00:04:09,651
+about one record in five.
+
+110
+00:04:10,545 --> 00:04:12,185
+Just the new shard's fair share.
+
+111
+00:04:13,667 --> 00:04:14,727
+One honest warning.
+
+112
+00:04:14,967 --> 00:04:16,967
+Sharding makes everything more complex.
+
+113
+00:04:18,033 --> 00:04:20,973
+Queries, backups, changes, operations.
+
+114
+00:04:21,513 --> 00:04:23,393
+Most teams first tune their queries,
+
+115
+00:04:23,423 --> 00:04:24,533
+buy a bigger machine,
+
+116
+00:04:24,733 --> 00:04:27,293
+add replicas, add a cache, and try federation.
+
+117
+00:04:28,594 --> 00:04:30,434
+Shard when you truly must.
+
+118
+00:04:32,033 --> 00:04:34,333
+In our pipeline, federation comes first.
+
+119
+00:04:35,282 --> 00:04:37,122
+Job history grows fastest,
+
+120
+00:04:37,382 --> 00:04:39,022
+so it moves to its own database.
+
+121
+00:04:40,085 --> 00:04:42,165
+If the document records outgrow one machine,
+
+122
+00:04:42,285 --> 00:04:43,585
+hash the document id,
+
+123
+00:04:43,785 --> 00:04:45,745
+and keep each document's chunks on
+
+124
+00:04:45,545 --> 00:04:47,165
+the same shard as the document.
+
+125
+00:04:48,184 --> 00:04:50,744
+Avoid team or source as the only key.
+
+126
+00:04:51,104 --> 00:04:51,984
+Both are uneven.
+
+127
+00:04:53,600 --> 00:04:55,720
+In lab nine, you'll see this by hand.
+
+128
+00:04:56,547 --> 00:04:57,847
+Watch a hot shard appear,
+
+129
+00:04:58,067 --> 00:04:59,687
+then add a shard and count
+
+130
+00:04:59,487 --> 00:05:00,467
+the records that move.
+
+131
+00:05:02,000 --> 00:05:04,040
+Next, before splitting anything,
+
+132
+00:05:04,240 --> 00:05:06,200
+we make one database much faster.
+
+133
+00:05:07,017 --> 00:05:08,817
+Indexes, query plans,
+
+134
+00:05:09,057 --> 00:05:10,857
+and when to copy data on purpose.
+

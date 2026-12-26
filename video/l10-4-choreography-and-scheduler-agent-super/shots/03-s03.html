@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: two ways to run a workflow: the dancers (left) and the coordinator (right), each with a blank name tag.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = 'var(--muted)';
+const t0 = A('Two') - 0.15;
+// left: three dancers in a ring of arrows
+const DN = [[380, 0], [560, 1], [740, 2]].map(([x, k]) => ({ x, k, g: L4.dancer(x, 640, 1.2, t0 + k * 0.2, { skirt: k !== 1 }) }));
+SC.arc(780, 360, 340, 360, -70, t0 + 0.7, 0.6, { w: 5, color: mu });
+SC.arc(340, 690, 780, 690, 40, t0 + 1.0, 0.6, { w: 5, color: mu });
+// divider
+SC.dashLine(960, 230, 960, 820, A('ways') - 0.1, 0.6, { w: 4, color: mu });
+// right: the coordinator with a big clipboard
+L4.coordinator(1240, 640, 1.2, A('ways'));
+L4.clipboard(1400, 300, 260, 320, A('run') - 0.1, { lines: 3, w: 6 });
+[0, 1, 2].forEach((k) => DRAW.tick(1430, 390 + k * 64, A('run') + 0.4 + k * 0.15, { w: 5 }));
+// heading
+const H = WB.text('a workflow', 960, 90, A('workflow') - 0.1, { align: 'center', size: 72 });
+WB.line(800, 186, 1120, 186, A('workflow') + 0.5, 0.4, { w: 5, color: mu });
+// two blank name tags, then a question mark on each
+const nm = A('name');
+[[560, 0], [1360, 1]].forEach(([cx, k]) => { const t1 = nm - 0.3 + k * 0.3;
+  WB.rect(cx - 160, 772, 320, 100, t1, 0.4, { w: 6 });
+  WB.circle(cx - 128, 822, 10, t1 + 0.35, 0.12, { w: 4 });
+  WB.text('?', cx, 774, A('both') + k * 0.25, { align: 'center', size: 72, dur: 0.15, color: k ? 'var(--ink)' : 'var(--ink)' }); });
+MARK.T = T; const MK = WB.group();
+MARK.hl(260, 280, 620, 380, A('Today') - 0.1, { hold: 0.4, opacity: 0.16, parent: MK });
+MARK.hl(1080, 280, 620, 380, A('Today') + 0.5, { hold: 0.4, opacity: 0.16, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  DN.forEach((d) => { const b = -Math.abs(Math.sin(t * 3.2 + d.k * 1.1)) * 14; d.g.setAttribute('transform', `translate(0 ${b.toFixed(1)})`); });
+}});
+</script></body></html>

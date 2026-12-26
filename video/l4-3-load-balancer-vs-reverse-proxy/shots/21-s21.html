@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s21: next lesson. A load balancer chooses a server for each request (a "?" and a pointer cycling over the
+// servers); what can it see? A magnifier over the request (an envelope): layer 4 (the outside) and layer 7 (the
+// content).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = SC.mu;
+WB.text('next', 960, 30, 0.2, { align: 'center', size: 72, cps: 14 });
+const PX = 780, PY = 300, PW = 300, PH = 220, SX = 1420, SY = [200, 410, 620], SW = 230, SH = 120;
+const lb = Math.min(A('load'), 1.2);
+SC.proxy(PX, PY, PW, PH, 'load balancer', lb - 0.4, { w: 8 });
+SY.forEach((y, k) => DRAW.server(SX, y, SW, SH, lb + 0.1 + k * 0.15, { w: 7 }));
+// chooses where each request goes
+const ch = A('chooses');
+WB.text('?', PX + PW / 2, PY + 70, ch - 0.1, { align: 'center', size: 100, cls: 'accent' });
+SY.forEach((y, k) => SC.dashArrow(PX + PW + 10, PY + PH / 2, SX - 14, y + SH / 2, ch + 0.2 + k * 0.15, 0.4, { w: 4, color: mu }));
+const ptr = WB.group(); WB.arrow(0, 0, 150, 0, ch + 0.7, 0.3, { w: 8, head: 26, parent: ptr });
+// the request: an envelope with a letter inside
+const rq = A('request');
+WB.rect(200, 400, 240, 150, rq - 0.4, 0.5, { w: 7 });
+WB.poly([[200, 400], [320, 480], [440, 400]], rq - 0.1, 0.3, { w: 6, amp: 0.6 });
+[0, 1].forEach((k) => WB.line(260, 505 + k * 22, 380 - k * 40, 505 + k * 22, rq + 0.2 + k * 0.1, 0.15, { w: 4, color: mu }));
+WB.arrow(450, 470, PX - 12, 420, A('goes,') - 0.2, 0.4, { w: 6, head: 22 });
+// what it can see: a magnifier over the request
+const se = A('see');
+WB.circle(400, 450, 70, se - 0.3, 0.4, { w: 8 });
+WB.line(450, 500, 520, 570, se, 0.2, { w: 11 });
+// layer four and layer seven
+const l4 = A('four'), l7 = A('seven.');
+WB.text('layer 4', 230, 640, l4 - 0.2, { align: 'center', size: 56 });
+WB.arrow(230, 630, 230, 560, l4 + 0.2, 0.3, { w: 5, head: 18 });
+WB.text('layer 7', 480, 700, l7 - 0.2, { align: 'center', size: 56 });
+WB.arrow(440, 690, 340, 540, l7 + 0.2, 0.3, { w: 5, head: 18 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // the pointer moves from server to server while the balancer "chooses"
+  const k = Math.floor(Math.max(0, t - ch - 0.7) / 1.1) % 3, y = SY[k] + SH / 2;
+  ptr.setAttribute('transform', `translate(${SX + SW + 20 + 150} ${y}) rotate(180)`);
+}});
+</script></body></html>

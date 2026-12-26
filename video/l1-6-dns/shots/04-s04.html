@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s04 (cut from s03): the resolver walks root -> .com -> authoritative, and the answer comes back.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f); const N = (p, k) => S.nth('s04', p, k);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s04').duration, mu = S.mu, F = S.fader();
+// s03's end state, already drawn at t = 0
+S.lookupBoard({ comp: -2, program: -2, os: -2, resolver: -2 });
+S.chip(100, 170, S.NAME, -2, { size: 44, fill: 0.2 });
+WB.arrow(270, 205, 270, 284, -2, 0.25, { w: 5, head: 16 });
+S.note(140, 622, 74, -2, { w: 5 }); S.magnifier(262, 652, 26, -2, { w: 5 });
+WB.text('memory', 372, 644, -2, { align: 'center', size: 34, color: mu });
+DRAW.cross(178, 660, 34, -2, { w: 7, color: 'var(--accent)' });
+WB.arrow(450, 650, 640, 540, -2, 0.45, { w: 6, head: 20 });
+const tr = A('root');
+const OLD = F.group(tr - 0.9, 0, 0.5);
+WB.rect(640, 700, 90, 120, -2, 0.4, OLD.o({ w: 5 }));
+[0, 1, 2].forEach((r) => [0, 1].forEach((c) => WB.rect(656 + c * 36, 716 + r * 34, 22, 20, -2, 0.1, OLD.o({ w: 4 }))));
+OLD.k(WB.text('company', 685, 826, -2, { align: 'center', size: 36, color: mu }));
+OLD.k(WB.text('or', 790, 740, -2, { align: 'center', size: 36, color: mu }));
+DRAW.cloud(900, 770, -2, { r: 0.9, parent: OLD.g });
+OLD.k(WB.text('provider', 900, 826, -2, { align: 'center', size: 36, color: mu }));
+Object.values(S.LK.srv).forEach((s) => { S.dashArrow(900, 515, s.x - 20, s.y + 60, -2, 0.5, OLD.o({ w: 4, color: mu, dash: 16, gap: 12 }));
+  OLD.k(WB.text('?', s.x + 105, s.y + 4, -2, { align: 'center', size: 80, color: mu, dur: 0.15 })); });
+// root: who handles .com?
+S.lookupBoard({ root: tr - 0.3 });
+WB.arrow(890, 470, 1325, 190, tr - 0.1, 0.45, { w: 5, head: 18 });
+const t1 = A('who', N('who', 1));
+const Q1 = F.group(Infinity);
+Q1.k(S.chip(1107, 330, '.com?', t1 - 0.1, { center: true, size: 40, parent: Q1.g, bg: true }).el);
+const p1 = A('pointed', N('pointed', 1));
+S.dashArrow(1445, 252, 1445, 385, p1 - 0.1, 0.45, { w: 5, head: 18, color: mu });
+// .com: who handles example.com?
+S.lookupBoard({ com: A('com', N('com', 2)) - 0.3 });
+const t2 = A('asks', N('asks', 2));
+WB.arrow(890, 515, 1325, 460, t2 - 0.1, 0.45, { w: 5, head: 18 });
+const Q2 = F.group(Infinity);
+Q2.k(S.chip(1107, 487, 'example.com?', A('who', N('who', 2)) - 0.1, { center: true, size: 40, parent: Q2.g, bg: true }).el);
+const p2 = A('pointed', N('pointed', 2));
+S.dashArrow(1445, 527, 1445, 660, p2 - 0.1, 0.45, { w: 5, head: 18, color: mu });
+// authoritative: holds the domain's records
+S.lookupBoard({ auth: A('authoritative') - 0.3, authLabel: A('authoritative') + 0.3 });
+const trc = A('records.');
+[0, 1, 2].forEach((k) => DRAW.doc(1590 + k * 70, 790, 52, 64, trc - 0.3 + k * 0.15, { w: 4, lines: 1 }));
+// what's the address for search?
+const t3 = A('asks', N('asks', 3));
+WB.arrow(890, 560, 1325, 720, t3 - 0.1, 0.45, { w: 5, head: 18 });
+const Q3 = F.group(Infinity);
+Q3.k(S.chip(1107, 640, 'search?', A('address') - 0.1, { center: true, size: 40, parent: Q3.g, bg: true }).el);
+
+// in-between motion: the question travels to each server, the server lights up while it answers
+const gR = S.glow(1344, 124, 202, 112), gC = S.glow(1344, 399, 202, 112), gA = S.glow(1344, 674, 202, 112);
+const q1 = S.dot([[890, 470], [1325, 190]], { r: 14 }), q2 = S.dot([[890, 515], [1325, 460]], { r: 14 });
+const h1 = A('handles', N('handles', 1)), h2 = A('handles', N('handles', 2)), th = A('hold');
+const pulse = (t, a, b) => 0.4 * (prog(t, a, 0.4) - prog(t, b, 0.5));
+// answer: the address comes back to the program
+const ta = A('Answer.');
+const back = S.dot([[1330, 740], [890, 580], [640, 560], [450, 660], [270, 600], [270, 380]], { r: 16 });
+const ac = S.chip(560, 170, S.ADDR, A('Done.') - 0.2, { size: 44, color: 'var(--accent)' });
+WB.arrow(530, 170, 552, 170, A('Done.') - 0.3, 0.15, { w: 5, head: 14 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  q1(t, h1, 0.9); q2(t, h2, 0.9);
+  gR.style.opacity = pulse(t, h1 + 0.9, p1 + 0.4); gC.style.opacity = pulse(t, h2 + 0.9, p2 + 0.4); gA.style.opacity = pulse(t, th - 0.4, trc + 0.6);
+  back(t, ta - 0.4, A('Done.') - ta + 0.2);
+}});
+</script></body></html>

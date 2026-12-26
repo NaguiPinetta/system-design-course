@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s14: often one backend is enough: small team, simple bot, one question API with a couple of extra calls.
+// A pick-your-fields API style (GraphQL) removes much of the need. Each extra backend is one more service to
+// build, run, monitor and secure; three backends for three nearly identical clients is triple the work for nothing.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(1414);
+const T = NARR.words('s14').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// ---- phase A: one question API may serve everyone
+const PA = F.group(A('An') - 0.6);
+PA.text('often', 960, 60, 0.3, { align: 'center', size: 96, cls: 'accent', cps: 10 });
+const st = A('team') - 0.3;
+[0, 1].forEach((k) => SC.person(190 + k * 70, 560, st + k * 0.15, { s: 0.9, parent: PA.g }));
+PA.text('small team', 225, 590, A('small') - 0.1, { align: 'center', size: 42 });
+const wr = A('simple') - 0.3;
+SC.bot(560, 420, 0.75, wr, PA.o({ d: 0.6 }));
+SC.dashRect(440, 320, 240, 200, wr + 0.5, 0.6, PA.o({ w: 4, color: mu }));
+PA.text('simple wrapper', 560, 590, A('wrapper,') - 0.1, { align: 'center', size: 42 });
+const qa = A('question') - 0.3;
+WB.rect(860, 330, 440, 150, qa, 0.5, PA.o({ w: 7 }));
+PA.text('question API', 1080, 372, qa + 0.3, { align: 'center', size: 48 });
+const xc = A('extra') - 0.2;
+[0, 1].forEach((k) => { WB.rect(900 + k * 200, 480, 160, 64, xc + k * 0.3, 0.3, PA.o({ w: 5 })); WB.line(925 + k * 200, 512, 1035 + k * 200, 512, xc + 0.25 + k * 0.3, 0.15, PA.o({ w: 4, color: mu })); });
+const se = A('serve') - 0.2;
+[260, 420, 580].forEach((y, i) => { SC.fe(i, 1620, y, 0.5, se + i * 0.15, PA.o({ d: 0.5 })); WB.arrow(1310, 400 + (i - 1) * 40, 1540, y, se + i * 0.15, 0.3, PA.o({ w: 5, head: 16 })); });
+// ---- phase B: each client picks its own fields (GraphQL)
+const PB = F.group(A('Each', 40) - 0.6);
+const fb = A('style') - 0.4, FY = [300, 380, 460, 540, 620];
+WB.rect(700, 250, 420, 430, fb, 0.5, PB.o({ w: 7 }));
+FY.forEach((y, k) => { WB.rect(730, y - 22, 34, 34, fb + 0.3 + k * 0.08, 0.15, PB.o({ w: 4 })); WB.line(790, y - 5, 1060 - ((k * 47) % 90), y - 5, fb + 0.35 + k * 0.08, 0.15, PB.o({ w: 5, color: mu })); });
+const pk = A('client') - 0.3, PK = [[0, 2], [1], [3, 4]], CY = [300, 460, 620];
+CY.forEach((y, i) => { SC.fe(i, 1460, y, 0.5, pk + i * 0.2, PB.o({ d: 0.5 }));
+  PK[i].forEach((r, j) => { WB.arrow(1390, y + (j - 0.5) * 16, 1132, FY[r] - 5, A('picks') + i * 0.25 + j * 0.1, 0.25, PB.o({ w: 4, head: 14 }));
+    WB.fill(726, FY[r] - 26, 380, 42, A('fields,') + i * 0.25 + j * 0.1, 0.3, 'var(--tint)', { opacity: 0.3, parent: PB.g }); }); });
+PB.text('GraphQL', 910, 160, A('GraphQL,') - 0.1, { align: 'center', size: 60 });
+// ---- phase C: one more service to build, run, monitor and secure
+const PC = F.group(A('Three') - 0.6);
+const eb = A('Each', 40) - 0.2;
+WB.rect(720, 220, 480, 150, eb, 0.5, PC.o({ w: 7 }));
+PC.text('extra backend', 960, 262, A('backend') - 0.1, { align: 'center', size: 50 });
+const IX = [480, 800, 1120, 1440], IT = [A('build,'), A('run,'), A('monitor'), A('secure.')], IL = ['build', 'run', 'monitor', 'secure'];
+IX.forEach((x, k) => { const t0 = IT[k] - 0.3;
+  if (k === 0) { WB.line(x - 30, 600, x + 30, 520, t0, 0.25, PC.o({ w: 8 })); WB.rect(x + 4, 492, 70, 36, t0 + 0.2, 0.25, PC.o({ w: 6 })); }
+  if (k === 1) WB.poly([[x - 30, 500], [x + 44, 545], [x - 30, 590]], t0, 0.35, PC.o({ w: 6, closed: true, amp: 0.5 }));
+  if (k === 2) { WB.path(`M${x - 60} 545 Q${x} 485 ${x + 60} 545`, t0, 0.25, PC.o({ w: 6 })); WB.path(`M${x - 60} 545 Q${x} 605 ${x + 60} 545`, t0 + 0.15, 0.25, PC.o({ w: 6 })); WB.circle(x, 545, 16, t0 + 0.3, 0.2, PC.o({ w: 5, amp: 0.5 })); }
+  if (k === 3) SC.padlock(x, 560, 1.1, t0, PC.o({ w: 6 }));
+  WB.arrow(960 + (x - 960) * 0.3, 380, x, 470, t0 - 0.1, 0.25, PC.o({ w: 4, head: 14, color: mu }));
+  PC.text(IL[k], x, 630, IT[k], { align: 'center', size: 46 }); });
+// ---- phase D: three backends for three nearly identical clients
+const DX = [500, 960, 1420], d0 = A('Three') - 0.2;
+DX.forEach((x, i) => { SC.web(x, 220, 0.75, d0 + i * 0.2, { d: 0.6 }); WB.arrow(x, 300, x, 380, A('backends', 50) + i * 0.15, 0.2, { w: 5, head: 16 });
+  WB.rect(x - 150, 390, 300, 130, A('backends', 50) + 0.1 + i * 0.15, 0.4, { w: 7 }); });
+[730, 1190].forEach((x, k) => WB.text('=', x, 170, A('identical') - 0.1 + k * 0.2, { align: 'center', size: 80 }));
+const tw = A('triple') - 0.3;
+DX.forEach((x, i) => SC.gear(x, 455, 40, tw + i * 0.2, { w: 6 }));
+WB.text('triple the work', 960, 600, A('work') - 0.2, { align: 'center', size: 56 });
+[960, 1420].forEach((x, k) => SC.cross(x, 455, 70, A('nothing.') - 0.1 + k * 0.25, { w: 9, color: 'var(--accent)' }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(700, 250, 420, 430, A('need') - 0.2, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(330, 380, 1240, 150, A('nothing.') + 0.8, { hold: 0.5, opacity: 0.3, parent: MK });
+// holds
+[[A('Often.') + 0.3, 760, 60, 400, 130, 0.4], [A('API') + 0.4, 860, 330, 440, 150, 0.3], [A('couple') + 0.1, 890, 475, 380, 80, 0.45],
+ [A('backend') + 0.3, 720, 220, 480, 150, 0.3], [A('service') + 0.2, 400, 470, 1120, 200, 0.15], [A('run,') + 0.2, 720, 470, 160, 200, 0.4],
+ [A('monitor') + 0.2, 1040, 470, 160, 200, 0.4], [A('secure.') + 0.2, 1360, 470, 160, 200, 0.4], [A('backends', 50) + 0.6, 330, 380, 1240, 150, 0.2],
+ [A('identical') + 0.4, 380, 140, 1160, 160, 0.2], [A('triple') + 0.3, 330, 380, 1240, 150, 0.2]].forEach(([t0, x, y, w, h, op]) => MARK.hl(x, y, w, h, t0, { hold: 0.3, opacity: op, parent: MK }));
+
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

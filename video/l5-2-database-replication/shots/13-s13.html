@@ -1,0 +1,99 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: fix one, read your own writes. You see your own changes at once, others a moment later. Three ways:
+// after a save, send that person's reads to the primary for a short while; anything a person can edit is always
+// read from the primary; remember where in the stream of changes the last write was, and only read from a
+// replica that has caught up to that point.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu, F = SC.fader();
+// heading with the fix's icon from s12
+SC.save(170, 90, 0.8, 0.2, { w: 6 });
+WB.path('M230 90 Q270 50 310 90 Q270 130 230 90', 0.5, 0.3, { w: 5 }); WB.circle(270, 90, 10, 0.75, 0.15, { w: 5 });
+WB.text('read your own writes', 960, 40, A('read', 0) - 0.2, { align: 'center', size: 64, cps: 22 });
+WB.line(680, 128, 1240, 128, A('writes.') + 0.3, 0.4, { w: 5, color: mu });
+// ---- part A: you see your own change now, other people a moment later
+const PA = F.group(A('One way:') - 0.5, 0, 0.5);
+const yo = A('You') - 0.3;
+const S0 = DRAW.laptop(220, 300, 320, 200, A('idea') - 0.2, PA.o({ w: 6 }));
+DRAW.person(380, 820, yo, PA.o({ s: 0.75, w: 6 }));
+PA.text('you', 470, 760, yo + 0.4, { size: 44 });
+const tg = WB.group(); PA.g.appendChild(tg);
+const myTk = SC.token('diamond', 24, tg);
+DRAW.tick(560, 300, A('changes,', 0) - 0.1, PA.o({ w: 8 }));
+const ot = A('other') - 0.3, OX = [1180, 1500];
+OX.forEach((x, i) => { DRAW.laptop(x, 300, 240, 160, ot + i * 0.3, PA.o({ w: 6 }));
+  DRAW.person(x + 120, 820, ot + 0.3 + i * 0.3, PA.o({ s: 0.75, w: 6 }));
+  SC.dashRect(x + 98, 358, 44, 44, ot + 0.8 + i * 0.2, 0.4, PA.o({ w: 4, dash: 8, gap: 6, color: mu })); });
+PA.text('other people', 1460, 760, ot + 0.6, { align: 'center', size: 44, color: mu });
+const mo = A('moment') - 0.3;
+const sw = SC.stopwatch(860, 420, 46, mo, PA.o({ w: 5 }));
+const oTk = OX.map(() => SC.token('diamond', 20, tg));
+// ---- part B: two ways that read from the primary
+const PB = F.group(A('third') - 0.7, 0, 0.5);
+const QX = 1520, QY = 290, QW = 300, QH = 150;
+SC.dbL(QX, QY, QW, QH, 'primary', A('send') - 0.3, PB.o({ w: 7, els: PB.els }));
+const qg = SC.glow(QX - QW / 2 - 20, QY - 50, QW + 40, QH + 110, PB.g);
+// way 1: after a save, reads go to the primary for a short while
+const w1 = A('after') - 0.2;
+DRAW.person(200, 520, A('One way:') - 0.1, PB.o({ s: 0.75, w: 6 }));
+SC.save(330, 380, 1, w1 + 0.3, PB.o({ w: 6 }));
+PB.text('saves', 330, 430, A('saves') - 0.1, { align: 'center', size: 40, color: mu });
+const r1 = A('send') - 0.1;
+WB.arrow(420, 390, QX - QW / 2 - 16, QY + 80, r1 + 0.3, 0.5, PB.o({ w: 5, head: 20 }));
+PB.text('reads', 840, 300, A('reads') - 0.1, { align: 'center', size: 42 });
+const sh = A('short') - 0.3;
+const sw2 = SC.stopwatch(760, 490, 42, sh, PB.o({ w: 5 }));
+PB.text('for a short while', 820, 440, sh + 0.2, { size: 40, color: mu });
+PB.text('say 10 seconds', 820, 494, A('ten') - 0.1, { size: 44 });
+// way 2: anything a person can edit (own settings) is always read from the primary
+const w2 = A('Another') - 0.2;
+DRAW.person(200, 850, w2, PB.o({ s: 0.75, w: 6 }));
+const ed = A('anything') - 0.1;
+WB.poly([[300, 760], [380, 680], [400, 700], [320, 780], [296, 784], [300, 760]], ed, 0.4, PB.o({ w: 5, amp: 0.4 }));
+PB.text('edit', 340, 610, A('edit,') - 0.2, { align: 'center', size: 40, color: mu });
+SC.gear(470, 720, 40, A('settings,') - 0.3, PB.o({ w: 6 }));
+PB.text('own settings', 470, 790, A('settings,') - 0.1, { align: 'center', size: 40, color: mu });
+const al = A('always', 50) - 0.2;
+WB.arrow(540, 730, QX - QW / 2 - 14, QY + QH + 30, al, 0.5, PB.o({ w: 5, head: 20 }));
+PB.text('always', 900, 640, al + 0.2, { size: 44 });
+// ---- part C: remember the position of the last write, read only from a replica that has caught up
+const tw = A('third') - 0.2, SY = 340;
+const PC = F.group();
+PC.text('remember', 200, 180, A('remember') - 0.2, { size: 44, color: mu });
+const sm = A('stream') - 0.3;
+WB.arrow(160, SY, 1780, SY, tw + 0.3, 0.8, PC.o({ w: 5, head: 20 }));
+PC.text('stream of changes', 200, SY + 30, A('changes', 60) - 0.2, { size: 40, color: mu });
+const SX = [...Array(9)].map((_, k) => 260 + k * 165), sT = SX.map((_, k) => SC.token(SC.KINDS[k % 4], 15, PC.g));
+// the flag at their last write
+const FX = SX[5], lw = A('last') - 0.2;
+WB.line(FX, SY - 20, FX, SY - 140, lw, 0.25, PC.o({ w: 6 }));
+WB.poly([[FX, SY - 140], [FX + 70, SY - 120], [FX, SY - 96]], lw + 0.2, 0.3, PC.o({ w: 6, closed: true, amp: 0.5, color: 'var(--accent)' }));
+PC.text('their last write', FX + 90, SY - 150, A('write', 70) - 0.1, { size: 44 });
+// two replicas: one behind the flag, one past it
+const RB = 620, RA = SX[6] + 40, RYY = 580;
+const rp = A('replica', 80) - 0.6;
+SC.dashLine(RB, SY + 20, RB, RYY - 40, rp - 0.4, 0.4, PC.o({ w: 4, color: mu }));
+SC.dbL(RB, RYY, 210, 100, 'replica', rp - 0.2, PC.o({ w: 6, els: PC.els }));
+SC.dashLine(RA, SY + 20, RA, RYY - 40, rp, 0.4, PC.o({ w: 4, color: mu }));
+SC.dbL(RA, RYY, 210, 100, 'replica', rp + 0.2, PC.o({ w: 6, els: PC.els }));
+const rd = A('only', 70) - 0.2;
+DRAW.person(1000, 870, rd - 0.3, PC.o({ s: 0.75, w: 6 }));
+const cu = A('caught') - 0.2;
+WB.arrow(1060, 720, RA - 120, RYY + 70, cu - 0.4, 0.4, PC.o({ w: 5, head: 18 }));
+DRAW.tick(RA + 130, RYY + 30, cu + 0.2, PC.o({ w: 8 }));
+SC.dashArrow(940, 720, RB + 120, RYY + 70, cu + 0.3, 0.4, PC.o({ w: 4, color: mu }));
+DRAW.cross(850, 690, 26, cu + 0.8, PC.o({ w: 8 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(QX - QW / 2 - 20, QY - 50, QW + 40, QH + 110, A('primary.', 60) - 0.1, { hold: 0.8, opacity: 0.3, parent: MK });
+MARK.hl(FX - 30, SY - 160, 420, 200, A('point.') - 0.1, { hold: 0.9, opacity: 0.25, parent: MK });
+MARK.hl(RA - 130, RYY - 50, 290, 220, A('point.') + 0.9, { hold: 0.7, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  SC.place(myTk, t, 380, 400, A('see', 0) - 0.1);
+  oTk.forEach((k, i) => SC.place(k, t, OX[i] + 120, 380, A('later.') + 0.1 + i * 0.25));
+  sw.setAttribute('transform', `rotate(${(360 * prog(t, mo + 0.5, 1.6, 'linear')).toFixed(1)} 860 420)`);
+  sw2.setAttribute('transform', `rotate(${(300 * prog(t, sh + 0.5, 2.6, 'linear')).toFixed(1)} 760 490)`);
+  qg.style.opacity = 0.3 * (prog(t, A('primary', 30) - 0.1, 0.3) - prog(t, A('primary', 30) + 1.4, 0.4));
+  SX.forEach((x, k) => SC.place(sT[k], t, x, SY, sm + 0.4 + k * 0.12));
+}});
+</script></body></html>

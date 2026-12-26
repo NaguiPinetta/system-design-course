@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: two dashboards: an overview for anyone (targets: availability, latency, freshness; quality; cost),
+// and a working dashboard for each part, for the people who fix it, with the causes behind the numbers.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration; MARK.T = T; const mu = S.mu;
+// the two screens, on "two kinds"
+WB.rect(90, 110, 1040, 620, A('Two') - 0.2, 0.7, { w: 7 });
+const wk = A('kinds');
+[2, 1, 0].forEach((k) => WB.rect(1290 + k * 36, 150 - k * 30, 480, 400, wk - 0.1 + (2 - k) * 0.2, 0.5, { w: 6 }).setAttribute('fill', 'var(--ground)'));
+// overview, for anyone
+const ov = A('overview,');
+WB.text('overview', 450, 750, ov - 0.1, { align: 'center', size: 52 });
+const an = A('anyone.');
+[0, 1, 2].forEach((k) => DRAW.person(700 + k * 80, 860, an - 0.2 + k * 0.15, { s: 0.55, w: 5 }));
+WB.text('targets met?', 610, 124, A('targets?') - 0.5, { align: 'center', size: 48 });
+// top row: availability, latency, freshness
+const TOP = [['availability', A('availability,')], ['latency', A('latency')], ['freshness', A('freshness.')]];
+TOP.forEach(([s, t0], k) => { const x = 120 + k * 335;
+  WB.rect(x, 200, 315, 190, t0 - 0.2, 0.4, { w: 5 });
+  WB.text(s, x + 157, 210, t0, { align: 'center', size: 42 });
+  S.spark(x + 25, 290, 200, 70, t0 + 0.3, { ph: k * 1.3 }); });
+const ql = A('quality,');
+WB.rect(120, 405, 985, 140, ql - 0.2, 0.45, { w: 5 }); WB.text('quality', 250, 445, ql, { align: 'center', size: 42 });
+S.spark(400, 430, 560, 90, ql + 0.3, { ph: 3 });
+const cs = A('cost');
+WB.rect(120, 560, 985, 150, cs - 0.2, 0.45, { w: 5 }); WB.text('cost vs budget', 320, 610, cs, { align: 'center', size: 42 });
+WB.rect(560, 610, 380, 50, cs + 0.3, 0.4, { w: 5 }); WB.fill(563, 613, 374, 44, cs + 0.6, 0.6, 'var(--tint)', { opacity: 0.4 });
+const bu = A('budget.');
+WB.line(1000, 590, 1000, 690, bu - 0.1, 0.25, { w: 7 });
+// all green: a tick in every tile
+const gr = A('green,');
+[[375, 335], [710, 335], [1045, 335], [1045, 475], [1045, 635]].forEach(([x, y], i) => DRAW.tick(x - 20, y, gr - 0.2 + i * 0.15, { w: 7 }));
+// a working dashboard for each part
+const PART = ['access', 'search', 'model'];
+const ea = A('each');
+WB.text('model', 1530, 160, ea + 0.4, { align: 'center', size: 44 });
+WB.text('per part', 1530, 570, A('part,') - 0.1, { align: 'center', size: 52 });
+// the people who fix it
+const fx = A('fix');
+DRAW.person(1380, 860, A('people') - 0.2, { s: 0.6, w: 5 });
+WB.line(1410, 792, 1468, 738, fx - 0.1, 0.25, { w: 8 }); WB.circle(1480, 724, 16, fx + 0.1, 0.25, { w: 6, turns: 0.8 });
+WB.text('fix it', 1560, 740, fx + 0.2, { size: 44 });
+// the causes behind the numbers
+const ca = A('causes');
+WB.text('#', 1320, 240, A('numbers.') - 0.6, { size: 80, dur: 0.2 });
+WB.arrow(1400, 300, 1470, 300, ca + 0.1, 0.2, { w: 5, head: 14 });
+S.chip(1560, 300, 0.6, ca - 0.1, { w: 5 });
+DRAW.db(1690, 270, 80, 70, ca + 0.3, { w: 5 });
+WB.text('causes', 1650, 420, ca + 0.4, { align: 'center', size: 44, cls: 'accent' });
+const MK = WB.group();
+MARK.hl(100, 120, 1020, 600, A('needs.'), { hold: 0.3, opacity: 0.12, parent: MK });
+MARK.hl(300, 740, 300, 90, A('overview,') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(640, 680, 220, 190, A('anyone.') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(440, 116, 340, 76, A('targets?') + 0.2, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(115, 195, 330, 200, A('availability,') + 0.3, { hold: 0.3, opacity: 0.45, parent: MK });
+MARK.hl(450, 195, 330, 200, A('latency') + 0.3, { hold: 0.3, opacity: 0.45, parent: MK });
+MARK.hl(785, 195, 330, 200, A('freshness.') + 0.3, { hold: 0.3, opacity: 0.45, parent: MK });
+MARK.hl(115, 400, 1000, 150, A('quality,') + 0.3, { hold: 0.3, opacity: 0.35, parent: MK });
+MARK.hl(115, 555, 1000, 160, A('budget.') + 0.2, { hold: 0.3, opacity: 0.35, parent: MK });
+MARK.hl(1280, 110, 570, 450, A('working') + 0.3, { hold: 0.3, opacity: 0.2, parent: MK });
+MARK.hl(1380, 550, 300, 90, A('part,') + 0.2, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1330, 660, 340, 210, A('fix') + 0.4, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(1500, 230, 280, 260, A('causes') + 0.6, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(1300, 220, 120, 140, A('numbers.') + 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(100, 120, 1020, 600, gr + 1.0, { hold: 0.7, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

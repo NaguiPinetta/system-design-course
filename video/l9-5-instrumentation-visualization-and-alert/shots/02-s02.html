@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: the three ways of knowing on the ward: the monitor (numbers), the chart (notes), the doctor (one event).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration; MARK.T = T; const mu = S.mu;
+// column 1: the monitor by the bed
+WB.text('monitor', 340, 70, A('monitor') - 0.2, { align: 'center', size: 56 });
+const m0 = A('monitor');
+S.monitor(140, 180, 400, 240, m0, { beats: 2, base: 0.68, peak: 0.42, stand: 45 });
+WB.text('#', 480, 196, A('numbers') - 0.1, { align: 'center', size: 48, dur: 0.15 });
+WB.text('#', 430, 196, A('numbers') + 0.15, { align: 'center', size: 48, dur: 0.15 });
+// a sweep line runs across the screen: "all the time"
+const sw = WB.group(), swT = A('all');
+const swLine = WB.line(160, 196, 160, 404, swT, 0.2, { w: 4, color: 'var(--accent)', parent: sw });
+const L1 = [['heart rate', A('Heart')], ['oxygen', A('Oxygen.')], ['blood pressure', A('Blood')]];
+L1.forEach(([s, t0], k) => { WB.circle(150, 548 + k * 80, 8, t0 - 0.15, 0.15, { w: 6 }); WB.text(s, 180, 518 + k * 80, t0, { size: 46 }); });
+// column 2: the chart at the foot of the bed
+WB.text('chart', 960, 70, A('chart') - 0.2, { align: 'center', size: 56 });
+S.clipboard(770, 190, 380, 470, A('chart'), { lines: 0 });
+const nt = A('notes.');
+WB.line(800, 580, 1100, 580, nt - 0.2, 0.3, { w: 4, color: mu }); WB.line(800, 625, 1000, 625, nt + 0.05, 0.25, { w: 4, color: mu });
+WB.text('11:40', 810, 240, A('Eleven') - 0.1, { size: 52 });
+WB.text('· pain', 830, 330, A('complained'), { size: 46 });
+WB.text('· medicine', 830, 410, A('gave'), { size: 46 });
+// column 3: the doctor follows one event, start to finish
+WB.text('doctor', 1580, 70, A('doctor') - 0.2, { align: 'center', size: 56 });
+DRAW.person(1370, 300, A('doctor') - 0.1, { s: 0.6, w: 6 });
+WB.text('!', 1300, 150, A('wrong,') - 0.2, { size: 80, dur: 0.2 });
+const st = A('start');
+WB.arrow(1430, 250, 1840, 250, st - 0.1, A('finish.') - st + 0.2, { w: 6, head: 22 });
+WB.circle(1430, 250, 9, st - 0.15, 0.15, { w: 6 });
+const R3 = [['call came', A('call'), 1330, 150], ['answered', A('answered,'), 1480, 110], ['test ordered', A('test'), 1590, 240]];
+R3.forEach(([s, t0, x, w], k) => { const y = 320 + k * 140;
+  WB.text(s, x, y, t0 - 0.05, { size: 42 });
+  WB.rect(x, y + 58, w, 34, t0 + 0.1, 0.35, { w: 5 });
+  WB.fill(x + 3, y + 61, w - 6, 28, t0 + 0.4, 0.35, 'var(--tint)', { opacity: 0.35 });
+});
+const lg = A('long');
+R3.forEach(([, , x, w], k) => { const y = 320 + k * 140 + 110;
+  WB.line(x, y, x + w, y, lg - 0.1 + k * 0.2, 0.25, { w: 4, color: mu });
+  WB.line(x, y - 10, x, y + 10, lg - 0.1 + k * 0.2, 0.1, { w: 4, color: mu }); WB.line(x + w, y - 10, x + w, y + 10, lg + 0.1 + k * 0.2, 0.1, { w: 4, color: mu }); });
+WB.text('how long?', 1590, 760, lg + 0.3, { align: 'center', size: 48, cls: 'accent' });
+const MK = WB.group();
+MARK.hl(130, 170, 420, 320, A('all') + 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(130, 170, 420, 320, A('bed') + 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(760, 180, 400, 490, A('foot') - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(790, 230, 340, 80, A('Eleven') + 0.3, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(810, 320, 320, 75, A('pain,'), { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(810, 400, 320, 75, A('medicine.') + 0.2, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1270, 120, 560, 200, A('wrong,') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(1320, 200, 520, 110, A('follow') - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1320, 200, 520, 110, A('finish.') + 0.2, { hold: 0.4, opacity: 0.3, parent: MK });
+MARK.hl(1320, 450, 300, 110, A('answered,') + 0.4, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1570, 590, 280, 110, A('ordered,') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(130, 500, 420, 250, A('Heart') - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(760, 180, 400, 490, A('notes.') - 0.3, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(1320, 300, 530, 420, A('took.') + 0.3, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  const p = Math.max(0, t - swT - 0.2); sw.setAttribute('transform', `translate(${(p * 140) % 360} 0)`); sw.style.opacity = t > swT ? 0.7 : 0; } });
+</script></body></html>

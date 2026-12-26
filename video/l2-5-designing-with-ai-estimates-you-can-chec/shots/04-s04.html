@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: what you give the assistant: the lesson 2.3 method written as a prompt, one line per instruction.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = S.mu;
+const F = S.fader(), G = F.group();
+S.title(G, 'what you give it', A('Start') - 0.1, { size: 60, y: 30 });
+// the prompt card
+const px = 100, py = 180, pw = 1280, ph = 690;
+DRAW.doc(px, py, pw, ph, A('give', 0) - 0.3, { parent: G.g, lines: 0 });
+G.text('your prompt', px + 40, py + 14, A('it.', 0) , { size: 38, color: mu });
+// the same method from lesson 2.3: the envelope
+const ev = A('method') - 0.4, ex = 1470, ey = 40, ew = 190, eh = 110;
+WB.rect(ex, ey, ew, eh, ev, 0.5, G.o({ w: 6 }));
+WB.poly([[ex, ey], [ex + ew / 2, ey + eh * 0.56], [ex + ew, ey]], ev + 0.4, 0.4, G.o({ w: 5, amp: 1 }));
+G.text('lesson 2.3', ex + ew / 2, ey + eh + 8, A('lesson') - 0.1, { align: 'center', size: 40 });
+WB.arrow(ex - 16, ey + 70, px + pw - 110, py - 6, A('three.') + 0.1, 0.4, G.o({ w: 5, head: 18, color: mu }));
+// the assistant, right
+S.robot(1640, 430, 0.8, A('give', 0) + 0.4, { parent: G.g });
+// rows of the prompt
+const RX = px + 100, BX = px + 44, RY = [262, 338, 414, 506, 582, 658, 734, 810];
+const box = (i, t) => WB.rect(BX, RY[i] + 6, 34, 34, t - 0.2, 0.25, G.o({ w: 4 }));
+const row = (i, s, t, o = {}) => G.text(s, o.x || RX, RY[i], t, { size: 40, cps: o.cps || 26, cls: o.cls, color: o.color });
+// what and why
+box(0, A('Say')); const r0 = row(0, 'what, and why:', A('Say'));
+S.under(r0, A('why.') - 0.1, G.o({ w: 5, color: mu, dur: 0.3, a: 0 }));
+row(0, 'more than one server for the index?', A('do') - 0.1, { x: RX + 290 });
+DRAW.server(1420, 268, 120, 70, A('server') - 0.2, { parent: G.g, w: 5 });
+DRAW.db(1640, 270, 90, 44, A('index?') - 0.2, { parent: G.g, w: 5 });
+G.text('?', 1720, 250, A('index?') + 0.3, { size: 64, dur: 0.15 });
+// inputs you know, with units
+box(1, A('Give', 30)); row(1, 'inputs you know,', A('Give', 30));
+const un = row(1, 'with units', A('with', 35) - 0.1, { x: RX + 320 });
+// unknowns: a range, not an invented number
+box(2, A('Name')); row(2, "inputs you don't know:", A('Name'));
+G.k(S.chip(RX + 450, RY[2] + 24, 'unknown', A('unknowns,') - 0.2, G.o({ dashed: true, size: 38, w: 4 })).el);
+const rg = A('range') - 0.2, ry = RY[2] + 26, x1 = 920, x2 = 1080;
+WB.line(x1, ry, x2, ry, rg, 0.35, G.o({ w: 6 }));
+WB.line(x1, ry - 16, x1, ry + 16, rg + 0.3, 0.1, G.o({ w: 6 })); WB.line(x2, ry - 16, x2, ry + 16, rg + 0.35, 0.1, G.o({ w: 6 }));
+G.text('?', x1 - 34, ry - 28, rg + 0.4, { size: 42, dur: 0.12 }); G.text('?', x2 + 12, ry - 28, rg + 0.45, { size: 42, dur: 0.12 });
+G.text('not', 1150, RY[2], A('instead') - 0.1, { size: 40, color: mu });
+G.text('#', 1230, RY[2] - 6, A('inventing') - 0.2, { size: 52, dur: 0.15 });
+DRAW.cross(1246, RY[2] + 26, 26, A('number.', 0) - 0.1, G.o({ w: 7, color: 'var(--accent)' }));
+// how: the format
+WB.line(px + 30, 480, px + pw - 60, 480, A('Ask') - 0.4, 0.5, G.o({ w: 4, color: mu }));
+box(3, A('one', 60)); row(3, 'one step per line', A('one', 60));
+box(4, A('unit', 60)); row(4, 'a unit on every number', A('unit', 60));
+box(5, A('assumption')); const r5 = row(5, 'every assumption labelled', A('assumption') - 0.4);
+S.tag(RX + 520, RY[5] + 26, 270, 54, A('labelled,') - 0.1, G.o({ w: 5 }));
+G.text('assumption', RX + 670, RY[5] + 2, A('labelled,') + 0.2, { align: 'center', size: 34, color: mu });
+box(6, A('sanity')); row(6, 'a sanity check at the end', A('sanity') - 0.2);
+box(7, A('tell')); row(7, 'add no input without marking it', A('tell') - 0.1);
+// an input it adds must carry a mark
+const ni = A('input', 80) - 0.2;
+G.k(S.chip(RX + 640, RY[7] + 24, 'new input', ni, G.o({ dashed: true, size: 36, w: 4 })).el);
+S.tag(RX + 900, RY[7] + 24, 90, 46, A('without') - 0.1, G.o({ w: 5 }));
+// handed to the assistant
+const hand = A('marking') - 0.3;
+WB.arrow(px + pw + 10, 640, 1500, 640, hand, 0.4, G.o({ w: 7, head: 24 }));
+S.tick(1415, 585, A('marking') + 0.8, G.o({ w: 8, s: 1.2 }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-25 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(110, 250, 1270, 110, A('estimating,'), { opacity: 0.37 });   // say what you are estimating: row 1
+H_(470, 230, 1300, 130, A('need'), { opacity: 0.3 });   // do we need more than one server for the index?
+H_(110, 326, 1270, 110, A('inputs', 30), { opacity: 0.37 });   // the inputs you know, with units: row 2
+H_(110, 402, 1270, 110, A("don't"), { opacity: 0.37 });   // the inputs you don't know: row 3
+H_(110, 764, 1270, 106, A('marking'), { opacity: 0.38 });   // no input without marking it: last row
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

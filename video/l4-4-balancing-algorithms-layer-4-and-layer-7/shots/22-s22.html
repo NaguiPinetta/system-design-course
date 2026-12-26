@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(221);
+const T = NARR.words('s22').duration, mu = SC.mu; MARK.T = T;
+// Scene s22: try it in lab seven: heavy questions at twenty percent; compare round robin, least connections and
+// sticky by user on the same stream of questions.
+const NS = 'http://www.w3.org/2000/svg';
+// the lab window
+WB.rect(180, 80, 1560, 790, 0.3, 0.7, { w: 6 });
+WB.line(180, 150, 1740, 150, 0.8, 0.4, { w: 5 });
+[0, 1, 2].forEach((k) => WB.circle(214 + k * 30, 115, 9, 0.9 + k * 0.05, 0.15, { w: 4 }));
+WB.text('lab 7', 960, 88, A('lab') - 0.1, { align: 'center', size: 48 });
+// slider: heavy questions -> twenty percent
+const hv = A('heavy'), tw = A('twenty');
+WB.text('heavy questions', 240, 196, hv - 0.1, { size: 46 });
+WB.line(700, 230, 1380, 230, hv + 0.2, 0.4, { w: 6, color: mu });
+const KN = WB.group(); WB.circle(0, 0, 20, hv + 0.4, 0.25, { w: 7, parent: KN });
+WB.text('20%', 1430, 196, tw - 0.1, { size: 52 });
+// three rows, one per rule
+const rows = [[0, 'round robin', A('round')], [2, 'least connections', A('least')], [3, 'sticky by user', A('sticky')]];
+const RY = [400, 560, 720];
+rows.forEach(([ic, s, t0], i) => { SC.ruleIcon(ic, 420, RY[i], 0.8, t0 - 0.3, { w: 6 }); WB.text(s, 480, RY[i] - 34, t0 - 0.1, { size: 50 });
+  WB.line(920, RY[i], 1170, RY[i], t0 + 0.1, 0.3, { w: 4, color: mu });
+  WB.rect(1180, RY[i] - 50, 420, 100, t0 + 0.2, 0.4, { w: 5, color: mu });
+  WB.text('?', 1390, RY[i] - 36, t0 + 0.6, { align: 'center', size: 56, color: mu, dur: 0.2 }); });
+const cp = A('compare');
+WB.text('compare', 1390, 296, cp - 0.1, { align: 'center', size: 44, color: mu });
+// the same stream of questions: one source on the left, into every row
+const ss = A('same');
+WB.line(280, 330, 280, 720, ss - 0.3, 0.5, { w: 5 });
+RY.forEach((y, i) => WB.arrow(280, y, 350, y, ss + 0.1 + i * 0.1, 0.2, { w: 5, head: 16 }));
+WB.text('same stream', 300, 776, A('stream') - 0.1, { align: 'center', size: 40, color: mu });
+// question dots: down the source line, then along each row into its box (the same dots for every row)
+const dots = RY.map(() => [...Array(8)].map((_, k) => SC.dot(WB.group(), k % 4 === 2 ? 18 : 11, k % 4 === 2 ? 'var(--ink)' : 'var(--muted)')));
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['Try',null,180,80,1560,70],['lab',null,860,80,200,70],['Set',null,230,180,520,80],['heavy',null,230,180,520,80],['questions',null,690,190,720,80],['twenty',null,1400,180,220,90],['percent',null,1400,180,220,90],['compare',null,1170,280,440,480],['round',null,380,350,520,100],['least',null,380,510,560,100],['sticky',null,380,670,520,100],['same',null,250,320,120,500],['stream',null,250,320,120,500],['questions',26,900,340,280,440]]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.marksRender(t, T);
+  KN.setAttribute('transform', `translate(${(700 + 136 * prog(t, tw - 0.3, 0.7, 'inOutCubic')).toFixed(1)} 230)`);
+  dots.forEach((row, i) => row.forEach((d, k) => { const t0 = ss + 0.4 + k * 0.45, f = MG.prog(t, t0, 0.9, 'linear');
+    const x = 930 + f * 230; d.setAttribute('cx', x); d.setAttribute('cy', RY[i]); d.style.opacity = t > t0 && f < 1 ? 1 : 0; }));
+}});
+
+</script></body></html>

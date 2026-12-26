@@ -1,0 +1,452 @@
+1
+00:00:00,600 --> 00:00:02,640
+Ask an AI assistant how to add
+
+2
+00:00:02,440 --> 00:00:04,060
+caching to your knowledge pipeline,
+
+3
+00:00:04,280 --> 00:00:05,940
+and you'll get a confident list.
+
+4
+00:00:06,803 --> 00:00:08,123
+Cache the embeddings.
+
+5
+00:00:08,223 --> 00:00:09,743
+Cache the search results.
+
+6
+00:00:10,779 --> 00:00:11,689
+Cache the answers.
+
+7
+00:00:11,949 --> 00:00:13,449
+Use an in-memory store.
+
+8
+00:00:14,293 --> 00:00:15,853
+Set a time to live of an hour.
+
+9
+00:00:17,300 --> 00:00:18,560
+Most of it sounds right.
+
+10
+00:00:19,437 --> 00:00:21,297
+What it usually leaves out is the
+
+11
+00:00:21,097 --> 00:00:22,737
+part that makes caching safe.
+
+12
+00:00:23,685 --> 00:00:25,245
+What goes into each key.
+
+13
+00:00:26,057 --> 00:00:27,497
+And what removes an entry
+
+14
+00:00:27,297 --> 00:00:28,877
+when the original changes.
+
+15
+00:00:29,847 --> 00:00:31,987
+Without those, it's a plan for
+
+16
+00:00:31,787 --> 00:00:33,367
+serving wrong answers quickly.
+
+17
+00:00:35,033 --> 00:00:37,233
+So start with what you give it.
+
+18
+00:00:37,919 --> 00:00:39,439
+How often questions repeat,
+
+19
+00:00:39,699 --> 00:00:41,339
+and how often documents change.
+
+20
+00:00:42,242 --> 00:00:43,262
+How access works:
+
+21
+00:00:43,462 --> 00:00:44,662
+how many permission groups,
+
+22
+00:00:44,782 --> 00:00:46,402
+and the plain fact that answers
+
+23
+00:00:46,202 --> 00:00:47,742
+differ by who is asking.
+
+24
+00:00:48,592 --> 00:00:50,572
+The freshness number from module three.
+
+25
+00:00:51,489 --> 00:00:52,929
+The cost of a model call.
+
+26
+00:00:53,743 --> 00:00:55,103
+And the format you want back:
+
+27
+00:00:55,303 --> 00:00:57,103
+one row per cached item,
+
+28
+00:00:57,183 --> 00:00:58,883
+with the caching policy's columns,
+
+29
+00:00:58,683 --> 00:01:00,403
+and every assumption labelled.
+
+30
+00:01:02,100 --> 00:01:03,040
+Plus one rule.
+
+31
+00:01:03,400 --> 00:01:04,980
+No cache without saying what
+
+32
+00:01:04,780 --> 00:01:06,360
+happens when the original changes.
+
+33
+00:01:07,290 --> 00:01:08,750
+And no key for an answer
+
+34
+00:01:08,550 --> 00:01:09,950
+without the permission scope.
+
+35
+00:01:11,433 --> 00:01:13,253
+Here's a reply to that kind of prompt.
+
+36
+00:01:14,800 --> 00:01:15,620
+Embeddings:
+
+37
+00:01:15,740 --> 00:01:17,780
+the key is a fingerprint of the
+
+38
+00:01:17,580 --> 00:01:19,760
+chunk text plus the model's name.
+
+39
+00:01:20,585 --> 00:01:21,745
+No time to live,
+
+40
+00:01:21,545 --> 00:01:23,865
+because a changed chunk gets a new key.
+
+41
+00:01:24,684 --> 00:01:26,044
+That's the best row.
+
+42
+00:01:26,304 --> 00:01:28,684
+It can't go stale, and it names its assumption.
+
+43
+00:01:30,267 --> 00:01:31,207
+Then whole answers.
+
+44
+00:01:31,807 --> 00:01:33,507
+The key is the question text.
+
+45
+00:01:34,390 --> 00:01:36,290
+Time to live, twenty-four hours,
+
+46
+00:01:36,090 --> 00:01:37,790
+to maximise the hit rate.
+
+47
+00:01:39,233 --> 00:01:39,893
+Stop there.
+
+48
+00:01:40,033 --> 00:01:40,753
+Two problems.
+
+49
+00:01:41,233 --> 00:01:42,953
+First, the key ignores permissions.
+
+50
+00:01:43,943 --> 00:01:45,863
+An answer written for someone in Finance,
+
+51
+00:01:45,983 --> 00:01:47,923
+citing a Finance-only document,
+
+52
+00:01:48,103 --> 00:01:49,743
+gets served to the next person
+
+53
+00:01:49,543 --> 00:01:50,903
+who types the same words.
+
+54
+00:01:52,018 --> 00:01:53,058
+Whatever their access.
+
+55
+00:01:53,538 --> 00:01:55,578
+With one document in five restricted,
+
+56
+00:01:55,918 --> 00:01:56,698
+that's not rare.
+
+57
+00:01:57,504 --> 00:01:59,384
+That's a leak built into the design.
+
+58
+00:02:00,900 --> 00:02:01,600
+And notice:
+
+59
+00:02:01,860 --> 00:02:03,680
+the same reply put the permission
+
+60
+00:02:03,480 --> 00:02:05,760
+groups into the key for search results.
+
+61
+00:02:06,730 --> 00:02:08,230
+It got it right in one row
+
+62
+00:02:08,030 --> 00:02:09,410
+and wrong in the next.
+
+63
+00:02:09,510 --> 00:02:10,930
+So check every row.
+
+64
+00:02:12,400 --> 00:02:14,240
+Second, twenty-four hours
+
+65
+00:02:14,040 --> 00:02:15,520
+breaks our freshness number,
+
+66
+00:02:15,780 --> 00:02:17,060
+which was thirty minutes.
+
+67
+00:02:17,995 --> 00:02:20,195
+And there's no invalidation at all.
+
+68
+00:02:21,039 --> 00:02:23,099
+A changed document could stay
+
+69
+00:02:22,899 --> 00:02:24,719
+wrong in answers for a whole day.
+
+70
+00:02:26,133 --> 00:02:27,513
+Then, permission lookups,
+
+71
+00:02:27,313 --> 00:02:30,093
+with a write-behind cache, to keep writes fast.
+
+72
+00:02:31,014 --> 00:02:32,834
+That's lesson six point four's warning.
+
+73
+00:02:33,673 --> 00:02:35,473
+A lost permission change is silent,
+
+74
+00:02:35,273 --> 00:02:37,233
+and leaves access in place.
+
+75
+00:02:38,135 --> 00:02:39,775
+Speed is no reason here.
+
+76
+00:02:41,200 --> 00:02:43,700
+When a plan comes back, run a quick checklist.
+
+77
+00:02:45,933 --> 00:02:48,333
+Does every key include everything
+
+78
+00:02:48,133 --> 00:02:49,573
+that changes the result?
+
+79
+00:02:50,406 --> 00:02:51,946
+Is the permission scope in it,
+
+80
+00:02:51,906 --> 00:02:53,706
+for anything filtered by access?
+
+81
+00:02:55,933 --> 00:02:57,753
+Is every time to live within
+
+82
+00:02:57,553 --> 00:02:58,573
+the freshness number?
+
+83
+00:02:59,427 --> 00:03:01,667
+Is there a trigger for changed, deleted,
+
+84
+00:03:01,867 --> 00:03:03,227
+and newly restricted documents?
+
+85
+00:03:05,467 --> 00:03:07,627
+Do permission changes take effect at once,
+
+86
+00:03:07,667 --> 00:03:08,687
+never through write-behind?
+
+87
+00:03:11,100 --> 00:03:12,780
+Does each pattern fit the data?
+
+88
+00:03:14,867 --> 00:03:16,787
+Is the hit rate argued from your numbers,
+
+89
+00:03:17,047 --> 00:03:19,487
+and does it account for keys split by group?
+
+90
+00:03:21,567 --> 00:03:22,907
+What happens on a miss,
+
+91
+00:03:22,947 --> 00:03:24,607
+and if the cache is down?
+
+92
+00:03:26,733 --> 00:03:28,413
+If anything is refreshed ahead,
+
+93
+00:03:28,753 --> 00:03:31,153
+how many model calls a day does that cost?
+
+94
+00:03:33,367 --> 00:03:35,327
+And can every cache justify itself?
+
+95
+00:03:36,250 --> 00:03:37,830
+If not, cross it out.
+
+96
+00:03:39,233 --> 00:03:40,013
+Here's a trick.
+
+97
+00:03:40,373 --> 00:03:42,633
+Ask the assistant to play out one scenario.
+
+98
+00:03:43,588 --> 00:03:46,708
+A Finance-only document changes at ten o'clock.
+
+99
+00:03:47,752 --> 00:03:50,612
+At five past, someone in Support and someone
+
+100
+00:03:50,412 --> 00:03:52,352
+in Finance ask the question it answers.
+
+101
+00:03:53,294 --> 00:03:54,814
+What does each person see,
+
+102
+00:03:54,954 --> 00:03:56,654
+from which cache, and why?
+
+103
+00:03:57,457 --> 00:03:59,617
+Weak plans fall apart on that one walk-through.
+
+104
+00:04:01,333 --> 00:04:03,773
+This module adds one piece to the design kit:
+
+105
+00:04:04,073 --> 00:04:05,013
+the caching policy.
+
+106
+00:04:05,955 --> 00:04:07,355
+One row per cached item,
+
+107
+00:04:07,155 --> 00:04:09,075
+with the key, the time to live,
+
+108
+00:04:09,175 --> 00:04:11,455
+what removes it, and the risk if it's stale.
+
+109
+00:04:12,867 --> 00:04:14,887
+Now go and see the trade-offs move.
+
+110
+00:04:15,750 --> 00:04:18,130
+In lab ten, you'll set the cache size
+
+111
+00:04:17,930 --> 00:04:20,310
+and the time to live, change documents,
+
+112
+00:04:20,630 --> 00:04:22,790
+and switch the permission group out of the key,
+
+113
+00:04:22,590 --> 00:04:24,210
+and watch the leaks appear.
+

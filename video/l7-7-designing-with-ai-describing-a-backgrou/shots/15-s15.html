@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15 (cut from s14): checklist line four, retries. Four small pictures: a limit (a retry loop that hits a
+// bar), a growing wait (tries on a time line, gaps widening), some randomness (a die), and a list of failures
+// that are not retried (a page with a no-entry sign).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu, F = SC.fader();
+SC.clipboard(-3, 3, { skip: [3] });
+WB.text('checklist', 792, 64, -3, { size: 44, color: mu, dur: 0.1 });
+const LINE = SC.clipLine(3, 0.3, T - 1.2);
+const R = F.group(T - 0.8, 0, 0.6);
+// a limit: a retry loop stopped by a bar
+const li = A('limit,') - 0.3;
+WB.path('M1000 300 C1000 210 1120 210 1120 260 C1120 320 1030 330 1010 300', Math.min(0.5, li - 0.6), 0.5, R.o({ w: 6 }));
+WB.poly([[994, 278], [1008, 304], [1030, 288]], Math.min(0.5, li - 0.6) + 0.5, 0.12, R.o({ w: 6, amp: 0.3 }));
+WB.line(1170, 200, 1170, 340, li, 0.3, R.o({ w: 10 }));
+WB.arrow(1125, 270, 1160, 270, li + 0.2, 0.2, R.o({ w: 5, head: 14 }));
+R.text('a limit', 1080, 370, li + 0.1, { align: 'center', size: 44 });
+// a growing wait: tries on a time line, gaps widening
+const gw = A('growing') - 0.3, GX = [1400, 1450, 1540, 1700];
+WB.arrow(1380, 290, 1820, 290, gw, 0.4, R.o({ w: 5, head: 18 }));
+GX.forEach((x, k) => WB.circle(x, 290, 13, gw + 0.3 + k * 0.25, 0.15, R.o({ w: 6 })));
+GX.slice(1).forEach((x, k) => WB.path(`M${GX[k] + 6} 260 Q${(GX[k] + x) / 2} ${236 - k * 12} ${x - 6} 260`, A('wait,') + k * 0.25, 0.25, R.o({ w: 4, color: mu })));
+R.text('a growing wait', 1600, 370, A('wait,') - 0.1, { align: 'center', size: 44 });
+// some randomness: a die
+const rn = A('randomness,') - 0.4;
+SC.die(1080, 600, 120, rn, R.o({ w: 6 }));
+R.text('some randomness', 1080, 690, rn + 0.3, { align: 'center', size: 44 });
+// a list of failures that shouldn't be retried
+const ls = A('list') - 0.3;
+DRAW.doc(1500, 510, 110, 140, ls, R.o({ w: 6 }));
+const nr = A('shouldn\'t') - 0.3;
+WB.circle(1680, 590, 44, nr, 0.35, R.o({ w: 7, color: 'var(--accent)' }));
+WB.line(1650, 620, 1710, 560, nr + 0.3, 0.2, R.o({ w: 7, color: 'var(--accent)' }));
+R.text('no retry', 1610, 690, nr + 0.2, { align: 'center', size: 44 });
+MARK.T = T; const H_ = MARK.hl;
+H_(1480, 500, 260, 170, A('retried?') - 0.1, { hold: 0.6, opacity: 0.3 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); SC.lineOut(LINE, t, T); }});
+</script></body></html>

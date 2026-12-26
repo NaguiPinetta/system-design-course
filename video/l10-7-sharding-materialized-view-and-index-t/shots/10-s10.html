@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: the materialized view's problem. People ask the same question often; answering means counting, grouping
+// and combining a lot of data; done fresh on every request it is slow and loads the store for everyone.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(710);
+const T = NARR.words('s10').duration, mu = SC.mu, ac = SC.ac;
+WB.text('the problem', 300, 60, 0.3, { align: 'center', size: 52, color: mu });
+// people asking, often
+const qu = A('questions'), of = A('often,');
+const PX = [150, 300, 450];
+PX.forEach((x, k) => SC.person(x, 830, 0.5 + k * 0.2, { s: 0.85 }));
+PX.forEach((x, k) => { SC.bubble(x - 50, 470, 100, 90, qu - 0.2 + k * 0.15, { w: 5 });
+  WB.text('?', x, 476, qu + k * 0.15, { align: 'center', size: 60 }); });
+WB.text('asked often', 300, 200, of - 0.2, { align: 'center', size: 46 });
+SC.loop(300, 330, 46, of, { w: 5, dur: 0.5 });
+// the store, with a lot of data
+const CX = 1000, CY = 300;
+SC.cyl(CX, CY, 340, 330, qu + 0.4, { w: 7 });
+const lt = A('lot');
+for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++)
+  WB.line(CX - 130 + c * 68, CY + 70 + r * 44, CX - 80 + c * 68, CY + 70 + r * 44, lt - 0.3 + (r * 4 + c) * 0.025, 0.08, { w: 4, color: mu });
+WB.text('a lot of data', CX, 60, lt, { align: 'center', size: 46 });
+// counting, grouping, combining
+const cn = A('counting,'), gr = A('grouping'), cb = A('combining');
+const RX = 1480;
+[0, 1, 2, 3].forEach((k) => WB.line(RX - 40 + k * 22, 190, RX - 40 + k * 22, 260, cn - 0.1 + k * 0.08, 0.1, { w: 6 }));
+WB.line(RX - 54, 250, RX + 46, 200, cn + 0.3, 0.15, { w: 6 });
+WB.text('count', RX + 160, 200, cn, { align: 'center', size: 46 });
+[0, 1, 2].forEach((k) => { WB.rect(RX - 70 + k * 50, 380, 40, 60, gr - 0.1 + k * 0.1, 0.2, { w: 5 });
+  WB.circle(RX - 50 + k * 50, 422, 6, gr + 0.1 + k * 0.1, 0.1, { w: 5 }); });
+WB.text('group', RX + 160, 386, gr, { align: 'center', size: 46 });
+WB.arrow(RX - 70, 560, RX - 10, 600, cb - 0.1, 0.25, { w: 5, head: 14 });
+WB.arrow(RX - 70, 640, RX - 10, 600, cb, 0.25, { w: 5, head: 14 });
+WB.line(RX - 6, 600, RX + 40, 600, cb + 0.2, 0.15, { w: 5 });
+WB.text('combine', RX + 170, 572, cb, { align: 'center', size: 46 });
+WB.poly([[RX - 110, 180], [RX - 130, 180], [RX - 130, 660], [RX - 110, 660]], cn - 0.3, 0.4, { w: 4, color: mu, amp: 0.5 });
+// fresh on every request: arrows and a lens that scans the whole store
+const fr = A('fresh'), ev = A('every');
+[490, 560, 630].forEach((y, k) => WB.arrow(520, y, CX - 185, y, fr - 0.2 + k * 0.12, 0.3, { w: 5, head: 18 }));
+WB.text('every request', 660, 700, ev - 0.1, { align: 'center', size: 40, color: mu });
+const LG = SC.lensG(54);
+// slow
+const sl = A('slow,');
+const hand = SC.clock(1300, 790, 50, sl - 0.4, { w: 6 });
+WB.text('slow', 1420, 760, sl - 0.1, { size: 52, cls: 'accent' });
+// loads the store for everyone
+const ld = A('loads'), eo = A('everyone.');
+[[-1, 380], [-1, 470], [1, 380], [1, 470]].forEach(([s, y], k) =>
+  WB.line(CX + s * 200, y, CX + s * 250, y + (k % 2 ? 20 : -20), ld + k * 0.08, 0.15, { w: 7, color: ac }));
+WB.fill(CX - 165, CY + 10, 330, 320, ld + 0.1, 0.5, 'var(--tint)', { opacity: 0.3 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(80, 440, 450, 400, eo, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the lens scans the store from top to bottom once per request, three times
+  const s0 = ev + 0.2, per = 1.1; const k = Math.floor((t - s0) / per), u = ((t - s0) / per) - k;
+  const on = t >= s0 && k < 3;
+  SC.place(LG, CX - 60 + 120 * ((k % 2) ? 1 - u : u), CY + 80 + 230 * u, on ? Math.min(1, u * 6, (1 - u) * 6) : 0);
+  SC.spin(hand, 1300, 790, 360 * prog(t, sl, T - sl - 0.3, 'linear') * 2);
+}});
+</script></body></html>

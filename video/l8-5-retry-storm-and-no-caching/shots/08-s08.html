@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu; MARK.T = T;
+// Scene s08: why it happens. The pipeline row (chat app -> question service, with the library inside -> model
+// provider). Each layer gets its own retry loop, each looks sensible on its own (ticks). They retry at once
+// (calls in a tight burst, crossed clock), or after the same wait, so they all arrive together.
+const B = SC.PIPE, F = SC.fader();
+SC.pipe({ chat: 0.15, a1: 0.6, qs: 0.7, a2: 1.1, prov: 1.2 });
+const ea = A('Each');
+WB.text('each layer retries', 960, 70, ea - 0.1, { align: 'center', size: 50, color: mu });
+[[B.chat, A('adds')], [B.qs, A('own')], [B.prov, A('retries,', 0)]].forEach(([r, t0]) => MARK.hl(r[0] - 10, r[1] - 10, r[2] + 20, r[3] + 20, t0 - 0.1, { hold: 0.6, opacity: 0.3 }));
+const LP = [[B.chat[0] + B.chat[2] / 2, B.chat[1] - 60, A('chat') + 0.2], [B.qs[0] + 110, B.qs[1] + 60, A('question') + 0.3], [B.lib[0] + B.lib[2] / 2, B.lib[1] - 44, A('library') + 0.6]];
+SC.pipe({ lib: A('library') - 0.2 });
+LP.forEach(([x, y, t0], k) => SC.loop(x, y, k === 2 ? 26 : 40, t0, { w: 5, head: k === 2 ? 14 : 18 }));
+const se = A('sensible');
+DRAW.tick(LP[0][0] + 60, LP[0][1] - 30, se - 0.1, { w: 6 });
+DRAW.tick(LP[1][0] + 56, LP[1][1] - 20, A('retries.', 18) + 0.1, { w: 6 });
+DRAW.tick(LP[2][0] + 40, LP[2][1] - 20, A('retries.', 22) + 0.1, { w: 6 });
+WB.text('sensible locally', 290, 160, se, { align: 'center', size: 40, color: mu });
+// at once: a tight burst into the provider, no wait
+const im = A('immediately,');
+const nw = A('no wait.');
+DRAW.clock(1320, 250, 40, nw - 0.4, { w: 5 });
+DRAW.cross(1320, 250, 40, nw, { w: 7, color: 'var(--accent)' });
+WB.text('no wait', 1320, 140, nw + 0.1, { align: 'center', size: 42 });
+// the same wait: three lanes, equal waits, arriving together
+const PB = F.group();
+const sw = A('wait', 34);
+const LY = [720, 780, 840];
+LY.forEach((y, k) => { WB.circle(190, y, 12, sw - 0.3 + k * 0.1, 0.2, PB.o({ w: 5 }));
+  SC.dashLine(210, y, 640, y, sw + k * 0.1, 0.5, PB.o({ w: 4, color: mu })); });
+const sh = SC.hourglass(700, 780, 56, A('exactly', 34) - 0.3, PB.o({ w: 5 }));
+PB.text('same wait', 420, 640, A('same') - 0.1, { align: 'center', size: 42 });
+const tg = A('together.');
+LY.forEach((y, k) => WB.arrow(760, y, 1560, 780, A('come back') - 0.3 + k * 0.08, 0.5, PB.o({ w: 4, head: 16 })));
+WB.text('together', 1700, 750, tg - 0.1, { align: 'center', size: 46, cls: 'accent' });
+const G = WB.group(), BURST = [0, 1, 2, 3, 4].map(() => SC.dot(G, 10)), LANE = LY.map(() => SC.dot(G, 12));
+MARK.hl(B.prov[0] - 10, B.prov[1] - 10, B.prov[2] + 20, B.prov[3] + 20, im, { hold: 1.0, opacity: 0.25 });
+MARK.hl(740, 690, 1120, 180, tg + 0.3, { hold: 1.0, opacity: 0.2 });
+const MK = WB.group();   // real-voice hold fixes: short tints on the named thing
+MARK.hl(940, 400, 200, 150, A('library', 22) + 0.2, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(740, 300, 400, 270, A('retries.', 26) + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // burst: from the question service to the provider, back to back, repeating
+  BURST.forEach((d, k) => { const p = ((t - im) / 1.0 - k * 0.12); const pp = p - Math.floor(p);
+    const on = t > im && t < sw - 0.2; d.setAttribute('cx', B.qs[0] + B.qs[2] + 20 + (B.prov[0] - B.qs[0] - B.qs[2] - 40) * pp); d.setAttribute('cy', B.y - 22);
+    d.style.opacity = on && p >= 0 ? 1 : 0; });
+  // lanes: wait the same, then all go at once and land together
+  sh(t, prog(t, sw, A('come back') - sw, 'linear'));
+  LANE.forEach((d, k) => { const y0 = LY[k]; const w = prog(t, sw, A('come back') - sw, 'linear'), go = prog(t, A('come back'), 1.2, 'inQuad');
+    const x = go > 0 ? 760 + (1560 - 760) * go : 210 + (640 - 210) * w, y = go > 0 ? y0 + (780 - y0) * go : y0;
+    d.setAttribute('cx', x); d.setAttribute('cy', y); d.style.opacity = t > sw ? (go >= 1 ? 1 - prog(t, A('come back') + 1.6, 0.4) : 1) : 0; });
+}});
+</script></body></html>

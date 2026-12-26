@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the task queue board. A queue; one of its messages, enlarged, names a piece of work (gear) and its
+// inputs (a small page). Workers sit around it and take the tasks. Below, the usual troubles: too long
+// (hourglass), fails (cross), wait until later (clock).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu;
+MARK.T = T;
+const QX = 150, QY = 330, QWd = 560, QH = 110;
+WB.text('task queue', QX + QWd / 2, QY + QH + 16, 0.2, { align: 'center', size: 46 });
+SC.queue(QX, QY, QWd, QH, 5, 0.3, { w: 6 });
+const QCH = [0, 1, 2, 3].map((k) => SC.chip(WB.group(), 1.5));
+// one message, enlarged
+const ms = A('message') - 0.2;
+SC.dashLine(QX + QWd - 56, QY - 6, 560, 286, ms, 0.4, { w: 4, color: mu });
+SC.ticket(220, 100, 470, 180, ms + 0.2, { w: 6, opaque: true });
+const wk = A('work');
+SC.gear(280, 190, 24, wk - 0.3, { w: 5 });
+WB.text('work', 322, 160, wk - 0.1, { size: 44 });
+const ip = A('inputs.');
+DRAW.doc(470, 140, 44, 58, ip - 0.3, { w: 4, lines: 2 });
+WB.text('inputs', 528, 160, ip - 0.1, { size: 44 });
+// workers
+const WY = [130, 290, 450], WX = 1060, WW = 300, WH = 110;
+SC.dashRect(110, 70, 1300, 570, A('Around') - 0.1, 1.4, { w: 4, color: mu });
+const wo = A('workers');
+WY.forEach((y, k) => SC.worker(WX, y, WW, WH, 2, wo - 0.4 + k * 0.2, { w: 6 }));
+WB.text('workers', WX + WW / 2, 576, wo + 0.1, { align: 'center', size: 46 });
+WY.forEach((y, k) => WB.arrow(QX + QWd + 20, QY + QH / 2, WX - 20, y + WH / 2, A('run', 23) - 0.2 + k * 0.12, 0.35, { w: 5, head: 18 }));
+const runT = A('run', 23) + 0.3;
+const RUN = [0, 1, 2].map(() => SC.chip(WB.group(), 1.3));
+// the usual troubles
+const tr = A('troubles.');
+WB.line(160, 660, 1760, 660, tr - 0.3, 0.6, { w: 4, color: mu });
+const lo = A('long.');
+const sand = SC.hourglass(480, 750, 54, A('takes') - 0.2, { w: 6 });
+WB.text('too long', 480, 820, lo - 0.2, { align: 'center', size: 44 });
+const fl = A('fails.');
+DRAW.cross(960, 750, 44, fl - 0.2, { w: 9, color: 'var(--accent)' });
+WB.text('fails', 960, 820, fl, { align: 'center', size: 44 });
+const la = A('later.');
+const hand = SC.clock(1440, 750, 54, A('wait') - 0.2, { w: 6, h: 120, m: 0 });
+WB.text('later', 1440, 820, la - 0.1, { align: 'center', size: 44 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // tasks wait in the queue; from "run" they leave for the workers, one after another
+  QCH.forEach((g, k) => { const [x, y] = [QX + QWd - 56 - k * 112, QY + QH / 2];
+    const leave = runT + k * 0.9; SC.place(g, x + Math.max(0, t - leave) * 0, y, prog(t, 0.6 + k * 0.15, 0.3) * (1 - prog(t, leave, 0.2))); });
+  RUN.forEach((g, k) => { const s = runT + k * 0.9, p = prog(t, s, 0.8, 'inOutQuad');
+    const x0 = QX + QWd - 56, y0 = QY + QH / 2, x1 = WX + 120, y1 = WY[k] + WH / 2;
+    SC.place(g, x0 + (x1 - x0) * p, y0 + (y1 - y0) * p, t > s ? 1 : 0); });
+  sand(t, prog(t, A('takes'), 3.0, 'linear'));
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - la) * 160).toFixed(1)} 1440 750)`);
+}});
+</script></body></html>

@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: why improper instantiation happens. A code page where the request handler makes a new client right
+// where it uses it (tidy). Example code does the same, shorter. And with one request at a time, the small set-up
+// chunk on its bar goes unseen (an eye with a slash).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(115);
+const T = NARR.words('s15').duration, mu = SC.mu;
+DRAW.title('why it happens', 0.15);
+// 1. created right where it is used: looks tidy
+const cr = A('creating');
+DRAW.doc(100, 230, 500, 380, 0.9, { w: 6, lines: 0 });
+WB.text('for each request:', 140, 270, cr - 0.6, { size: 44 });
+WB.fill(170, 352, 360, 64, cr + 0.4, 0.4, 'var(--tint)', { opacity: 0.4 });
+WB.text('new client', 190, 360, cr - 0.1, { size: 44 });
+WB.text('use it', 190, 450, A('use') - 0.2, { size: 44 });
+WB.arrow(400, 420, 400, 455, A('use') - 0.1, 0.2, { w: 4, head: 12, color: mu });
+WB.text('tidy', 300, 650, A('tidy.') - 0.2, { align: 'center', size: 50 });
+DRAW.tick(380, 668, A('tidy.') + 0.1, { w: 8 });
+// 2. example code does it too, to keep things short
+const ex = A('Example');
+DRAW.doc(740, 330, 340, 230, ex - 0.3, { w: 6, lines: 0 });
+WB.text('example', 910, 260, ex - 0.1, { align: 'center', size: 46, color: mu });
+WB.fill(770, 372, 270, 60, A('does') - 0.2, 0.4, 'var(--tint)', { opacity: 0.4 });
+WB.text('new client', 790, 380, A('often') - 0.1, { size: 44 });
+WB.text('use it', 790, 460, A('does'), { size: 44 });
+WB.text('short', 910, 650, A('short.') - 0.2, { align: 'center', size: 50 });
+DRAW.tick(990, 668, A('short.') + 0.1, { w: 8 });
+// 3. one request at a time: the cost is invisible
+const on = A('one');
+WB.text('one request at a time', 1550, 220, on - 0.3, { align: 'center', size: 44 });
+WB.rect(1330, 410, 60, 56, on + 0.1, 0.25, { w: 5 });
+WB.fill(1334, 414, 52, 48, on + 0.3, 0.2, 'var(--tint)', { opacity: 0.55 });
+WB.rect(1390, 410, 380, 56, on + 0.3, 0.35, { w: 5 });
+const req = SC.token(WB.group(), 1.6);
+const iv = A('invisible.');
+SC.eye(1550, 570, 1.4, A('cost') - 0.3, { w: 6, slash: iv - 0.2, slashColor: 'var(--accent)' });
+WB.text('invisible', 1550, 670, iv - 0.1, { align: 'center', size: 50, cls: 'accent' });
+// motion marks
+MARK.T = T; const MK = WB.group();
+MARK.hl(740, 330, 340, 230, A('code', 1), { hold: 0.4, parent: MK }); // hold fix: the example page, then 'short'
+MARK.hl(770, 630, 280, 100, A('keep', 1), { hold: 0.5, parent: MK });
+MARK.hl(1310, 390, 100, 100, A('cost') - 0.1, { hold: 0.8, parent: MK });
+MARK.hl(120, 330, 460, 160, A('right') - 0.1, { hold: 0.9, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // one request at a time travels along its bar, again and again
+  const L = 2.2, t0 = on + 0.4; if (t < t0) { req.style.opacity = 0; return; }
+  const p = ((t - t0) % L) / L; SC.place(req, 1340 + 420 * p, 355, Math.min(1, p * 8, (1 - p) * 8));
+}});
+</script></body></html>

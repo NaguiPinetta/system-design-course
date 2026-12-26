@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l03.js"></script><script>
+// s04: a cylinder is a store: data survives the power going off; three kinds of store.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = 'var(--muted)', F = L3.fader();
+L3.legend(0, 1, { dt: 0.05, hiAt: A('cylinder') });
+const NS = 'http://www.w3.org/2000/svg';
+// the store, data going in, the power going off
+const PA = F.group(A('database,') - 0.6);
+const cy = A('cylinder');
+DRAW.db(960, 360, 340, 240, cy - 0.2, { parent: PA.g, w: 8 });
+WB.fill(800, 380, 320, 210, A('store.') - 0.1, 0.6, 'var(--tint)', { opacity: 0.25, parent: PA.g });
+const da = A('Data');
+DRAW.docs(300, 430, 130, 160, 3, da - 0.3, { parent: PA.g });
+WB.arrow(500, 500, 740, 500, da + 0.2, 0.4, PA.o({ w: 6 }));
+DRAW.doc(905, 450, 110, 140, A('stays') - 0.2, { parent: PA.g, w: 5 });
+// power switch
+const pw = A('power');
+WB.path('M1460 470 A70 70 0 1 0 1560 470', pw - 0.2, 0.5, PA.o({ w: 8 }));
+WB.line(1510, 410, 1510, 500, pw + 0.2, 0.25, PA.o({ w: 8 }));
+PA.k(WB.text('power', 1510, 600, pw + 0.1, { align: 'center', size: 44 }));
+const off = A('off.');
+PA.k(WB.text('off', 1510, 650, off, { align: 'center', size: 48, cls: 'accent' }));
+const dark = document.createElementNS(NS, 'rect');
+Object.entries({ x: 0, y: 230, width: 1920, height: 650, fill: 'var(--ink)' }).forEach(([k, v]) => dark.setAttribute(k, v)); dark.style.opacity = 0;
+document.querySelector('svg').appendChild(dark);
+DRAW.tick(1110, 470, off + 1.0, { w: 9, parent: PA.g, color: 'var(--accent)' });
+// three kinds of store
+const st = (x, label, t0, icon) => { DRAW.db(x, 360, 280, 200, t0 - 0.3, { w: 7 }); WB.text(label, x, 640, t0, { align: 'center', size: 52 }); icon(x, t0); };
+st(420, 'database', A('database,'), (x, t0) => [0, 1, 2].forEach((k) => WB.line(x - 90, 450 + k * 36, x + 90, 450 + k * 36, t0 + 0.3 + k * 0.1, 0.2, { w: 4, color: mu })));
+st(960, 'file store', A('file'), (x, t0) => DRAW.doc(x - 45, 425, 90, 110, t0 + 0.3, { w: 5, lines: 2 }));
+st(1500, 'search index', A('search'), (x, t0) => L3.magnifier(x - 14, 470, 36, t0 + 0.3, { w: 6 }));
+// pointer highlight on the spoken word
+L3.hl(1350, 340, 300, 340, A('index.'), { opacity: 0.35 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); L3.marks(t);
+  dark.style.opacity = 0.35 * (prog(t, off - 0.1, 0.25) - prog(t, off + 0.7, 0.4));
+} });
+</script></body></html>

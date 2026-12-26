@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the rules. Cover all seven sections (seven tiles, health to cost). Alert only on what people feel
+// (a person with a bad answer, a bell). Page only when someone must act now (a buzzing pager, a clock). Every
+// threshold a proposal with its basis (a dashed line with a "proposal" tag and "based on").
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu;
+DRAW.title('the rules', 0.3, { size: 60, y: 40, cps: 12 });
+const TX = 470, lab = (s, y, t0, o = {}) => WB.text(s, TX, y, t0, { size: 56, cps: 26, ...o });
+// rule 1: all seven sections, health to cost
+const sv = A('seven') - 0.3, he = A('health') - 0.2, co = A('cost.') - 0.2;
+WB.text('cover all seven sections', 960, 150, A('Cover') - 0.1, { align: 'center', size: 50, cps: 26 });
+const S = SC.sections(100, 1720, 230, [sv, sv + 0.15, sv + 0.3, sv + 0.45, sv + 0.6, sv + 0.75, sv + 0.9], { size: 36 });
+WB.fill(104, 234, S.tw - 8, 72, he, 0.4, 'var(--tint)', { opacity: 0.4 });
+WB.fill(100 + 6 * (S.tw + 14) + 4, 234, S.tw - 8, 72, co, 0.4, 'var(--tint)', { opacity: 0.4 });
+WB.arrow(100 + S.tw + 20, 345, 100 + 6 * (S.tw + 14) - 20, 345, he + 0.3, (co - he) * 0.8, { w: 5, head: 18, color: mu });
+// rule 2: alert only on things people feel
+const al = A('Alert') - 0.3, fe = A('feel.') - 0.4;
+SC.bell(170, 470, 1.25, al, { w: 5, ring: true });
+SC.person(330, 560, fe - 0.3, { s: 0.85 });
+WB.path('M316 430 Q330 420 344 430', fe + 0.2, 0.15, { w: 4 });
+lab('alert only on what people feel', 430, al + 0.2);
+// rule 3: page only when someone must act now
+const pg = A('Page') - 0.3, nw = A('now.') - 0.4;
+SC.pager(180, 650, 1.3, pg, { w: 5, buzz: true });
+DRAW.clock(350, 650, 48, nw, { w: 5 });
+lab('page only when someone must act now', 610, pg + 0.2);
+// rule 4: every threshold a proposal, with its basis
+const th = A('threshold') - 0.3;
+SC.dashLine(110, 800, 360, 800, th, 0.5, { w: 5 });
+lab('every threshold:', 756, th + 0.2);
+const pr = A('proposal,') - 0.2;
+WB.rect(880, 756, 220, 70, pr, 0.35, { w: 5, color: 'var(--accent)' });
+WB.text('proposal', 990, 764, pr + 0.2, { align: 'center', size: 44, cls: 'accent' });
+const bo = A('based') - 0.3;
+WB.text('+ based on …', 1140, 764, bo, { size: 48 });
+DRAW.doc(1480, 740, 70, 90, bo + 0.4, { w: 4, lines: 2 });
+MARK.T = T; const MK = WB.group(), H_ = MARK.hl;
+H_(100, 400, 1300, 150, A('people') - 0.1, { hold: 0.5, opacity: 0.12, parent: MK });
+H_(100, 590, 1300, 130, A('someone') - 0.1, { hold: 0.5, opacity: 0.12, parent: MK });
+H_(860, 740, 720, 110, A('on.', 30) + 0.2, { hold: 0.7, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

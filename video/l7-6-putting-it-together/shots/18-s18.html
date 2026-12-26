@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: your design document. A page with the job template filled in for the main job (a pencil writes),
+// then two lines to write down: what happens after five failures (envelope -> dead-letter queue) and who finds out
+// (a person).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu;
+// the design document
+const PX = 300, PY = 70, PW = 1000, PH = 800;
+const C = 100;
+WB.poly([[PX, PY], [PX + PW - C, PY], [PX + PW, PY + C], [PX + PW, PY + PH], [PX, PY + PH], [PX, PY]], 0.2, 0.8, { w: 7 });
+WB.poly([[PX + PW - C, PY], [PX + PW - C, PY + C], [PX + PW, PY + C]], 0.9, 0.25, { w: 5 });
+WB.text('design document', PX + 60, PY + 40, A('design') - 0.2, { size: 50, color: mu });
+WB.line(PX + 60, PY + 112, PX + 520, PY + 112, A('document,', 0) - 0.1, 0.4, { w: 4, color: mu });
+// the job template
+const jt = A('job', 0) - 0.4;
+WB.rect(PX + 60, PY + 150, PW - 140, 250, jt, 0.6, { w: 6 });
+WB.text('job template', PX + 90, PY + 166, jt + 0.3, { size: 48 });
+const fl = A('fill') - 0.1;
+WB.text('job:', PX + 90, PY + 250, A('main') - 0.6, { size: 44, color: mu });
+WB.text('main job', PX + 200, PY + 250, A('main') - 0.1, { size: 46 });
+[0, 1].forEach((k) => WB.line(PX + 90, PY + 345 + k * 0, PX + 600 + k * 200, PY + 345 + k * 0, A('job,', 10) + 0.2 + k * 0.3, 0.4, { w: 5, color: mu }));
+// what happens after five failures
+const wd = A('write') - 0.2;
+WB.text('fails 5 times:', PX + 60, PY + 450, A('fails') - 0.2, { size: 48 });
+SC.envelope(PX + 420, PY + 450, 100, 64, A('happens') - 0.2, { w: 5 });
+WB.arrow(PX + 540, PY + 482, PX + 620, PY + 482, A('times,') - 0.1, 0.2, { w: 5, head: 14 });
+SC.queue(PX + 640, PY + 450, 240, 64, 4, A('times,') + 0.1, { w: 5 });
+WB.line(PX + 60, PY + 560, PX + 860, PY + 560, wd, 0.6, { w: 4, color: mu });
+// who finds out
+const wf = A('who') - 0.3;
+WB.text('who finds out:', PX + 60, PY + 600, wf, { size: 48 });
+WB.text('?', PX + 470, PY + 590, A('finds') - 0.1, { size: 70, dur: 0.2 });
+WB.line(PX + 60, PY + 710, PX + 860, PY + 710, wf + 0.3, 0.6, { w: 4, color: mu });
+SC.person(1560, 760, A('out.') - 0.5, { s: 1.3, w: 7 });
+WB.arrow(1440, 680, PX + 560, PY + 640, A('out.') - 0.1, 0.4, { w: 5, head: 18 });
+// a pencil that moves to each line being written
+const PEN = WB.group();
+SC.pencil(0, 0, 150, 0.4, { w: 5, color: 'var(--accent)', parent: PEN });
+MARK.T = T;
+MARK.hl(PX + 60, PY + 150, PW - 140, 250, fl - 0.1, { hold: 0.9, opacity: 0.25 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const pos = keys(t, [[0, [PX + 640, PY + 140]], [fl, [PX + 640, PY + 140]], [A('main') - 0.2, [PX + 210, PY + 300]], [A('job,', 10) + 0.2, [PX + 450, PY + 300]],
+    [A('job,', 10) + 0.6, [PX + 600, PY + 345]], [wd + 0.2, [PX + 340, PY + 500]], [A('times,') + 0.3, [PX + 860, PY + 560]], [wf + 0.2, [PX + 400, PY + 650]], [A('out.') + 0.4, [PX + 860, PY + 710]]]);
+  PEN.setAttribute('transform', `translate(${pos[0].toFixed(1)} ${pos[1].toFixed(1)})`);
+}});
+</script></body></html>

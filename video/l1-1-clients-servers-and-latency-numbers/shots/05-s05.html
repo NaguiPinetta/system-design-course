@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(105);
+const T = NARR.words('s05').duration, mu = 'var(--muted)';
+// the journey of one request (top), then why designers care (bottom)
+const J = S.layer(), mo = J.o;
+DRAW.laptop(130, 300, 220, 140, 0.4, mo());
+DRAW.server(1580, 290, 220, 80, 0.8, mo()); DRAW.server(1580, 378, 220, 80, 1.0, mo());
+const sw = S.stopwatch(960, 196, 58, A('takes') - 0.2, mo());
+const REQ = [[390, 330], [1400, 330]], REQ2 = [[1400, 330], [1560, 330]], RES = [[1560, 420], [390, 420]];
+const tr = A('travels');
+WB.line(390, 330, 1560, 330, tr - 0.2, 0.7, mo({ w: 5, color: mu }));
+J.text('network', 760, 262, A('network,') - 0.2, { align: 'center', size: 42, color: mu });
+// waits its turn: a little queue at the door, and an hourglass
+const wq = A('waits');
+[1430, 1470, 1510].forEach((x, k) => WB.circle(x, 330, 11, wq - 0.3 + k * 0.1, 0.2, mo({ w: 6 })));
+S.hourglass(1470, 220, 0.6, wq, mo({ w: 5 }));
+// gets processed: a gear on the server
+const pr = A('processed,');
+const G = S.gear(1690, 530, 30, pr - 0.3, mo({ w: 5 }));
+WB.arrow(1560, 420, 390, 420, A('back.') - 1.3, 0.6, mo({ w: 5, color: mu, head: 18 }));
+// total time from asking to having the answer: latency
+const tt = A('total'), la = A('latency.');
+WB.poly([[390, 470], [390, 500], [1560, 500], [1560, 470]], tt - 0.1, 0.9, mo({ w: 5, amp: 1 }));
+WB.line(975, 500, 975, 530, tt + 0.7, 0.15, mo({ w: 5 }));
+J.text('asking', 390, 512, A('asking') - 0.1, { align: 'center', size: 40, color: mu });
+J.text('answer', 1560, 512, A('answer,', 20) - 0.1, { align: 'center', size: 40, color: mu });
+J.text('latency', 975, 528, la - 0.1, { align: 'center', size: 64, cls: 'accent' });
+// two reasons
+const ds = A('Designers');
+const B = S.layer(), bo = B.o;
+const uf = A('Users');
+DRAW.person(200, 860, uf - 0.2, bo({ s: 0.9 }));
+B.text('users feel it', 200, 612, uf + 0.1, { align: 'center', size: 46 });
+DRAW.clock(310, 730, 30, A('feel') - 0.1, bo({ w: 5 }));
+const ad = A('adds'), pa = A('passes'), fv = A('five');
+const BX = [700, 940, 1180, 1420, 1660];
+BX.forEach((x, k) => { WB.rect(x, 640, 160, 84, pa - 0.4 + k * 0.18, 0.35, bo({ w: 5 }));
+  if (k) WB.arrow(x - 76, 682, x - 8, 682, pa - 0.3 + k * 0.18, 0.2, bo({ w: 4, head: 14 })); });
+B.text('adds up', 1290, 566, ad - 0.1, { align: 'center', size: 48 });
+// the user's wait grows as the question passes each part
+const seg = BX.map((x) => S.liveBar(x, 770, 50, { parent: B.g, op: 0.4 }));
+const segT = BX.map((_, k) => fv - 0.2 + k * 0.55);
+const wa = A('waits', 50);
+WB.poly([[700, 840], [700, 856], [1820, 856], [1820, 840]], wa, 0.6, bo({ w: 5, amp: 1 }));
+const rq = S.dot(14), pd = S.dot(12);
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(560, 270, 600, 90, A('network,')); H_(1630, 470, 120, 120, A('processed,')); H_(400, 395, 1150, 50, A('back.'));
+H_(300, 470, 180, 90, A('asking')); H_(1470, 470, 180, 90, A('answer,', 20)); H_(390, 440, 1170, 70, A('care')); H_(120, 620, 240, 260, A('it', 39));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the request travels, queues, gets processed, travels back
+  const a0 = tr, a1 = A('waits') + 0.6, b0 = A('back.') - 0.8;
+  if (t < a1) rq.set(...S.along(REQ, prog(t, a0, a1 - a0 - 0.1, 'inOutSine')), t > a0);
+  else if (t < pr) rq.set(...S.along(REQ2, prog(t, a1, pr - a1, 'linear')));
+  else if (t < b0) rq.set(1690, 530, t < pr + 1.4);
+  else rq.set(...S.along(RES, prog(t, b0 - 0.2, 1.2, 'inOutSine')), t < b0 + 1.4);
+  G.setAttribute('transform', `rotate(${(140 * prog(t, pr, 1.4, 'inOutSine')).toFixed(1)} 1690 530)`);
+  // the stopwatch runs from asking to having the answer
+  const run = Math.max(0, Math.min(t, b0 + 1.0) - a0);
+  sw.setAttribute('transform', `rotate(${(run * 52).toFixed(1)} 960 196)`);
+  J.set(1 - 0.6 * prog(t, ds - 0.2, 0.7, 'inOutCubic'));
+  // the user taps a foot while waiting
+  // a question passes the five parts in a row
+  const p0 = A('passes'), per = 0.5;
+  const k = Math.floor((t - p0 - 0.6) / per);
+  if (t > p0 + 0.6 && k < 5) pd.set(BX[k] + 80, 682);
+  else pd.set(0, 0, false);
+  seg.forEach((s, i) => s.set(prog(t, segT[i], 0.5, 'outCubic') * 210, t > segT[i]));
+  seg.forEach((s, i) => { s.el.setAttribute('x', 700 + i * 224); s.el.setAttribute('fill-opacity', (0.4 + 0.35 * Math.sin(Math.PI * prog(t, A('all') - 0.1, 0.8))).toFixed(2)); });
+}});
+</script></body></html>

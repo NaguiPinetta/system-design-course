@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: when not to use a saga. One store holds all the data: use its transaction. A half-done state is
+// harmless and the next run fixes it: just retry. You can avoid undo by writing the new version next to the old
+// one and switching at the end: do that instead.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = 'var(--muted)', ac = 'var(--accent)';
+WB.text('when not to use a saga', 760, 40, A('When') - 0.1, { align: 'center', size: 64, cps: 24 });
+// a small saga (steps with a dashed undo), crossed
+const s0 = A('should');
+[0, 1, 2].forEach((i) => WB.rect(1420 + i * 130, 90, 100, 60, s0 + i * 0.15, 0.3, { w: 5 }));
+SC.dashArc(1550, 86, 1470, 86, -50, s0 + 0.5, 0.4, { w: 4 });
+SC.cross(1600, 110, 70, A('saga?') - 0.1, { w: 9, color: ac });
+const RX = 1150, RW = 620, AR = (y, t0) => WB.arrow(980, y, RX - 20, y, t0, 0.35, { w: 6, head: 20 });
+// 1. one store holds all the data -> use its transaction
+const r1 = A('one') - 0.3;
+DRAW.db(340, 230, 200, 120, r1, { w: 6 });
+[0, 1, 2].forEach((k) => DRAW.doc(272 + k * 48, 290, 38, 50, A('holds') - 0.1 + k * 0.15, { w: 3, lines: 0 }));
+WB.text('one store', 640, 260, A('store') - 0.1, { size: 46, color: mu });
+AR(300, A('Use', 10) - 0.4);
+WB.rect(RX, 250, RW, 100, A('Use', 10) - 0.2, 0.45, { w: 6 });
+WB.text('use its transaction', RX + RW / 2, 270, A('its') - 0.1, { align: 'center', size: 48 });
+// 2. half-done and harmless, the next run fixes it -> just retry
+const r2 = A('half-done') - 0.2, Y2 = 470;
+WB.rect(200, Y2, 280, 90, r2, 0.45, { w: 6 });
+WB.fill(204, Y2 + 4, 136, 82, r2 + 0.3, 0.4, 'var(--tint)', { opacity: 0.45 });
+SC.tick(510, Y2 + 44, A('harmless') - 0.1, { w: 7 });
+WB.text('harmless', 570, Y2 + 20, A('harmless') + 0.1, { size: 44, color: mu });
+const ag = WB.group(); SC.again(340, Y2 + 45, 28, A('next') - 0.2, { parent: ag, w: 5, hl: 14 });
+WB.fill(340, Y2 + 4, 136, 82, A('fixes') - 0.1, 0.5, 'var(--tint)', { opacity: 0.45 });
+AR(Y2 + 45, A('Just') - 0.5);
+WB.rect(RX, Y2, RW, 100, A('Just') - 0.3, 0.45, { w: 6 });
+SC.again(RX + 110, Y2 + 50, 26, A('retry.') - 0.2, { w: 5, hl: 14 });
+WB.text('just retry', RX + RW / 2 + 40, Y2 + 20, A('retry.') - 0.1, { align: 'center', size: 48 });
+// 3. avoid undo: new version next to the old one, switch at the end -> do that instead
+const Y3 = 680;
+S5.undo(160, Y3, 220, 90, ['undo'], A('avoid') - 0.2, { size: 42 });
+SC.cross(270, Y3 + 45, 50, A('altogether,') - 0.2, { w: 8 });
+DRAW.doc(470, Y3 - 30, 110, 140, A('writing') - 0.1, { w: 5 });
+WB.text('old', 525, Y3 + 116, A('writing') + 0.3, { align: 'center', size: 40, color: mu });
+DRAW.doc(650, Y3 - 30, 110, 140, A('new') - 0.2, { w: 5 });
+WB.text('new', 705, Y3 + 116, A('new') + 0.1, { align: 'center', size: 40, color: mu });
+const pg = WB.group(), PX = 615, PY = 870, sw = A('switching') - 0.1;
+WB.circle(PX, PY, 9, A('next', 40) - 0.2, 0.2, { w: 6, parent: pg });
+WB.arrow(PX, PY - 8, PX, PY - 60, A('next', 40), 0.25, { w: 6, head: 16, parent: pg });
+AR(Y3 + 45, A('do') - 0.5);
+WB.rect(RX, Y3, RW, 100, A('do') - 0.3, 0.45, { w: 7, color: ac });
+WB.text('do that instead', RX + RW / 2, Y3 + 20, A('that', 50) - 0.1, { align: 'center', size: 48 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(RX - 10, Y3 - 10, RW + 20, 120, A('instead.') + 0.4, { hold: 0.7, opacity: 0.45, parent: MK });
+S5.tints(MK, [[1.4, 1400, 60, 420, 120], [2.6, 360, 30, 800, 100], [3.5, 220, 200, 260, 200], [4.6, 620, 240, 250, 80], [5.7, 1140, 240, 640, 120], [9.0, 490, 440, 270, 100], [10.4, 190, 460, 300, 110], [13.1, 150, 670, 240, 110], [14.8, 460, 640, 130, 200], [15.6, 640, 640, 130, 200], [17.0, 540, 760, 160, 120]]);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  pg.setAttribute('transform', `rotate(${(-38 + 76 * prog(t, sw, 0.8, 'inOutBack')).toFixed(1)} ${PX} ${PY})`);
+  SC.spin(ag, 340, Y2 + 45, 360 * prog(t, A('run') - 0.1, 1.2, 'inOutCubic')); } });
+</script></body></html>

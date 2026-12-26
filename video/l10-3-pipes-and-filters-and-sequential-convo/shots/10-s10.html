@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: our pipeline. Ingestion as five filters joined by four pipes: fetch (the file), clean (plain text),
+// chunk (passages), embed (numbers), index (vector store and keyword index). This line stays for s11-s13.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(310);
+const T = NARR.words('s10').duration, mu = SC.mu, ac = 'var(--accent)', LN = L3.LN;
+WB.text('our pipeline: ingestion', 960, 70, A('our') - 0.1, { align: 'center', size: 60, cps: 24 });
+WB.line(700, 150, 1220, 150, A('ingestion') + 0.4, 0.5, { w: 5, color: mu });
+const ig = A('ingestion');
+L3.line([0, 1, 2, 3, 4].map((i) => ig - 0.1 + i * 0.3), [0, 1, 2, 3].map((i) => ig + 0.6 + i * 0.3), { names: ['', '', '', '', ''] });
+const W = [A('Fetch'), A('Clean'), A('Chunk'), A('Embed'), A('Index')];
+LN.names.forEach((s, i) => WB.text(s, LN.cx(i), LN.my - 30, W[i] - 0.1, { align: 'center', size: 48 }));
+const IY = 490;
+// fetch: the raw file (a page with a header bar and scribbles)
+const f0 = A('file.');
+WB.rect(LN.cx(0) - 60, IY, 120, 150, f0 - 0.4, 0.4, { w: 5 }); WB.line(LN.cx(0) - 60, IY + 30, LN.cx(0) + 60, IY + 30, f0 - 0.1, 0.15, { w: 4 });
+WB.path(WB.roughD([[LN.cx(0) - 40, IY + 60], [LN.cx(0) - 10, IY + 50], [LN.cx(0) + 10, IY + 75], [LN.cx(0) + 40, IY + 62]], 1), f0, 0.2, { w: 4, color: mu });
+WB.rect(LN.cx(0) - 40, IY + 90, 50, 36, f0 + 0.1, 0.2, { w: 4, color: mu });
+WB.text('the file', LN.cx(0), IY + 166, f0, { align: 'center', size: 42, color: mu });
+// clean: plain text
+const c0 = A('plain');
+DRAW.doc(LN.cx(1) - 60, IY, 120, 150, c0 - 0.4, { w: 5, lines: 4 });
+WB.text('plain text', LN.cx(1), IY + 166, c0 + 0.1, { align: 'center', size: 42, color: mu });
+// chunk: passages
+const p0 = A('passages.');
+[0, 1, 2].forEach((k) => { WB.rect(LN.cx(2) - 70 + k * 16, IY + k * 52, 110, 40, p0 - 0.4 + k * 0.15, 0.25, { w: 5 });
+  WB.line(LN.cx(2) - 56 + k * 16, IY + 20 + k * 52, LN.cx(2) + 26 + k * 16, IY + 20 + k * 52, p0 - 0.2 + k * 0.15, 0.15, { w: 3, color: mu }); });
+WB.text('passages', LN.cx(2), IY + 166, p0 + 0.1, { align: 'center', size: 42, color: mu });
+// embed: numbers
+const n0 = A('numbers.');
+WB.text('[ # # # ]', LN.cx(3), IY + 40, n0 - 0.3, { align: 'center', size: 56, cps: 14 });
+WB.text('numbers', LN.cx(3), IY + 166, n0 + 0.1, { align: 'center', size: 42, color: mu });
+// index: the vector store and the keyword index
+const v0 = A('vector'), k0 = A('keyword');
+DRAW.db(LN.cx(4) - 70, IY + 10, 110, 90, v0 - 0.3, { w: 5 });
+DRAW.db(LN.cx(4) + 90, IY + 10, 110, 90, k0 - 0.3, { w: 5 });
+WB.text('vector store', LN.cx(4) - 70, IY + 136, v0 + 0.1, { align: 'center', size: 40, color: mu });
+WB.text('keyword index', LN.cx(4) + 90, IY + 196, k0 + 0.1, { align: 'center', size: 40, color: mu });
+WB.arrow(LN.cx(4) - 40, LN.y + LN.h + 6, LN.cx(4) - 64, IY - 20, v0 - 0.4, 0.25, { w: 5, head: 14 });
+WB.arrow(LN.cx(4) + 40, LN.y + LN.h + 6, LN.cx(4) + 80, IY - 20, k0 - 0.4, 0.25, { w: 5, head: 14 });
+// a short tint on the two stores at the end
+MARK.T = T; const MK = WB.group();
+// freeze fixes
+MARK.hl(1070, 260, 440, 360, A('each') - 0.05, { hold: 0.7, opacity: 0.45, parent: MK });
+MARK.hl(LN.bx(4) - 40, IY - 20, 300, 270, A('index.') + 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

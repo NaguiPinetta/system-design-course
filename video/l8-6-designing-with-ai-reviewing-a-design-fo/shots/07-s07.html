@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07 (cut from s06): reply line two, noisy neighbor, at risk. The weekly import and the question service
+// both pull on one embedding allowance (tokens run along both arrows, the needle climbs). Reserve a share for
+// questions: a tinted slice of the gauge, labelled. Also good: a tick.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu, F = SC.fader(), BD = SC.BD, G = BD.allow;
+const brd = SC.board(-3, { d: 0.5 });
+const R = F.group(T - 0.8, 0, 0.6);
+SC.miniReply(1, 0.15, R.o());
+SC.finding('noisy neighbor', 'risk', A('Noisy') - 0.1, A('at') - 0.1, R.o()).forEach((el) => R.k(el));
+R.text('“share one embedding allowance”', SC.MR.hx, SC.MR.qy, A('share') - 0.2, { size: 46, color: mu, cps: 26 });
+// both paths pull on the allowance: tokens on both arrows, the needle climbs
+const wk = A('weekly') - 0.2, qn = A('questions') - 0.2, sh = A('share') - 0.1;
+WB.arrow(...BD.a.ia, wk + 0.2, 0.3, R.o({ w: 9, head: 22 }));
+WB.arrow(...BD.a.qa, qn + 0.2, 0.3, R.o({ w: 9, head: 22 }));
+const TK = [...Array(6)].map(() => SC.dot(R.g, 10));
+// reserve a share for questions: a slice of the gauge
+const rs = A('Reserve') - 0.1;
+const sl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+const pt = (a, r) => `${(G.cx + r * Math.cos(a)).toFixed(1)} ${(G.cy + r * Math.sin(a)).toFixed(1)}`;
+sl.setAttribute('d', `M${pt(0, 0)} L${pt(Math.PI, G.r - 6)} A${G.r - 6} ${G.r - 6} 0 0 1 ${pt(Math.PI * 4 / 3, G.r - 6)} Z`);
+sl.setAttribute('fill', 'var(--tint)'); sl.style.opacity = 0; R.g.insertBefore(sl, R.g.firstChild);
+WB.line(G.cx, G.cy, G.cx + G.r * Math.cos(Math.PI * 4 / 3), G.cy + G.r * Math.sin(Math.PI * 4 / 3), rs + 0.2, 0.3, R.o({ w: 5 }));
+R.text('questions', 1010, 705, A('questions.', 10) - 0.2, { align: 'center', size: 44, cls: 'accent' });
+// also good
+const gd = A('good.') - 0.3;
+DRAW.tick(1420, 110, gd, R.o({ w: 8 }));
+R.text('also good', 1480, 78, gd + 0.3, { size: 50 });
+MARK.T = T; const H_ = MARK.hl;
+H_(BD.imp.x, BD.imp.y, BD.imp.w, BD.imp.h, wk, { hold: 0.8, opacity: 0.3 });
+H_(BD.qs.x, BD.qs.y, BD.qs.w, BD.qs.h, qn, { hold: 0.8, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // the needle climbs while both pull, then settles a little once a share is reserved
+  const up = prog(t, sh, 1.2, 'inOutCubic'), back = prog(t, rs + 0.4, 1.0, 'inOutCubic');
+  brd.needle.setAttribute('transform', `rotate(${((125 * up - 45 * back) * (1 - prog(t, T - 0.8, 0.6, 'inOutCubic'))).toFixed(1)} ${G.cx} ${G.cy})`);
+  sl.style.opacity = 0.5 * prog(t, rs + 0.3, 0.5) * (1 - prog(t, T - 0.8, 0.6));
+  // tokens run along both arrows into the allowance
+  TK.forEach((d, k) => { const path = k % 2 ? BD.a.ia : BD.a.qa, t0 = (k % 2 ? wk : qn) + 0.5 + Math.floor(k / 2) * 0.5;
+    const p = ((t - t0) / 1.4) % 1, on = t > t0 && t < T - 1.0;
+    d.setAttribute('cx', path[0] + (path[2] - path[0]) * p); d.setAttribute('cy', path[1] + (path[3] - path[1]) * p);
+    d.style.opacity = on ? Math.min(1, p * 5, (1 - p) * 5) : 0; });
+}});
+</script></body></html>

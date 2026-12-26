@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: paste the outside services' documentation (API style, limits, error codes). Never let the
+// assistant fill those in from memory: products change, and it sounds just as sure when it is wrong.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = S.mu;
+const F = S.fader();
+const H = F.group();
+H.k(DRAW.title('the important one', A('Then') - 0.3, { size: 60 }));
+// the assistant, where it stood in the previous scene
+const R = F.group();
+S.robot(1560, 330, 0.9, 0.2, { parent: R.g });
+// an outside service and its documentation
+const L = F.group();
+const im = A('important') - 0.2;
+S.dashRect(90, 200, 300, 300, im, 0.9, L.o({ w: 4, color: mu, dash: 16, gap: 10 }));
+S.building(170, 240, 140, 150, im + 0.4, { parent: L.g });
+L.text('outside service', 240, 410, A('outside') - 0.1, { align: 'center', size: 36, color: mu });
+const dc = A('paste') - 0.2;
+DRAW.doc(450, 200, 240, 300, dc, { parent: L.g, lines: 0 });
+const DL = [[490, 290, 640], [490, 340, 650], [490, 390, 610], [490, 440, 640]];
+DL.forEach(([x, y, x2], k) => WB.line(x, y, x2, y, dc + 0.4 + k * 0.1, 0.2, L.o({ w: 4, color: mu })));
+L.text('docs', 570, 214, A('documentation') + 0.2, { align: 'center', size: 40 });
+WB.arrow(710, 350, 1400, 520, A('documentation') - 0.1, 0.6, L.o({ w: 7, head: 24 }));
+L.text('paste', 1000, 300, A('paste'), { align: 'center', size: 48 });
+// what is in it
+const cy = [590, 690, 790], tags = [['API style', A('API') - 0.2], ['limits', A('limits,') - 0.2], ['error codes', A('error') - 0.2]];
+tags.forEach(([s, t0], k) => S.chip(140, cy[k], s, t0, { parent: L.g, size: 42, w: 5 }));
+// highlight in the docs the line each tag comes from
+tags.forEach(([, t0], k) => L.tint(484, DL[k][1] - 18, 172, 36, t0 + 0.1, 0.35, 0.4));
+// not from memory
+const mm = A('memory.') - 0.6;
+S.bubble(1240, 120, 470, 150, 1480, 300, A('fill') - 0.2, L.o({ w: 5 }));
+L.text('from memory', 1475, 160, mm, { align: 'center', size: 48 });
+WB.line(1280, 140, 1680, 250, A('memory.') + 0.1, 0.25, L.o({ color: 'var(--accent)', w: 9 }));
+WB.line(1680, 140, 1280, 250, A('memory.') + 0.3, 0.25, L.o({ color: 'var(--accent)', w: 9 }));
+// products change: a line of the docs is struck out and rewritten
+const pc = A('Products') - 0.1;
+WB.line(486, 386, 618, 396, pc, 0.25, L.o({ w: 6 }));
+WB.line(490, 470, 600, 470, A('change,'), 0.3, L.o({ w: 5 }));
+WB.path('M 590 530 A 40 40 0 1 1 570 580', pc + 0.3, 0.5, L.o({ w: 5 }));
+WB.poly([[556, 566], [570, 582], [588, 570]], pc + 0.8, 0.15, L.o({ w: 5, amp: 0.4 }));
+// just as sure when it's wrong: two equally confident answers
+// a bubble with its tail on the right side, pointing at (tx, ty)
+const say = (x, y, w, h, tx, ty, t0) => WB.poly([[x, y], [x + w, y], [x + w, y + h * 0.3], [tx, ty], [x + w, y + h * 0.7], [x + w, y + h], [x, y + h]], t0, 0.6, L.o({ w: 5, closed: true, amp: 1.2 }));
+const sd = A('sound') - 0.2;
+say(820, 600, 380, 110, 1440, 600, sd);
+L.text('sure!', 900, 618, sd + 0.4, { size: 52 });
+DRAW.tick(1080, 652, A('just') - 0.1, L.o({ w: 8 }));
+const wr = A('sure') - 0.2;
+say(820, 750, 380, 110, 1440, 690, wr);
+L.text('sure!', 900, 768, wr + 0.4, { size: 52 });
+DRAW.cross(1100, 805, 22, A('wrong.') - 0.1, L.o({ color: 'var(--accent)', w: 8 }));
+WB.line(896, 690, 1016, 690, A('wrong.') + 0.6, 0.3, L.o({ w: 5, color: mu }));
+WB.line(896, 840, 1016, 840, A('wrong.') + 0.9, 0.3, L.o({ w: 5, color: mu }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(125, 545, 380, 90, A('style,'));   // the API style the docs give
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

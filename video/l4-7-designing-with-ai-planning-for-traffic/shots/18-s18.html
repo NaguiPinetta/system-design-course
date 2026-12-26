@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = S.mu, F = S.fader();
+// Scene s18: checklist row 7: does it name the model limits and the index as the parts that don't scale by adding
+// copies? Copies double on the left; the model (behind its limit) and the index on the right stay as they are.
+const { G } = S.ckFrame(F, 6, { labelAt: A('name') - 0.4, hiAt: 0.3, tickAt: A('copies?') + 0.7 });
+const SY = [170, 330, 490];
+SY.forEach((y, k) => S.srv(1200, y, 0.3 + k * 0.15, { sw: 130, sh: 84, w: 5, parent: G.g }));
+G.text('copies', 1200, 600, 0.8, { align: 'center', size: 42, color: mu });
+// the model, behind its limit
+const ml = A('model') - 0.3;
+DRAW.cloud(1680, 260, ml, { r: 1.9, w: 7, parent: G.g });
+G.text('model', 1680, 330, ml + 0.3, { align: 'center', size: 44 });
+WB.line(1500, 170, 1500, 340, A('limits') - 0.1, 0.3, G.o({ w: 11 }));
+G.text('limit', 1500, 110, A('limits'), { align: 'center', size: 42, color: mu });
+// the index
+const ix = A('index') - 0.3;
+DRAW.db(1680, 540, 170, 100, ix, { parent: G.g, w: 7 });
+G.text('index', 1680, 680, ix + 0.4, { align: 'center', size: 44 });
+// every copy depends on both
+const pa = A('parts') - 0.4;
+WB.arrow(1290, 255, 1484, 255, pa, 0.35, G.o({ w: 6, head: 20 }));
+WB.arrow(1290, 480, 1580, 570, pa + 0.25, 0.35, G.o({ w: 6, head: 20 }));
+// adding copies: more servers, same model and index
+const ad = A('adding') - 0.3;
+SY.forEach((y, k) => S.srv(1010, y, ad + k * 0.15, { sw: 130, sh: 84, w: 5, parent: G.g }));
+G.text('+ copies', 1010, 600, ad + 0.4, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1520, 160, 320, 560, A('scale') - 0.1, { hold: 1.2, opacity: 0.22, parent: MK });
+G.text('!', 1800, 410, A('scale'), { size: 80, cls: 'accent', dur: 0.15 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

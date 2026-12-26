@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s03: the folders. One folder per document: a cover sheet on top, the pieces clipped behind it. Different
+// folders hold different kinds of sheets. To see a document with its pieces, you pull one folder.
+DRAW.title('the folders', 0.3, { size: 64, cps: 9 });
+const FX = [110, 710, 1310], FY = 380, FW = 480, FH = 300;
+const on = A('One', 0), cv = A('cover'), pc = A('pieces', 0);
+SC.folder(FX[0], FY, FW, FH, ['text', 'text', 'cover'], { folder: on - 0.1, sheets: [pc - 0.2, pc + 0.1, cv - 0.1], front: on + 0.5, clip: A('clipped') - 0.1 });
+const ids = [WB.text('a', FX[0] + FW / 2, FY + FH * 0.62, A('document.', 0) - 0.2, { align: 'center', size: 56 })];
+WB.text('cover sheet', 420, 190, cv + 0.2, { align: 'center', size: 42, color: mu });
+WB.arrow(420, 250, 330, FY + 20, cv + 0.6, 0.3, { w: 4, head: 14, color: mu });
+WB.text('pieces', 180, 220, pc + 0.2, { align: 'center', size: 42, color: mu });
+WB.arrow(200, 280, 240, FY - 40, pc + 0.5, 0.3, { w: 4, head: 14, color: mu });
+// different folders hold different kinds of sheets
+const df = A('different', 0), dk = A('different', 22);
+const F2 = SC.folder(FX[1], FY, FW, FH, ['cover', 'grid', 'pic'], { folder: df - 0.2, sheets: [df + 0.3, dk - 0.1, dk + 0.3], front: df + 0.4 }, null, { own: true });
+SC.folder(FX[2], FY, FW, FH, ['cover', 'text', 'check'], { folder: df + 0.3, sheets: [df + 0.8, dk + 0.6, dk + 0.9], front: df + 0.9 });
+const id2 = WB.text('b', FX[1] + FW / 2, FY + FH * 0.62, df + 0.7, { align: 'center', size: 56 });
+WB.text('c', FX[2] + FW / 2, FY + FH * 0.62, df + 1.1, { align: 'center', size: 56 });
+MARK.hl(FX[1] + 60, FY - 90, 380, 160, A('kinds') - 0.1, { hold: 0.8, opacity: 0.3 });
+MARK.hl(FX[2] + 60, FY - 90, 380, 160, A('sheets.') - 0.1, { hold: 0.8, opacity: 0.3 });
+// to see a document with its pieces: pull one folder
+const ts = A('see'), pu = A('pull');
+WB.text('?', 650, 230, ts - 0.1, { align: 'center', size: 90, dur: 0.15 });
+const gl = SC.glow(FX[1] - 14, FY - 80, FW + 28, FH + 90, F2.g);
+WB.arrow(FX[1] + FW + 40, FY + 200, FX[1] + FW + 40, FY + 40, pu + 0.1, 0.35, { w: 6, head: 20 });
+DRAW.tick(FX[1] + FW / 2 - 20, 650, A('folder.', 37) + 0.5, { w: 8 });
+MARK.hl(FX[1] + 40, FY - 90, 400, 220, A('document', 31) - 0.2, { hold: 1.0, opacity: 0.25 });
+const MK = WB.group();
+MARK.hl(700, 40, 520, 110, A('folders.', 0) - 0.3, { hold: 1.0, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  const dy = -90 * prog(t, pu - 0.1, 0.8, 'inOutCubic');
+  F2.g.setAttribute('transform', `translate(0 ${dy})`); id2.style.transform = `translate(-50%, ${dy}px)`;
+  gl.style.opacity = 0.3 * prog(t, pu, 0.5);
+} });
+
+</script></body></html>

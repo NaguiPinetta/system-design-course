@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/scene10.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: title card for pattern two. The same queue as s06, now with three identical workers each taking the
+// next message.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(112);
+const T = NARR.words('s12').duration, mu = SC.mu, ac = 'var(--accent)';
+WB.text('the second pattern', 960, 150, 0.2, { align: 'center', size: 48, color: mu, cps: 26 });
+const cc = A('competing');
+WB.text('competing consumers', 960, 240, cc - 0.3, { align: 'center', size: 88, cps: 18 });
+WB.line(600, 360, 1320, 356, A('consumers.') + 0.3, 0.6, { w: 8, color: ac });
+SC.queueBox(0.4, { x: 380, y: 560, w: 640, h: 150, d: 0.8, label: 'queue', size: 42 });
+const WX = 1340, WY = [440, 580, 720];
+WY.forEach((y, k) => { S10.worker(WX, y - 45, 190, 90, 0.8 + k * 0.2, { w: 6 }); WB.arrow(1030, 635, WX - 10, y, 1.0 + k * 0.15, 0.3, { w: 4, head: 14, color: mu }); });
+const TG = WB.group(), N = 10, sx = (i) => 960 - i * 76;
+const msgs = [...Array(N)].map((_, i) => ({ arr: 0.6 + i * 0.1, leave: 1.6 + i * 0.45 }));
+const sim = SC.qsim(msgs, { slotX: sx, entry: 300, cy: 635, dIn: 0.6 });
+const tk = msgs.map(() => SC.ticket(TG, { w: 54, h: 70 }));
+MARK.T = T; const MK = WB.group();
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  tk.forEach((g, i) => { const p = sim(i, t);
+    if (!p.out) { SC.place(g, p.x, p.y, p.op); return; }
+    const y = WY[i % 3], q = prog(t, msgs[i].leave, 0.5, 'inOutCubic');
+    SC.place(g, 960 + (WX + 95 - 960) * q, 635 + (y - 635) * q, 1 - prog(t, msgs[i].leave + 0.9, 0.3)); });
+} });
+</script></body></html>

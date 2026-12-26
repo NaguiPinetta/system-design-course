@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/scene10.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: the solution. Three identical workers read one queue; each takes the next free message, and each
+// message goes to only one worker (a padlock). Add a fourth for speed; remove two to save money.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(114);
+const T = NARR.words('s14').duration, mu = SC.mu, ac = 'var(--accent)';
+const ST = S10.strip(0.1, 1);
+SC.queueBox(0.3, { x: 260, y: 400, w: 600, h: 160, label: 'queue', size: 44 });
+const WX = 1120, WW = 200, WH = 100, WY = [240, 400, 560, 720];
+const sv = A('several'), ad = A('Add'), rm = A('Remove');
+const F = SC.fader(), WG = [0, 1, 2, 3].map((k) => F.group(k >= 2 ? rm + 0.2 : Infinity, 0.18));
+[0, 1, 2].forEach((k) => S10.worker(WX, WY[k], WW, WH, sv - 0.2 + k * 0.25, WG[k].o({ w: 7 })));
+S10.worker(WX, WY[3], WW, WH, ad - 0.2, WG[3].o({ w: 7 }));
+WB.text('identical workers', WX + WW / 2, 140, A('identical') - 0.1, { align: 'center', size: 44 });
+const rd = A('read');
+[0, 1, 2].forEach((k) => WB.arrow(870, 480, WX - 10, WY[k] + 50, rd - 0.2 + k * 0.12, 0.3, WG[k].o({ w: 5, head: 16 })));
+WB.arrow(870, 480, WX - 10, WY[3] + 50, ad, 0.3, WG[3].o({ w: 5, head: 16 }));
+WB.text('the same queue', 560, 300, A('same') - 0.1, { align: 'center', size: 44, color: mu });
+// each message to only one worker
+const on = A('only');
+S10.lock(560, 690, 1.1, on - 0.3, { color: ac });
+WB.text('one at a time', 560, 760, on + 0.1, { align: 'center', size: 44, cls: 'accent' });
+// more speed: add; save money: remove
+WG[3].text('add', WX + WW + 30, WY[3] + 26, ad + 0.2, { size: 44 });
+WB.text('faster', WX + WW + 40, WY[1] + 26, A('speed?') - 0.1, { size: 44, color: mu });
+WB.line(WX + WW + 40, WY[1] + 86, WX + WW + 160, WY[1] + 86, A('speed?') + 0.3, 0.3, { w: 5, color: mu });
+const cn = A('money?');
+SC.coin(1640, 660, 40, cn - 0.3, { w: 6 });
+WB.text('remove', 1640, 720, rm, { align: 'center', size: 44 });
+// tokens: a full queue; each worker takes the next free message when it is done
+const s0 = A('takes') - 0.2, LV = [], WK = [];
+let tt = s0, i = 0;
+while (tt < T + 10) { let per, ws;
+  if (tt < ad + 0.4) { per = 0.6; ws = [0, 1, 2]; } else if (tt < rm + 0.3) { per = 0.42; ws = [0, 1, 2, 3]; } else { per = 0.9; ws = [0, 1]; }
+  LV.push(tt); WK.push(ws[i % ws.length]); i++; tt += per; }
+const PRE = 7, N = LV.length;
+const msgs = LV.map((l, k) => ({ arr: k < PRE ? -2 + k * 0.01 : LV[k - PRE], leave: l }));
+const sim = SC.qsim(msgs, { slotX: (k) => 820 - k * 72, entry: 160, cy: 480, dIn: 0.5 });
+const TG = WB.group(), tks = msgs.map(() => SC.ticket(TG, { w: 46, h: 58 }));
+const fill = [...Array(PRE)].map((_, k) => 0.5 + k * 0.08);
+MARK.T = T; const MK = WB.group();
+MARK.hl(300, 600, 520, 330, on - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1080, 650, 760, 230, ad + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(220, 280, 700, 300, A('same') + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  tks.forEach((g, k) => { const p = sim(k, t);
+    if (!p.out) { SC.place(g, p.x, p.y, k < PRE ? prog(t, fill[k], 0.3) : p.op); return; }
+    const y = WY[WK[k]] + 50, q = prog(t, LV[k], 0.35, 'inOutCubic');
+    const done = LV[k] + (LV[k] < ad + 0.4 ? 1.5 : LV[k] < rm + 0.3 ? 1.4 : 1.6);
+    SC.place(g, 820 + (WX + 70 - 820) * q, 480 + (y - 480) * q, 1 - prog(t, done, 0.2)); });
+} });
+</script></body></html>

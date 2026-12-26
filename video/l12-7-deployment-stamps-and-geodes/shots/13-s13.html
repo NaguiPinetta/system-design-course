@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: where geodes fit (mostly reading) and where they fit badly (data that must stay in one region; changes seen everywhere at once).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration; MARK.T = T;
+const mu = 'var(--muted)', ac = 'var(--accent)';
+// row 1: mostly reading
+S.geode(140, 210, 50, A('Geodes') - 0.4, { w: 6 });
+SC.tick(230, 220, A('fit') - 0.1, { s: 1.4, w: 9, color: ac });
+WB.text('mostly reading', 320, 170, A('mostly') - 0.2, { size: 56 });
+DRAW.db(1000, 160, 150, 80, A('mostly') - 0.1, { w: 6 });
+[[1300, 140], [1330, 200], [1330, 260], [1300, 320]].forEach(([x, y], k) => WB.arrow(1090, 210, x, y, A('reading') - 0.2 + k * 0.12, 0.25, { w: 4, head: 14 }));
+SC.eye(1440, 230, 120, A('reading') + 0.3, { w: 6 });
+// row 2: data that must stay in one region
+SC.cross(170, 470, 34, A('badly') - 0.1, { w: 8 });
+WB.text('data must stay', 250, 410, A('data') - 0.2, { size: 52 });
+WB.text('in one region', 250, 470, A('one region') - 0.2, { size: 52, color: mu });
+const R2 = [880, 1180, 1480];
+R2.forEach((x, k) => SC.dashRect(x, 390, 260, 200, A('stay') - 0.2 + k * 0.15, 0.5, { w: 4, color: mu }));
+DRAW.doc(950, 420, 90, 120, A('data') - 0.1, { w: 5, lines: 2 });
+SC.padlock(1070, 520, 0.6, A('stay') + 0.1, { w: 5 });
+[1, 2].forEach((k) => { SC.arc(1060, 420, R2[k] + 110, 414, k === 1 ? -50 : -110, A('copied') - 0.1 + k * 0.2, 0.4, { w: 5, hl: 16 });
+  DRAW.doc(R2[k] + 80, 420, 90, 120, A('everywhere') + k * 0.2, { w: 5, lines: 2, color: mu }); });
+SC.cross(R2[2] + 125, 480, 70, A('everywhere') + 0.7, { w: 8, color: ac });
+// row 3: a change that must be seen everywhere at once
+SC.cross(170, 750, 34, A('Or') - 0.1, { w: 8 });
+WB.text('seen everywhere', 250, 690, A('change') - 0.1, { size: 52 });
+WB.text('at once', 250, 750, A('at once') - 0.2, { size: 52, color: mu });
+const R3 = [960, 1260, 1560];
+R3.forEach((x, k) => DRAW.doc(x, 660, 100, 130, A('change') - 0.3 + k * 0.15, { w: 5, lines: 2 }));
+const tints = R3.map((x) => SC.glow(x + 6, 666, 72, 118, null, 4));
+[0, 1].forEach((k) => WB.arrow(R3[k] + 116, 725, R3[k + 1] - 16, 725, A('seen') - 0.1 + k * 0.2, 0.3, { w: 5, head: 16 }));
+const hand = SC.clock(1460, 840, 32, A('Copying') - 0.4, { w: 5 });
+WB.text('takes time', 1600, 812, A('takes') - 0.1, { size: 44, color: mu });
+const MK = WB.group();
+const TT = (t0, x, y, w, h, hold = 0.6) => MARK.hl(x, y, w, h, t0, { hold, opacity: Math.min(0.45, 66000 / (w * h)), parent: MK });
+TT(A('Geodes') + 0.3, 80, 150, 620, 130);
+TT(A('Copying') + 0.1, 1380, 780, 480, 100);
+TT(A('reading') + 0.3, 900, 140, 640, 200);
+TT(A('They') + 0.1, 120, 390, 700, 140);
+TT(A('Or') + 0.1, 120, 670, 600, 150);
+TT(A('seen') + 0.4, 950, 650, 720, 160);
+TT(A('time') + 0.9, 950, 650, 720, 160);
+MARK.hl(870, 380, 880, 220, A('stay') + 0.6, { hold: 0.4, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); S.render(t);
+  const c0 = A('change');
+  tints[0].style.opacity = 0.45 * prog(t, c0 + 0.1, 0.3);
+  tints[1].style.opacity = 0.45 * prog(t, A('time') - 0.4, 0.4);
+  tints[2].style.opacity = 0.45 * prog(t, A('time') + 0.6, 0.4);
+  SC.spin(hand, 1460, 840, 260 * Math.max(0, t - A('Copying')));
+  MARK.marks(t);
+}});
+</script></body></html>

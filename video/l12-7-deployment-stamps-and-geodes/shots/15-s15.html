@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: if the pipeline grows to several business units and one must keep documents in the EU: an EU stamp, a US stamp, a small test stamp first.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration; MARK.T = T;
+const mu = 'var(--muted)', ac = 'var(--accent)';
+// several business units
+[700, 960, 1220].forEach((x, k) => S.office(x, 250, 0.8, A('grows') - 0.2 + k * 0.4, { w: 6 }));
+WB.text('business units', 1330, 150, A('business') - 0.1, { size: 44, color: mu });
+// one must keep its documents in the EU
+DRAW.doc(520, 130, 80, 104, A('keep') - 0.2, { w: 5, lines: 2 });
+SC.padlock(612, 222, 0.55, A('documents') - 0.1, { w: 5 });
+WB.text('EU', 470, 140, A('EU.') - 0.2, { align: 'center', size: 48 });
+// a stamp holding a full copy of the pipeline
+function stampBox(x, y, w, h, label, t0, tFill) {
+  WB.rect(x, y, w, h, t0, 0.6, { w: 7 });
+  WB.text(label, x + 24, y + 14, t0 + 0.4, { size: label === 'test' ? 44 : 56 });
+  const s = w / 520;
+  [0, 1, 2, 3].forEach((k) => { WB.rect(x + (40 + k * 80) * s, y + 120 * s, 56 * s, 46 * s, tFill + k * 0.08, 0.2, { w: 4 }); });
+  [0, 1, 2].forEach((k) => { WB.rect(x + (150 + k * 80) * s, y + 260 * s, 56 * s, 46 * s, tFill + 0.35 + k * 0.08, 0.2, { w: 4 }); });
+  DRAW.db(x + 430 * s, y + 110 * s, 90 * s, 50 * s, tFill + 0.35, { w: 5 });
+  return [x + 430 * s, y + 140 * s];
+}
+const EU = [620, 340, 520, 360], US = [1280, 340, 520, 360];
+stampBox(...EU, 'EU', A('two') - 0.1, A('full') - 0.1);
+const usIdx = stampBox(...US, 'US', A('stamps') - 0.1, A('full') + 0.2);
+WB.text('index', usIdx[0], usIdx[1] + 48, A('full') + 0.6, { align: 'center', size: 36, color: mu });
+WB.arrow(700, 262, 820, 334, A('EU', 30) - 0.1, 0.3, { w: 5, head: 16 });
+// plus a small test stamp where every release goes first
+stampBox(130, 430, 340, 230, 'test', A('test') - 0.3, A('test') + 0.2);
+const R1 = SC.ticket(WB.group(), { label: 'new', size: 36, w: 96, h: 76 }), R2 = SC.ticket(WB.group(), { label: 'new', size: 36, w: 96, h: 76 });
+SC.tick(380, 400, A('first') - 0.1, { s: 1.1, w: 8 });
+SC.arc(470, 470, 610, 420, -60, A('first') + 0.4, 0.4, { w: 5, color: mu });
+// a bad release breaks indexing in the US
+S.bolt(1700, 300, 0.8, A('bad') - 0.1, { w: 7 });
+SC.cross(usIdx[0], usIdx[1], 60, A('indexing') - 0.1, { w: 9, color: ac });
+// nobody in the EU notices
+[790, 880, 970].forEach((x, k) => DRAW.person(x, 860, A('Nobody') - 0.4 + k * 0.1, { s: 0.55, w: 5 }));
+SC.tick(1030, 790, A('notices') - 0.1, { s: 1.2, w: 8 });
+const MK = WB.group();
+const TT = (t0, x, y, w, h, hold = 0.6) => MARK.hl(x, y, w, h, t0, { hold, opacity: Math.min(0.45, 66000 / (w * h)), parent: MK });
+TT(A('pipeline') + 0.1, 600, 120, 700, 140);
+TT(A('goes') + 0.2, 130, 380, 500, 300);
+TT(A('business') + 0.3, 600, 120, 700, 140);
+TT(A('keep') + 0.2, 440, 110, 260, 140);
+TT(A('sense') + 0.1, 620, 340, 1180, 360);
+TT(A('EU one') + 0.1, 620, 340, 520, 360);
+TT(A('US') + 0.2, 1280, 340, 520, 360);
+TT(A('full') + 0.5, 620, 340, 1180, 360);
+TT(A('test') + 0.4, 130, 430, 340, 230);
+TT(A('bad') + 0.4, 1280, 340, 520, 360);
+TT(A('Nobody') + 0.3, 760, 750, 320, 120);
+MARK.hl(620, 340, 520, 360, A('notices') + 0.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); S.render(t);
+  const a = A('every') - 0.3, b = A('bad') - 0.3;
+  SC.track(R1, [[a, 300, 330, 0], [a + 0.3, 300, 330, 1], [a + 0.6, 300, 330, 1], [a + 1.2, 300, 560, 1], [a + 1.6, 300, 560, 0]], t);
+  SC.track(R2, [[b, 1600, 260, 0], [b + 0.3, 1600, 260, 1], [b + 1.0, 1600, 480, 1], [b + 1.4, 1600, 480, 0]], t);
+  MARK.marks(t);
+}});
+</script></body></html>

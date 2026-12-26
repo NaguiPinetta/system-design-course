@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s04: the two ways to scale. Left: one server that grows (bigger). Right: one server that gets copies (more).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu, F = SC.fader();
+const tw = A('two');
+WB.text('two ways to scale', 960, 60, 0.1, { align: 'center', size: 72, cps: 16 });
+WB.line(700, 160, 1220, 160, A('scale') - 0.1, 0.5, { w: 6, color: mu });
+SC.dashLine(960, 230, 960, 860, tw - 0.3, 0.6, { w: 4, color: mu });
+// left: one machine, bigger
+SC.grow(440, 760, [[200, 140, 0.4], [280, 210, A('scale') - 0.2], [360, 290, A('system.') - 0.2], [420, 370, A('system.') + 0.9]], F);
+WB.arrow(760, 760, 760, 370, A('ways') - 0.1, 0.6, { w: 7, head: 26 });
+WB.text('bigger', 440, 780, tw + 0.2, { align: 'center', size: 52, color: mu });
+// right: the same machine, more copies
+const xs = [1060, 1300, 1540];
+xs.forEach((x, k) => DRAW.server(x, 620, 200, 140, k === 0 ? 0.6 : [A('ways') + 0.4, A('system.') - 0.1][k - 1] + (k === 2 ? 0.2 : 0), { w: 7 }));
+WB.arrow(1060, 560, 1740, 560, A('scale') + 0.2, 0.7, { w: 7, head: 26 });
+WB.text('more', 1400, 780, tw + 0.5, { align: 'center', size: 52, color: mu });
+const g = SC.glow(1064, 624, 192, 132, WB.group()), g2 = SC.glow(1304, 624, 192, 132, WB.group()), g3 = SC.glow(1544, 624, 192, 132, WB.group());
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  const e = A('system.') + 1.2;
+  [g, g2, g3].forEach((x, k) => (x.style.opacity = 0.3 * prog(t, e + k * 0.2, 0.4)));
+}});
+</script></body></html>

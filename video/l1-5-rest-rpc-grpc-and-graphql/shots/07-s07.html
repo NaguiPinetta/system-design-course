@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s07: GraphQL fixes over-fetching (a huge record for two fields) and under-fetching (five requests for things
+// that belong together). The price is on the server: any shape of question, guard expensive ones, harder caching.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = S.mu, F = S.fader();
+const pr = A('price');
+const PA = F.group(pr - 0.5);
+WB.line(960, 110, 960, 860, A('annoyances.') - 0.3, 0.8, PA.o({ w: 4, color: mu }));
+// ---- over-fetching: a huge record arrives; only two fields were needed
+const ov = A('over-fetching:');
+PA.text('over-fetching', 480, 60, ov - 0.1, { align: 'center', size: 56 });
+WB.seed(72); DRAW.laptop(110, 560, 210, 140, ov + 0.2, PA.o({ w: 6 }));
+const hg = A('huge');
+WB.seed(73); WB.rect(470, 170, 330, 600, hg - 0.3, 0.7, PA.o({ w: 6 }));
+const RL = [...Array(10)].map((_, k) => 214 + k * 55);
+RL.forEach((y, k) => WB.line(510, y, 760 - (k % 3) * 40, y, hg + 0.1 + k * 0.06, 0.15, PA.o({ w: 4, color: mu })));
+WB.arrow(460, 630, 340, 630, A('record') + 0.2, 0.35, PA.o({ w: 6, head: 18 }));
+PA.text('huge record', 635, 786, hg + 0.4, { align: 'center', size: 38, color: mu, dur: 0.4 });
+const tw = A('two fields.');
+WB.fill(490, RL[2] - 22, 290, 44, tw - 0.1, 0.4, 'var(--tint)', { opacity: 0.45, parent: PA.g });
+WB.fill(490, RL[6] - 22, 290, 44, tw + 0.2, 0.4, 'var(--tint)', { opacity: 0.45, parent: PA.g });
+PA.text('needed', 215, 400, A('needed') - 0.1, { align: 'center', size: 44 });
+WB.arrow(290, 440, 482, RL[2] - 4, A('needed') + 0.3, 0.3, PA.o({ w: 4, head: 14, color: mu }));
+WB.arrow(290, 456, 482, RL[6] - 8, A('needed') + 0.45, 0.3, PA.o({ w: 4, head: 14, color: mu }));
+// ---- under-fetching: five requests for things that belong together
+const un = A('under-fetching:');
+PA.text('under-fetching', 1440, 60, un - 0.1, { align: 'center', size: 56 });
+WB.seed(74); DRAW.laptop(1030, 380, 210, 140, un + 0.2, PA.o({ w: 6 }));
+WB.seed(75); DRAW.server(1660, 340, 170, 220, un + 0.4, PA.o({ w: 6 }));
+const fv = A('five');
+const RY = [300, 365, 430, 495, 560];
+RY.forEach((y, k) => WB.arrow(1260, y + 40, 1640, y + 40, fv - 0.3 + k * 0.3, 0.25, PA.o({ w: 5, head: 16 })));
+const walks = RY.map((y, k) => S.walker([[1260, y + 40], [1640, y + 40]], fv - 0.1 + k * 0.3, 0.5, { r: 10, parent: PA.g }));
+PA.text('five requests', 1450, 230, A('requests') - 0.1, { align: 'center', size: 44 });
+const ga = A('gather');
+[0, 1, 2, 3, 4].forEach((k) => WB.rect(1120 + k * 110, 720, 70, 70, ga - 0.2 + k * 0.12, 0.2, PA.o({ w: 5 })));
+WB.rect(1090, 700, 580, 110, A('together.') - 0.3, 0.5, PA.o({ w: 6, color: mu }));
+PA.text('belong together', 1380, 820, A('belong') - 0.1, { align: 'center', size: 40, color: mu });
+// ---- phase B: the price is paid on the server
+const PB = F.group();
+PB.text('the price', 330, 80, pr - 0.1, { align: 'center', size: 60 });
+const sv = A('server.');
+WB.seed(80); DRAW.server(800, 150, 320, 210, sv - 0.4, PB.o({ w: 7 }));
+PB.text('server', 1240, 220, sv - 0.1, { size: 52, cls: 'accent' });
+// any shape of question
+const an = A('shape');
+[[180, 520, 150, 80], [370, 480, 100, 150], [220, 650, 230, 60]].forEach(([x, y, w, h], k) => {
+  WB.rect(x, y, w, h, an - 0.4 + k * 0.25, 0.3, PB.o({ w: 5 }));
+  WB.line(x + 18, y + h / 2, x + w - 18, y + h / 2, an - 0.1 + k * 0.25, 0.15, PB.o({ w: 4, color: mu })); });
+WB.arrow(420, 460, 790, 340, an + 0.4, 0.4, PB.o({ w: 5, head: 18 }));
+PB.text('any shape', 330, 770, A('question') - 0.1, { align: 'center', size: 46 });
+// guard against very expensive ones
+const gu = A('guard');
+WB.rect(780, 470, 200, 300, A('expensive') - 0.5, 0.5, PB.o({ w: 6 }));
+[0, 1, 2, 3, 4, 5].forEach((k) => WB.line(805, 500 + k * 44, 950, 500 + k * 44, A('expensive') - 0.2 + k * 0.05, 0.12, PB.o({ w: 4, color: mu })));
+WB.line(1040, 450, 1040, 780, gu - 0.1, 0.3, PB.o({ w: 9 }));
+WB.arrow(990, 600, 1030, 600, A('expensive') + 0.2, 0.2, PB.o({ w: 5, head: 14 }));
+DRAW.cross(1100, 600, 28, A('ones,') - 0.1, PB.o({ w: 9, color: 'var(--accent)' }));
+PB.text('guard', 960, 790, gu + 0.1, { align: 'center', size: 46 });
+// caching gets harder: every query is different
+const ch = A('caching');
+WB.seed(82); DRAW.db(1600, 470, 170, 120, ch - 0.4, PB.o({ w: 6 }));
+PB.text('cache', 1600, 640, ch, { align: 'center', size: 42, color: mu });
+WB.rect(1290, 470, 110, 70, A('harder,') - 0.2, 0.25, PB.o({ w: 5 })); WB.rect(1300, 570, 80, 110, A('harder,'), 0.25, PB.o({ w: 5 }));
+PB.text('≠', 1430, 520, A('different.') - 0.3, { size: 72, dur: 0.2 });
+PB.text('?', 1580, 470, A('different.'), { size: 80, dur: 0.2 });
+PB.text('caching: harder', 1560, 770, A('harder,') + 0.3, { align: 'center', size: 46 });
+// all three press on the server
+WB.arrow(1500, 460, 1130, 340, ch + 0.6, 0.4, PB.o({ w: 5, head: 18 }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(120, 60, 720, 110, A('two'));   // the first of two annoyances
+H_(1290, 470, 110, 210, A('every query'));   // every query is different
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t); walks.forEach((w) => w(t));
+}});
+</script></body></html>

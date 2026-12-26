@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = S.mu, F = S.fader();
+// Scene s09: the best line: the plan needs thirty answers in progress (the s06 grid), the provider allows twenty
+// (a ceiling across it). No number of copies fixes it; a good plan leads with it.
+const rec = S.replyFrame(F, 3, A('best') - 0.2, { 0: 'tick', 1: 'flag', 2: 'flag' });
+S.rtint(rec, 3, A('line') - 0.1, 0.18);
+S.tick(744, S.rowY(3) + 60, A('reply.') - 0.2, rec.R[3].G.o({ w: 8, s: 1 }));
+const G = F.group();
+// the plan needs thirty answers in progress: the grid again
+const X0 = 1100, GAP = 80, YB = 640;
+const nd = A('needs') - 0.3;
+const pts = S.gridPts(X0, YB, GAP, (c) => nd + c * 0.3, 0.04);
+const D = S.dots(pts, 17, G.g);
+G.text('30', 1560, 530, A('thirty') - 0.1, { size: 90, dur: 0.2 });
+G.text('needed', 1560, 640, A('answers') - 0.1, { size: 44, color: mu });
+// the provider allows twenty: a ceiling between the fourth and fifth rows
+const al = A('allows') - 0.3;
+DRAW.cloud(1740, 130, al - 0.4, { r: 1.2, w: 6, parent: G.g });
+G.text('provider', 1740, 180, A('provider') - 0.1, { align: 'center', size: 40, color: mu });
+const CY = YB - 3.5 * GAP;
+WB.line(1050, CY, 1500, CY, al, 0.5, G.o({ w: 11, color: 'var(--accent)' }));
+G.text('20', 1560, CY - 70, A('twenty.') - 0.1, { size: 90, dur: 0.2 });
+G.text('allowed', 1560, CY + 34, A('twenty.') + 0.3, { size: 44, color: mu });
+const above = pts.map((p, i) => (i % 6) >= 4);
+// that's the real ceiling
+G.text('the real ceiling', 1270, 140, A('real') - 0.2, { align: 'center', size: 54, cls: 'accent' });
+WB.fill(1050, CY - 8, 450, 16, A('ceiling.'), 0.5, 'var(--tint)', { opacity: 0.5, parent: G.g });
+// no number of copies fixes it
+const cp = A('copies') - 0.3;
+[1110, 1250, 1390].forEach((x, k) => S.srv(x, 730, cp + k * 0.2, { sw: 110, sh: 76, w: 5, parent: G.g }));
+G.text('+', 1500, 726, cp + 0.7, { size: 64, dur: 0.15 });
+DRAW.cross(1270, 768, 80, A('fixes') - 0.1, G.o({ w: 9 }));
+// a good plan should lead with that: the line moves to the top
+const ld = A('lead') - 0.3;
+WB.path(`M690 ${S.rowY(3) + 20} Q760 ${S.rowY(1)} 690 ${S.rowY(0) - 20}`, ld, 0.6, G.o({ w: 6 }));
+WB.poly([[672, S.rowY(0) - 4], [690, S.rowY(0) - 20], [710, S.rowY(0) - 6]], ld + 0.6, 0.15, G.o({ w: 6, amp: 0.3 }));
+G.text('first', 600, S.rowY(0) - 40, A('that.') - 0.2, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(100, S.rowY(3) - 10, 700, 116, A('that.') + 0.5, { hold: 1.0, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); D.render(t); MARK.marks(t); F.apply(t);
+  const dim = 1 - 0.75 * prog(t, A('twenty.') + 0.1, 0.5);
+  D.els.forEach((c, i) => { if (above[i]) c.style.opacity = MG.prog(t, pts[i][2], 0.15) * dim; });
+}});
+</script></body></html>

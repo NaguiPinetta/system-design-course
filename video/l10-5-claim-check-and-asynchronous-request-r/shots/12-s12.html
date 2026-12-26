@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s12: the solution is the dry cleaner's receipt. The caller sends the request; the service checks it, queues
+// a job and replies at once: 202 accepted plus a status address (the receipt). The caller asks that address now
+// and then: queued, running, failed, or done with the result's address; the reply can say how long to wait.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(112);
+const T = NARR.words('s12').duration, mu = SC.mu, ac = 'var(--accent)';
+WB.text('the solution', 960, 70, 0.3, { align: 'center', size: 64, cps: 26 });
+WB.line(780, 156, 1140, 156, A('solution') + 0.2, 0.5, { w: 5, color: mu });
+// the dry cleaner's receipt, small, top left
+const rc = A('receipt');
+SC.receipt(120, 70, 80, 105, rc - 0.6, { w: 4, color: ac, d: 0.6 });
+SC.coat(290, 70, 0.42, rc - 0.3, { w: 4, suit: true, d: 0.5 });
+// caller -> service: request
+const cl = A('caller');
+DRAW.laptop(150, 390, 220, 140, cl - 0.4, { w: 6 });
+WB.text('caller', 260, 585, cl, { align: 'center', size: 44 });
+const sd = A('sends');
+DRAW.box(800, 400, 280, 120, 'service', sd - 0.2, { w: 6, size: 46 });
+WB.arrow(390, 430, 790, 430, sd, 0.5, { w: 6, head: 20 });
+WB.text('request', 590, 360, A('request') - 0.1, { align: 'center', size: 42, color: mu });
+SC.tick(1030, 380, A('checks') - 0.1, { w: 7 });
+// queues a job; the worker
+const qj = A('queues');
+SC.queue(1180, 420, 300, 80, 4, qj - 0.3, { w: 6, label: 'job queue', size: 40 });
+WB.arrow(1085, 460, 1172, 460, qj, 0.25, { w: 5, head: 16 });
+SC.gear(1680, 460, 50, qj + 0.4, { w: 6 });
+WB.text('worker', 1680, 540, qj + 0.6, { align: 'center', size: 40, color: mu });
+WB.arrow(1488, 460, 1612, 460, qj + 0.6, 0.25, { w: 5, head: 16 });
+// replies straight away: 202 accepted + status address (the receipt)
+const rp = A('replies');
+WB.arrow(790, 500, 390, 500, rp - 0.1, 0.5, { w: 6, head: 20 });
+WB.text('202 accepted', 590, 512, A('two') - 0.1, { align: 'center', size: 44 });
+const sa = A('status address');
+SC.receipt(420, 600, 110, 140, sa - 0.5, { w: 6, color: ac, d: 0.7 });
+WB.text('status address', 600, 640, sa + 0.1, { size: 44 });
+// remember 202 from lesson 1.3
+const rm = A('Remember');
+WB.rect(1380, 660, 400, 110, rm - 0.2, 0.5, { w: 4, color: mu });
+WB.text('202: lesson 1.3', 1580, 686, A('lesson') - 0.3, { align: 'center', size: 44, color: mu });
+// the caller asks the status address now and then
+const ak = A('asks');
+WB.rect(640, 200, 600, 130, A('caller', 41) - 0.3, 0.5, { w: 6 });
+WB.text('status:', 690, 236, A('address', 44) - 0.4, { size: 44, color: mu });
+SC.dashArrow(320, 380, 630, 290, ak - 0.2, 0.5, { w: 5 });
+const ST = [['queued', A('Queued') - 0.2, A('Running') - 0.25], ['running', A('Running') - 0.2, A('Failed') - 0.25], ['failed', A('Failed') - 0.2, A('Or') - 0.1], ['done', A('done') - 0.2, 1e9]];
+const stEls = ST.map(([s, t0]) => WB.text(s, 900, 230, t0, { size: 56, dur: 0.35 }));
+// done: here is where the result is
+const rs = A('result');
+WB.arrow(1245, 265, 1330, 265, A('where') - 0.2, 0.4, { w: 5, head: 18 });
+DRAW.doc(1345, 190, 80, 104, rs - 0.3, { w: 5, lines: 2 });
+WB.text('result', 1460, 220, rs, { size: 42 });
+// how long to wait before asking again
+const wt = A('wait');
+DRAW.clock(380, 250, 46, A('how') - 0.3, { w: 5 });
+WB.text('wait', 470, 222, wt - 0.1, { size: 42 });
+const TOK = WB.group(), job = SC.token('env', TOK, 1), ping = SC.token('env', TOK, 0.8);
+MARK.T = T; const MK = WB.group();
+MARK.hl(400, 580, 480, 180, A('address', 31) + 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(310, 185, 940, 160, A('again') - 0.3, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(320, 180, 940, 220, A('now') - 0.05, { hold: 0.6, opacity: 0.32, parent: MK });
+MARK.hl(1100, 160, 640, 230, A('result') - 0.1, { hold: 0.6, opacity: 0.44, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  stEls.forEach((el, i) => { el.style.opacity = 1 - prog(t, ST[i][2], 0.2); });
+  const j = prog(t, qj + 0.1, 1.6, 'inOutCubic');
+  const jx = j < 0.5 ? 1100 + (1420 - 1100) * j * 2 : 1420 + (1620 - 1420) * (j - 0.5) * 2;
+  SC.place(job, jx, 460, j > 0 && j < 1 ? 1 : 0);
+  // pings: now and then
+  let op = 0, px = 320, py = 380;
+  [ak, A('now'), A('then.') - 0.1].forEach((t0) => { const p = prog(t, t0, 0.6, 'inOutSine'); if (p > 0 && p < 1) { op = 1; px = 330 + 290 * p; py = 375 - 85 * p; } });
+  SC.place(ping, px, py, op); } });
+</script></body></html>

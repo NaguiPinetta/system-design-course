@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03 (step two): the job message opened up. A small envelope; its card holds the document id, the source,
+// and (if known) the version or fingerprint; not the document itself (a big page, crossed). Below: the detector
+// sends the same message twice into the job queue, and that is harmless.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu;
+SC.step('two', 'the job message', 0.3);
+// the small envelope and its card
+const sm = A('small.') - 0.6;
+SC.envelope(110, 300, 260, 170, A('message') - 0.2, { w: 7 });
+WB.text('small', 240, 486, sm + 0.3, { align: 'center', size: 44, color: mu });
+WB.arrow(390, 385, 520, 385, A('The', 4) - 0.3, 0.3, { w: 6, head: 20 });
+WB.rect(540, 210, 640, 380, A('The', 4) - 0.1, 0.6, { w: 6 });
+const ROWS = [['document id', A('id,') - 0.3, 240], ['source', A('source,') - 0.3, 340]];
+ROWS.forEach(([s, t0, y]) => { WB.circle(590, y + 32, 8, t0, 0.15, { w: 6 }); WB.text(s, 620, y, t0 + 0.1, { size: 50 }); });
+const kn = A('knows') - 0.4;
+SC.dashRect(566, 440, 590, 128, kn, 0.6, { w: 4, color: mu });
+WB.text('if known', 1198, 480, kn + 0.3, { size: 36, color: mu });
+WB.circle(590, 474, 8, A('version') - 0.3, 0.15, { w: 6 });
+WB.text('version', 620, 442, A('version') - 0.2, { size: 50 });
+WB.text('or fingerprint', 620, 500, A('fingerprint.') - 0.3, { size: 40, color: mu });
+SC.fingerprint(1090, 516, 30, A('fingerprint.') - 0.1, { w: 4 });
+// not the document itself
+const nd = A('Not') - 0.3;
+DRAW.doc(1360, 200, 280, 350, nd, { w: 7 });
+DRAW.cross(1500, 380, 120, A('itself.') - 0.2, { w: 10, color: 'var(--accent)' });
+// duplicates are normal: the detector sends the same message twice
+const du = A('duplicates') - 0.4;
+DRAW.box(110, 680, 300, 120, 'detector', du, { w: 6, size: 46 });
+SC.queue(620, 690, 600, 100, 5, du + 0.3, { w: 6 });
+WB.arrow(420, 740, 606, 740, du + 0.6, 0.3, { w: 5, head: 16 });
+const QX = 620 + 600 - 60, QX2 = 620 + 600 - 180;
+const m1 = SC.msg(null, 1.2), m2 = SC.msg(null, 1.2);
+const tA = A('normal,') - 0.2, tB = A('already') - 0.3;
+WB.text('= same', QX2 - 60, 808, A('sent') + 0.6, { size: 40, color: mu });
+const tw = A('Sending') - 0.2;
+// no need to worry whether it was already sent: the worry is struck out
+WB.text('already sent?', 260, 586, A('worry') - 0.3, { align: 'center', size: 40, color: mu });
+WB.line(140, 614, 380, 610, A('one.', 30) - 0.2, 0.3, { w: 6 });
+DRAW.tick(1310, 740, A('harmless.') - 0.4, { w: 9, color: 'var(--accent)' });
+WB.text('twice: harmless', 1380, 704, A('twice') - 0.1, { size: 50 });
+MARK.T = T;
+MARK.hl(620, 690, 600, 100, tw, { hold: 1.0, opacity: 0.45 });
+const MK = WB.group();
+// hold fix: the id row, then the source row
+MARK.hl(560, 225, 610, 110, A('id,') + 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(560, 325, 610, 110, A('source,') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const fly = (m, t0, X) => { const q = prog(t, t0, 1.1, 'inOutCubic'); SC.place(m, 410 + (X - 410) * q, 740 - Math.sin(Math.PI * q) * 70, prog(t, t0 - 0.15, 0.2)); };
+  fly(m1, tA, QX); fly(m2, tB, QX2);
+}});
+</script></body></html>

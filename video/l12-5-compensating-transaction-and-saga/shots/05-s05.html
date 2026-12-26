@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: real work spans five services, each with its own store; no transaction covers them all. Step four
+// fails after one to three happened: half-changed, a document gone from one index but still in the other.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = 'var(--muted)', ac = 'var(--accent)';
+const F = SC.fader();
+const CX = (i) => 230 + i * 365, BY = 290, BW = 300, BH = 150, DY = 530;
+// real work: one long arrow across
+WB.arrow(100, 180, 1820, 180, A('lots') - 0.1, 1.0, { w: 6, head: 22 });
+WB.text('real work', 140, 104, A('work') - 0.1, { size: 46, color: mu });
+// several services, each with its own store
+const NAMES = ['metadata', 'access rules', 'vector index', 'keyword index', 'cache'];
+const NT = [A('metadata'), A('access'), A('vector'), A('keyword'), A('cache.')];
+NAMES.forEach((s, i) => { const x = CX(i) - BW / 2;
+  WB.rect(x, BY, BW, BH, A('several') + i * 0.14, 0.4, { w: 6 });
+  WB.line(CX(i), BY + BH + 6, CX(i), DY - 26, A('each') + i * 0.14, 0.15, { w: 5 });
+  DRAW.db(CX(i), DY, 150, 90, A('each') + 0.1 + i * 0.14, { w: 6 });
+  WB.text(s, CX(i), BY + 18, NT[i] - 0.1, { align: 'center', size: 40 }); });
+// no transaction covers all of them
+const nt = A('No'), NG = F.group(A('So') - 0.3, 0, 0.6);
+SC.dashRect(66, 250, 1788, 400, nt, 1.0, { w: 5, parent: NG.g, color: mu });
+NG.text('one transaction', 960, 670, A('transaction') - 0.1, { align: 'center', size: 50 });
+WB.line(770, 708, 1150, 700, A('covers') + 0.2, 0.4, { w: 9, color: ac, parent: NG.g });
+// step four fails; steps one to three already happened
+const sf = A('step');
+[0, 1, 2, 3].forEach((i) => S5.num(CX(i) - BW / 2 + 4, BY - 28, i + 1, sf - 0.2 + i * 0.1, { r: 22, size: 34 }));
+SC.cross(CX(3), BY + 104, 24, A('fails,') - 0.1, { w: 8, color: ac });
+const ST = [A('one', 38), A('to', 38), A('three', 38)];
+[0, 1, 2].forEach((i) => { SC.tick(CX(i) - 20, BY + 104, ST[i] - 0.1, { w: 6, s: 0.9 });
+  WB.fill(CX(i) - BW / 2 + 4, BY + 4, BW - 8, BH - 8, A('already') - 0.2 + i * 0.15, 0.4, 'var(--tint)', { opacity: 0.25 }); });
+// half-changed: a bar, three fifths filled
+const hc = A('half-changed.') - 0.4;
+WB.rect(80, 700, 1760, 56, hc, 0.6, { w: 6 });
+WB.fill(84, 704, 1060, 48, hc + 0.4, 0.6, 'var(--tint)', { opacity: 0.45 });
+WB.text('half-changed', 960, 772, A('half-changed.'), { align: 'center', size: 50 });
+// a document gone from one index but still in the other
+const dc = A('document');
+const DG = F.group(A('gone') + 0.2, 0, 0.5);
+DRAW.doc(CX(2) + 92, DY - 8, 64, 82, dc - 0.1, { w: 5, lines: 2, parent: DG.g });
+SC.dashRect(CX(2) + 88, DY - 12, 72, 90, A('gone') + 0.1, 0.5, { w: 3, color: mu, dash: 9, gap: 7 });
+DRAW.doc(CX(3) + 92, DY - 8, 64, 82, dc + 0.2, { w: 5, lines: 2 });
+WB.circle(CX(3) + 124, DY + 33, 56, A('still') - 0.1, 0.6, { w: 6, amp: 3 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(CX(3) - BW / 2 - 10, BY - 10, BW + 100, 380, A('other.') + 0.3, { hold: 0.7, opacity: 0.2, parent: MK });
+S5.tints(MK, [[4.1, 66, 500, 1788, 150, 0.5], [5.5, 80, 290, 300, 150], [6.9, 445, 290, 300, 150], [8.7, 810, 290, 300, 150], [10.2, 1175, 290, 300, 150], [11.9, 1540, 290, 300, 150], [15.7, 1175, 280, 300, 360], [17.5, 80, 290, 1030, 150], [19.4, 80, 290, 1030, 150], [21.3, 80, 700, 1760, 120], [22.6, 810, 460, 400, 200], [24.0, 1175, 460, 400, 200]]);
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

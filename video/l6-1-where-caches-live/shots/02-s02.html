@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (cut from s01): the library board again. After the third time (three tally strokes) she writes the
+// answers on cards on her desk. A common question now takes a glance at a card; the walk to the shelves is still
+// there for the rare question.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu, B = SC.LIB, F = SC.fader();
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+// ---- redraw the end of s01 quickly
+WB.seed(11); SC.library({ lib: 0, desk: 0.05, shelf: 0.05 }, { sp: 0.3 });
+WB.seed(23);
+[[B.ax, 0], [260, 0.08], [120, 0.16]].forEach(([x, d]) => DRAW.person(x, B.ay, d, { s: x === B.ax ? 1 : 0.9, w: 7 }));
+const hand = SC.clock(1110, 190, 64, 0, { w: 6 });
+const Q = F.group(A('After') + 0.4, 0, 0.6);
+SC.bubble(330, 240, 380, 104, 0.05, Q.o({ w: 5, tx: 0.2, dur: 0.3 }));
+Q.text('holiday policy?', 520, 262, 0.1, { align: 'center', size: 42, dur: 0.3 });
+SC.bubble(50, 410, 380, 104, 0.1, Q.o({ w: 5, tx: 0.62, dur: 0.3 }));
+Q.text('reset password?', 240, 432, 0.15, { align: 'center', size: 42, dur: 0.3 });
+// ---- after the third time: three tally strokes by the clock
+const th = A('third');
+[0, 1, 2].forEach((k) => WB.line(1215 + k * 28, 150, 1215 + k * 28, 226, th - 0.6 + k * 0.3, 0.15, { w: 6 }));
+// ---- she writes the answers on cards
+const cw = A('writes');
+SC.library({ cards: A('cards') - 0.6 });
+const pen = SC.dot(WB.group(), 9);
+H_(780, 470, 450, 140, A('desk.') - 0.3, { hold: 1.0, parent: MK });
+// ---- a common question: a glance at a card
+const gl = A('glance');
+const QA = F.group();
+SC.bubble(240, 250, 300, 104, A('common') - 0.3, QA.o({ w: 5, tx: 0.45 }));
+QA.text('holiday?', 390, 272, A('common') + 0.1, { align: 'center', size: 42 });
+SC.arc(758, 478, 870, 486, -70, gl - 0.3, 0.4, { w: 5, color: 'var(--accent)', hl: 14 });
+WB.text('a glance', 820, 340, gl, { align: 'center', size: 42 });
+const cardTint = SC.glow(804, 496, 182, 96, WB.group());
+SC.tick(460, 560, gl + 0.6, { w: 7 });
+// ---- the walk to the shelves
+const wk = A('walk');
+SC.arc(1100, 440, 1440, 330, -120, wk - 0.3, 0.9, { dash: true, w: 5, color: mu });
+WB.text('a walk', 1335, 390, wk + 0.3, { align: 'center', size: 42 });
+const walker = SC.dot(WB.group(), 14);
+// ---- the rare question still needs the walk
+const ra = A('rare');
+QA.then(ra - 0.6, 0.25);
+SC.bubble(30, 470, 200, 104, ra - 0.3, { w: 5, tx: 0.45 });
+WB.text('rare?', 130, 492, ra, { align: 'center', size: 42 });
+H_(1450, 230, 380, 560, A('walk', 30) + 0.2, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  hand.setAttribute('transform', `rotate(${(300 * t).toFixed(1)} 1110 190)`);
+  // the pen moves over the cards while she writes
+  const pw = (t - A('cards') + 0.1) / 2.4;
+  if (pw > 0 && pw < 1) { const k = pw < 0.5 ? 0 : 1, f = (pw % 0.5) * 2; SC.at(pen, B.cards[k][0] + 30 + f * 130, B.cards[k][1] + 40 + Math.sin(f * 30) * 6, 1); } else pen.style.opacity = 0;
+  cardTint.style.opacity = 0.4 * prog(t, gl, 0.3) * (1 - prog(t, gl + 2.2, 0.5));
+  // the walk: once on "walk", again for the rare question (slower)
+  let p = -1;
+  if (t > wk + 0.4 && t < wk + 2.4) p = (t - wk - 0.4) / 2.0; else if (t > ra + 0.3 && t < ra + 3.8) p = (t - ra - 0.3) / 3.5;
+  if (p >= 0) { const f = p < 0.5 ? p * 2 : 2 - p * 2; const [x, y] = SC.arcAt(1100, 440, 1440, 330, -120, f); SC.at(walker, x, y, 1); } else walker.style.opacity = 0;
+}});
+</script></body></html>

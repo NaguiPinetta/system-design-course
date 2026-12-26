@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s15 (continues s14): the index. Every question searches it; ten copies of the question service send ten
+// times the searches. A small index fits on one machine (scale it up, add read-only copies); splitting a big index
+// across machines is real work (module five).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu, F = SC.fader();
+const at = STRIP.before(SC.PIPE); at.llm = -3;
+const S = SC.pipe(at);
+const keep = ['index', 'vec', 'retrieve', 'ask'];
+const ti = S.tint('index', A('index.') - 0.2);
+// every question searches it
+const ev = A('Every');
+const qd = [0, 1, 2].map(() => SC.dot(WB.group(), 10));
+// P1: ten copies of the question service, ten times the searches
+const sp = A('Splitting'), sm = A('small');
+const P1 = F.group(sm - 0.4);
+const te = A('Ten');
+const grid = [];
+for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) grid.push([170 + c * 130, 520 + r * 110]);
+grid.forEach(([x, y], k) => DRAW.server(x, y, 100, 70, te - 0.3 + k * 0.08, P1.o({ w: 5 })));
+P1.text('ten copies', 470, 760, A('copies') - 0.1, { align: 'center', size: 46 });
+P1.text('question service', 470, 820, A('question', 9) - 0.1, { align: 'center', size: 40, color: mu });
+const se = A('send');
+[[820, 560], [820, 600], [820, 640], [820, 680]].forEach(([x, y], k) => WB.arrow(x, y, 1250, 360, se - 0.2 + k * 0.12, 0.4, P1.o({ w: 5, head: 18 })));
+P1.text('ten times the searches', 1180, 470, A('times') - 0.2, { size: 44 });
+const sd = [...Array(8)].map(() => SC.dot(P1.g, 9));
+// P2: a small index fits on one machine; scale up; read-only copies share the searching
+const P2 = F.group(sp - 0.4);
+DRAW.server(240, 560, 220, 140, sm - 0.2, P2.o({ w: 6 }));
+P2.text('small index', 350, 450, A('index', 22) - 0.2, { align: 'center', size: 44 });
+P2.text('one machine', 350, 732, A('machine,') - 0.2, { align: 'center', size: 42, color: mu });
+const su = A('scale');
+SC.dashRect(210, 520, 280, 200, su - 0.3, 0.6, P2.o({ w: 4, color: mu }));
+WB.arrow(140, 720, 140, 520, su, 0.4, P2.o({ w: 6, head: 20 }));
+const ro = A('read-only');
+[640, 940].forEach((x, k) => { DRAW.server(x, 580, 200, 120, ro - 0.3 + k * 0.3, P2.o({ w: 6 }));
+  WB.arrow(470, 630, x - 10, 640, ro - 0.2 + k * 0.3, 0.35, P2.o({ w: 4, head: 16, color: mu })); });
+P2.text('read-only copies', 840, 720, A('copies', 38) - 0.1, { align: 'center', size: 42, color: mu });
+const sh = A('share');
+const rg = [[240, 560, 220, 140], [640, 580, 200, 120], [940, 580, 200, 120]].map(([x, y, w, h]) => SC.glow(x + 4, y + 4, w - 8, h - 8, P2.g));
+// P3: splitting a big index across machines is real work; module five
+const bi = A('big');
+WB.rect(200, 470, 900, 110, sp - 0.2, 0.6, { w: 7 });
+WB.text('big index', 650, 490, bi - 0.1, { align: 'center', size: 48 });
+const ac = A('across');
+[500, 800].forEach((x, k) => SC.dashLine(x, 460, x, 590, ac - 0.3 + k * 0.2, 0.3, { w: 5, color: 'var(--accent)' }));
+[350, 650, 950].forEach((x, k) => { WB.arrow(x, 590, x, 660, A('machines') - 0.2 + k * 0.15, 0.25, { w: 5, head: 16 });
+  DRAW.server(x - 100, 670, 200, 110, A('machines') + k * 0.2, { w: 6 }); });
+const rw = A('real');
+SC.warn(1260, 560, 1, rw - 0.3, { w: 6 });
+WB.text('real work', 1260, 630, rw, { align: 'center', size: 48 });
+const mo = A('module');
+WB.rect(1150, 740, 260, 84, mo - 0.4, 0.5, { w: 5, color: mu });
+WB.text('module 5', 1280, 752, mo, { align: 'center', size: 46, color: mu });
+const P3 = F.group(Infinity);
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(220, 440, 280, 300, A('small') - 0.1, { hold: 0.4, opacity: 0.25, parent: MK });
+H_(220, 720, 280, 70, A('machine,') - 0.1, { hold: 0.4, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  SC.focus(S, keep, prog(t, 0.3, 0.6), 0.18);
+  // searches: retrieve -> index (and many more from the ten copies)
+  qd.forEach((d, i) => { const p = (((t - ev) / 1.0 + i / 3) % 1 + 1) % 1; d.setAttribute('cx', 1450 - 45 * p); d.setAttribute('cy', 250);
+    d.style.opacity = t > ev - 0.2 && t < sm - 0.3 ? 1 : 0; });
+  sd.forEach((d, i) => { const p = (((t - se) / 0.9 + i / 8) % 1 + 1) % 1, y0 = 560 + (i % 4) * 40;
+    d.setAttribute('cx', 830 + (1245 - 830) * p); d.setAttribute('cy', y0 + (360 - y0) * p); d.style.opacity = t > se + 0.3 ? 1 : 0; });
+  rg.forEach((g, k) => (g.style.opacity = 0.3 * prog(t, sh - 0.2 + k * 0.25, 0.4)));
+}});
+</script></body></html>

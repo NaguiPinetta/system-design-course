@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = 'var(--muted)', F = SC.fader();
+// An A P system: every reachable machine answers; some answers stale; both sides accept changes, merged when the link heals.
+SC.tag('A P', 60, 70, 250, A('An') - 0.1, { fill: 0.25 });
+WB.text('keeps availability', 340, 84, A('keeps', 0) - 0.1, { size: 52 });
+const M = F.group(A('You') - 0.2, 0.08, 0.7);
+const big = SC.M5.big, small = SC.M5.small, t0 = A('availability.') - 0.1;
+big.forEach(([x, y], i) => DRAW.db(x, y, 140, 90, t0 + i * 0.15, M.o()));
+small.forEach(([x, y], i) => DRAW.db(x, y, 140, 90, t0 + 0.45 + i * 0.15, M.o()));
+WB.line(370, 375, 490, 375, t0 + 0.6, 0.2, M.o({ w: 4, color: mu })); WB.line(330, 445, 410, 545, t0 + 0.65, 0.2, M.o({ w: 4, color: mu }));
+WB.line(530, 445, 450, 545, t0 + 0.7, 0.2, M.o({ w: 4, color: mu })); WB.line(1470, 375, 1590, 375, t0 + 0.75, 0.2, M.o({ w: 4, color: mu }));
+const CUT = F.group(A('heals.') - 0.3, 0, 0.6);
+WB.poly([[1000, 190], [985, 300], [1015, 420], [985, 540], [1015, 660], [1000, 800]], t0 + 0.6, 0.6, CUT.o({ w: 8, color: 'var(--accent)', amp: 1 }));
+// every machine answers
+SC.person(760, 850, A('Every') - 0.4, M.o({ s: 0.8 })); SC.person(1530, 850, A('Every') - 0.1, M.o({ s: 0.8 }));
+WB.arrow(505, 640, 712, 742, A('answering.') - 0.5, 0.35, M.o({ w: 5, head: 16 }));
+WB.arrow(1530, 450, 1530, 650, A('answering.') - 0.3, 0.35, M.o({ w: 5, head: 16 }));
+DRAW.tick(800, 640, A('answering.'), M.o()); DRAW.tick(1580, 640, A('answering.') + 0.2, M.o());
+// some answers stale
+SC.doc(1600, 500, A('stale.') - 0.4, M.o({ dw: 54, dh: 68 }));
+M.k(WB.text('stale', 1730, 510, A('stale.') - 0.1, { align: 'center', size: 42 }));
+// both sides accept changes
+SC.doc(640, 220, A('accept') - 0.2, M.o({ fresh: true }));
+SC.doc(1480, 200, A('changes,') - 0.2, M.o({ fresh: true }));
+// merged back together once the link heals
+const tm = A('merged') - 0.2;
+WB.arrow(700, 236, 905, 160, tm, 0.4, M.o({ w: 5, head: 16 })); WB.arrow(1474, 220, 1010, 160, tm + 0.2, 0.4, M.o({ w: 5, head: 16 }));
+SC.doc(930, 100, A('together') - 0.2, M.o({ fresh: true, dw: 64, dh: 80 }));
+WB.circle(962, 140, 76, A('together') + 0.4, 0.6, M.o({ ry: 64, w: 6, amp: 3 }));
+WB.line(640, 330, 1330, 330, A('heals.') - 0.2, 0.6, M.o({ w: 5 }));
+// no answer is worse than a slightly old one
+WB.circle(185, 112, 150, A('one.') + 0.2, 0.6, { ry: 62, w: 6, amp: 3, color: 'var(--accent)' });
+const bal = SC.balance(960, 330, 330, A('You') + 0.2, ['no answer', 'slightly old', A('no') - 0.1, A('slightly') - 0.1], { seed: 181 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-27 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(560, 180, 1040, 150, A('even'), { opacity: 0.33 });   // both sides might even accept changes
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  bal.set(-12 * prog(t, A('worse') - 0.1, 0.8, 'outBack'));
+}});
+</script></body></html>

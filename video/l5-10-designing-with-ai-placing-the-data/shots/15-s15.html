@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = S.mu, F = S.fader();
+// Scene s15: your turn. Lab eight (left laptop): place each piece of data in a store, then compare with a worked
+// answer. Lab nine (right laptop): split a database by hand (a cut, two halves), and see what hot keys do (many
+// requests pile onto one half, which catches fire).
+const G = F.group();
+S.mini(960, 866, 1.5, 0.2, G.o({ w: 7 }));
+G.text('your turn', 960, 620, A('yourself.') - 0.5, { align: 'center', size: 44 });
+// ---- lab 8
+const l8 = A('lab') - 0.4;
+DRAW.laptop(150, 190, 620, 400, l8, { parent: G.g });
+G.text('lab 8', 460, 80, A('eight,') - 0.1, { align: 'center', size: 64 });
+const pc = A('each') - 0.3, DY = [220, 320, 420];
+DY.forEach((y, k) => DRAW.doc(175, y, 60, 76, pc + k * 0.2, { parent: G.g, w: 4, lines: 2 }));
+G.text('data', 205, 530, A('data') - 0.1, { align: 'center', size: 36, color: mu });
+const st = A('store,') - 0.5;
+G.k(S.store(420, 240, 'rel', st, { parent: G.g, sw: 120, sh: 70, is: 0.6 }));
+G.k(S.store(420, 410, 'vec', st + 0.25, { parent: G.g, sw: 120, sh: 70, is: 0.6 }));
+const pl = A('place') - 0.2;
+[[250, 258, 350, 280], [250, 358, 350, 300], [250, 458, 350, 450]].forEach(([a, b, c, d], k) => WB.arrow(a, b, c, d, pl + k * 0.3, 0.3, G.o({ w: 4, head: 14 })));
+const cm = A('compare') - 0.2;
+WB.arrow(505, 340, 585, 340, cm, 0.25, G.o({ w: 5, head: 14 }));
+WB.arrow(585, 370, 505, 370, cm + 0.2, 0.25, G.o({ w: 5, head: 14 }));
+const wa = A('worked') - 0.4;
+DRAW.doc(610, 260, 100, 130, wa, { parent: G.g, w: 5 });
+S.tick(632, 340, A('answer.') - 0.1, G.o({ w: 7, s: 0.9 }));
+G.text('worked answer', 650, 410, A('answer.') - 0.2, { align: 'center', size: 34, color: mu });
+// ---- lab 9
+const l9 = A('lab', 20) - 0.5;
+DRAW.laptop(1150, 190, 620, 400, l9, { parent: G.g });
+G.text('lab 9', 1460, 80, A('nine,') - 0.1, { align: 'center', size: 64 });
+const sp = A('split') - 0.5;
+G.k(S.store(1300, 270, 'rel', sp, { parent: G.g, sw: 160, sh: 140 }));
+S.dashLine(1200, 350, 1400, 350, A('split') + 0.1, 0.4, G.o({ w: 4, color: 'var(--accent)' }));
+WB.arrow(1400, 300, 1540, 300, A('database', 25) - 0.1, 0.3, G.o({ w: 5, head: 16 }));
+WB.arrow(1400, 410, 1540, 470, A('database', 25) + 0.1, 0.3, G.o({ w: 5, head: 16 }));
+G.k(S.store(1630, 270, null, A('database', 25) + 0.3, { parent: G.g, sw: 130, sh: 70 }));
+G.k(S.store(1630, 430, null, A('database', 25) + 0.5, { parent: G.g, sw: 130, sh: 70 }));
+S.pen(1250, 530, 0.6, A('hand,') - 0.3, G.o({ w: 4 }));
+G.text('by hand', 1340, 500, A('hand,') - 0.1, { size: 36, color: mu });
+// hot keys: requests pile onto the top half, a flame above it
+const hk = A('hot') - 0.2;
+const flame = (cx, by, s, t0) => [[-26, 0.8], [0, 1.2], [26, 0.8]].forEach(([dx, k], i) => { const x = cx + dx * s, h = 60 * k * s;
+  WB.path(`M${x - 14 * s} ${by} Q${x - 20 * s} ${by - h * 0.5} ${x} ${by - h} Q${x + 20 * s} ${by - h * 0.5} ${x + 14 * s} ${by} Z`, t0 + i * 0.1, 0.3, G.o({ w: 5, color: 'var(--accent)' })); });
+flame(1630, 256, 0.6, hk);
+G.text('hot keys', 1690, 106, A('keys') - 0.1, { size: 36 });
+WB.arrow(1700, 160, 1662, 196, A('keys') + 0.2, 0.2, G.o({ w: 4, head: 12 }));
+const DOTS = [...Array(9)].map(() => { const c = document.createElementNS(S.NS, 'circle'); c.setAttribute('r', 8); c.setAttribute('fill', 'var(--ink)'); c.style.opacity = 0; G.g.appendChild(c); return c; });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t);
+  DOTS.forEach((c, i) => { const u = (t - hk) / 1.1 + i / DOTS.length, p = u - Math.floor(u), on = t > hk && t < T - 0.2;
+    const x0 = 1470, y0 = 570 - (i % 3) * 18, x1 = 1630, y1 = 310;
+    c.setAttribute('cx', (x0 + (x1 - x0) * p).toFixed(1)); c.setAttribute('cy', (y0 + (y1 - y0) * p).toFixed(1)); c.style.opacity = on && p < 0.9 ? 1 : 0; });
+}});
+</script></body></html>

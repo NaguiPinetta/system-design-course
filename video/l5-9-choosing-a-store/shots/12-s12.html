@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+// word index of `phrase` in this scene's text (start point for A(word, I(phrase)) on repeated words)
+const I = (p) => { const n = (s) => s.toLowerCase().replace(/[^a-z']/g, ''), W = NARR.NARR.s12.text.split(/\s+/).map(n), q = p.split(/\s+/).map(n);
+  for (let i = 0; i <= W.length - q.length; i++) if (q.every((x, j) => W[i + j] === x)) return i; throw new Error('not found: ' + p); };
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = S.mu, ac = S.ac, F = S.fader(); MARK.T = T;
+// Scene s12: let's place our own data: the nine kinds of data become the placement strip (each "?" waits for
+// a store), with the example numbers from the estimation sheet.
+const pl = A('place');
+const G = F.group(T - 0.8, 0, 0.6);
+G.text('our data', 960, 70, 0.3, { align: 'center', size: 64 });
+WB.line(830, 160, 1090, 160, 0.9, 0.3, G.o({ w: 5, color: mu }));
+const SP = S.strip(F, { cards: pl - 0.2, q: A('numbers.') - 0.4 });
+const ex = A('example');
+DRAW.doc(870, 250, 180, 230, ex - 0.5, G.o({ w: 6 }));
+G.text('example numbers', 960, 520, ex + 0.1, { align: 'center', size: 48 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); SP.apply(t); } });
+</script></body></html>

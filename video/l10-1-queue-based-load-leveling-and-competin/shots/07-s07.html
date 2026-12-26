@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/scene10.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: the problem behind load leveling. Work leaves the sender in bursts; downstream sits a service with a
+// limit per minute and a database that slows when crowded. The burst sent straight in is refused or times out, and
+// the other users of the service fail too.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(107);
+const T = NARR.words('s07').duration, mu = SC.mu, ac = 'var(--accent)';
+const ST = S10.strip(0.1, 0);
+SC.box(110, 400, 250, 160, 'sender', 0.4, { size: 46 });
+// bursts: three clumps leave the sender and fade mid-board (nothing downstream yet)
+const TG = WB.group(), bursts = [];
+[A('arrives') - 0.2, A('in', 0) + 0.2, A('bursts,') + 0.3].forEach((b, c) => { for (let k = 0; k < 4; k++) bursts.push({ g: SC.ticket(TG, { w: 46, h: 58 }), ts: b + k * 0.07, y: 440 + (k % 2) * 60 - c * 6, x2: 900 + k * 30 }); });
+WB.text('bursts', 640, 300, A('bursts,') - 0.2, { align: 'center', size: 46 });
+// something downstream with a fixed amount
+const dn = A('downstream');
+WB.rect(1470, 400, 340, 160, dn - 0.2, 0.5, { w: 7 });
+WB.text('downstream', 1640, 572, dn + 0.1, { align: 'center', size: 38, color: mu });
+const fx = A('fixed');
+S10.limitTag(1640, 300, 'limit', fx - 0.2, { tw: 170 });
+// an outside service with a limit per minute
+const os = A('outside');
+WB.text('outside service', 1640, 452, os - 0.1, { align: 'center', size: 42 });
+const CK = SC.clock(1300, 290, 46, A('minute.') - 0.6, { w: 6 });
+WB.text('per minute', 1300, 342, A('minute.') - 0.2, { align: 'center', size: 36, color: mu });
+// a database that slows down when crowded
+const dbt = A('database');
+DRAW.db(1640, 660, 200, 80, dbt - 0.2, { w: 6 });
+WB.text('database', 1640, 780, dbt + 0.3, { align: 'center', size: 40 });
+S10.hourglass(1440, 710, 0.9, A('slows') - 0.1, { w: 6 });
+// the burst straight in: refused, timed out
+const sb = A('burst'), rf = A('refuses'), to = A('times');
+const shot = [...Array(9)].map((_, k) => ({ g: SC.ticket(TG, { w: 46, h: 58 }), ts: sb + k * 0.06, y2: 445 + (k % 4) * 28 }));
+WB.arrow(380, 480, 1440, 480, sb - 0.1, 0.5, { w: 5, head: 20, color: mu });
+WB.text('straight in', 900, 500, sb, { align: 'center', size: 42, color: mu });
+[[1470, 420], [1470, 500], [1470, 545]].forEach(([x, y], k) => DRAW.cross(x, y, 22, rf - 0.1 + k * 0.12, { w: 8, color: ac }));
+WB.text('refused', 1640, 210, rf, { align: 'center', size: 40, cls: 'accent' });
+WB.text('timeout', 1300, 176, to - 0.1, { align: 'center', size: 40 });
+// everyone else who shares it
+const ev = A('everyone');
+[880, 1040].forEach((x, k) => { DRAW.person(x, 860, ev - 0.3 + k * 0.2, { s: 0.8 }); });
+WB.arrow(920, 700, 1460, 560, ev + 0.2, 0.4, { w: 5, head: 18 }); WB.arrow(1080, 720, 1520, 640, ev + 0.4, 0.4, { w: 5, head: 18 });
+WB.text('others who share it', 620, 770, ev + 0.4, { align: 'center', size: 38, color: mu });
+const sf = A('suffers');
+DRAW.cross(1190, 627, 24, sf - 0.1, { w: 8, color: ac }); DRAW.cross(1300, 680, 24, sf + 0.1, { w: 8, color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1400, 600, 440, 290, A('crowded.') - 0.2, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(560, 620, 640, 260, A('suffers') - 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1420, 160, 420, 420, A('too.') + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1400, 360, 480, 350, A('downstream') + 0.4, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1220, 160, 620, 290, A('limit') + 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1400, 360, 480, 350, A('outside') - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1360, 620, 480, 260, A('slows') + 0.5, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(1460, 200, 360, 480, A('amount.') - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  bursts.forEach((b) => S10.fly(b.g, t, b.ts, 370, b.y, b.x2, b.y, 0.8, -50, { fadeAt: b.ts + 0.7 }));
+  shot.forEach((b, k) => {
+    if (t < rf - 0.2) S10.fly(b.g, t, b.ts, 370, 480, 1440, b.y2, 0.7, -20 - k * 4);
+    else { const p = prog(t, rf - 0.2 + k * 0.05, 0.9, 'outQuad'); SC.place(b.g, 1440 - 160 * p, b.y2 + 300 * p * p, 1 - p); } });
+  CK.setAttribute('transform', `rotate(${(360 * 2 * prog(t, to - 0.3, 1.6, 'inOutSine')).toFixed(1)} 1300 290)`);
+} });
+</script></body></html>

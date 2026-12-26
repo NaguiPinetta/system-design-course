@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17 (cut from s16): permission changes. A person inside the Finance folder; the change "remove" (a page)
+// waits in a cache, the cache crashes and the page is lost; the person keeps access, nobody knows. Never
+// write-behind: the card goes in the "never" column.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage'));
+const T = NARR.words('s17').duration, mu = SC.mu;
+SC.sorterBefore(['counters', 'lastused', 'thumbs']);
+const F = SC.fader();
+const C = F.group(T - 0.9, 0, 0.6);
+const nv = A('Never');
+SC.card('perms', nv - 0.3);
+WB.seed(171);
+const pm = A('permission');
+SC.padlock(960, 250, 0.9, pm - 0.2, C.o({ w: 6 }));
+const fi = A('Finance');
+SC.folder(1030, 470, 340, 220, fi - 0.4, C.o({ w: 6 }));
+C.text('Finance', 1030, 400, fi - 0.1, { align: 'center', size: 42 });
+SC.person(1080, 570, A('person', 0) - 0.2, { s: 0.55, parent: C.g });
+// the change "remove" waits in a cache
+const rm = A('remove');
+const tok = SC.token(C.g, 1.4);
+const rmL = C.text('remove', 700, 380, rm - 0.1, { align: 'center', size: 40 });
+const ca = A('cache');
+WB.rect(620, 690, 200, 120, ca - 0.4, 0.4, C.o({ w: 6 }));
+C.text('cache', 720, 820, ca - 0.1, { align: 'center', size: 38, color: mu });
+const ls = A('lost,');
+SC.bolt(830, 680, 0.7, ls - 0.2, C.o({ w: 6 }));
+SC.dashRect(700, 722, 40, 56, ls + 0.4, 0.4, C.o({ w: 4, color: mu }));
+// keeps access, nobody knows
+const ka = A('keeps');
+C.text('keeps access', 1080, 620, ka - 0.1, { align: 'center', size: 44, cls: 'accent' });
+const nk = A('nobody');
+C.text('nobody knows', 1100, 740, nk - 0.1, { align: 'center', size: 40, color: mu });
+const GL = SC.cardGlow('perms', A('write-behind.') - 0.1);
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); GL(t);
+  const p = prog(t, A('sits') - 0.2, 0.8, 'inOutCubic');
+  SC.place(tok, 700 + 20 * p, 470 + 280 * p, (t < rm - 0.2 ? 0 : 1 - prog(t, ls, 0.5)) * (1 - prog(t, T - 0.9, 0.6)));
+  rmL.style.translate = `0px ${(280 * p).toFixed(1)}px`; rmL.style.opacity = (t < rm - 0.1 ? 0 : 1) * (1 - prog(t, A('sits') - 0.2, 0.4)); } });
+</script></body></html>

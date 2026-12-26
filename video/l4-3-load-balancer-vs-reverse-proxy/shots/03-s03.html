@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s03: unpack the name. "reverse" + "proxy" written at the top. A proxy: someone acting on behalf of
+// someone else (a stand-in who goes out for another person). "reverse" is circled: whose side is it on? A proxy
+// box between a person and the servers, swaying from side to side.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu;
+const F = SC.fader();
+// the two words
+WB.text('reverse', 760, 50, 0.1, { align: 'center', size: 96, cps: 16 });
+WB.text('proxy', 1190, 50, 0.6, { align: 'center', size: 96, cps: 16 });
+const un = A('unpack');
+WB.line(610, 178, 910, 178, un - 0.1, 0.4, { w: 6, color: mu });
+WB.line(1080, 178, 1300, 178, un + 0.3, 0.4, { w: 6, color: mu });
+// part 1: a proxy is someone acting on behalf of someone else
+const P1 = F.group(A('The word') - 0.3, 0);
+const px = A('proxy', 4);
+WB.fill(1068, 70, 244, 108, px - 0.2, 0.4, 'var(--tint)', { opacity: 0.25, parent: P1.g });
+SC.person(820, 760, px - 0.2, P1.o({ s: 1.1 }));
+P1.text('proxy', 820, 780, px + 0.2, { align: 'center', size: 44 });
+const ac = A('acting');
+WB.arrow(740, 560, 360, 560, ac - 0.1, 0.5, P1.o({ w: 6, head: 22 }));
+SC.browser(130, 470, 220, 150, ac + 0.2, P1.o({ w: 6 }));
+P1.text('a website', 240, 636, ac + 0.6, { align: 'center', size: 40, color: mu });
+const el = A('someone', 12);
+SC.person(1340, 760, el - 0.4, P1.o({ s: 1.1 }));
+P1.text('someone else', 1340, 780, el + 0.1, { align: 'center', size: 44, color: mu });
+SC.dashArrow(1250, 520, 920, 520, el + 0.1, 0.6, P1.o({ w: 5 }));
+SC.bubble(1400, 340, 140, 70, el + 0.4, P1.o({ w: 5 }));
+[0, 1].forEach((k) => WB.line(1420, 362 + k * 22, 1510 - k * 24, 362 + k * 22, el + 0.8 + k * 0.1, 0.12, P1.o({ w: 4, color: mu })));
+// part 2: "reverse" tells you whose side it is on
+const rv = A('reverse', 14);
+WB.circle(760, 115, 190, rv - 0.1, 0.7, { ry: 72, w: 7, color: 'var(--accent)', amp: 3 });
+SC.person(330, 760, rv + 0.3, { s: 1 });
+WB.text('people', 330, 780, rv + 0.6, { align: 'center', size: 42, color: mu });
+DRAW.server(1480, 520, 240, 130, rv + 0.5, { w: 7 });
+WB.text('servers', 1600, 666, rv + 0.9, { align: 'center', size: 42, color: mu });
+// the proxy box in the middle, which side?
+const B = F.group(); const ws = A('whose');
+B.k(SC.proxy(830, 480, 260, 180, 'proxy', ws - 0.6, { w: 7, parent: B.g }));
+const Q = F.group(); Q.text('?', 960, 300, ws + 0.1, { align: 'center', size: 110, cls: 'accent' });
+SC.dashArrow(820, 570, 450, 620, ws + 0.4, 0.5, { w: 5, color: mu });
+SC.dashArrow(1100, 570, 1460, 590, A('side') + 0.1, 0.5, { w: 5, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  const sw = Math.sin((t - A('side')) * 3.2) * 70 * prog(t, A('side'), 0.6);
+  SC.shift(B, sw, 0); SC.shift(Q, sw * 0.6, -10 * Math.abs(Math.sin((t - A('side')) * 3.2)));
+}});
+</script></body></html>

@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: the worked exercise on day strips (ten hour cells). Popular question: dense asks, the answer expires
+// every hour. Cache-aside: a miss at the start of each hour (crosses): ten model calls, ten people wait. Refresh-ahead:
+// a refresh at the end of each hour (up arrows): still about ten model calls, nobody waits. Same cost, better
+// experience. Rare question: three asks hours apart. Cache-aside: three model calls. Refreshing every hour: ten, to
+// save three short waits. Last: it pays when asks far outnumber expiries (long bar against a short one).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(119);
+const T = NARR.words('s19').duration, mu = SC.mu;
+const F = SC.fader();
+DRAW.doc(80, 40, 60, 76, 0.2, { w: 4, lines: 3 });
+WB.text('worked out', 160, 46, A('works') - 0.3, { size: 46 });
+const X0 = 440, CW = 130, N = 10;
+function strip(G, y, t0, label) {
+  WB.rect(X0, y, CW * N, 60, t0, 0.5, G.o({ w: 5 }));
+  for (let k = 1; k < N; k++) WB.line(X0 + k * CW, y, X0 + k * CW, y + 60, t0 + 0.3 + k * 0.04, 0.1, G.o({ w: 3, color: mu }));
+  if (label) G.text(label, 80, y + 4, t0 + 0.2, { size: 44 });
+}
+function rowLabel(G, s, y, t0, o = {}) { return G.text(s, 80, y, t0, { size: 42, ...o }); }
+// ---------- phase A: the popular question
+const PA = F.group(A('The', 56) - 0.4);
+const pq = A('popular') - 0.3;
+strip(PA, 200, pq, 'popular');
+PA.text('a day', X0 + CW * N - 60, 272, pq + 0.4, { align: 'center', size: 38, color: mu });
+const tw = A('twelve') - 0.3;
+for (let k = 0; k < 120; k++) { const x = X0 + 6 + k * (CW * N - 12) / 119; WB.line(x, 212, x, 248, tw + k * 0.012, 0.05, PA.o({ w: 2 })); }
+PA.text('about 12 an hour', 1300, 120, A('hour,', 0) - 0.2, { align: 'center', size: 42 });
+const ex = A('expires', 0) - 0.2;
+for (let k = 0; k <= N; k++) WB.line(X0 + k * CW, 190, X0 + k * CW, 270, ex + k * 0.06, 0.1, PA.o({ w: 6, color: 'var(--accent)' }));
+PA.text('expires every hour', 700, 120, A('every', 0) - 0.3, { align: 'center', size: 42, cls: 'accent' });
+// cache-aside: a miss after each expiry
+const ca = A('cache-aside,', 0) - 0.2;
+rowLabel(PA, 'cache-aside', 340, ca);
+for (let k = 0; k < N; k++) DRAW.cross(X0 + k * CW + 30, 364, 18, A('ten', 24) - 0.4 + k * 0.08, PA.o({ w: 6 }));
+const m1 = A('misses') - 0.1;
+PA.text('about 10 misses', 440, 420, m1, { size: 44 });
+SC.star(890, 446, 24, A('ten', 28) - 0.2, PA.o({ w: 4 }));
+PA.text('10 model calls', 930, 420, A('model', 0) - 0.1, { size: 44 });
+const pw = A('ten', 32) - 0.2;
+const sand = SC.hourglass(1330, 448, 26, pw, PA.o({ w: 4 }));
+PA.text('10 people wait', 1370, 420, A('people') - 0.1, { size: 44 });
+// refresh-ahead: a refresh before each expiry
+const ra = A('Refresh') - 0.2;
+rowLabel(PA, 'refresh ahead', 560, ra);
+for (let k = 0; k < N; k++) WB.arrow(X0 + (k + 1) * CW - 22, 610, X0 + (k + 1) * CW - 22, 560, ra + 0.3 + k * 0.1, 0.15, PA.o({ w: 5, head: 14 }));
+SC.star(500, 666, 24, A('ten', 44) - 0.2, PA.o({ w: 4 }));
+PA.text('about 10 model calls', 540, 640, A('model', 45) - 0.2, { size: 44 });
+const nb = A('nobody') - 0.2;
+DRAW.tick(1060, 650, nb, PA.o());
+PA.text('nobody waits', 1120, 640, nb + 0.2, { size: 44 });
+PA.text('same cost, better experience', 960, 760, A('Same') - 0.1, { align: 'center', size: 56, cls: 'accent' });
+// ---------- phase B: the rare question
+const PB = F.group(A('Refresh-ahead') - 0.4);
+const rq = A('rare') - 0.3;
+strip(PB, 200, rq, 'rare');
+PB.text('a day', X0 + CW * N - 60, 272, rq + 0.4, { align: 'center', size: 38, color: mu });
+const rx = [0.7, 4.4, 8.3];
+rx.forEach((f, k) => WB.line(X0 + f * CW, 206, X0 + f * CW, 254, A('three', 0) - 0.2 + k * 0.25, 0.12, PB.o({ w: 6 })));
+PB.text('3 times a day', 960, 120, A('times', 60) + 0.1, { align: 'center', size: 42 });
+PB.text('hours apart', 1400, 120, A('hours') - 0.1, { align: 'center', size: 42, color: mu });
+const c2 = A('Cache-aside', 60) - 0.2;
+rowLabel(PB, 'cache-aside', 340, c2);
+rx.forEach((f, k) => DRAW.cross(X0 + f * CW, 364, 18, c2 + 0.4 + k * 0.15, PB.o({ w: 6 })));
+SC.star(480, 446, 24, A('three', 62) - 0.2, PB.o({ w: 4 }));
+PB.text('3 model calls', 520, 420, A('model', 62) - 0.1, { size: 44 });
+const r2 = A('Refreshing') - 0.2;
+rowLabel(PB, 'refresh ahead', 560, r2);
+for (let k = 0; k < N; k++) WB.arrow(X0 + (k + 1) * CW - 22, 610, X0 + (k + 1) * CW - 22, 560, r2 + 0.3 + k * 0.1, 0.15, PB.o({ w: 5, head: 14 }));
+SC.star(480, 666, 24, A('cost', 70) - 0.2, PB.o({ w: 4 }));
+PB.text('10 model calls', 520, 640, A('ten,', 75) - 0.2, { size: 44 });
+PB.text('to save 3 short waits', 900, 640, A('save') - 0.2, { size: 44 });
+DRAW.cross(1430, 680, 34, A('waits.', 80) - 0.1, PB.o({ w: 9, color: 'var(--accent)' }));
+// ---------- phase C: the rule
+const PC = F.group();
+const pr = A('pays') - 0.3;
+PC.text('refresh-ahead pays when', 960, 200, A('Refresh-ahead') - 0.1, { align: 'center', size: 60 });
+const L1 = A('item') - 0.4, L2 = A('expires.', 90) - 0.3;
+PC.text('asked', 380, 400, L1, { size: 48 });
+WB.rect(540, 390, 1100, 70, L1 + 0.1, 0.8, PC.o({ w: 6 }));
+const fA = WB.fill(546, 396, 1088, 58, A('much') - 0.2, 1.4, 'var(--tint)', { opacity: 0.45, parent: PC.g });
+PC.text('much more often', 1090, 480, A('more') - 0.1, { align: 'center', size: 44, color: mu });
+PC.text('expires', 380, 600, L2, { size: 48 });
+WB.rect(540, 590, 180, 70, L2 + 0.1, 0.4, PC.o({ w: 6 }));
+WB.fill(546, 596, 168, 58, L2 + 0.4, 0.4, 'var(--muted)', { opacity: 0.3, parent: PC.g });
+DRAW.tick(1700, 600, A('expires.', 90) + 0.9, PC.o({ w: 9, color: 'var(--accent)' }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(80, 620, 1600, 90, A('better') + 0.4, { hold: 0.6, opacity: 0.15, parent: MK });
+MARK.hl(X0 - 10, 190, CW * N + 20, 80, A('rare') + 0.3, { hold: 0.6, parent: MK });           // the rare question's day
+MARK.hl(X0 - 10, 190, CW * N + 20, 80, A('day,', 60) - 0.1, { hold: 0.6, parent: MK });       // three times a day
+MARK.hl(70, 330, 1690, 70, A('costs') - 0.1, { hold: 0.6, parent: MK });                      // cache-aside row
+MARK.hl(440, 410, 380, 70, A('calls.', 68) - 0.1, { hold: 0.6, parent: MK });                 // 3 model calls
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  sand(t, ((Math.max(0, t - pw - 0.5)) / 2) % 1);
+}});
+</script></body></html>

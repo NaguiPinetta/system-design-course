@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s20: next lesson. Rough numbers ("≈ ?") for latency (stopwatch) and throughput (stream) land on the back of an envelope.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = S.mu;
+DRAW.title('next: estimates', A('Next,') - 0.3, { size: 64 });
+// the two ideas of this lesson, small, on either side
+const hand = S.stopwatch(330, 470, 80, A('all') - 0.5, { w: 6 });
+WB.arrow(1470, 470, 1760, 470, A('this,') - 0.3, 0.4, { w: 5, head: 18 });
+const flow = [...Array(4)].map(() => S.item(34));
+// rough numbers
+WB.text('≈ ?', 960, 420, A('rough') - 0.1, { align: 'center', size: 110, dur: 0.3 });
+// the back of an envelope, drawn around them
+const ev = A('back-of-the-envelope') - 0.3, EX = 680, EY = 300, EW = 560, EH = 340;
+WB.rect(EX, EY, EW, EH, ev, 0.7, { w: 7 });
+WB.poly([[EX, EY], [EX + EW / 2, EY + EH * 0.3], [EX + EW, EY]], ev + 0.5, 0.5, { w: 5, color: mu, amp: 1 });
+// quick sums scribbled at the bottom of the envelope
+[0, 1].forEach((k) => WB.line(EX + 120, EY + 280 + k * 34, EX + EW - 150 - k * 90, EY + 280 + k * 34, A('estimates.') - 0.1 + k * 0.25, 0.35, { w: 4, color: mu }));
+WB.text('× ÷', EX + EW - 90, EY + 262, A('estimates.') + 0.4, { align: 'center', size: 48, dur: 0.2 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - A('all')) * 90).toFixed(1)} 330 470)`);
+  const go = A('this,');
+  flow.forEach((it, k) => { const s = (t - go) * 160 - k * 75, x = 1470 + ((s % 290) + 290) % 290;
+    it.set(x, 470, s >= 0, Math.max(0, Math.min(1, (x - 1470) / 30, (1750 - x) / 40))); });
+}});
+</script></body></html>

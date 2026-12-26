@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: a rolling update. A new version (tinted) arrives; one copy at a time is taken off the list (its link
+// fades, it slides out), updated (tinted), checked (a tick) and put back; then the next. Requests keep flowing to
+// the copies on the list the whole time.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu, B = SC.B;
+const F = SC.fader();
+const R = SC.board(F, { people: 0.1, lb: 0.3, copies: 0.5, links: 0.9 });
+// the bonus: a new version
+const nv = A('new');
+const NV = F.group();
+WB.rect(650, 250, 280, 96, nv - 0.4, 0.5, NV.o({ w: 6 }));
+WB.fill(654, 254, 272, 88, nv, 0.5, 'var(--tint)', { opacity: 0.45, parent: NV.g });
+NV.text('new version', 790, 268, nv - 0.1, { align: 'center', size: 44 });
+WB.text('one at a time', 790, 150, A('one', 15) - 0.1, { align: 'center', size: 46, color: mu });
+// the plan for each copy: [off, update, check, back]
+const c0 = [A('Take') - 0.1, A('update', 20) - 0.2, A('check') - 0.2, A('put') - 0.1];
+const mv = A('move') + 0.2, step = 2.1;
+const plan = [c0, ...[0, 1, 2].map((j) => { const s = mv + j * (step + 0.1); return [s, s + 0.5, s + 1.0, s + 1.4]; })];
+const tints = plan.map((p, k) => { const g = SC.glow(B.cx + 4, B.cy[k] + 4, B.cw - 8, B.ch - 8, R.copy[k].g); return g; });
+plan.forEach((p, k) => {
+  WB.seed(1450 + k); DRAW.tick(B.cx + B.cw + 30, B.cy[k] + 64, p[2], R.copy[k].o({ w: 8 }));
+  R.link[k].then(p[0], 0.12, 0.3).then(p[3] + 0.2, 1, 0.4);
+});
+const offK = (te) => plan.findIndex((p) => te > p[0] - 0.9 && te < p[3] + 0.1);
+const TR = SC.traffic(WB.group(), { t0: 1.4, t1: T - 0.9, period: 0.4,
+  route: (i, te) => { const o = offK(te), av = [0, 1, 2, 3].filter((k) => k !== o); return av[i % av.length]; } });
+// labels for the first round
+const LBL = F.group();
+[['off the list', 1230, c0[0] + 0.2], ['update', 1450, c0[1]], ['check', 1610, c0[2] + 0.1], ['back', 1750, c0[3]]].forEach(([w, x, t0], k) => {
+  LBL.text(w, x, 96, t0, { align: 'center', size: 42, color: mu });
+  if (k) { const [a1, a2] = [[1342, 1382], [1516, 1556], [1664, 1704]][k - 1]; WB.arrow(a1, 124, a2, 124, t0 - 0.15, 0.15, LBL.o({ w: 4, head: 10, color: mu })); } });
+// people keep getting answers; a rolling update
+const pk = A('People');
+DRAW.tick(470, 380, pk, { w: 8 });
+WB.text('answers', 420, 300, A('answers') - 0.2, { align: 'center', size: 42, color: mu });
+const ru = A('rolling');
+WB.text('rolling update', B.lc, 690, ru - 0.2, { align: 'center', size: 58, cls: 'accent' });
+WB.path(`M${B.cx - 70} 240 C${B.cx - 130} 420 ${B.cx - 130} 620 ${B.cx - 70} 800`, ru + 0.3, 0.7, { w: 5, color: mu });
+WB.poly([[B.cx - 96, 780], [B.cx - 70, 800], [B.cx - 66, 770]], ru + 1.0, 0.15, { w: 5, color: mu, amp: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); TR.render(t);
+  plan.forEach((p, k) => {
+    const out = prog(t, p[0], 0.4, 'inOutCubic') * (1 - prog(t, p[3], 0.5, 'inOutCubic'));
+    SC.shift(R.copy[k], 70 * out, 0);
+    tints[k].style.opacity = 0.45 * prog(t, p[1], 0.4);
+  });
+} });
+</script></body></html>

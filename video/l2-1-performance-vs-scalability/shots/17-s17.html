@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s17: third, scaling up is a respectable first answer. For many internal systems one bigger machine is cheaper
+// and simpler than a scaled-out design, for years.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu, ac = 'var(--accent)';
+DRAW.title('third: scale up first', A('Third,') - 0.1, { size: 64, cps: 30 });
+// one bigger machine (the s08 drawing, smaller)
+const m0 = A('scaling') - 0.2, BX = 200, BY = 300, BW = 380, BH = 440;
+WB.rect(BX, BY, BW, BH, m0, 0.6, { w: 8 });
+[0, 1, 2, 3].forEach((k) => SC.chip(262 + k * 85, 370, 24, m0 + 0.5 + k * 0.1, {}));
+[0, 1, 2].forEach((k) => SC.stick(225 + k * 113, 450, 104, 60, m0 + 0.8 + k * 0.1, {}));
+[0, 1, 2].forEach((k) => SC.disk(278 + k * 112, 600, 80, m0 + 1.1 + k * 0.1, {}));
+WB.text('one bigger machine', 390, 760, A('one') - 0.2, { align: 'center', size: 44 });
+DRAW.tick(520, 250, A('first') - 0.1, { w: 9, color: ac });
+WB.text('respectable', 390, 190, A('respectable') - 0.1, { align: 'center', size: 44, color: mu });
+WB.text('internal systems', 960, 170, A('internal') - 0.1, { align: 'center', size: 44, color: mu });
+// cheaper, simpler
+WB.text('cheaper', 900, 340, A('cheaper') - 0.1, { align: 'center', size: 56 });
+DRAW.tick(1010, 360, A('cheaper') + 0.4, { w: 8 });
+WB.text('simpler', 900, 460, A('simpler') - 0.1, { align: 'center', size: 56 });
+DRAW.tick(1010, 480, A('simpler') + 0.4, { w: 8 });
+WB.arrow(780, 380, 610, 420, A('cheaper') + 0.2, 0.3, { w: 5, head: 18, color: mu });
+// than a scaled-out design
+const s0 = A('scaled-out') - 0.4;
+WB.rect(1200, 450, 150, 90, s0, 0.4, { w: 5, color: mu });
+WB.text('?', 1275, 456, s0 + 0.3, { align: 'center', size: 56, color: mu, dur: 0.15 });
+[300, 420, 540, 660].forEach((y, k) => { WB.arrow(1356, 495, 1520, y + 40, s0 + 0.3 + k * 0.1, 0.25, { w: 4, head: 14, color: mu });
+  DRAW.server(1530, y, 170, 80, s0 + 0.4 + k * 0.12, { w: 4, color: mu }); });
+WB.text('scaled-out design', 1480, 770, A('design,') - 0.2, { align: 'center', size: 44, color: mu });
+// for years: calendar pages
+const c0 = A('years.') - 0.6, CAL = WB.group();
+WB.rect(820, 600, 170, 170, c0, 0.4, { w: 6 });
+WB.line(820, 645, 990, 645, c0 + 0.3, 0.15, { w: 5 });
+[860, 950].forEach((x, k) => WB.line(x, 585, x, 615, c0 + 0.35 + k * 0.05, 0.1, { w: 6 }));
+const pages = [0, 1, 2].map((k) => { const g = SC.holder(CAL); for (let i = 0; i < 3; i++) WB.line(845, 675 + i * 28, 965 - i * 20, 675 + i * 28, c0 + 0.5, 0.2, { w: 4, color: mu, parent: g }); return g; });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // pages flip: each set of lines lifts away in turn
+  pages.forEach((g, k) => { const f = prog(t, c0 + 0.9 + k * 0.45, 0.4, 'inCubic');
+    g.style.opacity = k === 2 ? 1 : 1 - f; g.setAttribute('transform', `translate(0 ${(-40 * f).toFixed(1)})`); });
+}});
+</script></body></html>

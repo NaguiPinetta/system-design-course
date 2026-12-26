@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: the authoritative server (from s04) opens its records: address, alias, mail, text, name servers.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f); const N = (p, k) => S.nth('s06', p, k);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = S.mu;
+// the authoritative server and its records
+const ts = A('authoritative');
+DRAW.server(90, 400, 280, 160, ts - 0.3, { w: 7 });
+WB.text('example.com', 230, 580, ts, { align: 'center', size: 44 });
+WB.text('authoritative', 230, 636, ts + 0.3, { align: 'center', size: 36, color: mu });
+const tr = A('records,');
+[0, 1, 2].forEach((k) => DRAW.doc(130 + k * 70, 250, 62, 80, tr - 0.3 + k * 0.15, { w: 5, lines: 2 }));
+WB.text('records', 230, 340, tr + 0.2, { align: 'center', size: 40, color: mu });
+// five rows, one per kind
+const RY = [150, 300, 450, 600, 750], TX = 560, TW = 180;
+const TYPES = ['A', 'CNAME', 'MX', 'TXT', 'NS'];
+const tRow = [A('common') - 0.2, A('Another', N('Another', 1)) - 0.2, A('Another', N('Another', 3)) - 0.2, A('free-text') - 0.3, A('one', N('one', 3)) - 0.2];
+const kinds = A('kinds');
+RY.forEach((cy, i) => {
+  WB.path(`M372 480 C 460 480, 460 ${cy}, ${TX - 14} ${cy}`, kinds - 0.2 + i * 0.12, 0.4, { w: 4, color: mu });
+  WB.rect(TX, cy - 48, TW, 96, tRow[i], 0.4, { w: 5 });
+  WB.text(TYPES[i], TX + TW / 2, cy - 30, tRow[i] + 0.25, { align: 'center', size: 44 });
+});
+// 1. the address
+const t1 = A('address.');
+WB.fill(TX + 4, RY[0] - 44, TW - 8, 88, tRow[0] + 0.3, 0.4, 'var(--tint)', { opacity: 0.3 });
+WB.text('search', 900, RY[0] - 30, tRow[0] + 0.4, { align: 'center', size: 44 });
+WB.arrow(990, RY[0], 1110, RY[0], t1 - 0.4, 0.3, { w: 5, head: 18 });
+S.chip(1130, RY[0], S.ADDR, t1 - 0.2, { size: 44, color: 'var(--accent)' });
+WB.text('the address', 1560, RY[0] - 26, t1 + 0.2, { size: 38, color: mu, align: 'left' });
+// 2. another name for that one: docs -> a hosting provider
+const t2 = A('name', N('name', 2));
+WB.text('docs', 900, RY[1] - 30, A('this') - 0.1, { align: 'center', size: 44 });
+WB.arrow(980, RY[1], 1096, RY[1], t2 - 0.2, 0.3, { w: 5, head: 18 });
+WB.text('another name', 1560, RY[1] - 26, A('just') - 0.1, { size: 38, color: mu, align: 'left' });
+S.dashRect(1110, RY[1] - 56, 424, 112, A('which', N('which', 1)) - 0.2, 0.6, { w: 4, color: mu, dash: 16, gap: 12 });
+const th = A('hosting');
+DRAW.cloud(1190, RY[1] - 4, th - 0.3, { r: 0.85 });
+WB.text('hosting provider', 1264, RY[1] - 26, th + 0.1, { size: 37, align: 'left' });
+// 3. where to deliver email
+const t3 = A('email');
+S.envelope(840, RY[2] - 36, 110, 72, t3 - 0.5, { w: 5 });
+WB.arrow(980, RY[2], 1110, RY[2], t3 - 0.1, 0.3, { w: 5, head: 18 });
+DRAW.server(1130, RY[2] - 44, 150, 88, t3 + 0.1, { w: 5 });
+WB.text('mail service', 1300, RY[2] - 26, t3 + 0.3, { size: 38, align: 'left' });
+WB.text('email', 1560, RY[2] - 26, t3 + 0.5, { size: 38, color: mu, align: 'left' });
+// 4. free text, to prove to a vendor that you own the domain
+const t4 = A('vendor');
+S.note(850, RY[3] - 46, 92, tRow[3] + 0.2, { w: 5 });
+WB.arrow(980, RY[3], 1110, RY[3], A('prove') - 0.1, 0.3, { w: 5, head: 18 });
+DRAW.person(1180, RY[3] + 56, t4 - 0.3, { s: 0.6, w: 5 });
+WB.text('vendor', 1240, RY[3] - 26, t4, { size: 38, align: 'left' });
+DRAW.tick(1400, RY[3], A('own') - 0.1, { w: 7 });
+WB.text('proof you own it', 1560, RY[3] - 26, A('own') + 0.1, { size: 38, color: mu, align: 'left' });
+// 5. which servers are in charge of the domain
+const t5 = A('charge');
+WB.text('example.com', 900, RY[4] - 30, A('servers', N('servers', 2)) - 0.3, { align: 'center', size: 40 });
+WB.arrow(1030, RY[4], 1130, RY[4], t5 - 0.3, 0.3, { w: 5, head: 18 });
+[0, 1].forEach((k) => DRAW.server(1150 + k * 140, RY[4] - 40, 120, 80, t5 - 0.1 + k * 0.2, { w: 5 }));
+WB.text('who is in charge', 1560, RY[4] - 26, t5 + 0.3, { size: 38, color: mu, align: 'left' });
+const tf = A('first');
+WB.fill(TX + 4, RY[4] - 44, TW - 8, 88, tf - 0.2, 0.5, 'var(--tint)', { opacity: 0.3 });
+// short tint pulses fill the pauses: the records, the docs name, the free-text note
+const gR = S.glow(126, 246, 212, 88), gD = S.glow(846, RY[1] - 36, 108, 72), gN = S.glow(846, RY[3] - 50, 100, 100);
+const gS = S.glow(94, 404, 272, 152);
+const pulse = (t, a, b) => 0.4 * (prog(t, a, 0.4) - prog(t, b, 0.5));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(TX, RY[3] - 48, 600, 96, A('often'));   // the free-text (TXT) row
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  gS.style.opacity = 0.35 * prog(t, A('place.') - 0.1, 0.5);
+  gR.style.opacity = pulse(t, A('recognising.') - 0.1, tRow[0]);
+  gD.style.opacity = pulse(t, A("company's") - 0.1, A('point') - 0.1);
+  gN.style.opacity = pulse(t, A('often') - 0.1, A('prove') + 0.2);
+}});
+</script></body></html>

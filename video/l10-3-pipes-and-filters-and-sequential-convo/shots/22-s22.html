@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s22: next lesson. Who decides what happens next in a workflow? Everyone reacting on their own (left), or
+// someone in charge (right).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(322);
+const T = NARR.words('s22').duration, mu = SC.mu, ac = 'var(--accent)';
+WB.text('next', 960, 110, 0.2, { align: 'center', size: 44, color: mu });
+WB.text('who decides what happens next?', 960, 180, A('who') - 0.2, { align: 'center', size: 60, cps: 22 });
+// a workflow: four steps
+const wf = A('workflow.');
+[0, 1, 2, 3].forEach((k) => { WB.rect(460 + k * 270, 290, 190, 80, wf - 0.5 + k * 0.15, 0.3, { w: 6 });
+  if (k < 3) WB.arrow(656 + k * 270, 330, 724 + k * 270, 330, wf - 0.3 + k * 0.15, 0.2, { w: 5, head: 14 }); });
+WB.text('workflow', 960, 390, wf + 0.1, { align: 'center', size: 42, color: mu });
+// left: everyone reacting on their own
+const ev = A('Everyone'), P = [[200, 560], [420, 520], [640, 580], [330, 720], [560, 740]];
+P.forEach(([x, y], k) => SC.person(x, y, ev - 0.4 + k * 0.12, { s: 0.55, w: 5 }));
+const ER = [[0, 1], [1, 2], [0, 3], [3, 4], [2, 4]];
+ER.forEach(([a, b], k) => SC.dashLine(P[a][0], P[a][1] - 50, P[b][0], P[b][1] - 50, A('reacting') + k * 0.15, 0.3, { w: 4, color: mu }));
+WB.text('on their own', 420, 850, A('own,') - 0.3, { align: 'center', size: 46 });
+// right: someone in charge
+const sc = A('someone'), CX = 1450, CY = 520;
+SC.person(CX, CY, sc - 0.3, { s: 0.7, w: 6, color: ac });
+const Q = [[1200, 740], [1370, 770], [1540, 770], [1710, 740]];
+Q.forEach(([x, y], k) => { SC.person(x, y, sc - 0.1 + k * 0.1, { s: 0.5, w: 5 });
+  WB.arrow(CX, CY + 100, x, y - 100, A('charge.') - 0.3 + k * 0.1, 0.3, { w: 5, head: 14 }); });
+WB.text('in charge', CX, 850, A('charge.') - 0.1, { align: 'center', size: 46, cls: 'accent' });
+WB.text('or', 960, 650, A('or') - 0.1, { align: 'center', size: 50, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1130, 420, 640, 470, A('charge.') + 0.8, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

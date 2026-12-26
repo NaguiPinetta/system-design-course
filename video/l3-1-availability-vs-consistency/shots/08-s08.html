@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: why copies at all? One copy on one machine is simple and always consistent, but it is a single point
+// of failure (if it stops, everything stops) and it can only handle so much work.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = S.mu;
+// why copies?
+const Q = S.layer();
+S.copy(780, 320, 0.3, { parent: Q.g }); S.copy(1140, 320, 0.7, { parent: Q.g });
+Q.text('?', 960, 300, A('all?') - 0.3, { align: 'center', size: 120 });
+// one copy on one machine
+const oc = A('One', 0);
+const c1 = S.copy(940, 280, oc - 0.1);
+WB.rect(760, 220, 400, 280, A('machine,', 0) - 0.2, 0.6, { w: 8 });
+const gM = S.glow(764, 224, 392, 272);
+WB.text('simple', 960, 520, A('simple.') - 0.1, { align: 'center', size: 52 });
+S.tick(1062, 545, A('consistent,') - 0.1, { w: 8 });
+// people read it: nothing to disagree with
+const PY = [380, 600, 820], bc = A('because');
+const RD = S.layer();
+PY.forEach((y, i) => S.person(250, y, bc - 0.2 + i * 0.2, { s: 0.65, w: 6 }));
+PY.forEach((y, i) => WB.arrow(320, y - 70, 750, 300 + i * 70, A('disagree') - 0.2 + i * 0.15, 0.35, RD.o({ w: 5, head: 18 })));
+// a single point of failure
+const sp = A('single');
+WB.circle(960, 370, 300, sp - 0.2, 0.8, { ry: 235, w: 6, amp: 4 });
+WB.text('single point of failure', 960, 625, A('failure.') - 0.4, { align: 'center', size: 48 });
+// if it stops, everything stops
+S.cross(960, 360, 120, A('stops,', 0) - 0.1, { w: 10, color: 'var(--accent)' });
+const QS = PY.map((y, i) => WB.text('?', 120, y - 150, A('everything') + i * 0.15, { align: 'center', size: 60, color: mu }));
+// only so much work: a gauge at its limit, work piling up
+const gN = DRAW.gauge(1590, 420, 130, A('only') - 0.3, { w: 7 });
+const wk = A('much');
+[...Array(7)].forEach((_, k) => WB.rect(1490 + (k % 2) * 90 + (k % 3) * 6, 780 - Math.floor(k / 2) * 62 - (k % 2) * 8, 100, 54, wk - 0.2 + k * 0.35, 0.3, { w: 5 }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-26 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(740, 200, 440, 320, A('nothing'), { opacity: 0.36 });   // one machine: nothing to disagree with
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  Q.set(1 - prog(t, oc - 0.5, 0.5));
+  S.ver(c1, prog(t, A('consistent,'), 0.5));
+  gM.style.opacity = 0.25 * prog(t, A('But') - 0.1, 0.5) * (1 - prog(t, A('stops,', 0), 0.5));
+  RD.set(1 - 0.75 * prog(t, A('stops,', 0) + 0.2, 0.6));
+  const a = keys(t, [[A('only'), 0], [A('handle'), 40], [A('work.') + 0.3, 148, 'outBack']]) + (t > A('work.') + 0.3 ? Math.sin(t * 30) * 2 : 0);
+  gN.setAttribute('transform', `rotate(${a.toFixed(2)} 1590 420)`);
+}});
+</script></body></html>

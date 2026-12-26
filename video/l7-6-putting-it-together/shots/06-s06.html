@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06 (step five): the processed record in the middle, one row per document (holiday policy first).
+// Three readers point at it: the worker's check (left), the nightly scan (bottom left) and a person asking
+// "is my edit in search yet?" (right).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu;
+SC.step('five', 'the processed record', 0.3);
+// the table
+const TX = 560, TY = 250, TW = 760, TH = 400;
+const t0 = A('processed') - 0.4;
+const rows = SC.table(TX, TY, TW, TH, 3, t0, { w: 7, head: 80 });
+WB.line(TX + 330, TY + 8, TX + 330, TY + TH - 8, t0 + 0.6, 0.3, { w: 4, color: mu });
+WB.line(TX + 580, TY + 8, TX + 580, TY + TH - 8, t0 + 0.7, 0.3, { w: 4, color: mu });
+WB.text('document', TX + 165, TY + 14, t0 + 0.5, { align: 'center', size: 40, color: mu });
+WB.text('fingerprint', TX + 455, TY + 14, t0 + 0.7, { align: 'center', size: 40, color: mu });
+WB.text('when', TX + 670, TY + 14, t0 + 0.9, { align: 'center', size: 40, color: mu });
+// one row per document
+const r1 = A('one') - 0.2;
+WB.fill(TX + 6, rows[0] - 50, TW - 12, 100, r1, 0.4, 'var(--tint)', { opacity: 0.4 });
+WB.text('holiday policy', TX + 165, rows[0] - 28, r1 + 0.1, { align: 'center', size: 42 });
+SC.fingerprint(TX + 455, rows[0] - 2, 30, r1 + 0.5, { w: 4 });
+DRAW.clock(TX + 670, rows[0], 30, r1 + 0.7, { w: 4 });
+[1, 2].forEach((k) => { const tk = A('per') - 0.1 + k * 0.3;
+  WB.line(TX + 60, rows[k], TX + 270, rows[k], tk, 0.3, { w: 5, color: mu });
+  WB.line(TX + 400, rows[k], TX + 510, rows[k], tk + 0.15, 0.2, { w: 5, color: mu });
+  WB.line(TX + 630, rows[k], TX + 710, rows[k], tk + 0.25, 0.2, { w: 5, color: mu }); });
+// reader 1: the check (the worker)
+const ck = A('check') - 0.4;
+SC.srv(110, 300, null, ck, { sw: 200, sh: 130, w: 7 });
+WB.text('the check', 210, 444, ck + 0.3, { align: 'center', size: 42 });
+WB.arrow(320, 365, 548, 400, ck + 0.4, 0.35, { w: 5, head: 18 });
+// reader 2: the nightly scan
+const ns = A('nightly') - 0.4;
+SC.moon(170, 700, 46, ns, { w: 6 });
+SC.lens(280, 680, 40, ns + 0.3, { w: 6 });
+WB.text('nightly scan', 230, 776, ns + 0.4, { align: 'center', size: 42 });
+WB.arrow(370, 690, 548, 600, A('compares') - 0.2, 0.35, { w: 5, head: 18 });
+WB.text('compares', 520, 690, A('compares') - 0.1, { size: 38, color: mu });
+// reader 3: a person
+const pe = A('person') - 0.4;
+SC.person(1520, 860, pe, { s: 1.0, w: 7 });
+WB.arrow(1450, 740, 1336, 632, pe + 0.5, 0.35, { w: 5, head: 18 });
+const an = A('answer:') - 0.3;
+SC.bubble(1380, 420, 470, 100, an, { w: 6 });
+WB.text('is my edit in search yet?', 1615, 436, A('is', 20) - 0.2, { align: 'center', size: 40, cps: 22 });
+MARK.T = T;
+MARK.hl(TX, rows[0] - 56, TW, 112, A('yet?') - 0.2, { hold: 1.0, opacity: 0.45 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

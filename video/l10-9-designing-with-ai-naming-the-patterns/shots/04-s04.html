@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: attach the pattern catalog (a tabbed book with a paper clip; name tags come out of it), then ask for two
+// lists: "already present" (each row points at a small box or arrow) and "suggestions" (each row tied to a problem
+// tag and a cost coin). The one rule at the bottom: no problem, no pattern.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = L.mu, F = S9.fader(), G = F.group();
+// ---- the catalog
+const at = 0.3;
+L.catalog(120, 190, 230, 300, at, { w: 6 });
+WB.path('M200 170 L200 250 Q200 272 222 272 Q244 272 244 250 L244 186 Q244 172 230 172 Q216 172 216 186 L216 240', at + 0.6, 0.4, { w: 4, color: mu });
+WB.text('pattern catalog', 245, 512, A('catalog,') - 0.3, { align: 'center', size: 42 });
+const nm = A('names.') - 0.6;
+L.nameTag(G, 'claim check', 400, 230, nm, { size: 36, w: 250 });
+L.nameTag(G, 'CQRS', 400, 320, nm + 0.25, { size: 36, w: 160 });
+L.nameTag(G, 'sharding', 400, 410, nm + 0.5, { size: 36, w: 210 });
+// ---- two lists
+const tl = A('two') - 0.2;
+WB.rect(700, 150, 540, 520, tl, 0.5, { w: 6 });
+WB.rect(1300, 150, 540, 520, tl + 0.3, 0.5, { w: 6 });
+const ap = A('already') - 0.2;
+WB.text('already present', 970, 172, ap, { align: 'center', size: 44, cps: 22 });
+WB.line(780, 236, 1160, 236, ap + 0.7, 0.3, { w: 4, color: mu });
+const RY = [320, 430, 540], bx = A('box') - 0.3, ar = A('arrow') - 0.2;
+RY.forEach((y, k) => {
+  WB.line(740, y, 740 + (k === 1 ? 170 : 210), y, ap + 0.6 + k * 0.25, 0.25, { w: 5 });
+  WB.arrow(980, y, 1070, y, (k === 1 ? ar : bx) + 0.1 + k * 0.1, 0.2, { w: 4, head: 14, color: mu });
+  if (k === 1) WB.arrow(1100, y + 20, 1200, y - 20, ar + 0.2, 0.25, { w: 6, head: 16 });
+  else WB.rect(1100, y - 26, 100, 52, bx + 0.2 + k * 0.1, 0.25, { w: 6 });
+});
+const sg = A('suggestions,') - 0.2;
+WB.text('suggestions', 1570, 172, sg, { align: 'center', size: 44, cps: 22 });
+WB.line(1440, 236, 1700, 236, sg + 0.5, 0.3, { w: 4, color: mu });
+const pr = A('problem,') - 0.3, co = A('cost.') - 0.3;
+RY.forEach((y, k) => {
+  WB.line(1330, y, 1330 + (k === 1 ? 110 : 140), y, sg + 0.4 + k * 0.2, 0.2, { w: 5 });
+  WB.line(1490, y, 1520, y, pr + k * 0.15, 0.12, { w: 4, color: mu });
+  WB.rect(1525, y - 30, 170, 60, pr + 0.1 + k * 0.15, 0.25, { w: 5 });
+  WB.text('problem', 1610, y - 24, pr + 0.2 + k * 0.15, { align: 'center', size: 36, dur: 0.3 });
+  SC.coin(1765, y, 28, co + k * 0.15, { w: 5 });
+});
+WB.text('cost', 1765, 590, co + 0.4, { align: 'center', size: 36, color: mu });
+// ---- the one rule
+const ru = A('One') - 0.2;
+WB.rect(560, 720, 800, 120, ru, 0.5, { w: 7, color: 'var(--accent)' });
+WB.text('no problem, no pattern', 960, 742, A('no') - 0.2, { align: 'center', size: 58, cps: 18 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(110, 180, 560, 360, A('course\'s') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(705, 155, 530, 510, A('appears.') - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(1305, 155, 530, 510, A('cost.') + 0.3, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(566, 726, 788, 108, T - 1.9, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

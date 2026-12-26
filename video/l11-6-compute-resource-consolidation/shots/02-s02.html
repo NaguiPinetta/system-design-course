@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: one community centre with a booking sheet. Each row fills in as it is said, and the club's icon
+// shows inside the centre on its day. Then one heat sign and one caretaker with the key.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s02').duration, mu = 'var(--muted)';
+const CX = 200, CW = 520, CB = 660, CH = 250;
+// the centre
+WB.line(80, CB, 900, CB, 0.3, 0.6, { w: 5, color: mu });
+L6.hall(CX, CB, CW, CH, A('builds') - 0.3, { ground: false });
+const body = WB.fill(CX + 6, CB - CH + 6, CW - 12, CH - 12, A('community') + 0.4, 0.6, 'var(--tint)', { opacity: 0.22 });
+WB.text('community centre', CX + CW / 2, CB + 14, A('community'), { align: 'center', size: 48 });
+// the booking sheet
+const bs = A('booking');
+const G = L4.grid(1000, 200, [300, 400], 104, 3, bs - 0.3);
+WB.text('day', G.cx(0), 200 + 26, bs + 0.4, { align: 'center', size: 42, color: mu });
+WB.text('club', G.cx(1), 200 + 26, bs + 0.5, { align: 'center', size: 42, color: mu });
+const rows = [['Monday', 'choir', A('Choir'), A('Monday.')], ['Wednesday', 'chess', A('Chess'), A('Wednesday.')], ['Friday', 'books', A('Books'), A('Friday.')]];
+rows.forEach(([d, c, tc, td], j) => {
+  WB.text(c, G.cx(1), G.cy(j + 1) - 28, tc - 0.1, { align: 'center', size: 46 });
+  WB.text(d, G.cx(0), G.cy(j + 1) - 28, td - 0.1, { align: 'center', size: 46 }); });
+// the club in the centre on its day: one icon at a time
+const IC = [WB.group(), WB.group(), WB.group()], ix = CX + CW / 2;
+L4.mnote(ix - 40, 500, 1.1, rows[0][2] - 0.1, { parent: IC[0] }); L4.mnote(ix + 40, 482, 1.1, rows[0][2] + 0.2, { parent: IC[0] });
+L6.pawn(ix, 540, 1.0, rows[1][2] - 0.1, { parent: IC[1] });
+L4.book(ix, 440, 170, 76, rows[2][2] - 0.1, { parent: IC[2] });
+// the current row, tinted
+const rowHi = rows.map(([, , tc], j) => WB.fill(1004, G.y(j + 1) + 4, 692, 96, tc - 0.2, 0.4, 'var(--tint)', { opacity: 0.3 }));
+// far less heating: one heat sign; one caretaker with the key
+L6.heat(ix, 180, 1, A('heating.') - 0.5, { w: 6 });
+DRAW.person(CX + CW + 110, CB, A('caretaker.') - 0.5, { s: 0.8, w: 7 });
+L6.key(CX + CW + 80, 420, 0.9, A('caretaker.') + 0.2, { w: 6 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(CX - 20, 150, CW + 220, CH + 260, A('caretaker.') + 0.9, { hold: 0.5, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const until = [rows[1][2] - 0.3, rows[2][2] - 0.3, A('heating.') - 0.6];
+  IC.forEach((g, j) => (g.style.opacity = j === 2 ? 1 : 1 - prog(t, until[j], 0.4, 'inOutCubic')));
+  rowHi.forEach((r, j) => (r.style.opacity = 0.3 * (1 - prog(t, until[j], 0.4, 'inOutCubic'))));
+  body.style.opacity = 0.22 + 0.15 * Math.sin(Math.PI * prog(t, A('Far') - 0.2, 1.2, 'linear'));
+}});
+</script></body></html>

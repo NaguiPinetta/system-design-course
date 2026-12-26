@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/chat.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the example prompt. Each fact is written in the person's message (left) and drawn on the right:
+// a small team, answers with source links, a docs site and a wiki of unknown size, permissions, and
+// freshness and speed marked as unsure.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(505);
+const T = NARR.words('s05').duration, mu = 'var(--muted)';
+const C = CHAT.layer(), R = CHAT.layer();
+const P = CHAT.panel(C, 70, 100, 800, 770, 0.1);
+R.text('our example', 1400, 96, A('example,') - 0.3, { align: 'center', size: 60 });
+WB.line(1240, 180, 1560, 180, A('example,') + 0.4, 0.4, R.o({ w: 5, color: mu }));
+// the person's message, one fact per line
+const tm = A('small'), jb = A('job'), so = A('sources are'), wk = A('wiki'), pe = A('people'), fr = A('Freshness');
+CHAT.say(C, P, 'me', 200, 545, ['small team', 'answers + source links', 'docs site + wiki', 'wiki size: unknown', 'only docs you may see', 'freshness, speed: unsure'],
+  A('prompt') - 0.2, { at: [tm, jb, so, A('unknown'), pe, fr], size: 40, lh: 88 });
+const un = A('unsure.');
+// a small team
+[0, 1, 2].forEach((k) => DRAW.person(1040 + k * 80, 420, tm - 0.1 + k * 0.15, { parent: R.g, s: 0.85, w: 6 }));
+// answers with links to sources
+WB.rect(1290, 250, 320, 120, jb - 0.2, 0.5, R.o({ w: 5 }));
+R.tint(1295, 255, 310, 110, A('answers'), 0.16);
+[0, 1].forEach((k) => WB.line(1320, 286 + k * 40, k ? 1460 : 1560, 286 + k * 40, A('answers') + k * 0.15, 0.25, R.o({ w: 4, color: mu })));
+const ln = A('links');
+WB.circle(1520, 330, 16, ln - 0.1, 0.25, R.o({ w: 5, ry: 10 })); WB.circle(1546, 330, 16, ln + 0.1, 0.25, R.o({ w: 5, ry: 10 }));
+WB.arrow(1620, 310, 1700, 310, A('sources,') - 0.2, 0.3, R.o({ w: 5, head: 16 }));
+DRAW.doc(1714, 250, 100, 120, A('sources,'), { parent: R.g, w: 5 });
+// a docs site and a wiki of unknown size
+const ds = A('docs');
+DRAW.laptop(1020, 450, 210, 130, ds - 0.2, { parent: R.g, w: 6 });
+R.text('docs site', 1125, 620, ds + 0.2, { align: 'center', size: 42 });
+DRAW.docs(1380, 470, 110, 130, 3, wk - 0.2, { parent: R.g, w: 5 });
+R.text('wiki', 1460, 620, wk + 0.3, { align: 'center', size: 42 });
+const sz = A('size,');
+R.text('?', 1680, 440, A('unknown') - 0.1, { align: 'center', size: 120, dur: 0.3 });
+WB.arrow(1580, 490, 1580, 590, sz - 0.1, 0.3, R.o({ w: 5, head: 16 }));
+WB.arrow(1580, 590, 1580, 470, sz + 0.2, 0.3, R.o({ w: 5, head: 16 }));
+// people only see the documents they are allowed to see
+DRAW.person(1040, 860, pe - 0.1, { parent: R.g, s: 0.7, w: 6 });
+DRAW.doc(1110, 730, 90, 110, A('see') - 0.2, { parent: R.g, w: 5, lines: 0 });
+DRAW.tick(1134, 786, A('documents') + 0.1, { parent: R.g, w: 6 });
+DRAW.doc(1230, 730, 90, 110, A('allowed') - 0.2, { parent: R.g, w: 5, lines: 0 });
+WB.rect(1254, 790, 44, 36, A('allowed') + 0.1, 0.25, R.o({ w: 5 }));
+WB.path(WB.roughD([...Array(7)].map((_, k) => [1276 - 15 * Math.cos(Math.PI * k / 6), 790 - 20 * Math.sin(Math.PI * k / 6)]), 0.5), A('allowed') + 0.3, 0.2, R.o({ w: 5 }));
+// freshness and speed: marked as unsure
+DRAW.clock(1500, 790, 56, fr - 0.2, { parent: R.g });
+DRAW.gauge(1700, 830, 66, A('speed') - 0.2, { parent: R.g, w: 6 });
+R.text('unsure', 1670, 626, un - 0.6, { align: 'center', size: 48, cls: 'accent' });
+WB.circle(1600, 790, 190, A('marked') - 0.1, 0.7, R.o({ ry: 90, w: 5, amp: 4, color: 'var(--accent)' }));
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1280, 230, 560, 200, A('links')); H_(1000, 440, 700, 220, A('sources are'));
+H_(990, 700, 400, 180, A('allowed') + 0.5); H_(1420, 700, 420, 180, A('Freshness'));
+H_(1400, 730, 440, 150, A('unsure.') + 0.4);
+MG.scene({ duration: T, render(t) { WB.render(t); CHAT.render(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s19: or security and access. Meets: permissions checked at retrieval (a retrieve box with a lock). Strong: the
+// permission scope in every cache key (key with a "scope" tag), deletions take effect within a stated time (crossed
+// page and a stopwatch), and a canary that would catch a leak (the bird beside a drop).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(119);
+const T = NARR.words('s19').duration, mu = SC.mu, ac = SC.ac;
+SC.lock(180, 110, 0.8, 0.2, { w: 5 });
+WB.text('security and access', 960, 50, A('security') - 0.2, { align: 'center', size: 64 });
+WB.line(800, 190, 800, 860, 0.6, 0.5, { w: 4, color: mu });
+// meets: permissions checked at retrieval
+const me = A('Meets');
+WB.text('meets', 420, 200, me - 0.1, { align: 'center', size: 56 });
+const rt = A('retrieval.');
+SC.sbox(220, 470, 300, 130, 'retrieve', rt - 0.3, { w: 7 });
+SC.lock(560, 520, 1.1, A('checked') - 0.3, { w: 7 });
+WB.arrow(140, 535, 210, 535, A('permissions') - 0.2, 0.25, { w: 6, head: 18 });
+WB.text('checked here', 400, 640, rt + 0.2, { align: 'center', size: 42 });
+// strong
+const sg = A('Strong');
+WB.text('strong', 1330, 200, sg - 0.1, { align: 'center', size: 56 });
+const ck = A('cache');
+SC.key(920, 360, 1.3, A('scope') - 0.3, { w: 7 });
+L.tag(1080, 360, 200, 'scope', A('scope') - 0.05, { h: 60, size: 40 });
+WB.text('in every cache key', 1300, 410, ck - 0.1, { size: 40, color: mu });
+const de = A('deletions');
+DRAW.doc(890, 500, 90, 120, de - 0.3, { w: 5 });
+SC.cross(935, 560, 40, de + 0.1, { w: 7 });
+const sw = SC.stopwatch(1080, 560, 50, A('within') - 0.3, { w: 6 });
+WB.text('within a stated time', 1160, 530, A('stated') - 0.2, { size: 42 });
+const cn = A('canary');
+C.bird(960, 770, 1.6, cn - 0.3, { w: 6 });
+WB.path('M1110 700 Q1080 760 1110 780 Q1140 760 1110 700', A('leak.') - 0.3, 0.3, { w: 7, color: ac });
+WB.text('canary', 1180, 700, cn + 0.1, { size: 42 });
+WB.text('catches a leak', 1180, 760, A('catch') - 0.1, { size: 42, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(200, 450, 440, 170, rt + 0.6, { hold: 0.4, opacity: 0.35, parent: MK });
+MARK.hl(880, 310, 380, 110, A('key,') + 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(880, 490, 300, 140, A('time,') + 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(880, 690, 680, 140, A('leak.') + 0.4, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(100, 180, 680, 680, A('Meets') - 0.4, { hold: 0.4, opacity: 0.14, parent: MK });
+MARK.hl(880, 300, 700, 200, A('scope') + 0.5, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  sw.setAttribute('transform', `rotate(${(300 * prog(t, A('within'), 1.2, 'inOutQuad')).toFixed(1)} 1080 560)`);
+}});
+</script></body></html>

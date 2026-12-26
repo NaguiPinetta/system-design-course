@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/callmap.js"></script><script>
+// Scene s09: the call map is this module's piece of the design kit. One row per call: style, timing, how it
+// fails. It goes into the design document's appendix; modules seven, eight and twelve add columns.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = S.mu;
+const F = S.fader();
+const H = F.group();
+S.title(H, 'the design kit', A('design', 0) - 0.4);
+const out = A('It', 26) - 0.4;
+// ---- phase 1: the kit (a folder with earlier pieces) takes the call map page
+const K = F.group(out);
+const kt = A('kit') - 0.6;
+const BK = WB.poly([[150, 380], [270, 380], [300, 350], [600, 350], [600, 660], [150, 660]], kt, 0.7, K.o({ w: 7, closed: true, amp: 1.2 }));
+[0, 1, 2].forEach((k) => WB.rect(200 + k * 110, 300 - k * 10, 150, 120, kt + 0.5 + k * 0.15, 0.3, K.o({ w: 4, color: mu })).setAttribute('fill', 'var(--ground)'));
+const kf = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+Object.entries({ x: 154, y: 474, width: 442, height: 182, fill: 'var(--ground)' }).forEach(([k, v]) => kf.setAttribute(k, v));
+K.text('design kit', 375, 680, A('kit') - 0.1, { align: 'center', size: 44 });
+// the call map page: drawn on the right, then slides down into the folder
+const PG = WB.group(); K.g.appendChild(PG);
+const cm = A('call', 0) - 0.3;
+DRAW.doc(700, 250, 220, 260, cm, { parent: PG, lines: 0, opaque: true });
+[0, 1, 2].forEach((k) => WB.line(722, 350 + k * 44, 898, 350 + k * 44, cm + 0.4 + k * 0.08, 0.2, { w: 4, color: mu, parent: PG }));
+WB.line(790, 330, 790, 470, cm + 0.7, 0.2, { w: 4, color: mu, parent: PG });
+const cmL = K.text('call map', 792, 262, cm + 0.3, { align: 'center', size: 40, cls: 'accent' });
+K.g.appendChild(kf);   // the folder's front hides the bottom of the page once it is in
+WB.line(150, 470, 600, 470, kt + 0.4, 0.4, K.o({ w: 7 }));
+// ---- the row: style, timing, how it fails
+const RW = F.group(out);
+const r0 = A('One') - 0.2, CX = [1000, 1290, 1580];
+WB.rect(860, 300, 870, 190, r0, 0.6, RW.o({ w: 7 }));
+[1, 2].forEach((k) => WB.line(860 + k * 290, 304, 860 + k * 290, 486, r0 + 0.4 + k * 0.1, 0.2, RW.o({ w: 5 })));
+RW.text('one row per call', 1295, 220, A('per') - 0.2, { align: 'center', size: 44 });
+const sy = A('style,') - 0.3;
+WB.arrow(940, 370, 1070, 370, sy, 0.3, RW.o({ w: 5, head: 16 }));
+S.dashArrow(1070, 420, 940, 420, sy + 0.3, 0.3, RW.o({ w: 5, head: 16, dash: 12, gap: 8 }));
+RW.text('style', CX[0] + 5, 510, sy + 0.2, { align: 'center', size: 42 });
+const tm = A('timing') - 0.3;
+DRAW.clock(1295, 395, 58, tm, RW.o({ w: 6 }));
+RW.text('timing', 1295, 510, tm + 0.3, { align: 'center', size: 42 });
+const fl = A('fails.') - 0.3;
+WB.arrow(1500, 395, 1660, 395, fl - 0.3, 0.3, RW.o({ w: 5, head: 16 }));
+DRAW.cross(1580, 395, 22, fl, RW.o({ w: 8, color: 'var(--accent)' }));
+RW.text('how it fails', 1585, 510, fl + 0.2, { align: 'center', size: 42 });
+// ---- phase 2: into the design document's appendix; later modules add columns
+const P2 = F.group();
+const dd = A('into') - 0.3;
+DRAW.doc(160, 250, 420, 560, dd, { parent: P2.g, lines: 0 });
+P2.text('design document', 335, 282, dd + 0.4, { align: 'center', size: 42 });
+[0, 1, 2].forEach((k) => WB.line(200, 370 + k * 50, 540, 370 + k * 50, dd + 0.6 + k * 0.1, 0.2, P2.o({ w: 4, color: mu })));
+const ap = A('appendix') - 0.3;
+WB.line(190, 560, 550, 560, ap, 0.4, P2.o({ w: 4 }));
+P2.text('appendix', 370, 574, ap + 0.2, { align: 'center', size: 40 });
+WB.rect(250, 640, 240, 130, ap + 0.5, 0.4, P2.o({ w: 5 }));
+[0, 1].forEach((k) => WB.line(262, 683 + k * 43, 478, 683 + k * 43, ap + 0.8 + k * 0.1, 0.15, P2.o({ w: 3, color: mu })));
+P2.tint(254, 644, 232, 122, A('design', 25) - 0.2, 0.3);
+WB.arrow(690, 705, 600, 705, A('your') - 0.2, 0.3, P2.o({ w: 6, head: 20 }));
+// the call map table grows columns
+const tb = A('later') - 0.3, X0 = 760, CW = 140, NW = 210, TY = 330;
+WB.rect(X0, TY, 3 * CW, 300, tb, 0.5, P2.o());
+WB.line(X0, TY + 80, X0 + 3 * CW, TY + 80, tb + 0.3, 0.3, P2.o({ w: 5 }));
+[1, 2].forEach((k) => WB.line(X0 + k * CW, TY, X0 + k * CW, TY + 300, tb + 0.4 + k * 0.08, 0.2, P2.o({ w: 4 })));
+[1, 2].forEach((k) => WB.line(X0 + 4, TY + 80 + k * 73, X0 + 3 * CW - 4, TY + 80 + k * 73, tb + 0.5 + k * 0.08, 0.2, P2.o({ w: 3, color: mu })));
+P2.text('call map', X0 + 1.5 * CW, TY - 66, tb + 0.2, { align: 'center', size: 42 });
+const mods = [['module 7', A('seven,')], ['module 8', A('eight')], ['module 12', A('twelve,')]];
+mods.forEach(([s, t0], k) => { const x = X0 + 3 * CW + k * NW;
+  S.dashRect(x, TY, NW, 300, t0 - 0.3, 0.6, P2.o({ w: 5, dash: 16, gap: 10 }));
+  P2.text(s, x + NW / 2, TY + 18, t0 - 0.1, { align: 'center', size: 38 });
+  P2.tint(x + 6, TY + 84, NW - 12, 210, A('columns') - 0.2 + k * 0.2, 0.3); });
+WB.line(X0 + 3 * CW + 20, TY + 330, X0 + 3 * CW + 3 * NW - 20, TY + 330, A('it.', 40) + 0.2, 0.5, P2.o({ w: 6, color: mu }));
+P2.text('add columns', X0 + 3 * CW + 1.5 * NW, TY + 350, A('columns') + 0.1, { align: 'center', size: 42 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  // the page slides into the folder on "adds"
+  const p = prog(t, A('adds.') - 0.2, 0.8, 'inOutCubic'), dx = -400 * p, dy = 120 * p;
+  PG.setAttribute('transform', `translate(${dx} ${dy})`);
+  cmL.style.translate = `${dx}px ${dy}px`;
+}});
+</script></body></html>

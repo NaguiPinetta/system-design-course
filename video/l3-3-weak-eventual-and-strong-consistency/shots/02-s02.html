@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: the rumour. Two people at lunch, the rumour hops to some people and skips others, nobody checks;
+// it is about cake; the one who missed it is fine.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = S3.mu;
+DRAW.title('the rumour', A('The', 0) - 0.1);
+// lunch: two people at a table
+const a0 = A('Someone');
+DRAW.person(300, 600, a0 - 0.3, { w: 7 });
+DRAW.person(520, 600, A('mentions') + 0.1, { w: 7 });
+const l0 = A('lunch.');
+WB.line(190, 540, 630, 540, l0 - 0.3, 0.4, { w: 7 });
+WB.line(230, 540, 230, 610, l0, 0.15, { w: 6 }); WB.line(590, 540, 590, 610, l0 + 0.1, 0.15, { w: 6 });
+WB.poly([[388, 500], [394, 536], [430, 536], [436, 500]], l0 + 0.2, 0.3, { w: 5, closed: true });
+WB.circle(446, 516, 11, l0 + 0.4, 0.15, { w: 4, turns: 0.7 });
+// the rumour: a bubble over the first person ("..." now, cake later)
+S3.bubble(190, 150, 270, 160, a0 + 0.1, { w: 6 });
+const dots = WB.text('...', 325, 180, A('it', 0) + 0.1, { align: 'center', size: 80 });
+// cake (drawn into the bubble on "cake")
+const ck = A('cake');
+WB.rect(270, 236, 110, 50, ck - 0.2, 0.35, { w: 5 }); WB.line(270, 258, 380, 258, ck + 0.1, 0.15, { w: 4 });
+WB.line(325, 200, 325, 234, ck + 0.2, 0.15, { w: 5 }); WB.circle(325, 191, 7, ck + 0.3, 0.12, { w: 4 });
+// the rest of the office
+const PX = [860, 1060, 1260, 1460, 1660], p0 = A('Some', 0);
+PX.forEach((x, k) => DRAW.person(x, 600, p0 - 0.2 + k * 0.15, { w: 7 }));
+// it hops to some people (dashed arcs head to head)
+function arcDash(x1, x2, y, h, t0, dur) {
+  const pts = [...Array(17)].map((_, k) => { const f = k / 16; return [x1 + (x2 - x1) * f, y - 4 * h * f * (1 - f)]; });
+  for (let k = 0; k < 16; k += 2) WB.line(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], t0 + (dur * k) / 16, dur / 16 + 0.04, { w: 5, amp: 0.3 });
+  const [ax, ay] = pts[16], [bx, by] = pts[14], a = Math.atan2(ay - by, ax - bx);
+  WB.poly([[ax - 18 * Math.cos(a - 0.5), ay - 18 * Math.sin(a - 0.5)], [ax, ay], [ax - 18 * Math.cos(a + 0.5), ay - 18 * Math.sin(a + 0.5)]], t0 + dur, 0.12, { w: 5, amp: 0.3 });
+}
+const h0 = A('hear');
+arcDash(560, 830, 410, 90, h0 - 0.3, 0.5);
+arcDash(890, 1230, 400, 150, h0 + 0.3, 0.6);
+arcDash(1290, 1630, 400, 150, A('some', 13) - 0.2, 0.6);
+// some don't
+const q1 = WB.text('?', 1060, 312, A("don't,") - 0.1, { align: 'center', size: 72, color: mu });
+const q2 = WB.text('?', 1460, 312, A("don't,") + 0.25, { align: 'center', size: 72, color: mu });
+// nobody checks: an empty checklist, crossed out (cleared on "fine")
+const CL = S3.layer(), c0 = A('nobody');
+WB.rect(860, 660, 200, 210, c0 - 0.3, 0.5, CL.o());
+WB.rect(920, 644, 80, 30, c0 - 0.1, 0.25, CL.o({ w: 5 }));
+[0, 1, 2].forEach((k) => { WB.rect(890, 704 + k * 52, 32, 32, c0 + 0.1 + k * 0.1, 0.2, CL.o({ w: 4 }));
+  WB.line(940, 720 + k * 52, 1030, 720 + k * 52, c0 + 0.2 + k * 0.1, 0.2, CL.o({ w: 4, color: mu })); });
+WB.line(830, 640, 1090, 890, A('checks.') - 0.1, 0.25, CL.o({ w: 9, color: 'var(--accent)' }));
+WB.line(1090, 640, 830, 890, A('checks.') + 0.15, 0.25, CL.o({ w: 9, color: 'var(--accent)' }));
+// kitchen door, on "kitchen"
+const KL = S3.layer(), kt = A('kitchen”.');
+WB.rect(240, 680, 130, 190, kt - 0.4, 0.5, KL.o());
+WB.circle(350, 780, 6, kt, 0.12, KL.o({ w: 5 }));
+KL.text('kitchen', 400, 740, kt - 0.1, { size: 44 });
+// if you miss it: ring the one who did not hear; nothing breaks
+const ms = A('miss');
+WB.circle(1060, 488, 104, ms - 0.3, 0.6, { ry: 160, w: 6, amp: 4 });
+const nb = A('nothing');
+WB.text('nothing breaks', 1260, 700, nb - 0.1, { align: 'center', size: 52 });
+DRAW.tick(1446, 736, A('breaks.') + 0.4, { w: 8 });
+WB.line(1100, 778, 1420, 774, A('breaks.') + 0.8, 0.5, { w: 5, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-28 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(140, 120, 460, 500, A("there's"), { opacity: 0.22 });   // that's fine for there's cake: the rumour bubble and the one who started it
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  dots.style.opacity = 1 - prog(t, ck - 0.4, 0.3);
+  CL.set(1 - prog(t, A('fine') - 0.2, 0.6, 'inOutCubic'));
+  // the "?" over the one who missed it bobs while "nothing breaks"
+  q1.style.marginTop = (-12 * Math.sin(Math.max(0, t - ms) * 3)).toFixed(1) + 'px';
+}});
+</script></body></html>

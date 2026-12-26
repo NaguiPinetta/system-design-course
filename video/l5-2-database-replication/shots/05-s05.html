@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the cheapest scaling step. No reorganising of data (crossed out); you just add copies.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu;
+// left: scaling steps, the first one is the cheapest
+WB.poly([[100, 800], [100, 670], [270, 670], [270, 540], [440, 540], [440, 410], [610, 410], [610, 800], [100, 800]], 0.2, 1.0, { w: 6, amp: 1 });
+WB.text('scaling steps', 355, 300, A('scaling') - 0.2, { align: 'center', size: 48 });
+const ch = A('cheapest') - 0.2;
+WB.fill(104, 674, 162, 122, ch, 0.5, 'var(--tint)', { opacity: 0.5 });
+WB.text('cheapest', 185, 812, ch + 0.2, { align: 'center', size: 44 });
+WB.line(105, 878, 265, 878, ch + 0.7, 0.3, { w: 6, color: 'var(--accent)' });
+// middle: reorganising data (not needed)
+const DX = 960, DY = 380, DW = 250, DH = 130;
+const Dd = SC.dbL(DX, DY, DW, DH, null, A('is.') - 0.4, { w: 7 });
+const tg = WB.group(), tk = SC.KINDS.map((k) => SC.token(k, 17, tg));
+const ro = A('reorganise') - 0.2;
+WB.path(`M${DX - 78} ${DY - 30} Q${DX - 20} ${DY - 140} ${DX + 40} ${DY - 30}`, ro, 0.4, { w: 5 });
+WB.poly([[DX + 22, DY - 50], [DX + 40, DY - 30], [DX + 50, DY - 56]], ro + 0.4, 0.1, { w: 5, amp: 0.3 });
+WB.path(`M${DX + 78} ${DY + DH + 50} Q${DX + 20} ${DY + DH + 150} ${DX - 40} ${DY + DH + 50}`, ro + 0.3, 0.4, { w: 5 });
+WB.poly([[DX - 22, DY + DH + 70], [DX - 40, DY + DH + 50], [DX - 50, DY + DH + 76]], ro + 0.7, 0.1, { w: 5, amp: 0.3 });
+WB.text('reorganise', DX, DY + DH + 140, ro + 0.3, { align: 'center', size: 42, color: mu });
+DRAW.cross(DX, DY + DH / 2, 110, A('data.') - 0.2, { w: 10, color: 'var(--accent)' });
+// right: just add copies
+const ad = A('add') - 0.3, OX = 1380, OY = 380, CX = 1720, CY = [170, 590];
+const Od = SC.dbL(OX, OY, 200, 110, null, A('You', 10) - 0.1, { w: 7 });
+const tg2 = WB.group(), tk2 = SC.KINDS.map((k) => SC.token(k, 14, tg2));
+CY.forEach((y, i) => WB.arrow(OX + 114, OY + 55, CX - 104, y + 50, ad + i * 0.2, 0.35, { w: 5, head: 18 }));
+const C = CY.map((y, i) => SC.dbL(CX, y, 180, 96, null, ad + 0.2 + i * 0.25, { w: 6 }));
+const cTk = CY.map(() => SC.KINDS.map((k) => SC.token(k, 12, tg2)));
+WB.text('copies', CX, 410, A('copies.') - 0.1, { align: 'center', size: 44 });
+DRAW.tick(1480, 610, A('copies.') + 0.5, { w: 8 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(90, 660, 190, 150, A('just') - 0.2, { hold: 0.8, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // tokens in the middle database: two of them swap while "reorganise" is said, then go back
+  const sw = prog(t, ro + 0.1, 0.6) - prog(t, A('data.') + 0.3, 0.5);
+  SC.KINDS.forEach((k, i) => { let [x, y] = Dd.slot(i); const [x0] = Dd.slot(0), [x2] = Dd.slot(2);
+    if (i === 0) x = x0 + (x2 - x0) * sw; if (i === 2) x = x2 + (x0 - x2) * sw; SC.place(tk[i], t, x, y, A('is.') + 0.2 + i * 0.1); });
+  SC.KINDS.forEach((k, i) => SC.place(tk2[i], t, ...Od.slot(i), A('You', 10) + 0.3 + i * 0.08));
+  cTk.forEach((row, r) => row.forEach((x, k) => SC.travel(x, t, ...Od.slot(k), ...C[r].slot(k), ad + 0.6 + k * 0.15 + r * 0.1, 0.7, { arc: 20 })));
+}});
+</script></body></html>

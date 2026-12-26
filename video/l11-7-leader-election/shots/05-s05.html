@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s05: some tasks must happen once (re-index, daily report, which worker gets which source). Three scheduler copies
+// at two in the morning all start the re-index: three runs, triple the cost, fighting over the same limits.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(105);
+const T = NARR.words('s05').duration, mu = 'var(--muted)', B = L.B;
+const F = SC.fader(), P1 = F.group(A('Run') - 0.5);
+// ---- phase 1: tasks that must happen once
+L.title('must happen once', A('some') - 0.1, { y: 50, size: 64, G: P1 });
+const card = (x, t0) => WB.rect(x, 250, 460, 340, t0 - 0.3, 0.5, P1.o({ w: 6 }));
+const t1 = A('Start'), t2 = A('Send'), t3 = A('Decide');
+card(160, t1);
+SC.moon(300, 380, 50, t1, P1.o());
+SC.again(470, 380, 56, t1 + 0.4, P1.o({ w: 6 }));
+P1.text('nightly re-index', 390, 500, t1 + 0.3, { align: 'center', size: 46 });
+card(730, t2);
+DRAW.doc(890, 290, 150, 180, t2, P1.o());
+P1.text('daily report', 960, 500, t2 + 0.3, { align: 'center', size: 46 });
+card(1300, t3);
+DRAW.cloud(1420, 390, t3, P1.o({ r: 1.0 }));
+WB.arrow(1490, 390, 1590, 390, A('gets') - 0.1, 0.3, P1.o({ w: 5, head: 18 }));
+DRAW.person(1650, 450, A('worker') - 0.2, P1.o({ s: 0.75 }));
+P1.text('worker ← source', 1530, 500, A('source.') - 0.2, { align: 'center', size: 46 });
+// ---- phase 2: three schedulers, two in the morning
+const G2 = F.group(Infinity);
+L.copies({ A: A('three') - 0.1, B: A('copies') - 0.1, C: A('scheduler,') - 0.1 }, { label: 'scheduler', size: 46 }).A;
+const CK = SC.clock(300, 330, 84, A('two') - 0.3, { w: 6, hour: 2 });
+WB.text('2 am', 300, 430, A('morning,') - 0.1, { align: 'center', size: 50 });
+// all three see "start the re-index"
+const BUB = F.group(A('Now') - 0.3);
+['A', 'B', 'C'].forEach((n, i) => { const y = B.ys[n] - 6, t0 = A('see') - 0.5 + i * 0.25;
+  SC.bubble(950, y, 360, 84, t0, BUB.o({ w: 5 }));
+  BUB.text('start re-index', 1130, y + 12, t0 + 0.3, { align: 'center', size: 42 }); });
+// three runs into one index
+DRAW.db(1560, 380, 260, 150, A('re-index', 39) - 0.6, { w: 7, label: 'index' });
+const AR = { A: [1108, L.cy('A'), 1424, 430], B: [1108, L.cy('B'), 1424, 470], C: [1108, L.cy('C'), 1424, 510] };
+['A', 'B', 'C'].forEach((n, i) => WB.arrow(...AR[n], A('re-index', 39) - 0.2 + i * 0.25, 0.5, { w: 5, head: 18 }));
+WB.text('× 3', 1780, 420, A('three', 42) - 0.1, { align: 'center', size: 64, dur: 0.3 });
+// triple the cost
+[1440, 1560, 1680].forEach((x, i) => SC.coin(x, 720, 46, A('Triple') - 0.1 + i * 0.22, { w: 6 }));
+// fighting over the same limits: a narrow gate before the index
+const NEEDLE = DRAW.gauge(1560, 290, 80, A('fighting') - 0.6, { w: 6 });
+WB.text('limit', 1720, 230, A('limits.') - 0.3, { align: 'center', size: 46, cls: 'accent' });
+// tickets: one per run, they jam at the gate
+const TK = ['A', 'B', 'C'].map(() => SC.ticket(null, { w: 60, h: 76 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(620, 40, 680, 130, A('once.') + 0.2, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(940, 150, 380, 590, A('re-index”.') + 0.5, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(1380, 650, 360, 150, A('cost.') + 0.6, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1440, 190, 360, 120, A('limits.') + 0.6, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1400, 650, 360, 150, A('limits.') + 1.3, { hold: 0.3, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  NEEDLE.setAttribute('transform', `rotate(${(130 * prog(t, A('same') - 0.2, 0.6, 'outBack') + Math.sin(t * 17) * 4 * prog(t, A('same'), 0.5)).toFixed(1)} 1560 290)`);
+  ['A', 'B', 'C'].forEach((n, i) => {
+    const [x1, y1, x2, y2] = AR[n], t0 = A('re-index', 39) + 0.2 + i * 0.3;
+    const p = prog(t, t0, 1.4, 'inOutCubic') * 0.84;
+    const jam = prog(t, A('fighting') - 0.3, 0.3);
+    const jx = Math.sin(t * 13 + i * 2.1) * 9 * jam, jy = Math.cos(t * 11 + i) * 6 * jam;
+    SC.place(TK[i], x1 + (x2 - x1) * p + jx, y1 + (y2 - y1) * p + jy, prog(t, t0, 0.2));
+  });
+}});
+</script></body></html>

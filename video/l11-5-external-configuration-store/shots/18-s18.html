@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s18: two habits: every service logs its configuration version (a dashboard shows retrieval on 41, chunker on 40);
+// if the store can't be reached, services carry on with the last version they read and raise an alert.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(1818);
+const T = NARR.words('s18').duration, mu = 'var(--muted)';
+const F = SC.fader();
+WB.text('two more habits', 960, 24, A('Two') - 0.1, { align: 'center', size: 60, cps: 20 });
+// services, each with a version tag
+const SY = [200, 400, 600], SN = ['chunker', 'embedder', 'retrieval'];
+SY.forEach((y, k) => SC.svc(130, y, 340, 130, SN[k], A('habits.') - 0.2 + k * 0.2, { size: 44 }));
+const vt = A('version');
+SY.forEach((y, k) => { SC.tag(500, y + 35, 190, 60, A('logs') - 0.1 + k * 0.35, { w: 5 }); });
+WB.text('version', 690, 120, vt - 0.1, { align: 'center', size: 42, color: mu });
+// a dashboard shows which version each one runs
+const GD = F.group(A('And') - 0.3);
+const db = A('dashboard');
+SC.monitor(880, 200, 880, 440, db - 0.3, GD.o({ w: 7 }));
+GD.text('dashboard', 1320, 710, db + 0.2, { align: 'center', size: 44 });
+WB.arrow(710, 665, 870, 380, A('show') - 0.2, 0.3, GD.o({ w: 4, color: mu, head: 14 }));
+WB.arrow(710, 265, 870, 480, A('still') - 0.3, 0.3, GD.o({ w: 4, color: mu, head: 14 }));
+const r1 = A('retrieval');
+GD.text('retrieval', 940, 300, r1 - 0.1, { size: 48 });
+GD.text('version 41', 1380, 300, A('forty-one,') - 0.4, { size: 48, cps: 16 });
+GD.text('chunker', 940, 440, A('chunker') - 0.1, { size: 48 });
+GD.text('version 40', 1380, 440, A('forty.') - 0.4, { size: 48, cps: 16 });
+WB.line(1380, 512, 1610, 512, A('forty.') + 0.2, 0.3, GD.o({ w: 7, color: 'var(--accent)' }));
+WB.line(930, 380, 1700, 380, r1 + 0.4, 0.4, GD.o({ w: 3, color: mu }));
+// if the store can't be reached
+const GS = F.group();
+const cr = A("can't");
+SC.store(1260, 300, 440, 260, A('store') - 0.3, { rows: 3, d: 0.7, parent: GS.g });
+SC.dashLine(1250, 430, 720, 430, A('store') + 0.2, 0.5, GS.o({ w: 5, color: mu }));
+DRAW.cross(985, 430, 36, cr, GS.o({ w: 9 }));
+GS.text("can't reach", 985, 480, A('reached,') + 0.1, { align: 'center', size: 44, color: mu });
+// services carry on with the last version they read
+const co = A('carry');
+const gears = SY.map((y, k) => { const gg = WB.group(); SC.gear(430, y + 65, 26, co - 0.2 + k * 0.15, { w: 4, parent: gg }); return gg; });
+GS.text('last version they read', 300, 760, A('last') - 0.1, { align: 'center', size: 44, cps: 26 });
+// and raise an alert
+const al = A('alert.');
+const bg = WB.group(); SC.bell(860, 170, 0.75, A('raise') - 0.2, { w: 6, color: 'var(--accent)', parent: bg });
+MARK.T = T; const MK = WB.group();
+MARK.hl(890, 210, 860, 190, A('retrieval') + 0.9, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(120, 190, 600, 550, A('running.') - 0.1, { hold: 0.6, opacity: 0.16, parent: MK });
+MARK.hl(120, 190, 600, 560, al + 0.6, { hold: 0.4, opacity: 0.16, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  gears.forEach((gg, k) => gg.setAttribute('transform', `rotate(${(Math.max(0, t - co) * 90).toFixed(1)} 430 ${SY[k] + 65})`));
+  const w = t > al ? Math.sin((t - al) * 16) * 14 * (1 - prog(t, al, 1.4, 'linear')) : 0;
+  bg.setAttribute('transform', `rotate(${w.toFixed(1)} 860 100)`); } });
+</script></body></html>

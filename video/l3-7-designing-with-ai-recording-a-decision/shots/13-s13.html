@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = S.mu, F = S.fader();
+// Scene s13: when a record comes back, run through a short checklist (the clipboard, left, which s14-s20
+// fill in one row at a time).
+const G = F.group(), Gd = F.group();
+S.robot(1800, 70, 0.42, 0.1, { head: true, parent: G.g, speed: 2 });
+const rc = A('record') - 0.3;
+DRAW.doc(1010, 190, 720, 660, rc, { parent: G.g, lines: 0 });
+G.text('decision record', 1330, 210, rc + 0.4, { align: 'center', size: 46 });
+[330, 430, 530, 630, 730].forEach((y, k) => { G.text(S.RROWS[k].label + ':', 1070, y - 20, rc + 0.6 + k * 0.15, { size: 34, color: mu, dur: 0.2 });
+  S.talk(1070, y + 40, 420 - (k % 2) * 90, rc + 0.7 + k * 0.15, { parent: G.g, w: 5 }); });
+WB.arrow(1780, 190, 1700, 260, A('back,') - 0.3, 0.35, G.o({ w: 6, head: 20 }));
+const ck = A('run') - 0.3;
+S.checklist(G, Gd, ck, 0, { d: 0.9 });
+G.text('a short checklist', 460, 50, A('short') - 0.2, { align: 'center', size: 56, cps: 20 });
+WB.arrow(860, 520, 990, 520, A('checklist.') + 0.5, 0.35, G.o({ w: 6, head: 20, color: mu }));
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

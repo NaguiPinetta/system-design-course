@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: the model is the slowest step; its tokens per minute against the provider's allowance.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = 'var(--muted)';
+// time per step: the model's bar is the tallest
+const N = ['access', 'embed', 'search', 'fetch', 'model'], HB = [70, 90, 150, 80, 470], BASE = 780, BX = (k) => 200 + k * 150;
+WB.line(150, BASE, 940, BASE, 0.3, 0.5, { w: 5, color: mu });
+WB.text('time per step', 545, 140, 0.4, { align: 'center', size: 48 });
+const mo = A('model'), sl = A('slowest');
+N.forEach((n, k) => { const t0 = k < 4 ? 0.5 + k * 0.2 : mo - 0.1;
+  WB.text(n, BX(k) + 40, BASE + 12, t0, { align: 'center', size: 38 });
+  if (k < 4) WB.rect(BX(k), BASE - HB[k], 80, HB[k], t0, 0.3, { w: 5 }); });
+const mb = WB.rect(BX(4), BASE - HB[4], 80, HB[4], mo, 0.6, { w: 6 });
+WB.fill(BX(4) + 4, BASE - HB[4] + 4, 72, HB[4] - 8, sl - 0.2, 0.6, 'var(--tint)', { opacity: 0.5 });
+WB.text('slowest', BX(4) + 40, BASE - HB[4] - 64, sl - 0.1, { align: 'center', size: 44 });
+// its tokens per minute next to the provider's allowance
+const tk = A('tokens'), al = A('allowance.');
+WB.arrow(980, 400, 1060, 400, tk - 0.4, 0.3, { w: 5, head: 18, color: mu });
+WB.text('tokens per minute', 1380, 300, tk - 0.1, { align: 'center', size: 48 });
+WB.rect(1080, 370, 620, 80, tk - 0.2, 0.5, { w: 6 });
+const fl = WB.fill(1085, 375, 610, 70, tk, 0.01, 'var(--tint)', { opacity: 0.5 });
+WB.line(1700, 330, 1700, 490, al - 0.5, 0.3, { w: 9, color: 'var(--accent)' });
+WB.text('provider\'s allowance', 1700, 500, A('provider\'s') - 0.1, { align: 'center', size: 42, cls: 'accent' }).style.transform = 'translateX(-70%)';
+// the main saturation signal on the question path
+const ms = A('saturation');
+const sd = S.dial(1200, 690, 70, ms - 0.4, { w: 6, ticks: 5, d: 0.6 });
+WB.text('main saturation signal', 1290, 640, ms - 0.1, { size: 44 });
+WB.text('question path', 1290, 700, A('question') - 0.1, { size: 40, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(BX(4) - 20, BASE - HB[4] - 20, 120, HB[4] + 40, sl + 0.8, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1060, 280, 800, 280, A('main') - 0.1, { hold: 0.7, opacity: 0.25, parent: MK });
+MARK.hl(1110, 600, 560, 170, A('path.') + 0.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  fl.setAttribute('width', (610 * (0.1 + 0.72 * prog(t, tk, 2.5, 'inOutCubic') + 0.02 * Math.sin(t * 3))).toFixed(1));
+  sd.set(0.2 + 0.55 * prog(t, ms, 1.0, 'inOutCubic') + 0.02 * Math.sin(t * 4));
+}});
+</script></body></html>

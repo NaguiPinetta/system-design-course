@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21: next, the wall replicas can't fix: too much data or too many writes for one machine. The answer is to
+// split the data: sharding (same kind of data, split by rows) and federation (different kinds, apart).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = SC.mu;
+WB.text('next', 110, 60, 0.2, { size: 48, color: mu });
+WB.arrow(220, 92, 320, 92, 0.5, 0.25, { w: 5, head: 16, color: mu });
+// one machine and its replicas, against a wall
+const PX = 400, PY = 380, PW = 260, PH = 140;
+const Pd = SC.dbL(PX, PY, PW, PH, null, 0.4, { w: 7 });
+const wl = A('wall') - 0.3;
+SC.wall(740, 140, 110, 700, wl, { w: 7, rows: 9, bw: 55 });
+const rp = A('replicas') - 0.3;
+[[270, 720], [530, 720]].forEach(([x, y], i) => { WB.arrow(PX + (i ? 60 : -60), PY + PH + 92, x + (i ? -30 : 30), y - 34, rp + i * 0.15, 0.3, { w: 4, head: 14, color: mu });
+  DRAW.db(x, y, 170, 80, rp + 0.2 + i * 0.2, { w: 5 }); });
+DRAW.cross(400, 780, 36, A("can't") - 0.1, { w: 8 });
+// too much data: tokens overflow the top; too many writes: arrows pour in
+const td = A('much') - 0.3;
+const tg = WB.group(), over = [...Array(9)].map((_, k) => SC.token(SC.KINDS[k % 4], 15, tg));
+WB.text('too much data', PX, 180, td + 0.2, { align: 'center', size: 44 });
+const tw = A('many') - 0.3;
+[300, 380, 460].forEach((y, k) => WB.arrow(70, y + 20, PX - PW / 2 - 14, PY + 40 + k * 30, tw + k * 0.15, 0.3, { w: 5, head: 16 }));
+WB.text('too many writes', 140, 520, tw + 0.3, { align: 'center', size: 40 });
+WB.text('one machine', PX, PY + PH + 30, A('machine.') - 0.3, { align: 'center', size: 40, color: mu });
+// the answer: split the data
+const sp = A('split') - 0.3, SX = 1390, SY = 190;
+DRAW.db(SX, SY, 260, 120, sp - 0.3, { w: 7 });
+SC.dashLine(SX, SY - 60, SX, SY + 180, sp + 0.2, 0.5, { w: 6, color: 'var(--accent)' });
+WB.arrow(SX - 60, SY + 190, 1140, 450, sp + 0.6, 0.3, { w: 5, head: 18 });
+WB.arrow(SX + 60, SY + 190, 1640, 450, sp + 0.75, 0.3, { w: 5, head: 18 });
+const GX = [[1040, 1240], [1540, 1740]], GY = 500;
+GX.forEach((xs, g) => xs.forEach((x, i) => DRAW.db(x, GY, 170, 90, sp + 0.9 + g * 0.3 + i * 0.15, { w: 6 })));
+WB.text('sharding', 1140, 660, A('Sharding') - 0.2, { align: 'center', size: 52 });
+WB.text('federation', 1640, 660, A('federation.') - 0.2, { align: 'center', size: 52 });
+// tokens: sharding = same kinds, split by rows; federation = one kind per database
+const tg2 = WB.group(), sh = [0, 1, 2, 3].map((k) => SC.token(SC.KINDS[k % 2], 13, tg2)), fe = [0, 1, 2, 3].map((k) => SC.token(SC.KINDS[2 + (k >> 1)], 13, tg2));
+MARK.T = T; const MK = WB.group();
+MARK.hl(940, 430, 900, 300, A('federation.') + 0.7, { hold: 0.8, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  over.forEach((k, i) => { const x = PX - 100 + (i % 5) * 50 + (i > 4 ? 25 : 0), y = i > 4 ? PY - 80 : PY - 40;
+    SC.place(k, t, x, y + (i > 4 ? 0 : 0), td + 0.1 + i * 0.12); });
+  const s0 = sp + 1.3;
+  sh.forEach((k, i) => SC.travel(k, t, SX - 40 + (i % 2) * 30, SY + 70, GX[0][i >> 1] - 20 + (i % 2) * 40, GY + 55, s0 + i * 0.15, 0.7, { arc: 30 }));
+  fe.forEach((k, i) => SC.travel(k, t, SX + 20 + (i % 2) * 30, SY + 70, GX[1][i >> 1] - 20 + (i % 2) * 40, GY + 55, s0 + 0.6 + i * 0.15, 0.7, { arc: 30 }));
+}});
+</script></body></html>

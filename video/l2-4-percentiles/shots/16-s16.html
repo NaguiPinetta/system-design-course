@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s16: a good latency requirement names a percentile and a time, often two of them. Example: p50 under three
+// seconds, p95 under eight seconds, measured every hour. The sheet (S.sheet) continues in s17 after a cut.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = S.mu, R = S.REQ;
+WB.text('a latency requirement', 960, 60, A('write') - 0.3, { align: 'center', size: 60 });
+const SHT = S.sheet({ sheet: 0.3, pl: A('percentile') - 0.1, tl: A('time.') - 0.1, row1: A('percentile') - 0.4, row2: A('two') - 0.3,
+  ex: A('example:') - 0.1, v1a: A('p', 21) - 0.1, v1b: A('under', 23) - 0.1, v2a: A('p', 27) - 0.1, v2b: A('under', 29) - 0.1,
+  clock: A('measured') - 0.3, hour: A('every') - 0.1 });
+// on the right: the sorted row again; a percentile is a position, the time is its height
+const L = S.layer(), n = 40, X = (i) => 1170 + i * 16.5, H = (i) => S.REQ.h(i * 99 / 39) * 0.75, BY = 760;
+WB.line(1140, BY + 8, 1830, BY + 8, A('good') - 0.2, 0.5, L.o({ w: 5, color: mu }));
+S.bars(0, 0, { n, x: X, h: H, base: BY, w: 9, parent: L.g, at: (i) => A('latency') - 0.2 + i * 0.03 });
+const m1 = 20, m2 = 37, t1 = BY - H(m1), t2 = BY - H(m2);
+S.marker(X(m1), t1 - 40, BY, A('percentile') - 0.1, { w: 5, parent: L.g, d: 0.3 });
+S.dashLine(X(m1) - 14, t1, 1130, t1, A('time.') - 0.2, 0.5, L.o({ w: 5, color: mu }));
+S.marker(X(m2) + 8, t2 - 40, BY, A('Often') + 0.2, { w: 5, parent: L.g, d: 0.3 });
+S.dashLine(X(m2) - 14, t2, 1130, t2, A('them.') - 0.1, 0.6, L.o({ w: 5, color: mu }));
+L.text('p50', X(m1), t1 - 110, A('fifty') , { align: 'center', size: 48 });
+L.text('p95', X(m2) - 16, t2 - 84, A('ninety-five'), { size: 48 }).style.transform = 'translateX(-100%)';
+DRAW.tick(930, S.SH.r3 + 34, A('hour.') + 0.5, { w: 8, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  SHT.hand.setAttribute('transform', `rotate(${(360 * prog(t, A('every'), 1.2, 'inOutCubic')).toFixed(1)} ${S.SH.ax + 50} ${S.SH.r3 + 50})`);
+}});
+</script></body></html>

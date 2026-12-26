@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s18: ask a person. Keep both versions, flag them, and a person reviews. Safe, but slow.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = S5.mu;
+const R = S5.rules(-3, { d: 0.2 });
+const tg = WB.group();
+// both versions kept
+const CX = [880, 1620], CY = 170, CW = 280, CH = 170;
+CX.forEach((x, i) => WB.rect(x - CW / 2, CY, CW, CH, 0.2 + i * 0.25, 0.5, { w: 6 }));
+const cT = [S5.token('circle', 30, tg), S5.token('tri', 30, tg)];
+const kb = A('both') - 0.2;
+WB.text('both versions', 1250, 220, kb, { align: 'center', size: 44, color: mu });
+// flagged for review
+const fl = A('flag') - 0.2;
+S5.flag(CX[0] + CW / 2 - 20, CY + 10, 0.9, fl, { w: 6, color: 'var(--accent)' });
+S5.flag(CX[1] + CW / 2 - 20, CY + 10, 0.9, fl + 0.2, { w: 6, color: 'var(--accent)' });
+// a person reviews
+const rv = A('review.') - 0.4;
+DRAW.person(1250, 800, rv, { s: 0.95, w: 7 });
+WB.arrow(900, 360, 1170, 700, rv + 0.3, 0.35, { w: 5, head: 18 }); WB.arrow(1600, 360, 1330, 700, rv + 0.45, 0.35, { w: 5, head: 18 });
+S5.bubble(1280, 505, 120, 92, rv + 0.6, { w: 6, tail: 'l', th: 30 });
+const q = WB.text('?', 1340, 508, rv + 0.9, { align: 'center', size: 70, dur: 0.15 });
+// safe
+const sf = A('Safe,') - 0.2;
+DRAW.tick(760, 640, sf, { w: 8 });
+WB.text('safe', 820, 610, sf + 0.2, { size: 52 });
+// but slow
+const sl = A('slow.') - 0.3;
+const hand = S5.stopwatch(1640, 650, 52, sl, { w: 6 });
+WB.text('slow', 1730, 610, sl + 0.3, { size: 52 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  R.set(t, 2);
+  cT[0].set(CX[0] - 30, CY + 85, prog(t, 0.6, 0.3)); cT[1].set(CX[1] - 30, CY + 85, prog(t, 0.8, 0.3));
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - sl) * 40).toFixed(1)} 1640 650)`);
+  q.style.transform = `translateX(-50%) rotate(${(Math.sin((t - rv) * 5) * 8 * prog(t, rv + 1.1, 0.3)).toFixed(1)}deg)`;
+}});
+</script></body></html>

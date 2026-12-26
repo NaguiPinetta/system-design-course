@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the problem. Five services, each doing the same three chores itself (logs with an ID, metrics,
+// checking callers). Written five times, in two languages; the copies drift apart; a new log format means
+// releasing every service.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(404);
+const T = NARR.words('s04').duration, mu = S11.mu, ac = 'var(--accent)';
+S10.strip(0.1, 0, { hiAt: A('problem') });
+const F = SC.fader(), CX = [220, 590, 960, 1330, 1700], COL = CX.map(() => F.group());
+const sv = A('service');
+WB.fill(80, 384, 1760, 380, A('chores') - 0.2, 0.6, 'var(--tint)', { opacity: 0.1 });
+CX.forEach((x, i) => S11.unit(x - 140, 210, sv + i * 0.15, { sw: 280, sh: 120, label: 'service', noHelper: true, outline: false }));
+const ICY = [460, 590, 700], cue = [A('logs'), A('metrics'), A('caller')];
+CX.forEach((x, i) => { const G = COL[i];
+  WB.arrow(x - 30, 334, x - 30, 392, A('itself') - 0.2 + i * 0.1, 0.25, { w: 5, head: 14, parent: G.g });
+  [0, 1, 2].forEach((c) => S11.chore(c, x - 30, ICY[c], 1.1, cue[c] - 0.1 + i * 0.15, { parent: G.g }));
+  G.text('ID', x + 52, ICY[0] - 26, A('correlation') + i * 0.12, { size: 38, color: mu });
+  G.text('?', x + 52, ICY[2] - 40, A('really') + i * 0.12, { size: 48, color: mu }); });
+// two languages
+const lg = A('languages');
+CX.forEach((x, i) => { const L = i < 3 ? 'lang A' : 'lang B';
+  COL[i].text(L, x, 788, lg - 0.3 + i * 0.12, { align: 'center', size: 40, color: i < 3 ? 'var(--ink)' : mu });
+  if (i < 3) WB.fill(x - 80, 790, 160, 52, lg + i * 0.12, 0.3, 'var(--tint)', { opacity: 0.3, parent: COL[i].g }); });
+// a new log format: ringed on the first copy, then every service has to be released again
+const nf = A('format');
+WB.circle(CX[0] - 30, ICY[0], 80, A('changing') - 0.1, 0.5, { ry: 64, w: 6, color: ac, amp: 3, parent: COL[0].g });
+const rl = A('releasing');
+CX.forEach((x, i) => SC.again(x + 140, 214, 30, rl - 0.1 + i * 0.22, { w: 6, color: i === 0 ? ac : 'var(--ink)' }));
+MARK.T = T; const MK = WB.group();
+CX.forEach((x, i) => MARK.hl(x - 160, 380, 300, 390, A('written') + i * 0.14, { hold: 0.45, opacity: 0.45, parent: MK }));
+CX.forEach((x, i) => MARK.hl(x - 150, 200, 300, 140, rl + 0.1 + i * 0.22, { hold: 0.4, opacity: 0.35, parent: MK }));
+const DR = [[-10, 6], [8, -10], [-4, 14], [14, 4], [-12, -8]];
+MARK.hl(80, 640, 1760, 120, A('says') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(70, 200, 1780, 140, A('those') - 0.1, { hold: 0.6, opacity: 0.27, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const d = prog(t, A('drift') - 0.2, 1.4, 'inOutCubic');
+  COL.forEach((G, i) => SC.shift(G, DR[i][0] * d * 2.4, DR[i][1] * d * 2.2));
+}});
+</script></body></html>

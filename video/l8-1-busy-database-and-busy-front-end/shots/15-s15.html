@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: why it hurts. One copy of the service with a few worker slots. Heavy jobs (kettlebells) arrive and
+// each holds a slot (hourglass: seconds, or minutes) until every slot is held. Light requests (dots) queue behind.
+// More copies appear below: each one fills the same way and grows its own queue.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu;
+const SX = 620, SY = 110, SW = 640, SH = 360;
+const sl = SC.svc(SX, SY, SW, SH, 4, 0.3, { w: 8, sh: 200 });
+WB.text('one copy', SX + SW / 2, SY + 30, A('copy', 0) - 0.1, { align: 'center', size: 44 });
+const wk = A('workers.');
+WB.text('workers', SX + SW / 2, SY + SH + 12, wk - 0.2, { align: 'center', size: 44 });
+const lm = A('limited');
+MARK.T = T; const MK = WB.group();
+MARK.hl(SX + 14, SY + SH - 236, SW - 28, 226, lm - 0.1, { hold: 0.9, opacity: 0.3, parent: MK });
+// heavy jobs take the slots one by one
+const hj = A('heavy');
+const KT = sl.map(() => SC.kbToken(WB.group(), 1.1));
+const arrive = sl.map((_, k) => hj - 0.1 + k * 0.8);
+const hg = A('holds');
+const HG = SC.hourglass(SX + SW + 120, SY + 120, 52, hg - 0.2, { w: 6 });
+WB.text('seconds', SX + SW + 120, SY + 190, A('seconds,') - 0.1, { align: 'center', size: 40 });
+WB.text('or minutes', SX + SW + 120, SY + 236, A('minutes.') - 0.1, { align: 'center', size: 40 });
+// light requests queue behind
+const lq = A('Light');
+const QD = [...Array(6)].map(() => SC.dot(WB.group(), 14));
+WB.text('queue', 330, SY + 110, A('queue') - 0.1, { align: 'center', size: 42, color: mu });
+// more copies below
+const mc = A('More');
+const COP = [[300, 560], [1020, 560]];
+const csl = COP.map(([x, y], k) => SC.svc(x, y, 420, 240, 4, mc - 0.2 + k * 0.4, { w: 6, sh: 130 }));
+const ck = [];
+csl.forEach((s, j) => s.forEach(([x, y, w, h], k) => { const g = SC.kbToken(WB.group(), 0.75); ck.push({ g, x: x + w / 2, y: y + h / 2 + 8, t: A('every') - 0.3 + j * 0.3 + k * 0.15 }); }));
+const CQ = COP.map(([x, y]) => [0, 1, 2].map(() => ({ d: SC.dot(WB.group(), 11), x0: x }))).flat();
+const sf = A('suffers');
+WB.text('every copy', 960, 820, sf - 0.3, { align: 'center', size: 42, cls: 'accent' });
+MARK.hl(290, 550, 440, 260, A('suffers') - 0.1, { hold: 0.5, parent: MK });
+MARK.hl(1010, 550, 440, 260, A('same') - 0.1, { hold: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); SC.kbs(t); MARK.marks(t);
+  HG(t, prog(t, hg + 0.3, T - hg - 0.6, 'linear'));
+  KT.forEach((g, k) => { const [x, y, w, h] = sl[k]; SC.travel(g, t, arrive[k], arrive[k] + 0.6, [SX + SW / 2, -40], [x + w / 2, y + h / 2 + 10], Infinity, 1.1); });
+  // dots line up to the left of the service, one by one
+  QD.forEach((d, k) => { const s = lq - 0.2 + k * 0.3; if (t < s) { d.style.opacity = 0; return; }
+    const p = prog(t, s, 0.6, 'outCubic'); SC.placeDot(d, 120 + (SX - 40 - k * 70 - 120) * p, SY + SH - 110 + Math.sin((t - s) * 5 + k) * 3, Math.min(1, (t - s) / 0.2)); });
+  ck.forEach(({ g, x, y, t: s }) => SC.travel(g, t, s, s + 0.4, [x, y - 120], [x, y], Infinity, 0.75));
+  CQ.forEach(({ d, x0 }, k) => { const s = sf - 0.2 + (k % 3) * 0.25; if (t < s) { d.style.opacity = 0; return; }
+    SC.placeDot(d, x0 - 40 - (k % 3) * 44, 640 + 70, Math.min(1, (t - s) / 0.2)); });
+}});
+</script></body></html>

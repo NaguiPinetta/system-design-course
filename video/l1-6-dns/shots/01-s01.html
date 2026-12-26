@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: programs use addresses, people use names; DNS turns one into the other, before every request.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f); const N = (p, k) => S.nth('s01', p, k);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = S.mu, F = S.fader();
+// top row: a program reaches a server by address
+const tp = A('Programs');
+S.program(100, 150, 380, 210, 'program', tp - 0.3);
+DRAW.server(1460, 160, 300, 190, A('servers') - 0.2, { w: 6 });
+WB.text('server', 1610, 362, A('servers') + 0.2, { align: 'center', size: 40 });
+WB.arrow(500, 255, 1440, 255, A('address.', N('address', 1)) - 0.3, 0.6, { w: 6, head: 22 });
+const ad1 = S.chip(970, 190, S.ADDR, A('long number') - 0.1, { center: true, size: 44 });
+WB.text('IP address', 970, 278, A('IP') - 0.1, { align: 'center', size: 40, color: mu });
+// bottom row: people and configuration files use names
+const tpe = A('People');
+DRAW.person(170, 860, tpe - 0.2, { s: 0.85 });
+DRAW.doc(260, 690, 110, 140, A('configuration') - 0.2, { w: 5 });
+const nm = S.chip(420, 760, S.NAME, A('Search') - 0.1, { size: 44 });
+WB.text('names', 630, 650, A('names.') - 0.2, { align: 'center', size: 44, color: mu });
+// something turns the name into the number
+const ts = A('Something');
+WB.arrow(nm.x + nm.w + 10, 760, 920, 760, ts - 0.1, 0.35, { w: 5, head: 18 });
+WB.rect(930, 560, 380, 310, ts + 0.1, 0.6, { w: 7 });
+const q = WB.text('?', 1120, 640, ts + 0.6, { align: 'center', size: 110, dur: 0.2 });
+// turning: a circular arrow and the name travelling into the box (fade when DNS is named)
+const TU = F.group(A("That's") - 0.3, 0, 0.4), tu = A('turn');
+WB.path('M1080 815 A40 40 0 1 1 1120 855', tu - 0.1, 0.5, TU.o({ w: 6 }));
+WB.poly([[1138, 840], [1118, 855], [1138, 870]], tu + 0.35, 0.15, TU.o({ w: 6 }));
+const dN = S.dot([[nm.x + nm.w / 2, 760], [920, 760], [1040, 800]], { r: 14 });
+WB.arrow(1320, 760, 1380, 760, A('number.', N('number', 2)) - 0.2, 0.3, { w: 5, head: 18 });
+S.chip(1390, 760, S.ADDR, A('number.', N('number', 2)) + 0.1, { size: 44 });
+// DNS, the Domain Name System, the internet's directory
+const td = A("That's");
+const dns = WB.text('DNS', 1120, 566, td + 0.1, { align: 'center', size: 84, cls: 'accent', dur: 0.4 });
+WB.fill(934, 564, 372, 302, td + 0.2, 0.6, 'var(--tint)', { opacity: 0.18 });
+WB.text('Domain Name System', 1120, 676, A('Domain') - 0.1, { align: 'center', size: 38, color: mu });
+S.book(1120, 802, 92, A('directory.') - 0.4, { w: 5 });
+// every request begins with a lookup: the request first visits DNS, then goes to the server
+const te = A('Every');
+S.dashLine(380, 372, 960, 554, te - 0.2, 0.8, { w: 4, color: mu, dash: 18, gap: 12 });
+WB.text('lookup', 640, 470, A('lookup.') - 0.3, { align: 'center', size: 40, color: mu, cls: '' });
+const pathA = [[440, 372], [1000, 560], [440, 372], [500, 255], [1440, 255]];
+const dA = S.dot(pathA, { r: 16 }), dB = S.dot(pathA, { r: 16 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(150, 640, 640, 240, A('use'));   // people and files use names
+H_(410, 715, 480, 90, A('example'));   // the name: search.example.com
+H_(930, 560, 380, 310, A('into'));   // the box that turns the name into the number
+H_(930, 550, 380, 180, A('Domain'));   // DNS, the Domain Name System
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  q.style.opacity = 1 - prog(t, td - 0.2, 0.3);
+  dN(t, A('name', N('name', 1)) - 0.2, 0.9); F.apply(t);
+  dA(t, te + 0.4, 3.0); dB(t, A('begins,') + 0.6, 3.0);
+}});
+</script></body></html>

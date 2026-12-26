@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s03: the document path (ingestion, indexing) turns scattered company knowledge into something searchable.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s03').duration, mu = 'var(--muted)';
+// Two paths meeting at the index (shared by s02 and s03; s03 draws it before t=0).
+function twoPaths(tw, tp, tm, tx) {
+  const L = WB.group(), R = WB.group(), Lt = [], Rt = [];
+  WB.arrow(100, 420, 816, 420, tw - 0.1, 0.8, { w: 7, head: 26, parent: L });
+  Lt.push(WB.text('path 1', 455, 330, tw + 0.3, { size: 50, align: 'center' }));
+  DRAW.docs(380, 600, 110, 140, 3, tw + 0.5, { w: 5, parent: L });
+  WB.arrow(1820, 420, 1104, 420, tp - 0.1, 0.8, { w: 7, head: 26, parent: R });
+  Rt.push(WB.text('path 2', 1465, 330, tp + 0.3, { size: 50, align: 'center' }));
+  DRAW.person(1420, 780, tp + 0.5, { s: 1, w: 6, parent: R });
+  STRIP.ICON.bubble(1480, 520, 130, 80, tp + 1.0, { w: 5, parent: R });
+  Rt.push(WB.text('?', 1545, 526, tp + 1.3, { size: 56, align: 'center' }));
+  WB.rect(830, 320, 260, 200, tm - 0.1, 0.6, { w: 8 });
+  WB.fill(836, 326, 248, 188, tm + 0.4, 0.5, 'var(--tint)', { opacity: 0.2 });
+  WB.text('index', 960, 384, tx - 0.1, { size: 60, align: 'center' });
+  WB.circle(960, 420, 200, tx + 0.3, 0.8, { ry: 150, w: 6, color: 'var(--accent)', amp: 4 });
+  return { L, R, Lt, Rt };
+}
+const H = WB.text('two paths', 960, 120, -2, { size: 64, align: 'center' });
+const G = twoPaths(-3, -3, -3, -3);
+WB.seed(31);
+// the first: the document path
+const f0 = A('document');
+const DT = WB.text('document path', 455, 330, f0 - 0.1, { size: 54, align: 'center' });
+WB.line(250, 404, 660, 400, f0 + 0.6, 0.4, { w: 6, color: 'var(--accent)' });
+// also called ingestion, or indexing
+WB.text('= ingestion', 300, 456, A('ingestion,') - 0.1, { size: 44, align: 'center', color: mu });
+WB.text('= indexing', 620, 456, A('indexing.') - 0.1, { size: 44, align: 'center', color: mu });
+// scattered company knowledge
+const SC = WB.group();
+const sc = A('scattered');
+const SP = [[90, 560], [300, 600], [520, 570], [180, 700], [420, 712], [640, 676]];
+SP.forEach(([x, y], k) => DRAW.doc(x, y, 80, 100, sc - 0.2 + k * 0.12, { w: 5, lines: 2, parent: SC }));
+const CK = WB.text('company knowledge', 400, 826, A('company') - 0.1, { size: 40, align: 'center', color: mu });
+// ... into something searchable
+const sr = A('searchable.');
+STRIP.ICON.lens(1196, 584, 40, sr - 0.2, { w: 8 });
+WB.text('searchable', 960, 584, sr + 0.1, { size: 50, align: 'center' });
+const flyT = A('into');
+STRIP.hl(150, 446, 620, 76, A('ingestion,') + 0.2, { hold: 0.8, opacity: 0.45 });
+STRIP.hl(820, 310, 280, 220, A('indexing.') + 0.2, { hold: 0.8, opacity: 0.35 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); STRIP.marks(t);
+  // path 2 steps back; "path 1" gives way to its name
+  const d = prog(t, A('first') - 0.1, 0.6, 'inOutCubic');
+  G.R.style.opacity = 1 - 0.75 * d; G.Rt.forEach((el) => (el.style.opacity = 1 - 0.75 * d));
+  G.Lt[0].style.opacity = 1 - prog(t, f0 - 0.4, 0.3);
+  H.style.opacity = 1 - 0.75 * d;
+  // the stack under path 1 makes room for the scattered pages
+  const docs = [...G.L.children].slice(2); docs.forEach((el) => (el.style.opacity = 1 - prog(t, sc - 0.6, 0.4)));
+  // scattered pages travel into the index
+  const f = prog(t, flyT, 1.4, 'inOutCubic');
+  const cx = 400 + f * 500, cy = 680 - f * 260;
+  SC.setAttribute('transform', `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${(1 - 0.6 * f).toFixed(3)}) translate(-400 -680)`);
+  SC.style.opacity = 1 - prog(t, flyT + 1.0, 0.5); CK.style.opacity = 1 - prog(t, flyT, 0.5);
+}});
+</script></body></html>

@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (cut from s01): the concert sells out; you cancel the train and the hotel yourself, one at a time,
+// maybe with a fee. Cancelling is not a rewind (clock turning back, crossed); it is a new action on an old one.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, TR = S5.TR, mu = 'var(--muted)', ac = 'var(--accent)';
+const F = SC.fader();
+const R = S5.trip(F, null);
+R.btn.keys = [[0.15, 0, 0.6]]; R.arrows.forEach((G) => (G.keys = [[0.25, 0, 0.6]]));
+WB.seed(22);
+// sold out: a stamp across the concert card
+const so = A('sells'), c2 = TR.cx(2);
+const stamp = F.group();
+const SP = [[c2 - 140, TR.cy + 96], [c2 + 128, TR.cy + 36], [c2 + 142, TR.cy + 100], [c2 - 126, TR.cy + 160]];
+const bg = document.createElementNS('http://www.w3.org/2000/svg', 'polygon'); bg.setAttribute('points', SP.map((q) => q.join(',')).join(' '));
+bg.setAttribute('fill', 'var(--ground)'); stamp.g.appendChild(bg);
+WB.poly(SP, so - 0.2, 0.5, { w: 6, color: ac, closed: true, parent: stamp.g, amp: 0.6 });
+const st = stamp.text('sold out', c2, TR.cy + 68, so + 0.1, { align: 'center', size: 50, color: ac });
+st.style.rotate = '-12deg';
+// paid: a coin on the train and the hotel cards
+const coinAt = [A('paid'), A('hotel.')];
+[0, 1].forEach((i) => { const G = F.group(); SC.coin(TR.cx(i) + 118, TR.cy + 176, 24, coinAt[i], { parent: G.g, w: 5 }); });
+// nobody undoes them for you: an undo arrow under the concert, crossed (cleared before the clock)
+const nb = A('Nobody'), U = F.group(A('notice,') - 0.6);
+SC.arc(c2 + 50, 560, c2 - 50, 560, -70, nb, 0.5, { parent: U.g, w: 6, hl: 20 });
+WB.line(c2 - 60, 500, c2 + 60, 600, A('undoes') + 0.3, 0.25, { w: 7, parent: U.g });
+WB.line(c2 + 60, 500, c2 - 60, 600, A('undoes') + 0.5, 0.25, { w: 7, parent: U.g });
+U.text('nobody', c2, 620, A('undoes') + 0.2, { align: 'center', size: 40, color: mu });
+// you cancel them yourself, one at a time: a new "cancel" card under each, an arrow from the person
+const ca = [A('cancel'), A('one', 20)], CY = 500, CH = 130, CW = 260;
+const CG = [0, 1].map((i) => { const G = F.group(), x = TR.cx(i) - CW / 2, t0 = ca[i];
+  SC.arc(TR.px + 80, TR.py - 150, x - 12, CY + CH / 2 + (i ? 30 : 0), i ? 240 : 30, t0 - 0.3, 0.45, { parent: G.g, w: 5, hl: 18 });
+  S5.card(x, CY, CW, CH, t0, { parent: G.g, w: 6, dur: 0.5 });
+  G.text('cancel', TR.cx(i), CY + 36, t0 + 0.3, { align: 'center', size: 44 });
+  return G; });
+// maybe a fee: a coin leaves the hotel's cancel card
+const fe = A('fee.'), FG = F.group();
+WB.arrow(TR.cx(1), CY + CH + 8, TR.cx(1), CY + CH + 64, A('pay') - 0.1, 0.25, { w: 5, head: 16, parent: FG.g });
+SC.coin(TR.cx(1), CY + CH + 102, 32, A('pay') + 0.15, { parent: FG.g, w: 5 });
+FG.text('fee', TR.cx(1) + 50, CY + CH + 74, fe, { size: 42, color: mu });
+// cancelling isn't going back in time: a clock with a backwards arrow, crossed
+const nt = A('cancelling'), CK = F.group(), kx = c2, ky = 660;
+const hand = SC.clock(kx, ky, 66, nt - 0.3, { parent: CK.g, w: 6 });
+SC.arc(kx + 96, ky - 40, kx - 96, ky - 40, -150, A('going') - 0.2, 0.5, { parent: CK.g, w: 5, hl: 18 });
+WB.line(kx - 110, ky - 120, kx + 110, ky + 100, A('time.', 30) - 0.2, 0.3, { w: 9, color: ac, parent: CK.g });
+// it's a new action that cancels the effect of an old one: tint the new cards, dashed arrows up to the old ones
+const nw = A('new');
+const NG = F.group();
+[0, 1].forEach((i) => { WB.fill(TR.cx(i) - CW / 2 + 5, CY + 5, CW - 10, CH - 10, nw - 0.1 + i * 0.2, 0.5, 'var(--tint)', { opacity: 0.3, parent: NG.g });
+  SC.dashArrow(TR.cx(i), CY - 6, TR.cx(i), TR.cy + TR.ch + 8, A('cancels') - 0.1 + i * 0.2, 0.3, { w: 5, parent: NG.g, head: 14 }); });
+NG.text('new', TR.cx(0) - 150, CY - 66, nw, { size: 40, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(TR.cx(0) - TR.cw / 2 - 10, TR.cy - 10, 2 * 380 + TR.cw + 20 - 380, TR.ch + 20, A('old') - 0.1, { hold: 0.7, opacity: 0.25, parent: MK });
+S5.tints(MK, [[2.5, 1300, 60, 360, 380], [4.3, 540, 200, 760, 220], [6.2, 1350, 470, 260, 200], [8.2, 560, 480, 300, 170], [9.8, 950, 480, 300, 170], [11.8, 1020, 650, 220, 180], [13.9, 1360, 550, 240, 240], [15.6, 1360, 550, 240, 240]]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  bg.style.opacity = prog(t, so - 0.2, 0.3);
+  SC.spin(hand, kx, ky, -340 * prog(t, A('going'), 1.2, 'inOutCubic'));
+}});
+</script></body></html>

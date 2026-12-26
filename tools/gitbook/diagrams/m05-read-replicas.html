@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Read replicas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;   /* white-smoke */
+      --color-ink:     #2d3142;   /* jet-black */
+      --color-muted:   #4f5d75;   /* blue-slate */
+      --color-accent:  #eb6c36;   /* atomic-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Module 5</p>
+    <h1>Read replicas</h1>
+
+    <!-- Replace m05-read-replicas with a unique slug for this diagram before export. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="m05-read-replicas-title m05-read-replicas-desc">
+        <title id="m05-read-replicas-title">Read replicas</title>
+        <desc id="m05-read-replicas-desc">Every write goes to the primary, which copies changes to read replicas a moment later; reads that must be current go to the primary, and reads that can be slightly old go to a replica.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+
+          <!-- OPTIONAL: dot-pattern background. Uncomment the <pattern> and the second <rect> below if you want the dotted paper look. -->
+          <!--
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+          </pattern>
+          -->
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <!-- <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/> -->
+
+        <path d="M198,102 H257 Q265,102 265,110 V122 Q265,130 273,130 H330" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M198,232 H257 Q265,232 265,224 V184 Q265,176 273,176 H330" fill="none" stroke="#eb6c36" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<path d="M520,140 H597 Q605,140 605,132 V100.0 Q605,92.0 613,92.0 H690" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M520,164 H597 Q605,164 605,172 V274.0 Q605,282.0 613,282.0 H690" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="613" y="200" width="114" height="12" rx="2" fill="#f5f5f5"/><text x="670.0" y="209" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">COPY · A MOMENT LATER</text>
+<path d="M198,362 H772.0 Q780.0,362 780.0,354 V324" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="375.5" y="342" width="139" height="12" rx="2" fill="#f5f5f5"/><text x="445" y="351" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">MAY READ SLIGHTLY OLD DATA</text>
+<rect x="28" y="70" width="170" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="28" y="70" width="170" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#8b93a7" stroke-width="1"/>
+<rect x="36" y="76" width="36" height="12" rx="2" fill="transparent" stroke="#8b93a7" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="54.0" y="85" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">WRITES</text>
+<text x="113.0" y="106.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Ingestion workers</text>
+<text x="113.0" y="121.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">save document records</text>
+<rect x="28" y="200" width="170" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="28" y="200" width="170" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#8b93a7" stroke-width="1"/>
+<rect x="36" y="206" width="75" height="12" rx="2" fill="transparent" stroke="#8b93a7" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="73.5" y="215" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">MUST BE CURRENT</text>
+<text x="113.0" y="236.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Permission check</text>
+<text x="113.0" y="251.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">reads the primary</text>
+<rect x="28" y="330" width="170" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="28" y="330" width="170" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#8b93a7" stroke-width="1"/>
+<rect x="36" y="336" width="40" height="12" rx="2" fill="transparent" stroke="#8b93a7" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="56.0" y="345" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">MAY LAG</text>
+<text x="113.0" y="366.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Status dashboards</text>
+<text x="113.0" y="381.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">read a replica</text>
+<rect x="330" y="110" width="190" height="84" rx="6" fill="#f5f5f5"/>
+<path d="M330,118 A95.0,8 0 0,1 520,118 V186 A95.0,8 0 0,1 330,186 Z" fill="rgba(235,108,54,0.10)" stroke="#eb6c36" stroke-width="1"/>
+<path d="M330,118 A95.0,8 0 0,0 520,118" fill="none" stroke="#eb6c36" stroke-width="1"/>
+<rect x="338" y="128" width="40" height="12" rx="2" fill="transparent" stroke="#eb6c36" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="358.0" y="137" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PRIMARY</text>
+<text x="425.0" y="158.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Metadata store</text>
+<text x="425.0" y="173.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">accepts every write</text>
+<rect x="690" y="50" width="180" height="84" rx="6" fill="#f5f5f5"/>
+<path d="M690,58 A90.0,8 0 0,1 870,58 V126 A90.0,8 0 0,1 690,126 Z" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<path d="M690,58 A90.0,8 0 0,0 870,58" fill="none" stroke="#4f5d75" stroke-width="1"/>
+<rect x="698" y="68" width="49" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="722.5" y="77" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">REPLICA 1</text>
+<text x="780.0" y="98.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Read replica</text>
+<text x="780.0" y="113.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">serves reads only</text>
+<rect x="690" y="240" width="180" height="84" rx="6" fill="#f5f5f5"/>
+<path d="M690,248 A90.0,8 0 0,1 870,248 V316 A90.0,8 0 0,1 690,316 Z" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<path d="M690,248 A90.0,8 0 0,0 870,248" fill="none" stroke="#4f5d75" stroke-width="1"/>
+<rect x="698" y="258" width="49" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="722.5" y="267" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">REPLICA 2</text>
+<text x="780.0" y="288.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Read replica</text>
+<text x="780.0" y="303.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">serves reads only</text>
+<line x1="30" y1="412" x2="930" y2="412" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="30" y="428" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+<line x1="110" y1="425" x2="138" y2="425" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="146" y="428" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">read or write</text>
+<line x1="248.8" y1="425" x2="276.8" y2="425" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="284.8" y="428" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">copying changes (replication lag)</text>
+<rect x="505.6" y="420" width="16" height="10" rx="2" fill="rgba(235,108,54,0.10)" stroke="#eb6c36"/>
+<text x="535.6" y="428" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">the one place writes go</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

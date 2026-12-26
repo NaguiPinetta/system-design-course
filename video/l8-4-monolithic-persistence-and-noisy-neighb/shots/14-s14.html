@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: four fixes in four panels. Measure use per tenant (bars, the big one marked). A limit each and a
+// reserved share (the capacity bar from s10 with dashed limits and a padlocked first share). Very different workloads
+// on different resources. Big batch work at quiet hours (moon), below people waiting (a step).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = SC.mu;
+WB.line(960, 90, 960, 870, 0.2, 0.6, { w: 4, color: mu });
+WB.line(90, 480, 1830, 480, 0.5, 0.6, { w: 4, color: mu });
+// ---- measure use per tenant
+const me = A('measure');
+WB.line(180, 390, 780, 390, me - 0.3, 0.4, { w: 5 });
+const BARS = [[260, 70], [400, 110], [540, 210], [680, 90]], barEls = BARS.map(() => SC.bar(WB.group(), { stroke: 'var(--ink)', sw: 4 }));
+BARS.forEach(([x], k) => SC.person(x, 460, A('tenant,') - 0.3 + k * 0.1, { s: 0.33, w: 4 }));
+WB.text('use per tenant', 480, 80, A('per') - 0.1, { align: 'center', size: 44 });
+SC.eye(830, 250, 0.9, A('see') - 0.2, { w: 5 });
+// ---- a limit each, a reserved share
+const BX = 1040, BY = 200, BW = 760, BH = 100;
+SC.capBox(BX, BY, BW, BH, A('Give') - 0.3);
+const SLOT = [BX + 6, 1230, 1420, 1610, BX + BW - 6], USE = [0.92, 0.7, 0.55, 0.8];
+const slotEls = USE.map(() => SC.bar(WB.group(), { stroke: 'var(--ink)', sw: 3, rx: 2 }));
+const li = A('limit,');
+[1230, 1420, 1610].forEach((x, k) => SC.dashLine(x, BY - 40, x, BY + BH + 20, li - 0.2 + k * 0.15, 0.3, { w: 4 }));
+WB.text('a limit each', 1500, 80, li - 0.1, { align: 'center', size: 44 });
+const rs = A('reserved');
+SC.padlock(1135, 255, 0.7, rs - 0.2, { w: 5, color: 'var(--accent)' });
+WB.text('reserved share', 1160, 330, A('share') - 0.1, { align: 'center', size: 40 });
+// ---- different workloads on different resources
+const pu = A('Put');
+DRAW.server(170, 680, 220, 120, pu - 0.1, { w: 6 });
+DRAW.server(560, 680, 220, 120, pu + 0.2, { w: 6 });
+SC.gear(280, 580, 44, A('workloads') - 0.3, { w: 5 });
+[630, 710].forEach((x, k) => SC.person(x, 640, A('workloads') - 0.1 + k * 0.15, { s: 0.45 }));
+WB.arrow(280, 628, 280, 672, A('workloads') + 0.2, 0.2, { w: 4, head: 14 });
+WB.arrow(670, 645, 670, 672, A('workloads') + 0.4, 0.15, { w: 4, head: 14 });
+SC.dashLine(475, 560, 475, 830, A('resources.') - 0.3, 0.4, { w: 4, color: mu });
+// ---- batch work at quiet hours, below people waiting
+const sc = A('schedule');
+DRAW.docs(1050, 640, 70, 86, 3, sc + 0.2, { w: 4 });
+const qh = A('quiet');
+SC.moon(1240, 600, 50, qh - 0.2, { w: 6 });
+WB.text('quiet hours', 1170, 750, A('hours,') - 0.1, { align: 'center', size: 40 });
+const lp = A('lower');
+WB.poly([[1430, 660], [1600, 660], [1600, 740], [1780, 740]], lp - 0.2, 0.5, { w: 6, amp: 0.8 });
+SC.person(1515, 655, A('people') - 0.2, { s: 0.6 });
+DRAW.docs(1660, 660, 44, 56, 2, lp + 0.2, { w: 4 });
+WB.text('people first', 1600, 775, A('answers.') - 0.3, { align: 'center', size: 40 });
+MARK.T = T; const MK = WB.group();
+// hold fixes (real voice): the limits, the reserved share, the rest, then the batch work and quiet hours
+MARK.hl(1030, 180, 780, 150, A('limit,') + 0.2, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(1030, 170, 600, 200, A('matters,') - 0.1, { hold: 0.4, parent: MK, opacity: 0.3 });
+MARK.hl(1030, 180, 380, 300, A('share') - 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(1225, 170, 580, 200, A('nobody') + 0.2, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(990, 530, 300, 380, A('big') - 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(1090, 520, 330, 350, A('quiet') + 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(470, 130, 140, 270, A("who's") - 0.1, { hold: 1.2, parent: MK, opacity: 0.35 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  BARS.forEach(([x, h], k) => { const p = prog(t, me + 0.2 + k * 0.15, 0.6, 'outCubic'); SC.setBar(barEls[k], x - 40, 390 - h * p, 80, h * p, p > 0 ? 1 : 0); barEls[k].style.fillOpacity = k === 2 ? 0.55 : 0.25; });
+  // each tenant fills its own slot, never past its limit
+  const sp = prog(t, A('Give'), 0.5);
+  slotEls.forEach((el, k) => { const x0 = SLOT[k] + (k ? 4 : 0), w = (SLOT[k + 1] - x0 - 4) * USE[k] * prog(t, li - 0.2 + k * 0.15, 0.6, 'outCubic');
+    SC.setBar(el, x0, BY + 6, w, BH - 12, sp * (w > 1 ? 1 : 0)); el.style.fillOpacity = k === 0 ? 0.5 : 0.25; });
+}});
+</script></body></html>

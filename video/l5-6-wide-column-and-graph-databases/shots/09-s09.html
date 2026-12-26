@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: a wall map with pins and strings. People, teams and documents are the pins; "is a member of",
+// "is shared with", "links to" are the strings.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu, F = SC.fader();
+const pe = A('People,'), te = A('teams'), dc = A('documents'), me = A('member'), sh = A('shared'), li = A('links');
+const G = SC.wallMap({
+  frame: 0.5, title: A('wall') - 0.1, pins: A('pins', 0) - 0.1,
+  nodes: { p1: pe - 0.2, p2: pe + 0.2, t1: te - 0.2, t2: te + 0.1, d1: dc - 0.2, d2: dc + 0.05, d3: dc + 0.3, d4: dc + 0.55 },
+  edges: [me - 0.2, me + 0.15, me + 0.5, sh - 0.2, sh + 0.15, sh + 0.5, li - 0.1],
+  nlab: { p1: pe, t1: te + 0.1, d1: dc + 0.1 }, elab: { 0: me + 0.1, 3: sh + 0.1, 6: li + 0.2 },
+}, F);
+// legend at the top: a pin and a string
+const pi = A('pins', 0);
+const lp = SC.dot(WB.group(), 12); lp.setAttribute('cx', 1440); lp.setAttribute('cy', 82); lp.dataset.t0 = pi; SC.PINS.push(lp);
+WB.text('pins', 1470, 50, pi + 0.1, { size: 46 });
+const st = A('strings.', 0);
+SC.string(1590, 70, 1680, 90, st - 0.2, { w: 6, sag: 10 });
+WB.text('strings', 1700, 50, st + 0.1, { size: 46 });
+const gP = SC.glow(1420, 50, 140, 70, WB.group()), gS = SC.glow(1580, 50, 270, 70, WB.group());
+const tp = A('pins', 17), ts = A('strings.', 25);
+const gE = [[430, 260, 200, 56], [895, 242, 200, 56], [1385, 582, 150, 56]].map(([x, y, w, h]) => SC.glow(x, y, w, h, WB.group()));
+MARK.T = T; const MK = WB.group(); const HL = (x, y, w, h, t0, o = {}) => MARK.hl(x, y, w, h, t0, { hold: 0.3, parent: MK, ...o });   // hold-fix pointer tints
+HL(100, 150, 1720, 720, A('map') + 0.02, { opacity: 0.12 });
+HL(1420, 40, 440, 90, A('strings.', 0) - 0.25);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); SC.showPins(t);
+  gP.style.opacity = 0.35 * prog(t, tp - 0.2, 0.4) * (1 - prog(t, tp + 1.2, 0.4));
+  gS.style.opacity = 0.35 * prog(t, ts - 0.2, 0.4);
+  gE.forEach((g, k) => (g.style.opacity = 0.35 * prog(t, ts + 0.6 + k * 0.4, 0.4)));
+  G.edges.g.style.strokeWidth = ''; G.edgeEls.forEach((e) => e && e.setAttribute('stroke-width', 5 + 2 * prog(t, ts - 0.2, 0.4)));
+}});
+</script></body></html>

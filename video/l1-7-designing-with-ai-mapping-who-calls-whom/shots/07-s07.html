@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script src="../lib/callmap.js"></script><script>
+// Scene s07: the best part of the answer is the list of calls that seem missing. On our pipeline: the person's
+// identity is there but nothing checks permissions; nothing records which documents were processed.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = S.mu, PP = S.PP;
+const F = S.fader();
+const H = F.group();
+S.title(H, 'calls that seem missing', A('best') - 0.4);
+// our pipeline, drawn quickly
+const G = F.group();
+S.pipe(G, A('answer') - 0.4, { d: 0.55 });
+// the answer's list of missing calls (right)
+const L = F.group();
+const li = A('list') - 0.2;
+DRAW.doc(1450, 500, 400, 370, li, { parent: L.g, lines: 0 });
+L.text('missing?', 1600, 520, A('missing.') - 0.2, { align: 'center', size: 44 });
+WB.line(1490, 588, 1730, 588, A('missing.') + 0.2, 0.3, L.o({ w: 4, color: mu }));
+// the person's identity is mentioned
+const id = A('identity') - 0.2;
+S.chip(60, 772, 'identity', id, { parent: L.g, size: 38, w: 4 });
+WB.line(140, 700, 140, 740, id + 0.2, 0.2, L.o({ w: 4, color: mu }));
+// ... but nothing checks their permissions
+const pc = A('checks') - 0.3, ac = 'var(--accent)';
+S.dashArrow(365, 676, 365, 742, pc, 0.35, L.o({ w: 5, head: 16, color: ac, dash: 12, gap: 8 }));
+S.chip(300, 790, 'permissions check?', pc + 0.3, { parent: L.g, size: 38, w: 5, dashed: true, color: ac, cls: 'accent' });
+L.text('permissions check', 1545, 612, A('permissions.') + 0.1, { size: 34 });
+// ... and nothing records which documents were processed
+const rc = A('records') - 0.3;
+S.dashArrow(350, 336, 350, 396, rc, 0.35, L.o({ w: 5, head: 16, color: ac, dash: 12, gap: 8 }));
+S.chip(250, 440, 'record of processed docs?', rc + 0.3, { parent: L.g, size: 38, w: 5, dashed: true, color: ac, cls: 'accent' });
+L.text('processed record', 1545, 682, A('processed.') + 0.1, { size: 34 });
+// two real gaps, found in seconds
+const tw = A('Two') - 0.2;
+DRAW.tick(1486, 634, tw, L.o({ w: 7 })); DRAW.tick(1486, 704, tw + 0.25, L.o({ w: 7 }));
+L.text('two real gaps', 1650, 770, A('gaps,') - 0.2, { align: 'center', size: 40 });
+const sw = A('found') - 0.3, SX = 1290, SY = 790;
+WB.circle(SX, SY, 54, sw, 0.4, L.o({ w: 6 }));
+WB.line(SX, SY - 54, SX, SY - 70, sw + 0.3, 0.1, L.o({ w: 6 })); WB.line(SX - 14, SY - 72, SX + 14, SY - 72, sw + 0.35, 0.1, L.o({ w: 6 }));
+const hand = WB.group(); L.g.appendChild(hand);
+WB.line(SX, SY, SX, SY - 38, sw + 0.4, 0.15, { w: 5, parent: hand });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1470, 595, 360, 210, A('gaps,'));   // the two real gaps in the list
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const a = 360 * prog(t, A('seconds.') - 0.2, 1.2, 'inOutCubic') * 0.25;
+  hand.setAttribute('transform', `rotate(${a.toFixed(1)} ${SX} ${SY})`);
+}});
+</script></body></html>

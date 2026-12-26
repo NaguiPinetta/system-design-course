@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l03.js"></script><script>
+// s10: three kinds of diagram: context (system as one box), container (the box opened), flow (one request, step by step).
+const { prog, life, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = 'var(--muted)', F = L3.fader();
+// three tabs
+const TX = [480, 960, 1440], tabs = ['context', 'container', 'flow'];
+const th = A('three');
+const hl = TX.map((x) => L3.glow(x - 176, 76, 352, 108, WB.group(), 6));
+TX.forEach((x, i) => { WB.rect(x - 180, 72, 360, 116, th - 0.2 + i * 0.4, 0.5, { w: 6 }); WB.text(tabs[i], x, 98, th + 0.1 + i * 0.4, { align: 'center', size: 48 }); });
+const cx0 = A('context'), cn0 = A('container'), fl0 = A('flow');
+// ---- context: our system as one box, users and outside systems around it
+const C = F.group(A('opens') - 0.4);
+const ob = A('one', 13);
+WB.rect(760, 420, 400, 180, A('shows') - 0.1, 0.6, C.o({ w: 8 })); C.k(WB.text('our system', 960, 482, A('system'), { align: 'center', size: 52 }));
+const us = A('users');
+DRAW.person(320, 620, us - 0.3, { parent: C.g }); DRAW.person(440, 640, us, { s: 0.85, parent: C.g });
+C.k(WB.text('users', 380, 650, us + 0.2, { align: 'center', size: 44 }));
+const os = A('outside');
+L3.dashRect(1440, 300, 280, 110, os - 0.2, 0.5, C.o({ w: 6, color: mu })); C.k(WB.text('email', 1580, 328, os + 0.1, { align: 'center', size: 42, color: mu }));
+L3.dashRect(1440, 610, 280, 110, os + 0.2, 0.5, C.o({ w: 6, color: mu })); C.k(WB.text('payments', 1580, 638, os + 0.5, { align: 'center', size: 42, color: mu }));
+const ar = A('around');
+WB.arrow(500, 510, 745, 510, ar - 0.2, 0.4, C.o({ w: 6, head: 22 }));
+WB.arrow(1170, 470, 1425, 365, ar + 0.1, 0.4, C.o({ w: 6, head: 22 })); WB.arrow(1170, 560, 1425, 660, ar + 0.3, 0.4, C.o({ w: 6, head: 22 }));
+WB.fill(260, 400, 250, 320, A('who') - 0.2, 0.5, 'var(--tint)', { opacity: 0.25, parent: C.g });
+WB.fill(1430, 290, 300, 440, A('depend') - 0.2, 0.5, 'var(--tint)', { opacity: 0.25, parent: C.g });
+C.k(WB.text('who uses it?  what does it depend on?', 960, 790, A('who') - 0.1, { align: 'center', size: 48, cps: 26 }));
+// ---- container: the box opened: main parts and the stores they use
+const K = F.group(fl0 - 0.8);
+const op = A('opens');
+L3.dashRect(300, 250, 1320, 500, op - 0.1, 1.2, K.o({ w: 6 }));
+K.k(WB.text('our system', 330, 262, op + 0.4, { size: 40, color: mu }));
+const mp = A('main');
+const kb = (x, y, label, t0) => { WB.rect(x, y, 260, 100, t0, 0.4, K.o()); K.k(WB.text(label, x + 130, y + 24, t0 + 0.2, { align: 'center', size: 40 })); };
+kb(380, 330, 'web app', mp - 0.2); kb(800, 330, 'search', mp + 0.2); kb(380, 580, 'ingest', mp + 0.6);
+const sd = A('stores');
+DRAW.db(1330, 340, 200, 90, sd - 0.2, { parent: K.g }); K.k(WB.text('index', 1330, 470, sd + 0.2, { align: 'center', size: 40 }));
+DRAW.db(930, 570, 180, 70, sd + 0.3, { parent: K.g }); K.k(WB.text('files', 930, 672, sd + 0.6, { align: 'center', size: 40 }));
+const cn = A('connect?');
+WB.arrow(650, 380, 790, 380, A('use.') - 0.1, 0.3, K.o({ w: 5, head: 18 }));
+WB.arrow(1070, 380, 1220, 380, A('use.') + 0.2, 0.3, K.o({ w: 5, head: 18 }));
+WB.arrow(650, 630, 830, 630, A('use.') + 0.5, 0.3, K.o({ w: 5, head: 18 }));
+WB.arrow(650, 600, 1240, 450, A('use.') + 0.8, 0.4, K.o({ w: 5, head: 18 }));
+K.k(WB.text('what are the parts?  how do they connect?', 960, 790, A('what', 50) - 0.1, { align: 'center', size: 48, cps: 26 }));
+WB.fill(306, 256, 1308, 488, cn - 0.2, 0.6, 'var(--tint)', { opacity: 0.12, parent: K.g });
+// ---- flow: one request, step by step (a sequence diagram)
+const LX = [380, 800, 1220, 1620], LN = ['user', 'web app', 'search', 'index'];
+const sq = A('sequence');
+LX.forEach((x, i) => { WB.rect(x - 130, 240, 260, 90, fl0 - 0.2 + i * 0.25, 0.4, { w: 6 }); WB.text(LN[i], x, 260, fl0 + i * 0.25, { align: 'center', size: 40 });
+  L3.dashLine(x, 340, x, 740, sq - 0.2 + i * 0.15, 0.6, { w: 4, color: mu, dash: 16, gap: 12 }); });
+const steps = [[0, 1, 400], [1, 2, 470], [2, 3, 540], [3, 2, 610], [1, 0, 680]];
+const s0 = A('follows'), sb = A('step');
+const stT = [s0, s0 + 0.5, A('piece'), sb - 0.1, A('step.', 79) - 0.1];
+steps.forEach(([a, b, y], i) => { const dir = Math.sign(LX[b] - LX[a]);
+  WB.arrow(LX[a] + dir * 10, y, LX[b] - dir * 10, y, stT[i], 0.4, { w: 5, head: 18 });
+  WB.text(String(i + 1), (LX[a] + LX[b]) / 2, y - 50, stT[i] + 0.2, { align: 'center', size: 38, color: mu, dur: 0.15 }); });
+WB.text('what happens, in what order?', 960, 790, A('what', 83) - 0.1, { align: 'center', size: 48, cps: 26 });
+const NS = 'http://www.w3.org/2000/svg', dot = document.createElementNS(NS, 'circle');
+dot.setAttribute('r', 13); dot.setAttribute('fill', 'var(--accent)'); document.querySelector('svg').appendChild(dot);
+// pointer highlights on the spoken word
+L3.hl(304, 76, 352, 108, A('diagram', 9), { opacity: 0.35, rx: 6 });
+L3.hl(756, 416, 408, 188, A('box,', 15), { opacity: 0.35, parent: C.g });
+L3.hl(250, 360, 1500, 80, A('request,'), { opacity: 0.35 });
+L3.hl(250, 505, 1500, 140, A('data,'), { opacity: 0.3 });
+L3.hl(250, 370, 1500, 340, A('step.', 79) + 0.3, { opacity: 0.18 });
+L3.hl(1264, 76, 352, 108, A('happens,'), { opacity: 0.45, rx: 6 });
+L3.hl(250, 370, 1500, 340, A('order,'), { opacity: 0.15 });
+L3.hl(300, 240, 160, 500, A('occurs?'), { opacity: 0.35 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); L3.marks(t);
+  const ph = [[cx0 - 0.2, op - 0.4], [cn0 - 0.2, fl0 - 0.6], [fl0 - 0.2, T + 1]];
+  hl.forEach((el, i) => (el.style.opacity = 0.32 * life(t, ph[i][0], ph[i][1], 0.4, 0.4)));
+  // the accent dot walks the five steps, again and again
+  const t0 = A('step.', 79) + 0.5, per = 4;
+  if (t < t0) { dot.style.opacity = 0; return; }
+  const u = ((t - t0) % per) / per * 5, k = Math.min(4, Math.floor(u)), f = MG.ease.inOutCubic(u - k);
+  const [a, b, y] = steps[k]; dot.setAttribute('cx', (LX[a] + (LX[b] - LX[a]) * f).toFixed(1)); dot.setAttribute('cy', y);
+  dot.style.opacity = prog(t, t0, 0.3);
+} });
+</script></body></html>

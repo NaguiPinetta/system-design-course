@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: a hospital ward, a patient in bed, three ways of knowing how they are doing.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration; MARK.T = T; const mu = S.mu;
+// the bed and the patient, from the first word
+S.bed(660, 620, 600, A('Think') - 0.3);
+WB.text('a hospital ward', 960, 70, A('hospital') - 0.2, { align: 'center', size: 72, cps: 22 });
+WB.line(700, 168, 1220, 168, A('ward.') + 0.2, 0.5, { w: 5, color: mu });
+// three ways of knowing: three marks above the bed, each tied to the patient
+const C = [[420, 330], [960, 300], [1500, 330]];
+const ct = [A('three'), A('ways'), A('knowing')];
+C.forEach(([x, y], k) => {
+  WB.circle(x, y, 72, ct[k] - 0.1, 0.45, { w: 7, color: k === 1 ? 'var(--ink)' : 'var(--ink)' });
+  WB.text('?', x, y - 56, ct[k] + 0.25, { align: 'center', size: 84, dur: 0.2 });
+});
+const pd = A('patient');
+S.dashLine(470, 392, 700, 520, pd, 0.5, { w: 5, color: mu });
+S.dashLine(960, 380, 960, 500, pd + 0.3, 0.4, { w: 5, color: mu });
+S.dashLine(1450, 392, 1220, 520, pd + 0.6, 0.5, { w: 5, color: mu });
+WB.text('how is the patient doing?', 960, 790, A('doing.') - 0.4, { align: 'center', size: 48, cps: 26, cls: 'accent' });
+const MK = WB.group();
+MARK.hl(640, 460, 640, 300, A('ward.') + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(640, 500, 640, 200, A('patient') + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(320, 230, 1280, 200, A('doing.') + 0.6, { hold: 0.6, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

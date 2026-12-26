@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: priorities. Someone starts a full rebuild: the queue fills with half a million tasks. Five minutes
+// later a person fixes an important policy page (page with a star); its task lands at the back of the queue, behind
+// all of them (a long double arrow with "?"). Of course not: a cross.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu;
+MARK.T = T;
+WB.text('priorities', 160, 66, A('priorities.') - 0.3, { size: 64 });
+SC.star(470, 108, 36, A('priorities.') + 0.3, { w: 5 });
+const QX = 200, QY = 400, QW = 1240, QH = 110, QM = QY + QH / 2;
+const im = A('someone') - 0.2;
+SC.person(300, 340, im, { s: 0.85 });
+const fr = A('full');
+WB.text('full rebuild', 560, 200, fr - 0.1, { align: 'center', size: 52 });
+SC.queue(QX, QY, QW, QH, 1, A('rebuild') - 0.1, { w: 6 });
+const wk = SC.worker(1560, QY - 10, 240, 130, 1, A('index.') - 0.2, { w: 6 });
+WB.arrow(QX + QW + 16, QM, 1544, QM, A('index.'), 0.3, { w: 5, head: 16 });
+// half a million: the queue fills right to left
+const hm = A('Half', 0);
+const N = 22, CH = [...Array(N)].map(() => SC.chip(WB.group(), 1.1));
+WB.text('half a million', QX + QW / 2, 290, A('million', 0) - 0.2, { align: 'center', size: 52 });
+// five minutes later
+const fv = A('Five');
+const hand = SC.clock(270, 700, 60, fv - 0.3, { w: 6, h: 120, m: 0 });
+WB.text('5 minutes later', 270, 780, fv + 0.1, { align: 'center', size: 40, color: mu });
+const pe = A('person') - 0.2;
+SC.person(640, 860, pe, { s: 0.85 });
+const pp = A('policy') - 0.3;
+DRAW.doc(730, 690, 90, 116, pp, { w: 5, lines: 0 });
+SC.star(775, 762, 26, A('important') - 0.1, { w: 4 });
+WB.text('policy page', 900, 720, A('page.') - 0.2, { size: 44 });
+// its task lands at the back
+const FX = SC.chip(WB.group(), 1.4, { tint: true });
+const bk = A('page.') + 0.2;
+// wait behind all of them?
+const bh = A('behind');
+WB.arrow(QX + QW - 10, QY + QH + 40, QX + 20, QY + QH + 40, bh - 0.2, 0.6, { w: 5, head: 18 });
+WB.arrow(QX + 20, QY + QH + 40, QX + QW - 10, QY + QH + 40, bh + 0.2, 0.6, { w: 5, head: 18 });
+WB.text('?', QX + QW / 2, QY + QH + 52, A('tasks?') - 0.1, { align: 'center', size: 72, dur: 0.15 });
+const nt = A('not.');
+DRAW.cross(QX + QW / 2, QY + QH + 92, 70, A('course') - 0.2, { w: 10, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  CH.forEach((g, k) => { const s = hm - 0.2 + k * 0.06, p = prog(t, s, 0.5, 'outQuad'), xe = QX + QW - 34 - k * 52;
+    SC.place(g, QX - 10 + (xe - QX + 10) * p, QM, t > s ? Math.min(1, p * 4) : 0); });
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - fv) * 140).toFixed(1)} 270 700)`);
+  const p = prog(t, bk, 0.9, 'inOutQuad'); const [x0, y0] = [775, 680], [x1, y1] = [QX + 36, QM];
+  SC.place(FX, x0 + (x1 - x0) * p, y0 + (y1 - y0) * p - Math.sin(Math.PI * p) * 120, t > bk ? 1 : 0);
+}});
+</script></body></html>

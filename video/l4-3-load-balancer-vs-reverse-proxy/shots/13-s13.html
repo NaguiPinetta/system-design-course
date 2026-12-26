@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s13: the line is blurry. Part 1: "reverse proxy" and "load balancer" with a line between them that blurs;
+// one software box and one cloud service do both; people swap the words. Part 2: don't argue about the box's
+// name (two people arguing, crossed out); name the jobs: four tags around one box.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu;
+const F = SC.fader();
+const out1 = A('So') - 0.4;
+// part 1
+const P1 = F.group(out1, 0);
+const L1 = F.group(out1, 0), L2 = F.group(out1, 0);
+L1.text('reverse proxy', 480, 170, 0.1, { align: 'center', size: 60, cps: 22 });
+L2.text('load balancer', 1440, 170, 0.5, { align: 'center', size: 60, cps: 22 });
+const LN = F.group(out1, 0);
+WB.line(960, 140, 960, 420, A('line') - 0.2, 0.5, LN.o({ w: 8 }));
+const sw = A('software,');
+SC.card(380, 500, 280, 170, sw - 0.4, P1.o({ w: 7, fill: 0.2 }));
+[0, 1, 2].forEach((k) => WB.line(410, 540 + k * 36, 560 - k * 30, 540 + k * 36, sw - 0.1 + k * 0.1, 0.15, P1.o({ w: 4, color: mu })));
+P1.text('software', 520, 690, sw, { align: 'center', size: 44 });
+const cl = A('cloud');
+DRAW.cloud(1400, 570, cl - 0.3, P1.o({ r: 2.0, w: 7 }));
+P1.text('cloud service', 1400, 690, cl + 0.1, { align: 'center', size: 44 });
+const bt = A('both,');
+[[520, 490, 480, 260], [560, 490, 1380, 260], [1360, 500, 560, 260], [1420, 500, 1440, 260]].forEach(([a, b, c, d], k) =>
+  WB.arrow(a, b, c, d, bt - 0.3 + k * 0.12, 0.35, P1.o({ w: 4, head: 16, color: mu })));
+const pp = A('people');
+SC.person(200, 860, pp - 0.3, P1.o({ s: 0.65 })); SC.person(1720, 860, pp - 0.1, P1.o({ s: 0.65 }));
+SC.bubble(240, 640, 110, 60, A('words') - 0.3, P1.o({ w: 5 })); SC.bubble(1570, 640, 110, 60, A('words') - 0.1, P1.o({ w: 5, right: true }));
+// part 2
+const out2 = A('Name the') - 0.3;
+WB.text('a useful habit', 960, 40, A('useful') - 0.3, { align: 'center', size: 64, cps: 22 });
+const BX = 760, BY = 340, BW = 400, BH = 240;
+const dn = A('Don\'t');
+SC.card(BX, BY, BW, BH, dn - 0.6, { w: 8, fill: 0.2 });
+const QM = F.group(out2, 0); QM.text('?', 960, BY + 50, dn - 0.2, { align: 'center', size: 110, color: mu });
+const AR = F.group(out2, 0);
+const ag = A('argue');
+SC.person(300, 700, ag - 0.5, AR.o({ s: 0.9 })); SC.person(1620, 700, ag - 0.3, AR.o({ s: 0.9 }));
+SC.bubble(200, 360, 290, 90, ag - 0.1, AR.o({ w: 5 })); SC.bubble(1440, 360, 300, 90, ag + 0.2, AR.o({ w: 5, right: true }));
+AR.text('proxy!', 345, 374, ag + 0.2, { align: 'center', size: 48 });
+AR.text('balancer!', 1590, 374, ag + 0.5, { align: 'center', size: 48 });
+const nm = A('box.');
+DRAW.cross(345, 405, 60, nm - 0.3, AR.o({ w: 9, color: 'var(--accent)' }));
+DRAW.cross(1590, 405, 60, nm - 0.1, AR.o({ w: 9, color: 'var(--accent)' }));
+// name the jobs: four tags around the box
+WB.text('name the jobs', 960, BY + 90, A('jobs.') - 0.3, { align: 'center', size: 52, cps: 20 });
+const TAGS = [[150, 190, 'encryption ends', SC.lock, A('encryption'), [BX, BY + 30]],
+  [150, 650, 'routed by path', SC.signpost, A('routed'), [BX, BY + BH - 30]],
+  [1230, 190, 'rate limits', SC.stopwatch, A('rate'), [BX + BW, BY + 30]],
+  [1230, 650, 'spread over copies', SC.spread, A('spread'), [BX + BW, BY + BH - 30]]];
+MARK.T = T; const MK = WB.group();
+MARK.hl(BX - 20, BY - 20, BW + 40, BH + 40, A('name', 33) - 0.1, { opacity: 0.25, parent: MK, hold: 0.6 });
+TAGS.forEach(([x, y, s, fn, t0, [cx, cy]], k) => {
+  WB.seed(1500 + k * 17);
+  fn(x + 60, y + 60, 0.75, t0 - 0.5, { w: 6 });
+  WB.text(s, x + 130, y + 30, t0 - 0.2, { size: 46, cps: 24 });
+  const ex = k < 2 ? x + 480 : x - 20;
+  SC.dashLine(ex, y + 60, cx, cy, t0 + 0.3, 0.4, { w: 4, color: mu });
+  MARK.hl(x - 10, y - 10, k < 2 ? 520 : 560, 140, t0 + 0.2, { opacity: 0.25, parent: MK, hold: 1.4 });
+});
+WB.seed(139);
+MARK.hl(BX - 20, BY - 20, BW + 40, BH + 40, A('copies.') + 0.6, { opacity: 0.25, parent: MK, hold: 1.0 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // the line blurs
+  const b = prog(t, A('blurry.') - 0.2, 0.8);
+  LN.g.style.filter = `blur(${(8 * b).toFixed(2)}px)`;
+  // the words swap places (used loosely)
+  const s = prog(t, A('loosely.') - 0.3, 1.0, 'inOutCubic'), arc = -60 * Math.sin(Math.PI * s);
+  SC.shift(L1, 960 * s, arc); SC.shift(L2, -960 * s, -arc);
+}});
+</script></body></html>

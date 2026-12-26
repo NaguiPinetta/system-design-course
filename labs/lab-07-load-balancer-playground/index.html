@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 7 · Load balancer playground</title>
+<style>
+  :root {
+    --paper: #f5f5f5; --panel: #ffffff; --ink: #2d3142; --muted: #4f5d75; --soft: #8b93a7;
+    --rule: rgba(45,49,66,0.14); --accent: #eb6c36; --accent-tint: rgba(235,108,54,0.10);
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); }
+  body { font-family: var(--sans); color: var(--ink); overflow-x: hidden; }
+  header { padding: 20px 24px 12px; border-bottom: 1px solid var(--rule); }
+  .eyebrow { font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 900px; line-height: 1.45; }
+  main { padding: 16px 24px 32px; display: grid; gap: 18px; max-width: 1100px; }
+  .group { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+  h2 { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; margin-bottom: 12px; }
+  .ctl label, .ctl .lbl { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .ctl output { font: 600 13px var(--mono); color: var(--accent); }
+  input[type=range] { width: 100%; accent-color: var(--accent); touch-action: pan-y; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; touch-action: manipulation; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button.on { border-color: var(--accent); background: var(--accent-tint); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 4px 0 10px; }
+  .stat { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; background: var(--paper); }
+  .stat .k { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { font: 600 18px var(--mono); margin-top: 2px; }
+  .stat.bad .v { color: var(--accent); }
+  .servers { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .srv { border: 1px solid var(--rule); border-radius: 8px; padding: 10px; background: var(--paper); min-width: 0; }
+  .srv.dead { background: repeating-linear-gradient(135deg, #f5f5f5 0 8px, #ececec 8px 16px); }
+  .srv h3 { font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .pill { font: 600 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--rule); color: var(--muted); white-space: nowrap; }
+  .pill.bad { color: var(--accent); border-color: var(--accent); }
+  .srv .lb { font: 500 11px var(--mono); color: var(--muted); margin-top: 6px; }
+  .srv .lb b { color: var(--ink); }
+  .srv .lb b.bad { color: var(--accent); }
+  .slots { display: flex; flex-wrap: wrap; gap: 3px; margin: 8px 0; min-height: 16px; }
+  .slots span { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--muted); }
+  .slots span.busy { background: var(--muted); }
+  .slots span.busy.heavy { background: var(--accent); border-color: var(--accent); }
+  .slots span.wait.heavy { border-color: var(--accent); }
+  .slots .more { font: 600 11px var(--mono); color: var(--accent); width: auto; height: auto; border: 0; }
+  .bar { height: 8px; background: var(--rule); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar i { display: block; height: 100%; background: var(--muted); width: 0; }
+  .srv .nums { font: 500 12px var(--mono); color: var(--ink); margin-top: 6px; line-height: 1.6; }
+  .srv button { margin-top: 8px; width: 100%; }
+  .note { font-size: 14px; line-height: 1.5; color: var(--ink); margin-top: 10px; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+  .log { font: 12px/1.6 var(--mono); color: var(--muted); max-height: 160px; overflow-y: auto; overflow-wrap: anywhere; }
+  .log div.bad { color: var(--accent); }
+  .lbbox { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px; margin-bottom: 10px; }
+  .lbbox strong { font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  @media (max-width: 760px) {
+    header { padding: 16px; }
+    main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Lab 7 · Module 4 · Simulator</div>
+  <h1>Load balancer playground</h1>
+  <p>Example questions arrive at a load balancer, which spreads them over a few copies of the question service. Pick how it chooses, make some questions heavy, then stop a copy and watch what health checks do. All numbers are examples. The random draws come from a fixed seed, so the same settings give the same stream of questions every time you press Start again.</p>
+</header>
+<main>
+  <section class="group">
+    <h2>Traffic and balancer</h2>
+    <div class="controls">
+      <div class="ctl">
+        <label for="rate">Questions arriving per second <output id="rateOut"></output></label>
+        <input id="rate" type="range" min="1" max="20" step="1" value="8">
+      </div>
+      <div class="ctl">
+        <label for="heavy">Share of heavy questions <output id="heavyOut"></output></label>
+        <input id="heavy" type="range" min="0" max="40" step="5" value="10">
+      </div>
+      <div class="ctl">
+        <label for="nsrv">Copies of the service <output id="nsrvOut"></output></label>
+        <input id="nsrv" type="range" min="3" max="5" step="1" value="4">
+      </div>
+    </div>
+    <div class="controls">
+      <div class="ctl">
+        <div class="lbl">How the balancer chooses</div>
+        <div class="row" id="algos">
+          <button data-a="rr" class="on">Round robin</button>
+          <button data-a="lc">Least connections</button>
+          <button data-a="sticky">Sticky by user</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="lbl">Health checks</div>
+        <div class="row" id="hc">
+          <button data-h="1" class="on">On</button>
+          <button data-h="0">Off</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="lbl">Time <output id="clock">0 s</output></div>
+        <div class="row">
+          <button class="primary" id="play">Run</button>
+          <button id="skip">Skip ahead 10 s</button>
+          <button id="reset">Start again</button>
+        </div>
+      </div>
+    </div>
+    <p class="hint">Changing the algorithm or the number of copies starts again from zero with the same stream of questions, so you can compare fairly. Rate, heavy share and health checks change live.</p>
+  </section>
+
+  <section class="group">
+    <h2>Last 10 seconds</h2>
+    <div class="stats">
+      <div class="stat"><div class="k">Answered</div><div class="v" id="sOk"></div></div>
+      <div class="stat" id="failBox"><div class="k">Failed</div><div class="v" id="sFail"></div></div>
+      <div class="stat"><div class="k">p50 time</div><div class="v" id="sP50"></div></div>
+      <div class="stat"><div class="k">p95 time</div><div class="v" id="sP95"></div></div>
+      <div class="stat" id="lostBox"><div class="k">Sessions lost (total)</div><div class="v" id="sLost"></div></div>
+    </div>
+    <div class="lbbox"><strong>Balancer's list</strong> <span id="lbList"></span></div>
+    <div class="servers" id="servers"></div>
+    <p class="note" id="story"></p>
+    <p class="hint">Each copy works on 2 questions at once (filled squares) and queues the rest (outlined squares); orange means heavy. A normal question takes about 0.4 s of work, a heavy one about 3 s. A queue longer than 30 is refused. "Share" is the part of the last 10 seconds' questions the balancer sent to this copy. Health checks run every 2 s; a copy leaves the list after 2 failed checks in a row and returns after 2 passed checks. With sticky sessions, a person's session lives in the memory of their copy; with the other two algorithms, sessions are kept in a shared store and survive a failure.</p>
+  </section>
+
+  <section class="group">
+    <h2>What happened</h2>
+    <div class="log" id="log" aria-live="polite"></div>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var SEED = 20261208, DT = 0.02, WORKERS = 2, QMAX = 30, NORMAL = 0.4, HEAVY = 3, USERS = 40;
+  var HC_EVERY = 2, HC_FAIL = 2, HC_PASS = 2, WINDOW = 10;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function rng(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  // Some people ask much more than others (example: weight falls with rank).
+  var weights = [], wsum = 0;
+  for (var u = 0; u < USERS; u++) { var w = 1 / Math.pow(u + 1, 0.9); weights.push(w); wsum += w; }
+  function pickUser(r) { var x = r * wsum; for (var i = 0; i < USERS; i++) { x -= weights[i]; if (x <= 0) return i; } return USERS - 1; }
+  // Fixed, scrambled user-to-copy mapping for sticky sessions.
+  function home(user, n) { var h = Math.imul(user + 7, 2654435761) >>> 0; return (h >>> 7) % n; }
+
+  var S;
+  function reset() {
+    var n = parseInt($('nsrv').value, 10);
+    S = {
+      t: 0, rand: rng(SEED), next: 0, rr: 0, algo: S ? S.algo : 'rr', hc: S ? S.hc : true,
+      servers: [], done: [], fails: [], sent: [], lost: 0, sessionOf: new Array(USERS).fill(-1), log: [], nextHc: HC_EVERY
+    };
+    for (var i = 0; i < n; i++) S.servers.push({ id: i, alive: true, inList: true, bad: 0, good: 0, busy: [], queue: [] });
+    S.next = expo();
+    addLog('Start: ' + n + ' copies, ' + algoName(S.algo) + ', health checks ' + (S.hc ? 'on' : 'off') + '.');
+    render();
+  }
+  function expo() { var rate = parseFloat($('rate').value); return -Math.log(1 - S.rand()) / rate; }
+  function algoName(a) { return a === 'rr' ? 'round robin' : a === 'lc' ? 'least connections' : 'sticky by user'; }
+  function addLog(msg, bad) { S.log.unshift({ t: S.t, msg: msg, bad: !!bad }); if (S.log.length > 60) S.log.pop(); }
+  function load(s) { return s.busy.length + s.queue.length; }
+
+  function choose(req) {
+    var list = S.servers.filter(function (s) { return S.hc ? s.inList : true; });
+    if (!list.length) return null;
+    if (S.algo === 'rr') { var s = list[S.rr % list.length]; S.rr++; return s; }
+    if (S.algo === 'lc') {
+      var best = list[0];
+      list.forEach(function (x) { if (load(x) < load(best)) best = x; });
+      return best;
+    }
+    var h = S.servers[home(req.user, S.servers.length)];
+    if (list.indexOf(h) >= 0) return h;
+    // Home copy is out of the list: fall back to the next copy that is in it.
+    for (var k = 1; k <= S.servers.length; k++) {
+      var c = S.servers[(h.id + k) % S.servers.length];
+      if (list.indexOf(c) >= 0) return c;
+    }
+    return null;
+  }
+
+  function fail(req, why) { S.fails.push({ t: S.t, why: why }); }
+
+  function arrive() {
+    var heavyShare = parseFloat($('heavy').value) / 100;
+    var r1 = S.rand(), r2 = S.rand(), r3 = S.rand();
+    var isHeavy = r1 < heavyShare;
+    var base = isHeavy ? HEAVY : NORMAL;
+    var req = { t0: S.t, user: pickUser(r2), heavy: isHeavy, work: base * (0.6 + 0.8 * r3) };
+    var s = choose(req);
+    if (!s) return fail(req, 'none');
+    S.sent.push({ t: S.t, server: s.id });
+    if (!s.alive) return fail(req, 'dead');
+    if (S.algo === 'sticky') {
+      var had = S.sessionOf[req.user];
+      if (had >= 0 && had !== s.id) S.lost++;
+      S.sessionOf[req.user] = s.id;
+    }
+    req.server = s.id;
+    if (s.busy.length < WORKERS) { req.left = req.work; s.busy.push(req); }
+    else if (s.queue.length < QMAX) s.queue.push(req);
+    else fail(req, 'full');
+  }
+
+  function healthChecks() {
+    S.servers.forEach(function (s) {
+      if (s.alive) { s.good++; s.bad = 0; } else { s.bad++; s.good = 0; }
+      if (s.inList && s.bad >= HC_FAIL) { s.inList = false; addLog('Copy ' + (s.id + 1) + ' failed ' + HC_FAIL + ' health checks: removed from the list.', true); }
+      if (!s.inList && s.good >= HC_PASS) { s.inList = true; addLog('Copy ' + (s.id + 1) + ' passed ' + HC_PASS + ' health checks: back in the list.'); }
+    });
+  }
+
+  function step() {
+    S.t = Math.round((S.t + DT) * 1000) / 1000;
+    S.next -= DT;
+    while (S.next <= 0) { arrive(); S.next += expo(); }
+    S.servers.forEach(function (s) {
+      if (!s.alive) return;
+      for (var i = s.busy.length - 1; i >= 0; i--) {
+        var r = s.busy[i]; r.left -= DT;
+        if (r.left <= 0) { s.busy.splice(i, 1); S.done.push({ t: S.t, rt: S.t - r.t0, server: s.id }); }
+      }
+      while (s.busy.length < WORKERS && s.queue.length) { var q = s.queue.shift(); q.left = q.work; s.busy.push(q); }
+    });
+    if (S.hc && S.t >= S.nextHc - 1e-9) { healthChecks(); S.nextHc += HC_EVERY; }
+    if (!S.hc && S.t >= S.nextHc - 1e-9) S.nextHc += HC_EVERY;
+    var cut = S.t - WINDOW;
+    while (S.done.length && S.done[0].t < cut) S.done.shift();
+    while (S.fails.length && S.fails[0].t < cut) S.fails.shift();
+    while (S.sent.length && S.sent[0].t < cut) S.sent.shift();
+  }
+
+  function kill(s) {
+    s.alive = false;
+    var dropped = s.busy.length + s.queue.length;
+    s.busy.concat(s.queue).forEach(function (r) { fail(r, 'dead'); });
+    s.busy = []; s.queue = [];
+    var lostHere = 0;
+    if (S.algo === 'sticky') {
+      for (var u = 0; u < USERS; u++) if (S.sessionOf[u] === s.id) { S.sessionOf[u] = -1; lostHere++; }
+      S.lost += lostHere;
+    }
+    addLog('Copy ' + (s.id + 1) + ' stopped. ' + dropped + (dropped === 1 ? ' question' : ' questions') + ' in progress failed' +
+      (S.algo === 'sticky' ? '; ' + lostHere + (lostHere === 1 ? ' session' : ' sessions') + ' in its memory were lost.' : '.'), true);
+  }
+  function revive(s) { s.alive = true; addLog('Copy ' + (s.id + 1) + ' restarted (empty).'); }
+
+  function pct(arr, p) { if (!arr.length) return null; return arr[Math.max(0, Math.ceil(p * arr.length) - 1)]; }
+  function fmt(x) { return x == null ? '–' : (x < 10 ? x.toFixed(1) : x.toFixed(0)) + ' s'; }
+
+  function metrics() {
+    var rts = S.done.map(function (d) { return d.rt; }).sort(function (a, b) { return a - b; });
+    var per = S.servers.map(function (s) {
+      var mine = S.done.filter(function (d) { return d.server === s.id; }).map(function (d) { return d.rt; }).sort(function (a, b) { return a - b; });
+      var got = S.sent.filter(function (d) { return d.server === s.id; }).length;
+      return { n: mine.length, got: got, p95: pct(mine, 0.95) };
+    });
+    var sessions = S.servers.map(function (s) { return S.sessionOf.filter(function (x) { return x === s.id; }).length; });
+    return { ok: rts.length, fail: S.fails.length, p50: pct(rts, 0.5), p95: pct(rts, 0.95), per: per, sessions: sessions };
+  }
+
+  function render() {
+    $('rateOut').textContent = $('rate').value + ' a second';
+    $('heavyOut').textContent = $('heavy').value + '%';
+    $('nsrvOut').textContent = $('nsrv').value;
+    $('clock').textContent = Math.floor(S.t) + ' s';
+    var m = metrics();
+    $('sOk').textContent = m.ok; $('sFail').textContent = m.fail;
+    $('failBox').classList.toggle('bad', m.fail > 0);
+    $('sP50').textContent = fmt(m.p50); $('sP95').textContent = fmt(m.p95);
+    $('sLost').textContent = S.algo === 'sticky' ? S.lost : 'n/a';
+    $('lostBox').classList.toggle('bad', S.algo === 'sticky' && S.lost > 0);
+    $('lbList').textContent = S.servers.map(function (s) { return 'Copy ' + (s.id + 1) + (S.hc ? (s.inList ? ' in' : ' out') : ' in (never checked)'); }).join(' · ');
+    var shareBase = S.sent.length;
+    var box = $('servers');
+    if (box.children.length !== S.servers.length) {
+      box.textContent = '';
+      S.servers.forEach(function (s, i) {
+        var d = document.createElement('div'); d.className = 'srv';
+        d.innerHTML = '<h3><span>Copy ' + (s.id + 1) + '</span><span class="pill"></span></h3>' +
+          '<div class="lb"></div><div class="slots"></div><div class="bar"><i></i></div><div class="nums"></div>' +
+          '<button type="button"></button>';
+        d.querySelector('button').addEventListener('click', function () { var cur = S.servers[i]; if (cur.alive) kill(cur); else revive(cur); render(); });
+        box.appendChild(d);
+      });
+    }
+    S.servers.forEach(function (s, i) {
+      var d = box.children[i];
+      d.classList.toggle('dead', !s.alive);
+      var pill = d.querySelector('.pill');
+      pill.textContent = s.alive ? 'running' : 'stopped'; pill.classList.toggle('bad', !s.alive);
+      var listed = S.hc ? s.inList : true;
+      d.querySelector('.lb').innerHTML = 'Balancer: <b class="' + (listed && !s.alive ? 'bad' : '') + '">' +
+        (listed ? 'sends traffic' : 'sends nothing') + '</b>';
+      var slots = d.querySelector('.slots'); slots.textContent = '';
+      var all = s.busy.map(function (r) { return ['busy', r.heavy]; }).concat(s.queue.map(function (r) { return ['wait', r.heavy]; }));
+      all.slice(0, 18).forEach(function (a) { var e = document.createElement('span'); e.className = a[0] + (a[1] ? ' heavy' : ''); slots.appendChild(e); });
+      if (all.length > 18) { var more = document.createElement('span'); more.className = 'more'; more.textContent = '+' + (all.length - 18); slots.appendChild(more); }
+      var share = shareBase ? m.per[i].got / shareBase : 0;
+      d.querySelector('.bar i').style.width = Math.round(share * 100) + '%';
+      d.querySelector('.nums').innerHTML = 'Share ' + Math.round(share * 100) + '% · queue ' + s.queue.length +
+        '<br>p95 ' + fmt(m.per[i].p95) + (S.algo === 'sticky' ? ' · sessions ' + m.sessions[i] : '');
+      d.querySelector('button').textContent = s.alive ? 'Stop this copy' : 'Restart this copy';
+    });
+    $('story').textContent = story(m, shareBase);
+    var log = $('log'); log.textContent = '';
+    S.log.forEach(function (l) { var e = document.createElement('div'); if (l.bad) e.className = 'bad'; e.textContent = l.t.toFixed(1) + ' s  ' + l.msg; log.appendChild(e); });
+    window.__lab7 = { t: S.t, m: m, lost: S.lost, algo: S.algo, hc: S.hc,
+      shares: m.per.map(function (p) { return p.got; }), servers: S.servers.map(function (s) { return { alive: s.alive, inList: s.inList, queue: s.queue.length, busy: s.busy.length }; }) };
+  }
+
+  function story(m, shareBase) {
+    if (S.t < 3) return 'Press Run and let the traffic settle for 10 to 20 seconds before you read the numbers.';
+    var dead = S.servers.filter(function (s) { return !s.alive; });
+    var deadListed = dead.filter(function (s) { return S.hc ? s.inList : true; });
+    if (deadListed.length && !S.hc) {
+      return 'No health checks: the balancer still sends traffic to the stopped copy, so those questions fail.' +
+        (S.algo === 'lc' ? ' Least connections makes it worse: the stopped copy has no open work, so it looks like the least busy one and gets most of the traffic.' : '');
+    }
+    if (deadListed.length) return 'The stopped copy is still on the list until it fails ' + HC_FAIL + ' checks in a row. Questions sent to it meanwhile fail.';
+    var shares = m.per.map(function (p) { return shareBase ? p.got / shareBase : 0; }).filter(function (x, i) { return S.servers[i].alive; });
+    var max = Math.max.apply(null, shares), min = Math.min.apply(null, shares);
+    var txt = '';
+    if (dead.length) txt += 'The balancer has removed the stopped copy; the others carry its share, so their queues and p95 grow. ';
+    if (S.algo === 'sticky' && max - min > 0.12) txt += 'Sticky sessions: the busiest copy gets ' + Math.round(max * 100) + '% of questions and the quietest ' + Math.round(min * 100) + '%, because a few people ask most of the questions and each always lands on the same copy. ';
+    else if (S.algo === 'rr' && parseFloat($('heavy').value) > 0) txt += 'Round robin gives every copy the same number of questions, but not the same amount of work: a copy that drew several heavy ones builds a queue while others sit idle. ';
+    else if (S.algo === 'lc') txt += 'Least connections sends each question to the copy with the least open work, so heavy questions spread out and queues stay short. ';
+    return txt || 'Traffic is spread evenly.';
+  }
+
+  var playing = false, last = 0, acc = 0;
+  function frame(now) {
+    if (!playing) return;
+    var el = Math.min(0.25, (now - last) / 1000); last = now; acc += el;
+    while (acc >= DT) { step(); acc -= DT; }
+    render();
+    requestAnimationFrame(frame);
+  }
+  function setPlaying(p) {
+    playing = p; $('play').textContent = p ? 'Pause' : 'Run';
+    if (p) { last = performance.now(); acc = 0; requestAnimationFrame(frame); }
+  }
+  function advance(sec) { for (var i = 0; i < Math.round(sec / DT); i++) step(); render(); }
+
+  $('play').addEventListener('click', function () { setPlaying(!playing); });
+  $('skip').addEventListener('click', function () { advance(10); });
+  $('reset').addEventListener('click', function () { reset(); });
+  $('algos').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    Array.prototype.forEach.call($('algos').children, function (x) { x.classList.toggle('on', x === b); });
+    S.algo = b.getAttribute('data-a'); reset();
+  });
+  $('hc').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    Array.prototype.forEach.call($('hc').children, function (x) { x.classList.toggle('on', x === b); });
+    S.hc = b.getAttribute('data-h') === '1';
+    if (!S.hc) S.servers.forEach(function (s) { s.inList = true; s.bad = 0; s.good = 0; });
+    addLog('Health checks turned ' + (S.hc ? 'on' : 'off') + '.');
+    render();
+  });
+  $('nsrv').addEventListener('input', function () { reset(); });
+  ['rate', 'heavy'].forEach(function (id) { $(id).addEventListener('input', render); });
+  window.__lab7api = { advance: advance, kill: function (i) { kill(S.servers[i]); render(); }, revive: function (i) { revive(S.servers[i]); render(); }, reset: reset };
+  reset();
+})();
+</script>
+</body>
+</html>

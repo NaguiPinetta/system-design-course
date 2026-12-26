@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s06. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = 'var(--muted)', F = SC.fader();
+// Option one: refuse or wait. The reader gets an error or a spinner.
+const fk = SC.fork(SC.before(['rep', 'p1', 'p2', 'reader', 'rq', 'q1', 'q2']));
+const G1 = F.group();
+const o1 = SC.opt1({ head: A('Option') - 0.2, refuse: A('refuse.') - 0.3, wait: A('wait.') - 0.3, q1: A("can't") - 0.5, q2: A("won't") - 0.2,
+  error: A('error,') - 0.3, spin: A('spinner.') - 0.3 }, G1);
+const ts = A('spinner.') - 0.3;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  fk.op('q1', 1 - prog(t, 0.2, 0.4));
+  o1.spin.setAttribute('transform', `rotate(${(Math.max(0, t - ts) * 300).toFixed(1)} 1250 290)`);
+}});
+</script></body></html>

@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s10: costs: one more part to run; if it's down at start a service may not start (keep a last-known-good copy);
+// changes arrive at different moments; the big one: a live change skips a release's testing.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(1010);
+const T = NARR.words('s10').duration, mu = 'var(--muted)';
+const F = SC.fader();
+const big = A('And', 41);
+// the board: store and three services
+const GB = F.group(big - 0.3);
+SC.store(170, 330, 380, 260, A('And') - 0.1, { rows: 3, d: 0.7, parent: GB.g });
+const SY = [180, 400, 620], SN = ['chunker', 'retrieval', 'embedder'];
+SY.forEach((y, k) => SC.svc(1200, y, 360, 120, SN[k], A('even') + k * 0.2, GB.o({ size: 42 })));
+const AR = SY.map((y, k) => [560, 400 + k * 60, 1190, y + 60]);
+AR.forEach(([a, b, c, d], k) => WB.arrow(a, b, c, d, A('fits,') - 0.2 + k * 0.15, 0.35, GB.o({ w: 4, head: 16 })));
+WB.text('costs', 960, 30, A('costs.') - 0.2, { align: 'center', size: 72, cps: 14 });
+WB.line(840, 130, 1080, 130, A('costs.') + 0.3, 0.3, { w: 6, color: mu });
+// one more part to run
+const pa = A('part');
+WB.fill(174, 334, 372, 252, A('one') - 0.1, 0.4, 'var(--tint)', { opacity: 0.25, parent: GB.g });
+SC.gear(600, 300, 44, pa - 0.2, GB.o({ w: 5 }));
+GB.text('one more part', 360, 610, pa, { align: 'center', size: 44 });
+// if it's down when a service starts...
+const DN = F.group(A('Changes') - 0.5);
+DRAW.cross(360, 460, 110, A('down') - 0.1, DN.o({ w: 10 }));
+DN.text('down', 360, 690, A('down') + 0.1, { align: 'center', size: 44, color: mu });
+SC.power(1630, 240, 22, A('that') - 0.2, GB.o({ w: 5 }));
+DRAW.cross(1630, 240, 30, A('not') - 0.05, GB.o({ w: 7 }));
+// ...so every service keeps a last-known-good copy
+const lk = A('last-known-good');
+SY.forEach((y, k) => { DRAW.doc(1690, y + 10, 76, 100, A('keeps') - 0.3 + k * 0.25, GB.o({ w: 5, lines: 2 })); });
+SY.forEach((y, k) => DRAW.tick(1700, y + 70, A('copy.') - 0.1 + k * 0.12, GB.o({ w: 6 })));
+GB.text('last-known-good copy', 1480, 760, lk - 0.1, { align: 'center', size: 44, cps: 26 });
+// changes reach services at different moments
+const D = WB.group(), dots = [0, 1, 2].map(() => SC.dot(D, 13));
+const cs = A('Changes'), arr = [cs + 0.9, cs + 1.9, cs + 3.0];
+const flash = SY.map((y, k) => WB.fill(1204, y + 4, 352, 112, arr[k], 0.3, 'var(--tint)', { opacity: 0.35, parent: GB.g }));
+// ---- the big one: a live change skips the testing a release gets
+const G4 = F.group();
+G4.text('the big one', 1560, 50, A('big') - 0.1, { align: 'center', size: 56, cls: 'accent' });
+const lv = A('live');
+SC.svc(140, 440, 340, 110, 'live change', lv - 0.2, G4.o({ size: 42, fill: 0.35 }));
+const rl = A('release');
+SC.svc(140, 230, 340, 110, 'release', A('change') + 0.1, G4.o({ size: 42 }));
+WB.arrow(500, 285, 760, 285, A('change') + 0.4, 0.3, G4.o({ w: 5, head: 18 }));
+SC.magnifier(840, 285, 56, A('testing') - 0.3, G4.o({ w: 6 }));
+G4.text('tests', 840, 160, A('testing'), { align: 'center', size: 42 });
+WB.arrow(940, 285, 1290, 285, rl - 0.1, 0.35, G4.o({ w: 5, head: 18 }));
+SC.svc(1300, 230, 380, 330, '', A('change') + 0.3, G4.o());
+G4.text('live system', 1490, 370, A('change') + 0.5, { align: 'center', size: 44 });
+WB.arrow(500, 495, 1290, 495, A('skips') - 0.1, 0.6, G4.o({ w: 7, color: 'var(--accent)', head: 24 }));
+G4.text('skips the tests', 880, 510, A('skips') + 0.3, { align: 'center', size: 42, color: mu });
+// a bad value can do as much damage as bad code
+const bv = A('bad');
+const bal = SC.balance(960, 640, 280, bv - 0.3, { parent: G4.g });
+G4.text('bad value', 680, 780, A('value') - 0.1, { align: 'center', size: 42 });
+G4.text('bad code', 1240, 780, A('code.') - 0.2, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(560, 620, 800, 260, A('code.') + 0.6, { hold: 0.5, opacity: 0.18, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  dots.forEach((d, k) => SC.runs(d, t, [[cs + 0.1 + k * 0.25, arr[k] - cs - 0.1 - k * 0.25, ...AR[k]]]));
+  flash.forEach((f, k) => (f.style.opacity = 0.35 * (1 - prog(t, arr[k] + 0.6, 0.5, 'inOutCubic'))));
+  const a = -8 * prog(t, A('value') - 0.1, 0.5, 'outCubic') + 8 * prog(t, A('code.') - 0.3, 0.8, 'outBack');
+  SC.tilt(bal, a); } });
+</script></body></html>

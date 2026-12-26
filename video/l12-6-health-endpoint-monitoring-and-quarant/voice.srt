@@ -1,0 +1,548 @@
+1
+00:00:00,600 --> 00:00:01,800
+Think of a restaurant kitchen.
+
+2
+00:00:02,750 --> 00:00:05,430
+Every morning, someone glances at each fridge.
+
+3
+00:00:06,412 --> 00:00:07,292
+Is the light on?
+
+4
+00:00:07,492 --> 00:00:08,652
+Is the door shut?
+
+5
+00:00:09,477 --> 00:00:10,257
+Seconds.
+
+6
+00:00:10,357 --> 00:00:12,157
+Once a week, an inspector takes
+
+7
+00:00:11,957 --> 00:00:13,197
+the temperature of the food,
+
+8
+00:00:13,257 --> 00:00:15,717
+tastes the sauces, reads the delivery log.
+
+9
+00:00:16,523 --> 00:00:17,143
+An hour.
+
+10
+00:00:16,943 --> 00:00:19,303
+And finds things the glance never would.
+
+11
+00:00:21,333 --> 00:00:22,933
+And new deliveries don't go
+
+12
+00:00:22,733 --> 00:00:24,073
+straight onto the shelves.
+
+13
+00:00:25,080 --> 00:00:26,800
+They wait on a separate table until
+
+14
+00:00:26,600 --> 00:00:28,760
+someone checks the dates and the seals.
+
+15
+00:00:30,933 --> 00:00:32,373
+The first two are health
+
+16
+00:00:32,173 --> 00:00:33,573
+checks of different depths.
+
+17
+00:00:34,499 --> 00:00:36,359
+The table by the door is quarantine.
+
+18
+00:00:38,000 --> 00:00:39,040
+Let's start with health.
+
+19
+00:00:39,520 --> 00:00:41,540
+The problem is that a part can
+
+20
+00:00:41,340 --> 00:00:42,960
+be running and still useless.
+
+21
+00:00:43,977 --> 00:00:46,237
+The question service says “I'm alive”,
+
+22
+00:00:46,517 --> 00:00:48,237
+while it can't reach the index.
+
+23
+00:00:49,217 --> 00:00:51,597
+You need a regular, outside view of
+
+24
+00:00:51,397 --> 00:00:53,237
+whether each part can do its job.
+
+25
+00:00:54,042 --> 00:00:56,062
+And you want it before people tell you.
+
+26
+00:00:57,433 --> 00:00:59,333
+So each part gets a health endpoint.
+
+27
+00:01:00,266 --> 00:01:02,246
+A special address that answers healthy
+
+28
+00:01:02,046 --> 00:01:04,226
+or unhealthy, with a short reason.
+
+29
+00:01:05,061 --> 00:01:06,761
+A monitor calls it on a schedule.
+
+30
+00:01:07,667 --> 00:01:10,287
+It checks the answer, and it times it.
+
+31
+00:01:11,054 --> 00:01:12,654
+A health check that takes eight
+
+32
+00:01:12,454 --> 00:01:14,514
+seconds is a warning in itself.
+
+33
+00:01:16,000 --> 00:01:17,040
+Now the new idea.
+
+34
+00:01:17,320 --> 00:01:18,000
+Depth.
+
+35
+00:01:19,933 --> 00:01:21,213
+A shallow check asks,
+
+36
+00:01:21,493 --> 00:01:23,633
+is this program running and answering?
+
+37
+00:01:24,576 --> 00:01:26,856
+It's cheap, so it can run every few seconds.
+
+38
+00:01:29,067 --> 00:01:30,427
+A deep check asks,
+
+39
+00:01:30,607 --> 00:01:32,367
+can this part actually do its work?
+
+40
+00:01:33,252 --> 00:01:35,232
+It tries each dependency for real.
+
+41
+00:01:36,039 --> 00:01:37,899
+A tiny test search in the index.
+
+42
+00:01:38,858 --> 00:01:40,418
+A read from the metadata store.
+
+43
+00:01:41,254 --> 00:01:41,894
+It's slower,
+
+44
+00:01:42,274 --> 00:01:44,534
+and it costs the dependencies something,
+
+45
+00:01:44,734 --> 00:01:46,194
+so it runs less often.
+
+46
+00:01:47,667 --> 00:01:49,307
+And here's the important part.
+
+47
+00:01:50,105 --> 00:01:50,905
+Who calls which.
+
+48
+00:01:51,425 --> 00:01:53,545
+The load balancer uses the shallow check.
+
+49
+00:01:54,388 --> 00:01:56,668
+Because if it used the deep one, and the shared
+
+50
+00:01:56,468 --> 00:01:59,568
+index went down, every copy would fail at once.
+
+51
+00:02:00,482 --> 00:02:02,862
+And the load balancer would remove them all.
+
+52
+00:02:03,643 --> 00:02:05,843
+One problem becomes a full outage.
+
+53
+00:02:06,612 --> 00:02:08,832
+The monitoring system calls the deep check,
+
+54
+00:02:08,632 --> 00:02:11,292
+to tell people which dependency is failing.
+
+55
+00:02:12,867 --> 00:02:15,307
+A health endpoint is a door, so protect it.
+
+56
+00:02:16,006 --> 00:02:17,086
+Don't show versions,
+
+57
+00:02:17,286 --> 00:02:18,586
+host names or connection
+
+58
+00:02:18,386 --> 00:02:20,306
+details to anyone who asks.
+
+59
+00:02:21,196 --> 00:02:23,456
+Give the full report only to the monitor.
+
+60
+00:02:24,325 --> 00:02:26,745
+Cache a deep check's result for a few seconds,
+
+61
+00:02:26,725 --> 00:02:28,405
+so a flood of calls can't turn
+
+62
+00:02:28,205 --> 00:02:29,545
+it into load on the index.
+
+63
+00:02:30,686 --> 00:02:32,906
+And never let a check change anything.
+
+64
+00:02:34,400 --> 00:02:35,440
+Now quarantine.
+
+65
+00:02:36,020 --> 00:02:36,620
+The problem:
+
+66
+00:02:37,380 --> 00:02:39,180
+things from outside can hurt the
+
+67
+00:02:38,980 --> 00:02:40,840
+live system the moment they arrive.
+
+68
+00:02:41,691 --> 00:02:42,711
+A corrupt file.
+
+69
+00:02:42,991 --> 00:02:44,091
+A huge file.
+
+70
+00:02:44,863 --> 00:02:45,363
+Malware.
+
+71
+00:02:45,703 --> 00:02:47,843
+Or text written to trick an AI assistant
+
+72
+00:02:47,643 --> 00:02:49,143
+into ignoring its instructions.
+
+73
+00:02:50,138 --> 00:02:53,098
+Or a big change, like a new embedding model,
+
+74
+00:02:53,318 --> 00:02:54,918
+that quietly makes search worse.
+
+75
+00:02:55,861 --> 00:02:58,341
+Once it's in the live index, people see it.
+
+76
+00:02:59,767 --> 00:03:01,967
+The solution is the table by the door.
+
+77
+00:03:02,781 --> 00:03:05,061
+New things go first to a quarantine area,
+
+78
+00:03:04,861 --> 00:03:06,621
+cut off from the live system.
+
+79
+00:03:07,456 --> 00:03:08,296
+Checks run there.
+
+80
+00:03:08,596 --> 00:03:10,176
+File type and size.
+
+81
+00:03:11,132 --> 00:03:12,132
+A malware scan.
+
+82
+00:03:12,312 --> 00:03:13,372
+Text that can be read.
+
+83
+00:03:14,156 --> 00:03:15,536
+Suspicious instructions.
+
+84
+00:03:16,156 --> 00:03:18,976
+Each item is quarantined, approved, or rejected.
+
+85
+00:03:19,912 --> 00:03:21,552
+Only approved items move on.
+
+86
+00:03:22,411 --> 00:03:24,631
+Rejected ones stay, with a reason,
+
+87
+00:03:24,431 --> 00:03:25,711
+for a person to review.
+
+88
+00:03:27,267 --> 00:03:29,587
+In our pipeline, files from outside
+
+89
+00:03:29,387 --> 00:03:32,147
+sources land in a quarantine bucket first.
+
+90
+00:03:33,097 --> 00:03:35,257
+Clean ones move to main storage,
+
+91
+00:03:35,057 --> 00:03:36,777
+and their job goes on the queue.
+
+92
+00:03:37,623 --> 00:03:39,683
+Rejected ones stay for thirty days,
+
+93
+00:03:39,903 --> 00:03:42,123
+and the source owner sees a weekly list.
+
+94
+00:03:42,928 --> 00:03:44,968
+Internal sources that already pass
+
+95
+00:03:44,768 --> 00:03:46,628
+the same checks skip the hold.
+
+96
+00:03:48,033 --> 00:03:49,493
+And the new embedding model?
+
+97
+00:03:50,330 --> 00:03:52,730
+It builds a second index, off to the side.
+
+98
+00:03:53,522 --> 00:03:54,962
+Nobody's questions reach it.
+
+99
+00:03:55,262 --> 00:03:57,522
+The team runs the test questions against both.
+
+100
+00:03:58,392 --> 00:04:00,072
+The new one has to score at
+
+101
+00:03:59,872 --> 00:04:01,512
+least as well as the old.
+
+102
+00:04:02,374 --> 00:04:04,014
+Only then do searches switch.
+
+103
+00:04:04,980 --> 00:04:06,860
+And the old index stays for a week,
+
+104
+00:04:07,120 --> 00:04:08,400
+in case you need to switch back.
+
+105
+00:04:09,900 --> 00:04:11,180
+What does all this cost?
+
+106
+00:04:12,154 --> 00:04:13,574
+Deep checks that run too
+
+107
+00:04:13,374 --> 00:04:15,354
+often become load themselves.
+
+108
+00:04:16,320 --> 00:04:18,000
+And quarantine slows freshness.
+
+109
+00:04:18,320 --> 00:04:19,600
+The checks need upkeep.
+
+110
+00:04:20,345 --> 00:04:22,645
+False alarms hold back good documents.
+
+111
+00:04:23,647 --> 00:04:25,867
+And a quarantine nobody reviews becomes a
+
+112
+00:04:25,667 --> 00:04:28,027
+place where documents silently disappear.
+
+113
+00:04:28,247 --> 00:04:29,007
+So name an owner.
+
+114
+00:04:30,433 --> 00:04:32,753
+On a diagram, look for a monitor with
+
+115
+00:04:32,553 --> 00:04:34,193
+dashed arrows to health addresses.
+
+116
+00:04:35,194 --> 00:04:37,114
+And a holding store between fetching
+
+117
+00:04:36,914 --> 00:04:38,934
+and processing, with two exits.
+
+118
+00:04:39,933 --> 00:04:41,453
+Approved, to live.
+
+119
+00:04:41,873 --> 00:04:43,273
+Rejected, to review.
+
+120
+00:04:44,900 --> 00:04:46,160
+For your design document,
+
+121
+00:04:46,380 --> 00:04:47,960
+write the shallow and deep
+
+122
+00:04:47,760 --> 00:04:49,020
+checks for every part.
+
+123
+00:04:49,770 --> 00:04:51,450
+And for every source you don't control,
+
+124
+00:04:51,690 --> 00:04:54,250
+write what quarantine checks, and who reviews.
+
+125
+00:04:55,867 --> 00:04:56,687
+One last thought.
+
+126
+00:04:56,967 --> 00:04:59,287
+Health checks and quarantine both answer
+
+127
+00:04:59,087 --> 00:05:01,227
+the same question, at different moments.
+
+128
+00:05:02,124 --> 00:05:03,844
+Is this safe to trust right now?
+
+129
+00:05:04,676 --> 00:05:06,136
+The health check asks it of a
+
+130
+00:05:05,936 --> 00:05:07,676
+running part, every minute.
+
+131
+00:05:08,402 --> 00:05:10,542
+Quarantine asks it of something new,
+
+132
+00:05:10,602 --> 00:05:12,302
+once, before it's let in.
+
+133
+00:05:13,027 --> 00:05:14,727
+Both work best when the answer
+
+134
+00:05:14,527 --> 00:05:15,907
+is visible to a person,
+
+135
+00:05:16,087 --> 00:05:17,567
+not buried in a log.
+
+136
+00:05:19,033 --> 00:05:22,293
+Next, copying the whole stack, more than once.
+
+137
+00:05:22,893 --> 00:05:25,053
+Deployment stamps and geodes.
+

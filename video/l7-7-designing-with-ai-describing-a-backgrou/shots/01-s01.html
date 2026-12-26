@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: someone asks the assistant to design an ingestion job; it answers with a tidy happy path, drawn as
+// the happy-path row (watch -> queue -> chunk -> embed -> index) under a smooth arrow. It reads well: a tick.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu;
+// you and the assistant
+SC.person(170, 470, 0.15, { s: 1.0 });
+const ai = A('AI') - 0.2;
+SC.bot(1690, 290, 1.2, ai, { w: 6 });
+WB.text('assistant', 1690, 390, A('assistant') - 0.1, { align: 'center', size: 40, color: mu });
+// the request
+const ds = A('design') - 0.3;
+SC.bubble(270, 150, 700, 130, ds, { w: 6 });
+WB.text('design an ingestion job', 620, 180, A('ingestion') - 0.3, { align: 'center', size: 52, cps: 26 });
+WB.arrow(1000, 220, 1560, 270, A('job,') + 0.1, 0.5, { w: 5, head: 18 });
+// the tidy happy path: a smooth arc over the row
+const hp = A('happy') - 0.2;
+SC.arc(300, 505, 1740, 505, -90, A('tidy') - 0.1, 1.0, { w: 6, color: 'var(--accent)', hl: 24 });
+WB.text('happy path', 960, 330, hp + 0.2, { align: 'center', size: 56, cls: 'accent' });
+const at = { watch: A('Watch') - 0.2, queue: A('queue') - 0.2, chunk: A('chunk,') - 0.2, embed: A('embed,') - 0.2, index: A('write') + 0.1 };
+SC.happy(at);
+// a message drops into the queue; it moves along the row
+const tok = SC.envTok(null, 1.0), qx = SC.HP.x[1];
+// it reads well
+const rw = A('reads') - 0.2;
+DRAW.tick(1810, 220, rw, { w: 8 });
+WB.text('reads well', 1300, 800, rw + 0.2, { align: 'center', size: 46, color: mu });
+WB.line(1170, 868, 1430, 868, rw + 0.7, 0.4, { w: 5, color: mu });
+MARK.T = T; const H_ = MARK.hl;
+H_(120, 470, 1640, 300, A('index.') + 0.4, { hold: 1.0, opacity: 0.18 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the message travels from the eye to the index once the row is drawn
+  const t0 = A('message,') - 0.1, p = prog(t, t0, T - 1.5 - t0, 'inOutCubic');
+  const X = SC.HP.x, seg = p * 4, i = Math.min(3, Math.floor(seg)), f = seg - i;
+  const x = X[i] + (X[i + 1] - X[i]) * f;
+  SC.place(tok, x, SC.HP.y, t > t0 && p < 1 ? Math.min(1, (t - t0) * 4) : 0);
+}});
+</script></body></html>

@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: know your producers. Left: the nightly scanner you run (moon, magnifier); it can be paused (pause
+// sign) safely (tick). Right: an outside wiki (cloud) sends a notification (envelope) once; no second try (a loop
+// back, crossed). Refuse it at the wall and the envelope bounces off and fades away: gone.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu;
+DRAW.title('know your producers', 0.3, { size: 68, y: 40, cps: 26 });
+SC.dashLine(960, 200, 960, 860, 1.0, 0.8, { w: 4, color: mu });
+// the nightly scanner
+const ni = A('nightly'), sc = A('scanner'), pa = A('paused'), sf = A('safely.');
+SC.moon(215, 255, 46, ni - 0.3, { w: 6 });
+DRAW.docs(300, 330, 110, 136, 3, sc - 0.4, { w: 5 });
+SC.magnifier(420, 420, 46, sc - 0.1, { w: 7 });
+WB.text('nightly scanner', 420, 560, sc + 0.1, { align: 'center', size: 46 });
+WB.text('you run', 420, 620, A('run') - 0.1, { align: 'center', size: 40, color: mu });
+SC.pause(730, 410, 1.4, pa - 0.2, { w: 12 });
+WB.text('paused', 730, 480, pa + 0.1, { align: 'center', size: 42 });
+DRAW.tick(560, 740, sf - 0.2, { w: 9 });
+WB.text('safe', 620, 716, sf, { size: 48 });
+// the outside wiki
+const no = A('notification'), ou = A('outside'), se = A('sent'), nv = A('never'), rf = A('refuse'), gn = A('gone.');
+DRAW.cloud(1170, 340, ou - 0.4, { r: 1.7, w: 6 });
+WB.text('outside wiki', 1170, 420, ou + 0.1, { align: 'center', size: 44 });
+WB.text('once', 1450, 270, se + 0.2, { align: 'center', size: 46 });
+SC.arc(1620, 470, 1250, 480, 120, nv - 0.4, 0.6, { w: 5, color: mu });
+DRAW.cross(1435, 575, 26, nv + 0.1, { w: 7 });
+WB.text('never again', 1435, 640, nv, { align: 'center', size: 42, color: mu });
+WB.line(1700, 270, 1700, 470, rf - 0.3, 0.3, { w: 12 });
+WB.text('refuse', 1800, 230, rf - 0.1, { align: 'center', size: 42 });
+WB.text('gone?', 1640, 720, gn - 0.3, { align: 'center', size: 52, cls: 'accent' });
+const ENV = WB.group();
+SC.envelope(-50, -34, 100, 68, no - 0.3, { w: 6, parent: ENV });
+MARK.T = T; const MK = WB.group();
+MARK.hl(980, 220, 400, 260, A('wiki') - 0.1, { hold: 0.8, parent: MK });
+MARK.hl(1500, 690, 280, 120, gn + 0.3, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // envelope: appears by the cloud, flies once to the wall, bounces off and falls away
+  let x = 1300, y = 360, o = 1;
+  const p1 = prog(t, se - 0.2, 1.6, 'inOutCubic'); x = 1300 + 330 * p1; y = 360 - 40 * Math.sin(Math.PI * p1);
+  const p2 = prog(t, rf + 0.1, 1.6, 'inQuad'); if (p2 > 0) { x = 1630 - 40 * p2; y = 360 + 340 * p2; o = 1 - prog(t, rf + 1.2, 0.8); }
+  ENV.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(70 * p2).toFixed(1)})`); ENV.style.opacity = o;
+}});
+</script></body></html>

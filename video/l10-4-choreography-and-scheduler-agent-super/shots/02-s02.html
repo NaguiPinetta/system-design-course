@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: the wedding dinner. A coordinator with a clipboard runs the plan (starters, speeches, cake),
+// ticks each item, chases the late soup and decides what to do about the missing band.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = 'var(--muted)';
+// the dinner table (right, top half)
+const tb = 0.5;
+WB.line(900, 450, 1810, 450, tb, 0.6, { w: 7 });
+[[920, 450, 910, 520], [1790, 450, 1800, 520]].forEach(([a, b, c, d], k) => WB.line(a, b, c, d, tb + 0.5 + k * 0.1, 0.2, { w: 6 }));
+[0, 1, 2, 3, 4, 5, 6].forEach((k) => WB.path(`M${940 + k * 120} 452 Q${1000 + k * 120} 488 ${1060 + k * 120} 452`, tb + 0.6 + k * 0.06, 0.15, { w: 4, color: mu }));
+// two rings (a wedding) hanging over the table
+WB.circle(1330, 170, 34, A('wedding') - 0.1, 0.35, { w: 6 }); WB.circle(1380, 170, 34, A('wedding') + 0.15, 0.35, { w: 6 });
+// the coordinator and her clipboard
+L4.coordinator(230, 840, 1.5, A('coordinator') - 0.3);
+const cb = A('clipboard');
+L4.clipboard(420, 190, 380, 440, cb - 0.2, { lines: 0, w: 7 });
+WB.line(345, 650, 418, 600, cb, 0.25, { w: 4, color: mu });
+// the plan: three items, each with its picture on the table
+const IT = [['starters', A('Starters')], ['speeches', A('speeches')], ['cake', A('cake')]];
+IT.forEach(([s, t0], i) => { const y = 280 + i * 110;
+  WB.rect(452, y + 10, 42, 42, t0 - 0.2, 0.3, { w: 5 });
+  WB.text(s, 520, y, t0, { size: 50 });
+});
+// starters: a plate with a fork
+const s0 = A('Starters');
+WB.circle(1020, 418, 70, s0 - 0.1, 0.35, { ry: 18, w: 6 }); WB.circle(1020, 414, 38, s0 + 0.15, 0.25, { ry: 9, w: 4, color: mu });
+WB.line(930, 330, 930, 418, s0 + 0.3, 0.2, { w: 5 }); [-10, 0, 10].forEach((dx, k) => WB.line(930 + dx, 330, 930 + dx, 356, s0 + 0.4 + k * 0.04, 0.08, { w: 4 }));
+// speeches: a microphone on a stand
+const s1 = A('speeches');
+WB.rect(1290, 290, 40, 64, s1 - 0.1, 0.3, { w: 6 }); WB.line(1310, 354, 1310, 440, s1 + 0.2, 0.2, { w: 6 }); WB.line(1270, 442, 1350, 442, s1 + 0.35, 0.15, { w: 6 });
+[[1250, 300, 1230, 290], [1250, 330, 1226, 330], [1370, 300, 1390, 290], [1370, 330, 1394, 330]].forEach(([a, b, c, d], k) => WB.line(a, b, c, d, s1 + 0.4 + k * 0.05, 0.1, { w: 4, color: mu }));
+// the cake: two tiers and a candle
+const s2 = A('cake');
+WB.rect(1530, 360, 180, 82, s2 - 0.15, 0.35, { w: 6 }); WB.rect(1570, 296, 100, 64, s2 + 0.1, 0.3, { w: 6 });
+WB.line(1620, 296, 1620, 262, s2 + 0.35, 0.12, { w: 5 }); WB.path('M1620 256 Q1610 240 1620 226 Q1630 240 1620 256', s2 + 0.45, 0.15, { w: 4, color: 'var(--accent)' });
+// order arrows between the pictures
+WB.arrow(1110, 380, 1220, 380, A('then') - 0.1, 0.25, { w: 5, head: 16 }); WB.arrow(1410, 380, 1510, 380, A('then', 12) - 0.1, 0.25, { w: 5, head: 16 });
+// she checks each one: ticks on the clipboard
+const ck = A('checks');
+IT.forEach((_, i) => DRAW.tick(452, 280 + i * 110 + 34, ck + i * 0.35, { w: 7 }));
+// the kitchen: a soup bowl with steam, a clock, an arrow that chases it
+const kt = A('kitchen');
+WB.path('M960 700 Q960 790 1060 790 Q1160 790 1160 700 Z', kt - 0.2, 0.45, { w: 6 });
+[1010, 1060, 1110].forEach((x, k) => WB.path(`M${x} 680 Q${x - 12} 660 ${x} 640 Q${x + 12} 620 ${x} 600`, A('soup') + k * 0.1, 0.2, { w: 4, color: mu }));
+const CK = SC.clock(1250, 690, 54, A('late') - 0.4, { w: 6 });
+SC.arc(420, 720, 940, 748, -40, kt - 0.1, 0.5, { w: 5 });
+const lt = WB.text('!', 1330, 600, A('late') + 0.1, { size: 90, dur: 0.12 });
+// the band: an empty stage, a dashed musician, a question
+const bd = A('band');
+WB.line(1420, 820, 1820, 820, bd - 0.4, 0.4, { w: 7 }); WB.line(1440, 820, 1440, 860, bd - 0.1, 0.1, { w: 5 }); WB.line(1800, 820, 1800, 860, bd - 0.05, 0.1, { w: 5 });
+SC.dashLine(1620, 600, 1620, 700, bd, 0.3, { w: 5, color: mu }); WB.circle(1620, 575, 25, bd - 0.1, 0.3, { w: 4, color: mu, amp: 1 });
+SC.dashLine(1590, 810, 1620, 700, bd + 0.2, 0.25, { w: 5, color: mu }); SC.dashLine(1650, 810, 1620, 700, bd + 0.25, 0.25, { w: 5, color: mu });
+L4.mnote(1720, 690, 0.9, bd + 0.3, { color: mu });
+DRAW.cross(1620, 690, 90, A("doesn't") + 0.1, { w: 8, color: 'var(--accent)' });
+// she decides: a thought bubble with a question over her head
+const dc = A('decides');
+WB.circle(255, 532, 10, dc - 0.2, 0.15, { w: 4 }); WB.circle(280, 490, 16, dc - 0.1, 0.15, { w: 4 });
+WB.circle(300, 385, 75, dc, 0.4, { ry: 58, w: 6, amp: 2 });
+WB.text('?', 300, 322, dc + 0.3, { align: 'center', size: 80, dur: 0.15 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(880, 100, 900, 400, A('different') - 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(900, 280, 860, 220, A('speeches') + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.spin(CK, 1250, 690, 360 * prog(t, A('late') - 0.3, 2.4, 'inOutSine') * 1.5);
+  lt.style.marginTop = (-Math.abs(Math.sin((t - A('late')) * 6)) * 14 * (1 - prog(t, A('And she'), 0.4))).toFixed(1) + 'px';
+}});
+</script></body></html>

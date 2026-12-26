@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: a school library outgrows its one room (books pile up outside); the librarian has two choices.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu;
+// the one room with three bookcases
+SC.room(200, 200, 1060, 600, 0.1, { door: 860, dur: 0.6 });
+const lib = WB.text('library', 730, 90, 0.3, { align: 'center', size: 64, cps: 18 });
+[250, 580, 910].forEach((x, k) => SC.bookcase(x, 290, 300, 390, A('school') + k * 0.35, { n: 3, seed: 30 + k * 5 }));
+// outgrows: books pile up beside and in front of the room
+const pile = (x, by, n, t0) => { for (let k = 0; k < n; k++) WB.rect(x + ((k * 37) % 3 - 1) * 10, by - (k + 1) * 30, 150, 26, t0 + k * 0.14, 0.18, { w: 5, amp: 0.6 }); };
+pile(1300, 800, 6, A('outgrows') - 0.1);
+pile(1460, 800, 3, A('outgrows') + 0.5);
+pile(1300, 590, 3, A('one') + 0.1);
+const g1 = SC.glow(206, 206, 1048, 588, WB.group(), 4);
+WB.text('one room', 730, 820, A('one') - 0.1, { align: 'center', size: 44, color: mu });
+// the librarian and two choices
+const lb = A('librarian');
+SC.person(1730, 800, lb - 0.2, { s: 1 });
+const ch = A('choices.');
+WB.arrow(1700, 560, 1630, 400, A('two') - 0.1, 0.35, { w: 6, head: 20 });
+WB.arrow(1760, 560, 1820, 400, A('two') + 0.2, 0.35, { w: 6, head: 20 });
+WB.text('?', 1620, 300, ch - 0.1, { align: 'center', size: 80, dur: 0.15 });
+WB.text('?', 1820, 300, ch + 0.2, { align: 'center', size: 80, dur: 0.15 });
+WB.circle(1722, 342, 160, ch + 0.7, 0.6, { ry: 110, w: 6, amp: 4, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  g1.style.opacity = 0.25 * prog(t, A('outgrows') + 0.2, 0.5) * (1 - prog(t, lb, 0.5));
+}});
+</script></body></html>

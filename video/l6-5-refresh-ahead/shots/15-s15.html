@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: refresh on change. A top answer (speech bubble with the model-call star) cites a document. The document
+// changes; the answer is deleted (crossed, fades) and a fresh one is made straight away (new bubble, arrow from the
+// document). People on the right never see the stale answer and never wait.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(115);
+const T = NARR.words('s15').duration, mu = SC.mu;
+const F = SC.fader();
+// the top answer
+const OLD = F.group(A('delete') + 0.5, 0.0);
+SC.bubble(760, 300, 300, 160, 0.3, OLD.o({ w: 6 }));
+SC.star(910, 380, 46, 0.6, OLD.o({ w: 5 }));
+WB.text('top answer', 910, 510, A('answers:') - 0.2, { align: 'center', size: 44 });
+DRAW.title('refresh on change', A('refresh') - 0.2, { size: 64 });
+// the document it cites
+const dc = A('document') - 0.3;
+DRAW.doc(180, 300, 160, 200, dc, { w: 6, lines: 3 });
+WB.text('document', 260, 520, dc + 0.3, { align: 'center', size: 42 });
+SC.dashArrow(360, 400, 740, 380, A('cited') - 0.2, 0.6, { w: 5, color: mu });
+WB.text('cited by', 550, 320, A('cited') + 0.1, { align: 'center', size: 40, color: mu });
+const chg = A('changes,') - 0.3;
+WB.path('M205 470 q14 -14 28 0 t28 0 t28 0 t28 0', chg, 0.5, { w: 7, color: 'var(--accent)' });
+WB.text('changes', 260, 230, chg + 0.2, { align: 'center', size: 44, cls: 'accent' });
+// delete that answer
+DRAW.cross(910, 380, 90, A('delete') - 0.1, OLD.o({ w: 9 }));
+// make a fresh one straight away
+const fr = A('make') - 0.2;
+SC.bubble(760, 300, 300, 160, fr + 0.3, { w: 6 });
+SC.star(910, 380, 46, fr + 0.6, { w: 5 });
+WB.text('fresh', 1110, 330, A('fresh') - 0.1, { size: 46 });
+WB.text('straight away', 1110, 390, A('straight') - 0.1, { size: 40, color: mu });
+// the people
+const pp = A('Nobody', 0) - 0.4;
+[1520, 1620, 1720].forEach((x, k) => SC.person(x, 560, pp + k * 0.15, { s: 0.7 }));
+const ns = A('stale') - 0.3;
+DRAW.tick(760, 700, ns);
+WB.text('nobody sees a stale answer', 830, 668, ns + 0.2, { size: 48 });
+const nw = A('waits') - 0.3;
+DRAW.tick(760, 800, nw);
+WB.text('nobody waits', 830, 768, nw + 0.2, { size: 48 });
+const toks = [0, 1, 2].map(() => SC.cardTok(null, 0.9));
+MARK.T = T; const MK = WB.group();
+MARK.hl(160, 210, 220, 320, chg + 0.3, { hold: 0.9, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  // fresh answers reach the people
+  toks.forEach((g, k) => { const s = A('Nobody', 0) + 0.2 + k * 0.6, q = ((t - s) / 1.8) % 1;
+    const [x, y] = SC.arcAt(1070, 470, 1500 + k * 100, 470, 90, q); SC.place(g, x, y, t > s && t < T - 0.3 ? Math.min(1, q * 5, (1 - q) * 5) : 0); });
+}});
+</script></body></html>

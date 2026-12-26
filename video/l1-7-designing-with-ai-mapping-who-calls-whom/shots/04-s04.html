@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: say exactly what you want back: a table, one row per call, its columns named as they are said.
+// The path column matters (a person waits on the question path, nobody on the document path). Last column:
+// assumptions. The table header stays for s05 and s06 (cut).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = S.mu, TB = S.TB;
+const F = S.fader();
+const end = A('assumptions.') + 0.9;
+const H = F.group(end, 0, 0.5);
+S.title(H, 'what you want back', A('tell') - 0.5);
+// the header, column by column
+const tab = F.group();
+const cols = [A('One', 0) - 0.2, A('style,') - 0.2, A('waits,') - 0.4, A('path', 0) - 0.2, A('timeout,') - 0.2, A('too') - 0.2, A('server') - 0.2, A('column:') - 0.2];
+tab.k(S.header(cols, { parent: tab.g, accent: [7] }));
+// one row per call
+const P = F.group(end, 0, 0.5);
+const r1 = A('row') - 0.1;
+const rowGlow = S.glow(TB.x + 4, TB.rowY(0) + 4, TB.cols[0][1] - 8, TB.rh - 8, P.g);
+P.text('one row per call', TB.x + 10, TB.rowY(1) + 14, A('per'), { size: 40, color: mu });
+WB.arrow(TB.x + 130, TB.rowY(1) + 10, TB.x + 130, TB.rowY(0) + 96, A('call,') + 0.1, 0.25, P.o({ w: 5, head: 16 }));
+// the path column matters
+const pm = A('matters:') - 0.3;
+const pathGlow = S.glow(TB.cx[3] + 4, TB.y + 4, TB.cols[3][1] - 8, TB.hh + TB.rh - 8, tab.g);
+// question path: a person waits (the clock's hand turns)
+const qp = A('question') - 0.3;
+P.text('question path', 470, 470, qp, { align: 'center', size: 48 });
+WB.line(320, 538, 620, 538, qp + 0.6, 0.4, P.o({ w: 5, color: mu }));
+DRAW.person(330, 850, A('person') - 0.3, { parent: P.g, s: 1.1, w: 7 });
+const cx = 580, cy = 700, CR = 72;
+WB.circle(cx, cy, CR, A('waiting.') - 0.5, 0.4, P.o({ w: 7 }));
+WB.line(cx, cy, cx + 40, cy, A('waiting.') - 0.2, 0.2, P.o({ w: 6 }));
+const hand = WB.group(); P.g.appendChild(hand);
+WB.line(cx, cy, cx, cy - CR * 0.7, A('waiting.') - 0.1, 0.2, { w: 6, parent: hand });
+P.text('waiting', cx, cy + CR + 8, A('waiting.') + 0.2, { align: 'center', size: 40, color: mu });
+// document path: nobody waits
+const dp = A('document') - 0.3;
+P.text('document path', 1380, 470, dp, { align: 'center', size: 48 });
+WB.line(1210, 538, 1550, 538, dp + 0.6, 0.4, P.o({ w: 5, color: mu }));
+DRAW.docs(1130, 640, 100, 120, 3, dp + 0.4, { parent: P.g, w: 5 });
+WB.arrow(1290, 700, 1420, 700, dp + 1.0, 0.3, P.o({ w: 5, head: 18 }));
+DRAW.db(1530, 650, 170, 100, dp + 1.2, { parent: P.g });
+const nb = A('nobody') - 0.2;
+P.text('nobody waiting', 1380, 800, nb, { align: 'center', size: 40, color: mu });
+// one more column: assumptions
+const asGlow = S.glow(TB.cx[7] + 4, TB.y + 4, TB.cols[7][1] - 8, TB.hh + TB.rh - 8, tab.g);
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(700, 40, 520, 100, A('exactly'));   // what you want back
+H_(774, 154, 192, 580, A('path', 0));   // the path column: which path it's on
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  rowGlow.style.opacity = 0.3 * prog(t, r1, 0.4) * (1 - prog(t, A('style,') - 0.2, 0.5));
+  pathGlow.style.opacity = 0.35 * prog(t, pm, 0.4) * (1 - 0.5 * prog(t, A('column:') - 0.3, 0.5));
+  asGlow.style.opacity = 0.35 * prog(t, A('column:') + 0.1, 0.5) * (1 - prog(t, end, 0.5));
+  pathGlow.style.opacity *= (1 - prog(t, end, 0.5));
+  const a = 360 * Math.max(0, t - A('waiting.')) / 2.4;
+  hand.setAttribute('transform', `rotate(${a.toFixed(1)} ${cx} ${cy})`);
+}});
+</script></body></html>

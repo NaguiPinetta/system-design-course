@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu; MARK.T = T;
+// Scene s18: many systems use both: a layer four balancer at the very front for speed, then a few layer seven
+// proxies doing the clever routing to the services.
+const NS = 'http://www.w3.org/2000/svg';
+WB.text('both', 960, 40, 0.3, { align: 'center', size: 72, cps: 12 });
+// people at the left
+[260, 440, 620].forEach((y, k) => SC.person(130, y + 90, 0.4 + k * 0.15, { s: 0.6, w: 5 }));
+// layer 4 at the front
+const f4 = A('four');
+WB.rect(380, 380, 220, 120, f4 - 0.4, 0.45, { w: 7 });
+WB.text('layer 4', 490, 412, f4 - 0.1, { align: 'center', size: 44 });
+[300, 480, 660].forEach((y, k) => WB.line(190, y + 40, 370, 440, f4 - 0.2 + k * 0.1, 0.3, { w: 4, color: mu }));
+const sp = A('speed');
+WB.poly([[520, 520], [480, 590], [510, 590], [470, 660]], sp - 0.2, 0.35, { w: 7, color: 'var(--accent)', amp: 0.5 });
+WB.text('speed', 560, 570, sp, { size: 44 });
+// a few layer 7 proxies
+const s7 = A('seven'), YS = [200, 400, 600];
+YS.forEach((y, k) => { WB.rect(880, y, 200, 100, A('few') - 0.3 + k * 0.15, 0.4, { w: 6 });
+  WB.line(610, 440, 870, y + 50, A('few') - 0.1 + k * 0.15, 0.3, { w: 4, color: mu }); });
+YS.forEach((y, k) => WB.text('layer 7', 980, y + 24, s7 - 0.1 + k * 0.15, { align: 'center', size: 40 }));
+// services
+const cl = A('clever');
+DRAW.box(1420, 250, 280, 100, 'app', A('proxies') - 0.2, { w: 6, size: 44 });
+DRAW.box(1420, 530, 280, 100, 'questions', A('proxies'), { w: 6, size: 44 });
+YS.forEach((y, k) => { WB.line(1090, y + 50, 1410, 300, A('doing') - 0.2 + k * 0.1, 0.3, { w: 4, color: mu }); WB.line(1090, y + 50, 1410, 580, A('doing') + k * 0.1, 0.3, { w: 4, color: mu }); });
+WB.text('clever routing', 1240, 720, cl - 0.1, { align: 'center', size: 48 });
+// requests flowing through
+const dots = [...Array(9)].map((_, i) => SC.dot(WB.group(), 12));
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['very',null,370,370,240,140],['routing',null,1080,710,320,70],['Many',null,80,160,120,620],['both',null,860,30,200,110],['Layer',null,370,370,240,140],['front',null,370,370,240,140],['speed',null,450,510,200,160],['few',null,870,190,220,520],['seven',null,870,190,220,520],['proxies',null,1410,240,300,400],['clever',null,1080,710,320,70],['routing',null,1080,710,320,70]]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.marksRender(t, T);
+  dots.forEach((d, i) => { const t0 = f4 + 0.4 + i * 0.75, f = MG.prog(t, t0, 2.4, 'linear');
+    const yl = YS[(i * 2) % 3] + 50, P = [[190, [300, 480, 660][i % 3] + 40], [370, 440], [610, 440], [870, yl], [1090, yl], [1410, i % 2 ? 300 : 580]];
+    const L = P.slice(1).map((p, k) => Math.hypot(p[0] - P[k][0], p[1] - P[k][1])), tot = L.reduce((a, b) => a + b, 0);
+    let d0 = f * tot, k = 0; while (k < L.length - 1 && d0 > L[k]) { d0 -= L[k]; k++; }
+    const a = P[k], b = P[k + 1], u = Math.min(1, d0 / L[k]);
+    d.setAttribute('cx', a[0] + (b[0] - a[0]) * u); d.setAttribute('cy', a[1] + (b[1] - a[1]) * u);
+    const inBox = (k === 1 || k === 3); d.style.opacity = t < t0 || f >= 1 || inBox ? 0 : (t > A('few') + 0.3 || k < 2 ? 1 : 0); });
+}});
+
+</script></body></html>

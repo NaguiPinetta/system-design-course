@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: how much can be lost. Formula: writes per second x seconds between saves. Example: 50 x 30. The
+// cache fills with confirmed writes while a clock runs once round; "up to 1,500 confirmed writes". A crash at
+// the wrong second (bolt): the cache empties, all of them lost (dashed outline).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu, R = MG.rng(8);
+// the cache as a bucket, with a question
+const BX = 720, BY = 440, BW = 380, BH = 380;
+const hw = A('How');
+WB.rect(BX, BY, BW, BH, hw - 0.3, 0.6, { w: 7 });
+WB.text('cache', BX + BW / 2, BY - 64, hw, { align: 'center', size: 46 });
+const qm = WB.text('?', BX + BW / 2, BY + 90, A('lost?') - 0.1, { align: 'center', size: 150 });
+// formula
+const wr = A('Writes', 0);
+WB.text('writes per second', 520, 110, wr - 0.1, { align: 'center', size: 52, cps: 30 });
+WB.text('×', 960, 100, A('times') - 0.1, { align: 'center', size: 70 });
+WB.text('seconds between saves', 1400, 110, A('seconds', 0) - 0.1, { align: 'center', size: 52, cps: 30 });
+WB.line(240, 200, 1680, 200, A('saves.') - 0.1, 0.6, { w: 4, color: mu });
+// example
+const sy = A('Say');
+WB.text('example', 110, 250, sy - 0.1, { size: 42, color: mu });
+WB.text('50', 520, 230, A('fifty') - 0.1, { align: 'center', size: 80 });
+WB.text('×', 960, 236, A('fifty') + 0.3, { align: 'center', size: 70 });
+WB.text('30', 1400, 230, A('thirty') - 0.1, { align: 'center', size: 80 });
+// a clock runs once round while the cache fills
+const ev = A('every');
+WB.circle(400, 630, 120, A('saved') - 0.3, 0.5, { w: 7 });
+const wedge = document.createElementNS("http://www.w3.org/2000/svg", "path"); wedge.setAttribute("fill", "var(--tint)"); wedge.style.opacity = 0.4; WB.group().appendChild(wedge);
+const hand = WB.group(); WB.line(400, 630, 400, 530, A('saved'), 0.2, { w: 6, parent: hand });
+const fill = SC.glow(BX + 6, BY + 6, BW - 12, BH - 12, null, 6);
+const f0 = A('fifty') + 0.2, f1 = A('thousand') + 0.2;
+const DR = [...Array(10)].map(() => SC.token(null, 1));
+// the total
+const on = A('one', 25);
+WB.text('up to 1,500', 1500, 480, on - 0.1, { align: 'center', size: 80, cls: 'accent' });
+WB.text('confirmed writes', 1500, 590, A('confirmed') - 0.1, { align: 'center', size: 46 });
+WB.arrow(1300, 660, BX + BW + 20, 660, A('sitting') - 0.1, 0.4, { w: 5, head: 18, color: mu });
+// a crash at the wrong second
+const cr = A('crash');
+SC.bolt(BX + BW - 10, BY - 10, 1.0, cr - 0.2, { w: 7, color: 'var(--accent)' });
+const lo = A('loses');
+SC.dashRect(BX + 30, BY + 30, BW - 60, BH - 60, lo + 0.4, 1.0, { w: 4, color: mu });
+WB.text('all lost', BX + BW / 2, BY + BH / 2 - 30, A('all') + 0.2, { align: 'center', size: 50 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1260, 470, 480, 200, A('moment.') - 0.1, { hold: 1.0, opacity: 0.3, parent: MK });
+MARK.hl(BX, BY, BW, BH, A('them.') + 0.1, { hold: 1.0, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  qm.style.opacity = 1 - prog(t, f0 - 0.3, 0.4);
+  hand.setAttribute('transform', `rotate(${(360 * prog(t, ev, f1 - ev, 'linear')).toFixed(1)} 400 630)`);
+  { const a = 2 * Math.PI * Math.min(0.9999, prog(t, ev, f1 - ev, "linear")), r = 108; wedge.setAttribute("d", a <= 0 ? "" : `M400 630 L400 ${630 - r} A${r} ${r} 0 ${a > Math.PI ? 1 : 0} 1 ${(400 + r * Math.sin(a)).toFixed(1)} ${(630 - r * Math.cos(a)).toFixed(1)} Z`); }
+  const lv = prog(t, f0, f1 - f0, 'linear') * (1 - prog(t, lo - 0.1, 0.6, 'inCubic'));
+  fill.setAttribute('y', BY + 6 + (BH - 12) * (1 - lv)); fill.setAttribute('height', (BH - 12) * lv); fill.style.opacity = 0.45 * (lv > 0.005);
+  DR.forEach((g, k) => { const p = ((t - f0 - k * 0.37) / 1.2); if (p < 0 || t > f1 + 0.6) return g.style.opacity = 0;
+    const fr = p - Math.floor(p), top = BY + 6 + (BH - 12) * (1 - lv);
+    SC.place(g, BX + 50 + ((k * 3) % 10) * 30, BY + 40 + Math.max(0, top - BY - 70) * fr, Math.min(1, fr * 5, (1 - fr) * 5)); });
+}});
+</script></body></html>

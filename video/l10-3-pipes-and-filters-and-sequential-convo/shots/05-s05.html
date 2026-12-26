@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the solution. The three steps of s04 become three filters (input -> one thing -> output), joined by
+// pipes that are queues; each filter runs as its own group of workers.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(305);
+const T = NARR.words('s05').duration, mu = SC.mu, ac = 'var(--accent)';
+S10.strip(0.1, 1);
+const FX = [240, 820, 1400], FW = 260, FY = 320, FH = 150, MY = FY + FH / 2;
+const sp = A('split');
+FX.forEach((x, i) => { const t0 = sp - 0.1 + i * 0.35, cx = x + FW / 2;
+  WB.rect(x, FY, FW, FH, t0, 0.45, { w: 8 });
+  if (i === 0) WB.circle(cx, MY, 36, t0 + 0.35, 0.3, { w: 6 });
+  if (i === 1) WB.poly([[cx - 40, MY + 32], [cx, MY - 38], [cx + 40, MY + 32]], t0 + 0.35, 0.3, { w: 6, closed: true });
+  if (i === 2) WB.rect(cx - 34, MY - 34, 68, 68, t0 + 0.35, 0.3, { w: 6 });
+  WB.text('filter', cx, FY - 70, A('filters.') - 0.1 + i * 0.2, { align: 'center', size: 48 }); });
+const cn = A('Connect'), PX = (i) => FX[i] + FW + 70, PW = 200, PY = MY - 32, PH = 64;
+// one filter: input -> one thing -> output
+const ip = A('input,'), ot = A('output.');
+WB.arrow(90, MY, 230, MY, ip - 0.2, 0.35, { w: 6, head: 20 });
+WB.text('input', 150, MY + 24, ip, { align: 'center', size: 42, color: mu });
+WB.fill(FX[0] + 6, FY + 6, FW - 12, FH - 12, A('one thing,') - 0.2, 0.5, 'var(--tint)', { opacity: 0.35 });
+WB.text('one thing', FX[0] + FW / 2, FY + FH + 20, A('one thing,'), { align: 'center', size: 44 });
+WB.arrow(FX[0] + FW + 6, MY, FX[0] + FW + 60, MY, ot - 0.3, 0.25, { w: 6, head: 18 });
+WB.text('output', PX(0) + PW / 2, 286, ot - 0.1, { align: 'center', size: 42, color: mu });
+// pipes between the filters: small queues
+[0, 1].forEach((i) => { L3.pipe(PX(i), PY, PW, PH, cn + i * 0.4, { n: 4 });
+  if (i) WB.arrow(FX[i] + FW + 6, MY, PX(i) - 6, MY, cn + 0.4, 0.2, { w: 6, head: 16 });
+  WB.arrow(PX(i) + PW + 4, MY, FX[i + 1] - 6, MY, cn + 0.3 + i * 0.4, 0.2, { w: 6, head: 16 });
+  WB.text('pipe', PX(i) + PW / 2, PY + PH + 8, A('pipes,') + i * 0.2, { align: 'center', size: 44 });
+  WB.text('a queue', PX(i) + PW / 2, PY + PH + 58, A('queues.') - 0.1 + i * 0.2, { align: 'center', size: 40, color: mu }); });
+// messages moving through the pipes
+const TG = WB.group(), tk = [];
+[0, 1].forEach((i) => [0, 1, 2].forEach((k) => tk.push({ i, k, g: SC.ticket(TG, { w: 34, h: 42 }) })));
+const flow0 = A('queues.') + 0.2;
+// each filter runs as its own group of workers (a different number under each)
+const gw = A('group'), NW = [2, 3, 1];
+FX.forEach((x, i) => { const cx = x + FW / 2, t0 = gw - 0.6 + i * 0.3;
+  SC.dashRect(cx - 100, 560, 200, 30 + NW[i] * 80, t0, 0.5, { w: 4, color: mu });
+  WB.line(cx, FY + FH + (i === 0 ? 80 : 6), cx, 556, t0 - 0.1, 0.2, { w: 4, color: mu });
+  for (let k = 0; k < NW[i]; k++) S10.worker(cx - 70, 578 + k * 80, 140, 60, t0 + 0.3 + k * 0.15, { w: 5 }); });
+WB.text('workers', FX[2] + FW / 2 + 230, 590, A('workers.') - 0.1, { align: 'center', size: 46 });
+MARK.T = T; const MK = WB.group();
+// freeze fixes
+MARK.hl(240, 240, 840, 320, A('passes') - 0.05, { hold: 0.7, opacity: 0.4, parent: MK });
+MARK.hl(FX[1] + 20, 550, 220, 280, A('own') - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  tk.forEach(({ i, k, g }) => { const per = 2.4, ph = ((t - flow0) / per + k / 3) % 1;
+    if (t < flow0 + (k / 3) * 0) { SC.place(g, 0, 0, 0); return; }
+    const x = PX(i) + 24 + ph * (PW - 48), op = Math.min(1, ph / 0.12, (1 - ph) / 0.12) * prog(t, flow0, 0.4);
+    SC.place(g, x, MY, op); });
+} });
+</script></body></html>

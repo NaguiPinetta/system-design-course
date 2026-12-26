@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = S.mu, F = S.fader();
+// Scene s16: checklist row 5: does the balancing rule fit uneven questions (blocks of different sizes, uneven work
+// on each copy)? Does it lean on sticky sessions (a person tied to one copy)?
+const { G } = S.ckFrame(F, 4, { labelAt: A('balancing') - 0.4, hiAt: 0.3, tickAt: A('sessions?') + 0.7 });
+S.srv(1180, 360, 0.3, { sw: 170, sh: 110, w: 6, parent: G.g });
+const CY = [190, 415, 640];
+CY.forEach((y, k) => { S.srv(1640, y - 45, 0.4 + k * 0.15, { sw: 150, sh: 90, w: 5, parent: G.g });
+  WB.arrow(1280, 415, 1550, y, A('rule') - 0.2 + k * 0.12, 0.3, G.o({ w: 5, head: 16 })); });
+G.text('rule', 1180, 480, A('rule') - 0.1, { align: 'center', size: 42, color: mu });
+// uneven questions: blocks of different sizes waiting
+const un = A('uneven') - 0.3;
+[[60, 200], [170, 270], [100, 340], [40, 410]].forEach(([w, y], k) => WB.rect(1060 - w, y, w, 46, un + k * 0.15, 0.25, G.o({ w: 5 })));
+G.text('uneven', 960, 470, A('questions?') - 0.1, { align: 'center', size: 42 });
+// uneven work on each copy
+[[30, 0], [110, 0.15], [60, 0.3]].forEach(([w, d], k) => { WB.rect(1728, CY[k] - 20, w, 40, A('questions?') + 0.3 + d, 0.3, G.o({ w: 4 }));
+  WB.fill(1731, CY[k] - 17, w - 6, 34, A('questions?') + 0.5 + d, 0.4, 'var(--tint)', { opacity: 0.5, parent: G.g }); });
+// sticky sessions: a person tied to one copy
+const st = A('sticky') - 0.4;
+S.mini(980, 840, 1.5, A('lean') - 0.3, G.o({ w: 6 }));
+WB.path(`M1010 690 C1150 760 1380 780 1560 690`, st, 0.6, G.o({ w: 6, color: 'var(--accent)' }));
+G.text('sticky', 1290, 780, A('sessions?') - 0.2, { align: 'center', size: 50 });
+G.text('?', 1060, 620, A('sessions?') + 0.3, { size: 70, color: mu, dur: 0.15 });
+MARK.T = T; const MK = WB.group();
+// hold fixes (real voice): short tints on what is being said
+MARK.hl(860, 560, 340, 340, A('lean') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(1000, 620, 600, 200, A('sessions?'), { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s22: the operations dashboard in our pipeline (the view board of s11 with the shards of s21). Counting on
+// every visit would read every record on every shard; instead a job every five minutes writes one row per source into
+// a small view; the dashboard reads it and shows how old it is; when the job stops, it says so and monitoring alerts.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(722);
+const T = NARR.words('s22').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+// the dashboard
+const od = A('operations');
+const sc = SC.screen(80, 140, 640, 380, 0.3, { w: 7 });
+WB.text('operations dashboard', 400, 580, od, { align: 'center', size: 44 });
+const so = A('source,'), dc = A('documents,'), fl = A('failed,'), ol = A('oldest.');
+const tb = SC.table(105, 165, [150, 190, 120, 130], 3, 56, so - 0.4, { w: 5, d: 0.7 });
+WB.text('source', tb.cx(0), tb.cy(0) - 22, so - 0.1, { align: 'center', size: 36 });
+WB.text('documents', tb.cx(1), tb.cy(0) - 22, dc - 0.1, { align: 'center', size: 36 });
+WB.text('failed', tb.cx(2), tb.cy(0) - 22, fl - 0.1, { align: 'center', size: 36 });
+WB.text('oldest', tb.cx(3), tb.cy(0) - 22, ol - 0.2, { align: 'center', size: 36 });
+[1, 2, 3].forEach((r) => { WB.line(tb.x0(0) + 25, tb.cy(r), tb.x0(0) + 125, tb.cy(r), so + 0.2 + r * 0.1, 0.12, { w: 4, color: mu });
+  [1, 2, 3].forEach((c) => WB.text('?', tb.cx(c), tb.cy(r) - 26, [dc, fl, ol][c - 1] + 0.1 + r * 0.08, { align: 'center', size: 38, color: mu, dur: 0.1 })); });
+// counting on every visit: reads every record on every shard
+const SX = [1060, 1270, 1480, 1690], SY = 150, cv = A('Counting'), ev = A('every', 25);
+SX.forEach((x, k) => { SC.cyl(x, SY, 160, 110, cv - 0.6 + k * 0.12, { w: 6 });
+  [0, 1].forEach((r) => WB.line(x - 45, SY + 40 + r * 34, x + 45, SY + 40 + r * 34, cv - 0.3 + k * 0.12 + r * 0.05, 0.1, { w: 4, color: mu })); });
+WB.text('every record, every shard', 1375, 345, ev - 0.2, { align: 'center', size: 42 });
+const SCAN = F.group(A('So') - 0.3, 0, 0.6);
+SX.forEach((x, k) => SC.arc(730, 200, x - 20, SY - 34, -50 - k * 25, A('visit') - 0.3 + k * 0.15, 0.4, { w: 4, color: mu, parent: SCAN.g }));
+SCAN.text('every visit', 860, 250, A('visit') - 0.1, { align: 'center', size: 42, color: mu });
+// a job every five minutes writes one row per source into a small view
+const jb = A('job'), fv = A('five'), wr = A('writes'), rw = A('row'), sv = A('small');
+const GX = 1100, GY = 560;
+const gr = SC.gear(GX, GY, 44, jb - 0.3, { w: 6 });
+WB.text('job', GX - 120, GY - 30, jb, { align: 'center', size: 44 });
+WB.text('every five minutes', GX, 630, fv - 0.3, { align: 'center', size: 42, color: mu });
+WB.arrow(1375, 400, GX + 30, GY - 70, jb + 0.1, 0.35, { w: 5, head: 18 });
+const vt = SC.table(1350, 480, [160, 100, 90, 100], 3, 52, wr - 0.3, { w: 6, d: 0.7 });
+WB.arrow(GX + 70, GY, 1340, GY, wr, 0.3, { w: 5, head: 18 });
+[1, 2, 3].forEach((r) => { WB.fill(vt.x + 4, vt.y + 52 * r + 3, vt.w - 8, 46, rw - 0.2 + r * 0.25, 0.3, 'var(--tint)', { opacity: 0.3 });
+  WB.line(vt.x0(0) + 25, vt.cy(r), vt.x0(0) + 130, vt.cy(r), rw + r * 0.25, 0.12, { w: 4, color: mu }); });
+WB.text('small view', vt.x + vt.w / 2, 700, sv - 0.1, { align: 'center', size: 44 });
+// the dashboard reads it
+const rd = A('reads'), up = A('updated'), st = A('stops,'), u3 = A('updated', 64), mo = A('monitoring');
+SC.arc(vt.x + vt.w / 2, 760, 700, 600, 260, rd - 0.2, 0.7, { w: 6 });
+const S2 = F.group(st + 0.3, 0, 0.4);
+S2.text('updated two minutes ago', 400, 428, up - 0.1, { align: 'center', size: 40, color: mu });
+WB.text('updated three hours ago', 400, 428, u3 - 0.1, { align: 'center', size: 40, cls: 'accent' });
+// the job stops; monitoring raises an alert
+DRAW.cross(GX, GY, 46, st - 0.1, { w: 9 });
+SC.bell(260, 760, 1.3, mo - 0.2, { w: 6, ring: true, color: ac });
+WB.text('monitoring: alert', 340, 730, mo + 0.1, { size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(90, 410, 620, 80, u3 + 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  gr.setAttribute('transform', `rotate(${(260 * prog(t, jb - 0.2, Math.max(0.5, st - jb), 'linear')).toFixed(1)} ${GX} ${GY})`);
+}});
+</script></body></html>

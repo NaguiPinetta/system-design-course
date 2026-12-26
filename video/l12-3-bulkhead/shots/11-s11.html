@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s11: reading a diagram. Good: separate pools, queues or worker groups in front of the same shared part, each
+// with its size written on it. Bad: several kinds of work merge into one arrow with one limit into one box.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(1111);
+const T = NARR.words('s11').duration, mu = SC.mu, ac = SC.ac;
+DRAW.title('on a diagram', 0.2, { size: 60, y: 40 });
+SC.dashLine(960, 190, 960, 800, 0.6, 0.6, { w: 3, color: mu });
+// good: separate pools, queues, worker groups -> one shared part, sizes written
+const po = A('pools,');
+SC.pool(140, 220, 4, 1, 70, 80, po - 0.3, { w: 6 });
+const qu = A('queues');
+[0, 1, 2, 3].forEach((k) => WB.rect(140 + k * 70, 390, 56, 70, qu - 0.2 + k * 0.1, 0.25, { w: 5 }));
+const wk = A('workers');
+[0, 1, 2].forEach((k) => SC.worker(175 + k * 95, 590, 1, wk - 0.5 + k * 0.12, { w: 5 }));
+const sh = A('shared');
+SC.sbox(620, 360, 230, 150, 'shared', sh - 0.4, { w: 7, size: 44 });
+[[430, 260], [430, 425], [450, 590]].forEach(([x, y], k) => WB.arrow(x, y, 610, 400 + k * 35, A('front') - 0.1 + k * 0.15, 0.35, { w: 5, head: 16 }));
+const sz = A('size');
+[[210, 160], [210, 330], [210, 500]].forEach(([x, y], k) => { WB.poly([[x - 30, y + 50], [x - 30, y + 6], [x + 50, y + 6], [x + 50, y + 50]], sz - 0.6 + k * 0.2, 0.3, { w: 4, closed: true, amp: 0.4 });
+  WB.text('#', x + 10, y + 2, sz - 0.4 + k * 0.2, { align: 'center', size: 40 }); });
+WB.text('size written on it', 330, 690, A('written') - 0.1, { align: 'center', size: 40, color: mu });
+SC.tick(720, 600, A('it.') + 0.1, { w: 9 });
+// bad: several kinds -> one arrow, one limit -> one box
+const sv = A('several');
+DRAW.person(1120, 300, sv - 0.2, { s: 0.55, w: 5 });
+DRAW.docs(1080, 380, 50, 64, 3, A('kinds') - 0.1, { w: 4 });
+SC.worker(1120, 600, 1, A('work', 20) - 0.2, { w: 5 });
+const ar = A('arrow');
+[[1170, 250], [1170, 420], [1170, 600]].forEach(([x, y], k) => WB.line(x, y, 1330, 430, A('reach') - 0.1 + k * 0.12, 0.3, { w: 5 }));
+SC.sbox(1580, 350, 230, 150, 'one box', A('box') - 0.3, { w: 7, size: 44 });
+WB.arrow(1330, 430, 1570, 425, ar - 0.3, 0.4, { w: 7, head: 20 });
+WB.poly([[1370, 506], [1540, 506], [1540, 562], [1370, 562]], A('limit,') - 0.4, 0.3, { w: 4, closed: true, amp: 0.4 });
+WB.text('one limit', 1455, 508, A('limit,') - 0.2, { align: 'center', size: 38 });
+const nb = A('no');
+SC.cross(1450, 428, 62, nb - 0.2, { w: 9, color: ac });
+WB.text('no bulkhead', 1450, 640, nb + 0.1, { align: 'center', size: 48, cls: 'accent' });
+const D = WB.group(), ds = [0, 1, 2, 3, 4, 5].map(() => SC.dot(D, 12));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1060, 330, 770, 240, A('with', 30), { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(130, 150, 480, 520, A('separate') - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(1060, 220, 780, 500, A('bulkhead.') + 0.5, { hold: 0.6, opacity: 0.18, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const SRC = [[1170, 250], [1170, 420], [1170, 600]];
+  ds.forEach((d, k) => SC.along(d, [SRC[k % 3], [1330, 430], [1570, 425]], prog(t, ar + k * 0.6, 1.6, 'linear')));
+}});
+</script></body></html>

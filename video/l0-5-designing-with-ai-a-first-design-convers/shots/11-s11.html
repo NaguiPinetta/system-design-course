@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/chat.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: two pieces for the design kit. 1: a design document template that collects each lesson's notes.
+// 2: a diagram standard (a legend) so every diagram reads the same way; pasted into the assistant's
+// instructions, its diagrams follow it too.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(511);
+const T = NARR.words('s11').duration, mu = 'var(--muted)';
+const L = CHAT.layer();
+L.text('your design kit', 900, 52, A('module') - 0.2, { align: 'center', size: 64, cps: 22 });
+L.text('+2', 1180, 50, A('two') - 0.1, { size: 68, cls: 'accent', dur: 0.3 });
+WB.line(660, 140, 1260, 140, A('kit.') - 0.2, 0.5, L.o({ w: 5, color: mu }));
+// 1. the design document template
+const dd = A('document');
+L.text('1', 136, 198, A('pieces') - 0.1, { align: 'center', size: 52, dur: 0.2 });
+WB.circle(136, 230, 38, A('pieces'), 0.4, L.o({ w: 5 }));
+DRAW.doc(200, 200, 380, 480, A('A') - 0.1, { parent: L.g, lines: 0 });
+['context', 'requirements', 'diagram', 'trade-offs'].forEach((s, k) => {
+  const t0 = A('template,') - 0.2 + k * 0.25;
+  L.tint(236, 290 + k * 92, 220, 46, t0, 0.35);
+  WB.line(236, 352 + k * 92, k % 2 ? 470 : 530, 352 + k * 92, t0 + 0.2, 0.25, L.o({ w: 4, color: mu }));
+});
+L.text('design doc template', 390, 700, dd, { align: 'center', size: 46 });
+// each lesson's notes go into it
+const nt = A('notes');
+['0.1', '0.2', '0.3', '0.4'].forEach((s, k) => {
+  const t0 = nt - 0.3 + k * 0.4, y = 230 + k * 110;
+  WB.rect(640, y, 120, 84, t0, 0.3, L.o({ w: 5 }));
+  L.tint(644, y + 4, 112, 76, t0 + 0.2, 0.25);
+  L.text(s, 700, y + 14, t0 + 0.15, { align: 'center', size: 40, dur: 0.2 });
+  WB.arrow(630, y + 42, 590, y + 60, t0 + 0.3, 0.2, L.o({ w: 4, head: 14 }));
+});
+L.text('every lesson', 700, 172, A('every') - 0.1, { align: 'center', size: 40, color: mu });
+// 2. the diagram standard: a legend
+const ds = A('standard,');
+L.text('2', 896, 198, A('diagram') - 0.6, { align: 'center', size: 52, dur: 0.2 });
+WB.circle(896, 230, 38, A('diagram') - 0.5, 0.4, L.o({ w: 5 }));
+WB.rect(960, 200, 420, 480, A('diagram') - 0.2, 0.6, L.o({ w: 6 }));
+const lg = (k) => ds - 0.1 + k * 0.35;
+WB.rect(1000, 240, 110, 66, lg(0), 0.3, L.o({ w: 5 })); L.text('a part', 1140, 248, lg(0) + 0.1, { size: 40 });
+DRAW.db(1055, 350, 100, 50, lg(1), { parent: L.g, w: 5 }); L.text('stored data', 1140, 352, lg(1) + 0.1, { size: 40 });
+WB.arrow(1000, 480, 1110, 480, lg(2), 0.3, L.o({ w: 5, head: 18 })); L.text('a call', 1140, 452, lg(2) + 0.1, { size: 40 });
+WB.rect(1000, 550, 110, 80, lg(3), 0.4, L.o({ w: 4, amp: 3, color: mu })); L.text('a boundary', 1140, 562, lg(3) + 0.1, { size: 40 });
+L.text('diagram standard', 1170, 700, ds + 0.2, { align: 'center', size: 46 });
+// every diagram in the team reads the same way
+const R1 = CHAT.layer();
+[0, 1, 2].forEach((k) => {
+  const y = 220 + k * 160, t0 = A('diagram in') - 0.2 + k * 0.4;
+  WB.rect(1480, y, 110, 66, t0, 0.3, R1.o({ w: 5 }));
+  WB.arrow(1600, y + 33, 1680, y + 33, t0 + 0.2, 0.2, R1.o({ w: 4, head: 14 }));
+  DRAW.db(1750, y + 8, 100, 46, t0 + 0.3, { parent: R1.g, w: 5 });
+});
+L.text('same way', 1660, 700, A('same') - 0.1, { align: 'center', size: 46 });
+CHAT.op(R1, [[A('You') - 0.4, 1], [A('You') + 0.1, 0]]);
+// paste it into the assistant's instructions: its diagrams follow it too
+const R2 = CHAT.layer(), pa = A('paste');
+CHAT.robot(R2, 1740, 200, 0.62, A('You') + 0.1);
+DRAW.doc(1450, 240, 130, 160, A("assistant's") - 0.1, { parent: R2.g, w: 5 });
+WB.arrow(1590, 330, 1650, 330, A('instructions,') + 0.3, 0.3, R2.o({ w: 5, head: 16 }));
+R2.text('instructions', 1515, 410, A('instructions,') - 0.1, { align: 'center', size: 40 });
+WB.arrow(1392, 300, 1440, 300, pa, 0.4, R2.o({ w: 7, color: 'var(--accent)', head: 24 }));
+const fo = A('follow');
+WB.rect(1480, 540, 110, 66, A('diagrams', 40) - 0.2, 0.3, R2.o({ w: 5 }));
+WB.arrow(1600, 573, 1680, 573, fo - 0.1, 0.2, R2.o({ w: 4, head: 14 }));
+DRAW.db(1750, 548, 100, 46, fo, { parent: R2.g, w: 5 });
+DRAW.tick(1610, 640, A('too.') - 0.1, { parent: R2.g, w: 8 });
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(100, 180, 700, 520, A('two')); H_(860, 180, 540, 520, A('pieces'));
+H_(1440, 190, 420, 280, A('into')); H_(1470, 520, 390, 180, A('follow'));
+MG.scene({ duration: T, render(t) { WB.render(t); CHAT.render(t); MARK.marks(t); } });
+</script></body></html>

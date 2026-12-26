@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s02: the same lines, three views, each shaped for its reader.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(202);
+const T = NARR.words('s02').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// the lines (the statement from s01, smaller)
+const L0 = A('And');
+WB.rect(110, 200, 420, 580, L0 - 0.3, 0.6, { w: 7 });
+WB.text('the lines', 320, 214, L0, { align: 'center', size: 48 });
+WB.line(150, 290, 490, 290, L0 + 0.4, 0.3, { w: 5, color: mu });
+const LR = [['opened', ''], ['deposit', '+'], ['payment', '−'], ['deposit', '+'], ['payment', '−'], ['deposit', '+']];
+LR.forEach(([s, g], i) => { const y = 310 + i * 74, t0 = A('bank') - 0.2 + i * 0.22;
+  WB.line(150, y + 28, 190, y + 28, t0, 0.15, { w: 4, color: mu }); WB.text(s, 210, y, t0 + 0.05, { size: 42 });
+  if (g) WB.text(g, 470, y - 6, t0 + 0.2, { align: 'center', size: 52 }); });
+// "one view for every job?": a single dashed frame, crossed out, then gone
+const OV = F.group(A('The', 13) - 0.3);
+SC.dashRect(880, 130, 900, 700, A('one') - 0.3, 1.0, OV.o({ w: 6, color: mu }));
+SC.eye(1330, 430, 220, A('view'), OV.o({ w: 7 }));
+OV.text('one view', 1330, 540, A('money') - 0.2, { align: 'center', size: 52 });
+const cx = A('job.') - 0.3;
+WB.line(1180, 300, 1480, 640, cx, 0.3, OV.o({ w: 9, color: 'var(--accent)' }));
+WB.line(1480, 300, 1180, 640, cx + 0.2, 0.3, OV.o({ w: 9, color: 'var(--accent)' }));
+// three views, one per row
+const CY = [215, 480, 745];
+const tTel = A('teller\'s'), tMon = A('monthly'), tFr = A('fraud');
+SC.monitor(930, 140, 240, 140, tTel - 0.3, { w: 7 });
+WB.text('balance', 1050, 176, tTel + 0.3, { align: 'center', size: 40, color: mu });
+WB.text('teller\'s screen', 1240, CY[0] - 34, tTel, { size: 50 });
+DRAW.doc(985, 385, 135, 175, tMon - 0.3, { w: 6 });
+SC.calendar(1135, 400, 70, 60, tMon + 0.1, { w: 5, grid: false });
+WB.text('monthly statement', 1240, CY[1] - 34, tMon, { size: 50 });
+SC.bars(930, 660, 240, 160, [0.3, 0.45, 0.25, 0.95, 0.35], tFr - 0.3, { w: 5 });
+WB.text('fraud team\'s charts', 1240, CY[2] - 34, tFr, { size: 50 });
+// all built from the same lines
+const bt = A('built');
+CY.forEach((y, i) => WB.arrow(540, 490, 905, y + (i === 1 ? -10 : 0), bt - 0.2 + i * 0.25, 0.45, { w: 5, head: 20 }));
+WB.fill(114, 204, 412, 572, A('same') - 0.1, 0.5, 'var(--tint)', { opacity: 0.22 });
+// each shaped for its reader
+const rd = A('each');
+CY.forEach((y, i) => SC.person(1770, y + 100, rd - 0.2 + i * 0.35, { s: 0.55 }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1220, CY[0] - 50, 640, 150, A('reader.') - 0.3, { hold: 0.35, opacity: 0.3, parent: MK });
+MARK.hl(1220, CY[2] - 50, 640, 150, A('reader.') + 0.6, { hold: 0.35, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

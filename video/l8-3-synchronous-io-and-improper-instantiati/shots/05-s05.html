@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the service board. A service box with three workers, requests coming in from the left, an outside
+// service (cloud) on the right. Each worker holds one request. Worker 1 makes a blocking call: its request flies to
+// the cloud, the worker waits (hourglass) while new requests pile up, until the reply comes back. Worker 2 makes an
+// asynchronous call: hands the waiting to the cloud and serves other requests until its reply arrives.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(105);
+const T = NARR.words('s05').duration, mu = SC.mu;
+DRAW.title('synchronous I/O', 0.15);
+// the service and its workers
+const sv = A('service,');
+DRAW.box(330, 230, 400, 610, null, Math.min(sv - 0.6, 3.0), { w: 7 });
+WB.text('service', 530, 160, sv - 0.2, { align: 'center', size: 46 });
+const ROW = [340, 530, 720];
+const wk = A('workers.');
+ROW.forEach((y, k) => SC.worker(470, y + 60, wk - 0.6 + k * 0.25, { s: 0.65 }));
+// each one handles one thing at a time
+const TK = ROW.map(() => SC.token(WB.group(), 1.6));
+const one = A('handles') - 0.3;
+// the outside service
+const os = A('call') - 0.8;
+DRAW.cloud(1580, 500, os, { r: 2.4, w: 7 });
+WB.text('outside service', 1580, 590, os + 0.3, { align: 'center', size: 44 });
+// blocking: worker 1's call goes out; the worker waits; the reply comes back
+const ca = A('call');
+WB.arrow(745, 320, 1430, 450, ca, 0.6, { w: 5, head: 20 });
+WB.text('blocking', 1020, 280, A('blocking,') - 0.1, { align: 'center', size: 50, cls: 'accent' });
+const ne = A('nothing'), rp = A('reply');
+const F = SC.fader(), HG = F.group(rp + 1.0, 0, 0.5);
+const sand1 = SC.hourglass(680, 330, 38, ne - 0.4, { w: 5, parent: HG.g });
+const STUCK = [SC.token(WB.group(), 1.6), SC.token(WB.group(), 1.6)];
+WB.arrow(1430, 480, 745, 362, rp - 0.4, 0.6, { w: 5, head: 20, color: mu });
+// asynchronous: worker 2 hands the waiting off and serves other requests
+const as = A('asynchronous'), hd = A('hands');
+WB.arrow(745, 512, 1400, 520, hd - 0.3, 0.6, { w: 5, head: 20 });
+WB.text('asynchronous', 1020, 590, as - 0.1, { align: 'center', size: 50, cls: 'accent' });
+const so = A('serves');
+const OTHER = [0, 1, 2].map(() => SC.token(WB.group(), 1.6));
+const ra = A('reply', 50);
+WB.arrow(1400, 552, 745, 548, ra - 0.4, 0.6, { w: 5, head: 20, color: mu });
+const TICKS = [0, 1, 2].map((k) => DRAW.tick(520 + k * 60, 612, so + 0.65 + k * 0.6, { w: 6 }));
+// motion marks
+MARK.T = T; const MK = WB.group();
+MARK.hl(700, 40, 520, 110, A('synchronous', 1) - 0.4, { hold: 0.5, parent: MK }); // hold fix: the title as it is named
+MARK.hl(1060, 40, 170, 110, A('I', 1) + 0.1, { hold: 0.5, parent: MK });
+MARK.hl(400, 250, 160, 560, wk + 0.2, { hold: 0.9, parent: MK });
+MARK.hl(80, 260, 520, 140, ne + 1.0, { hold: 1.0, parent: MK });
+MARK.hl(340, 440, 1100, 180, ra + 0.6, { hold: 1.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // one request per worker
+  TK.forEach((g, k) => { const t1 = one + k * 0.35;
+    if (k === 0 && t >= ca) { // the blocking call: out to the cloud, back with the reply
+      if (t < rp) SC.fly(g, t, ca + 0.1, ca + 0.9, [600, 330], [1500, 470]);
+      else SC.fly(g, t, rp, rp + 0.9, [1500, 470], [600, 330]);
+    } else if (k === 1 && t >= hd) {
+      if (t < ra) SC.fly(g, t, hd, hd + 0.8, [600, 520], [1520, 520]);
+      else SC.fly(g, t, ra, ra + 0.9, [1520, 520], [600, 520]);
+    } else SC.fly(g, t, t1, t1 + 0.8, [150, ROW[k]], [600, ROW[k] - 10 * (k === 0)]);
+  });
+  // worker 1 waits; new requests pile up in front of it
+  sand1(t, prog(t, ne, rp + 0.9 - ne, 'linear'));
+  STUCK.forEach((g, k) => SC.fly(g, t, ne + k * 0.45, ne + k * 0.45 + 0.6, [100, 330], [280 - k * 70, 330]));
+  // worker 2 serves three other requests while its call is out
+  OTHER.forEach((g, k) => { const t1 = so - 0.2 + k * 0.6; SC.fly(g, t, t1, t1 + 0.45, [140, 530], [600, 530], t1 + 0.6); });
+}});
+</script></body></html>

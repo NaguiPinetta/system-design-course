@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s04: the solution. A meter per caller; a share line; the caller that goes past it meets a deliberate gate,
+// instead of the service falling over (a small tipping box, crossed).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(1404);
+const T = NARR.words('s04').duration, mu = SC.mu, ac = SC.ac;
+DRAW.title('the solution', 0.2, { size: 60, y: 40 });
+// the same three callers as before
+DRAW.person(130, 330, 0.3, { s: 0.6, w: 6 });
+SC.gear(140, 470, 1.0, 0.5, { w: 6 });
+[100, 160, 220].forEach((x, k) => DRAW.person(x, 760, 0.6 + k * 0.1, { s: 0.42, w: 5 }));
+// our service (same card and gauge)
+SC.card(1250, 300, 450, 320, 0.4, { w: 8 });
+WB.text('our service', 1475, 226, 0.6, { align: 'center', size: 46 });
+const NEED = DRAW.gauge(1475, 540, 140, 0.7, { w: 7 });
+// measure what each caller uses: a meter per caller
+const me = A('measure');
+const MY = [226, 446, 666], LV = [0.35, 0.55, 0.45];
+const M = MY.map((y, k) => TR.meter(270, y, 380, 50, me - 0.2 + k * 0.15, { w: 5 }));
+[0, 1, 2].forEach((k) => WB.arrow(690, MY[k] + 25, 1235, 330 + k * 130, me + 0.2 + k * 0.1, 0.5, { w: 4, head: 18, color: mu }));
+// its share: one line across the meters
+const sh = A('share,');
+SC.dashLine(498, 190, 498, 740, sh - 0.6, 0.5, { w: 5 });
+WB.text('share', 498, 130, sh - 0.1, { align: 'center', size: 44 });
+// something deliberate: a gate drops on that caller's path
+const dl = A('deliberate.');
+const gx = 920, gy = 370;
+WB.rect(gx - 24, gy - 30, 48, 60, A('share,') + 0.2, 0.3, { w: 6 });
+const ARM = WB.group();
+WB.line(gx, gy, gx + 200, gy - 4, A('share,') + 0.4, 0.25, { w: 10, color: ac, parent: ARM });
+WB.circle(gx, gy, 10, A('share,') + 0.5, 0.15, { w: 6 });
+// instead of letting the service fall over
+const fo = A('fall');
+const TIP = WB.group();
+WB.rect(1400, 700, 200, 150, A('Instead') - 0.1, 0.4, { w: 6, color: mu, parent: TIP });
+WB.text('fall over', 1240, 790, A('letting') - 0.1, { align: 'center', size: 42, color: mu });
+SC.cross(1500, 775, 80, A('over.') + 0.4, { w: 8 });
+MARK.T = T; const MK = WB.group();
+// hold tints (inspector: area x opacity >= 65 000)
+MARK.hl(250, 190, 460, 580, 3.2, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(700, 280, 520, 300, 6.1, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(1200, 670, 680, 220, 7.9, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(250, 420, 420, 100, A('past') - 0.1, { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(840, 320, 200, 290, A('over.') + 1.0, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  M.forEach((m, k) => m.set(LV[k] * prog(t, me + 0.2 + k * 0.15, 1.0, 'outCubic') + (k === 1 ? 0.4 * prog(t, A('goes') - 0.2, 1.0, 'inOutCubic') : 0)));
+  ARM.setAttribute('transform', `rotate(${(90 * prog(t, dl - 0.2, 0.5, 'outBack')).toFixed(1)} ${gx} ${gy})`);
+  TIP.setAttribute('transform', `rotate(${(32 * prog(t, fo, 0.6, 'inCubic')).toFixed(1)} 1600 850)`);
+  NEED.setAttribute('transform', `rotate(${(55 * prog(t, me, 1.5, 'inOutCubic')).toFixed(1)} 1475 540)`);
+}});
+</script></body></html>

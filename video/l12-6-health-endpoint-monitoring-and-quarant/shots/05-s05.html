@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = 'var(--muted)', F = SC.fader(); MARK.T = T;
+// Scene s05: each part gets a health endpoint (a door, /health) that answers healthy or unhealthy with a short
+// reason. A monitor calls it on a schedule, checks the answer and times it; eight seconds is a warning.
+const G = { o: (o) => ({ w: 7, ...o }), k: (e) => e };
+SC.service(160, 330, 420, 200, null, 0.3, G, { door: true });
+SC.heart(250, 430, 0.7, 0.7, { w: 6 });
+WB.text('part', 400, 400, A('part') - 0.1, { align: 'center', size: 46 });
+const he = A('health'), en = A('endpoint.');
+DRAW.title('health endpoint', he - 0.3);
+WB.text('/health', 600, 268, en - 0.1, { align: 'center', size: 46 });
+// the answer: healthy or unhealthy, with a short reason
+const an = A('answers'), hy = A('healthy'), uh = A('unhealthy,'), rs = A('reason.');
+WB.arrow(606, 480, 680, 570, an - 0.1, 0.35, { w: 5, head: 16 });
+WB.rect(650, 570, 520, 250, an + 0.1, 0.5, { w: 6 });
+SC.tick(690, 620, hy - 0.1, { w: 7 }); WB.text('healthy', 760, 590, hy - 0.1, { size: 46 });
+SC.cross(708, 700, 20, uh - 0.1, { w: 7 }); WB.text('unhealthy', 760, 668, uh, { size: 46 });
+WB.text("can't reach the index", 760, 740, rs - 0.3, { size: 38, color: mu });
+// the monitor calls it on a schedule
+const mo = A('monitor'), ca = A('calls'), sc = A('schedule.');
+K.monitor(1450, 300, 300, 190, mo - 0.3);
+SC.dashArrow(1440, 400, 616, 430, ca - 0.1, 0.6, { w: 5 });
+const CK = K.dial(1600, 210, 44, sc - 0.3, { w: 5 });
+const DG = WB.group(), DOT = SC.dot(DG, 13), RET = SC.dot(DG, 11, 'var(--muted)');
+const ck = A('checks'), tm = A('times'), ei = A('eight'), wa = A('warning');
+SC.tick(1770, 300, ck, { w: 7 });
+const SW = K.dial(1340, 700, 60, tm - 0.3, { watch: true, w: 6 });
+WB.text('eight seconds', 1340, 782, ei - 0.1, { align: 'center', size: 44 });
+SC.warn(1540, 712, 0.9, wa - 0.2, { color: 'var(--accent)' });
+const MK = WB.group();
+MARK.hl(520, 360, 140, 140, en + 0.3, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(640, 560, 540, 270, rs + 0.4, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(1220, 600, 420, 250, A('itself.') + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+K.hls([[660, 650, 500, 130, uh + 0.2, 0.6], [1440, 290, 320, 240, mo + 0.1], [620, 380, 820, 90, ca + 0.4], [1540, 150, 120, 120, sc + 0.2], [1440, 280, 380, 250, ck + 0.1], [1260, 610, 160, 170, tm + 0.2], [660, 580, 500, 80, tm + 1.6], [1200, 770, 280, 70, ei + 0.4], [1470, 640, 140, 130, wa + 0.1]], MK);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  K.spin(CK, 1600, 210, 360 * prog(t, sc, 8, 'linear'));
+  // pulses: out to the door and an answer back, every 2.4 s from "calls"
+  const c0 = ca + 0.6, ph = t < c0 ? -1 : ((t - c0) % 2.4) / 2.4;
+  const L = (a, b, f) => a + (b - a) * f;
+  if (ph >= 0 && ph < 0.25) { const f = ph / 0.25; DOT.setAttribute('cx', L(1440, 616, f)); DOT.setAttribute('cy', L(400, 430, f)); DOT.style.opacity = 1; } else DOT.style.opacity = 0;
+  if (ph >= 0.3 && ph < 0.55) { const f = (ph - 0.3) / 0.25; RET.setAttribute('cx', L(616, 1440, f)); RET.setAttribute('cy', L(445, 415, f)); RET.style.opacity = 1; } else RET.style.opacity = 0;
+  K.spin(SW, 1340, 700, 120 * prog(t, tm + 0.2, 1.2, 'inOutCubic') + 600 * prog(t, ei - 0.2, 2.0, 'inOutSine') + 120 * prog(t, wa + 0.5, T - wa - 0.5, 'linear'));
+}});
+</script></body></html>

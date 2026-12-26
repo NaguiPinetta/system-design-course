@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: two cautions (two warning signs). Left: inside the pipeline (dashed frame) workers -> cache ->
+// database; the company directory changes the database from outside, bypassing the cache ("?"), so it still needs a
+// short time to live (hourglass) or a notification (bell). Right: for the most sensitive checks (padlock), many teams
+// do not cache permissions at all (crossed cache) and read them fresh from the source every time.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, SC.from('s17', f));
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu;
+MARK.T = T;
+SC.warn(480, 110, 0.75, A('Two') - 0.2, { w: 6 });
+SC.warn(1440, 110, 0.75, A('honest') - 0.1, { w: 6 });
+WB.line(960, 200, 960, 860, A('cautions') - 0.2, 0.6, { w: 4, color: mu });
+// left: the pipeline path, and the directory outside it
+const ou = A('outside');
+SC.dashRect(90, 230, 820, 230, A('Changes') - 0.3, 1.0, { w: 4, color: mu });
+WB.text('pipeline', 160, 180, A('pipeline,') - 0.2, { align: 'center', size: 40, color: mu });
+SC.gear(200, 345, 42, A('Changes') - 0.1, { w: 5 });
+WB.arrow(262, 345, 370, 345, A('made') - 0.1, 0.3, { w: 5, head: 16 });
+WB.rect(380, 290, 200, 110, A('made') + 0.1, 0.4, { w: 6 });
+WB.text('cache', 480, 318, A('made') + 0.3, { align: 'center', size: 40 });
+WB.arrow(590, 345, 700, 345, ou - 0.2, 0.3, { w: 5, head: 16 });
+DRAW.db(790, 300, 150, 90, ou, { w: 6 });
+const cd = A('company');
+SC.office(200, 790, 110, cd - 0.3, { w: 5 });
+WB.text('company directory', 250, 800, A('directory') - 0.1, { align: 'center', size: 40 });
+const gp = A('go');
+SC.dashArrow(260, 640, 760, 420, gp - 0.3, 0.8, { w: 5 });
+WB.text('?', 420, 470, A('path.') - 0.2, { align: 'center', size: 56, dur: 0.2 });
+// still needs a short time to live, or a notification
+const st = A('short');
+const sand = SC.hourglass(660, 560, 44, st - 0.3, { w: 5 });
+WB.text('time to live', 720, 520, A('time', 0) - 0.1, { size: 40 });
+const nt = A('notification.');
+SC.bell(610, 760, 0.55, A('or', 'live,') - 0.1, { w: 5 });
+WB.text('notification', 660, 730, nt, { size: 40 });
+// right: the most sensitive checks: no cache, read fresh every time
+const se = A('sensitive');
+SC.padlock(1100, 330, 1.1, se - 0.3, { w: 6 });
+WB.text('sensitive', 1100, 420, se + 0.1, { align: 'center', size: 42 });
+const ca = A('cache', 'teams');
+WB.rect(1380, 280, 220, 120, A('many') - 0.2, 0.4, { w: 6 });
+WB.text('cache', 1490, 312, A('many'), { align: 'center', size: 40 });
+SC.cross(1490, 340, 80, A('permissions') - 0.1, { w: 9, color: 'var(--accent)' });
+WB.text('not at all', 1490, 440, A('all.') - 0.1, { align: 'center', size: 42 });
+const rf = A('read', 'They');
+SC.person(1150, 820, rf - 0.5, { s: 0.8 });
+DRAW.db(1700, 600, 160, 100, A('They', 43) - 0.2, { w: 6 });
+WB.text('source', 1700, 740, A('They', 43), { align: 'center', size: 40 });
+WB.arrow(1200, 700, 1610, 660, rf - 0.1, 0.5, { w: 6, head: 20 });
+WB.text('fresh', 1400, 600, A('fresh') - 0.1, { align: 'center', size: 46, cls: 'accent' });
+const G = WB.group(), dots = [0, 1, 2].map(() => SC.dot(G, 10));
+MARK.hl(370, 280, 220, 130, A('path.') + 0.1, { hold: 0.8, opacity: 0.35 });
+MARK.hl(1060, 560, 800, 230, A('every', 'fresh') - 0.1, { hold: 0.9, opacity: 0.15 });
+MARK.hl(1370, 270, 240, 140, A('teams') - 0.1, { hold: 0.6, opacity: 0.35 });   // the cache they skip
+MARK.hl(1370, 270, 240, 220, A('all.') - 0.1, { hold: 0.6, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  sand(t, prog(t, st, 3.0));
+  dots.forEach((d, k) => { const s = rf + 0.5 + k * 0.5; if (t < s) { d.style.opacity = 0; return; }
+    const f = ((t - s) / 1.5) % 1; d.setAttribute('cx', 1210 + 390 * f); d.setAttribute('cy', 699 - 39 * f); d.style.opacity = Math.min(1, f * 8, (1 - f) * 8); });
+}});
+</script></body></html>

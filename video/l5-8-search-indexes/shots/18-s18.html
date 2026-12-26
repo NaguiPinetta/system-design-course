@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: every rule for the vector index applies to the keyword index too: freshness, deletion, the
+// permission filter (each ticked on both). A filter on one index and not the other is still a leak.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu, F = SC.fader();
+WB.text('one rule', 960, 30, 0.15, { align: 'center', size: 64 });
+WB.text('easy to forget', 960, 120, A('easy') - 0.1, { align: 'center', size: 42, color: mu });
+// the two indexes
+const BX = [[150, 'vector index', A('vector') - 0.3], [1250, 'keyword index', A('keyword') - 0.3]], BY = 220, BW = 520, BH = 360;
+BX.forEach(([x, label, t0], i) => { WB.rect(x, BY, BW, BH, t0, 0.5, { w: 7 });
+  (i ? SC.kwBadge : SC.vecBadge)(x + 70, BY + 60, t0 + 0.3, { w: 5 });
+  WB.text(label, x + 300, BY + 30, t0 + 0.2, { align: 'center', size: 46 }); });
+WB.text('every rule', 960, 210, A('Every') - 0.1, { align: 'center', size: 46 });
+WB.line(860, 280, 1060, 280, A('applies') - 0.1, 0.3, { w: 4, color: mu });
+// the rules, each ticked on both
+const RL = [['freshness', A('Freshness.')], ['deletion', A('Deletion.')], ['permission filter', A('permission')]];
+const RY = (k) => 330 + k * 80;
+RL.forEach(([s, t], k) => { WB.text(s, 960, RY(k) - 4, t - 0.2, { align: 'center', size: k === 2 ? 40 : 44 });
+  [[BX[0][0] + 120, BX[0][0] + 400], [BX[1][0] + 120, BX[1][0] + 400]].forEach(([a, b], i) => {
+    WB.line(a, RY(k) + 26, b, RY(k) + 26, t + 0.1 + i * 0.1, 0.3, { w: 4, color: mu });
+    DRAW.tick(b + 30, RY(k) + 20, t + 0.3 + i * 0.15, { w: 7 }); }); });
+// a filter on one index and not the other: a leak
+const fl = A('filter', 29);
+SC.funnel(BX[0][0] + BW / 2, 680, 0.9, fl - 0.2, { w: 6 });
+WB.text('filter', BX[0][0] + BW / 2 + 90, 650, fl + 0.1, { size: 44 });
+SC.dashRect(BX[1][0] + BW / 2 - 60, 630, 120, 110, A('not') - 0.3, 0.5, { w: 4, color: mu });
+WB.text('no filter', BX[1][0] + BW / 2 - 300, 660, A('other') - 0.2, { size: 44, color: mu });
+const lk = A('leak.');
+WB.arrow(BX[1][0] + BW / 2, 748, BX[1][0] + BW / 2 - 130, 812, lk - 0.8, 0.4, { w: 7, head: 22, color: 'var(--accent)' });
+SC.page(BX[1][0] + BW / 2 - 220, 780, lk - 0.5, { dw: 64, dh: 84, fresh: 0.5 });
+WB.text('leak', BX[1][0] + BW / 2 - 360, 790, lk - 0.2, { size: 56, color: 'var(--accent)' });
+const MK = WB.group(); MARK.T = T;
+MARK.hl(BX[1][0] - 120, 620, 520, 250, lk + 0.6, { hold: 0.8, opacity: 0.3, parent: MK });
+// hold fixes (real voice)
+MARK.hl(800, 30, 320, 90, A('rule', 0), { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(800, 120, 320, 70, A('forget.'), { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(300, 600, 400, 160, A('one', 31), { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1250, 220, 520, 360, A('index', 33) + 0.3, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

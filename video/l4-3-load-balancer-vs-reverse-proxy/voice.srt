@@ -1,0 +1,528 @@
+1
+00:00:00,600 --> 00:00:02,280
+Think of a hotel's front desk.
+
+2
+00:00:03,163 --> 00:00:05,183
+Guests never walk straight into the kitchen,
+
+3
+00:00:04,983 --> 00:00:07,623
+or the laundry, or the manager's office.
+
+4
+00:00:08,585 --> 00:00:09,805
+They talk to the desk.
+
+5
+00:00:10,637 --> 00:00:13,377
+The desk passes each request to the right place,
+
+6
+00:00:13,577 --> 00:00:15,617
+checks that the guest is really staying there,
+
+7
+00:00:15,657 --> 00:00:16,917
+and hands back the answer.
+
+8
+00:00:17,955 --> 00:00:19,375
+The guest sees one desk.
+
+9
+00:00:20,283 --> 00:00:20,923
+Behind it,
+
+10
+00:00:21,063 --> 00:00:23,163
+the hotel can reorganise however it likes.
+
+11
+00:00:24,700 --> 00:00:27,060
+A reverse proxy is that front desk,
+
+12
+00:00:26,860 --> 00:00:28,240
+for a set of servers.
+
+13
+00:00:29,833 --> 00:00:30,813
+Let's unpack the name.
+
+14
+00:00:31,253 --> 00:00:32,713
+A proxy is someone acting
+
+15
+00:00:32,513 --> 00:00:33,813
+on behalf of someone else.
+
+16
+00:00:34,700 --> 00:00:37,180
+The word reverse tells you whose side it's on.
+
+17
+00:00:38,600 --> 00:00:40,480
+A forward proxy acts for the
+
+18
+00:00:40,280 --> 00:00:41,440
+people sending requests.
+
+19
+00:00:42,518 --> 00:00:44,618
+A company might send all its staff web
+
+20
+00:00:44,418 --> 00:00:46,438
+traffic through one, to filter it.
+
+21
+00:00:47,119 --> 00:00:49,579
+The websites see the proxy, not the person.
+
+22
+00:00:51,133 --> 00:00:53,033
+A reverse proxy is the opposite.
+
+23
+00:00:54,040 --> 00:00:55,200
+It acts for the servers.
+
+24
+00:00:56,212 --> 00:00:57,632
+The person sees the proxy,
+
+25
+00:00:57,832 --> 00:00:59,352
+not the servers behind it.
+
+26
+00:01:00,800 --> 00:01:03,580
+So what does a reverse proxy actually do?
+
+27
+00:01:04,409 --> 00:01:05,549
+Here's the interesting part.
+
+28
+00:01:05,809 --> 00:01:08,409
+It's useful even in front of one single server,
+
+29
+00:01:08,529 --> 00:01:09,889
+because it takes on chores
+
+30
+00:01:09,689 --> 00:01:11,189
+that every service needs,
+
+31
+00:01:11,329 --> 00:01:12,509
+and none should repeat.
+
+32
+00:01:13,967 --> 00:01:15,027
+It can end encryption.
+
+33
+00:01:15,727 --> 00:01:17,867
+HTTPS has to be decrypted somewhere.
+
+34
+00:01:18,760 --> 00:01:21,060
+The proxy can do it once, at the door,
+
+35
+00:01:21,140 --> 00:01:22,960
+so the services behind it don't
+
+36
+00:01:22,760 --> 00:01:24,080
+each need their own certificates.
+
+37
+00:01:25,342 --> 00:01:27,322
+People call that TLS termination.
+
+38
+00:01:28,867 --> 00:01:30,287
+It can route by path.
+
+39
+00:01:31,378 --> 00:01:33,648
+Requests for the app go to the app's files.
+
+40
+00:01:34,773 --> 00:01:36,063
+Requests to ask a question
+
+41
+00:01:36,383 --> 00:01:37,743
+go to the question service.
+
+42
+00:01:38,882 --> 00:01:41,022
+Requests to an admin page go somewhere else,
+
+43
+00:01:41,102 --> 00:01:43,222
+or get refused if they come from outside.
+
+44
+00:01:44,800 --> 00:01:46,360
+It can cache and compress.
+
+45
+00:01:47,409 --> 00:01:49,169
+Keep copies of files that
+
+46
+00:01:48,969 --> 00:01:50,149
+are the same for everyone,
+
+47
+00:01:50,309 --> 00:01:52,449
+and shrink responses before sending them.
+
+48
+00:01:53,900 --> 00:01:55,420
+It can check requests at the door.
+
+49
+00:01:56,207 --> 00:01:58,967
+Refuse anything without a valid access token.
+
+50
+00:01:59,805 --> 00:02:01,665
+Limit how many requests one
+
+51
+00:02:01,465 --> 00:02:03,045
+caller can send per minute.
+
+52
+00:02:03,745 --> 00:02:05,325
+That's called a rate limit.
+
+53
+00:02:06,095 --> 00:02:08,315
+All before anything reaches the services.
+
+54
+00:02:09,967 --> 00:02:11,587
+And it hides the inside.
+
+55
+00:02:12,605 --> 00:02:14,365
+Outsiders see one address.
+
+56
+00:02:14,765 --> 00:02:16,125
+How many services there are,
+
+57
+00:02:16,145 --> 00:02:16,925
+what they're called,
+
+58
+00:02:16,985 --> 00:02:19,105
+where they run, all of that stays private.
+
+59
+00:02:20,533 --> 00:02:22,813
+So where does the load balancer fit?
+
+60
+00:02:23,590 --> 00:02:25,110
+A load balancer is a reverse
+
+61
+00:02:24,910 --> 00:02:26,890
+proxy whose main job is
+
+62
+00:02:26,690 --> 00:02:28,430
+spreading requests over several
+
+63
+00:02:28,230 --> 00:02:29,830
+copies of the same service.
+
+64
+00:02:30,908 --> 00:02:31,788
+Put the other way:
+
+65
+00:02:31,928 --> 00:02:34,088
+the reverse proxy is the general idea,
+
+66
+00:02:34,288 --> 00:02:36,268
+stand in front and act for the servers.
+
+67
+00:02:37,207 --> 00:02:39,467
+Load balancing is one job it can do.
+
+68
+00:02:40,900 --> 00:02:43,040
+In real life, the line is blurry.
+
+69
+00:02:43,986 --> 00:02:46,586
+The same software, or the same cloud service,
+
+70
+00:02:46,766 --> 00:02:47,966
+often does both,
+
+71
+00:02:48,106 --> 00:02:49,886
+and people use the words loosely.
+
+72
+00:02:50,765 --> 00:02:52,405
+So here's a useful habit.
+
+73
+00:02:53,201 --> 00:02:55,781
+Don't argue about the name of the box.
+
+74
+00:02:56,724 --> 00:02:57,644
+Name the jobs.
+
+75
+00:02:58,004 --> 00:02:59,784
+This is where encryption ends.
+
+76
+00:03:00,677 --> 00:03:03,117
+This is where requests are routed by path.
+
+77
+00:03:03,883 --> 00:03:05,543
+This is where rate limits apply.
+
+78
+00:03:06,374 --> 00:03:08,854
+This is where traffic is spread over copies.
+
+79
+00:03:10,400 --> 00:03:11,800
+And remember the cost.
+
+80
+00:03:12,300 --> 00:03:14,160
+Every box in the path is one
+
+81
+00:03:13,960 --> 00:03:15,100
+more thing that can fail,
+
+82
+00:03:15,320 --> 00:03:17,540
+one more hop, one more thing to configure.
+
+83
+00:03:18,625 --> 00:03:21,185
+A reverse proxy is usually worth it.
+
+84
+00:03:21,892 --> 00:03:23,552
+But it's now part of the front door.
+
+85
+00:03:24,370 --> 00:03:25,830
+Just like the load balancer,
+
+86
+00:03:26,010 --> 00:03:28,070
+it mustn't be a single point of failure.
+
+87
+00:03:29,567 --> 00:03:32,267
+In our pipeline, one front door can do a lot.
+
+88
+00:03:33,243 --> 00:03:34,033
+End encryption.
+
+89
+00:03:34,593 --> 00:03:37,033
+Send the app requests to the app's files,
+
+90
+00:03:36,833 --> 00:03:39,853
+and question requests to the question service.
+
+91
+00:03:40,776 --> 00:03:42,996
+Refuse anyone who isn't signed in.
+
+92
+00:03:43,176 --> 00:03:44,636
+Spread questions over copies.
+
+93
+00:03:46,800 --> 00:03:49,360
+It's also the natural place for a rate limit.
+
+94
+00:03:50,142 --> 00:03:52,442
+Remember, the model provider limits
+
+95
+00:03:52,242 --> 00:03:54,182
+how many requests we may send.
+
+96
+00:03:55,020 --> 00:03:56,160
+A limit per person,
+
+97
+00:03:55,960 --> 00:03:58,120
+or per tool, at the door stops
+
+98
+00:03:57,920 --> 00:03:59,360
+one runaway script from
+
+99
+00:03:59,160 --> 00:04:00,340
+eating the whole allowance.
+
+100
+00:04:01,900 --> 00:04:03,400
+But be careful with one thing.
+
+101
+00:04:04,250 --> 00:04:05,590
+The front door can check
+
+102
+00:04:05,390 --> 00:04:06,790
+that someone is signed in.
+
+103
+00:04:07,603 --> 00:04:09,303
+It cannot decide which chunks
+
+104
+00:04:09,103 --> 00:04:10,783
+that person is allowed to see.
+
+105
+00:04:11,574 --> 00:04:13,154
+That needs the document permissions,
+
+106
+00:04:13,734 --> 00:04:15,794
+and those live in retrieval.
+
+107
+00:04:16,516 --> 00:04:18,616
+Access control starts at the door.
+
+108
+00:04:18,956 --> 00:04:20,016
+It doesn't end there.
+
+109
+00:04:21,467 --> 00:04:22,447
+And admin addresses,
+
+110
+00:04:22,507 --> 00:04:24,427
+like a button that re-indexes a source,
+
+111
+00:04:24,587 --> 00:04:26,787
+shouldn't be reachable from outside at all.
+
+112
+00:04:27,564 --> 00:04:29,624
+The proxy is a good place to block them.
+
+113
+00:04:31,033 --> 00:04:32,793
+Here's a small exercise to try.
+
+114
+00:04:33,631 --> 00:04:34,731
+Take five requests.
+
+115
+00:04:34,971 --> 00:04:36,311
+Someone opens the app.
+
+116
+00:04:37,101 --> 00:04:39,261
+Someone signed in asks a question.
+
+117
+00:04:40,126 --> 00:04:42,426
+A request arrives with no access token.
+
+118
+00:04:43,297 --> 00:04:44,957
+Someone outside the office
+
+119
+00:04:44,757 --> 00:04:46,417
+tries the re-index page.
+
+120
+00:04:47,260 --> 00:04:49,700
+A tool sends five hundred questions in a minute.
+
+121
+00:04:50,432 --> 00:04:51,252
+For each one,
+
+122
+00:04:51,452 --> 00:04:53,452
+decide what the front door does with it.
+
+123
+00:04:54,392 --> 00:04:55,772
+You'll find that one box
+
+124
+00:04:55,572 --> 00:04:57,032
+did five different jobs.
+
+125
+00:04:58,633 --> 00:04:59,753
+For your design document,
+
+126
+00:05:00,013 --> 00:05:01,833
+list every job our front door does,
+
+127
+00:05:01,633 --> 00:05:04,393
+and mark each one as decided or still open.
+
+128
+00:05:05,833 --> 00:05:07,413
+Next, we look at how a load
+
+129
+00:05:07,213 --> 00:05:08,733
+balancer chooses where each
+
+130
+00:05:08,533 --> 00:05:09,473
+request goes,
+
+131
+00:05:09,753 --> 00:05:11,333
+and what it can see when it chooses:
+
+132
+00:05:11,833 --> 00:05:13,733
+layer four and layer seven.
+

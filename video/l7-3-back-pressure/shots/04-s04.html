@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the queue board, full; an hourglass over the last document in line. The rule of thumb is written
+// under it (wait ≈ queue length ÷ finish speed), then the example: 6,000 ÷ 8 a second ≈ 750 s, 12 or 13 minutes.
+// Then the formula clears: a page edited now, the wait (the hourglass again), and only then the answer in search.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu, B = SC.QB;
+const BD = SC.board({ tube: 0.15, docs: 0.35, gear: 0.6 }, { dur: 0.4 });
+const TOK = WB.group();
+const row = SC.qrow(TOK, 12, B.front, B.cy, B.step);
+const inN = SC.stream(TOK, 3, 330, B.cy, 490, B.cy, 0.6, 1.2), out = SC.stream(TOK, 3, 1290, B.cy, 1430, B.cy, 0.6, 1.2);
+// how long does work wait: an hourglass over the last one in line
+const wt = A('wait?');
+const sand = SC.hourglass(580, 220, 48, wt - 0.6, { w: 6 });
+WB.text('?', 660, 170, wt, { align: 'center', size: 60, dur: 0.2 });
+// the rule of thumb
+const F = SC.fader();
+const fr = A('And', 40) - 0.5;
+const FM = F.group(fr, 0);
+const ru = A('rule');
+FM.text('rule of thumb', 960, 500, ru - 0.1, { align: 'center', size: 40, color: mu });
+const Y1 = 580;
+FM.text('wait', 330, Y1, A('Wait', 10) - 0.1, { align: 'center', size: 60 });
+FM.text('≈', 470, Y1, A('roughly') - 0.1, { align: 'center', size: 60, dur: 0.2 });
+FM.text('queue length', 720, Y1, A('queue') - 0.1, { align: 'center', size: 60 });
+FM.text('÷', 960, Y1, A('divided') - 0.1, { align: 'center', size: 60, dur: 0.2 });
+FM.text('finish speed', 1210, Y1, A('how', 17) + 0.1, { align: 'center', size: 60 });
+// the example under each part
+const Y2 = 690, sx = A('Six'), ei = A('eight'), sv = A('seven'), tw = A('Twelve');
+FM.text('6,000', 720, Y2, sx - 0.1, { align: 'center', size: 56 });
+FM.text('documents', 720, Y2 + 70, A('documents') - 0.1, { align: 'center', size: 40, color: mu });
+FM.text('8 a second', 1210, Y2, ei - 0.1, { align: 'center', size: 56 });
+FM.text('750 s', 330, Y2, sv - 0.1, { align: 'center', size: 56, cls: 'accent' });
+FM.text('12–13 min', 330, Y2 + 80, tw - 0.1, { align: 'center', size: 48 });
+// the freshness of search: a page edited now, the wait, then the answer
+const P2 = F.group();
+const fs = A('freshness');
+P2.text('freshness of search', 960, 500, fs - 0.2, { align: 'center', size: 52 });
+WB.line(740, 566, 1180, 566, fs + 0.5, 0.4, P2.o({ w: 5, color: mu }));
+const pg = A('page');
+DRAW.doc(240, 640, 110, 140, pg - 0.3, P2.o({ w: 6 }));
+const ed = A('edited');
+WB.poly([[380, 600], [330, 700], [318, 728], [342, 712], [392, 612]], ed - 0.2, 0.4, P2.o({ w: 5, closed: true, amp: 0.4 }));
+P2.text('now', 300, 800, A('now') - 0.1, { align: 'center', size: 40 });
+const sh = A('shows');
+WB.arrow(420, 710, 1340, 710, sh - 0.6, 1.4, P2.o({ w: 6, head: 22 }));
+const sand2 = SC.hourglass(880, 700, 56, sh - 0.2, P2.o({ w: 6 }));
+P2.text('the wait', 880, 770, sh + 0.2, { align: 'center', size: 40, color: mu });
+const an = A('answers');
+SC.magnifier(1450, 680, 50, an - 0.3, P2.o({ w: 6 }));
+SC.bubble(1560, 600, 200, 100, an, P2.o({ w: 5 }));
+WB.line(1590, 640, 1730, 640, an + 0.4, 0.2, P2.o({ w: 4, color: mu })); WB.line(1590, 670, 1690, 670, an + 0.5, 0.2, P2.o({ w: 4, color: mu }));
+P2.text('only after it', 1560, 790, A('only') - 0.1, { align: 'center', size: 40 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(520, 290, 780, 150, A('queue') - 0.2, { hold: 1.0, parent: MK });
+MARK.hl(1440, 270, 180, 190, A('finish.') - 0.6, { hold: 0.9, parent: MK });
+MARK.hl(530, 160, 110, 290, A('last') - 0.1, { hold: 1.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  if (BD.gear) SC.spin(BD.gear, t * 90);
+  row.set(keys(t, [[0, 4], [0.7, 12]]));
+  inN(t, 0.8, T); out(t, 1.0, T);
+  sand(t, prog(t, wt, T - wt - 0.5, 'linear'));
+  sand2(t, prog(t, sh, an - sh + 0.3, 'linear'));
+}});
+</script></body></html>

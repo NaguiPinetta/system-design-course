@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: the design document. A table: shared resource (an allowance tank, a store, a server), its limit, what
+// each path uses at its busiest (document path and question path), and the rule that protects people asking
+// questions (padlock + person). Cells to fill are "?".
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu;
+WB.poly([[240, 70], [1620, 70], [1680, 130], [1680, 860], [240, 860]], 0.2, 0.8, { w: 7, closed: true });
+WB.poly([[1620, 70], [1620, 130], [1680, 130]], 0.8, 0.2, { w: 5 });
+WB.text('design document', 960, 90, A('design') - 0.2, { align: 'center', size: 54 });
+const COLS = [720, 1010, 1330], HY = 210, ROWS = [330, 470, 610, 750];
+COLS.forEach((x, k) => WB.line(x, HY, x, 830, A('list') - 0.4 + k * 0.1, 0.4, { w: 4, color: mu }));
+WB.line(280, HY + 80, 1640, HY + 80, A('list') - 0.1, 0.5, { w: 5 });
+const re = A('resource');
+WB.text('resource', 480, HY + 10, re - 0.1, { align: 'center', size: 44 });
+// resources the two paths share: an allowance, a store, a machine
+const sh = A('share.');
+WB.rect(320, ROWS[0] - 10, 50, 90, A('every') - 0.1, 0.3, { w: 5 }); WB.fill(324, ROWS[0] + 40, 42, 36, A('every') + 0.2, 0.3, 'var(--tint)', { opacity: 0.5 });
+DRAW.db(345, ROWS[1], 70, 60, A('two') - 0.2, { w: 5 });
+DRAW.server(305, ROWS[2] + 5, 80, 60, A('paths') - 0.2, { w: 5 });
+[0, 1, 2].forEach((k) => WB.line(420, ROWS[k] + 40, 660, ROWS[k] + 40, sh - 0.3 + k * 0.12, 0.3, { w: 4, color: mu }));
+// the limit
+const li = A('limit,');
+WB.text('limit', 865, HY + 10, li - 0.1, { align: 'center', size: 44 });
+[0, 1, 2].forEach((k) => WB.text('?', 865, ROWS[k] + 6, li + 0.3 + k * 0.12, { align: 'center', size: 52, dur: 0.12 }));
+// what each path uses at its busiest
+const bu = A('busiest,');
+WB.text('busiest', 1170, HY + 10, A('uses') - 0.1, { align: 'center', size: 44 });
+DRAW.docs(1060, ROWS[0] - 20, 40, 50, 2, A('each') - 0.1, { w: 4 });
+SC.person(1250, ROWS[0] + 50, A('path') - 0.1, { s: 0.38, w: 4 });
+[0, 1, 2].forEach((k) => { WB.text('?', 1110, ROWS[k] + (k ? 6 : 64), bu + k * 0.12, { align: 'center', size: 44, dur: 0.12 });
+  WB.text('?', 1250, ROWS[k] + (k ? 6 : 64), bu + 0.06 + k * 0.12, { align: 'center', size: 44, dur: 0.12 }); });
+// the rule that protects people asking questions
+const ru = A('rule');
+WB.text('rule', 1500, HY + 10, ru - 0.1, { align: 'center', size: 44 });
+SC.padlock(1450, ROWS[0] + 40, 0.75, A('protects') - 0.2, { w: 5, color: 'var(--accent)' });
+SC.person(1560, ROWS[0] + 85, A('people') - 0.1, { s: 0.45 });
+SC.bubble(1585, ROWS[0] - 30, 60, 46, A('asking') - 0.1, { w: 4, dur: 0.25 });
+WB.text('?', 1615, ROWS[0] - 34, A('asking') + 0.1, { align: 'center', size: 38, dur: 0.12 });
+[1, 2].forEach((k) => WB.line(1370, ROWS[k] + 40, 1620, ROWS[k] + 40, A('questions.') - 0.2 + k * 0.12, 0.3, { w: 4, color: mu }));
+MARK.T = T; const MK = WB.group();
+// hold fixes (real voice): the limit column, then the busiest column
+MARK.hl(725, HY + 90, 280, 560, A('limit,') + 0.1, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(1015, HY - 30, 310, 620, A('busiest,') - 0.2, { hold: 0.5, parent: MK, opacity: 0.3 });
+MARK.hl(250, HY + 90, 1420, 130, A('questions.') + 0.4, { hold: 1.2, parent: MK, opacity: 0.25 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

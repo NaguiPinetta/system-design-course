@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s11: what do you hand in? Seven things (six kit cards pop around the page, with the page: seven), all in or
+// linked from one design document (link lines from each card to the page).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, ac = SC.ac;
+// shared by s11 and s12: the design document in the middle, six kit cards around it (seven things in all).
+const DV = { doc: [760, 210, 400, 520], cards: [[140, 120, 'callmap', 'diagrams'], [140, 380, 'estimate', 'estimation'], [140, 640, 'decision', 'decision log'],
+  [1560, 120, 'monitor', 'monitoring plan'], [1560, 380, 'reliability', 'reliability checklist'], [1560, 640, 'catalog', 'pattern choices']] };
+function drawBoard(tDoc, tCards, d = 1) {
+  SC.docPage(...DV.doc, tDoc, { w: 7, d });
+  DV.cards.forEach(([x, y, kind], k) => L.kit(x, y, kind, null, tCards[k], { d }));
+}
+
+DRAW.title('what do you hand in?', 0.3, { size: 56, y: 40 });
+const sv = A('Seven');
+drawBoard(0.5, DV.cards.map((_, k) => sv - 0.3 + k * 0.15));
+WB.text('seven things', 960, 760, sv + 0.1, { align: 'center', size: 48, cls: 'accent' });
+const lk = A('linked');
+DV.cards.forEach(([x, y], k) => { const l = x < 900, x1 = l ? x + 226 : x - 6, x2 = l ? 754 : 1166, y1 = y + 85;
+  SC.dashLine(x1, y1, x2, 300 + (y - 120) * 0.6, lk - 0.4 + k * 0.1, 0.35, { w: 4, color: mu }); });
+WB.text('one design document', 960, 820, A('one') - 0.1, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(760, 210, 400, 520, A('document.') + 0.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

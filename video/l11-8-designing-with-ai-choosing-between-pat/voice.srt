@@ -1,0 +1,412 @@
+1
+00:00:00,600 --> 00:00:02,480
+The patterns in this module are
+
+2
+00:00:02,280 --> 00:00:03,660
+about the shape of services.
+
+3
+00:00:04,670 --> 00:00:05,970
+Who stands in front of them.
+
+4
+00:00:06,764 --> 00:00:07,964
+What runs beside them.
+
+5
+00:00:08,284 --> 00:00:10,124
+How an old system gets replaced.
+
+6
+00:00:11,119 --> 00:00:11,919
+How settings,
+
+7
+00:00:12,139 --> 00:00:14,919
+machines and once-only tasks are handled.
+
+8
+00:00:16,400 --> 00:00:18,640
+Every one of them solves a real problem.
+
+9
+00:00:19,478 --> 00:00:20,658
+And every one of them is
+
+10
+00:00:20,458 --> 00:00:21,618
+one more thing to build,
+
+11
+00:00:21,638 --> 00:00:23,378
+deploy, watch and repair.
+
+12
+00:00:24,867 --> 00:00:26,647
+Ask an assistant which patterns
+
+13
+00:00:26,447 --> 00:00:27,687
+your pipeline should use,
+
+14
+00:00:27,907 --> 00:00:29,987
+and it'll often answer for a company
+
+15
+00:00:29,787 --> 00:00:31,947
+with fifty engineers and six apps.
+
+16
+00:00:32,966 --> 00:00:34,146
+Because that's where these
+
+17
+00:00:33,946 --> 00:00:35,566
+patterns get written about most.
+
+18
+00:00:37,133 --> 00:00:38,913
+So the most important things
+
+19
+00:00:38,713 --> 00:00:40,333
+you give it aren't technical.
+
+20
+00:00:41,190 --> 00:00:42,350
+The size of the team.
+
+21
+00:00:43,201 --> 00:00:46,161
+Two people, part-time, nobody on call at night.
+
+22
+00:00:46,983 --> 00:00:49,103
+That one line changes most answers.
+
+23
+00:00:50,080 --> 00:00:51,380
+And the list of clients.
+
+24
+00:00:52,379 --> 00:00:53,939
+One chat app in the browser.
+
+25
+00:00:54,814 --> 00:00:55,894
+One internal tool.
+
+26
+00:00:56,454 --> 00:00:58,454
+Gateways and backends for frontends
+
+27
+00:00:58,254 --> 00:00:59,934
+only make sense against that list.
+
+28
+00:01:01,467 --> 00:01:02,687
+Then the current design,
+
+29
+00:01:02,487 --> 00:01:04,787
+and your real problems, with evidence.
+
+30
+00:01:05,740 --> 00:01:07,120
+Settings in four places
+
+31
+00:01:06,920 --> 00:01:08,600
+that disagreed last month.
+
+32
+00:01:09,327 --> 00:01:11,387
+A re-index that ran three times.
+
+33
+00:01:12,306 --> 00:01:13,766
+Attach the pattern catalog.
+
+34
+00:01:13,566 --> 00:01:15,746
+And ask, for each suggestion,
+
+35
+00:01:15,546 --> 00:01:17,266
+what it costs to run,
+
+36
+00:01:17,286 --> 00:01:18,266
+not just to build,
+
+37
+00:01:18,386 --> 00:01:19,966
+and what simpler option it beats.
+
+38
+00:01:21,467 --> 00:01:23,287
+Here's a reply to that kind of prompt.
+
+39
+00:01:24,833 --> 00:01:26,873
+First, an external configuration
+
+40
+00:01:26,673 --> 00:01:28,473
+store for the scattered settings.
+
+41
+00:01:29,391 --> 00:01:30,471
+With a running cost,
+
+42
+00:01:30,271 --> 00:01:32,651
+and a cheaper option, one shared file.
+
+43
+00:01:33,437 --> 00:01:34,317
+That's a good row.
+
+44
+00:01:34,657 --> 00:01:37,437
+Real problem, honest cost, a real choice.
+
+45
+00:01:39,000 --> 00:01:41,940
+Second, leader election for the triple re-index.
+
+46
+00:01:43,262 --> 00:01:45,602
+Leases, renewal, fencing tokens.
+
+47
+00:01:46,042 --> 00:01:47,622
+Right family, too big a member.
+
+48
+00:01:48,492 --> 00:01:50,432
+The problem is one start each night.
+
+49
+00:01:51,269 --> 00:01:52,669
+A lock per run does it.
+
+50
+00:01:53,373 --> 00:01:54,933
+The first copy to create
+
+51
+00:01:54,733 --> 00:01:56,573
+tonight's run record wins.
+
+52
+00:01:57,625 --> 00:01:58,525
+The others skip.
+
+53
+00:01:58,625 --> 00:02:01,465
+Ask, what does the leader do between runs?
+
+54
+00:02:02,420 --> 00:02:04,560
+If the answer is nothing, the lock wins.
+
+55
+00:02:06,167 --> 00:02:08,247
+Third, a gateway in front of everything,
+
+56
+00:02:08,347 --> 00:02:10,587
+plus a backend for frontends for the chat app.
+
+57
+00:02:11,365 --> 00:02:12,965
+But a backend for frontends gives
+
+58
+00:02:12,765 --> 00:02:15,105
+each kind of client its own back end.
+
+59
+00:02:15,848 --> 00:02:16,768
+There's one client.
+
+60
+00:02:17,128 --> 00:02:19,088
+The BFF would just be a second
+
+61
+00:02:18,888 --> 00:02:20,548
+copy of the question service.
+
+62
+00:02:21,430 --> 00:02:24,030
+And a gateway doing routing, authentication,
+
+63
+00:02:24,590 --> 00:02:26,450
+rate limiting and aggregation,
+
+64
+00:02:26,250 --> 00:02:27,470
+for two services,
+
+65
+00:02:27,270 --> 00:02:29,430
+is a product to run, not a fix.
+
+66
+00:02:30,967 --> 00:02:33,227
+Fourth, a sidecar next to every service.
+
+67
+00:02:34,194 --> 00:02:36,034
+The industry-standard way to
+
+68
+00:02:35,834 --> 00:02:37,734
+build cloud-native systems.
+
+69
+00:02:38,720 --> 00:02:40,980
+No problem in the prompt mentions any of it.
+
+70
+00:02:41,668 --> 00:02:43,628
+And it doubles the number of running parts,
+
+71
+00:02:43,428 --> 00:02:45,548
+for a team with nobody on call.
+
+72
+00:02:46,375 --> 00:02:48,895
+“Industry standard” describes fashion,
+
+73
+00:02:49,055 --> 00:02:49,995
+not your design.
+
+74
+00:02:51,500 --> 00:02:53,420
+All three flaws have the same root.
+
+75
+00:02:54,309 --> 00:02:56,909
+The reply answered a bigger, generic system.
+
+76
+00:02:57,768 --> 00:02:59,888
+Not the two-person team in the prompt.
+
+77
+00:03:01,467 --> 00:03:02,927
+So check what comes back.
+
+78
+00:03:03,756 --> 00:03:05,496
+Does every suggestion quote
+
+79
+00:03:05,296 --> 00:03:06,836
+a problem from your list?
+
+80
+00:03:07,676 --> 00:03:08,816
+Count the clients before
+
+81
+00:03:08,616 --> 00:03:11,276
+accepting a gateway or a BFF.
+
+82
+00:03:12,224 --> 00:03:13,664
+Count the new running parts,
+
+83
+00:03:13,864 --> 00:03:15,364
+and compare them with the team.
+
+84
+00:03:16,259 --> 00:03:17,619
+Ask for the smaller sibling.
+
+85
+00:03:18,598 --> 00:03:20,078
+A lock before an election.
+
+86
+00:03:20,991 --> 00:03:23,191
+A shared file before a config store.
+
+87
+00:03:24,024 --> 00:03:26,184
+And ask what would make you adopt it later.
+
+88
+00:03:27,035 --> 00:03:29,335
+Add a BFF when a mobile app ships.
+
+89
+00:03:30,270 --> 00:03:32,150
+Write that trigger in the decision log.
+
+90
+00:03:33,600 --> 00:03:34,320
+Here's a trick.
+
+91
+00:03:34,680 --> 00:03:36,700
+Tell the assistant who will run the result.
+
+92
+00:03:37,582 --> 00:03:40,622
+Then ask, for each suggestion, what's the first
+
+93
+00:03:40,422 --> 00:03:42,782
+incident it could cause, and who handles it.
+
+94
+00:03:44,167 --> 00:03:46,047
+This module adds part two
+
+95
+00:03:45,847 --> 00:03:47,047
+of the pattern catalog.
+
+96
+00:03:47,917 --> 00:03:50,337
+Eleven design and implementation patterns,
+
+97
+00:03:50,677 --> 00:03:51,737
+each with its problem,
+
+98
+00:03:51,837 --> 00:03:53,757
+when to use it, and when not to.
+
+99
+00:03:55,233 --> 00:03:58,133
+Next, module twelve, reliability patterns.
+
+100
+00:03:58,906 --> 00:04:01,286
+What to do when parts fail, as they will,
+
+101
+00:04:01,586 --> 00:04:02,986
+starting with the simplest
+
+102
+00:04:02,786 --> 00:04:04,746
+and most misused of all.
+
+103
+00:04:05,386 --> 00:04:06,066
+Retry.
+

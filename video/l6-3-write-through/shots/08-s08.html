@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: what it costs. The writer's wait as bars: one save, then two saves (cache + database), longer.
+// Bottom left: written rarely (one pencil), read often (many eyes): fine. Bottom right: written constantly
+// (many pencils), the two-save waits pile up into a long bar: it adds up.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, SC.from('s08', f));
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu;
+MARK.T = T;
+WB.text('what does it cost?', 960, 40, A('What') - 0.3, { align: 'center', size: 64, cps: 20 });
+// the writer and the bars
+const wr = A('writer');
+SC.person(200, 450, A('Every') - 0.3, { s: 0.9 });
+WB.text('writer', 200, 462, wr - 0.1, { align: 'center', size: 42 });
+const seg = (x, y, w, lab, t0, o = {}) => { WB.rect(x, y, w, 70, t0, 0.5, { w: 6 });
+  WB.fill(x + 4, y + 4, w - 8, 62, t0 + 0.3, 0.6, 'var(--tint)', { opacity: o.op || 0.3 });
+  if (lab) WB.text(lab, x + w / 2, y + 8, t0 + 0.3, { align: 'center', size: 40, color: mu }); };
+// one save (the cache alone would be this), then two saves
+const sl = A('slower.');
+seg(380, 190, 420, 'cache', A('write') - 0.2);
+seg(380, 300, 420, 'cache', A('is') - 0.2);
+seg(800, 300, 420, 'database', sl - 0.1, { op: 0.45 });
+WB.text('slower', 1340, 306, sl + 0.3, { size: 48, cls: 'accent' });
+WB.arrow(1250, 335, 1320, 335, sl + 0.2, 0.25, { w: 6, head: 18, color: 'var(--accent)' });
+// waits: a clock by the writer
+const wt = A('waits');
+const tw = A('two'), on = A('one.');
+WB.text('one save', 1000, 196, on - 0.1, { align: 'center', size: 44 });
+WB.path('M384 384 Q384 404 404 404 L780 404 Q800 404 800 424 Q800 404 820 404 L1196 404 Q1216 404 1216 384', tw - 0.3, 0.6, { w: 5, color: mu });
+WB.text('two saves', 800, 430, tw, { align: 'center', size: 44 });
+MARK.hl(380, 290, 840, 90, wt - 0.1, { hold: 1.0, opacity: 0.25 });
+// bottom left: written rarely, read often -> fine
+const rr = A('rarely');
+WB.line(960, 540, 960, 860, A('For', 17) - 0.3, 0.5, { w: 4, color: mu });
+SC.card(120, 640, 170, 110, A('things', 0) - 0.2);
+SC.pencil(170, 640, 0.6, rr - 0.3, { w: 5 });
+WB.text('rarely', 205, 772, rr, { align: 'center', size: 40, color: mu });
+const ro = A('read');
+[[440, 600], [600, 600], [440, 720], [600, 720]].forEach(([x, y], k) => SC.eye(x, y, 0.9, ro - 0.2 + k * 0.2, { w: 5 }));
+WB.text('often', 520, 772, A('often,') - 0.1, { align: 'center', size: 40, color: mu });
+SC.tick(760, 650, A('matter.') - 0.2, { w: 9 });
+WB.text('fine', 790, 700, A('matter.'), { size: 48 });
+// bottom right: written constantly -> it adds up
+const cs = A('constantly,');
+[0, 1, 2, 3, 4].forEach((k) => SC.pencil(1050 + k * 60, 640, 0.55, A('written', 28) - 0.2 + k * 0.15, { w: 5 }));
+WB.text('constantly', 1170, 680, cs - 0.1, { align: 'center', size: 40, color: mu });
+const ad = A('adds');
+const PILE = WB.group(), pileW = [];
+for (let k = 0; k < 8; k++) { const x = 1020 + k * 100, w = 100;
+  const r = WB.rect(x, 760, w - 8, 56, ad - 0.6 + k * 0.12, 0.18, { w: 5, parent: PILE, amp: 0.5 });
+  WB.fill(x + 3, 763, w - 14, 50, ad - 0.5 + k * 0.12, 0.2, 'var(--tint)', { opacity: k % 2 ? 0.45 : 0.25, parent: PILE }); }
+WB.text('adds up', 1640, 640, A('up.') - 0.1, { align: 'center', size: 52 });
+MARK.hl(1000, 740, 820, 100, A('up.') + 0.5, { hold: 0.9, opacity: 0.25 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

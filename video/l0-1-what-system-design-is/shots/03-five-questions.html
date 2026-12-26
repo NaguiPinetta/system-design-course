@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('questions', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('questions').duration;
+WB.text('a design answers five questions', 960, 92, A('handful'), { align: 'center', size: 64, cps: 22 });
+const Y = [220, 330, 440, 550, 670], X0 = 360;
+const rows = [
+  ['What must it do?', A('What')],
+  ['How much?', A('How')],
+  ['What are the parts?', A('What', 20)],
+  ['How do they talk?', A('How', 30)],
+  ['What do we give up?', A('give') - 1.4],
+];
+const els = [];
+rows.forEach(([str, t0], i) => {
+  WB.rect(X0 - 90, Y[i] + 14, 44, 44, t0 - 0.3, 0.4, { w: 4, color: i === 4 ? 'var(--accent)' : 'var(--ink)' });
+  els.push([WB.text(str, X0, Y[i], t0, { size: 60, cls: i === 4 ? 'accent' : '', cps: 20 })]);
+});
+// details for "how much" and "how do they talk"
+els[1].push(WB.text('documents', X0 + 340, Y[1] + 18, A('documents,'), { cls: 'small', size: 38 }));
+els[1].push(WB.text('· people asking', X0 + 510, Y[1] + 18, A('people'), { cls: 'small', size: 38 }));
+els[1].push(WB.text('· how often things change', X0 + 740, Y[1] + 18, A('often'), { cls: 'small', size: 38 }));
+els[3].push(WB.text('who calls whom · and if one doesn\'t answer?', X0 + 500, Y[3] + 18, A('who'), { cls: 'small', size: 38 }));
+// "how much" and "how do they talk", sketched below the list; cleared before the last question
+const sk = WB.group(), so = (o = {}) => ({ w: 4, parent: sk, ...o });
+const d0 = A('documents,');
+[0, 1, 2].forEach((k) => WB.rect(380 + k * 14, 760 - k * 14, 90, 116, d0 + k * 0.18, 0.4, so()));
+const p0 = A('people');
+[0, 1, 2].forEach((k) => { const x = 620 + k * 62, t0 = p0 + k * 0.2;
+  WB.circle(x, 772, 15, t0, 0.3, so()); WB.poly([[x, 788], [x, 840]], t0 + 0.2, 0.2, so({ amp: 0.6 }));
+  WB.poly([[x - 22, 870], [x, 840], [x + 22, 870]], t0 + 0.3, 0.2, so({ amp: 0.6 })); });
+const c0 = A('often');
+WB.circle(920, 815, 48, c0, 0.7, so({ turns: 0.82, amp: 1.5 }));
+WB.poly([[958, 770], [968, 800], [938, 800]], c0 + 0.7, 0.2, so({ amp: 0.5 }));
+const w0 = A('who');
+WB.rect(1180, 770, 170, 90, w0 - 0.2, 0.5, so()); WB.rect(1530, 770, 170, 90, A('whom,') - 0.1, 0.5, so());
+WB.arrow(1356, 815, 1524, 815, A('whom,') + 0.3, 0.45, so());
+const n0 = A('answer?');
+WB.line(1572, 790, 1658, 842, n0 - 0.3, 0.25, so({ color: 'var(--accent)', w: 7 }));
+WB.line(1658, 790, 1572, 842, n0 - 0.05, 0.25, so({ color: 'var(--accent)', w: 7 }));
+// ticks as each question lands
+rows.slice(0, 4).forEach(([, t0], i) => WB.poly([[X0 - 82, Y[i] + 36], [X0 - 70, Y[i] + 50], [X0 - 50, Y[i] + 20]], t0 + 0.9, 0.3, { w: 5, amp: 0.5 }));
+// the most important one
+const mi = A('most');
+WB.circle(X0 + 270, Y[4] + 40, 310, A('up?') + 0.5, 1.0, { ry: 70, color: 'var(--accent)', w: 6, amp: 6 });
+WB.text('the heart of design: trade-offs', X0 + 760, Y[4] + 120, A('up?') + 1.4, { cls: 'small accent', size: 40 });
+// tail after "what do we give up?": two short tints so the closing frame keeps moving
+MARK.T = T; const MK = WB.group(), uq = A('up?');
+MARK.hl(X0 - 100, Y[4], 640, 84, uq + 0.6, { hold: 0.6, opacity: 0.3, parent: MK });   // the question itself
+MARK.hl(X0 + 740, Y[4] + 106, 660, 74, uq + 1.5, { hold: 0.7, opacity: 0.3, parent: MK });   // "the heart of design: trade-offs"
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const dim = prog(t, mi, 0.8, 'inOutCubic');
+  els.slice(0, 4).forEach((g) => g.forEach((el) => (el.style.opacity = 1 - 0.55 * dim)));
+  sk.style.opacity = 1 - prog(t, mi - 0.9, 0.7, 'inOutCubic');
+}});
+</script></body></html>

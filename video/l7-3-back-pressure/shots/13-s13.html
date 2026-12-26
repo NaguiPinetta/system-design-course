@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: our pipeline's document path (sources -> job queue -> workers -> embedding service -> vector index).
+// A source is reorganised (its pages shuffle), a rebuild runs (sync arrows), and 10,000 changes arrive at once:
+// the queue floods. The embedding service is the ceiling (a heavy orange lid over it).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu, L = SC.PL;
+const pl = A('pipeline,');
+WB.text('our pipeline', 960, 50, 0.2, { align: 'center', size: 56, color: mu });
+const SRC = WB.group();
+const R = SC.pipeline({ queue: pl - 0.7, gear: pl - 0.3, box: pl + 0.1, index: pl + 0.5 });
+SC.pipeline({ sources: 0.5 }, { parent: SRC });
+const dp = A('document');
+WB.text('document path', 610, 140, dp - 0.2, { align: 'center', size: 48 });
+// a source gets reorganised: its pages shuffle; a rebuild runs
+const ro = A('reorganised,'), rb = A('rebuild');
+WB.text('reorganised', 140, 450, ro - 0.2, { align: 'center', size: 38, color: mu });
+SC.sync(140, 600, 44, rb - 0.4, { w: 6 });
+WB.text('rebuild', 140, 670, rb, { align: 'center', size: 38, color: mu });
+// ten thousand changes at once
+const tt = A('ten'), on = A('once.');
+WB.text('10,000 changes', 610, 470, tt - 0.1, { align: 'center', size: 52 });
+WB.text('at once', 610, 540, on - 0.2, { align: 'center', size: 44, color: mu });
+const TOK = WB.group();
+const row = SC.qrow(TOK, 8, 820, 360, 60, 1.4);
+const HEAP = [[420, 280], [480, 276], [540, 282], [450, 236], [510, 232], [600, 280], [570, 236], [660, 282]];
+const heap = HEAP.map(() => SC.token(TOK, 1.3));
+const flood = SC.stream(TOK, 8, 230, 360, 345, 360, 0.4, 0.1, 1.2);
+const out = SC.stream(TOK, 3, 1050, 360, 1200, 360, 0.6, 1.2, 1.0);
+const DOTS = WB.group(); const dots = [...Array(12)].map(() => SC.dot(DOTS, 14));
+// the ceiling
+const em = A('embedding'), ce = A('ceiling.');
+WB.text('embedding service', L.bx + L.bw / 2, L.by + L.bh + 12, em - 0.1, { align: 'center', size: 44 });
+SC.pipeline({ lid: ce - 0.4 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(60, 130, 1000, 330, dp - 0.1, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.spin(R.gear, t * 120);
+  const jig = Math.sin(t * 18) * 10 * (prog(t, ro - 0.3, 0.2) - prog(t, ro + 1.0, 0.3));
+  SRC.setAttribute('transform', `translate(${jig.toFixed(1)} ${(-jig * 0.6).toFixed(1)})`);
+  const n = keys(t, [[0, 0], [1.2, 2], [tt - 0.3, 2], [on + 0.6, 8 + HEAP.length, 'outCubic']]);
+  row.set(Math.min(8, n));
+  heap.forEach((g, k) => SC.place(g, HEAP[k][0], HEAP[k][1], Math.max(0, Math.min(1, n - 8 - k))));
+  flood(t, tt - 0.4, on + 0.6); out(t, 1.4, T);
+  // the service is full: dots fill its box up to the lid
+  const f = keys(t, [[0, 0], [pl + 0.6, 0], [pl + 1.0, 1], [tt, 3], [ce, 12, 'linear']]);
+  dots.forEach((d, k) => { d.setAttribute('cx', L.bx + 50 + (k % 4) * 73); d.setAttribute('cy', L.by + L.bh - 40 - Math.floor(k / 4) * 50);
+    d.style.opacity = Math.max(0, Math.min(1, f - k)) * 0.8; });
+}});
+</script></body></html>

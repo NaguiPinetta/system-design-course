@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08 (cut from s07): the alert list redrawn at once, then dimmed; four circled numbers appear across it,
+// the four flaws taken one by one in s09-s12.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu, R = SC.RL, F = SC.fader();
+// the list from s07, end state, drawn fast
+const L = F.group(A('take') + 0.1, 0.15, 0.6), o = (e = {}) => L.o(e), q = 0.05;
+DRAW.doc(R.x, R.y, R.w, R.h, -1, o({ w: 6, lines: 0 }));
+const ROWS = ['processor > 75%', 'memory', 'disk', 'queue length > 1,000', 'slowest 1% of answers > 2 s'];
+ROWS.forEach((s, i) => { const y = R.ry(i), t0 = -1;
+  WB.circle(R.rx, y, 30, t0, 0.2, o({ w: 5 }));
+  L.text(String(i + 1), R.rx, y - 30, t0, { align: 'center', size: 44, dur: 0.1 });
+  L.text(s, R.rx + 60, y - 32, t0, { size: 52, dur: 0.1 });
+  WB.arrow(1130, y, 1210, y, t0, 0.1, o({ w: 5, head: 16, color: mu }));
+  SC.pager(1280, y, 0.8, t0, o({ w: 5, buzz: true, d: 0.3 }));
+  if (i === 0 || i > 2) L.text('page on-call', 1372, y - 26, t0, { size: 42, color: mu, dur: 0.1 }); });
+const y5 = R.ry(5) + 30;
+L.text('… 31 more', R.rx - 20, y5 - 32, -1, { size: 52, dur: 0.1 });
+for (let k = 0; k < 14; k++) SC.pager(560 + k * 82, y5, 0.6, -1, o({ w: 4, d: 0.3 }));
+const ring = F.group(0.1, 0, 0.4);
+WB.rect(1212, 108, 136, 540, -1, 0.1, ring.o({ w: 7, color: 'var(--accent)', amp: 2 }));
+// take it apart: four flaws, numbered
+const ap = A('take') - 0.2, CX = [360, 760, 1160, 1560];
+CX.forEach((x, k) => { const t0 = ap + 0.3 + k * 0.35;
+  WB.circle(x, 450, 100, t0, 0.4, { w: 8 });
+  WB.text(String(k + 1), x, 380, t0 + 0.2, { align: 'center', size: 110, dur: 0.15 }); });
+MARK.T = T; const MK = WB.group(), H_ = MARK.hl;
+H_(240, 330, 1440, 240, ap + 1.9, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

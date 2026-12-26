@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: a running service has the same four dials; they are the four golden signals.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = 'var(--muted)';
+// a running service
+const s0 = A('Running');
+DRAW.server(150, 230, 240, 150, s0 - 0.3, { w: 7 });
+WB.text('service', 270, 392, s0 + 0.3, { align: 'center', size: 44 });
+const blink = S.dot(342, 335, 9, null);
+// the same four dials
+const DX = [790, 1050, 1310, 1570], DY = 290, sm = A('same');
+const dials = DX.map((x, i) => S.dial(x, DY, 92, sm - 0.2 + i * 0.25, { w: 6, ticks: 5, d: 0.7 }));
+WB.arrow(420, 300, 540, 300, sm - 0.4, 0.4, { w: 5, head: 18, color: mu });
+// they have a name: "?" first, then the name, then the book it comes from
+const nm = WB.text('?', 1180, 410, A('name.') - 0.1, { align: 'center', size: 72, dur: 0.15 });
+const bk = A('book');
+WB.poly([[1330, 630], [1610, 630], [1610, 872], [1330, 872], [1330, 630]], bk - 0.3, 0.5, { w: 7, amp: 1 });
+WB.line(1362, 634, 1362, 868, bk + 0.1, 0.2, { w: 5 });
+WB.text('site', 1490, 642, A('site') - 0.1, { align: 'center', size: 38 });
+WB.text('reliability', 1490, 688, A('reliability') - 0.1, { align: 'center', size: 38 });
+WB.text('engineering', 1490, 734, A('engineering') - 0.1, { align: 'center', size: 38 });
+WB.line(1400, 800, 1580, 800, A('engineering') + 0.4, 0.3, { w: 4, color: mu }); WB.line(1400, 830, 1530, 830, A('engineering') + 0.6, 0.3, { w: 4, color: mu });
+const gs = A('golden');
+WB.text('the four golden signals', 1180, 530, gs - 0.5, { align: 'center', size: 64, cls: 'accent', cps: 26 });
+WB.arrow(1320, 680, 1250, 630, gs + 0.3, 0.3, { w: 5, head: 16, color: mu });
+// people use the service
+const pu = A('people');
+[170, 280, 390].forEach((x, k) => { DRAW.person(x, 820, pu - 0.4 + k * 0.2, { s: 0.75, w: 6 }); });
+WB.arrow(280, 660, 280, 450, A('use,') - 0.1, 0.35, { w: 5, head: 18, color: mu });
+// measure these: their names, and a ring around the four
+const me = A('measure these');
+const NAMES = ['latency', 'traffic', 'errors', 'saturation'];
+NAMES.forEach((n, i) => WB.text(n, DX[i], 396, me - 0.2 + i * 0.18, { align: 'center', size: 42 }));
+WB.circle(1180, 322, 620, me + 0.7, 0.7, { ry: 190, w: 7, amp: 5 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(690, 190, 980, 200, A('things') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(150, 230, 240, 150, A('service', 27) - 0.1, { hold: 0.6, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  nm.style.opacity = 1 - prog(t, gs - 0.6, 0.3);
+  blink.style.opacity = t > s0 + 0.6 ? (Math.floor(t * 2.5) % 2) : 0;
+  dials.forEach((d, i) => d.set(0.25 + 0.15 * i + 0.04 * Math.sin(t * (2 + i) + i) * prog(t, sm + i * 0.25, 0.6)));
+}});
+</script></body></html>

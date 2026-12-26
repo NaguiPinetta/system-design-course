@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: the title in two halves. SQL tuning is done (ticked); now denormalization: one fact copied.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu;
+// the title, two halves
+WB.text('denormalization', 640, 140, 0.2, { align: 'center', size: 64, cps: 30 });
+WB.text('and', 985, 150, 0.7, { align: 'center', size: 48, color: mu });
+WB.text('SQL tuning', 1300, 140, 0.9, { align: 'center', size: 64, cps: 30 });
+const se = A('second');
+DRAW.tick(1490, 170, se - 0.2, { w: 8 });
+const gT = SC.glow(1120, 130, 360, 100, WB.group(), 8);
+const ti = A('title.');
+const ring = WB.circle(640, 186, 255, A('half') - 0.1, 0.6, { ry: 70, w: 7, color: 'var(--accent)' });
+// denormalization: one fact, copied into more places
+const de = A('Denormalization.');
+DRAW.box(300, 420, 300, 120, 'wiki', de - 0.6, { w: 6, size: 48 });
+[[900, 380], [900, 520], [900, 660]].forEach(([x, y], k) => {
+  WB.arrow(610, 480, x - 10, y + 40, de - 0.2 + k * 0.2, 0.35, { w: 5, head: 18 });
+  WB.rect(x, y, 260, 90, de + k * 0.2, 0.35, { w: 5 });
+  WB.text('wiki', x + 130, y + 16, de + 0.2 + k * 0.2, { align: 'center', size: 44, color: mu }); });
+WB.text('copied', 1220, 535, de + 0.9, { size: 52 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  gT.style.opacity = 0.3 * prog(t, 0.9, 0.4) * (1 - prog(t, se + 0.3, 0.5));
+}});
+</script></body></html>

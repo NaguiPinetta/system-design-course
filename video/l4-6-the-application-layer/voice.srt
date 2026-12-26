@@ -1,0 +1,552 @@
+1
+00:00:00,600 --> 00:00:02,580
+A small restaurant has one kitchen,
+
+2
+00:00:02,780 --> 00:00:04,340
+where everyone does everything.
+
+3
+00:00:05,254 --> 00:00:07,434
+A big restaurant splits into stations.
+
+4
+00:00:08,447 --> 00:00:08,987
+A grill.
+
+5
+00:00:09,167 --> 00:00:10,107
+A pastry corner.
+
+6
+00:00:10,927 --> 00:00:11,927
+A cold kitchen.
+
+7
+00:00:12,167 --> 00:00:13,407
+Each with its own cooks,
+
+8
+00:00:13,707 --> 00:00:15,207
+its own tools, its own fridge.
+
+9
+00:00:17,433 --> 00:00:19,153
+Stations let the restaurant grow the
+
+10
+00:00:18,953 --> 00:00:21,213
+busy station without growing the rest.
+
+11
+00:00:22,055 --> 00:00:23,535
+And a broken oven in pastry
+
+12
+00:00:23,335 --> 00:00:24,675
+doesn't stop the grill.
+
+13
+00:00:25,453 --> 00:00:26,613
+But now orders have to be
+
+14
+00:00:26,413 --> 00:00:27,713
+passed between stations,
+
+15
+00:00:27,853 --> 00:00:29,153
+timed, and tracked.
+
+16
+00:00:30,022 --> 00:00:32,122
+And a dish that needs three stations
+
+17
+00:00:31,922 --> 00:00:33,922
+can go wrong in three places.
+
+18
+00:00:35,500 --> 00:00:37,280
+That's the trade-off in this lesson.
+
+19
+00:00:38,733 --> 00:00:40,713
+So far in this module we've
+
+20
+00:00:40,513 --> 00:00:41,453
+looked at the front door.
+
+21
+00:00:42,246 --> 00:00:46,166
+The CDN, the reverse proxy, the load balancer.
+
+22
+00:00:46,977 --> 00:00:49,437
+Behind the door sits the application layer.
+
+23
+00:00:50,244 --> 00:00:52,544
+That's the code that does the actual work.
+
+24
+00:00:53,362 --> 00:00:55,422
+Checking access, finding chunks,
+
+25
+00:00:55,722 --> 00:00:56,682
+asking the model.
+
+26
+00:00:58,800 --> 00:01:00,620
+Keeping the front door separate from
+
+27
+00:01:00,420 --> 00:01:02,820
+that work is already a useful split.
+
+28
+00:01:03,614 --> 00:01:04,974
+The door can be scaled and
+
+29
+00:01:04,774 --> 00:01:06,074
+configured on its own,
+
+30
+00:01:06,054 --> 00:01:07,914
+and the work behind it can change
+
+31
+00:01:07,714 --> 00:01:09,514
+without anyone outside noticing.
+
+32
+00:01:11,667 --> 00:01:13,487
+The bigger question is how to
+
+33
+00:01:13,287 --> 00:01:14,847
+divide the work behind the door.
+
+34
+00:01:16,300 --> 00:01:18,220
+One answer is microservices.
+
+35
+00:01:18,720 --> 00:01:21,680
+Split the application into many small services.
+
+36
+00:01:22,650 --> 00:01:23,830
+Each does one job,
+
+37
+00:01:23,890 --> 00:01:25,510
+is run and released on its own,
+
+38
+00:01:25,670 --> 00:01:27,150
+usually owns its own data,
+
+39
+00:01:27,410 --> 00:01:29,090
+and talks to the others over the network.
+
+40
+00:01:30,160 --> 00:01:32,320
+Our pipeline might become an ingestion service,
+
+41
+00:01:32,620 --> 00:01:33,540
+a chunking service,
+
+42
+00:01:33,760 --> 00:01:36,040
+an embedding service, a retrieval service,
+
+43
+00:01:36,220 --> 00:01:38,380
+an answer service and an access service.
+
+44
+00:01:40,467 --> 00:01:41,307
+What does that buy?
+
+45
+00:01:41,607 --> 00:01:43,987
+You can scale each part on its own.
+
+46
+00:01:44,923 --> 00:01:46,693
+Twenty ingestion workers overnight,
+
+47
+00:01:47,153 --> 00:01:49,653
+four copies of the answer service by day.
+
+48
+00:01:50,442 --> 00:01:52,602
+You can release each part on its own.
+
+49
+00:01:53,357 --> 00:01:55,197
+A failure in one part doesn't
+
+50
+00:01:54,997 --> 00:01:56,057
+have to stop the others.
+
+51
+00:01:56,998 --> 00:01:59,198
+And different teams can own different services.
+
+52
+00:02:00,833 --> 00:02:01,973
+What does it cost?
+
+53
+00:02:02,373 --> 00:02:04,673
+This part is often underestimated.
+
+54
+00:02:06,100 --> 00:02:08,660
+Every call between parts is now a network call.
+
+55
+00:02:09,399 --> 00:02:10,219
+Something that took
+
+56
+00:02:10,019 --> 00:02:11,939
+microseconds inside one program
+
+57
+00:02:11,739 --> 00:02:13,139
+now takes milliseconds,
+
+58
+00:02:13,319 --> 00:02:15,259
+can time out, and can fail.
+
+59
+00:02:16,072 --> 00:02:17,612
+A question passing through five
+
+60
+00:02:17,412 --> 00:02:19,972
+services has five chances to be slow.
+
+61
+00:02:21,433 --> 00:02:22,433
+Data gets spread out,
+
+62
+00:02:22,433 --> 00:02:24,473
+and keeping it in agreement is hard.
+
+63
+00:02:25,332 --> 00:02:26,632
+There's much more to run.
+
+64
+00:02:27,437 --> 00:02:29,217
+Each service needs its own deployment,
+
+65
+00:02:29,297 --> 00:02:31,937
+monitoring, alerts and health checks.
+
+66
+00:02:32,806 --> 00:02:33,946
+And when something breaks,
+
+67
+00:02:34,026 --> 00:02:35,266
+you have to follow one
+
+68
+00:02:35,066 --> 00:02:37,926
+request across many services to find out where.
+
+69
+00:02:39,400 --> 00:02:41,640
+The alternative is a modular monolith.
+
+70
+00:02:42,403 --> 00:02:44,603
+One program, released as one unit,
+
+71
+00:02:44,603 --> 00:02:46,463
+but divided inside into clear
+
+72
+00:02:46,263 --> 00:02:47,883
+modules with firm boundaries.
+
+73
+00:02:48,817 --> 00:02:50,177
+Ingestion, chunking,
+
+74
+00:02:50,177 --> 00:02:52,597
+retrieval, answering, access.
+
+75
+00:02:53,631 --> 00:02:56,131
+Each with its own code, each calling the
+
+76
+00:02:55,931 --> 00:02:58,211
+others only through defined entry points.
+
+77
+00:02:59,767 --> 00:03:01,447
+And it can still scale out.
+
+78
+00:03:02,277 --> 00:03:04,337
+You run identical copies of the whole
+
+79
+00:03:04,137 --> 00:03:06,197
+program behind a load balancer.
+
+80
+00:03:06,995 --> 00:03:09,495
+What you can't do is scale or
+
+81
+00:03:09,295 --> 00:03:11,395
+release one module on its own.
+
+82
+00:03:12,833 --> 00:03:14,253
+So here's the honest summary.
+
+83
+00:03:15,130 --> 00:03:16,810
+Microservices solve problems
+
+84
+00:03:16,610 --> 00:03:18,430
+of big scale and many teams.
+
+85
+00:03:19,360 --> 00:03:21,820
+A small team with modest traffic usually
+
+86
+00:03:21,620 --> 00:03:23,480
+gets more from a modular monolith,
+
+87
+00:03:23,640 --> 00:03:25,600
+plus a separate piece for any part
+
+88
+00:03:25,400 --> 00:03:26,900
+whose needs are clearly different.
+
+89
+00:03:27,958 --> 00:03:28,798
+Splitting later,
+
+90
+00:03:28,978 --> 00:03:30,998
+along boundaries that already exist,
+
+91
+00:03:31,238 --> 00:03:32,778
+is much easier than merging
+
+92
+00:03:32,578 --> 00:03:34,478
+services that were split too early.
+
+93
+00:03:35,933 --> 00:03:37,993
+For our pipeline, there's one split
+
+94
+00:03:37,793 --> 00:03:39,473
+that follows a real difference.
+
+95
+00:03:40,416 --> 00:03:42,276
+The question path is about latency.
+
+96
+00:03:43,196 --> 00:03:44,296
+A person is waiting.
+
+97
+00:03:44,736 --> 00:03:47,016
+The document path is about throughput.
+
+98
+00:03:47,903 --> 00:03:50,323
+It runs in bursts, and work can wait in a queue.
+
+99
+00:03:51,117 --> 00:03:53,457
+So two separately scaled parts make sense.
+
+100
+00:03:54,374 --> 00:03:56,794
+A question service, and document workers.
+
+101
+00:03:57,769 --> 00:03:59,689
+That's one split, not six.
+
+102
+00:03:59,949 --> 00:04:01,609
+Inside each, modules.
+
+103
+00:04:03,333 --> 00:04:04,113
+Last idea:
+
+104
+00:04:04,193 --> 00:04:05,033
+service discovery.
+
+105
+00:04:05,493 --> 00:04:06,853
+Once there's more than one part,
+
+106
+00:04:06,993 --> 00:04:08,333
+each needs to find the others.
+
+107
+00:04:09,235 --> 00:04:11,415
+And with copies being added and removed
+
+108
+00:04:11,215 --> 00:04:13,755
+all the time, addresses keep changing.
+
+109
+00:04:15,267 --> 00:04:16,627
+There are three common ways.
+
+110
+00:04:17,606 --> 00:04:20,306
+DNS, where each service gets an internal name,
+
+111
+00:04:20,426 --> 00:04:22,486
+and DNS returns the current addresses.
+
+112
+00:04:23,436 --> 00:04:25,276
+Simple, but remember caching.
+
+113
+00:04:25,896 --> 00:04:27,856
+A caller may keep using an old address
+
+114
+00:04:27,656 --> 00:04:29,456
+until the time to live runs out.
+
+115
+00:04:30,269 --> 00:04:31,349
+A service registry,
+
+116
+00:04:31,149 --> 00:04:33,489
+where each copy signs in when it starts,
+
+117
+00:04:33,809 --> 00:04:35,189
+the registry checks its health,
+
+118
+00:04:35,289 --> 00:04:37,629
+and callers ask the registry for a healthy copy.
+
+119
+00:04:38,632 --> 00:04:40,672
+Or discovery built into the platform,
+
+120
+00:04:41,012 --> 00:04:41,712
+where you call a
+
+121
+00:04:41,512 --> 00:04:43,032
+service by name and the
+
+122
+00:04:42,832 --> 00:04:44,492
+platform finds a healthy copy.
+
+123
+00:04:45,441 --> 00:04:47,241
+For most teams, that's the answer,
+
+124
+00:04:47,581 --> 00:04:49,601
+and the real design work is picking good names.
+
+125
+00:04:51,133 --> 00:04:53,573
+Whatever you choose, every part should reach the
+
+126
+00:04:53,373 --> 00:04:54,993
+others by a stable name,
+
+127
+00:04:55,193 --> 00:04:56,653
+never by a machine's address.
+
+128
+00:04:57,579 --> 00:04:58,959
+Machines come and go.
+
+129
+00:04:59,119 --> 00:05:00,059
+Names stay.
+
+130
+00:05:00,900 --> 00:05:03,240
+And those names go straight into your call map.
+
+131
+00:05:04,733 --> 00:05:05,993
+For your design document,
+
+132
+00:05:06,193 --> 00:05:07,993
+draw the parts behind the front door,
+
+133
+00:05:08,233 --> 00:05:09,893
+give one reason for each boundary,
+
+134
+00:05:09,693 --> 00:05:12,573
+and write down the name each part is reached by.
+
+135
+00:05:14,000 --> 00:05:15,360
+Next, in the capsule,
+
+136
+00:05:15,480 --> 00:05:17,080
+we put this whole module to work,
+
+137
+00:05:16,880 --> 00:05:18,300
+by planning for traffic
+
+138
+00:05:18,100 --> 00:05:19,760
+together with an AI assistant.
+

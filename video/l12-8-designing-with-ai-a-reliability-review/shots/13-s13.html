@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: next (numbers written as words: the hand font's 1 reads like an l). Lab sixteen, pattern match: short story cards on the left, pattern name tags on the right, a
+// line from each story to the tag that fits; one story's answer is "none" (accent). After that Module thirteen,
+// the capstone: the parts of the design slide together into one board.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = N.mu, F = S9.fader();
+WB.arrow(100, 110, 280, 110, 0.15, 0.4, { w: 7, head: 24 });
+WB.text('next', 190, 130, 0.3, { align: 'center', size: 42, color: mu });
+// Lab 16: pattern match
+const LG = F.group(A('After') - 0.4, 0, 0.6);
+LG.text('Lab sixteen', 700, 60, A('Lab') - 0.2, { align: 'center', size: 72, cps: 16 });
+LG.text('pattern match', 700, 150, A('pattern') - 0.2, { align: 'center', size: 52 });
+const sc = A('Short') - 0.3;
+[260, 420, 580].forEach((y, k) => { DRAW.doc(200, y, 150, 120, sc + k * 0.2, LG.o({ w: 5, lines: 3 })); });
+LG.text('short stories', 275, 720, A('pipeline,') - 0.2, { align: 'center', size: 40, color: mu });
+const tg = A('pick') - 0.4;
+['retry', 'breaker', 'none'].forEach((s, k) => L.nameTag(LG, s, 860, 286 + k * 160, tg + k * 0.2, { size: 42, w: 280, color: k === 2 ? 'var(--accent)' : undefined, cls: k === 2 ? 'accent' : undefined, tc: k === 2 ? undefined : undefined }));
+WB.line(370, 320, 850, 480, A('fits,') - 0.4, 0.4, LG.o({ w: 4, color: mu }));
+WB.line(370, 480, 850, 320, A('fits,') - 0.1, 0.4, LG.o({ w: 4, color: mu }));
+WB.line(370, 640, 850, 640, A('none.') - 0.3, 0.4, LG.o({ w: 5, color: 'var(--accent)' }));
+// Module 13: the capstone
+const CG = WB.group(), cp = A('module') - 0.3;
+WB.text('Module thirteen', 1480, 60, A('module') - 0.2, { align: 'center', size: 72, cps: 16 });
+WB.text('the capstone', 1480, 150, A('capstone,') - 0.1, { align: 'center', size: 52 });
+const PCS = [[1200, 300, 200, 110], [1460, 300, 200, 110], [1200, 470, 200, 110], [1460, 470, 200, 110]].map(([x, y, w, h], k) => {
+  const g = WB.group(); CG.appendChild(g); WB.rect(x, y, w, h, A('module') + k * 0.2, 0.35, { w: 6, parent: g });
+  if (k === 3) DRAW.db(x + w / 2, y + 22, 90, 50, A('module') + 0.9, { w: 5, parent: g });
+  if (k === 1) DRAW.cloud(x + w / 2, y + 56, A('module') + 0.5, { r: 0.9, w: 5, parent: g });
+  if (k === 0) DRAW.person(x + w / 2, y + 100, A('module') + 0.3, { s: 0.45, w: 5, parent: g });
+  if (k === 2) N.retry(x + w / 2, y + 55, 30, A('module') + 0.7, { w: 5, parent: g });
+  return { g, dx: [-120, 120, -120, 120][k], dy: [-60, -60, 60, 60][k] }; });
+const fr = A('together.') - 0.3;
+WB.rect(1170, 270, 520, 340, fr, 0.5, { w: 7 });
+WB.text('the whole design', 1430, 640, A('whole') - 0.1, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(840, 600, 320, 110, A('none.') + 0.2, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1170, 270, 520, 340, A('together.') + 0.4, { hold: 0.5, opacity: 0.3, parent: MK });
+// pacing tints (short marks where only thin strokes move)
+MARK.hl(440, 40, 520, 200, 3.4, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(840, 270, 320, 360, 7.6, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const p = 1 - prog(t, A('put') - 0.2, 1.0, 'inOutCubic');
+  PCS.forEach(({ g, dx, dy }) => g.setAttribute('transform', `translate(${(dx * p).toFixed(1)} ${(dy * p).toFixed(1)})`));
+}});
+</script></body></html>

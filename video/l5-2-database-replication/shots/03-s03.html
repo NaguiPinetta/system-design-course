@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: most systems read far more than they write. A dashboard is opened many times per change; a question
+// reads several records, each written once by the pipeline.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu;
+// left: reads against writes, two bars
+const BY = 760;
+WB.line(100, BY, 480, BY, 0.2, 0.4, { w: 5, color: mu });
+const rb = A('read') - 0.3;
+WB.rect(130, 230, 130, BY - 230, rb, 0.6, { w: 6 });
+WB.fill(134, 234, 122, BY - 238, rb + 0.5, 0.8, 'var(--tint)', { opacity: 0.4 });
+WB.text('reads', 195, BY + 14, rb + 0.3, { align: 'center', size: 44 });
+const wb = A('write.') - 0.2;
+WB.rect(320, BY - 60, 130, 60, wb, 0.3, { w: 6 });
+WB.text('writes', 385, BY + 14, wb + 0.2, { align: 'center', size: 44 });
+SC.dashLine(560, 140, 560, 860, A('A') - 0.6, 0.5, { w: 4, color: mu });
+// middle: a status dashboard opened many times for each change it shows
+const sd = A('status') - 0.2;
+const C = SC.browser(620, 150, 520, 320, sd, { w: 6 });
+SC.bars(C.x + 40, C.y + 20, C.w - 80, C.h - 40, sd + 0.5, { hs: [0.4, 0.8, 0.55, 0.95] });
+WB.text('status dashboard', 880, 488, A('dashboard') - 0.1, { align: 'center', size: 40, color: mu });
+// opened: tally marks filling a row, fast
+const op = A('opened') - 0.1, tal = [];
+for (let k = 0; k < 40; k++) { const g = Math.floor(k / 5), r = k % 5, row = Math.floor(g / 4), x0 = 680 + (g % 4) * 115, y0 = 604 + row * 88;
+  const t0 = op + k * 0.075;
+  if (r < 4) WB.line(x0 + r * 18, y0, x0 + r * 18, y0 + 60, t0, 0.06, { w: 4 });
+  else WB.line(x0 - 10, y0 + 50, x0 + 66, y0 + 10, t0, 0.08, { w: 4 }); }
+WB.text('opened', 620, 530, op - 0.1, { size: 40, color: mu });
+const ch = A('change') - 0.1;
+WB.text('a change', 620, 790, ch, { size: 40, color: mu });
+const chTk = SC.token('diamond', 20, WB.group());
+SC.dashLine(1180, 140, 1180, 860, A('Every', 20) - 0.5, 0.5, { w: 4, color: mu });
+// right: a question reads several records; the pipeline writes each once
+const qs = A('question') - 0.3;
+DRAW.person(1300, 560, qs, { w: 7 });
+SC.bubble(1240, 170, 130, 100, qs + 0.3, { w: 5 });
+WB.text('?', 1305, 176, qs + 0.6, { align: 'center', size: 64, dur: 0.15 });
+const RY = [180, 330, 480], rr = A('reads') - 0.2;
+RY.forEach((y, i) => { DRAW.doc(1600, y, 90, 110, A('several') - 0.2 + i * 0.25, { w: 5, lines: 2 });
+  WB.arrow(1360, 400, 1580, y + 55, rr + i * 0.2, 0.35, { w: 5, head: 16 }); });
+WB.text('records', 1712, 330, A('records,') - 0.1, { size: 40, color: mu });
+const pp = A('pipeline') - 0.3;
+WB.rect(1500, 700, 290, 100, pp, 0.5, { w: 6 });
+WB.text('pipeline', 1645, 722, pp + 0.3, { align: 'center', size: 42 });
+WB.arrow(1645, 694, 1645, 600, A('writes') - 0.1, 0.35, { w: 6, head: 20 });
+WB.text('once', 1680, 612, A('once.') - 0.2, { size: 48 });
+// motion marks
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(1590, 170, 120, 440, A('just') - 0.1, { hold: 0.9, opacity: 0.3, parent: MK });
+H_(100, 210, 400, 620, A('once.') + 0.5, { hold: 0.9, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.place(chTk, t, 830, 812, ch + 0.4);
+}});
+</script></body></html>

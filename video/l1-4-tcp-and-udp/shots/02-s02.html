@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s02: two carriers, TCP and UDP. Data is cut into packets, sent to an address (machine) and a port (program).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = S.mu;
+// two badges, then their names
+const b0 = A('Two');
+WB.rect(560, 60, 260, 110, b0, 0.5, { w: 6 }); WB.rect(1100, 60, 260, 110, b0 + 0.3, 0.5, { w: 6 });
+WB.text('TCP', 690, 72, A('TCP,') - 0.1, { align: 'center', size: 72, dur: 0.3 });
+WB.text('UDP', 1230, 72, A('UDP.') - 0.1, { align: 'center', size: 72, dur: 0.3 });
+WB.text('&', 960, 76, A('and', 0) , { align: 'center', size: 64, color: mu, dur: 0.15 });
+// the carrying: a line under both badges reaching across
+WB.arrow(400, 258, 1310, 258, A('carrying.') - 0.3, 0.8, { w: 5, color: mu, head: 20 });
+// data on the client, cut into pieces
+const D = S.layer(), d0 = A('Both');
+DRAW.doc(110, 360, 200, 260, d0 - 0.2, D.o({ lines: 0 }));
+[0, 1, 2].forEach((k) => WB.line(96, 422 + k * 62, 330, 422 + k * 62, A('break') + k * 0.15, 0.25, D.o({ w: 5, color: mu })));
+D.text('data', 210, 640, A('data') - 0.1, { align: 'center', size: 44 });
+const pk = A('packets'), sd = A('send');
+const P = ['', '', '', ''].map((s, k) => S.packet(420 + k * 90, 490, s, pk - 0.3 + k * 0.15, { s: 0.85 }));
+const pl = S.layer(); pl.text('packets', 555, 560, pk + 0.2, { align: 'center', size: 44 });
+// the machine (address) with three programs behind ports
+const M = S.layer(), ad = A('address,');
+WB.rect(1100, 300, 700, 520, ad - 0.4, 0.8, M.o({ w: 7 }));
+M.text('address', 1450, 226, ad, { align: 'center', size: 48 });
+WB.line(1340, 284, 1560, 284, ad + 0.5, 0.3, M.o({ w: 5, color: mu }));
+M.text('= the machine', 1640, 740, A('machine,', 0) - 0.1, { align: 'center', size: 40, color: mu });
+const Y = [370, 530, 690], po = A('port,'), pr = A('program');
+Y.forEach((y, k) => { WB.rect(1086, y - 22, 28, 44, po - 0.2 + k * 0.15, 0.25, { w: 6, color: k === 1 ? 'var(--accent)' : 'var(--ink)' });
+  WB.line(1116, y, 1300, y, pr - 0.3 + k * 0.12, 0.25, M.o({ w: 4, color: mu }));
+  WB.rect(1300, y - 50, 260, 100, pr - 0.2 + k * 0.15, 0.4, M.o({ w: 6 })); });
+M.text('program', 1430, Y[1] - 28, pr + 0.3, { align: 'center', size: 44 });
+const pt = S.layer(); pt.text('port', 1000, Y[1] + 40, po + 0.1, { align: 'center', size: 48, cls: 'accent' });
+WB.circle(1430, Y[1], 170, A('that machine') + 0.2, 0.6, { ry: 72, w: 6, amp: 3, color: 'var(--accent)' });
+// packets travel to the machine's wall, then through the port into the program
+const KP = P.map((L, k) => [[sd - 0.1 + (3 - k) * 0.2, [420 + k * 90, 490]], [ad - 0.3 + (3 - k) * 0.2, [800 + k * 70, 530]],
+  [po + 0.4 + (3 - k) * 0.3, [1040, 530]], [po + 0.9 + (3 - k) * 0.3, [1230, 530]]]);
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(560, 60, 800, 110, A('most'));   // the two carriers
+H_(1100, 60, 260, 110, A('UDP.'));   // UDP
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  P.forEach((L, k) => { const [x, y] = keys(t, KP[k]); L.move(x - L.cx, y - L.cy); L.set(1 - prog(t, po + 0.9 + (3 - k) * 0.3, 0.3)); });
+  pl.set(1 - prog(t, sd, 0.5));
+}});
+</script></body></html>

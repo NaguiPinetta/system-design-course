@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: traces follow one request through every part and record how long each step took.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration; MARK.T = T; const mu = S.mu;
+// heading with the trace icon (thread from s04), and the doctor
+S.traceIcon(90, 74, 170, 96, A('Traces') - 0.4, {});
+WB.text('traces', 300, 56, A('Traces') - 0.1, { size: 80 });
+DRAW.person(1760, 200, A('doctor') - 0.2, { s: 0.75 });
+WB.text('one event', 1560, 90, A('event.') - 0.2, { align: 'center', size: 42, color: mu });
+// the parts one request touches
+const PARTS = ['access', 'embed', 'search', 'fetch', 'model'], BX = (k) => 140 + k * 340;
+const pt = A('every');
+PARTS.forEach((s, k) => { WB.rect(BX(k), 250, 270, 90, pt - 0.2 + k * 0.25, 0.4, { w: 6 });
+  WB.text(s, BX(k) + 135, 266, pt + 0.1 + k * 0.25, { align: 'center', size: 44 });
+  if (k) WB.arrow(BX(k) - 66, 295, BX(k) - 6, 295, pt + k * 0.25, 0.2, { w: 5, head: 14 }); });
+// the request, travelling under them
+const rq = A('request'), rqEnd = A('records') - 0.1;
+WB.line(140, 400, 1780, 400, rq - 0.3, 0.6, { w: 4, color: mu });
+const dotG = WB.group(); const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+Object.entries({ cx: 140, cy: 400, r: 18, fill: 'var(--accent)' }).forEach(([k, v]) => dot.setAttribute(k, v)); dotG.appendChild(dot);
+// how long each step took: a waterfall on one time line
+const BARS = [[140, 80], [220, 110], [330, 120], [450, 90], [540, 1140]];
+const rc = A('long');
+BARS.forEach(([x, w], k) => { const y = 450 + k * 78, t0 = rc - 0.2 + k * 0.3;
+  WB.rect(x, y, w, 56, t0, 0.35, { w: 5 });
+  WB.fill(x + 3, y + 3, w - 6, 50, t0 + 0.3, 0.3, 'var(--tint)', { opacity: 0.35 });
+  if (k < 4) WB.text(PARTS[k], x + w + 16, y + 4, t0 + 0.2, { size: 38, color: mu });
+  else WB.text('model', x + 30, y + 4, t0 + 0.3, { size: 40 }); });
+WB.arrow(140, 862, 1720, 862, rc + 1.4, 0.6, { w: 4, color: mu, head: 16 });
+WB.text('time', 1750, 832, rc + 1.8, { size: 38, color: mu });
+// where did the time go?
+const wh = A('where');
+DRAW.clock(1300, 630, 50, wh - 0.3, { w: 6 });
+WB.text('?', 1380, 560, wh + 0.2, { size: 110, dur: 0.2 });
+const MK = WB.group();
+MARK.hl(80, 50, 420, 140, A('are') - 0.1, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(1680, 40, 160, 200, A('doctor') + 0.3, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(80, 50, 420, 140, A('trace') - 0.1, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(130, 440, 600, 330, A('took.') + 0.1, { hold: 0.4, opacity: 0.25, parent: MK });
+MARK.hl(1220, 520, 280, 200, A('where') + 0.2, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(530, 756, 1170, 68, A('time', 25) - 0.1, { hold: 0.3, opacity: 0.45, parent: MK });
+MARK.hl(530, 756, 1170, 68, A('question?') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(130, 240, 1650, 110, A('touches,') - 0.2, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  const p = prog(t, rq, rqEnd - rq, 'inOutCubic'); dotG.setAttribute('transform', `translate(${p * 1620} 0)`);
+  dotG.style.opacity = (t > rq - 0.1 ? 1 : 0) * (1 - prog(t, rqEnd + 0.2, 0.5)); } });
+</script></body></html>

@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = S.mu, F = S.fader();
+// Scene s01: you ask the assistant how the pipeline can handle more traffic; it answers with a familiar list,
+// one technique written on each word.
+const B = S.askBoard(F, { you: 0.2, ask: A('how') - 0.4, bot: A('AI') - 0.5, list: A('get') - 0.3, pipe: A('knowledge') - 0.1, traffic: A('traffic,') - 0.1,
+  items: [A('load'), A('CDN'), A('Autoscale.'), A('microservices.') - 0.2, A('cache.')] });
+// "familiar": a déjà-vu tint over the list bubble as it opens
+const fm = A('familiar');
+WB.fill(764, 194, 672, 632, fm, 0.7, 'var(--tint)', { opacity: 0.1, parent: B.G.g });
+// the list keeps growing: each item gets a light mark as it is said
+MARK.T = T; const MK = WB.group();
+[A('load'), A('CDN'), A('Autoscale.'), A('microservices.') - 0.2, A('cache.')].forEach((t, k) => MARK.hl(800, S.LY(k) - 10, 600, 90, t + 0.1, { hold: 0.7, opacity: 0.25, parent: MK }));
+const ls = A('cache.') + 0.6;
+B.B.text('a familiar list', 1660, 700, ls, { align: 'center', size: 44, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+}});
+</script></body></html>

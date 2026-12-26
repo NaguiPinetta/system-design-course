@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('small', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('small').duration;
+// heading
+const H = WB.text('why now?', 960, 40, -1.6, { align: 'center', size: 96, cps: 14 });
+WB.circle(1040, 104, 124, A('now') - 0.2, 0.7, { ry: 66, w: 8, amp: 4 });
+// everything below the heading is cleared before the last sentence
+const ALL = WB.group(), fadeT = [];
+const LAP = WB.group(); ALL.appendChild(LAP); const lo = (o = {}) => ({ w: 7, parent: LAP, ...o });
+// a small system: one laptop
+const s0 = A('Because') + 0.1;
+WB.rect(640, 300, 520, 320, s0 - 0.2, 0.8, lo());
+WB.poly([[640, 620], [580, 680], [1220, 680], [1160, 620]], s0 + 0.5, 0.5, lo({ amp: 1 }));
+// small systems hide their design: a cover over the screen
+const NS = 'http://www.w3.org/2000/svg', cover = document.createElementNS(NS, 'rect');
+Object.entries({ x: 650, y: 310, width: 500, height: 300, rx: 4, fill: 'var(--muted)' }).forEach(([k, v]) => cover.setAttribute(k, v));
+LAP.appendChild(cover);
+// a spreadsheet on it
+const sp = A('spreadsheet');
+[0, 1, 2, 3].forEach((k) => WB.line(660, 370 + k * 60, 1140, 370 + k * 60, sp - 0.1 + k * 0.12, 0.3, lo({ w: 4, color: 'var(--muted)' })));
+[0, 1, 2, 3].forEach((k) => WB.line(760 + k * 110, 320, 760 + k * 110, 600, sp + 0.4 + k * 0.12, 0.3, lo({ w: 4, color: 'var(--muted)' })));
+WB.fill(652, 312, 496, 56, sp + 0.3, 0.5, 'var(--tint)', { opacity: 0.45, parent: LAP });
+// it has a design: a few parts and arrows, faint inside the cells
+const d0 = A('design', 6);
+[[780, 380], [900, 444], [1020, 380]].forEach(([x, y], i) => WB.rect(x, y, 104, 50, d0 - 0.4 + i * 0.2, 0.3, lo({ w: 6 })));
+[[780, 380], [900, 444], [1020, 380]].forEach(([x, y], i) => WB.fill(x + 3, y + 3, 98, 44, d0 - 0.1 + i * 0.2, 0.3, 'var(--tint)', { opacity: 0.6, parent: LAP }));
+WB.arrow(886, 410, 904, 446, d0 + 0.3, 0.2, lo({ w: 4, head: 12 })); WB.arrow(1006, 462, 1024, 432, d0 + 0.45, 0.2, lo({ w: 4, head: 12 }));
+// nobody notices
+const P = WB.group(); ALL.appendChild(P); const po = (o = {}) => ({ w: 7, parent: P, ...o });
+const person = (x, t0, g = P) => { const o = (e = {}) => ({ w: 7, parent: g, ...e });
+  WB.circle(x, 500, 26, t0, 0.3, o()); WB.line(x, 526, x, 610, t0 + 0.25, 0.25, o());
+  WB.poly([[x - 36, 570], [x, 548], [x + 36, 570]], t0 + 0.4, 0.2, o({ amp: 0.6 }));
+  WB.poly([[x - 32, 680], [x, 610], [x + 32, 680]], t0 + 0.5, 0.25, o({ amp: 0.6 })); };
+person(380, A('nobody') - 0.2);
+const zz = [WB.text('z', 424, 410, A('notices') - 0.1, { size: 64, dur: 0.15 }), WB.text('z', 462, 352, A('notices') + 0.25, { size: 80, dur: 0.15 }), WB.text('z', 506, 280, A('notices') + 0.6, { size: 96, dur: 0.15 })];
+// nothing is under pressure: a gauge, needle low
+const G = WB.group(); ALL.appendChild(G); const go = (o = {}) => ({ w: 7, parent: G, ...o });
+const GX = 1560, GY = 470;
+const arc = [...Array(19)].map((_, k) => [GX + 120 * Math.cos(Math.PI + k * Math.PI / 18), GY + 120 * Math.sin(Math.PI + k * Math.PI / 18)]);
+const gf = document.createElementNS(NS, 'path'); gf.setAttribute('d', 'M' + arc.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L') + ' Z'); gf.setAttribute('fill', 'var(--tint)'); G.appendChild(gf);
+WB.path(WB.roughD(arc, 1.2), A('nothing') - 0.2, 0.6, go({ w: 8 }));
+WB.line(GX - 130, GY, GX + 130, GY, A('nothing') + 0.3, 0.3, go({ w: 8 }));
+fadeT.push(WB.text('pressure', GX, GY + 20, A('pressure') - 0.2, { align: 'center', size: 44 }));
+const N = WB.group(); G.appendChild(N);
+WB.line(GX, GY, GX + 100, GY, A('under') - 0.1, 0.3, { w: 9, parent: N }); WB.circle(GX, GY, 10, A('under'), 0.2, { w: 6, parent: N });
+// a small system has slack: a loose rope
+const ROPE = WB.group(); ALL.appendChild(ROPE);
+[640, 1160].forEach((x, i) => WB.line(x, 700, x, 790, A('small system') - 0.5 + i * 0.1, 0.25, { w: 9, parent: ALL }));
+WB.path(WB.roughD([...Array(13)].map((_, k) => [640 + k * 520 / 12, 730 + 70 * Math.sin(Math.PI * k / 12)]), 1), A('small system') - 0.2, 0.8, { w: 8, parent: ROPE });
+const sag = document.createElementNS(NS, 'path'); sag.setAttribute('d', 'M640 730 ' + [...Array(13)].map((_, k) => `L${640 + k * 520 / 12} ${730 + 70 * Math.sin(Math.PI * k / 12)}`).join(' ') + ' Z');
+sag.setAttribute('fill', 'none'); ROPE.insertBefore(sag, ROPE.firstChild);
+fadeT.push(WB.text('slack', 900, 818, A('slack') + 0.1, { align: 'center', size: 44, color: 'var(--muted)' }));
+const taut = A('More data');
+WB.line(640, 730, 1160, 730, taut + 0.2, 0.4, { w: 7, parent: ALL });
+// the slack hides poor choices: crossed cells
+[[680, 540], [1060, 320]].forEach(([x, y], i) => { const t0 = (i ? A('choices') : A('poor')) - 0.1;
+  WB.line(x - 4, y + 4, x + 56, y + 50, t0, 0.2, lo({ w: 9 })); WB.line(x + 56, y + 4, x - 4, y + 50, t0 + 0.15, 0.2, lo({ w: 9 })); });
+// problems appear
+const pr = A('Problems');
+WB.poly([[1260, 290], [1330, 160], [1400, 290], [1260, 290]], pr - 0.6, 0.6, { w: 9, parent: ALL, amp: 1 });
+fadeT.push(WB.text('!', 1330, 196, pr - 0.1, { align: 'center', size: 76, dur: 0.15 }));
+// more data, more people, more parts, more ways to fail
+const m1 = A('More data'), m2 = A('More people'), m3 = A('More parts'), m4 = A('More ways');
+[0, 1, 2].forEach((k) => WB.rect(1250 + k * 26, 420 - k * 18, 100, 64, m1 + k * 0.18, 0.3, { w: 6, parent: ALL }));
+const P2 = WB.group(); ALL.appendChild(P2);
+person(200, m2 - 0.1, P2); person(290, m2 + 0.2, P2);
+const PT = [[1360, 720], [1600, 620]];
+PT.forEach(([x, y], i) => { WB.line(1280, 700, x, y + 40, m3 + i * 0.25, 0.3, { w: 5, color: 'var(--muted)', parent: ALL });
+  WB.rect(x, y, 170, 80, m3 + 0.2 + i * 0.25, 0.4, { w: 7, parent: ALL }); });
+WB.poly([[700, 300], [780, 420], [730, 470], [860, 610]], m4, 0.4, { w: 10, color: 'var(--accent)', amp: 1.5, parent: LAP });
+WB.poly([[1620, 622], [1660, 658], [1646, 698]], m4 + 0.3, 0.25, { w: 6, parent: ALL, amp: 0.8 });
+// the craft: keeping a system working as it grows
+WB.text('system design is the craft of', 960, 300, A('system design') - 0.1, { align: 'center', size: 56, color: 'var(--muted)', cps: 28 });
+WB.text('keeping a system working', 960, 390, A('keeping') - 0.2, { align: 'center', size: 84, cps: 22 });
+WB.text('as it grows', 960, 500, A('as it grows') - 0.1, { align: 'center', size: 84, cps: 16 });
+WB.line(770, 610, 1150, 604, A('as it grows') + 0.9, 0.6, { w: 9, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  cover.style.opacity = 0.22 * prog(t, A('hide') - 0.1, 0.5, 'inOutCubic') * (1 - prog(t, sp - 0.4, 0.5, 'inOutCubic'));
+  const pop = Math.sin(Math.PI * prog(t, A('laptop') - 0.1, 0.5, 'linear')) * 0.05;
+  const g = 1 + pop + 0.08 * prog(t, A('when') - 0.1, 0.9, 'inOutCubic');
+  H.style.marginTop = (-Math.sin(Math.PI * prog(t, A('now') + 0.1, 0.45, 'linear')) * 36).toFixed(1) + 'px';
+  gf.style.opacity = 0.5 * prog(t, A('pressure') - 0.2, 0.5);
+  LAP.setAttribute('transform', `translate(900 480) scale(${g.toFixed(4)}) translate(-900 -480)`);
+  const ang = keys(t, [[0, -170], [m1, -170], [m1 + 0.4, -140], [m2, -140], [m2 + 0.4, -105], [m3, -105], [m3 + 0.4, -70], [m4, -70], [m4 + 0.5, -25]]);
+  N.setAttribute('transform', `rotate(${ang} ${GX} ${GY})`);
+  ROPE.style.opacity = 1 - prog(t, taut - 0.1, 0.4);
+  sag.style.opacity = 0.45 * prog(t, A('slack') - 0.2, 0.5);
+  const wig = Math.sin((t - A('the slack')) * 14) * 22 * (prog(t, A('the slack'), 0.2) - prog(t, A('choices') + 0.5, 0.3));
+  ROPE.setAttribute('transform', `translate(0 ${wig.toFixed(1)})`);
+  const zo = 1 - prog(t, A('Problems') - 0.5, 0.5);
+  zz.forEach((z, i) => { z.style.opacity = zo; z.style.marginTop = (-70 * prog(t, A('notices') + 0.3 * i, 2.2, 'inOutSine')).toFixed(1) + 'px'; });
+  const clear = 1 - prog(t, A('system design') - 0.6, 0.6, 'inOutCubic');
+  ALL.style.opacity = clear; fadeT.forEach((el) => (el.style.opacity = clear));
+  // a slow pull back while the scene fills in around the laptop
+  const k = 1.08 - 0.08 * prog(t, A('has') - 0.2, 4.2, 'inOutCubic');
+  ALL.setAttribute('transform', `translate(960 540) scale(${k.toFixed(4)}) translate(-960 -540)`);
+  [...fadeT, ...zz].forEach((el) => { el.style.translate = `${((parseFloat(el.style.left) - 960) * (k - 1)).toFixed(1)}px ${((parseFloat(el.style.top) - 540) * (k - 1)).toFixed(1)}px`; });
+}});
+</script></body></html>

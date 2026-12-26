@@ -1,0 +1,133 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('coffee', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('coffee').duration, W = NARR.words('coffee').words;
+const from = (sec) => W.findIndex((w) => w.start >= sec);
+const idx = (p) => { const n = (s) => s.toLowerCase().replace(/[^a-z']/g, ''), ps = p.split(/\s+/); return W.findIndex((w, i) => ps.every((x, j) => W[i + j] && n(W[i + j].w) === n(x))); };   // word index of a phrase (TASK-15: no fixed seconds)
+const mu = 'var(--muted)';
+const phases = [];
+function phase(tOut) { const g = WB.group(), els = []; const P = { g, els, tOut, o: (o = {}) => ({ w: 6, parent: g, ...o }), k: (el) => (els.push(el), el) }; phases.push(P); return P; }
+const N = { g: null, o: (o = {}) => ({ w: 6, ...o }), k: (el) => el };   // no fade
+function person(P, x, top, s, t0, o = {}) {
+  const r = 22 * s, c = { ...P.o({ amp: 0.6 }), ...o };
+  WB.circle(x, top + r, r, t0, 0.25, c); WB.poly([[x, top + 2 * r], [x, top + 2 * r + 60 * s]], t0 + 0.15, 0.15, c);
+  WB.poly([[x - 30 * s, top + 2 * r + 24 * s], [x + 30 * s, top + 2 * r + 24 * s]], t0 + 0.25, 0.12, c);
+  WB.poly([[x - 24 * s, top + 2 * r + 104 * s], [x, top + 2 * r + 60 * s], [x + 24 * s, top + 2 * r + 104 * s]], t0 + 0.3, 0.15, c);
+}
+const tick = (P, x, y, t0) => WB.poly([[x, y + 22], [x + 16, y + 40], [x + 44, y]], t0, 0.3, P.o({ w: 8, amp: 0.5 }));
+// ---- phase A: the exercise
+const PA = phase(A('Take') - 0.35);
+PA.k(WB.text('a short exercise', 960, 66, A('exercise') - 0.3, { align: 'center', size: 64 }));
+WB.line(720, 152, 1200, 152, A('exercise') + 0.2, 0.6, PA.o({ w: 8, color: mu }));
+WB.fill(700, 60, 520, 96, A('concrete') - 0.2, 0.8, 'var(--tint)', { opacity: 0.25, parent: PA.g });
+// A1: pick a system that isn't software (examples)
+const PA1 = phase(A('Write') - 0.5);
+PA1.k(WB.text('pick a system you use every day', 820, 180, A('Pick') - 0.1, { align: 'center', size: 56, cps: 22 }));
+const lp = A('that'), sw = A('software');
+WB.rect(1440, 180, 220, 130, lp, 0.5, PA1.o()); WB.poly([[1400, 330], [1700, 330]], lp + 0.4, 0.2, PA1.o());
+PA1.k(WB.text('software', 1550, 342, lp + 0.5, { align: 'center', size: 40, color: mu }));
+WB.line(1410, 170, 1690, 340, sw - 0.1, 0.25, PA1.o({ w: 9 })); WB.line(1690, 170, 1410, 340, sw + 0.1, 0.25, PA1.o({ w: 9 }));
+const cs = A('coffee');
+WB.poly([[310, 450], [330, 600], [430, 600], [450, 450]], cs - 0.1, 0.5, PA1.o({ closed: true })); WB.circle(468, 515, 30, cs + 0.3, 0.3, PA1.o({ turns: 0.7 }));
+[340, 380, 420].forEach((x, k) => WB.poly([[x, 430], [x - 10, 410], [x + 4, 390]], cs + 0.5 + k * 0.08, 0.15, PA1.o({ w: 5 })));
+PA1.k(WB.text('coffee shop', 380, 622, cs + 0.3, { align: 'center', size: 46 }));
+const po = A('post');
+WB.rect(860, 460, 220, 140, po - 0.1, 0.5, PA1.o()); WB.poly([[860, 460], [970, 540], [1080, 460]], po + 0.3, 0.3, PA1.o());
+PA1.k(WB.text('post office', 970, 622, po + 0.3, { align: 'center', size: 46 }));
+const ho = A('hospital');
+WB.rect(1470, 450, 160, 150, ho - 0.1, 0.5, PA1.o()); WB.fill(1474, 454, 152, 142, A('reception'), 0.6, 'var(--tint)', { opacity: 0.3, parent: PA1.g }); WB.line(1550, 480, 1550, 570, ho + 0.3, 0.2, PA1.o({ w: 12 })); WB.line(1505, 525, 1595, 525, ho + 0.45, 0.2, PA1.o({ w: 12 }));
+PA1.k(WB.text('hospital reception', 1520, 622, ho + 0.3, { align: 'center', size: 46 }));
+// clock: ten minutes (stays for the checklist)
+const tm = A('ten');
+WB.circle(1780, 720, 72, A('Give') - 0.2, 0.6, PA.o({ w: 8 })); WB.line(1780, 720, 1780, 670, tm + 0.3, 0.2, PA.o({ w: 7 })); WB.line(1780, 720, 1822, 720, tm + 0.45, 0.2, PA.o({ w: 7 }));
+PA.k(WB.text('10 min', 1780, 805, tm + 0.4, { align: 'center', size: 56 }));
+// A2: the checklist
+const Y = [300, 430, 560, 690], X = 210;
+const items = [['its job, in one sentence', A('Write'), A('sentence') + 0.2], ['five to eight parts', A('List'), A('does') + 0.1],
+  ['one busy moment', A('Think'), A('then') + 0.1], ['one trade-off', A('find'), A('made') + 0.1]];
+items.forEach(([str, t0, tk], i) => { WB.rect(X - 90, Y[i] + 10, 52, 52, t0 - 0.3, 0.4, PA.o({ w: 6 }));
+  PA.k(WB.text(str, X, Y[i], t0, { size: 56, cps: 22 })); tick(PA, X - 86, Y[i] + 12, tk); });
+WB.line(210, 378, 900, 378, A('sentence') - 0.3, 0.6, PA.o({ w: 6, color: mu }));
+WB.fill(950, 404, 470, 180, A('each one does') - 0.1, 0.7, 'var(--tint)', { opacity: 0.2, parent: PA.g });
+// parts: people, places, things
+const pp = A('people'), pl = A('places'), th = A('things');
+WB.fill(950, 404, 130, 120, pp - 0.2, 0.5, 'var(--tint)', { opacity: 0.3, parent: PA.g });
+person(PA, 1015, 398, 0.85, pp - 0.1, { w: 7 }); PA.k(WB.text('people', 1015, 530, pp + 0.1, { align: 'center', size: 40 }));
+WB.fill(1110, 404, 140, 120, pl - 0.2, 0.5, 'var(--tint)', { opacity: 0.3, parent: PA.g });
+WB.poly([[1125, 520], [1125, 466], [1180, 420], [1235, 466], [1235, 520]], pl - 0.1, 0.5, PA.o({ closed: true, w: 7 })); WB.rect(1165, 480, 30, 40, pl + 0.3, 0.2, PA.o({ w: 5 }));
+PA.k(WB.text('places', 1180, 530, pl + 0.1, { align: 'center', size: 40 }));
+WB.fill(1280, 404, 130, 120, th - 0.2, 0.5, 'var(--tint)', { opacity: 0.3, parent: PA.g });
+WB.rect(1295, 440, 100, 80, th - 0.1, 0.4, PA.o({ w: 7 })); WB.line(1295, 470, 1395, 470, th + 0.2, 0.15, PA.o({ w: 5 }));
+PA.k(WB.text('things', 1345, 530, th + 0.1, { align: 'center', size: 40 }));
+// busy: a little queue
+const bz = A('busy');
+[0, 1, 2, 3, 4, 5].forEach((k) => person(PA, 700 + k * 50, 582, 0.55, bz - 0.3 + k * 0.12));
+WB.fill(660, 574, 370, 110, A('happens') - 0.1, 0.6, 'var(--tint)', { opacity: 0.25, parent: PA.g });
+PA.k(WB.text('!', 1000, 580, A('happens'), { size: 120 }));
+// trade-off: a small balance
+const tr = A('tradeoff');
+WB.poly([[660, 770], [690, 726], [720, 770]], tr - 0.1, 0.3, PA.o()); WB.line(570, 716, 810, 736, tr + 0.2, 0.3, PA.o({ w: 7 }));
+// ---- phase B: the coffee shop (sketch group dims before the closing labels)
+const hb = A('Take');
+WB.text('the coffee shop', 960, 66, hb, { align: 'center', size: 64 });
+WB.line(740, 152, 1180, 152, hb + 0.6, 0.5, { w: 8, color: mu });
+const sk = WB.group(), skEls = [], K = { o: (o = {}) => ({ w: 7, parent: sk, ...o }), k: (el) => (skEls.push(el), el) };
+const tf = (x, y, w, h, t0, op = 0.22) => WB.fill(x, y, w, h, t0, 0.6, 'var(--tint)', { opacity: op, parent: sk });
+const QX = [880, 760, 640, 520, 400], to = A('takes orders');
+QX.forEach((x, k) => person(K, x, 470, 1.2, to + k * 0.22));
+const ct = A('counter');
+WB.rect(1000, 560, 700, 90, ct - 0.2, 0.6, K.o()); tf(1004, 564, 692, 82, ct + 0.3, 0.3);
+K.k(WB.text('counter', 1350, 664, ct + 0.2, { align: 'center', size: 44, color: mu }));
+const ca = A('calls');
+WB.circle(1350, 412, 28, ca - 0.1, 0.3, K.o()); WB.line(1350, 440, 1350, 556, ca + 0.1, 0.2, K.o({ amp: 0.6 }));
+WB.poly([[1300, 520], [1350, 470], [1400, 500], [1430, 450]], ca + 0.25, 0.25, K.o({ amp: 0.6 }));
+const nm = A('names');
+WB.rect(1450, 250, 280, 110, nm - 0.2, 0.45, K.o()); WB.poly([[1480, 360], [1440, 400], [1520, 360]], nm + 0.2, 0.2, K.o({ amp: 0.5 }));
+K.k(WB.text('Sam!', 1590, 266, nm + 0.1, { align: 'center', size: 68 }));
+const ns = A('noisy');
+[[1760, 260], [1780, 305], [1760, 350]].forEach(([x, y], k) => WB.line(x, y, x + 60, y + (k - 1) * 20, ns - 0.2 + k * 0.1, 0.15, K.o({ w: 8 })));
+tf(1454, 254, 272, 102, ns, 0.4);
+const cf = A('confusing');
+tf(330, 455, 620, 210, cf - 0.4, 0.14);
+[640, 760, 400].forEach((x, k) => K.k(WB.text('?', x - 22, 340, cf - 0.3 + k * 0.15, { size: 110 })));
+const fs = A('fast');
+[490, 515, 540, 565].forEach((y, k) => WB.line(1020, y, 1195 - k * 25, y, fs - 0.3 + k * 0.08, 0.2, K.o({ w: 9 })));
+WB.poly([[1215, 490], [1222, 556], [1268, 556], [1275, 490]], fs, 0.35, K.o({ closed: true })); tf(1219, 494, 52, 60, fs + 0.3, 0.5);
+// calm for speed: a seesaw that tips towards speed
+const sg = WB.group(); sk.appendChild(sg); const so = (o = {}) => ({ w: 9, parent: sg, ...o }), cl = A('calm'), sp = A('speed');
+WB.line(1130, 803, 1670, 803, cl - 0.3, 0.5, so({ color: 'var(--accent)' }));
+WB.poly([[1360, 870], [1400, 808], [1440, 870]], cl - 0.4, 0.3, K.o({ closed: true }));
+K.k(WB.text('calm', 1150, 690, cl, { align: 'center', size: 60, color: mu }));
+K.k(WB.text('speed', 1640, 690, sp, { align: 'center', size: 64, cls: 'accent' }));
+// what you should notice: queues, roles, a rush, choices
+const nt = A('notice');
+WB.circle(960, 104, 300, nt - 0.2, 0.8, { ry: 64, w: 8, amp: 4 });
+WB.fill(745, 62, 430, 92, A('coffee shop', idx('even a coffee')) - 0.1, 0.6, 'var(--tint)', { opacity: 0.3 });
+tf(330, 455, 620, 210, A('queues') - 0.2, 0.18);
+tf(1250, 370, 200, 190, A('roles') - 0.2, 0.35);
+const ru = A('rush');
+[230, 110].forEach((x, k) => { person(K, x, 470, 1.2, ru - 0.4 + k * 0.2); [500, 540, 580].forEach((y) => WB.line(x - 90, y, x - 50, y, ru - 0.2 + k * 0.2, 0.12, K.o({ w: 7 }))); });
+tf(1120, 680, 600, 190, A('choices') - 0.2, 0.2);
+const ov = A('over');
+WB.fill(1520, 686, 240, 84, ov - 0.4, 0.5, 'var(--tint)', { opacity: 0.4, parent: sk });
+WB.circle(1640, 726, 150, ov - 0.2, 0.6, { ry: 62, w: 8, amp: 4, parent: sk });
+// the ideas this course names: sketch dims, rings and labels stand out
+const dimAt = A('Those') - 0.2, id = A('ideas');
+WB.text('the ideas this course names', 960, 176, id - 0.1, { align: 'center', size: 50 });
+WB.line(700, 242, 1220, 242, A('software', idx('names for software')) - 0.1, 0.5, { w: 8, color: mu });
+const L = [['queues', 640, 704, A('queues', idx('software: queues')), [640, 560, 330, 125]], ['components', 1460, 180, A('components'), [1350, 500, 390, 175]],
+  ['load', 170, 340, A('load'), [170, 560, 140, 125]], ['trade-offs', 900, 788, A('tradeoffs', idx('load and')), [1400, 805, 300, 72]]];
+L.forEach(([str, x, y, t0, [cx, cy, rx, ry]]) => { WB.circle(cx, cy, rx, t0 - 0.35, 0.6, { ry, w: 8, amp: 5 }); WB.text(str, x, y, t0 - 0.1, { align: 'center', size: 60 }); });
+const tip1 = sp - 0.1, tip2 = A('favour');
+// "And find one trade-off it has made": tint the checklist row, then the balance
+MARK.T = T; const MK = WB.group();
+MARK.hl(X - 100, Y[3], 520, 80, A('find') - 0.05, { hold: 0.4, opacity: 0.3, parent: MK });
+MARK.hl(560, 700, 270, 84, A('tradeoff') + 0.3, { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  for (const P of phases) { const f = 1 - prog(t, P.tOut, 0.6, 'inOutCubic'); P.g.style.opacity = f; P.els.forEach((el) => (el.style.opacity = f)); }
+  const a = 7 * prog(t, tip1, 0.7, 'outBack') + 7 * prog(t, tip2, 0.8, 'inOutCubic');
+  sg.setAttribute('transform', `rotate(${a} 1400 803)`);
+  const d = 1 - 0.6 * prog(t, dimAt, 0.8, 'inOutCubic'); sk.style.opacity = d; skEls.forEach((el) => (el.style.opacity = d));
+}});
+</script></body></html>

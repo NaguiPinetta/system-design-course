@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s14. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, life, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = 'var(--muted)', F = SC.fader();
+WB.seed(1400);
+// When a partition happens, the system must choose between C and A: a seesaw.
+const G = F.group();
+DRAW.server(700, 150, 140, 80, A('When') - 0.1, G.o()); DRAW.server(1080, 150, 140, 80, A('When') + 0.2, G.o());
+WB.line(840, 190, 1080, 190, A('network') - 0.1, 0.4, G.o({ w: 5 }));
+const J = F.group();
+const gp = SC.gapMark(935, 985, 190, A('partition') - 0.1, J.o());
+const B = F.group();
+SC.bolt(960, 190, 0.7, A('partition'), B.o({ color: 'var(--accent)' }));
+G.k(WB.text('network partition', 960, 256, A('happens,') - 0.2, { align: 'center', size: 42 }));
+const SS = F.group();
+const ss = SC.seesaw({ pivot: A('system') - 0.2, beam: A('system'), C: A('consistency') - 0.4, A: A('availability.') - 0.4, wc: A('consistency') - 0.1, wa: A('availability.') - 0.1 }, SS);
+const CH = F.group();
+CH.k(WB.text('choose', 960, 400, A('choose') - 0.1, { align: 'center', size: 64 }));
+const r0 = A('must');
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  gp.style.opacity = t >= A('partition') - 0.1 ? 1 : 0;
+  ss.set(keys(t, [[r0, 0], [A('consistency'), -10], [A('availability.'), 10], [A('availability.') + 0.9, -6], [T - 0.6, 0]]));
+}});
+</script></body></html>

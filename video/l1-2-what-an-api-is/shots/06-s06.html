@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s06: the errors are the forgotten part. A clear failure tells the caller what to do next; deciding that is design work.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(606);
+const T = NARR.words('s06').duration, mu = 'var(--muted)', NS = 'http://www.w3.org/2000/svg', F = S.fader();
+// the card, small, on the left; its errors row is the focus
+const X = 80, W = 640, RH = 120, Y0 = 110;
+const C = S.card(X, Y0, W, RH, -1.2, { title: 'search API', titleSize: 48, d: 0.5, errColor: 'var(--accent)' });
+const r = C.rows, er = r[3];
+const dimTop = WB.group();   // a veil over the first three rows, so the errors row stands out
+const veil = document.createElementNS(NS, 'rect');
+Object.entries({ x: X + 8, y: r[0].y + 4, width: W - 16, height: RH * 3 - 8, fill: 'var(--ground)' }).forEach(([k, v]) => veil.setAttribute(k, v));
+dimTop.appendChild(veil);
+WB.circle(X + 230, er.cy, 200, A('errors,') - 0.2, 0.6, { ry: 56, w: 5, amp: 3, color: mu });
+// "the one people forget": the errors row fades almost away, then comes back
+const hide = document.createElementNS(NS, 'rect');
+Object.entries({ x: X + 8, y: er.y + 4, width: W - 16, height: RH - 8, fill: 'var(--ground)' }).forEach(([k, v]) => hide.setAttribute(k, v));
+WB.group().appendChild(hide);
+WB.text('?', X + W + 40, er.cy - 60, A('forget.') - 0.1, { size: 80, dur: 0.15 }).dataset.k = 'q';
+const qEl = document.querySelector('[data-k="q"]');
+// caller gets a clear failure, then three ways on
+const CL = F.group(A('decision') - 0.6);
+const ga = A('good');
+CL.k(S.program(900, 470, 320, 220, 'caller', A('caller') - 0.2, CL.o()));
+S.dashArrow(X + W + 10, er.cy, 890, er.cy, A('says') - 0.1, 0.5, CL.o({ w: 5, head: 18, dash: 14, gap: 10 }));
+CL.k(S.chip(780, 400, '“index down”', A('clearly') - 0.1, CL.o({ size: 38 })).el);
+const nx = A('next.');
+const B = [[A('Retry') - 0.2, 230, 'retry later'], [A('Show') - 0.2, 470, 'show a message'], [A('give') - 0.3, 710, 'give up']];
+B.forEach(([t0, y]) => WB.arrow(1225, 580, 1370, y, nx - 0.3 + (y - 230) / 1600, 0.35, CL.o({ w: 5, head: 18 })));
+S.refresh(1430, 230, 36, B[0][0], CL.o({ w: 6 }));
+CL.k(WB.text('retry later', 1500, 200, B[0][0] + 0.2, { size: 44 }));
+WB.rect(1392, 432, 86, 66, B[1][0], 0.35, CL.o({ w: 5 })); WB.line(1408, 456, 1460, 456, B[1][0] + 0.3, 0.15, CL.o({ w: 4 })); WB.line(1408, 476, 1446, 476, B[1][0] + 0.4, 0.15, CL.o({ w: 4 }));
+WB.poly([[1410, 498], [1404, 520], [1430, 498]], B[1][0] + 0.3, 0.12, CL.o({ w: 4, amp: 0.3 }));
+CL.k(WB.text('show a message', 1500, 440, B[1][0] + 0.2, { size: 44 }));
+WB.line(1400, 760, 1400, 650, B[2][0], 0.25, CL.o({ w: 6 })); WB.poly([[1400, 652], [1470, 666], [1440, 684], [1470, 702], [1400, 704]], B[2][0] + 0.2, 0.3, CL.o({ w: 5, amp: 0.8 }));
+CL.k(WB.text('give up', 1500, 680, B[2][0] + 0.2, { size: 44 }));
+// design timeline: the decision is not bolted on at the end, it starts with the error list
+const dc = A('decision'), TY = 560;
+WB.arrow(860, TY, 1820, TY, dc - 0.2, 0.8, { w: 6, head: 22 });
+const steps = [['design', 1000], ['build', 1340], ['ship', 1660]];
+steps.forEach(([s, x], k) => { WB.line(x, TY - 18, x, TY + 18, dc + 0.3 + k * 0.2, 0.15, { w: 6 }); WB.text(s, x, TY + 34, dc + 0.4 + k * 0.2, { align: 'center', size: 44 }); });
+const bo = A('bolt');   // a nut and bolt, stuck on after shipping
+WB.poly([[1700, 380], [1730, 362], [1760, 380], [1760, 414], [1730, 432], [1700, 414]], bo - 0.2, 0.4, { w: 5, closed: true, amp: 0.6 });
+WB.circle(1730, 397, 12, bo + 0.1, 0.2, { w: 4 });
+WB.arrow(1730, 446, 1680, TY - 30, bo + 0.3, 0.3, { w: 5, head: 16, color: mu });
+const en = A('end.');
+WB.line(1660, 340, 1800, 480, en - 0.1, 0.25, { w: 9, color: 'var(--accent)' }); WB.line(1800, 340, 1660, 480, en + 0.1, 0.25, { w: 9, color: 'var(--accent)' });
+const de = A('design,');
+WB.fill(900, TY - 40, 200, 160, de - 0.3, 0.6, 'var(--tint)', { opacity: 0.3 });
+// the caller's choice, drawn as a fork above "design"
+const dd = A('Deciding');
+WB.poly([[1000, 300], [1060, 360], [1000, 420], [940, 360]], dd - 0.1, 0.5, { w: 5, closed: true, amp: 0.6 });
+S.program(1110, 380, 150, 110, '', A('caller', 40) - 0.2, { w: 4 });
+WB.line(1070, 400, 1105, 420, A('caller', 40), 0.2, { w: 4, color: mu });
+WB.text('?', 1000, 322, dd + 0.4, { align: 'center', size: 44, dur: 0.15 });
+WB.text('index down', 1090, 334, A('index') - 0.1, { size: 40, color: mu });
+WB.arrow(1000, 430, 1000, TY - 30, A('down') - 0.1, 0.3, { w: 5, head: 16 });
+// the error list is where it starts
+const st = A('error', 60);
+WB.arrow(X + W + 10, er.cy + 30, 930, TY + 120, st - 0.1, 0.5, { w: 6, head: 20, color: mu });
+DRAW.doc(880, 680, 90, 110, st + 0.4, { w: 5, lines: 2 });
+WB.text('error list', 1000, 712, A('list', 60), { size: 44 });
+// pointer tints on the things the voice names (keep the picture moving)
+MARK.T = T;
+MARK.hl(730, er.y - 120, 330, 340, A('forget.') + 0.3);        // the "?": the part people forget
+MARK.hl(730, 320, 560, 200, A('fails,'));                       // "index down": a clear failure
+MARK.hl(1380, 180, 420, 100, A('later.'));                     // retry later
+MARK.hl(1380, 420, 470, 100, A('message.'));                   // show a message
+MARK.hl(1380, 640, 330, 130, A('up.') + 0.1);                  // give up
+MARK.hl(930, 290, 140, 140, A('Deciding') + 0.3);              // the caller's decision
+MARK.hl(880, TY - 50, 260, 200, A('part', 50));                    // part of the design
+MARK.hl(870, 670, 340, 130, A('list', 60) + 0.2);                // the error list
+MARK.hl(1650, 330, 170, 170, A('end.') + 0.3);                 // bolted on at the end
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  veil.style.opacity = 0.6 * prog(t, A('last') - 0.1, 0.6, 'inOutCubic');
+  const h = prog(t, A('forget.') - 0.3, 0.6, 'inOutCubic') * (1 - prog(t, A('good') - 0.2, 0.5, 'inOutCubic'));
+  const v = veil.style.opacity; C.els.slice(1, 5).forEach((el) => (el.style.opacity = 1 - v));
+  hide.style.opacity = 0.85 * h; C.els.slice(-2).forEach((el) => (el.style.opacity = 1 - 0.85 * h));
+  qEl.style.opacity = 1 - prog(t, A('good') - 0.2, 0.5);
+} });
+</script></body></html>

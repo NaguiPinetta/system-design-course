@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: three common ways to use the shard key: range, hash, directory (each named in the next scenes).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu;
+// the shard key
+SC.key(220, 460, 1.8, 0.1, { w: 8 });
+WB.text('shard key', 310, 566, 0.5, { align: 'center', size: 48 });
+const th = A('three');
+const RY = [210, 460, 710];
+RY.forEach((y, k) => WB.arrow(460, 460, 860, y, th - 0.3 + k * 0.25, 0.35, { w: 6, head: 22 }));
+// range: a bar cut into stretches
+const r0 = A('common') - 0.2;
+WB.rect(920, 170, 380, 80, r0, 0.4, { w: 6 });
+[1015, 1110, 1205].forEach((x, k) => WB.line(x, 170, x, 250, r0 + 0.3 + k * 0.08, 0.12, { w: 5 }));
+WB.text('range', 1360, 180, r0 + 0.3, { size: 52 });
+// hash: a gear
+const h0 = A('ways') - 0.2;
+SC.gear(1010, 460, 52, h0, { w: 6 });
+WB.text('hash', 1360, 430, h0 + 0.3, { size: 52 });
+// directory: a small lookup table
+const d0 = A('use') - 0.3;
+SC.table(920, 650, 220, 2, d0, { rh: 40, cols: 0.5, step: 0.08 });
+WB.text('directory', 1360, 680, d0 + 0.3, { size: 52 });
+// that key: an accent ring around it, then each way in turn
+WB.circle(305, 466, 150, A('key.') - 0.1, 0.6, { ry: 76, w: 6, amp: 4, color: 'var(--accent)' });
+const gl = RY.map((y) => SC.glow(900, y - 70, 760, 140, WB.group(), 10));
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  gl.forEach((g, k) => { const t0 = A('key.') + 0.4 + k * 0.45; g.style.opacity = 0.3 * prog(t, t0, 0.3) * (1 - prog(t, t0 + 0.6, 0.3)); });
+}});
+</script></body></html>

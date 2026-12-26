@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s02 (cut from s01): each reader asks something different; nobody redraws; they ask, they mark; the architect revises.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(102);
+const T = NARR.words('s02').duration, mu = SC.mu, ac = SC.ac, F = SC.fader();
+// the board from s01, redrawn fast
+const OLD = F.group(A('revises.') - 0.4, 0, 0.6);   // the old inner walls
+const pl = SC.plan(110, 190, 520, 560, -3, { w: 6, d: 0.25, inner: OLD.g });
+WB.text('the drawings', 370, 770, -1, { align: 'center', size: 46, dur: 0.2 });
+SC.pencil(560, 640, 0.9, -1, { w: 5 });
+const PPL = F.group(A('architect') - 0.4, 0.22, 0.6);
+SC.arc(660, 470, 880, 470, -40, -1, 0.25, PPL.o({ w: 6 }));
+const PX = [1060, 1390, 1720], FY = 720, s = 1.5, HY = SC.headY(FY, s);
+PX.forEach((x, i) => SC.person(x, FY, -2, { s, parent: PPL.g }));
+SC.hardhat(PX[0], HY, 39, -1, PPL.o()); SC.cap(PX[1], HY, 39, -1, PPL.o()); SC.flame(PX[1] + 120, HY - 40, 0.9, -1, PPL.o({ w: 5 }));
+SC.key(PX[2] + 80, FY - 160, 0.8, -1, PPL.o({ w: 5 }));
+['engineer', 'fire inspector', 'owner'].forEach((l, i) => PPL.text(l, PX[i], FY + 20, -1, { align: 'center', size: 46, dur: 0.25 }));
+// each one looks for something different: a bubble over each head
+const BW = 270, BY = 170, BH = 160;
+PX.forEach((x, i) => SC.bubble(x - 110, BY, BW, BH, A('looks') + i * 0.3, PPL.o({ w: 5 })));
+// engineer: where the weight goes (arrows down, in the bubble and on the walls)
+const tw = A('weight');
+[-50, 0, 50].forEach((dx, k) => WB.arrow(PX[0] - 20 + dx, BY + 30, PX[0] - 20 + dx, BY + 120, tw - 0.3 + k * 0.12, 0.3, PPL.o({ w: 6, head: 16 })));
+[pl.ix + 40, pl.ix + pl.iw * 0.55, pl.ix + pl.iw - 40].forEach((x, k) => WB.arrow(x, pl.iy - 60, x, pl.iy - 8, tw + 0.2 + k * 0.12, 0.25, { w: 5, head: 14, color: mu }));
+// inspector: how people get out (a path to the door)
+const to = A('out.');
+WB.arrow(PX[1] - 90, BY + 110, PX[1] - 10, BY + 110, A('how') - 0.1, 0.35, PPL.o({ w: 6, head: 18 }));
+WB.rect(PX[1] - 2, BY + 40, 40, 90, A('how') + 0.2, 0.3, PPL.o({ w: 5 }));
+SC.dashLine(pl.ix + 90, pl.iy + 100, pl.ix + 300, pl.iy + 260, to - 0.6, 0.5, { w: 5, color: mu });
+WB.arrow(pl.ix + 300, pl.iy + 260, pl.door[0], pl.door[1] + 40, to - 0.1, 0.3, { w: 5, head: 16, color: mu });
+// owner: where the morning sun falls (a sun in the bubble and outside the window)
+const ts = A('sun');
+SC.sun(PX[2] - 30, BY + 78, 26, A('morning') - 0.1, PPL.o({ w: 5 }));
+SC.sun(pl.win[0] - 140, 120, 22, ts - 0.1, { w: 5, color: mu });
+SC.dashLine(pl.win[0] - 100, 140, pl.win[0], pl.iy + 30, ts + 0.3, 0.5, { w: 4, color: mu });
+// nobody redraws the house in that meeting
+const tn = A('redraws'), PEN = F.group(A('architect') - 0.6, 0, 0.5);
+SC.pencil(780, 780, 1, tn - 0.3, PEN.o({ w: 6 }));
+SC.cross(836, 724, 54, A('house', 30) - 0.1, PEN.o({ w: 8, color: ac }));
+// they ask questions
+const tq = A('questions.');
+PX.forEach((x, i) => PPL.text('?', x + 110, BY + 22, tq - 0.2 + i * 0.25, { align: 'center', size: 100 }));
+// they mark what has to change
+const tm = A('mark');
+const RINGS = F.group(A('revises.') - 0.4, 0, 0.6);
+WB.circle(pl.ix + pl.iw * 0.55, pl.iy + pl.ih * 0.3, 46, tm - 0.1, 0.5, RINGS.o({ ry: 130, w: 7, color: ac, amp: 4 }));
+WB.circle(pl.door[0], pl.door[1] - 20, 70, A('change') - 0.1, 0.5, RINGS.o({ ry: 46, w: 7, color: ac, amp: 4 }));
+// the architect goes away and revises: the inner walls move
+const ta = A('architect'), tr = A('revises.');
+SC.person(820, 720, ta - 0.2, { s: 1.3 });
+WB.text('architect', 820, 740, ta + 0.2, { align: 'center', size: 46 });
+SC.eraser(840, 330, 0.8, A('away') - 0.1, { w: 5 });
+const nx = pl.ix + pl.iw * 0.38;
+WB.line(nx, pl.iy, nx, pl.iy + pl.ih * 0.62, tr - 0.1, 0.35, { w: 6 });
+WB.line(pl.ix, pl.iy + pl.ih * 0.55, nx, pl.iy + pl.ih * 0.55, tr + 0.2, 0.3, { w: 6 });
+MARK.T = T; const MK = WB.group();
+SC.tint(930, 160, 960, 190, A('different.') + 0.3, MK);
+SC.tint(PX[0] - 150, 160, 300, 640, A('weight') + 0.2, MK);
+SC.tint(PX[1] - 150, 160, 300, 640, A('out.') + 0.1, MK);
+SC.tint(PX[2] - 150, 160, 300, 640, A('sun') + 0.4, MK);
+SC.tint(110, 190, 520, 560, A('meeting.') + 0.1, MK);
+SC.tint(930, 160, 960, 190, A('questions.') + 0.5, MK);
+SC.tint(pl.ix, pl.iy, pl.iw, pl.ih, A('starts.') - 0.1, MK);
+MARK.hl(pl.ix + 6, pl.iy + 6, pl.iw - 12, pl.ih - 12, tr + 0.9, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

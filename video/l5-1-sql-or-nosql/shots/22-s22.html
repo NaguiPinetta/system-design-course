@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(221);
+const T = NARR.words('s22').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s22: the design note: list each kind of data the pipeline keeps, the store you'd choose, one reason; and
+// mark the changes that must happen together.
+DRAW.doc(300, 90, 1240, 760, 0.2, { w: 7, lines: 0 });
+WB.text('design document', 900, 120, A('design') - 0.3, { align: 'center', size: 56, cps: 22 });
+WB.line(700, 200, 1100, 200, A('document,') + 0.2, 0.3, { w: 5, color: mu });
+const ki = A('data'), st = A('store'), re = A('reason.');
+const J = SC.table(350, 270, [340, 320, 360], 76, 110, 3, { frame: A('list') - 0.2, rows: A('list') + 0.3, heads: [A('kind', 0) - 0.1, A('kind', 12) - 0.1, A('one') - 0.2] }, { heads: ['data', 'store', 'reason'], size: 44 });
+const cell = (r, c, s, t0, o = {}) => { const b = J.cell(r, c); return WB.text(s, b.x + b.w / 2, b.y + b.h / 2 - 26, t0, { align: 'center', size: 40, ...o }); };
+['metadata', 'documents', 'chunk text'].forEach((s, r) => cell(r, 0, s, ki + 0.1 + r * 0.45));
+['tables', 'document', 'key-value'].forEach((s, r) => cell(r, 1, s, A('choose,') - 0.5 + r * 0.35));
+['many links', 'shapes vary', 'read by id'].forEach((s, r) => cell(r, 2, s, re - 0.1 + r * 0.35, { color: mu }));
+// mark the changes that must happen together: rows 1 and 3 (mark indexed + save its chunks)
+const mk = A('mark'), tg = A('together.');
+const y1 = J.rowY[0] + J.rh / 2, y3 = J.rowY[2] + J.rh / 2, R = J.x + J.w;
+WB.path(`M${R + 30} ${y1} q 40 0 40 40 L${R + 70} ${y3 - 40} q 0 40 -40 40`, mk - 0.1, 0.6, { w: 7, color: 'var(--accent)' });
+WB.circle(R - 20, y1, 14, mk + 0.2, 0.2, { w: 6 }); WB.circle(R - 20, y3, 14, mk + 0.35, 0.2, { w: 6 });
+WB.text('together', 1680, (y1 + y3) / 2 - 30, A('changes') - 0.1, { align: 'center', size: 50, cls: 'accent' });
+WB.line(R + 80, (y1 + y3) / 2, 1580, (y1 + y3) / 2, A('must') - 0.2, 0.2, { w: 6 });
+MARK.hl(J.x, J.rowY[0], J.w, J.rh, A('happen') - 0.2, { hold: 0.7, opacity: 0.3 });
+MARK.hl(J.x, J.rowY[2], J.w, J.rh, A('happen') + 0.2, { hold: 0.7, opacity: 0.3 });
+DRAW.tick(830, 740, tg + 0.5, { w: 9 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+
+</script></body></html>

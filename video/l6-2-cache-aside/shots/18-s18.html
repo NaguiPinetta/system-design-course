@@ -1,0 +1,93 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: the trace on a time line (minutes 0, 5, 10, 12, 20), one lane per key (question + Sales, question +
+// Legal). Misses store an entry (a tinted bar that lives on), hits reuse it; the change at 12 is a vertical line;
+// minute 20 is a stale hit (the answer from minute 0). With invalidation the change cuts both entries, minute 20
+// becomes a miss and Sales gets the new answer: one extra miss, nothing stale.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f); const Ak = (p, k) => SC.nth('s18', p, k);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = SC.mu, F = SC.fader();
+const X = (m) => 330 + m * 60, END = 1800, LY = { s: 400, l: 590 }, AY = 750;
+// header: the time to live and the key
+const tl = A('time');
+const sand = SC.hourglass(1160, 140, 60, tl - 0.6, { w: 5 });
+WB.text('30 min', 1240, 90, A('thirty-minute') - 0.1, { size: 46 });
+WB.text('time to live', 1240, 145, tl + 0.1, { size: 38, color: mu });
+const ky = A('keyed');
+SC.tag(110, 80, 640, 90, ky - 0.3, { w: 6 });
+WB.text('key: question + group', 450, 98, ky + 0.1, { align: 'center', size: 42 });
+// the time axis
+const ax = A('minute', 0);
+WB.arrow(300, AY, 1830, AY, ax - 0.8, 0.6, { w: 5, head: 18, color: mu });
+WB.text('minute', 1830, AY + 20, ax - 0.4, { size: 36, color: mu }).style.transform = 'translateX(-100%)';
+const TICK = [[0, Ak('minute', 0)], [5, Ak('minute', 1)], [10, Ak('minute', 2)], [12, Ak('minute', 3)], [20, Ak('minute', 4)]];
+TICK.forEach(([m, t0]) => { WB.line(X(m), AY - 14, X(m), AY + 14, t0, 0.15, { w: 5 }); WB.text(String(m), X(m), AY + 22, t0 + 0.3, { align: 'center', size: 40 }); });
+// lanes: one per key
+const lane = (k, lbl, t0) => { const y = LY[k]; SC.tag(60, y - 36, 230, 72, t0 - 0.3, { w: 5 }); WB.text(lbl, 190, y - 26, t0, { align: 'center', size: 40 });
+  SC.dashLine(300, y, END, y, t0, 0.6, { w: 3, color: mu }); };
+lane('s', 'Sales', A('Sales', 0) - 0.1);
+lane('l', 'Legal', A('Legal') - 0.1);
+// an entry: a tinted bar from its start, in two parts (before / after the change at minute 12)
+const bar = (k, m0, t0, parent) => { const y = LY[k];
+  const left = m0 < 12 ? WB.fill(X(m0), y - 24, X(12) - X(m0), 48, t0, 0.6, 'var(--tint)', { opacity: 0.35, parent: parent[0] }) : null;
+  const right = WB.fill(Math.max(X(m0), X(12)), y - 24, END - Math.max(X(m0), X(12)), 48, t0 + (m0 < 12 ? 0.4 : 0), 0.8, 'var(--tint)', { opacity: 0.35, parent: parent[1] });
+  SC.cardD(X(m0) - 22, y - 30, 44, 60, t0, { w: 4, parent: parent[0] }); };
+const BL = WB.group(), BR = WB.group();
+const ev = (k, m, t0) => WB.circle(X(m), LY[k], 14, t0, 0.25, { w: 6 });
+const res = (k, m, s, t0, o = {}) => WB.text(s, X(m), LY[k] - 100, t0, { align: 'center', size: 42, ...o });
+// minute 0: Sales, miss
+ev('s', 0, A('asks.', 0) - 0.3); res('s', 0, 'miss', A('miss.', 0) - 0.1);
+bar('s', 0, A('miss.', 0) + 0.3, [BL, BR]);
+// minute 5: Sales again, hit
+ev('s', 5, A('again.', 0) - 0.6); res('s', 5, 'hit', A('hit.', 0) - 0.1);
+SC.arc(X(5), LY.s - 30, X(0) + 20, LY.s - 34, -60, A('hit.', 0), 0.4, { w: 4, color: mu, hl: 12 });
+// minute 10: Legal, miss (different key)
+ev('l', 10, A('Legal') + 0.2); res('l', 10, 'miss', Ak('miss', 1) - 0.1);
+bar('l', 10, Ak('miss', 1) + 0.3, [BL, BR]);
+const dk = A('different', 0);
+// minute 12: the document changes
+const cg = Ak('minute', 3);
+SC.dashLine(X(12), 260, X(12), AY - 20, A('document') - 0.2, 0.5, { w: 5, color: 'var(--accent)' });
+DRAW.doc(X(12) - 28, 196, 56, 70, A('document') - 0.4, { w: 4 });
+WB.text('change', X(12) + 44, 206, A('changes.') - 0.2, { size: 40 });
+// minute 20: Sales, a hit... the answer from minute 0, stale
+const P20 = F.group(Ak('minute', 7) - 0.4);
+WB.circle(X(20), LY.s, 14, Ak('minute', 4) + 0.5, 0.25, P20.o({ w: 6 }));
+P20.text('hit', X(20), LY.s - 100, Ak('hit', 1) - 0.1, { align: 'center', size: 42 });
+SC.arc(X(20), LY.s - 30, X(0) + 20, LY.s - 34, -140, A('from') - 0.2, 0.8, P20.o({ w: 4, color: mu, hl: 14 }));
+P20.text('stale', X(20) + 110, LY.s - 100, A('stale', 0) - 0.1, { align: 'center', size: 46, cls: 'accent' });
+// with invalidation: the change cuts both entries
+const iv = A('invalidation:');
+WB.text('with invalidation', 1640, 70, iv - 0.3, { align: 'center', size: 44 });
+const del = A('deletes');
+[LY.s, LY.l].forEach((y, k) => DRAW.cross(X(12) + 30, y, 26, del + 0.1 + k * 0.2, { w: 7 }));
+WB.circle(X(20), LY.s, 14, Ak('minute', 7) - 0.1, 0.25, { w: 6 });
+res('s', 20, 'miss', A('miss,', 49) - 0.1);
+const NB = [WB.group(), WB.group()]; bar('s', 20, A('new') - 0.3, NB);
+const one = Ak('one', 1);
+WB.text('one extra miss', 960, 830, one - 0.1, { align: 'center', size: 44 });
+WB.text('nothing stale', 1460, 830, A('nothing') - 0.1, { align: 'center', size: 44 });
+// the "now" cursor
+const CUR = WB.group(); const cur = WB.line(0, 640, 0, AY - 16, ax - 0.2, 0.3, { w: 3, color: mu, parent: CUR });
+MARK.T = T; const MK = WB.group();
+MARK.hl(50, LY.s - 50, 250, 100, dk - 0.1, { hold: 1.2, parent: MK });
+MARK.hl(50, LY.l - 50, 250, 100, dk + 0.4, { hold: 1.2, parent: MK });
+MARK.hl(X(0) - 20, LY.s - 40, X(12) - X(0) + 40, 80, A('written') - 0.1, { hold: 1.4, parent: MK });
+MARK.hl(X(12) - 40, 180, 80, 580, cg - 0.1, { hold: 1.0, parent: MK });
+// hold fixes (real voice): tints on what is named
+MARK.hl(50, LY.l - 50, 250, 100, A('Legal') - 0.1, { hold: 0.7, parent: MK });
+MARK.hl(110, 75, 640, 100, A('same') - 0.1, { hold: 0.7, parent: MK });
+MARK.hl(X(12) - 60, 180, 220, 110, A('behind') - 0.1, { hold: 0.6, parent: MK });
+MARK.hl(X(12), LY.s - 30, END - X(12), LY.l - LY.s + 60, A('changes.') + 0.4, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(50, LY.s - 50, 250, 100, Ak('sales', 2) - 0.1, { hold: 0.7, parent: MK });
+MARK.hl(X(20) - 80, LY.s - 120, 200, 170, Ak('hit', 1) - 0.3, { hold: 0.7, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  sand(t, prog(t, tl, T - tl - 1, 'linear') * 0.9);
+  // the right parts of both entries go when the change deletes them
+  BR.style.opacity = 1 - prog(t, del + 0.2, 0.6);
+  // the cursor walks to each event
+  const m = keys(t, [[0, 0], [Ak('minute', 1), 0], [Ak('minute', 1) + 0.6, 5], [Ak('minute', 2), 5], [Ak('minute', 2) + 0.6, 10], [cg, 10], [cg + 0.6, 12],
+    [Ak('minute', 4), 12], [Ak('minute', 4) + 0.8, 20], [iv, 20], [iv + 0.8, 12], [Ak('minute', 7) - 0.4, 12], [Ak('minute', 7) + 0.4, 20]]);
+  CUR.setAttribute('transform', `translate(${X(m).toFixed(1)} 0)`);
+}});
+</script></body></html>

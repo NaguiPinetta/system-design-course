@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: a document is deleted, or its permissions tighten (padlock). Don't wait for the time to live (crossed
+// hourglass). Delete at once (the cached answer goes into the trash), or check permissions on every hit (a padlock
+// checkpoint between the cache and the person, each hit passes through it).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f); const Ak = (p, k) => SC.nth('s16', p, k);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu;
+// the document
+DRAW.doc(140, 250, 180, 230, 0.2, { w: 6 });
+WB.text('document', 230, 495, A('document') - 0.1, { align: 'center', size: 42 });
+const dd = A('deleted,');
+DRAW.cross(230, 365, 70, dd - 0.1, { w: 9, color: 'var(--accent)' });
+const pm = A('permissions', 0);
+SC.padlock(230, 660, 1.2, pm - 0.2, { w: 6 });
+WB.text('tighter', 230, 730, A('tighten,') - 0.1, { align: 'center', size: 40, color: mu });
+// the cache with the answer, and its time to live
+WB.rect(620, 220, 460, 300, 0.4, 0.5, { w: 7 });
+WB.text('cache', 620, 156, 0.6, { size: 46 });
+const card = SC.cardTok(null, 120, 160);
+const wt = A('wait');
+const sand = SC.hourglass(980, 370, 80, 0.8, { w: 6 });
+DRAW.cross(980, 370, 80, wt + 0.1, { w: 8 });
+WB.text("don't wait", 980, 540, wt - 0.2, { align: 'center', size: 42 });
+// delete at once
+const dl = A('Delete');
+SC.trash(760, 860, 1.0, dl - 0.5, { w: 6 });
+WB.text('at once', 900, 770, A('once,') - 0.1, { size: 42 });
+// or check on every hit
+const ck = A('check');
+SC.person(1720, 820, ck - 0.6, { s: 0.95, w: 6 });
+SC.padlock(1420, 380, 1.1, ck - 0.2, { w: 6 });
+SC.cardD(700, 290, 120, 160, ck - 0.5, { w: 5 });
+DRAW.tick(1480, 290, A('again') - 0.1, { w: 7 });
+WB.arrow(1090, 380, 1360, 380, ck + 0.2, 0.3, { w: 5, head: 16 });
+WB.arrow(1480, 420, 1650, 600, ck + 0.5, 0.3, { w: 5, head: 16 });
+WB.text('every hit', 1420, 180, A('every') - 0.1, { align: 'center', size: 44 });
+const hits = [0, 1].map(() => SC.dot(null, 12));
+MARK.T = T; const MK = WB.group();
+MARK.hl(120, 240, 220, 260, dd - 0.1, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  sand(t, prog(t, 0.8, wt - 0.8, 'linear') * 0.4);
+  const p = prog(t, dl - 0.1, 0.8, 'inOutQuad'), [x, y] = SC.arcAt(760, 370, 760, 770, -40, p);
+  SC.place(card, x, y, prog(t, 0.6, 0.3) * (1 - prog(t, dl + 0.6, 0.2)), 1 - 0.5 * p);
+  hits.forEach((d, k) => { const s0 = A('again') + k * 0.9; if (t < s0) { d.style.opacity = 0; return; }
+    const q = ((t - s0) / 1.8) % 1; const [hx, hy] = SC.along([[1090, 380], [1420, 380], [1650, 600]], q); SC.placeDot(d, hx, hy, Math.min(1, q * 6, (1 - q) * 6)); });
+}});
+</script></body></html>

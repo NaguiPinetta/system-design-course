@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = 'var(--muted)', F = SC.fader(); MARK.T = T;
+// Scene s09: who calls which. The load balancer uses the shallow check (short dashed arrows to each copy's door).
+// If it used the deep one and the shared index went down, every copy would fail and be removed: a full outage.
+// The monitoring system calls the deep check, to tell people which dependency is failing.
+const CP = [[640, 190], [640, 400], [640, 610]], CW = 330, CH = 130;
+const G = { o: (o) => ({ w: 7, ...o }), k: (e) => e };
+const C = F.group();
+CP.forEach(([x, y], k) => { WB.rect(x, y, CW, CH, 0.3 + k * 0.25, 0.45, C.o({ w: 7 })); WB.rect(x - 24, y + CH / 2 - 34, 30, 68, 0.6 + k * 0.25, 0.25, C.o({ w: 5 }));
+  SC.heart(x + 70, y + CH / 2, 0.62, 0.7 + k * 0.25, C.o({ w: 6 })); C.text('copy', x + 200, y + CH / 2 - 28, 0.8 + k * 0.25, { align: 'center', size: 44 }); });
+WB.text('who calls which', 960, 40, A('Who') - 0.1, { align: 'center', size: 56 });
+// the load balancer and its shallow checks
+const lb = A('load'), us = A('uses'), sh = A('shallow');
+K.lb(90, 390, 230, 150, lb - 0.3);
+WB.text('load balancer', 205, 552, lb, { align: 'center', size: 42 });
+CP.forEach(([x, y], k) => SC.dashArrow(326, 465, x - 30, y + CH / 2, us + k * 0.15, 0.4, { w: 5, head: 14 }));
+WB.text('shallow', 380, 296, sh - 0.1, { align: 'center', size: 42, color: mu });
+const LD = CP.map(() => SC.dot(WB.group(), 10));
+// what if it used the deep one: the shared index goes down, every copy fails, the load balancer removes them all
+const W = F.group(A('monitoring') - 0.9);
+const dp = A('deep'), si = A('shared'), dn = A('down,'), ev = A('every'), rm = A('remove'), ou = A('outage.');
+DRAW.db(1460, 600, 220, 120, A('Because') - 0.1, { w: 6 });
+WB.text('shared index', 1460, 768, si - 0.1, { align: 'center', size: 42 });
+CP.forEach(([x, y], k) => SC.dashArrow(x + CW + 8, y + CH / 2, 1340, 640 + k * 20, dp - 0.2 + k * 0.12, 0.45, W.o({ w: 4, color: mu, head: 14 })));
+K.bolt(1600, 560, 0.9, dn - 0.4, W.o({ w: 7, color: 'var(--accent)' }));
+CP.forEach(([x, y], k) => SC.cross(x + 70, y + CH / 2, 30, ev + 0.4 + k * 0.15, W.o({ w: 7 })));
+CP.forEach(([x, y], k) => SC.cross(326 + 0.55 * (x - 30 - 326), 465 + 0.55 * (y + CH / 2 - 465), 18, rm + k * 0.12, W.o({ w: 6 })));
+W.text('full outage', 1460, 400, ou - 0.4, { align: 'center', size: 56, cls: 'accent' });
+// the monitoring system calls the deep check
+const mo = A('monitoring'), dc = A('deep', 40), pe = A('people', 40), wd = A('which', 40);
+K.monitor(1380, 120, 280, 170, mo - 0.2);
+WB.text('monitoring', 1520, 330, mo + 0.3, { align: 'center', size: 42 });
+SC.dashArrow(1375, 230, CP[0][0] + CW + 10, CP[0][1] + CH / 2, dc - 0.3, 0.5, { w: 5 });
+SC.dashArrow(CP[0][0] + CW + 10, CP[0][1] + CH / 2 + 20, 1360, 620, dc + 0.2, 0.5, { w: 5 });
+DRAW.person(1790, 330, pe - 0.2, { s: 0.85 });
+const MK = WB.group();
+WB.circle(1460, 650, 170, wd - 0.1, 0.7, { ry: 110, w: 6, amp: 4 });
+SC.cross(1460, 655, 26, wd + 0.5, { w: 7 });
+MARK.hl(80, 380, 250, 170, lb - 0.1, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(600, 180, 400, 570, A('fail') - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(1280, 520, 360, 290, A('failing.') + 0.2, { hold: 0.6, opacity: 0.25, parent: MK });
+K.hls([[600, 180, 400, 570, 1.7], [330, 240, 300, 460, us + 0.8], [1340, 520, 240, 300, A('Because') + 0.4], [980, 240, 380, 450, dp + 0.4], [1540, 480, 120, 160, dn], [80, 380, 250, 170, A('load', 20) - 0.1], [420, 300, 140, 320, rm + 0.3], [1300, 390, 320, 90, ou], [1370, 110, 300, 250, mo + 0.2]], MK);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // copies dim while they are "removed", then come back
+  const off = prog(t, rm + 0.3, 0.6, 'inOutCubic') * (1 - prog(t, mo - 0.9, 0.6, 'inOutCubic'));
+  C.g.style.opacity = 1 - 0.65 * off; C.els.forEach((e) => (e.style.opacity = 1 - 0.65 * off));
+  const lbOn = t < rm + 0.2 || t > mo - 0.3;
+  CP.forEach(([x, y], k) => lbOn ? K.pulse(LD[k], t, us + 0.6 + k * 0.2, 1.4, 0.4, [[326, 465], [x - 30, y + CH / 2]]) : (LD[k].style.opacity = 0));
+}});
+</script></body></html>

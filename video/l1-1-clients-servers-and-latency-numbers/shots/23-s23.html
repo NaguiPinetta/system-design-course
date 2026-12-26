@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s23. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(123);
+const T = NARR.words('s23').duration, mu = 'var(--muted)';
+const se = A('see');
+WB.text('see it yourself', 960, 40, se - 0.1, { align: 'center', size: 64 });
+WB.line(720, 126, 1200, 126, A('now.') + 0.1, 0.5, { w: 5, color: mu });
+const L = S.layer();
+const tm = { page: A('Open') + 0.1, dev: A('developer') - 0.1, net: A('Network') - 0.1, rl: A('reload') - 0.1 };
+const boxes = S.devtools(tm, L);
+// how to open them: the F12 key, or right-click and Inspect
+const K = S.layer(), fk = A('F12'), rc = A('right-click'), ins = A('Inspect.');
+K.k(S.key(1290, 220, 170, 'F12', fk - 0.3, K.o()));
+K.text('or', 1560, 240, A('or') - 0.1, { align: 'center', size: 44, color: mu });
+WB.rect(1300, 400, 420, 250, rc + 0.1, 0.4, K.o({ w: 5 }));
+[450, 520].forEach((y, k) => WB.line(1330, y, 1560 - k * 60, y, rc + 0.3 + k * 0.1, 0.2, K.o({ w: 4, color: mu })));
+WB.fill(1306, 562, 408, 68, ins - 0.2, 0.4, 'var(--tint)', { opacity: 0.4, parent: K.g });
+K.text('Inspect', 1420, 566, ins - 0.1, { align: 'center', size: 44 });
+// a mouse pointer: right-click on the page, later hover over the slowest bar
+const PT = WB.group(); WB.poly([[0, 0], [0, 44], [12, 33], [22, 54], [30, 50], [20, 30], [36, 30], [0, 0]], -1, 0.1, { w: 4, parent: PT });
+const ptr = document.createElementNS('http://www.w3.org/2000/svg', 'path'); ptr.setAttribute('d', 'M0 0 L0 44 L12 33 L22 54 L30 50 L20 30 L36 30 Z'); ptr.setAttribute('fill', 'var(--ground)'); PT.insertBefore(ptr, PT.firstChild);
+// count the requests: a highlight runs down the rows
+const ct = A('Count'), sl = A('slowest'), hv = A('hover');
+const HL = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); Object.entries({ x: 96, width: 1068, height: 34, rx: 4, fill: 'var(--tint)' }).forEach(([k, v]) => HL.setAttribute(k, v)); L.g.appendChild(HL);
+const HM = WB.text('how many?', 1500, 560, A('many') - 0.1, { align: 'center', size: 52 });
+// the slowest one, ringed; its tooltip
+const [bx, by, bw] = boxes[4];
+WB.circle(bx + bw / 2, by + 12, bw / 2 + 40, sl - 0.2, 0.6, { ry: 30, w: 6, color: 'var(--accent)', amp: 3 });
+const TT = S.layer();
+WB.rect(1250, 640, 560, 150, hv + 0.4, 0.4, TT.o({ w: 5 }));
+[[1280, 300, 0.5], [1580, 140, 0.3], [1720, 60, 0.75]].forEach(([x, w, op], k) => { WB.rect(x, 690, w, 50, hv + 0.6 + k * 0.15, 0.25, TT.o({ w: 4 }));
+  WB.fill(x + 2, 692, w - 4, 46, hv + 0.75 + k * 0.15, 0.3, 'var(--tint)', { opacity: op, parent: TT.g }); });
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(700, 30, 520, 110, A('latency')); H_(120, 220, 460, 230, A('page,')); H_(80, 150, 1100, 70, A("browser's")); H_(80, 520, 1100, 330, A("It's"), { opacity: 0.15 });
+H_(470, 690, 470, 50, A('one,', 44)); H_(1250, 640, 560, 150, A('timing'));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  K.set(1 - prog(t, A('Pick') - 0.3, 0.5, 'inOutCubic'));
+  // pointer: to the page for right-click, out, then onto the slowest bar
+  const p1 = prog(t, rc - 0.6, 0.6, 'inOutCubic'), p2 = prog(t, A('Pick'), 0.5), p3 = prog(t, hv - 0.4, 0.7, 'inOutCubic');
+  const x = 1500 - 700 * p1 + 600 * p2 + (bx + bw * 0.6 - 1400) * p3, y = 700 - 380 * p1 + 400 * p2 + (by + 12 - 720) * p3;
+  PT.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  PT.style.opacity = (prog(t, rc - 0.8, 0.3) * (1 - prog(t, A('Pick') + 0.2, 0.3))) + prog(t, hv - 0.6, 0.3);
+  // count highlight
+  const c = prog(t, ct, 2.2, 'linear'), k = Math.min(6, Math.floor(c * 7));
+  HL.setAttribute('y', S.DEV.rowY(k) - 3); HL.style.opacity = c > 0 && c < 1 ? 0.35 : 0;
+  TT.set(t > hv + 0.3 ? 1 : 0);
+  HM.style.opacity = 1 - prog(t, A('Find') - 0.2, 0.5);
+}});
+</script></body></html>

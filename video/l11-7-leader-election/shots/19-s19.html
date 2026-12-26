@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s19: if the work splits into many jobs, use a queue. Nobody needs to be in charge.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(119);
+const T = NARR.words('s19').duration, mu = 'var(--muted)';
+// the work, split into many jobs
+WB.rect(120, 360, 320, 220, 0.4, 0.5, { w: 7 });
+WB.text('work', 280, 290, 0.6, { align: 'center', size: 50 });
+[0, 1, 2].forEach((k) => WB.line(120 + 80 * (k + 1), 364, 120 + 80 * (k + 1), 576, A('splits') - 0.1 + k * 0.1, 0.2, { w: 4, color: mu }));
+WB.line(124, 470, 436, 470, A('into') - 0.1, 0.3, { w: 4, color: mu });
+// a queue
+SC.queueBox(620, 400, 620, 140, A('queue.') - 0.6, { label: 'queue', size: 46 });
+WB.arrow(448, 470, 600, 470, A('use') - 0.2, 0.3, { w: 5, head: 18 });
+// any number of workers take from it
+const WY = [180, 400, 620];
+WY.forEach((y, i) => { WB.rect(1420, y, 300, 130, A('queue.') + 0.1 + i * 0.15, 0.4, { w: 7 }); WB.text(['A', 'B', 'C'][i], 1570, y + 26, A('queue.') + 0.3 + i * 0.15, { align: 'center', size: 70, dur: 0.15 });
+  WB.arrow(1250, 470, 1410, y + 65, A('queue.') + 0.3 + i * 0.15, 0.3, { w: 5, head: 18 }); });
+// nobody needs to be in charge
+const TO = L.torch(null, A('Nobody') - 0.1, { w: 6 });
+L.tplace(TO, 900, 700, 0, 1.0);
+SC.cross(940, 700, 56, A('charge.') - 0.4, { w: 9, color: 'var(--accent)' });
+WB.text('nobody in charge', 940, 780, A('needs') - 0.1, { align: 'center', size: 48, cps: 22 });
+const N = 14, TK = [...Array(N)].map(() => SC.ticket(null, { w: 50, h: 62 }));
+const path = (k) => [[360, 470], [640, 470], [1220, 470], [1440, WY[k] + 65]];
+function at(pts, d) { for (let i = 0; i < pts.length - 1; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[i + 1], L2 = Math.hypot(x2 - x1, y2 - y1);
+  if (d <= L2) return [x1 + (x2 - x1) * d / L2, y1 + (y2 - y1) * d / L2]; d -= L2; } return null; }
+MARK.T = T; const MK = WB.group();
+MARK.hl(1400, 160, 340, 610, A('charge.') + 0.3, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  TO.beam.style.opacity = (0.5 * prog(t, A('Nobody') + 0.4, 0.3) * (1 - 0.8 * prog(t, A('charge.') - 0.3, 0.4))).toFixed(3);
+  TK.forEach((g, i) => { const t0 = A('splits') + 0.2 + i * 0.42, d = (t - t0) * 430;
+    const p = d >= 0 ? at(path(i % 3), d) : null;
+    if (!p) { g.style.opacity = 0; return; }
+    SC.place(g, p[0], p[1], Math.min(1, d / 40)); });
+}});
+</script></body></html>

@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (cut from s01): cache-aside in the library. The editor's new card flies over the desk straight to
+// the shelves (the book turns new); the librarian's card stays old ("wrong"), until it expires (hourglass) or
+// is thrown away (bin); she only finds out by accident ("?" then "!").
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, SC.from('s02', f));
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu, L = SC.LIB;
+MARK.T = T;
+// redraw the end of s01 quickly; the desk card is a movable card here
+SC.library({ desk: 0.05, editor: 0.1, shelves: 0.15 }, { d: 0.3, card: false });
+SC.newCard(0.15, 0.3, { d: 0.3 });
+const G = WB.group(), deskCard = SC.cardTok(G, 126, 72, false);
+// heading
+WB.text('cache-aside', 960, 64, A('With') - 0.1, { align: 'center', size: 56, color: mu });
+WB.line(800, 140, 1120, 140, A('cache-aside,') + 0.3, 0.4, { w: 5, color: mu });
+// the editor updates the shelves, over the desk
+const up = A('updates'), ARC = [470, 520, 1368, 470, -400];
+SC.arc(...ARC, up - 0.4, 0.9, { w: 5 });
+const fly = SC.cardTok(G, 90, 58, true);
+const flyA = up + 0.3, flyB = A('shelves,') + 0.3;
+SC.tint([L.book[0], L.book[1], L.book[2], L.book[3]], flyB, null, 0.55);
+// the cards on the desk stay wrong
+const wr = A('wrong');
+const F = SC.fader(), W = F.group(A('throws') + 0.5);
+WB.circle(L.cardC[0], L.cardC[1], 92, A('cards') - 0.1, 0.5, W.o({ ry: 58, w: 6, color: 'var(--accent)', amp: 3 }));
+W.text('wrong', L.cardC[0], 786, wr - 0.1, { align: 'center', size: 44, cls: 'accent' });
+// until they expire
+const ex = A('expire,');
+const sand = SC.hourglass(1130, 560, 48, A('until', 0) - 0.1);
+// or until someone throws them away
+const th = A('throws');
+SC.bin(1130, 690, 70, A('someone') - 0.2);
+const away0 = th, away1 = th + 0.9;
+// the librarian finds out only by accident
+const fo = A('finds');
+SC.bubble(884, 330, 130, 96, A('librarian', 24) - 0.1);
+const q = WB.text('?', 949, 332, fo - 0.1, { align: 'center', size: 64, dur: 0.2 });
+const bang = WB.text('!', 949, 332, A('accident.') - 0.1, { align: 'center', size: 64, dur: 0.2, cls: 'accent' });
+MARK.hl(1380, 250, 360, 520, A('shelves,') + 0.5, { hold: 0.7, opacity: 0.2 });
+MARK.hl(830, 320, 240, 200, A('changes') - 0.1, { hold: 0.8, opacity: 0.3 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // desk card: there until thrown away, then into the bin
+  if (t < away0) SC.place(deskCard, L.cardC[0], L.cardC[1], t > 0.25 ? 1 : 0);
+  else { const p = prog(t, away0, away1 - away0, 'inOutCubic'), [x, y] = SC.arcAt(L.cardC[0], L.cardC[1], 1130, 710, -160, p);
+    SC.place(deskCard, x, y, 1 - prog(t, away1 - 0.15, 0.3), 1 - 0.4 * p); }
+  // the new card flies to the shelves
+  if (t >= flyA && t < flyB + 0.2) { const p = prog(t, flyA, flyB - flyA, 'inOutCubic'), [x, y] = SC.arcAt(...ARC, p);
+    SC.place(fly, x, y, 1 - prog(t, flyB, 0.2)); } else fly.style.opacity = 0;
+  sand(t, prog(t, ex - 0.6, 2.0));
+  q.style.opacity = t < A('accident.') - 0.1 ? 1 : 0;
+}});
+</script></body></html>

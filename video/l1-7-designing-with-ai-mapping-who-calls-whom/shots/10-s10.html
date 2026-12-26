@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/callmap.js"></script><script>
+// Scene s10: next, the second lab (follow one request through our pipeline), then Module 2: performance (how fast
+// is fast enough, and estimating it before anything is built).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = S.mu, ac = 'var(--accent)';
+const F = S.fader();
+const H = F.group();
+S.title(H, 'next', A('Next:') - 0.2, { size: 64 });
+// ---- the second lab: a flask, and one request travelling through the question path
+const L = F.group();
+const lb = A('second') - 0.3;
+WB.poly([[200, 200], [200, 270], [140, 380], [320, 380], [260, 270], [260, 200]], lb, 0.7, L.o({ w: 6, amp: 1 }));
+WB.line(185, 200, 275, 200, lb + 0.6, 0.15, L.o({ w: 6 }));
+L.tint(160, 330, 140, 46, lb + 0.6, 0.35);
+L.text('second lab', 230, 396, A('lab,') - 0.1, { align: 'center', size: 42 });
+const pp = A('follow') - 0.4;
+DRAW.person(470, 360, pp, { parent: L.g, s: 0.7, w: 6 });
+WB.arrow(520, 300, 580, 300, pp + 0.3, 0.2, L.o({ w: 5, head: 16 }));
+L.k(DRAW.box(590, 255, 210, 90, 'answer', pp + 0.4, L.o({ size: 40 })));
+WB.arrow(810, 300, 870, 300, pp + 0.6, 0.2, L.o({ w: 5, head: 16 }));
+L.k(DRAW.box(880, 255, 220, 90, 'retrieve', pp + 0.7, L.o({ size: 40 })));
+WB.arrow(1110, 300, 1180, 300, pp + 0.9, 0.2, L.o({ w: 5, head: 16 }));
+DRAW.db(1290, 262, 170, 60, pp + 1.0, { parent: L.g, w: 6 });
+L.text('index', 1290, 362, pp + 1.3, { align: 'center', size: 40 });
+WB.arrow(1390, 300, 1460, 300, pp + 1.2, 0.2, L.o({ w: 5, head: 16 }));
+S.dashRect(1470, 255, 290, 90, pp + 1.3, 0.6, L.o({ w: 5, dash: 16, gap: 10 }));
+L.text('model provider', 1615, 273, pp + 1.5, { align: 'center', size: 40 });
+L.text('one request', 470, 380, A('request') - 0.1, { align: 'center', size: 38, color: mu });
+const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+dot.setAttribute('r', 16); dot.setAttribute('fill', ac); L.g.appendChild(dot);
+const route = [[500, 240], [695, 240], [990, 240], [1290, 240], [1615, 240], [1290, 240], [990, 240], [695, 240], [500, 240]];
+// ---- Module 2: performance
+const M = F.group();
+const md = A('Module') - 0.3;
+WB.line(120, 468, 1800, 468, A('after') - 0.2, 0.6, M.o({ w: 4, color: mu }));
+M.text('Module 2: performance', 960, 492, md, { align: 'center', size: 60, cps: 20 });
+// how fast is fast enough: a gauge whose needle swings up to a mark
+const GX = 600, GY = 820, GR = 150;
+const ga = A('How', 0) - 0.3;
+const arc = [...Array(19)].map((_, k) => [GX + GR * Math.cos(Math.PI + k * Math.PI / 18), GY + GR * Math.sin(Math.PI + k * Math.PI / 18)]);
+WB.path(WB.roughD(arc, 1.2), ga, 0.6, M.o({ w: 7 }));
+WB.line(GX - GR - 10, GY, GX + GR + 10, GY, ga + 0.4, 0.3, M.o({ w: 7 }));
+const N = WB.group(); M.g.appendChild(N);
+WB.line(GX, GY, GX - GR * 0.78, GY, ga + 0.5, 0.3, { w: 8, parent: N }); WB.circle(GX, GY, 10, ga + 0.6, 0.2, { w: 6, parent: N });
+const en = A('enough,') - 0.2, ma = -Math.PI * 0.35;
+WB.line(GX + (GR - 26) * Math.cos(ma), GY + (GR - 26) * Math.sin(ma), GX + (GR + 22) * Math.cos(ma), GY + (GR + 22) * Math.sin(ma), en, 0.25, M.o({ w: 8, color: ac }));
+M.text('fast enough?', GX + 250, 720, en + 0.2, { size: 44 });
+// estimate before anything is built: the back of an envelope, and a design still in dashes
+const es = A('estimate') - 0.3;
+WB.rect(1140, 640, 290, 180, es, 0.5, M.o({ w: 6 }));
+WB.poly([[1140, 640], [1285, 730], [1430, 640]], es + 0.4, 0.35, M.o({ w: 5, amp: 1 }));
+M.text('≈ ?', 1285, 744, es + 0.7, { align: 'center', size: 48 });
+M.text('estimate', 1285, 578, A('estimate') + 0.1, { align: 'center', size: 42 });
+const bf = A('before') - 0.2;
+S.dashRect(1530, 640, 130, 80, bf, 0.5, M.o({ w: 4, color: mu, dash: 12, gap: 8 }));
+S.dashRect(1700, 640, 130, 80, bf + 0.3, 0.5, M.o({ w: 4, color: mu, dash: 12, gap: 8 }));
+S.dashLine(1662, 680, 1698, 680, bf + 0.6, 0.2, M.o({ w: 4, color: mu, dash: 10, gap: 6 }));
+S.dashRect(1615, 760, 130, 80, bf + 0.7, 0.5, M.o({ w: 4, color: mu, dash: 12, gap: 8 }));
+M.text('not built yet', 1680, 566, A('built.') - 0.2, { align: 'center', size: 40, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  L.g.style.opacity = 1 - 0.55 * prog(t, A('after') - 0.3, 0.6);
+  L.els.forEach((el) => (el.style.opacity = L.g.style.opacity));
+  const t0 = A('request') - 0.2, dur = 2.6, p = prog(t, t0, dur, 'inOutSine');
+  dot.style.opacity = t >= t0 && t <= t0 + dur + 0.3 ? 1 : 0;
+  const n = route.length - 1, f = p * n, i = Math.min(n - 1, Math.floor(f)), r = f - i;
+  dot.setAttribute('cx', route[i][0] + (route[i + 1][0] - route[i][0]) * r); dot.setAttribute('cy', route[i][1] + (route[i + 1][1] - route[i][1]) * r);
+  const ang = 180 * (0.18 + 0.5 * prog(t, ga + 0.9, 1.0, 'outBack') - 0.03 * Math.sin(Math.max(0, t - ga - 1.9) * 3) * prog(t, ga + 1.9, 0.3));
+  N.setAttribute('transform', `rotate(${ang.toFixed(1)} ${GX} ${GY})`);
+}});
+</script></body></html>

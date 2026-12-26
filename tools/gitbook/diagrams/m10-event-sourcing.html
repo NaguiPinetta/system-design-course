@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event sourcing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;   /* white-smoke */
+      --color-ink:     #2d3142;   /* jet-black */
+      --color-muted:   #4f5d75;   /* blue-slate */
+      --color-accent:  #eb6c36;   /* atomic-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Module 10</p>
+    <h1>Event sourcing</h1>
+
+    <!-- Replace m10-event-sourcing with a unique slug for this diagram before export. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="m10-event-sourcing-title m10-event-sourcing-desc">
+        <title id="m10-event-sourcing-title">Event sourcing</title>
+        <desc id="m10-event-sourcing-desc">Ingestion appends document-change events to a log that is never edited; the metadata store, the vector indexes and the dashboard view are projections built from it, and a new embedding model gets a new index by replaying the log from the start.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+
+          <!-- OPTIONAL: dot-pattern background. Uncomment the <pattern> and the second <rect> below if you want the dotted paper look. -->
+          <!--
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+          </pattern>
+          -->
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <!-- <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/> -->
+
+        <rect x="314" y="26" width="292" height="372" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.1)" stroke-width="0.8"/><rect x="326" y="30" width="53" height="12" rx="2" fill="#f5f5f5"/><text x="352.5" y="39" fill="rgba(45,49,66,0.55)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">THE TRUTH</text>
+<rect x="724" y="26" width="222" height="372" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.1)" stroke-width="0.8"/><rect x="736" y="30" width="162" height="12" rx="2" fill="#f5f5f5"/><text x="817.0" y="39" fill="rgba(45,49,66,0.55)" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">PROJECTIONS · REBUILT FROM THE LOG</text>
+<path d="M220,218.0 H330" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="242.5" y="200.0" width="65" height="12" rx="2" fill="#f5f5f5"/><text x="275" y="209.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">APPEND ONLY</text>
+<path d="M590,82.0 H740" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M590,172.0 H740" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M590,262.0 H740" fill="none" stroke="#eb6c36" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+<rect x="608.0" y="244.0" width="114" height="12" rx="2" fill="#f5f5f5"/><text x="665" y="253.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">REPLAY FROM THE START</text>
+<path d="M590,352.0 H740" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="623.0" y="64.0" width="84" height="12" rx="2" fill="#f5f5f5"/><text x="665" y="73.0" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">KEPT UP TO DATE</text>
+<rect x="40" y="180" width="180" height="76" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="180" width="180" height="76" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="48" y="186" width="66" height="12" rx="2" fill="transparent" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="81.0" y="195" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DOCUMENT PATH</text>
+<text x="130.0" y="222.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Ingestion</text>
+<text x="130.0" y="237.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">detector + workers</text>
+<rect x="330" y="60" width="260" height="320" rx="6" fill="#f5f5f5"/>
+<rect x="330" y="60" width="260" height="320" rx="6" fill="rgba(235,108,54,0.10)" stroke="#eb6c36" stroke-width="1"/>
+<rect x="338" y="66" width="49" height="12" rx="2" fill="transparent" stroke="#eb6c36" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="362.5" y="75" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EVENT LOG</text>
+<text x="460.0" y="96" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Document events</text>
+<rect x="346" y="108" width="228" height="30" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.25)" stroke-width="0.8"/>
+<text x="358" y="127" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">1041 · doc 812 added</text>
+<rect x="346" y="150" width="228" height="30" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.25)" stroke-width="0.8"/>
+<text x="358" y="169" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">1042 · doc 812 changed · v4</text>
+<rect x="346" y="192" width="228" height="30" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.25)" stroke-width="0.8"/>
+<text x="358" y="211" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">1043 · doc 812 access changed</text>
+<rect x="346" y="234" width="228" height="30" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.25)" stroke-width="0.8"/>
+<text x="358" y="253" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">1044 · doc 77 deleted</text>
+<rect x="346" y="276" width="228" height="30" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.25)" stroke-width="0.8"/>
+<text x="358" y="295" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">1045 · doc 813 added</text>
+<rect x="346" y="318" width="228" height="30" rx="4" fill="none" stroke="#eb6c36" stroke-width="0.8" stroke-dasharray="4,3"/>
+<text x="460.0" y="337" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">next event is added here</text>
+<text x="460.0" y="368" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">never edited · files kept by pointer</text>
+<rect x="740" y="50" width="190" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="740" y="50" width="190" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<rect x="748" y="56" width="32" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="764.0" y="65" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STATE</text>
+<text x="835.0" y="86.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Metadata store</text>
+<text x="835.0" y="101.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">current state</text>
+<rect x="740" y="140" width="190" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="740" y="140" width="190" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<rect x="748" y="146" width="27" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="761.5" y="155" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">READ</text>
+<text x="835.0" y="176.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Vector index v1</text>
+<text x="835.0" y="191.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">old model · answering</text>
+<rect x="740" y="230" width="190" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="740" y="230" width="190" height="64" rx="6" fill="rgba(235,108,54,0.10)" stroke="#eb6c36" stroke-width="1"/>
+<rect x="748" y="236" width="27" height="12" rx="2" fill="transparent" stroke="#eb6c36" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="761.5" y="245" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">READ</text>
+<text x="835.0" y="266.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Vector index v2</text>
+<text x="835.0" y="281.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">new model · catching up</text>
+<rect x="740" y="320" width="190" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="740" y="320" width="190" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<rect x="748" y="326" width="27" height="12" rx="2" fill="transparent" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="761.5" y="335" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">VIEW</text>
+<text x="835.0" y="356.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Dashboard view</text>
+<text x="835.0" y="371.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">documents per source</text>
+<line x1="30" y1="420" x2="930" y2="420" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="30" y="436" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+<line x1="110" y1="433" x2="138" y2="433" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="146" y="436" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">append or update</text>
+<line x1="265.6" y1="433" x2="293.6" y2="433" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="301.6" y="436" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">rebuild by replay</text>
+<rect x="432.8" y="428" width="16" height="10" rx="2" fill="rgba(235,108,54,0.10)" stroke="#eb6c36"/>
+<text x="462.8" y="436" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">the log and the index being rebuilt</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

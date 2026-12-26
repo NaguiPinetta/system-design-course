@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15 (cut from s14): checklist line five, thresholds sourced. Four threshold rows ("> ?" on a dashed
+// line); two point back to where they came from (a requirement page, a measured baseline chart) and get ticks;
+// two point to nothing ("?") and are struck out.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu, F = SC.fader();
+SC.clipboard(-3, 4, { skip: [4], quick: true });
+const L = SC.clipLine(4, 0.3, A('from?') + 0.2);
+const R = F.group(T - 0.8, 0, 0.5), RY = [280, 430, 580, 730];
+const th = A('threshold') - 0.4, wh = A('where') - 0.3, sk = A('Strike') - 0.2;
+RY.forEach((y, k) => { const t0 = th + k * 0.2;
+  SC.dashLine(900, y + 34, 1100, y + 34, t0, 0.3, R.o({ w: 5 }));
+  R.text('> ?', 1000, y - 50, t0 + 0.2, { align: 'center', size: 48, dur: 0.15 });
+  WB.arrow(1300, y, 1150, y, wh + k * 0.25, 0.25, R.o({ w: 5, head: 16, color: mu })); });
+// where it came from
+DRAW.doc(1330, RY[0] - 55, 80, 100, wh, R.o({ w: 5, lines: 2 }));
+R.text('requirement', 1440, RY[0] - 28, wh + 0.2, { size: 42 });
+SC.chart(1320, RY[1] - 50, 100, 90, [[0, 0.4], [0.3, 0.55], [0.6, 0.45], [1, 0.5]], wh + 0.25, R.o({ w: 4, dur: 0.4 }));
+R.text('measured baseline', 1440, RY[1] - 26, wh + 0.45, { size: 40 });
+[2, 3].forEach((k) => R.text('?', 1360, RY[k] - 46, wh + 0.5 + k * 0.25, { align: 'center', size: 64, dur: 0.12 }));
+[0, 1].forEach((k) => DRAW.tick(1790, RY[k] - 4, A('from?') + k * 0.2, R.o({ w: 7 })));
+// strike out the ones that can't
+[2, 3].forEach((k) => WB.line(880, RY[k], 1420, RY[k] - 6, sk + 0.4 + (k - 2) * 0.5, 0.4, R.o({ w: 9, color: 'var(--accent)' })));
+MARK.T = T; const MK = WB.group(), H_ = MARK.hl;
+H_(870, 520, 580, 280, A('can\'t.') + 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); SC.lineOut(L, t, T - 0.8); }});
+</script></body></html>

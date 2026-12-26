@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l02.js"></script><script>
+// Scene s19: for our pipeline the hard part is step one: varied users, sources at different speeds, freshness per source;
+// agree on requirements before anyone names a tool.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = 'var(--muted)';
+const S = L2.strip(0.1, { gap: 0.1 }); L2.hl(S[0], A('step') - 0.2);
+WB.circle(S[0].cx, S[0].cy, 182, A('one.') - 0.1, 0.6, { ry: 64, w: 6, color: 'var(--accent)', amp: 3 });
+const P = L2.layer(), o = P.o;
+// our pipeline
+const pp = A('pipeline,') - 0.3;
+P.keep(DRAW.box(800, 440, 320, 130, 'our pipeline', pp, { parent: P.g, fill: 0.25, size: 48 }));
+// varied users: people in a chat, tools calling it
+const U = L2.layer(P);
+const pc = A('people') - 0.3;
+L2.person(170, 480, 0.8, pc, { parent: U.g });
+DRAW.laptop(250, 360, 140, 90, pc + 0.3, { parent: U.g, w: 5 });
+U.text('people in a chat', 260, 490, A('chat,') - 0.2, { align: 'center', size: 40 });
+DRAW.arrow(420, 420, 790, 480, A('chat,'), { parent: U.g });
+const tl = A('tools') - 0.3;
+WB.rect(190, 620, 110, 90, tl, 0.4, U.o({ w: 6 })); WB.circle(222, 660, 10, tl + 0.3, 0.15, U.o({ w: 5 })); WB.circle(268, 660, 10, tl + 0.35, 0.15, U.o({ w: 5 }));
+WB.line(245, 620, 245, 590, tl + 0.4, 0.15, U.o({ w: 5 })); WB.circle(245, 582, 8, tl + 0.5, 0.15, U.o({ w: 5 }));
+WB.line(215, 690, 275, 690, tl + 0.5, 0.15, U.o({ w: 5 }));
+U.text('tools, automatically', 250, 730, A('automatically.') - 0.2, { align: 'center', size: 40 });
+DRAW.arrow(320, 660, 790, 540, A('calling'), { parent: U.g });
+// sources that change at different speeds
+const sc = A('Sources') - 0.3, SY = [280, 470, 660];
+SY.forEach((y, k) => { DRAW.doc(1560, y, 100, 130, sc + k * 0.25, { parent: P.g, lines: 2 });
+  DRAW.arrow(1545, y + 65, 1130, 470 + k * 40, sc + 0.4 + k * 0.25, { parent: P.g, w: 5 }); });
+SY.forEach((y, k) => WB.fill(1546, y - 12, 240, 156, A('change') + 0.4 + k * 0.5, 0.4, 'var(--tint)', { opacity: 0.45, parent: P.g }));
+const sp = A('speeds.') - 0.6;
+[3, 2, 1].forEach((n, k) => { for (let c = 0; c < n; c++) { const x = 1690 + c * 30, y = SY[k] + 65;
+  WB.poly([[x, y - 18], [x + 16, y], [x, y + 18]], sp + k * 0.25 + c * 0.08, 0.12, o({ w: 6, amp: 0.3 })); } });
+// how fresh? maybe a different answer per source
+P.text('how fresh?', 1610, 210, A('fresh') - 0.1, { align: 'center', size: 44 });
+WB.fill(1450, 200, 320, 60, A('be?”') - 0.2, 0.5, 'var(--tint)', { opacity: 0.5, parent: P.g });
+SY.forEach((y, k) => WB.fill(1546, y - 12, 240, 156, A('might') - 0.1 + k * 0.3, 0.4, 'var(--tint)', { opacity: 0.35, parent: P.g }));
+SY.forEach((y, k) => P.text('?', 1820, y + 30, A('different', 37) - 0.2 + k * 0.3, { align: 'center', size: 72, cls: 'accent', dur: 0.15 }));
+// first exercise: agree on the requirements before anyone mentions a tool
+const Q = L2.layer(), q = Q.o, ex = A('exercise') - 0.4;
+DRAW.doc(885, 196, 150, 172, ex, { parent: Q.g });
+Q.text('requirements', 960, 378, A('requirements') - 0.2, { align: 'center', size: 48 });
+[700, 960, 1220].forEach((x, k) => L2.person(x, 820, 0.85, A('agree') - 0.5 + k * 0.15, { parent: Q.g }));
+[700, 1220].forEach((x, k) => DRAW.tick(x - 20, 630, A('agree') + 0.3 + k * 0.2, { parent: Q.g, w: 7 }));
+DRAW.tick(940, 610, A('agree') + 0.4, { parent: Q.g, w: 7 });
+const mt = A('mentions') - 0.2;
+const TG = L2.layer(Q); WB.rect(1440, 400, 260, 70, mt, 0.3, TG.o({ w: 4 })); TG.text('database!', 1570, 408, mt + 0.1, { align: 'center', size: 44 });
+Q.text('later', 1570, 490, A('tool.') + 0.1, { align: 'center', size: 44, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  U.set(1 - 0.6 * prog(t, A('fresh') - 0.2, 0.6));
+  L2.focus(S, 0, t, A('step') - 0.2);
+  TG.set(1 - 0.6 * prog(t, A('tool.') + 0.2, 0.5));
+  P.set(1 - 0.88 * prog(t, A('So') - 0.3, 0.6, 'inOutCubic'));
+}});
+</script></body></html>

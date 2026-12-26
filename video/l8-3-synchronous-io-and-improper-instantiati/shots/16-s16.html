@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: the fix. (A) On a time line, the object is created once when the service starts, and every later
+// request reuses it. (B) A pool: a small set of open connections to the database; a request borrows one and gives
+// it back. (C) Check the docs: two workers grabbing one client at the same moment is not safe (warning); those
+// clients go in a pool too.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(116);
+const T = NARR.words('s16').duration, mu = SC.mu;
+const F = SC.fader();
+DRAW.title('the fix', 0.15);
+// ---- A: create once, at start, and reuse
+const PA = F.group(A('For') - 0.4);
+const cr = A('create');
+SC.cube(330, 380, 1.3, cr - 0.2, { w: 7, parent: PA.g, fill: 0.3 });
+PA.text('once', 330, 470, A('once,') - 0.1, { align: 'center', size: 54, cls: 'accent' });
+WB.arrow(180, 620, 1780, 620, 0.6, 0.8, PA.o({ w: 5, color: mu }));
+PA.text('time', 1720, 640, 1.2, { align: 'center', size: 40, color: mu });
+const st = A('starts,');
+WB.line(330, 580, 330, 660, st - 0.4, 0.2, PA.o({ w: 7 }));
+PA.text('service starts', 330, 680, st - 0.2, { align: 'center', size: 44 });
+const ru = A('reuse');
+const RX = [700, 1000, 1300, 1600];
+const RT = RX.map(() => SC.token(PA.g, 1.6));
+RX.forEach((x, k) => SC.arc(x, 580, 410, 400, -140 + k * 10, ru - 0.2 + k * 0.25, 0.5, PA.o({ w: 4, color: mu })));
+PA.text('reuse', 1150, 380, ru, { align: 'center', size: 48 });
+// ---- B: a pool of open connections
+const pl = A('pool.');
+DRAW.box(110, 200, 300, 240, 'service', A('connections,') - 0.4, { size: 44 });
+WB.rect(620, 200, 500, 240, pl - 0.6, 0.5, { w: 7 });
+WB.text('pool', 690, 130, pl - 0.1, { align: 'center', size: 52 });
+DRAW.db(1500, 220, 180, 150, A('connections,') - 0.1, { w: 7 });
+WB.text('database', 1500, 410, A('connections,') + 0.3, { align: 'center', size: 42, color: mu });
+const oc = A('open');
+const CY = [260, 320, 380];
+CY.forEach((y, k) => { WB.line(660, y, 1400, 300 + (y - 320) * 0.4, oc - 0.3 + k * 0.2, 0.5, { w: 6 }); });
+WB.text('open connections', 870, 450, A('connections', 20) - 0.1, { align: 'center', size: 42, color: mu });
+const bw = A('borrow'), gb = A('give');
+const held = SC.glow(640, 295, 460, 50);
+const btok = SC.token(WB.group(), 1.6);
+// ---- C: check the docs: some clients are not safe to share
+const dc = A('documentation,');
+DRAW.doc(140, 610, 170, 220, dc - 0.4, { w: 6 });
+SC.magnifier(300, 750, 44, dc - 0.1, { w: 6 });
+const cl = A('clients');
+DRAW.box(800, 700, 220, 100, 'client', cl - 0.3, { size: 44 });
+const sh = A('share');
+SC.worker(600, 860, sh - 0.6, { s: 0.75 }); SC.worker(1220, 860, sh - 0.4, { s: 0.75 });
+const sm = A('same');
+WB.arrow(640, 780, 790, 750, sm - 0.3, 0.3, { w: 6 }); WB.arrow(1180, 780, 1030, 750, sm - 0.3, 0.3, { w: 6 });
+SC.warn(910, 615, 0.75, A('safe') - 0.2, { w: 6, color: 'var(--accent)' });
+const np = A('pool.', 40);
+SC.dashArrow(1040, 690, 1090, 450, np - 0.5, 0.5, { w: 5 });
+// motion marks
+MARK.T = T; const MK = WB.group();
+MARK.hl(110, 200, 300, 240, A('requests', 1), { hold: 0.5, parent: MK }); // hold fix: the service that borrows, then the pool
+MARK.hl(620, 200, 500, 240, A('give', 1), { hold: 0.5, parent: MK });
+MARK.hl(620, 200, 500, 240, np, { hold: 1.0, parent: MK });
+MARK.hl(140, 610, 220, 230, dc + 0.4, { hold: 0.8, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  RT.forEach((g, k) => SC.fly(g, t, ru - 0.5 + k * 0.25, ru - 0.2 + k * 0.25, [RX[k], 620], [RX[k], 620]));
+  // a request borrows one connection and gives it back
+  held.style.opacity = 0.4 * (prog(t, bw - 0.1, 0.3) - prog(t, gb + 0.3, 0.4));
+  if (t < bw - 0.6) btok.style.opacity = 0;
+  else if (t < gb) SC.fly(btok, t, bw - 0.6, bw - 0.1, [420, 320], [700, 320]);
+  else SC.fly(btok, t, gb, gb + 0.6, [700, 320], [420, 320], gb + 0.8);
+}});
+</script></body></html>

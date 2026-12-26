@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: separates failures. The workers go down (crossed, dimmed) for ten minutes (clock); new changes
+// just wait in the queue. The workers come back (tick) and catch up: the queue empties quickly.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(114);
+const T = NARR.words('s14').duration, mu = SC.mu, Q = SC.Q, B = SC.B, ac = 'var(--accent)';
+const F = SC.fader();
+WB.text('failures', 960, 90, 0.3, { align: 'center', size: 64 });
+SC.queueBox(0.1, { d: 0.7 });
+SC.producer(0.3, { d: 0.7 });
+WB.arrow(B.px + B.pw + 8, 465, Q.x - 14, 465, 0.8, 0.3, { w: 5, head: 18 });
+const WX = 1640, WY = [270, 415, 560], dn = A('down'), bk = A('back,');
+const GW = F.group(dn - 0.1, 0.3, 0.5).then(bk - 0.3, 1, 0.5);
+WY.forEach((y, k) => SC.srv(WX, y, null, 0.4 + k * 0.15, { sw: 190, sh: 100, w: 7, parent: GW.g }));
+GW.text('workers', WX + 95, 680, 0.8, { align: 'center', size: 44 });
+const GX = F.group(bk - 0.3, 0, 0.5);
+DRAW.cross(WX + 95, 465, 110, dn - 0.1, { color: ac, w: 10, parent: GX.g });
+GX.text('down', 1460, 240, dn + 0.2, { align: 'center', size: 48, cls: 'accent' });
+const tn = A('ten');
+const hand = SC.clock(960, 720, 62, tn - 0.4, { w: 7 });
+WB.text('10 min', 1100, 694, tn + 0.1, { size: 48 });
+DRAW.tick(WX + 210, 230, bk + 0.1, { w: 9 });
+WB.text('catch up', 1460, 240, A('catch') - 0.1, { align: 'center', size: 48 });
+// tickets: one waits, more arrive while the workers are down, then they all go
+const arr = [0.5, A('workers') - 0.3, A('changes') - 0.2, A('changes') + 0.3, A('wait.') - 0.2, A('wait.') + 0.3];
+const lv0 = bk + 0.1, msgs = arr.map((a, i) => ({ arr: a, leave: lv0 + i * 0.4 }));
+const qs = SC.qsim(msgs, { entry: B.px + B.pw + 50, dIn: 0.6 });
+const TK = WB.group(), tk = msgs.map(() => SC.ticket(TK));
+MARK.T = T; const MK = WB.group();
+MARK.hl(Q.x - 10, Q.y - 10, Q.w + 20, Q.h + 20, A('wait.') - 0.1, { hold: 0.9, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  SC.spin(hand, 960, 720, 360 * prog(t, tn, bk - tn, 'linear'));
+  tk.forEach((g, i) => {
+    const m = msgs[i], q = qs(i, t);
+    if (!q.out) return SC.place(g, q.x, q.y, q.op);
+    const y = WY[i % 3] + 50, p = prog(t, m.leave, 0.5, 'inOutCubic'), f = prog(t, m.leave + 0.9, 0.3);
+    SC.place(g, q.x + (WX - 60 - q.x) * p, q.y + (y - q.y) * p, 1 - f, 1 - 0.2 * p);
+  });
+}});
+</script></body></html>

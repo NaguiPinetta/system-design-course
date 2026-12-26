@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: the reverse. "I can't get into my account" shares no word with "Resetting your sign-in
+// credentials": keywords miss it (crossed), vector search (meaning) finds it (tick).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, F = SC.fader();
+// the reverse: two opposite arrows
+WB.arrow(860, 90, 1060, 90, 0.2, 0.4, { w: 6, head: 20 });
+WB.arrow(1060, 140, 860, 140, A('reverse') - 0.2, 0.4, { w: 6, head: 20 });
+// someone types a question in their own words
+SC.person(140, 660, A('Someone') - 0.2, { s: 0.95 });
+SC.bubble(220, 240, 700, 100, A('types') - 0.3, { w: 5 });
+WB.text("I can't get into my account", 570, 258, A('“I') - 0.1, { align: 'center', size: 46, dur: 2.0 });
+// the page
+const pg = A('page');
+DRAW.doc(1390, 330, 260, 300, pg - 0.3, { w: 6 });
+WB.text('Resetting your', 1520, 190, A('“Resetting') - 0.2, { align: 'center', size: 44 });
+WB.text('sign-in credentials', 1520, 246, A('sign-in') - 0.1, { align: 'center', size: 44 });
+// by keywords: no shared word
+const kw = A('keywords.');
+WB.arrow(930, 300, 1370, 380, A('find') - 0.1, 0.6, { w: 6, head: 22 });
+WB.text('keywords', 1130, 230, kw - 0.3, { align: 'center', size: 44, color: mu });
+DRAW.cross(1150, 340, 40, kw + 0.2, { w: 9, color: 'var(--accent)' });
+// vector search will
+const vs = A('Vector');
+const sp = SC.space(830, 760, 260, 220, vs - 0.5, { w: 4 });
+const d1 = SC.dot(WB.group(), 12), d2 = SC.dot(WB.group(), 12);
+d1.setAttribute('cx', 950); d1.setAttribute('cy', 640); d2.setAttribute('cx', 972); d2.setAttribute('cy', 656);
+WB.arrow(560, 380, 800, 620, vs - 0.3, 0.4, { w: 6, head: 22 });
+WB.arrow(1110, 620, 1370, 560, vs + 0.4, 0.4, { w: 6, head: 22 });
+WB.text('vector search', 960, 790, vs, { align: 'center', size: 44 });
+DRAW.tick(1690, 560, A('will.') - 0.1, { w: 10, color: 'var(--accent)' });
+const MK = WB.group(); MARK.T = T;
+MARK.hl(1370, 320, 300, 330, A('will.') + 0.7, { hold: 0.8, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  d1.style.opacity = prog(t, vs + 0.1, 0.2); d2.style.opacity = prog(t, vs + 0.25, 0.2);
+}});
+</script></body></html>

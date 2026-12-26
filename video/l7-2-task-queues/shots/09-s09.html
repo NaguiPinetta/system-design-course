@@ -1,0 +1,99 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: timeouts. A worker runs tasks drawn as bars on a time line. A healthy task takes five seconds (short
+// bar); the timeout (a dashed line) sits at two minutes; a stuck task grows until it reaches the line, the try is
+// given up (cross) and the worker is freed. Too short: the line slides left and cuts a healthy task. Too long: the
+// line slides right and the stuck bar just keeps going. Then the queue's own timer: if it runs out while the first
+// worker is still running the task, the queue hands it out again and two workers do the same job.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu;
+MARK.T = T;
+const F = SC.fader(), NS = 'http://www.w3.org/2000/svg';
+const outA = A('match') - 0.5;
+const PA = F.group(outA, 0);
+PA.text('timeouts', 160, 66, A('Timeouts') - 0.1, { size: 64 });
+// worker on the left with one task in its slot
+const wk = 0.5;
+const sl = SC.worker(150, 420, 300, 130, 1, wk, PA.o({ w: 6 }));
+PA.text('worker', 300, 568, wk + 0.4, { align: 'center', size: 44 });
+const WCH = SC.chip(PA.g, 1.8);
+// the time line
+const X0 = 560, LX = 1420;
+WB.line(X0, 640, 1780, 640, A('Say') - 0.2, 0.7, PA.o({ w: 5, color: mu }));
+WB.arrow(1760, 640, 1800, 640, A('Say') + 0.4, 0.1, PA.o({ w: 5, color: mu, head: 18 }));
+PA.text('time', 1800, 660, A('Say') + 0.5, { size: 40, color: mu });
+// healthy task: five seconds
+const fv = A('five');
+const hb = WB.rect(X0, 330, 170, 60, fv - 0.3, 0.4, PA.o({ w: 5 }));
+WB.fill(X0 + 3, 333, 164, 54, fv - 0.1, 0.6, 'var(--tint)', { opacity: 0.35, parent: PA.g });
+PA.text('5 seconds', X0 + 85, 262, fv, { align: 'center', size: 44 });
+// the timeout line: two minutes; it slides left (too short) then right (too long)
+const to = A('timeout');
+const LG = WB.group(); PA.g.appendChild(LG); const LE = [];
+SC.dashLine(LX, 230, LX, 620, to - 0.2, 0.6, { w: 6, color: 'var(--accent)', parent: LG });
+LE.push(PA.text('timeout', LX, 150, to, { align: 'center', size: 48, cls: 'accent' }));
+LE.push(PA.text('2 minutes', LX, 196, A('two', 0) - 0.1, { align: 'center', size: 40, color: mu }));
+// stuck task: grows from "if it's not done" until the line
+const sb = A('if', 0) - 0.2, gu = A('give');
+const stuck = document.createElementNS(NS, 'rect'); stuck.setAttribute('y', 450); stuck.setAttribute('height', 60); stuck.setAttribute('x', X0); stuck.setAttribute('rx', 6);
+stuck.setAttribute('fill', 'var(--tint)'); stuck.setAttribute('stroke', 'var(--ink)'); stuck.setAttribute('stroke-width', 5); stuck.style.fillOpacity = 0.25; PA.g.appendChild(stuck);
+const PG = F.group(A('Too', 39) - 0.3, 0, 0.4).then(outA, 0);
+DRAW.cross(LX - 40, 480, 30, gu - 0.1, PG.o({ w: 8 }));
+PG.text('give up this try', LX - 60, 530, gu + 0.2, { align: 'center', size: 40, color: mu });
+const fr = A('free');
+PA.text('free', 300, 360, fr, { align: 'center', size: 48 });
+// too short: the line slides onto the healthy bar; too long: far to the right
+const sh = A('short,'), kl = A('killed.'), tl = A('Too', 39), hd = A('hide.');
+DRAW.cross(X0 + 140, 360, 30, kl - 0.3, PA.o({ w: 8 }));
+PA.text('healthy task killed', X0 + 230, 340, kl - 0.1, { size: 40 });
+PA.text('stuck task hides', 1000, 540, hd - 0.2, { size: 40 });
+// ---- the queue's own timer
+const PB = F.group();
+const qa = A('match') - 0.1;
+SC.queue(150, 360, 460, 110, 4, qa, PB.o({ w: 6 }));
+PB.text('queue', 380, 488, qa + 0.3, { align: 'center', size: 44 });
+const qh = SC.clock(380, 250, 56, A('own') - 0.3, { w: 6, h: 0, m: 0, parent: PB.g });
+PB.text('queue\'s timer', 380, 120, A('timer.') - 0.2, { align: 'center', size: 44 });
+const W1 = [1180, 190], W2 = [1180, 560];
+const s1 = SC.worker(W1[0], W1[1], 380, 130, 1, qa + 0.3, PB.o({ w: 6 }));
+const s2 = SC.worker(W2[0], W2[1], 380, 130, 1, A('hands') - 0.4, PB.o({ w: 6 }));
+PB.text('first worker', W1[0] + 190, W1[1] - 66, A('first', 60) - 0.1, { align: 'center', size: 44 });
+PB.text('second worker', W2[0] + 190, W2[1] + 148, A('two', 70) - 0.1, { align: 'center', size: 44 });
+WB.arrow(640, 400, W1[0] - 20, W1[1] + 65, qa + 0.5, 0.4, PB.o({ w: 5, head: 18 }));
+const ag = A('again');
+WB.arrow(640, 440, W2[0] - 20, W2[1] + 65, ag - 0.2, 0.4, PB.o({ w: 5, head: 18 }));
+const C1 = SC.chip(PB.g, 1.8), C2 = SC.chip(PB.g, 1.8);
+const sj = A('same');
+WB.poly([[1590, W1[1] + 20], [1616, W1[1] + 20], [1616, W2[1] + 110], [1590, W2[1] + 110]], sj - 0.3, 0.5, PB.o({ w: 6, color: 'var(--accent)', amp: 0.6 }));
+PB.text('same job', 1636, 395, sj, { size: 52, cls: 'accent' });
+const BAR = document.createElementNS(NS, 'line'); BAR.setAttribute('stroke', mu); BAR.setAttribute('stroke-width', 6); BAR.setAttribute('stroke-linecap', 'round'); PB.g.appendChild(BAR);
+// hold fixes (real-voice build): short tints on the thing the voice names, so the board keeps moving
+const MK2 = WB.group();
+[
+  [1300, 440, 160, 80, A('this', 25)],
+  [140, 410, 320, 150, A('worker.', 30) - 0.2],
+  [1170, 180, 400, 150, A('two', 72)],
+  [1170, 550, 400, 150, A('doing', 75)]
+].forEach(([x, y, w, h, t0]) => MARK.hl(x, y, w, h, t0, { hold: 0.6, opacity: 0.3, parent: MK2 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // worker's task: in the slot from the start, leaves on "free"
+  SC.place(WCH, sl[0][0], sl[0][1], prog(t, wk + 0.6, 0.3) * (1 - prog(t, fr, 0.4)));
+  // stuck bar
+  const end = t < tl ? LX - 4 : 1720;
+  const g1 = prog(t, sb, gu - sb, 'linear'), g2 = prog(t, tl + 0.2, 1.6, 'inOutQuad');
+  const w = t < sb ? 0 : (t < tl ? (LX - 4 - X0) * g1 : (LX - 4 - X0) + (1720 - LX) * g2);
+  stuck.setAttribute('width', Math.max(1, w)); stuck.style.opacity = t < sb ? 0 : 1;
+  // line position
+  const lx = keys(t, [[sh - 0.3, 0], [sh + 0.5, X0 + 140 - LX], [tl - 0.2, X0 + 140 - LX], [tl + 0.6, 1700 - LX]]);
+  LG.setAttribute('transform', `translate(${lx.toFixed(1)} 0)`); LE.forEach((e) => (e.style.translate = `${lx.toFixed(1)}px 0px`));
+  // queue's timer runs; the first worker runs the task; the timer runs out and the task goes out again
+  qh.setAttribute('transform', `rotate(${(330 * prog(t, A('own'), ag - A('own'), 'linear')).toFixed(1)} 380 250)`);
+  const p1 = prog(t, qa + 0.6, 0.6, 'inOutQuad'), p2 = prog(t, ag, 0.7, 'inOutQuad');
+  SC.place(C1, 610 + (s1[0][0] - 610) * p1, 415 + (s1[0][1] - 415) * p1, t > qa + 0.6 ? 1 : 0);
+  SC.place(C2, 610 + (s2[0][0] - 610) * p2, 415 + (s2[0][1] - 415) * p2, t > ag ? 1 : 0);
+  const run = prog(t, qa + 1.2, T - qa - 1.5, 'linear'), L = 180;
+  BAR.setAttribute('x1', s1[0][0] - L / 2); BAR.setAttribute('x2', s1[0][0] - L / 2 + L * Math.max(0.02, run)); BAR.setAttribute('y1', s1[0][1] + 44); BAR.setAttribute('y2', s1[0][1] + 44);
+  BAR.style.opacity = t > qa + 1.2 ? 1 : 0;
+}});
+</script></body></html>

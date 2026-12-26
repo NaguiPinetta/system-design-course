@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s17: merge. Two versions of a document, each with a tag one person added; both changes are combined
+// into one document that keeps both tags.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = S5.mu;
+const R = S5.rules(-3, { d: 0.2 });
+const tg = WB.group();
+// two versions of the same document
+const DA = [720, 180], DB = [1600, 180], DW = 180, DH = 220;
+DRAW.doc(DA[0], DA[1], DW, DH, 0.2, { w: 6, lines: 2 }); DRAW.doc(DB[0], DB[1], DW, DH, 0.4, { w: 6, lines: 2 });
+const tagAt = (x, y, t0) => S5.tag(x, y, 120, 50, t0, { w: 5 });
+tagAt(DA[0] + 30, DA[1] + 140, 0.6); tagAt(DB[0] + 30, DB[1] + 140, 0.8);
+// combine both changes into one
+const cb = A('combine') - 0.2;
+const MX = 1160, MY = 500, MW = 200, MH = 270;
+WB.arrow(900, 400, 1150, 520, cb, 0.4, { w: 5, head: 18 }); WB.arrow(1600, 400, 1370, 520, cb + 0.15, 0.4, { w: 5, head: 18 });
+DRAW.doc(MX, MY, MW, MH, A('both', 0) - 0.3, { w: 6, lines: 1 });
+tagAt(MX + 40, MY + 120, A('changes,') - 0.2); tagAt(MX + 40, MY + 190, A('changes,'));
+const tok = { a: S5.token('circle', 13, tg), b: S5.token('square', 13, tg), ma: S5.token('circle', 13, tg), mb: S5.token('square', 13, tg) };
+// when the data allows
+WB.text('when the data allows', 1250, 60, A('when') - 0.1, { align: 'center', size: 44, color: mu });
+// two people each added a different tag
+const pp = A('people') - 0.3;
+DRAW.person(1010, 420, pp, { s: 0.85, w: 6 }); DRAW.person(1490, 420, pp + 0.2, { s: 0.85, w: 6 });
+WB.arrow(970, 350, 890, 330, pp + 0.6, 0.25, { w: 4, head: 14 }); WB.arrow(1530, 350, 1600 + 30 + 0, 330, pp + 0.8, 0.25, { w: 4, head: 14 });
+const tgl = [S5.glow(DA[0] + 22, DA[1] + 132, 136, 66), S5.glow(DB[0] + 22, DB[1] + 132, 136, 66)];
+// keep both
+const kb = A('Keep') - 0.2;
+DRAW.tick(MX + MW + 40, MY + 160, kb, { color: 'var(--accent)', w: 8 });
+WB.text('keep both', MX + MW + 100, MY + 132, kb + 0.2, { size: 48 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  R.set(t, 1);
+  tok.a.set(DA[0] + 100, DA[1] + 165, prog(t, 0.9, 0.3)); tok.b.set(DB[0] + 100, DB[1] + 165, prog(t, 1.1, 0.3));
+  tok.ma.set(MX + 110, MY + 145, prog(t, A('changes,') + 0.2, 0.3)); tok.mb.set(MX + 110, MY + 215, prog(t, A('changes,') + 0.4, 0.3));
+  const tp = A('tag?') - 0.3;
+  tgl.forEach((g, i) => (g.style.opacity = 0.35 * prog(t, tp + i * 0.2, 0.3)));
+}});
+</script></body></html>

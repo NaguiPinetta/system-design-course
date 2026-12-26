@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: pull. The board from s05. The edge starts empty; the first person asks, the edge has nothing (cache
+// miss), fetches from the origin, passes the file on and keeps a copy; the next person gets the copy (cache hit).
+// The copy has a time to live (hourglass); when it runs out the edge checks with the origin again.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, B = SC.PP;
+const F = SC.fader();
+SC.ppBoard({ origin: 0.1, edge: 0.3, shelf: 0.6 });
+DRAW.title('pull', A('pull.') - 0.3, { size: 72, y: 50 });
+const [SX, SY, SW, SH] = B.shelf;
+// the edge starts empty
+const em = A('empty.');
+const E = F.group(A('copy.', 0) - 0.4, 0);
+E.text('empty', SX + 110, SY + 30, em - 0.1, { align: 'center', size: 42, color: mu });
+const stint = SC.glow(SX + 4, SY + 4, SW - 8, SH - 8);
+// the first person asks for a file
+const P1 = [1420, 760], P2 = [1720, 760];
+const so = A('someone') - 0.2;
+SC.person(P1[0], P1[1], so, { s: 0.9 });
+SC.arc(1380, 620, 1090, 540, -30, A('asks') - 0.1, 0.5, { w: 5 });
+WB.text('?', 1245, 470, A('file,', 0) - 0.1, { align: 'center', size: 64, dur: 0.15 });
+// the edge doesn't have it: cache miss
+DRAW.cross(SX + SW - 60, SY + SH / 2, 30, A('have') - 0.1, { w: 8, parent: E.g });
+WB.text('cache miss', 600, 720, A('miss.') - 0.3, { align: 'center', size: 50, cls: 'accent' });
+// fetch from the origin
+const fe = A('fetches') - 0.2;
+SC.arc(B.ex + 20, B.ey - 10, B.ox + B.ow - 20, B.oy - 10, -120, fe, 0.7, { w: 5 });
+WB.text('fetch', 610, 300, fe + 0.3, { align: 'center', size: 42, color: mu });
+const T1 = SC.token(WB.group(), 1.4);
+const go = A('origin,', 0) - 0.3, pa = A('passes') - 0.2;
+// keeps a copy
+const kc = A('copy.', 0) - 0.2;
+DRAW.doc(SX + 40, SY + 22, 60, 76, kc, { w: 5, lines: 2 });
+const ctint = SC.glow(SX + 30, SY + 14, 80, 92);
+// the next person nearby gets the copy: cache hit
+const nx = A('next') - 0.2;
+SC.person(P2[0], P2[1], nx, { s: 0.9 });
+SC.arc(1690, 590, 1085, 460, -170, A('nearby') - 0.1, 0.6, { w: 5 });
+const T2 = SC.token(WB.group(), 1.4);
+const gc = A('gets') - 0.1;
+const HIT = [SX + SW + 10, SY + 50, P2[0] - 30, P2[1] - 120, -340];
+const ch = A('hit.') - 0.3;
+WB.text('cache hit', 1580, 790, ch, { align: 'center', size: 50, cls: 'accent' });
+DRAW.tick(1700, 812, ch + 0.5, { w: 7 });
+// time to live: an hourglass next to the copy
+const kp = A('kept') - 0.3, al = A('After') - 0.1;
+const sand = SC.hourglass(SX + SW - 70, SY + SH / 2, 44, kp, { w: 5 });
+WB.text('time to live', SX + SW + 20, SY + SH / 2 - 28, A('time', 60) - 0.1, { size: 42 });
+// after that the edge checks with the origin again
+const ck = A('checks') - 0.2;
+SC.dashArrow(B.ex - 10, B.ey + B.eh - 20, B.ox + B.ow + 16, B.oy + B.eh - 20, ck, 0.6, { w: 5 });
+WB.text('?', 610, B.oy + B.eh - 100, ck + 0.4, { align: 'center', size: 60, dur: 0.15 });
+DRAW.tick(B.ox + B.ow / 2 + 80, B.oy + B.oh + 30, A('again.') + 0.1, { w: 7 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  stint.style.opacity = 0.22 * prog(t, em - 0.2, 0.4) * (1 - prog(t, A('have'), 0.4));
+  // the fetched file: origin -> edge -> first person
+  const p = prog(t, go, 1.1, 'inOutQuad'), q = prog(t, pa, 1.0, 'inOutQuad');
+  if (q > 0) SC.place(T1, B.ex + B.ew + 10 + (P1[0] - 40 - B.ex - B.ew - 10) * q, 560 + 60 * q, q < 1 ? 1 : 0);
+  else SC.place(T1, B.ox + B.ow + 20 + (B.ex - 30 - B.ox - B.ow - 20) * p, 560, p > 0 ? 1 : 0);
+  ctint.style.opacity = 0.3 * prog(t, kc + 0.3, 0.4) * (1 - prog(t, ch + 1.0, 0.6));
+  const r = prog(t, gc, 1.2, 'inOutQuad'); const [x, y] = SC.arcAt(...HIT, r); SC.place(T2, x, y, r > 0 && r < 1 ? 1 : 0);
+  // the sand runs during the time to live, then starts again after the check
+  sand(t, t < ck + 1.2 ? prog(t, kp + 0.6, al - kp - 0.4, 'linear') : prog(t, ck + 1.4, 4, 'linear'));
+}});
+</script></body></html>

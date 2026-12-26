@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s07: UDP: no connection, no confirmation, no resending. Packets go on their own: late, out of order, lost. Lighter, faster.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = S.mu, AC = 'var(--accent)';
+WB.rect(830, 40, 260, 110, 0.1, 0.4, { w: 6 });
+WB.text('UDP', 960, 52, A('UDP') - 0.1, { align: 'center', size: 72, dur: 0.3 });
+const E = S.layer();
+S.ends(0.3, E, { d: 0.6, left: 'sender', right: 'receiver' });
+// what UDP leaves out: three crossed icons
+const nc = A('connection.'), nf = A('confirmation.'), nr = A('resending.');
+const ICX = [600, 960, 1320], IY = 250;
+const gl = ICX.map((x) => S.glow(x - 90, IY - 60, 180, 120));
+S.shake(ICX[0], IY, 1, nc - 0.5);
+DRAW.tick(ICX[1] - 20, IY + 4, nf - 0.4, { w: 7 });
+S.refresh(ICX[2], IY, 34, nr - 0.5, { w: 6 });
+[nc, nf, nr].forEach((t0, k) => { DRAW.cross(ICX[k], IY, 46, t0 + 0.1, { w: 6, color: mu });
+  WB.text(['connection', 'confirmation', 'resending'][k], ICX[k], IY + 62, t0 + 0.2, { align: 'center', size: 38, color: mu }); });
+// packets on their own: different routes
+const a = A('Each'), SX0 = [150, 220, 290, 360], RY = 760;
+const names = ['A', 'B', 'C', 'D'];
+const P = names.map((n, k) => S.packet(SX0[k], RY, n, a - 0.8 + k * 0.12, { s: 0.85 }));
+const lane = (y) => [[440, 425], [700, y], [1300, y], [1550, 425]];
+const seg = (t0, t1, pts, n = 8) => [...Array(n + 1)].map((_, i) => [t0 + (t1 - t0) * i / n, S.along(pts, i / n)]);
+const late = A('late,'), oo = A('out'), nv = A('never.');
+const TXS = [1490, 1560, 1630];
+const KF = [
+  [[a, [SX0[0], RY]], ...seg(a + 0.2, a + 1.8, lane(500)), [a + 2.2, [TXS[0], RY]]],
+  [[a + 0.2, [SX0[1], RY]], ...seg(a + 0.4, late + 2.2, lane(560)), [late + 2.6, [TXS[2], RY]]],
+  [[a + 0.4, [SX0[2], RY]], ...seg(a + 0.6, nv - 0.2, [[440, 425], [700, 640], [1240, 640]], 6), [nv + 0.4, [1240, 760]]],
+  [[a + 0.6, [SX0[3], RY]], ...seg(a + 0.8, a + 2.6, lane(430)), [a + 3.0, [TXS[1], RY]]],
+];
+const CK = S.layer(); DRAW.clock(1060, 560, 34, late - 0.1, CK.o({ w: 5 }));
+WB.text('?', 1740, 700, oo + 0.2, { align: 'center', size: 80, color: mu, dur: 0.2 });
+DRAW.cross(1240, 760, 30, nv + 0.3, { color: AC });
+// in exchange: no handshake, no waiting
+const hs = A('handshake'), wt = A('waiting');
+const lf = A('lighter');
+WB.text('lighter, faster', 960, 470, lf - 0.1, { align: 'center', size: 60, cls: 'accent', cps: 16 });
+const fast = [0, 1, 2].map((k) => { const L = S.packet(470, 400, '', lf + 0.3 + k * 0.35, { s: 0.7 });
+  [0, 1, 2].forEach((j) => WB.line(400 - j * 6, 380 + j * 20, 432 - j * 6, 380 + j * 20, lf + 0.4 + k * 0.35, 0.1, L.o({ w: 4, color: mu })));
+  return L; });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const mv = (L, K) => { const [x, y] = keys(t, K); L.move(x - L.cx, y - L.cy); };
+  P.forEach((L, k) => mv(L, KF[k]));
+  CK.set(1 - prog(t, late + 2.4, 0.4));
+  P[2].set(1 - 0.6 * prog(t, nv + 0.2, 0.4));
+  gl[0].style.opacity = 0.35 * prog(t, hs - 0.2, 0.4);
+  gl[2].style.opacity = 0.35 * prog(t, wt - 0.2, 0.4);
+  fast.forEach((L, k) => { const t0 = lf + 0.6 + k * 0.45, p = prog(t, t0, 0.7, 'inCubic');
+    L.move(1060 * p, 0); L.set(t < lf + 0.3 + k * 0.35 ? 0 : 1 - prog(t, t0 + 0.6, 0.15)); });
+}});
+</script></body></html>

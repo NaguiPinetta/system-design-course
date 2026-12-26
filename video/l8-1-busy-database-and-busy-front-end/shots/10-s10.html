@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: the fix for a busy database. Heading "the fix". What the database is good at, listed on the left
+// (store, filter, sort, indexes, consistent) and bracketed into it. Formatting, scoring and assembling appear
+// inside it as cards, then move out to a service that scales out (copies behind it). Heavy reports go to a
+// read-only copy, or to a schedule (calendar and moon).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu;
+const F = SC.fader();
+DRAW.title('the fix', 0.3, { size: 64, y: 40 });
+const DX = 640;
+SC.db(DX, 230, 320, 330, A('database') - 0.4, { w: 8 });
+WB.text('database', DX, 610, A('database'), { align: 'center', size: 42 });
+// what it is good at
+const RY = [190, 290, 390, 490, 590];
+const it = [['Store,', 'store'], ['filter,', 'filter'], ['sort,', 'sort'], ['indexes,', 'indexes'], ['consistent.', 'consistent']];
+it.forEach(([w, s], k) => { const t0 = A(w) - 0.2, y = RY[k];
+  if (k === 0) DRAW.doc(92, y - 30, 48, 60, t0, { w: 4, lines: 2 });
+  if (k === 1) SC.funnel(116, y - 28, 60, t0, { w: 5 });
+  if (k === 2) SC.bars(98, y + 28, 50, t0, { w: 8 });
+  if (k === 3) SC.index(90, y - 26, 44, 54, t0, { w: 4 });
+  if (k === 4) SC.padlock(116, y + 4, 0.6, t0, { w: 5 });
+  WB.text(s, 180, y - 28, t0 + 0.1, { size: 42 }); });
+WB.path('M420 160 q22 0 22 22 L442 368 q0 22 22 22 q-22 0 -22 22 L442 598 q0 22 -22 22', A('consistent.') + 0.4, 0.6, { w: 5, color: mu });
+// the formatting, scoring and assembling move out to a service
+const SX = 1290, SY = 200, SW = 380, SH = 300;
+const mv = A('into') - 0.1;
+const SV = WB.group();
+WB.rect(SX, SY, SW, SH, A('service') - 0.4, 0.5, { w: 7, parent: SV });
+WB.text('service', SX + SW / 2, SY + SH + 12, A('service') - 0.1, { align: 'center', size: 42 });
+WB.arrow(820, 400, SX - 20, 360, mv - 0.2, 0.5, { w: 6, head: 22, color: mu });
+const so = A('scale');
+[1, 2].forEach((k) => WB.poly([[SX + 26 * k, SY - 26 * k + 0], [SX + 26 * k, SY - 26 * k], [SX + SW + 26 * k, SY - 26 * k], [SX + SW + 26 * k, SY + SH - 26 * k], [SX + SW, SY + SH - 26 * k]], so - 0.3 + k * 0.25, 0.4, { w: 5, color: mu }));
+const CARDS = [['formatting', 'format'], ['scoring', 'score'], ['assembling', 'assemble']].map(([w, s], k) => {
+  const G = F.group(), t0 = A(w) - 0.2, x = DX - 100, y = 330 + k * 74;
+  WB.rect(x, y, 200, 58, t0, 0.3, G.o({ w: 5, amp: 0.6 }));
+  G.text(s, x + 100, y + 4, t0 + 0.2, { align: 'center', size: 38 });
+  return { G, from: [x, y], to: [SX + 90, SY + 50 + k * 80], t0: mv + k * 0.25 }; });
+// heavy reports: to a read-only copy, or on a schedule
+const hr = A('heavy');
+DRAW.doc(560, 690, 80, 104, hr - 0.3, { w: 5, lines: 3 });
+SC.kettle(700, 760, 0.55, hr - 0.1, { w: 5 });
+const ro = A('read-only');
+WB.arrow(780, 750, 930, 750, ro - 0.4, 0.3, { w: 5, head: 18 });
+SC.db(1040, 690, 150, 100, ro - 0.2, { w: 6 });
+WB.text('read-only copy', 1040, 812, ro, { align: 'center', size: 40 });
+const sc = A('schedule.');
+SC.arc(730, 690, 1400, 720, -110, sc - 0.5, 0.6, { w: 5, color: mu });
+SC.calendar(1420, 700, 120, 100, sc - 0.2, { w: 5 });
+SC.moon(1620, 745, 38, sc + 0.2, { w: 5 });
+WB.text('schedule', 1520, 812, sc + 0.1, { align: 'center', size: 40 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(470, 180, 340, 420, A('good') - 0.1, { hold: 0.9, opacity: 0.3, parent: MK });
+MARK.hl(60, 240, 760, 200, A('filter,') - 0.1, { hold: 0.5, parent: MK });
+MARK.hl(60, 430, 760, 150, A('indexes,') - 0.1, { hold: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); SC.kbs(t); MARK.marks(t);
+  CARDS.forEach((c) => { const p = prog(t, c.t0, 1.0, 'inOutCubic'); SC.shift(c.G, (c.to[0] - c.from[0]) * p, (c.to[1] - c.from[1]) * p); });
+}});
+</script></body></html>

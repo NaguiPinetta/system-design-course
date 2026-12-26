@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: part one, sort the faults. Error chips drop into two bins: can succeed later / fail every time.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu;
+SC.strip(0.05, 1, { hiAt: 0.4 });
+R12.partHead(0, 'sort the faults', A('One.') - 0.2, A('Sort') - 0.2);
+// two bins
+const BL = 200, BR = 1060, BY = 430, BW = 660, BH = 360;
+const bin = (x, t0) => WB.poly([[x, BY], [x + 10, BY + BH], [x + BW - 10, BY + BH], [x + BW, BY]], t0, 0.6, { w: 7, amp: 1.2 });
+bin(BL, A('time-out,') - 0.6); bin(BR, A('four', 28) - 0.6);
+WB.text('can succeed later', BL + BW / 2, BY + BH + 12, A('succeed') - 0.4, { align: 'center', size: 46 });
+SC.tick(BL + 20, BY - 30, A('later.') + 0.1, { w: 7 });
+WB.text('fail every time', BR + BW / 2, BY + BH + 12, A('fail') - 0.3, { align: 'center', size: 46 });
+SC.cross(BR + 40, BY - 36, 18, A('time.', 44) - 0.2, { w: 7 });
+// chips: appear at the entry, then drop into their bin
+const CG = WB.group(), EX = 960, EY = 310;
+const chips = [
+  ['time-out', A('time-out,') - 0.2, 0, 0], ['503 overloaded', A('five') - 0.1, 0, 1], ['429 too many requests', A('four') - 0.1, 0, 2],
+  ['400', A('four', 28) - 0.1, 1, 0], ['403', A('four', 31) - 0.1, 1, 1], ['404', A('four', 36) - 0.1, 1, 2]];
+const moveAt = [A('a', 5), A('overloaded,') + 0.4, A('requests.') + 0.1, A('a', 30) - 0.1, A('a', 35), A('four.', 37) + 0.3];
+const CH = chips.map(([s, t0, b, slot], i) => {
+  const g = R12.chip(CG, s, { size: 42 }), x = (b ? BR : BL) + BW / 2, y = BY + 70 + slot * 100;
+  return { g, keys: [[t0, EX, EY, 0, 0.6], [t0 + 0.25, EX, EY, 1, 1], [moveAt[i], EX, EY, 1, 1], [moveAt[i] + 0.6, x, y, 1, 1]] };
+});
+// retry the first kind; never the second
+const rt = A('Retry'), nv = A('Never');
+R12.retry(BL + BW / 2 - 70, BY - 50, 30, rt - 0.2, { w: 6, color: 'var(--accent)' });
+WB.text('retry', BL + BW / 2 + 40, BY - 84, rt, { align: 'center', size: 46, cls: 'accent' });
+R12.noRetry(BR + BW / 2 - 70, BY - 50, 30, nv - 0.3, { w: 6, tSlash: nv + 0.2 });
+WB.text('never', BR + BW / 2 + 40, BY - 84, nv, { align: 'center', size: 46 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(BR, BY, BW, BH, A('four', 31) + 0.1, { hold: 0.6, opacity: 0.27, parent: MK });           // 403 lands in the right bin
+MARK.hl(BL, BY, BW, BH, A('Those') + 0.1, { hold: 0.5, opacity: 0.22, parent: MK });             // can succeed later
+MARK.hl(BR, BY, BW, BH, A('time.', 44) + 0.4, { hold: 0.5, opacity: 0.22, parent: MK });
+MARK.hl(BL, BY, BW, BH, A('kind.') + 0.1, { hold: 0.6, opacity: 0.22, parent: MK });
+MARK.hl(BR, BY, BW, BH, A('second.') + 0.3, { hold: 0.7, opacity: 0.22, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  CH.forEach((c) => SC.track(c.g, c.keys, t));
+}});
+</script></body></html>

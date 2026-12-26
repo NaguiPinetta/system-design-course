@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: our pipeline as one row (chunk, embed, index, retrieve, answer); cache-aside fits all three reusable
+// things: a cache badge under embed (embeddings), retrieve (search results) and answer (whole answers).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, PI = SC.PIPE;
+WB.text('in our pipeline', 110, 60, 0.1, { size: 64, cps: 24 });
+WB.line(110, 150, 560, 146, 0.8, 0.4, { w: 5, color: mu });
+SC.pipe(A('pipeline,') - 0.6);
+const th = A('three');
+const B = [[1, 'embeddings'], [3, 'search results'], [4, 'answers']];
+B.forEach(([k, lbl], i) => { const cx = PI.xs[k] + PI.w / 2, t0 = th - 0.6 + i * 0.45;
+  SC.dashLine(cx, PI.y + PI.h + 6, cx, 600, t0, 0.25, { w: 4, color: mu });
+  SC.badge(cx, 670, t0 + 0.2, { w: 6, color: i === 1 ? 'var(--ink)' : 'var(--ink)' });
+  WB.text(lbl, cx, 750, t0 + 0.5, { align: 'center', size: 42 }); });
+WB.text('cache-aside', 1500, 230, A('cache-aside') - 0.1, { align: 'center', size: 56, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+B.forEach(([k], i) => MARK.hl(PI.xs[k] - 10, 590, PI.w + 20, 230, A('reuse.') - 0.4 + i * 0.4, { hold: 0.6, parent: MK }));
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: the cost: one more component to build, run and keep current as the old system changes. When the
+// other model is already clean, or a one-off import will do, skip it (the translator crossed out in both rows).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(114);
+const T = NARR.words('s14').duration, mu = SC.mu, ac = 'var(--accent)';
+SC.strip(0.2, 3, { hiAt: A('cost:') - 0.2 });
+const F = SC.fader(), clr = A('When') - 0.4, C = F.group(clr);
+// one more component
+const om = A('one');
+WB.rect(760, 230, 400, 190, om - 0.4, 0.5, C.o({ w: 7 }));
+WB.fill(764, 234, 392, 182, om, 0.4, 'var(--tint)', { opacity: 0.25, parent: C.g });
+C.text('translator', 960, 290, om - 0.1, { align: 'center', size: 50 });
+DRAW.box(120, 230, 360, 190, null, 0.5, { w: 7, parent: C.g });
+C.text('old system', 300, 290, 0.7, { align: 'center', size: 46 });
+WB.arrow(490, 325, 750, 325, 0.9, 0.3, C.o({ w: 5, head: 18 }));
+// build, run, keep current
+const bu = A('build,'), ru = A('run'), kc = A('keep');
+WB.rect(560, 540, 90, 46, bu - 0.2, 0.25, C.o({ w: 6 })); WB.line(605, 586, 605, 680, bu, 0.2, C.o({ w: 8 }));
+C.text('build', 605, 700, bu, { align: 'center', size: 44 });
+WB.circle(960, 600, 60, ru - 0.2, 0.35, C.o({ w: 6 })); WB.poly([[940, 570], [990, 600], [940, 630]], ru, 0.25, C.o({ w: 6, closed: true, amp: 0.4 }));
+C.text('run', 960, 700, ru, { align: 'center', size: 44 });
+SC.again(1315, 600, 56, kc - 0.2, { w: 6, parent: C.g });
+C.text('keep current', 1315, 700, kc, { align: 'center', size: 44 });
+const cg = A('changes.');
+WB.line(160, 388, 330, 388, cg - 0.4, 0.3, C.o({ w: 6, color: mu })); WB.line(380, 360, 450, 404, cg - 0.2, 0.3, C.o({ w: 8 }));
+SC.dashArrow(480, 410, 1250, 538, cg, 0.6, C.o({ w: 4, color: mu }));
+// skip it: clean model, or a one-off import
+const wh = A('When'), cl = A('clean,'), oo = A('one-off'), sk = A('skip');
+const row = (y, t0, label) => {
+  WB.arrow(470, y, 1390, y, t0 + 0.3, 0.6, { w: 6, head: 20 });
+  DRAW.box(1400, y - 90, 360, 180, null, t0 + 0.2, { w: 7 });
+  WB.text('new system', 1580, y - 30, t0 + 0.4, { align: 'center', size: 44 });
+  WB.text(label, 300, y + 100, t0 + 0.1, { align: 'center', size: 44 });
+  SC.dashRect(780, y - 75, 360, 150, sk - 0.5, 0.4, { w: 5, color: mu });
+};
+// clean model: a neat card with a tick
+WB.rect(160, 250, 280, 190, wh + 0.2, 0.4, { w: 6 });
+[300, 350, 400].forEach((y, k) => WB.line(190, y, 360 - k * 30, y, wh + 0.5 + k * 0.08, 0.15, { w: 5, color: mu }));
+DRAW.tick(380, 280, cl + 0.2, { w: 8 });
+row(345, wh, 'already clean');
+// one-off import: a stack moved once
+DRAW.docs(170, 620, 140, 150, 3, oo - 0.3, { w: 5 });
+row(685, oo, 'one-off import');
+DRAW.cross(960, 345, 70, sk + 0.1, { w: 10, color: ac });
+DRAW.cross(960, 685, 70, sk + 0.3, { w: 10, color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(500, 520, 960, 230, kc + 0.6, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

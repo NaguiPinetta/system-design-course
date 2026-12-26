@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: find a page by its title and read down; because pages are sorted, a range of titles (Alice, 1st to
+// 7th Dec) is one quick read of pages that sit next to each other.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu;
+const X0 = 100, PW = 250, GAP = 26, PY = 280, PH = 400, px = (k) => X0 + k * (PW + GAP);
+const titles = ['Abe', ['Alice', '1st Dec'], ['Alice', '…'], ['Alice', '…'], ['Alice', '7th Dec'], 'Bea'], lines = [3, 3, 2, 4, 3, 5];
+titles.forEach((s, k) => SC.page(px(k), PY, PW, PH, s, lines[k], 0.4 + k * 0.22, { size: 40, w: 6 }));
+// find: jump straight to the right title (Bea), then read down
+const st = A('straight');
+WB.text('find', px(5) + PW / 2, 110, A('find') - 0.1, { align: 'center', size: 52 });
+WB.arrow(px(5) + PW / 2, 180, px(5) + PW / 2, PY - 12, st - 0.1, 0.4, { w: 7, head: 22 });
+const gb = SC.glow(px(5) + 6, PY + 6, PW - 12, 64, WB.group());
+const rd = A('read', 0);
+WB.arrow(px(5) + PW + 22, PY + 110, px(5) + PW + 22, PY + 330, rd - 0.1, 0.6, { w: 6, head: 20 });
+// sorted
+const so = A('sorted,');
+WB.arrow(px(0), 740, px(5) + PW, 740, so - 0.4, 0.8, { w: 6, head: 22, color: mu });
+WB.text('sorted', px(0) + 10, 760, so - 0.1, { size: 46, color: mu });
+// the range: Alice 1st Dec to Alice 7th Dec
+const a1 = A('Alice,', 0), a7 = A('Alice,', 29);
+const g1 = SC.glow(px(1) + 6, PY + 6, PW - 12, 106, WB.group()), g7 = SC.glow(px(4) + 6, PY + 6, PW - 12, 106, WB.group());
+const qr = A('quick');
+WB.arrow(px(1) + 20, PY + 320, px(4) + PW - 20, PY + 320, qr - 0.3, 0.9, { w: 9, head: 28, color: 'var(--accent)' });
+WB.text('one read', (px(1) + px(4) + PW) / 2, 760, qr + 0.3, { align: 'center', size: 46, cls: 'accent' });
+// next to each other
+const ne = A('next');
+SC.brace(px(1), px(4) + PW, PY - 30, A('Those') - 0.1, { w: 6, dur: 0.6 });
+WB.text('next to each other', (px(1) + px(4) + PW) / 2, 110, ne - 0.3, { align: 'center', size: 52 });
+const gr = SC.glow(px(1), PY, px(4) + PW - px(1), PH, WB.group());
+MARK.T = T; const MK = WB.group(); const HL = (x, y, w, h, t0, o = {}) => MARK.hl(x, y, w, h, t0, { hold: 0.3, parent: MK, ...o });   // hold-fix pointer tints
+HL(px(4) + 6, PY + 120, PW - 12, 270, A('seventh') + 0.1);
+HL(px(1), PY + 290, px(4) + PW - px(1), 70, A('quick') - 0.4);
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  gb.style.opacity = 0.35 * prog(t, A('title,') - 0.2, 0.4) * (1 - prog(t, so - 0.5, 0.5));
+  // the "find" label and its arrow leave before the range brace takes their place
+  g1.style.opacity = 0.35 * prog(t, a1 - 0.1, 0.4); g7.style.opacity = 0.35 * prog(t, a7 - 0.1, 0.4);
+  gr.style.opacity = 0.18 * prog(t, A('other.') - 0.2, 0.6);
+}});
+</script></body></html>

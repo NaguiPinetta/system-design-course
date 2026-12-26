@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: a small bonus. Delete a document: it goes into the bin. Delete it again: its place is empty (dashed),
+// nothing changes. On the right: the answer "not found" must count as success (tick), not as an error (struck out).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu;
+const bo = A('bonus.');
+WB.text('a small bonus', 960, 50, 0.2, { align: 'center', size: 64, cps: 18 });
+// star for the bonus
+const st = [...Array(10)].map((_, k) => { const a = -Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 ? 18 : 40; return [1260 + Math.cos(a) * r, 92 + Math.sin(a) * r]; });
+WB.poly(st, bo - 0.3, 0.5, { w: 5, closed: true, amp: 0.4, color: 'var(--accent)' });
+// the document and the bin
+const DXp = 180, DYp = 300;
+const DOC = WB.group();
+DRAW.doc(DXp, DYp, 150, 200, 0.6, { w: 6, parent: DOC });
+const de = A('Deleting', 0);
+SC.bin(760, 760, 170, de - 0.4, { w: 6 });
+WB.arrow(360, 420, 640, 520, de - 0.1, 0.4, { w: 5 });
+WB.text('delete', 470, 360, de, { size: 44 });
+WB.text('idempotent', 760, 790, A('idempotent.') - 0.3, { align: 'center', size: 48 });
+// already gone: the empty place, delete again
+const ag = A('Deleting', 5);
+const gone = A('gone');
+SC.dashRect(DXp, DYp, 150, 200, A('already') - 0.3, 0.6, { w: 4, color: mu });
+WB.arrow(360, 470, 640, 570, ag - 0.1, 0.4, { w: 5, color: mu });
+WB.text('again', 300, 560, ag + 0.2, { size: 44, color: mu });
+SC.again(250, 690, 34, ag, { w: 5, color: mu });
+const GB = SC.glow(660, 530, 200, 240);
+WB.text('no change', 1000, 600, A('nothing.') - 0.2, { size: 48 });
+// not found counts as success
+const nf = A('“not', 0);
+WB.rect(1170, 230, 520, 120, nf - 0.3, 0.45, { w: 6 });
+WB.text('“not found”', 1430, 256, nf - 0.1, { align: 'center', size: 52 });
+WB.arrow(1300, 360, 1300, 470, A('counts') - 0.2, 0.3, { w: 5 });
+DRAW.tick(1250, 540, A('success,') - 0.3, { w: 9, color: 'var(--accent)' });
+WB.text('success', 1320, 505, A('success,') - 0.1, { size: 56 });
+WB.text('error', 1320, 665, A('error.') - 0.4, { size: 56, color: mu });
+WB.line(1305, 710, 1470, 706, A('error.') + 0.2, 0.3, { w: 7 });
+DRAW.cross(1270, 708, 22, A('error.') + 0.4, { w: 7 });
+MARK.T = T;
+// hold fixes (real voice): short tints on what the voice names; MK is the last group so tints sit on top
+const MK = WB.group(); const H = (x, y, w, h, t) => MARK.hl(x, y, w, h, t, { hold: 0.6, parent: MK });
+H(600, 560, 340, 340, A('naturally', 0));   // the bin: naturally idempotent
+H(350, 330, 360, 320, A('idempotent.', 0) + 0.6);   // delete
+H(1150, 200, 560, 210, A('found”', 0));   // "not found"
+H(1200, 460, 480, 250, A('success,', 0) - 0.1);   // success
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the document flies into the bin and is gone
+  const p = prog(t, de + 0.2, 0.8, 'inCubic');
+  DOC.setAttribute('transform', `translate(${(p * (760 - 255)).toFixed(1)} ${(p * (650 - 400)).toFixed(1)}) translate(255 400) scale(${(1 - 0.75 * p).toFixed(3)}) translate(-255 -400)`);
+  DOC.style.opacity = 1 - prog(t, de + 0.9, 0.2);
+  GB.style.opacity = 0.4 * SC.flash(t, [ag + 0.5, gone], 0.9);
+}});
+</script></body></html>

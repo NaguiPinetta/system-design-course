@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06 (continues s05's map): vector databases build an approximate index ahead of time (dashed regions on
+// the map). A search looks at only a small part of the vectors and still usually finds the nearest ones.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, M = SC.M, MK = WB.group(), GG = WB.group();
+// the map and the question (s05's end state without the comparison lines, which fade out)
+const MP = SC.map(M.x, M.y, M.s, { frame: 0.0, dots: 0.1, stagger: 0.01 }, { frameDur: 0.3 });
+const [qx, qy] = MP.q;
+SC.qpt(qx, qy, 0.3);
+const old = WB.group();
+SC.DOTS.forEach((d, i) => { const [x, y] = MP.dot(i); WB.line(qx, qy, x, y, 0, 0.01, { w: 3, color: mu, amp: 0.6, parent: old }); });
+// vector databases build an approximate index
+DRAW.db(170, 110, 140, 70, A('vector') - 0.2, { w: 6 });
+WB.text('approximate index', 280, 120, A('approximate') - 0.2, { size: 60, cps: 22 });
+WB.line(280, 205, 760, 205, A('index,') + 0.2, 0.4, { w: 5, color: mu });
+// prepared ahead of time: the index splits the map into regions (dashed)
+const pr = A('prepared');
+DRAW.clock(170, 330, 54, pr - 0.2, { w: 6 });
+WB.text('built ahead of time', 260, 300, A('ahead') - 0.2, { size: 48 });
+const half = M.s * 0.5;
+SC.dashLine(M.x + half, M.y + 10, M.x + half, M.y + M.s - 10, pr, 0.9, { w: 4, color: mu });
+SC.dashLine(M.x + 10, M.y + half, M.x + M.s - 10, M.y + half, pr + 0.5, 0.9, { w: 4, color: mu });
+// a search looks at only a small part of the vectors
+const lk = A('look');
+const part = SC.glow(M.x + 6, M.y + 6, half - 12, half - 12, GG, 10);
+WB.text('looks at a small part', 260, 470, lk - 0.1, { size: 48 });
+[0, 1].forEach((r) => [0, 1].forEach((c) => WB.rect(120 + c * 52, 450 + r * 52, 52, 52, lk - 0.2 + (r * 2 + c) * 0.1, 0.25, { w: 4 })));
+const sm = SC.glow(124, 454, 44, 44, GG, 4);
+const inA = [0, 1, 2, 3, 4];
+inA.forEach((i, k) => { const [x, y] = MP.dot(i); WB.line(qx, qy, x, y, A('small') + k * 0.12, 0.25, { w: 4, color: 'var(--ink)', amp: 0.6 }); });
+// still usually finds the nearest ones
+const us = A('usually');
+DRAW.tick(130, 650, us - 0.1, { w: 8 });
+WB.text('usually finds the nearest', 200, 620, us, { size: 48, cps: 22 });
+SC.nearest(SC.Q, 3, inA).forEach((i, k) => { const [x, y] = MP.dot(i); WB.circle(x, y, 26, A('nearest') - 0.1 + k * 0.2, 0.3, { w: 5, amp: 0.6 }); });
+MARK.T = T;
+MARK.hl(100, 600, 760, 110, A('ones.') + 0.3, { hold: 0.9, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  old.style.opacity = 1 - prog(t, 0.2, 0.8);
+  part.style.opacity = 0.25 * prog(t, lk - 0.1, 0.5);
+  sm.style.opacity = 0.5 * prog(t, lk + 0.3, 0.4);
+}});
+</script></body></html>

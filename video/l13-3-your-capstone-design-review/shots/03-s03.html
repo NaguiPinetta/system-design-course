@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s03: your capstone works the same way: you write a real design document for our pipeline (page with the mini
+// pipeline, pencil), or one part of it (ring on one box); a small group reviews it, as in the last lesson (three
+// people with eyes); judged on whether the design would hold up (weights press on the page, it holds: tick).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(103);
+const T = NARR.words('s03').duration, mu = SC.mu, ac = SC.ac;
+DRAW.title('your capstone', 0.3, { size: 64 });
+// same way: a small road and car, as a reminder of the driving test
+// the same way: a small road and car (the driving test), fading once the page is written
+const FSW = SC.fader(), SW = FSW.group(A('write') - 0.4, 0, 0.5);
+WB.line(1150, 300, 1800, 300, 0.4, 0.4, SW.o({ w: 5 })); WB.line(1150, 340, 1800, 340, 0.5, 0.4, SW.o({ w: 5 }));
+const SCAR = WB.group(); SW.g.appendChild(SCAR); C.car(0.5, { parent: SCAR, s: 0.6 });
+SW.text('the same way', 1475, 140, A('same') - 0.2, { align: 'center', size: 48 });
+
+// the design document
+const wr = A('write');
+const dp = SC.docPage(240, 240, 440, 580, wr - 0.2, { w: 7 });
+SC.pencil(700, 700, 1, wr + 0.3, { w: 6 });
+WB.text('design document', 460, 830, A('document') - 0.1, { align: 'center', size: 44 });
+// the mini pipeline on the page: four boxes at y + h*0.3
+const bw = 440 * 0.15, gap = (440 * 0.8 - 4 * bw) / 3, by = 240 + 580 * 0.3, bh = 58;
+const bx = (k) => 240 + 440 * 0.1 + k * (bw + gap);
+WB.text('our pipeline', 720, 370, A('pipeline,') - 0.3, { size: 40, color: mu });
+const op = A('part');
+WB.circle(bx(2) + bw / 2, by + bh / 2, 60, op - 0.2, 0.45, { ry: 52, w: 6, color: ac, amp: 2 });
+WB.text('or one part', 760, 500, op - 0.1, { size: 44 });
+WB.arrow(750, 530, bx(2) + bw + 24, by + bh + 16, op + 0.4, 0.3, { w: 4, head: 14, color: mu });
+// a small group reviews it
+const sg = A('small');
+const PX = [1100, 1300, 1500];
+PX.forEach((x, i) => { SC.person(x, 740, sg - 0.2 + i * 0.22, { s: 1.0 }); SC.eye(x, 500, 0.4, A('reviews') + i * 0.12, { w: 4 }); });
+SC.dashLine(1030, 600, 720, 600, A('reviews') + 0.3, 0.4, { w: 5, color: mu });
+WB.text('a small group', 1300, 780, sg + 0.3, { align: 'center', size: 44 });
+const ll = A('last');
+SC.arc(1700, 380, 1560, 300, -40, ll - 0.4, 0.4, { w: 5, color: mu });
+WB.text('like last lesson', 1640, 400, ll - 0.1, { align: 'center', size: 40, color: mu });
+// would it hold up? weights press down on the page; it holds
+const hu = A('hold');
+[320, 460, 600].forEach((x, k) => WB.arrow(x, 120 + 40, x, 228, A('judged') + k * 0.15, 0.3, { w: 6, head: 18 }));
+WB.text('hold up?', 820, 170, A('whether') - 0.1, { size: 48 });
+DRAW.tick(1000, 190, hu + 0.15, { w: 9, color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(240, 240, 440, 580, A('document') + 0.6, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(1020, 300, 560, 460, A('lesson.') + 0.5, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(240, 240, 440, 580, A('up.') + 0.6, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(230, 370, 700, 200, A('part') + 0.6, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1020, 300, 560, 460, A('judged') + 0.3, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); FSW.apply(t);
+  SCAR.setAttribute('transform', `translate(${(1250 + 350 * prog(t, 0.6, 2.4, 'inOutCubic')).toFixed(1)} 330)`); } });
+</script></body></html>

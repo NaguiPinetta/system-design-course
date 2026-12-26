@@ -1,0 +1,556 @@
+1
+00:00:00,600 --> 00:00:02,060
+A restaurant has one kitchen,
+
+2
+00:00:02,180 --> 00:00:03,260
+but three ways out.
+
+3
+00:00:04,102 --> 00:00:04,942
+The dining room.
+
+4
+00:00:05,262 --> 00:00:06,342
+The takeaway counter.
+
+5
+00:00:07,199 --> 00:00:08,419
+And the delivery riders.
+
+6
+00:00:08,739 --> 00:00:10,019
+The food is the same.
+
+7
+00:00:10,850 --> 00:00:12,290
+What goes out isn't.
+
+8
+00:00:12,370 --> 00:00:13,830
+Plated dishes for the room.
+
+9
+00:00:14,651 --> 00:00:16,131
+Packed boxes for takeaway.
+
+10
+00:00:16,411 --> 00:00:18,751
+Sealed bags with a printed slip for delivery.
+
+11
+00:00:19,691 --> 00:00:21,291
+And each exit has someone who
+
+12
+00:00:21,091 --> 00:00:23,191
+knows what that customer needs.
+
+13
+00:00:24,068 --> 00:00:26,208
+Nobody asks the chef to plate a delivery order.
+
+14
+00:00:27,633 --> 00:00:30,053
+That's the idea behind backends for frontends.
+
+15
+00:00:31,533 --> 00:00:32,853
+First, two words.
+
+16
+00:00:33,833 --> 00:00:35,793
+A frontend is anything a person
+
+17
+00:00:35,593 --> 00:00:37,073
+uses to reach the system.
+
+18
+00:00:37,907 --> 00:00:38,747
+A web app.
+
+19
+00:00:39,067 --> 00:00:40,367
+A bot in a chat tool.
+
+20
+00:00:41,196 --> 00:00:42,556
+An admin console.
+
+21
+00:00:42,956 --> 00:00:44,616
+A backend is the server code
+
+22
+00:00:44,416 --> 00:00:45,616
+that frontend talks to.
+
+23
+00:00:47,033 --> 00:00:47,653
+The problem:
+
+24
+00:00:47,833 --> 00:00:49,453
+different frontends need different
+
+25
+00:00:49,253 --> 00:00:50,513
+shapes of the same data.
+
+26
+00:00:51,348 --> 00:00:54,328
+One general API tries to serve them all.
+
+27
+00:00:55,088 --> 00:00:56,688
+Then one of three things happens.
+
+28
+00:00:57,654 --> 00:01:00,094
+Each client gets far more data than it needs.
+
+29
+00:01:00,996 --> 00:01:03,916
+Or it makes many calls to build one screen.
+
+30
+00:01:04,828 --> 00:01:07,048
+Or the shared API fills up with
+
+31
+00:01:06,848 --> 00:01:08,588
+special options for each client,
+
+32
+00:01:08,868 --> 00:01:11,588
+and every change for one risks breaking another.
+
+33
+00:01:12,605 --> 00:01:15,445
+And the team that owns that API becomes
+
+34
+00:01:15,245 --> 00:01:17,425
+a queue that everyone waits in.
+
+35
+00:01:18,800 --> 00:01:19,540
+The solution:
+
+36
+00:01:19,340 --> 00:01:21,140
+give each kind of frontend
+
+37
+00:01:20,940 --> 00:01:22,200
+its own small backend.
+
+38
+00:01:23,155 --> 00:01:25,295
+A backend for frontend, or B F F.
+
+39
+00:01:26,615 --> 00:01:29,435
+It offers exactly the calls its frontend needs,
+
+40
+00:01:29,555 --> 00:01:30,715
+in the shape it needs,
+
+41
+00:01:30,835 --> 00:01:32,215
+and it gets the data from
+
+42
+00:01:32,015 --> 00:01:33,275
+the shared core services.
+
+43
+00:01:34,423 --> 00:01:36,363
+Ideally, the team that builds the
+
+44
+00:01:36,433 --> 00:01:38,123
+frontend owns its backend too,
+
+45
+00:01:38,303 --> 00:01:39,823
+so they can change both together.
+
+46
+00:01:41,967 --> 00:01:43,607
+The core services stay shared,
+
+47
+00:01:43,407 --> 00:01:45,267
+and know nothing about screens.
+
+48
+00:01:46,933 --> 00:01:48,953
+And here's the rule that keeps it healthy.
+
+49
+00:01:49,838 --> 00:01:51,558
+Business rules don't go into a B F F.
+
+50
+00:01:52,593 --> 00:01:53,633
+Permission checks.
+
+51
+00:01:54,053 --> 00:01:55,213
+How chunks are chosen.
+
+52
+00:01:56,148 --> 00:01:57,568
+How answers are worded.
+
+53
+00:01:57,688 --> 00:01:59,068
+Put those in three backends,
+
+54
+00:01:59,148 --> 00:02:00,428
+and you've written them three times,
+
+55
+00:02:00,528 --> 00:02:01,168
+and they'll drift.
+
+56
+00:02:02,149 --> 00:02:05,409
+A B F F reshapes, combines and trims.
+
+57
+00:02:05,529 --> 00:02:06,329
+The core decides.
+
+58
+00:02:08,000 --> 00:02:09,060
+Let's look at our pipeline.
+
+59
+00:02:09,420 --> 00:02:10,360
+Three frontends.
+
+60
+00:02:12,267 --> 00:02:14,167
+The chat web app shows answers as
+
+61
+00:02:13,967 --> 00:02:15,667
+they're written, word by word,
+
+62
+00:02:15,767 --> 00:02:18,127
+with numbered citations, links to sources,
+
+63
+00:02:18,367 --> 00:02:19,947
+and the conversation so far.
+
+64
+00:02:21,367 --> 00:02:22,947
+The chat-tool bot lives
+
+65
+00:02:22,747 --> 00:02:24,507
+inside the team's chat tool.
+
+66
+00:02:25,317 --> 00:02:27,497
+Short, plain-text answers.
+
+67
+00:02:27,837 --> 00:02:28,797
+Three links at most.
+
+68
+00:02:29,694 --> 00:02:31,334
+And the chat tool expects a
+
+69
+00:02:31,134 --> 00:02:32,474
+reply within a few seconds.
+
+70
+00:02:33,412 --> 00:02:34,532
+Say three.
+
+71
+00:02:34,332 --> 00:02:35,832
+So the bot's backend answers
+
+72
+00:02:35,952 --> 00:02:37,252
+“looking that up” straight away,
+
+73
+00:02:37,432 --> 00:02:39,232
+and posts the full answer when it's ready.
+
+74
+00:02:40,188 --> 00:02:42,688
+That's the asynchronous reply from module ten.
+
+75
+00:02:43,573 --> 00:02:46,433
+It also has to turn chat-tool user names into
+
+76
+00:02:46,233 --> 00:02:48,793
+company identities, before the permission check.
+
+77
+00:02:50,267 --> 00:02:52,267
+The admin console wants tables.
+
+78
+00:02:53,289 --> 00:02:55,169
+Sources, document counts,
+
+79
+00:02:55,249 --> 00:02:57,369
+failed jobs, usage per team.
+
+80
+00:02:58,231 --> 00:02:59,891
+Filters and paging.
+
+81
+00:03:00,091 --> 00:03:01,471
+Bulk data, never streaming.
+
+82
+00:03:02,330 --> 00:03:04,070
+And only operators may use it.
+
+83
+00:03:05,400 --> 00:03:08,220
+Those needs pull one API in three directions.
+
+84
+00:03:09,222 --> 00:03:11,382
+So a plausible design is a gateway in front,
+
+85
+00:03:11,622 --> 00:03:12,682
+then a web backend,
+
+86
+00:03:12,902 --> 00:03:15,162
+a bot backend and an admin backend,
+
+87
+00:03:15,662 --> 00:03:17,682
+each owned with its frontend,
+
+88
+00:03:17,482 --> 00:03:19,022
+all calling the same retrieval
+
+89
+00:03:18,822 --> 00:03:19,962
+and answer services.
+
+90
+00:03:21,097 --> 00:03:22,517
+And permissions checked once,
+
+91
+00:03:22,317 --> 00:03:24,357
+in retrieval, for all three.
+
+92
+00:03:25,867 --> 00:03:28,027
+Now, when is one backend enough?
+
+93
+00:03:29,533 --> 00:03:29,993
+Often.
+
+94
+00:03:30,273 --> 00:03:31,713
+If the team is small and the
+
+95
+00:03:31,513 --> 00:03:32,733
+bot is a simple wrapper,
+
+96
+00:03:33,033 --> 00:03:35,133
+one question API with a couple of
+
+97
+00:03:34,933 --> 00:03:36,573
+extra calls may serve everyone.
+
+98
+00:03:37,622 --> 00:03:39,322
+An API style where each
+
+99
+00:03:39,122 --> 00:03:40,682
+client picks its own fields,
+
+100
+00:03:40,742 --> 00:03:43,202
+like GraphQL, can remove much of the need too.
+
+101
+00:03:44,036 --> 00:03:46,896
+Each extra backend is one more service to build,
+
+102
+00:03:47,076 --> 00:03:49,276
+run, monitor and secure.
+
+103
+00:03:50,151 --> 00:03:52,711
+Three backends for three nearly identical
+
+104
+00:03:52,511 --> 00:03:54,911
+clients is triple the work for nothing.
+
+105
+00:03:56,500 --> 00:03:58,560
+So split by real differences in need,
+
+106
+00:03:58,500 --> 00:03:59,980
+not by the number of clients.
+
+107
+00:04:00,941 --> 00:04:03,441
+A partner web app that only changes the logo?
+
+108
+00:04:04,347 --> 00:04:05,067
+Same backend.
+
+109
+00:04:05,347 --> 00:04:06,587
+A voice assistant that reads
+
+110
+00:04:06,387 --> 00:04:08,427
+answers aloud and can't show links?
+
+111
+00:04:08,707 --> 00:04:09,927
+That's a real difference.
+
+112
+00:04:11,533 --> 00:04:13,713
+Start with one, and split when one
+
+113
+00:04:13,513 --> 00:04:15,413
+client's changes keep breaking another,
+
+114
+00:04:15,673 --> 00:04:18,033
+or when two teams keep waiting for each other.
+
+115
+00:04:19,433 --> 00:04:21,053
+How do you spot it on a diagram?
+
+116
+00:04:22,010 --> 00:04:23,910
+One backend box per client box,
+
+117
+00:04:23,710 --> 00:04:25,170
+named after the client.
+
+118
+00:04:25,952 --> 00:04:26,712
+Web backend.
+
+119
+00:04:26,952 --> 00:04:27,772
+Bot backend.
+
+120
+00:04:28,012 --> 00:04:29,012
+Admin backend.
+
+121
+00:04:29,936 --> 00:04:31,776
+All calling the same core services,
+
+122
+00:04:32,096 --> 00:04:34,016
+usually with a shared gateway in front.
+
+123
+00:04:35,533 --> 00:04:36,793
+And how is it different
+
+124
+00:04:36,593 --> 00:04:38,353
+from gateway aggregation?
+
+125
+00:04:39,142 --> 00:04:40,222
+Both combine calls.
+
+126
+00:04:40,562 --> 00:04:42,622
+Aggregation does it in the shared front door,
+
+127
+00:04:42,422 --> 00:04:43,622
+for a few requests.
+
+128
+00:04:44,638 --> 00:04:46,658
+A B F F does all the shaping
+
+129
+00:04:46,458 --> 00:04:47,718
+for one kind of client,
+
+130
+00:04:47,818 --> 00:04:49,238
+owned by that client's team.
+
+131
+00:04:50,700 --> 00:04:53,480
+For your design document, list the frontends
+
+132
+00:04:53,280 --> 00:04:55,820
+and what each needs that the others don't.
+
+133
+00:04:56,541 --> 00:04:59,501
+Decide one backend or several, name the owners,
+
+134
+00:04:59,681 --> 00:05:00,781
+and write down what would
+
+135
+00:05:00,581 --> 00:05:01,761
+make you change your mind.
+
+136
+00:05:03,200 --> 00:05:06,120
+Next, lesson eleven point five:
+
+137
+00:05:05,920 --> 00:05:07,640
+the external configuration store,
+
+138
+00:05:08,080 --> 00:05:09,480
+and why settings shouldn't be
+
+139
+00:05:09,280 --> 00:05:10,760
+locked inside each program.
+

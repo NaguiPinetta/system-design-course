@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: a materialized view. The normalized tables stay the truth; a stored result of a question is
+// refreshed on a schedule, and people read from that prepared answer.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu;
+// the truth: the two normalized tables
+const D = SC.table(140, 190, [200, 160], ['title', 'source'], 3, 56, 0.2, { hh: 54, sp: 0.6, hs: 36 });
+WB.text('documents', 320, 115, 0.4, { align: 'center', size: 44 });
+const S = SC.table(140, 560, [360], ['name'], 2, 56, 0.6, { hh: 54, sp: 0.6, hs: 36 });
+WB.text('sources', 320, 486, 0.8, { align: 'center', size: 44 });
+// a materialized view: a stored result
+const mv = A('materialized');
+WB.rect(780, 300, 420, 340, mv - 0.3, 0.6, { w: 7 });
+WB.text('materialized view', 990, 215, mv, { align: 'center', size: 50, cps: 28 });
+WB.arrow(510, 300, 770, 420, mv + 0.3, 0.4, { w: 6, head: 20 });
+WB.arrow(510, 640, 770, 540, mv + 0.5, 0.4, { w: 6, head: 20 });
+const st = A('stored');
+const V = SC.table(820, 340, [170, 170], ['', ''], 3, 70, st - 0.2, { hh: 50, sp: 0.6 });
+const res = A('result');
+[0, 1, 2].forEach((k) => WB.line(845, V.rowY(k) + 35, 965, V.rowY(k) + 35, res + k * 0.15, 0.2, { w: 6 }));
+[0, 1, 2].forEach((k) => WB.line(1015, V.rowY(k) + 35, 1135, V.rowY(k) + 35, res + 0.1 + k * 0.15, 0.2, { w: 6, color: mu }));
+SC.bubble(1225, 250, 90, 60, A('question') - 0.2, { w: 5, dur: 0.3 });
+WB.text('?', 1270, 250, A('question'), { align: 'center', size: 48 });
+// refreshed on a schedule
+const rf = A('refreshed');
+DRAW.clock(990, 770, 46, rf - 0.3, { w: 6 });
+const RA = WB.group();
+WB.path(WB.roughD([...Array(23)].map((_, k) => { const a = -Math.PI * 0.9 + k * (Math.PI * 1.6) / 22; return [990 + 72 * Math.cos(a), 770 + 72 * Math.sin(a)]; }), 0.5), rf, 0.5, { w: 5, parent: RA });
+WB.arrow(990 + 72 * Math.cos(Math.PI * 0.7) + 6, 770 + 72 * Math.sin(Math.PI * 0.7) - 4, 990 + 72 * Math.cos(Math.PI * 0.7), 770 + 72 * Math.sin(Math.PI * 0.7), rf + 0.5, 0.05, { w: 5, head: 18, parent: RA });
+WB.text('on a schedule', 1090, 740, A('schedule.') - 0.3, { size: 44, color: mu });
+// the truth stays in one place
+const tr = A('truth');
+const gT = SC.glow(130, 180, 380, 560, WB.group(), 8);
+WB.text('truth', 320, 770, tr - 0.1, { align: 'center', size: 52 });
+// you read from the prepared answer
+const rd = A('read');
+SC.person(1640, 700, rd - 0.6, { s: 1, w: 7 });
+WB.arrow(1210, 580, 1560, 580, rd - 0.1, 0.4, { w: 6, head: 22 });
+WB.text('read', 1385, 510, rd + 0.1, { align: 'center', size: 46 });
+const gV = SC.glow(784, 304, 412, 332, WB.group(), 6);
+MARK.T = T; const MK = WB.group();
+const rdot = SC.dot(WB.group(), 12);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  RA.setAttribute('transform', `rotate(${(-60 * prog(t, rf + 0.6, 2.5, 'inOutSine')).toFixed(1)} 990 770)`);
+  gT.style.opacity = 0.3 * prog(t, tr - 0.2, 0.4) * (1 - 0.5 * prog(t, rd, 0.5));
+  const q = (((t - rd - 0.4) / 1.1) % 1 + 1) % 1; rdot.setAttribute('cx', 1225 + q * 320); rdot.setAttribute('cy', 580); rdot.style.opacity = t > rd + 0.4 ? 1 : 0;
+  gV.style.opacity = 0.35 * prog(t, A('prepared') - 0.2, 0.4);
+}});
+</script></body></html>

@@ -1,0 +1,138 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/chat.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: what a good prompt contains. The person's message grows five parts (left); each part is drawn
+// on the right while it is named: job and users, requirements (known and unsure), constraints, what you
+// want back, what it must not do.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(503);
+const T = NARR.words('s03').duration, mu = 'var(--muted)';
+// the chat and the growing prompt
+const C = CHAT.layer();
+const P = CHAT.panel(C, 70, 100, 800, 770, 0.1);
+const S = [A('Give'), A('requirements'), A('constraints:'), A('Say'), A('And say')];
+const labels = ['1 · job + users', '2 · requirements', '3 · constraints', '4 · what you want back', '5 · what it must not do'];
+const bx = P.x + 140, bw = P.w - 230;
+WB.poly([[bx, 200], [bx + bw, 200], [bx + bw, 752], [bx + bw + 28, 790], [bx + bw - 34, 780], [bx, 780]], 0.4, 0.8, C.o({ w: 5, closed: true, amp: 1.4 }));
+CHAT.personHead(C, bx + bw + 66, 792, 1, 0.6);
+labels.forEach((s, i) => C.text(s, bx + 30, 236 + i * 106, S[i] + 0.1, { size: 42, cps: 22 }));
+// the part being described is highlighted
+S.forEach((t0, i) => {
+  const Hk = CHAT.layer(); Hk.tint(bx + 14, 228 + i * 106, bw - 28, 70, t0 - 0.1, 0.28);
+  if (i < 4) CHAT.op(Hk, [[S[i + 1] - 0.3, 1], [S[i + 1] + 0.1, 0]]);
+});
+const phase = (i) => { const L = CHAT.layer(); if (i < 4) CHAT.op(L, [[S[i + 1] - 0.6, 1], [S[i + 1] - 0.1, 0]]); return L; };
+
+// 1. the job and the users, in two or three sentences: a design note
+const L1 = phase(0);
+DRAW.doc(1010, 210, 320, 400, A('job') - 0.2, { parent: L1.g, lines: 0 });
+L1.text('job:', 1046, 290, A('job'), { size: 44 });
+WB.line(1130, 330, 1270, 330, A('job') + 0.3, 0.3, L1.o({ w: 4, color: mu }));
+L1.text('users:', 1046, 380, A('users,'), { size: 44 });
+WB.line(1170, 420, 1270, 420, A('users,') + 0.3, 0.3, L1.o({ w: 4, color: mu }));
+WB.line(1046, 490, 1270, 490, A('three') - 0.1, 0.3, L1.o({ w: 4, color: mu }));
+WB.line(1046, 540, 1200, 540, A('sentences.') - 0.1, 0.3, L1.o({ w: 4, color: mu }));
+[0, 1, 2].forEach((k) => DRAW.person(1500 + k * 110, 470, A('users,') - 0.2 + k * 0.2, { parent: L1.g, s: 0.9, w: 6 }));
+L1.text('users', 1610, 484, A('users,') + 0.4, { align: 'center', size: 44 });
+WB.arrow(1470, 380, 1350, 400, A('in') - 0.1, 0.4, L1.o({ w: 5, head: 18 }));
+const dn = A('design');
+L1.text('your design note', 1170, 640, dn - 0.1, { align: 'center', size: 46 });
+L1.text('from Lesson 0.1', 1170, 704, A('first') - 0.1, { align: 'center', size: 40, color: mu });
+L1.tint(1000, 636, 340, 66, A('note') + 0.1, 0.22);
+
+// 2. requirements: the ones you know, and the ones you are unsure about, marked as unsure
+const L2 = phase(1);
+L2.text('requirements', 1400, 150, S[1] + 0.1, { align: 'center', size: 52 });
+WB.line(1230, 220, 1570, 220, S[1] + 0.6, 0.4, L2.o({ w: 5, color: mu }));
+const kn = A('know,');
+[0, 1].forEach((k) => {
+  DRAW.tick(1010, 300 + k * 120, kn - 0.2 + k * 0.3, { parent: L2.g });
+  WB.line(1080, 304 + k * 120, k ? 1480 : 1560, 304 + k * 120, kn + k * 0.3, 0.4, L2.o({ w: 6 }));
+});
+L2.text('you know', 1700, 270, kn + 0.2, { align: 'center', size: 42, color: mu });
+const un = A('unsure');
+[0, 1].forEach((k) => {
+  L2.text('?', 1016, 504 + k * 120, un - 0.2 + k * 0.3, { size: 64, dur: 0.2 });
+  WB.line(1080, 544 + k * 120, k ? 1360 : 1440, 544 + k * 120, un + k * 0.3, 0.4, L2.o({ w: 6 }));
+});
+const mk = A('marked');
+[0, 1].forEach((k) => {
+  WB.rect(1520, 510 + k * 120, 200, 66, mk - 0.1 + k * 0.3, 0.4, L2.o({ w: 5 }));
+  L2.tint(1524, 514 + k * 120, 192, 58, mk + 0.2 + k * 0.3, 0.35);
+  L2.text('unsure', 1620, 516 + k * 120, mk + 0.2 + k * 0.3, { align: 'center', size: 40 });
+});
+
+// 3. constraints: what is decided, what must not change, what data must not leave the company
+const L3 = phase(2);
+L3.text('constraints', 1400, 150, S[2] + 0.1, { align: 'center', size: 52 });
+WB.line(1240, 220, 1560, 220, S[2] + 0.6, 0.4, L3.o({ w: 5, color: mu }));
+const dc = A('decided,');
+WB.rect(1030, 270, 200, 150, dc - 0.3, 0.4, L3.o());
+DRAW.tick(1100, 345, dc, { parent: L3.g, w: 9 });
+L3.text('decided', 1130, 436, dc + 0.1, { align: 'center', size: 42 });
+const ch = A('change,');
+WB.rect(1440, 330, 140, 100, A('must') - 0.2, 0.4, L3.o({ w: 7 }));
+WB.path(WB.roughD([...Array(9)].map((_, k) => [1475 + 35 - 35 * Math.cos(Math.PI * k / 8), 330 - 50 * Math.sin(Math.PI * k / 8)]), 0.8), A('not') - 0.1, 0.35, L3.o({ w: 7 }));
+WB.circle(1510, 374, 10, ch - 0.2, 0.2, L3.o({ w: 5 }));
+L3.text('fixed', 1510, 436, ch, { align: 'center', size: 42 });
+const da = A('data');
+WB.rect(1000, 540, 560, 290, da - 0.4, 0.6, L3.o({ w: 6, amp: 2.5 }));
+L3.text('the company', 1280, 760, A('company.') - 0.4, { align: 'center', size: 42, color: mu });
+DRAW.docs(1100, 620, 100, 120, 3, da - 0.1, { parent: L3.g, w: 5 });
+const lv = A('leave');
+WB.arrow(1300, 680, 1780, 680, lv - 0.2, 0.6, L3.o({ w: 7, head: 24 }));
+DRAW.cross(1660, 680, 34, lv + 0.4, { parent: L3.g, color: 'var(--accent)' });
+
+// 4. say what you want back: questions first, or a draft? a diagram as a list of boxes and arrows
+const L4 = phase(3);
+L4.text('what you want back', 1400, 150, S[3] + 0.1, { align: 'center', size: 52 });
+WB.line(1190, 220, 1610, 220, S[3] + 0.6, 0.4, L4.o({ w: 5, color: mu }));
+const qf = A('questions');
+WB.circle(1130, 360, 90, qf - 0.2, 0.5, L4.o());
+L4.text('?', 1130, 290, qf + 0.1, { align: 'center', size: 110, dur: 0.3 });
+L4.text('questions first', 1130, 470, qf + 0.3, { align: 'center', size: 42 });
+L4.text('or', 1400, 330, A('or a') - 0.1, { align: 'center', size: 46, color: mu });
+const dr = A('draft?');
+DRAW.doc(1590, 270, 150, 180, dr - 0.2, { parent: L4.g });
+L4.text('a draft', 1665, 470, dr + 0.2, { align: 'center', size: 42 });
+const li = A('diagram');
+WB.rect(1000, 560, 800, 290, li - 0.3, 0.5, L4.o({ w: 5 }));
+L4.text('diagram as a list', 1400, 576, li + 0.2, { align: 'center', size: 42, color: mu });
+const bo = A('boxes'), ar = A('arrows?');
+[0, 1].forEach((k) => {
+  const y = 660 + k * 90;
+  WB.rect(1080, y, 120, 60, bo - 0.2 + k * 0.3, 0.3, L4.o({ w: 5 }));
+  WB.arrow(1220, y + 30, 1340, y + 30, ar - 0.1 + k * 0.3, 0.3, L4.o({ w: 5, head: 16 }));
+  WB.rect(1360, y, 120, 60, bo + 0.1 + k * 0.3, 0.3, L4.o({ w: 5 }));
+  WB.line(1520, y + 30, k ? 1640 : 1720, y + 30, ar + 0.3 + k * 0.2, 0.3, L4.o({ w: 4, color: mu }));
+});
+
+// 5. what it must not do: invent numbers, pick products, assume requirements without saying so
+const L5 = phase(4);
+L5.text('what it must not do', 1400, 150, S[4] + 0.1, { align: 'center', size: 52 });
+WB.line(1200, 220, 1600, 220, S[4] + 0.6, 0.4, L5.o({ w: 5, color: mu }));
+const nu = A('invent'), pr = A('pick'), as = A('assume');
+const no = A('must not do');
+WB.circle(1680, 184, 38, no - 0.1, 0.4, L5.o({ w: 7 })); WB.line(1654, 210, 1706, 158, no + 0.3, 0.2, L5.o({ w: 7 }));
+L5.text('#?', 1110, 270, nu - 0.2, { align: 'center', size: 80, dur: 0.3 });
+DRAW.cross(1110, 324, 60, nu + 0.4, { parent: L5.g, color: 'var(--accent)' });
+L5.text('invent numbers', 1260, 290, nu + 0.1, { size: 46 });
+WB.rect(1020, 440, 190, 90, pr - 0.2, 0.4, L5.o());
+L5.text('brand', 1115, 456, pr + 0.1, { align: 'center', size: 40, dur: 0.3 });
+DRAW.cross(1115, 485, 56, pr + 0.5, { parent: L5.g });
+L5.text('pick products', 1260, 460, pr + 0.2, { size: 46 });
+WB.rect(1020, 650, 190, 76, as - 0.2, 0.4, L5.o({ w: 5 }));
+L5.text('assumed', 1115, 660, as, { align: 'center', size: 40, color: mu });
+DRAW.cross(1115, 688, 56, as + 0.5, { parent: L5.g });
+L5.text('assume silently', 1260, 660, as + 0.1, { size: 46 });
+const ss = A('saying');
+L5.text('say so', 1360, 750, ss - 0.1, { size: 46, color: mu });
+DRAW.tick(1290, 772, ss + 0.2, { parent: L5.g });
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1000, 200, 340, 420, A('in')); H_(1440, 270, 360, 300, A('three'));
+H_(1000, 200, 340, 420, A('design') + 0.3); H_(990, 600, 700, 170, A('first'));
+H_(1000, 480, 760, 240, A('ones'));
+H_(990, 240, 380, 300, A("what's")); H_(1380, 240, 360, 310, A('decided,') + 1.0);
+H_(1180, 130, 600, 190, A('must not do')); H_(1000, 250, 800, 150, A('do:') + 0.3);
+H_(1000, 640, 800, 170, A('saying') + 0.9);
+MG.scene({ duration: T, render(t) { WB.render(t); CHAT.render(t); MARK.marks(t); } });
+</script></body></html>

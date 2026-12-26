@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21: your design document. A table of one-key lookups (key pattern, value, time to live, crash loss
+// acceptable?) and the fields every processed-document record must have, flexible store or not.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = SC.mu;
+MARK.T = T; const MK = WB.group();
+// the page
+WB.poly([[90, 70], [1760, 70], [1830, 140], [1830, 870], [90, 870]], 0.2, 0.8, { w: 6, closed: true, amp: 1 });
+WB.poly([[1760, 70], [1760, 140], [1830, 140]], 0.8, 0.2, { w: 5 });
+WB.text('design document', 960, 84, A('design') - 0.1, { align: 'center', size: 56 });
+WB.line(720, 166, 1200, 166, A('document,') + 0.2, 0.4, { w: 5, color: mu });
+// the lookup table
+const CX = [140, 480, 860, 1130, 1450], HY = 200;
+const li = A('list');
+WB.text('lookup', CX[0], HY, li - 0.1, { size: 44 });
+WB.line(120, HY + 66, 1790, HY + 66, li + 0.2, 0.6, { w: 5 });
+[['seen before', 'fingerprint:…'], ['chunk text', 'chunk:…'], ['work locks', 'lock:…']].forEach(([a, b], k) => {
+  const y = HY + 90 + k * 70;
+  WB.text(a, CX[0], y, A('lookup') - 0.2 + k * 0.45, { size: 40 });
+  WB.text(b, CX[1], y, A('pattern,') + 0.2 + k * 0.3, { size: 40 });
+  WB.line(CX[2], y + 30, CX[2] + 160 - k * 20, y + 30, A('value,') + 0.2 + k * 0.2, 0.25, { w: 5, color: mu });
+  WB.text(k === 2 ? '' : '–', CX[3] + 90, y, A('live,') + k * 0.2, { align: 'center', size: 40, color: mu });
+  WB.text('?', CX[4] + 130, y, A('acceptable.') - 0.2 + k * 0.25, { align: 'center', size: 44, color: mu });
+});
+DRAW.tick(CX[3] + 70, HY + 90 + 140 + 26, A('live,') + 0.5, { w: 7 });
+WB.text('key pattern', CX[1], HY, A('key', 12) - 0.1, { size: 44 });
+WB.text('value', CX[2], HY, A('value,') - 0.1, { size: 44 });
+WB.text('time to live?', CX[3], HY, A('time') - 0.1, { size: 44 });
+WB.text('crash loss ok?', CX[4], HY, A('losing') - 0.1, { size: 44 });
+[CX[1] - 20, CX[2] - 20, CX[3] - 20, CX[4] - 20].forEach((x, k) => WB.line(x, HY - 10, x, HY + 300, li + 0.4 + k * 0.1, 0.3, { w: 3, color: mu }));
+// the record fields
+const wd = A('write', 30);
+WB.line(120, 560, 1790, 560, wd - 0.4, 0.5, { w: 4, color: mu });
+WB.text('record fields', 140, 590, wd - 0.1, { size: 48 });
+const fi = A('fields');
+[[150, 680], [150, 770], [650, 680], [650, 770]].forEach(([x, y], k) => { const t = fi - 0.2 + k * 0.35;
+  WB.rect(x, y, 44, 44, t, 0.25, { w: 5 }); WB.line(x + 70, y + 24, x + 330 - k * 30, y + 24, t + 0.2, 0.3, { w: 5, color: mu });
+  DRAW.tick(x + 4, y + 20, A('must') + k * 0.15, { w: 6 }); });
+const mu2 = A('must');
+WB.rect(1240, 650, 360, 100, mu2 - 0.2, 0.5, { w: 6, color: 'var(--accent)' });
+WB.text('must have', 1420, 664, mu2 + 0.1, { align: 'center', size: 52 });
+WB.text('flexible store or not', 1420, 780, A('flexible') - 0.1, { align: 'center', size: 42, color: mu });
+MARK.hl(120, 580, 1700, 280, A('not.') + 0.4, { hold: 1.1, opacity: 0.12, parent: MK });
+// hold-fix marks
+MARK.hl(120, 280, 330, 220, A('lookup'), { hold: 0.6, opacity: 0.35, parent: MK });
+MARK.hl(1430, 190, 380, 80, A('losing'), { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

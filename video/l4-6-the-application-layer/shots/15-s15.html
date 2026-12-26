@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: our pipeline's one real split. The question path is about latency (a person waits); the
+// document path is about throughput (bursts of documents, a queue). So two separately scaled parts: a question
+// service and document workers, each with copies; one split, not six; modules inside each.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T;
+const tw = A('two');
+const TOP = F.group(); TOP.then(tw - 0.3, 0.3, 0.8);
+SC.dashLine(960, 120, 960, 440, A('pipeline,') - 0.1, 1.2, TOP.o({ w: 5, color: mu }));
+WB.text('our pipeline', 960, 30, 0.2, { align: 'center', size: 56, cps: 20 });
+const df = A('difference.');
+WB.arrow(940, 300, 860, 300, A('real') - 0.2, 0.3, TOP.o({ w: 6, head: 16 })); WB.arrow(980, 300, 1022, 300, A('real'), 0.3, TOP.o({ w: 6, head: 16 }));
+MARK.hl(840, 250, 190, 100, df - 0.1, { hold: 0.8, opacity: 0.35 });
+// ---- the question path: latency, a person waiting
+const qp = A('question', 0), la = A('latency.'), pw = A('person');
+TOP.text('question path', 480, 130, qp - 0.2, { align: 'center', size: 50 });
+SC.person(240, 480, qp, { s: 0.9, parent: TOP.g });
+WB.arrow(310, 380, 440, 380, qp + 0.5, 0.3, TOP.o({ w: 5, head: 16 }));
+const SW = WB.group(); TOP.g.appendChild(SW);
+WB.circle(580, 370, 60, la - 0.4, 0.4, TOP.o({ w: 7 })); WB.line(580, 310, 580, 292, la - 0.1, 0.1, TOP.o({ w: 7 })); WB.line(560, 288, 600, 288, la, 0.1, TOP.o({ w: 7 }));
+WB.line(580, 370, 580, 326, la + 0.1, 0.2, { w: 6, parent: SW });
+TOP.text('latency', 580, 440, la + 0.1, { align: 'center', size: 44 });
+[0, 1, 2].forEach((k) => WB.circle(200 + k * 40, 236, 7, A('waiting.') - 0.3 + k * 0.2, 0.12, TOP.o({ w: 6 })));
+// ---- the document path: throughput, bursts, a queue
+const dp = A('document', 0), th = A('throughput.'), bu = A('bursts,'), qu = A('queue.');
+TOP.text('document path', 1440, 130, dp - 0.2, { align: 'center', size: 50 });
+[0, 1, 2, 3, 4].forEach((k) => WB.arrow(1170, 300 + k * 18, 1390, 300 + k * 18, th - 0.4 + k * 0.08, 0.35, TOP.o({ w: 5, head: 14 })));
+TOP.text('throughput', 1280, 420, th, { align: 'center', size: 44 });
+const DS = WB.group(); TOP.g.appendChild(DS);
+[0, 1, 2].forEach((k) => DRAW.doc(1030 + k * 18, 270 - k * 14, 84, 104, bu - 0.6 + k * 0.25, { w: 5, lines: k === 2 ? 3 : 0, parent: DS, opaque: true }));
+[0, 1, 2, 3].forEach((k) => WB.rect(1440 + k * 66, 300, 52, 66, A('wait') - 0.2 + k * 0.15, 0.25, TOP.o({ w: 5 })));
+WB.arrow(1710, 333, 1780, 333, qu - 0.2, 0.25, TOP.o({ w: 5, head: 14 }));
+TOP.text('queue', 1580, 420, qu - 0.1, { align: 'center', size: 44 });
+// ---- two separately scaled parts
+const qs = A('question', 40), dw = A('document', 40);
+const BOT = F.group();
+const part = (x, label, t0, n) => {
+  [2, 1].forEach((k) => WB.rect(x + 18 * k, 560 - 16 * k, 680, 230, t0 + 0.4 + (2 - k) * 0.2, 0.4, BOT.o({ w: 5, color: mu })));
+  const g = WB.group(); BOT.g.appendChild(g);
+  const c = SC.glow(x + 3, 563, 674, 224, g, 2); c.setAttribute('fill', 'var(--ground)'); c.style.opacity = 1;
+  WB.rect(x, 560, 680, 230, t0, 0.5, { w: 7, parent: g });
+  BOT.text(label, x + 340, 574, t0 + 0.2, { align: 'center', size: 46 });
+  const md = A('modules.');
+  for (let k = 1; k < n; k++) SC.dashLine(x + (680 * k) / n, 650, x + (680 * k) / n, 776, md - 0.3 + k * 0.12, 0.3, { w: 5, color: mu, parent: g });
+  return g; };
+part(120, 'question service', qs - 0.3, 3);
+part(1120, 'document workers', dw - 0.3, 4);
+WB.line(960, 545, 960, 860, A('one split,', 50) - 0.2, 0.5, BOT.o({ w: 9, color: 'var(--accent)' }));
+BOT.text('one split', 960, 470, A('one split,', 50), { align: 'center', size: 48 });
+MARK.hl(140, 120, 680, 380, qp - 0.1, { hold: 1.2, opacity: 0.12 });
+MARK.hl(1000, 120, 860, 380, dp - 0.1, { hold: 1.2, opacity: 0.12 });
+MARK.hl(120, 540, 720, 260, A('separately') - 0.1, { hold: 1.0, opacity: 0.15 });
+MARK.hl(1120, 540, 720, 260, A('separately') + 0.3, { hold: 1.0, opacity: 0.15 });
+const MK = WB.group();
+MARK.hl(900, 440, 120, 420, A('not') - 0.1, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(120, 540, 720, 260, A('Inside') - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(1120, 540, 720, 260, A('Inside') + 0.3, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  SW.setAttribute('transform', `rotate(${(Math.max(0, t - la) * 90 % 360).toFixed(1)} 580 370)`);
+  // documents arrive in bursts: the stack jumps
+  const b = [bu, bu + 0.7, bu + 1.4].reduce((s, x) => s + Math.sin(Math.PI * prog(t, x, 0.3, 'linear')), 0);
+  DS.setAttribute('transform', `translate(0 ${(-18 * b).toFixed(1)})`);
+}});
+</script></body></html>

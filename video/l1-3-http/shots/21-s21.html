@@ -1,0 +1,90 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s21 (continues s20): every request has the structure we walked through; most are GETs returning 200, or 304
+// when the browser already has a cached copy.
+const { prog, $ } = MG; const A21 = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s21').duration, mu = H.mu;
+const F = H.fader();
+// ---- end state of s20 (same code and seed, every time in the past)
+const A = () => -10;
+// the browser and a page
+const b0 = A('browser.') - 0.6;
+H.browser(80, 90, 1760, 770, b0, { w: 7 });
+const pg = b0 + 0.6;
+WB.line(120, 220, 460, 220, pg, 0.3, { w: 8 });
+WB.rect(120, 270, 280, 200, pg + 0.2, 0.4, { w: 5 });
+WB.fill(124, 274, 272, 192, pg + 0.5, 0.4, 'var(--tint)', { opacity: 0.3 });
+[0, 1, 2, 3].forEach((k) => WB.line(430, 290 + k * 50, 740 - (k === 3 ? 120 : 0), 290 + k * 50, pg + 0.4 + k * 0.1, 0.25, { w: 4, color: mu }));
+[0, 1].forEach((k) => WB.line(120, 530 + k * 50, 700 - k * 160, 530 + k * 50, pg + 0.8 + k * 0.1, 0.25, { w: 4, color: mu }));
+// developer tools: a panel on the right with tabs
+const d0 = A('developer') - 0.2;
+WB.line(790, 170, 790, 850, d0, 0.4, { w: 6 });
+WB.line(790, 250, 1830, 250, d0 + 0.3, 0.4, { w: 4 });
+WB.text('developer tools', 430, 700, d0 + 0.2, { align: 'center', size: 44, color: mu });
+[['Elements', 900], ['Network', 1110], ['Console', 1320]].forEach(([s, x], k) => WB.text(s, x, 186, d0 + 0.4 + k * 0.15, { align: 'center', size: 38 }));
+WB.circle(1110, 210, 96, A('Network') - 0.1, 0.5, { ry: 34, w: 5, color: 'var(--accent)', amp: 2 });
+H.tag('lesson 1.1', 430, 770, A('lesson') - 0.1, { size: 38 });
+// the list of requests (comes back at the end)
+const L = F.group(A('Find') - 0.2, 0, 0.5).then(A('spot') - 0.6, 1, 0.5);
+const r0 = A('reload') - 0.1;
+[['name', 830], ['method', 1330], ['status', 1600]].forEach(([s, x]) => L.k(WB.text(s, x, 270, r0, { size: 36, color: mu })));
+WB.line(810, 326, 1820, 326, r0 + 0.1, 0.3, L.o({ w: 3, color: mu }));
+const ROWS = [['page', 'GET', '200'], ['style', 'GET', '200'], ['logo', 'GET', '200'], ['search', 'POST', '?'], ['font', 'GET', '200']];
+ROWS.forEach(([n, m, s], k) => { const y = 340 + k * 66, t0 = A('page,') - 0.2 + k * 0.25;
+  L.k(WB.text(n, 830, y, t0, { size: 38, dur: 0.2 })); L.k(WB.text(m, 1330, y, t0 + 0.05, { size: 38, dur: 0.2 }));
+  L.k(WB.text(s, 1600, y, t0 + 0.1, { size: 38, dur: 0.2 })); });
+// click on one request
+const c0 = A('click') - 0.1;
+const sel = H.glow(806, 336, 1016, 56, L.g);
+WB.poly([[1180, 360], [1180, 420], [1196, 404], [1210, 434], [1222, 428], [1208, 398], [1230, 396], [1180, 360]], c0, 0.4, L.o({ w: 4, amp: 0.3 }));
+// the request in detail
+const D = F.group(A('spot') - 0.8, 0, 0.5);
+const f0 = A('method,') - 0.2;
+D.k(WB.text('page', 830, 270, A('Find') - 0.1, { size: 40 }));
+WB.line(810, 326, 1820, 326, A('Find'), 0.3, D.o({ w: 3, color: mu }));
+D.k(WB.text('method: GET', 830, 340, f0, { size: 38 }));
+D.k(WB.text('address: /page', 1110, 340, A('address') - 0.2, { size: 38 }));
+D.k(WB.text('status: 200', 1480, 340, A('status') - 0.2, { size: 38 }));
+const rq = A('request', 40) - 0.2;
+D.k(WB.text('▾ request headers', 830, 420, rq, { size: 38 }));
+[0, 1].forEach((k) => WB.line(870, 490 + k * 40, 1500 - k * 200, 490 + k * 40, rq + 0.5 + k * 0.1, 0.25, D.o({ w: 4, color: mu })));
+const rs = A('response') - 0.2;
+D.k(WB.text('▾ response headers', 830, 580, rs, { size: 38 }));
+D.k(WB.text('content-type: text/html', 870, 640, rs + 0.6, { size: 36 }));
+D.k(WB.text('cache-control: ...', 870, 700, rs + 0.9, { size: 36 }));
+WB.line(870, 780, 1400, 780, rs + 1.2, 0.25, D.o({ w: 4, color: mu }));
+const ct = H.glow(860, 636, 470, 52, D.g), cc = H.glow(860, 696, 380, 52, D.g);
+// a request that did not return 200: which family?
+const sp = A('spot') - 0.1;
+WB.circle(1625, 4 + 340 + 3 * 66 + 22, 70, sp + 0.4, 0.5, { ry: 36, w: 6, color: 'var(--accent)', amp: 2 });
+const WF = F.group(0.2, 0, 0.5); WF.k(WB.text('which family?', 1300, 750, -10, { align: 'center', size: 50 })); WF.k(WB.text('not 200', 1300, 680, -10, { align: 'center', size: 42, color: mu }));
+
+// ---- s21
+// the page side clears; the request card comes back, each part ticked
+const PG = H.glow(96, 176, 686, 500); PG.setAttribute('fill', 'var(--ground)');
+const w0 = A21('every') - 0.1;
+WB.seed(2101);
+const C = H.card(130, 250, 620, [['method', 90], ['address', 90], ['headers', 110], ['body', 110]], w0, { lw: 210, size: 38 });
+WB.text('request', 440, 186, w0, { align: 'center', size: 40, color: mu, dur: 0.2 });
+const tk = A21('exactly') - 0.2;
+C.rows.forEach((r, i) => DRAW.tick(560, r.cy - 4, A21('walked') - 0.6 + i * 0.25, { w: 8 }));
+// most are GETs returning 200
+const g0 = A21('gets,') - 0.2, z0 = A21('hundred.') - 0.3;
+const RY = [0, 1, 2, 4].map((k) => 340 + k * 66);
+const gG = RY.map((y) => H.glow(1316, y - 4, 130, 54)), gZ = RY.map((y) => H.glow(1586, y - 4, 110, 54));
+// or 304: the browser already has a cached copy
+const c3 = A21('three') - 0.2;
+const QM = H.glow(1590, 340 + 3 * 66 - 6, 130, 62); QM.setAttribute('fill', 'var(--ground)');
+WB.text('304', 1600, 340 + 3 * 66, c3, { size: 38 });
+const cp = A21('already') - 0.3;
+DRAW.docs(1080, 640, 70, 86, 2, cp, { w: 4 });
+WB.text('cached copy', 1300, 670, cp + 0.3, { size: 44 });
+WB.arrow(1230, 700, 1180, 700, cp + 0.6, 0.2, { w: 5, head: 14 });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t);
+  sel.style.opacity = 0; ct.style.opacity = 0; cc.style.opacity = 0.4;
+  PG.style.opacity = prog(t, w0 - 0.6, 0.5);
+  gG.forEach((g, i) => (g.style.opacity = 0.4 * prog(t, g0 + i * 0.12, 0.3) * (1 - prog(t, c3 - 0.3, 0.4))));
+  gZ.forEach((g, i) => (g.style.opacity = 0.4 * prog(t, z0 + i * 0.12, 0.3) * (1 - prog(t, c3 - 0.3, 0.4))));
+  QM.style.opacity = prog(t, c3 - 0.3, 0.3);
+}});
+</script></body></html>

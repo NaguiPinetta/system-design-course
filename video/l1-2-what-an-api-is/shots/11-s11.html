@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s11: our pipeline's own APIs: the question API (offered to people and tools), the search API inside, the indexing API (asynchronous).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(1111);
+const T = NARR.words('s11').duration, mu = 'var(--muted)';
+const p0 = A('pipeline');
+const PL = S.pipe({ d: 0.7, times: { boundary: p0 - 0.2, ingestion: p0 + 0.4, embedding: p0 + 0.9, index: p0 + 1.4, answering: p0 + 1.9, retrieval: p0 + 2.5, people: A('people') - 0.3 } });
+// the question API, offered to people and tools
+const qa = A('question');
+S.socket(505, 630, 'l', qa - 0.2, { label: false });
+WB.text('question API', 650, 694, qa, { align: 'center', size: 44 });
+const qi = A('question', 20);
+WB.text('in: question, identity', 40, 750, qi - 0.1, { size: 36, color: mu });
+WB.arrow(462, 662, 370, 662, A('answer') - 0.2, 0.25, { w: 5, head: 16 });
+WB.text('out: answer + sources', 40, 806, A('answer') - 0.1, { size: 36, color: mu });
+// the search API, inside the pipeline
+const sa = A('search');
+S.socket(905, 630, 'l', sa - 0.2, { label: false });
+WB.text('search API', 1050, 694, sa, { align: 'center', size: 44 });
+WB.text('in: question, identity', 900, 750, A('question', 38) - 0.1, { size: 38, color: mu });
+WB.text('out: ranked passages', 900, 806, A('ranked') - 0.1, { size: 38, color: mu });
+// the document path and its indexing API
+const dp = A('document');
+WB.fill(412, 214, 1056, 134, dp - 0.2, 0.7, 'var(--tint)', { opacity: 0.12 });
+const ia = A('indexing');
+S.socket(505, 280, 'l', ia - 0.2, { label: false });
+WB.text('indexing API', 650, 344, ia, { align: 'center', size: 44 });
+const dc = A('“this');
+DRAW.doc(150, 220, 70, 90, dc - 0.3, { w: 5, lines: 2 });
+WB.text('“this document changed”', 60, 140, dc - 0.1, { size: 38, color: mu, cps: 26 });
+WB.arrow(240, 260, 462, 260, A('goes') - 0.2, 0.3, { w: 5, head: 16 });
+const rc = A('receipt');
+WB.arrow(462, 312, 240, 312, rc - 0.1, 0.25, { w: 5, head: 16 });
+WB.poly([[270, 330], [330, 330], [330, 376], [315, 370], [300, 376], [285, 370], [270, 376], [270, 330]], rc + 0.1, 0.35, { w: 4, amp: 0.4 });
+WB.text('receipt', 300, 384, rc + 0.3, { size: 36, color: mu, align: 'center' });
+const as = A('asynchronous.');
+S.chip(520, 430, 'asynchronous', as - 0.2, { size: 40, fill: 0.3 });
+const bg = S.glow(404, 144, 1072, 717, WB.group(), 6);
+const ar = S.dot([[790, 630], [870, 630]], { color: 'var(--ink)', r: 11 });
+// pointer tints on the things the voice names (keep the picture moving)
+MARK.T = T;
+// (marks are cleared before the end, so s12's redraw of this picture needs none of them)
+MARK.hl(470, 560, 280, 180, A('question') + 0.4);              // the question API
+MARK.hl(90, 580, 290, 220, A('tools:'));                       // offered to people and tools
+MARK.hl(30, 700, 420, 180, A('identity'));                      // a question and an identity go in
+MARK.hl(870, 560, 330, 180, A('search') + 0.3);                // the search API
+MARK.hl(412, 214, 1056, 134, A('path,'), { opacity: 0.35 });   // the document path
+MARK.hl(470, 210, 300, 180, A('indexing') + 0.3);              // the indexing API
+MARK.hl(50, 130, 440, 200, A('changed”'));                     // "this document changed"
+MARK.hl(470, 210, 300, 180, A('and', 58));                     // goes in to the indexing API
+MARK.hl(260, 320, 90, 70, A('back.') + 0.1);                   // a receipt comes back
+MARK.hl(404, 144, 1072, 717, A('name'), { opacity: 0.2 });     // let's name them: the whole pipeline
+MARK.hl(890, 796, 420, 60, A('passages'));                     // ranked passages out
+MARK.hl(510, 395, 300, 70, A('asynchronous.') + 0.3);          // that one is asynchronous
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); ar(t, A('pipeline,', 30) + 0.1, 1.0); bg.style.opacity = 0.15 * MG.life(t, A('Inside') - 0.2, A('search') + 0.4, 0.5, 0.5); } });
+</script></body></html>

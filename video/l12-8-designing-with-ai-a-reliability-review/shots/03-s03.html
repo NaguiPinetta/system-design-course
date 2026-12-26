@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: one rule. The prompt page (from s02, redrawn quickly) gets its last row: the rule. Right: a pattern
+// tag on its own is crossed out; a pattern tag tied to the failure it handles (a bolt) gets the tick.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = N.mu, F = S9.fader(), PG = F.group();
+M.prompt(PG, 0.05, { d: 0.4 });
+[0, 1, 2, 3, 4].forEach((i) => M.prow(PG, i, 0.2 + i * 0.07, { dur: 0.2 }));
+const ru = A('rule.') - 0.2, ry = M.PP.ry(5);
+WB.circle(M.PP.x + 50, ry + 30, 6, ru, 0.1, { w: 6 });
+WB.text('rule', M.PP.x + 76, ry, ru + 0.05, { size: 44, cls: 'accent', dur: 0.3 });
+WB.arrow(620, ry + 30, 510, ry + 30, ru + 0.2, 0.3, { w: 6, head: 20 });
+WB.text('one rule', 1240, 110, A('one') - 0.2, { align: 'center', size: 64, cps: 18 });
+WB.line(1090, 196, 1390, 196, A('rule.') + 0.1, 0.3, { w: 5, color: mu });
+// a pattern on its own: no
+const G = S9.fader().group();
+L.nameTag(G, 'pattern', 760, 290, A('No') - 0.3, { size: 46, w: 320 });
+DRAW.cross(920, 327, 70, A('without') - 0.1, { w: 9 });
+// a pattern with the failure it handles: yes
+L.nameTag(G, 'pattern', 760, 560, A('without') + 0.1, { size: 46, w: 320 });
+WB.arrow(1100, 597, 1260, 597, A('failure') - 0.3, 0.3, { w: 6, head: 20 });
+S9.bolt(1360, 597, 1.4, A('failure') - 0.1, { w: 8 });
+WB.text('failure', 1360, 690, A('failure') + 0.1, { align: 'center', size: 46 });
+WB.text('it handles', 1180, 490, A('handles.') - 0.2, { align: 'center', size: 40, color: mu });
+WB.poly([[1500, 590], [1530, 626], [1600, 540]], A('handles.') + 0.3, 0.35, { w: 10, amp: 0.6, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(740, 520, 900, 230, A('handles.') + 0.8, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

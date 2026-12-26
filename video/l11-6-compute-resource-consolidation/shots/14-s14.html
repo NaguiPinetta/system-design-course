@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: the five housekeeping jobs (from s13) pass the checks: light, seconds or minutes, same team, nobody
+// waits; together they keep one machine busy a few minutes an hour. A textbook case: the jobs fly into one
+// shared housekeeping unit, the five small machines fade; machines 5 -> 1, patches and alerts 5 -> 1.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(1401);
+const T = NARR.words('s14').duration, mu = 'var(--muted)';
+const F = SC.fader();
+const NAMES = ['change detector', 'dashboard refresh', 'old-file clean-up', 'broken-link checker', 'freshness report'];
+const MY = (k) => 200 + k * 124, MX = 100, MW = 470;
+const pu = A('Put'), bec = A('become');
+// five small machines; their jobs are chips that fly later
+const M = F.group(bec - 0.3, 0.2, 0.6);
+const chips = NAMES.map((nm, k) => { L6.unit(MX, MY(k), MW, 106, 0.2 + k * 0.1, M.o({ hb: 30, d: 0.5 }));
+  const C = F.group();
+  L6.job(0, 0, 410, 58, null, 0.35 + k * 0.1, C.o({ d: 0.5 }));
+  C.text(nm, 205, 6, 0.5 + k * 0.1, { align: 'center', size: 38, dur: 0.35 });
+  return { C, x0: MX + 30, y0: MY(k) + 40, x1: 820, y1: 300 + k * 104 }; });
+// the checks
+const CK = F.group(pu - 0.6, 0, 0.6);
+const CY = [210, 310, 410, 510], CX = 720, TX = 820;
+const l0 = A('light.'), s0 = A('seconds'), t0 = A('team'), n0 = A('Nobody');
+CK.g.appendChild(WB.path(`M${CX - 30} ${CY[0] + 60} Q${CX - 10} ${CY[0] + 10} ${CX + 34} ${CY[0] + 2} Q${CX + 20} ${CY[0] + 46} ${CX - 30} ${CY[0] + 60} L${CX - 44} ${CY[0] + 74}`, l0 - 0.6, 0.6, { w: 5 }));
+CK.text('light', TX, CY[0] + 6, l0 - 0.2, { size: 46 });
+L6.stopwatch(CX, CY[1] + 40, 30, s0 - 0.6, CK.o({ w: 5 }));
+CK.text('seconds or minutes', TX, CY[1] + 6, s0 - 0.2, { size: 46, cps: 28 });
+DRAW.person(CX - 22, CY[2] + 80, t0 - 0.6, CK.o({ s: 0.42, w: 5 })); DRAW.person(CX + 22, CY[2] + 80, t0 - 0.4, CK.o({ s: 0.42, w: 5 }));
+CK.text('same team', TX, CY[2] + 6, t0 - 0.2, { size: 46 });
+S10.hourglass(CX, CY[3] + 40, 0.6, n0 - 0.5, CK.o({ w: 5 }));
+DRAW.cross(CX, CY[3] + 40, 34, A('waits') - 0.1, CK.o({ w: 6 }));
+CK.text('nobody waits', TX, CY[3] + 6, n0 - 0.1, { size: 46 });
+[A('light.') + 0.4, A('minutes.') + 0.3, A('them.') + 0.2, A('them.', 18) + 0.2].forEach((tk, i) => DRAW.tick(1300, CY[i] + 28, tk, CK.o({ w: 7 })));
+// together: one machine busy a few minutes an hour
+const tg = A('Together'), bz = A('busy');
+L6.unit(700, 640, 150, 96, tg - 0.1, CK.o({ hb: 28, w: 5 }));
+L6.dayBar(890, 662, 440, 50, [[0.06, 0.09], [0.3, 0.33], [0.52, 0.55], [0.74, 0.77], [0.9, 0.93]], bz - 0.3, CK.o({ w: 4, at: [bz, bz + 0.15, bz + 0.3, bz + 0.45, bz + 0.6] }));
+CK.text('an hour', 1110, 724, A('hour.') - 0.2, { align: 'center', size: 40, color: mu });
+// a textbook case
+const tb = A('textbook');
+WB.rect(1420, 200, 400, 110, tb - 0.3, 0.5, { w: 7, color: 'var(--accent)' });
+WB.text('textbook case', 1620, 222, tb, { align: 'center', size: 52, cls: 'accent' });
+// one shared housekeeping unit
+const hk = A('housekeeping');
+L6.unit(780, 200, 560, 640, pu - 0.1, { w: 8, hb: 60 });
+WB.text('housekeeping unit', 880, 204, hk - 0.2, { size: 42 });
+// five become one
+WB.text('machines', 1620, 400, A('machines') - 0.2, { align: 'center', size: 44, color: mu });
+WB.text('5 → 1', 1620, 452, A('one.', 46) - 0.4, { align: 'center', size: 68 });
+L6.wrench(1500, 640, 0.8, A('patches') - 0.3, { w: 7 });
+L4.bell(1620, 600, 0.9, A('alerts') - 0.3, { w: 5 });
+WB.text('patches, alerts', 1620, 660, A('patches') - 0.1, { align: 'center', size: 44, color: mu });
+WB.text('5 → 1', 1620, 712, A('one.', 50) - 0.4, { align: 'center', size: 68 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(600, 590, 800, 200, A('few') + 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(786, 264, 548, 570, A('one.', 50) + 0.6, { hold: 0.4, opacity: 0.14, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  chips.forEach(({ C, x0, y0, x1, y1 }, k) => { const p = prog(t, pu + 0.3 + k * 0.2, 0.9, 'inOutCubic');
+    SC.shift(C, x0 + (x1 - x0) * p, y0 + (y1 - y0) * p - 40 * Math.sin(Math.PI * p)); });
+}});
+</script></body></html>

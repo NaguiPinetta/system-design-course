@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: the honest part. Often no convoy is needed: every message carries a version; the index refuses anything
+// older than what it holds; a delete leaves a short note; a late "create" is refused. Right answer, no ordering.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(319);
+const T = NARR.words('s19').duration, mu = SC.mu, ac = 'var(--accent)';
+S10.strip(0.1, 3);
+WB.text('the honest part', 960, 150, A('honest') - 0.3, { align: 'center', size: 56 });
+// often no convoy at all: a small convoy, crossed out
+const nc = A('convoy');
+[0, 1].forEach((k) => L3.truck(130 + k * 150, 210, A('Often') - 0.1 + k * 0.2, { s: 0.6, w: 5 }));
+DRAW.cross(275, 245, 70, A('all.') - 0.2, { w: 9 });
+WB.text('no convoy', 275, 300, A('all.') + 0.1, { align: 'center', size: 42, color: mu });
+// the index, holding the newest version
+const IX = 1400, IY = 380;
+DRAW.db(IX, IY, 280, 150, A('index') - 0.3, { w: 7 });
+WB.text('index', IX, IY + 200, A('index') + 0.1, { align: 'center', size: 46 });
+const DG = WB.group();
+DRAW.doc(IX - 45, IY + 30, 90, 110, A('holds.') - 0.6, { w: 5, parent: DG });
+WB.text('holds the newest', IX, IY - 100, A('holds.') - 0.4, { align: 'center', size: 40, color: mu });
+// a version on every message
+const vn = A('version'), TG = WB.group();
+const M = [['create v#', 300], ['edit v#', 590], ['delete v#', 880]];
+const tags = M.map(([s]) => L3.tag(TG, s, { size: 38 }));
+WB.text('a version on every message', 590, 640, vn + 0.2, { align: 'center', size: 44 });
+// timings
+const rf = A('refuse'), dl = A('deleted,'), lt = A('late'), RX = IX - 150, RY = IY + 75, ROW = 520;
+const K = [
+  [[vn - 0.2, 300, ROW, 0], [vn, 300, ROW, 1], [lt - 0.2, 300, ROW, 1], [lt + 0.5, RX - 100, RY, 1], [lt + 0.8, RX - 160, RY + 20, 1], [lt + 1.4, 560, RY + 40, 1], [T, 560, RY + 40, 1]],
+  [[vn - 0.1, 590, ROW, 0], [vn + 0.1, 590, ROW, 1], [rf - 0.2, 590, ROW, 1], [rf + 0.5, RX - 100, RY, 1], [rf + 0.8, RX - 160, RY + 20, 1], [rf + 1.4, 760, RY - 120, 1], [dl - 0.6, 760, RY - 120, 1], [dl - 0.2, 760, RY - 120, 0]],
+  [[vn, 880, ROW, 0], [vn + 0.2, 880, ROW, 1], [dl - 0.4, 880, ROW, 1], [dl + 0.2, IX, RY, 1], [dl + 0.5, IX, RY, 0]],
+];
+// refused: a stop bar at the index's edge, crosses as messages bounce
+WB.line(RX - 24, IY - 30, RX - 24, IY + 180, rf - 0.1, 0.4, { w: 9 });
+DRAW.cross(RX - 90, RY - 70, 26, rf + 0.6, { w: 8 });
+WB.text('older: refused', RX - 90, IY - 150, A('older') - 0.1, { align: 'center', size: 42 });
+// deleted: the doc in the index goes, a short note stays
+const nt = A('note');
+DRAW.cross(IX, IY + 85, 50, dl + 0.3, { w: 9 });
+L3.note(IX + 170, IY - 30, 230, 120, 'deleted', nt - 0.3, { size: 44, fill: 0.25 });
+// the late "create" is refused
+const sr = A('refused.');
+DRAW.cross(RX - 90, RY + 50, 30, sr - 0.4, { w: 9, color: ac });
+WB.text('late create: refused', 560, RY + 120, sr - 0.2, { align: 'center', size: 44, cls: 'accent' });
+// right answer, no ordering
+const ra = A('Right');
+DRAW.tick(770, 780, ra - 0.1, { w: 9 });
+WB.text('right answer, no ordering', 1120, 750, ra, { align: 'center', size: 50, cps: 24 });
+MARK.T = T; const MK = WB.group();
+// freeze fixes
+MARK.hl(80, 140, 440, 340, A('need') - 0.05, { hold: 0.7, opacity: 0.45, parent: MK });
+MARK.hl(160, 440, 860, 160, A('every') - 0.3, { hold: 0.7, opacity: 0.45, parent: MK });
+MARK.hl(760, 730, 760, 110, A('ordering.') + 0.5, { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  tags.forEach((g, k) => SC.track(g, K[k], t));
+  DG.style.opacity = 1 - 0.75 * prog(t, dl + 0.4, 0.5);
+} });
+</script></body></html>

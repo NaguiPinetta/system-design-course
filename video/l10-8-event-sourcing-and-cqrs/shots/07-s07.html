@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s07: when event sourcing is worth it: history as a requirement, a full audit trail, questions about the past.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(707);
+const T = NARR.words('s07').duration, mu = 'var(--muted)';
+DRAW.title('worth it when…', A('When') - 0.2, { y: 60, size: 68 });
+const XS = [360, 960, 1560];
+// history is a real requirement: a log, with an arrow running back along it
+const h0 = A('history');
+SC.miniLog(150, 400, h0 - 0.4, { w: 6, cw: 70, ch: 64, gap: 22, d: 0.7 });
+SC.arc(500, 370, 170, 370, -110, h0 + 0.5, 0.6, { w: 6 });
+WB.text('history', XS[0], 560, h0 + 0.1, { align: 'center', size: 52 });
+WB.text('is required', XS[0], 626, A('requirement.') - 0.1, { align: 'center', size: 44, color: mu });
+// a full audit trail: a clipboard of who-did-what lines, under a magnifier
+const a0 = A('audit');
+WB.rect(850, 280, 200, 250, A('full') - 0.3, 0.5, { w: 6 });
+WB.rect(910, 262, 80, 34, A('full'), 0.25, { w: 5 });
+[0, 1, 2, 3].forEach((k) => { WB.line(880, 340 + k * 48, 900, 340 + k * 48, a0 - 0.2 + k * 0.12, 0.1, { w: 5 }); WB.line(915, 340 + k * 48, 1010, 340 + k * 48, a0 - 0.15 + k * 0.12, 0.15, { w: 4, color: mu }); });
+SC.magnifier(1030, 470, 52, a0 + 0.3, { w: 7 });
+WB.text('audit trail', XS[1], 560, A('trail.') - 0.2, { align: 'center', size: 52 });
+// questions about the past: a calendar with a question mark, an arrow pointing back
+const q0 = A('Questions');
+SC.calendar(1460, 300, 200, 190, q0 - 0.4, { w: 6, grid: false });
+WB.text('?', 1560, 360, q0 + 0.1, { align: 'center', size: 90 });
+WB.text('the past', XS[2], 560, A('past.') - 0.2, { align: 'center', size: 52 });
+// ticks
+const tk = A('past.') + 0.5;
+XS.forEach((x, i) => DRAW.tick(x - 20, 730, tk + i * 0.3, { color: i === 2 ? 'var(--accent)' : 'var(--ink)' }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(140, 380, 1660, 300, tk + 0.6, { hold: 0.4, opacity: 0.16, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/scene10.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: spotting competing consumers on a diagram. One queue, several identical boxes reading from it; drawn
+// more often as a stack, or with a small "x 4".
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(117);
+const T = NARR.words('s17').duration, mu = SC.mu, ac = 'var(--accent)';
+const ST = S10.strip(0.1, 4);
+SC.box(120, 420, 260, 120, 'ingest', 0.3, { size: 42 });
+WB.arrow(390, 480, 510, 480, 0.6, 0.25, { w: 5, head: 18 });
+const oq = A('one');
+SC.queueBox(0.7, { x: 520, y: 420, w: 380, h: 120, d: 0.6 });
+const fq = WB.fill(524, 424, 372, 112, oq - 0.1, 0.4, 'var(--tint)', { opacity: 0.35 });
+WB.text('one queue', 710, 330, oq, { align: 'center', size: 44 });
+// several identical boxes reading from it (fade when the stack replaces them)
+const F = SC.fader(), st = A('stack,');
+const G3 = F.group(st - 0.5);
+const sv = A('several'), BY = [240, 430, 620];
+BY.forEach((y, k) => { S10.worker(1120, y, 240, 100, sv - 0.1 + k * 0.25, G3.o({ w: 7 }));
+  WB.arrow(910, 480, 1110, y + 50, A('reading') - 0.2 + k * 0.12, 0.3, G3.o({ w: 5, head: 18 })); });
+G3.text('identical', 1240, 740, A('identical') - 0.1, { align: 'center', size: 42, color: mu });
+// a stack, and "x 4"
+const fills = [];
+S10.stack(1120, 430, 240, 100, 4, st - 0.3, { w: 7, fills });
+WB.arrow(910, 480, 1110, 480, st - 0.1, 0.3, { w: 5, head: 18 });
+WB.text('a stack', 1240, 560, st + 0.2, { align: 'center', size: 42 });
+const tf = A('times');
+WB.text('× 4', 1460, 410, tf - 0.1, { size: 72, cls: 'accent' });
+WB.circle(1515, 455, 100, A('four”.') + 0.1, 0.6, { ry: 64, w: 6, color: ac });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1080, 300, 580, 320, A('four”.') + 0.6, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1080, 220, 330, 520, A('reading') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1080, 330, 380, 450, A('or') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  fills.forEach(([f, t0]) => (f.style.opacity = prog(t, t0, 0.2)));
+} });
+</script></body></html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 9 · Sharding by hand</title>
+<style>
+  :root {
+    --paper: #f5f5f5; --panel: #ffffff; --ink: #2d3142; --muted: #4f5d75; --soft: #8b93a7;
+    --rule: rgba(45,49,66,0.14); --accent: #eb6c36; --accent-tint: rgba(235,108,54,0.10);
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); }
+  body { font-family: var(--sans); color: var(--ink); overflow-x: hidden; }
+  header { padding: 20px 24px 12px; border-bottom: 1px solid var(--rule); }
+  .eyebrow { font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 900px; line-height: 1.45; }
+  main { padding: 16px 24px 32px; display: grid; gap: 18px; max-width: 1100px; }
+  .group { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+  h2 { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 24px; margin-bottom: 12px; }
+  .ctl label, .ctl .lbl { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 6px; }
+  .ctl output { font: 600 13px var(--mono); color: var(--accent); white-space: nowrap; }
+  input[type=range] { width: 100%; accent-color: var(--accent); touch-action: pan-y; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; touch-action: manipulation; }
+  button:hover { border-color: var(--muted); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button.on { border-color: var(--accent); background: var(--accent-tint); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 4px 0 12px; }
+  .stat { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; background: var(--paper); min-width: 0; }
+  .stat .k { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { font: 600 18px var(--mono); margin-top: 2px; }
+  .stat .s { font: 500 11px var(--mono); color: var(--muted); margin-top: 2px; }
+  .stat.bad .v { color: var(--accent); }
+  .shards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .shard { border: 1px solid var(--rule); border-radius: 8px; padding: 10px; background: var(--paper); min-width: 0; }
+  .shard.hot { border-color: var(--accent); background: var(--accent-tint); }
+  .shard h3 { font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .pill { font: 600 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--rule); color: var(--muted); white-space: nowrap; }
+  .pill.bad { color: var(--accent); border-color: var(--accent); }
+  .pill.new { color: var(--ink); border-color: var(--ink); }
+  .metric { font: 500 11px var(--mono); color: var(--muted); margin-top: 8px; display: flex; justify-content: space-between; gap: 6px; }
+  .metric b { color: var(--ink); }
+  .metric b.bad { color: var(--accent); }
+  .bar { position: relative; height: 10px; background: var(--rule); border-radius: 4px; overflow: hidden; margin-top: 3px; }
+  .bar i { display: block; height: 100%; background: var(--muted); width: 0; }
+  .bar i.bad { background: var(--accent); }
+  .bar .fair { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); }
+  .top { font: 500 11px var(--mono); color: var(--muted); margin-top: 8px; line-height: 1.5; overflow-wrap: anywhere; }
+  .moved { font: 600 11px var(--mono); color: var(--accent); margin-top: 6px; min-height: 15px; }
+  .note { font-size: 14px; line-height: 1.5; color: var(--ink); margin-top: 12px; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+  .change { font-size: 14px; line-height: 1.5; }
+  .change b { font-family: var(--mono); }
+  .change .big { color: var(--accent); }
+  .mvbar { display: flex; height: 14px; border-radius: 4px; overflow: hidden; margin: 10px 0 4px; background: var(--rule); }
+  .mvbar i { display: block; height: 100%; }
+  .mvbar i.mv { background: var(--accent); }
+  .mvbar i.st { background: var(--muted); opacity: .35; }
+  .keyline { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 500 11px var(--mono); color: var(--muted); }
+  .keyline span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; background: var(--k); }
+  .samples { font: 12px/1.6 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+  .samples b { color: var(--ink); font-weight: 600; }
+  @media (max-width: 760px) {
+    header { padding: 16px; }
+    main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Lab 9 · Module 5 · Simulator</div>
+  <h1>Sharding by hand</h1>
+  <p>Two thousand example records from a knowledge pipeline (one per processed document) are split over a few shards. Choose the shard key, make one source huge or one team very busy, then add or remove a shard and count how many records have to move. All numbers are examples. The records come from a fixed seed, so the same settings always give the same result.</p>
+</header>
+<main>
+  <section class="group">
+    <h2>Shard key and shards</h2>
+    <div class="controls">
+      <div class="ctl">
+        <div class="lbl">Shard key: which field decides the shard</div>
+        <div class="row" id="keys">
+          <button data-k="hash" class="on">Hash of document id</button>
+          <button data-k="range">Range of source name</button>
+          <button data-k="team">Owning team</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="lbl">How a key is placed on a shard</div>
+        <div class="row" id="place">
+          <button data-p="mod" class="on">Simple: hash mod shards</button>
+          <button data-p="ring">Consistent hashing ring</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="lbl">Number of shards <output id="nOut"></output></div>
+        <div class="row">
+          <button id="minus">− Remove a shard</button>
+          <button id="plus" class="primary">+ Add a shard</button>
+          <button id="reset">Start again</button>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="ctl">
+        <label for="big">Size of the biggest source (the big wiki) <output id="bigOut"></output></label>
+        <input id="big" type="range" min="5" max="60" step="5" value="35">
+      </div>
+      <div class="ctl">
+        <label for="busy">Share of questions from the busiest team (Support) <output id="busyOut"></output></label>
+        <input id="busy" type="range" min="15" max="70" step="5" value="50">
+      </div>
+    </div>
+    <p class="hint">"Simple" places a key with hash mod number of shards. "Consistent hashing" puts each shard at 100 points on a ring and gives each key to the next shard point after it. Range of source name splits the alphabet A to Z into equal letter ranges, one per shard, so the placement buttons do not apply to it. A shard is marked hot when it holds or serves more than 1.5 times its fair share.</p>
+  </section>
+
+  <section class="group">
+    <h2>Load per shard</h2>
+    <div class="stats">
+      <div class="stat" id="stBigBox"><div class="k">Biggest shard</div><div class="v" id="stBig"></div><div class="s" id="stBigS"></div></div>
+      <div class="stat" id="stBusyBox"><div class="k">Busiest shard</div><div class="v" id="stBusy"></div><div class="s" id="stBusyS"></div></div>
+      <div class="stat"><div class="k">Fair share</div><div class="v" id="stFair"></div><div class="s">100% ÷ number of shards</div></div>
+      <div class="stat" id="stEmptyBox"><div class="k">Empty shards</div><div class="v" id="stEmpty"></div><div class="s">hold no records</div></div>
+    </div>
+    <div class="shards" id="shards"></div>
+    <p class="note" id="story"></p>
+    <p class="hint">Each card shows the share of all records stored on the shard (data) and the share of all questions that read from it (traffic). The thin dark mark on each bar is the fair share. "Top" names the largest source or team on the shard.</p>
+  </section>
+
+  <section class="group">
+    <h2>Last change: records that had to move</h2>
+    <div class="change" id="change"></div>
+    <div class="mvbar" id="mvbar"></div>
+    <div class="keyline"><span style="--k: var(--accent)">moved to another shard</span><span style="--k: rgba(79,93,117,.35)">stayed where they were</span></div>
+  </section>
+
+  <section class="group">
+    <h2>Where a few records live</h2>
+    <div class="samples" id="samples"></div>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  // ---------- deterministic randomness ----------
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function fnv(str) { // FNV-1a 32-bit, then a final mix so close strings spread well
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+    return h >>> 0;
+  }
+
+  // ---------- example data ----------
+  var TOTAL = 2000;
+  var SOURCES = ['Admin handbook', 'Big wiki', 'Contracts', 'Design docs', 'Engineering notes', 'Finance policies',
+    'HR portal', 'IT tickets', 'Legal files', 'Marketing site', 'Onboarding guides', 'Product specs',
+    'Q&A forum', 'Release notes', 'Sales playbooks', 'Support tickets', 'Training transcripts', 'Vendor docs', 'Wiki archive'];
+  var TEAMS = ['Support', 'Sales', 'Engineering', 'People', 'Finance', 'Legal'];
+  var BIG = 'Big wiki', BUSY = 'Support';
+
+  var state = { key: 'hash', place: 'mod', n: 4, big: 35, busy: 50, last: null };
+  var records = [];
+
+  function buildRecords() {
+    var rnd = mulberry32(20261208);
+    var others = SOURCES.filter(function (s) { return s !== BIG; });
+    var w = others.map(function () { return 0.4 + rnd(); });
+    var wsum = w.reduce(function (a, b) { return a + b; }, 0);
+    var bigCount = Math.round(TOTAL * state.big / 100);
+    var rest = TOTAL - bigCount;
+    var counts = w.map(function (x) { return Math.floor(rest * x / wsum); });
+    var left = rest - counts.reduce(function (a, b) { return a + b; }, 0);
+    for (var i = 0; left > 0; i = (i + 1) % counts.length, left--) counts[i]++;
+    var list = [{ s: BIG, c: bigCount }].concat(others.map(function (s, i) { return { s: s, c: counts[i] }; }));
+    // shuffle order of ids deterministically so ids are not grouped by source
+    var srcs = [];
+    list.forEach(function (o) { for (var j = 0; j < o.c; j++) srcs.push(o.s); });
+    for (var k = srcs.length - 1; k > 0; k--) { var r = Math.floor(rnd() * (k + 1)); var t = srcs[k]; srcs[k] = srcs[r]; srcs[r] = t; }
+    records = srcs.map(function (s, idx) {
+      var tr = rnd(), team;
+      // teams loosely follow the source
+      if (/ticket|forum/i.test(s)) team = tr < 0.7 ? 'Support' : TEAMS[1 + Math.floor(rnd() * 5)];
+      else if (/Sales|Marketing/.test(s)) team = tr < 0.7 ? 'Sales' : TEAMS[Math.floor(rnd() * 6)];
+      else if (/Finance/.test(s)) team = 'Finance';
+      else if (/Legal|Contracts/.test(s)) team = 'Legal';
+      else if (/HR|Onboarding|Training/.test(s)) team = tr < 0.7 ? 'People' : TEAMS[Math.floor(rnd() * 6)];
+      else team = tr < 0.5 ? 'Engineering' : TEAMS[Math.floor(rnd() * 6)];
+      var id = 'doc-' + String(10001 + idx);
+      return { id: id, src: s, team: team, h: fnv(id), hs: fnv('src:' + s), ht: fnv('team:' + team) };
+    });
+    // traffic weight per record: the busy team gets state.busy % of questions, others share the rest
+    var teamCount = {};
+    records.forEach(function (r) { teamCount[r.team] = (teamCount[r.team] || 0) + 1; });
+    var otherTeams = TEAMS.filter(function (t) { return t !== BUSY && teamCount[t]; });
+    records.forEach(function (r) {
+      var share = r.team === BUSY ? state.busy / 100 : (1 - state.busy / 100) / otherTeams.length;
+      r.q = share / teamCount[r.team];
+    });
+  }
+
+  // ---------- placement ----------
+  var ringCache = {};
+  function ring(n) {
+    if (ringCache[n]) return ringCache[n];
+    var pts = [];
+    for (var s = 0; s < n; s++) for (var v = 0; v < 100; v++) pts.push({ p: fnv('shard-' + s + '-point-' + v), s: s });
+    pts.sort(function (a, b) { return a.p - b.p; });
+    ringCache[n] = pts; return pts;
+  }
+  function onRing(h, n) {
+    var pts = ring(n), lo = 0, hi = pts.length;
+    while (lo < hi) { var mid = (lo + hi) >> 1; if (pts[mid].p < h) lo = mid + 1; else hi = mid; }
+    return pts[lo === pts.length ? 0 : lo].s;
+  }
+  function letterIndex(name) { var c = name.toUpperCase().charCodeAt(0) - 65; return Math.max(0, Math.min(25, c)); }
+  function rangeOf(name, n) { return Math.min(n - 1, Math.floor(letterIndex(name) * n / 26)); }
+  function letters(s, n) { // letter range of shard s
+    var a = -1, b = -1;
+    for (var i = 0; i < 26; i++) if (Math.floor(i * n / 26) === s) { if (a < 0) a = i; b = i; }
+    return String.fromCharCode(65 + a) + (b > a ? '–' + String.fromCharCode(65 + b) : '');
+  }
+  function shardOf(r, n, key, place) {
+    if (key === 'range') return rangeOf(r.src, n);
+    var h = key === 'team' ? r.ht : r.h;
+    return place === 'ring' ? onRing(h, n) : h % n;
+  }
+  function assign(n) { return records.map(function (r) { return shardOf(r, n, state.key, state.place); }); }
+
+  // ---------- rendering ----------
+  var $ = function (id) { return document.getElementById(id); };
+  function pct(x) { return (x * 100).toFixed(x < 0.1 && x > 0 ? 1 : 0) + '%'; }
+  function fmt(x) { return x.toLocaleString('en-US'); }
+
+  function render() {
+    var n = state.n, a = assign(n);
+    var data = [], traffic = [], topSrc = [], topTeam = [], movedIn = [];
+    for (var s = 0; s < n; s++) { data.push(0); traffic.push(0); topSrc.push({}); topTeam.push({}); movedIn.push(0); }
+    records.forEach(function (r, i) {
+      var s = a[i]; data[s]++; traffic[s] += r.q;
+      topSrc[s][r.src] = (topSrc[s][r.src] || 0) + 1; topTeam[s][r.team] = (topTeam[s][r.team] || 0) + r.q;
+    });
+    var fair = 1 / n;
+    var last = state.last && state.last.to === n ? state.last : null;
+    if (last) last.newA.forEach(function (s, i) { if (s !== last.oldA[i]) movedIn[s]++; });
+
+    var html = '', maxD = 0, maxDi = 0, maxT = 0, maxTi = 0, empty = 0;
+    for (s = 0; s < n; s++) {
+      var d = data[s] / TOTAL, t = traffic[s];
+      if (d > maxD) { maxD = d; maxDi = s; }
+      if (t > maxT) { maxT = t; maxTi = s; }
+      if (!data[s]) empty++;
+      var hotD = d > 1.5 * fair, hotT = t > 1.5 * fair, hot = hotD || hotT;
+      var scale = Math.max(0.6, 1.5 * fair); // bars use a common scale for all shards
+      var ts = Object.keys(topSrc[s]).sort(function (x, y) { return topSrc[s][y] - topSrc[s][x]; })[0];
+      var tt = Object.keys(topTeam[s]).sort(function (x, y) { return topTeam[s][y] - topTeam[s][x]; })[0];
+      var label = state.key === 'range' ? ' · ' + letters(s, n) : '';
+      var pill = !data[s] ? '<span class="pill">empty</span>' : hot ? '<span class="pill bad">hot</span>' :
+        (last && last.to > last.from && s === n - 1 ? '<span class="pill new">new</span>' : '<span class="pill">ok</span>');
+      html += '<div class="shard' + (hot ? ' hot' : '') + '"><h3><span>Shard ' + (s + 1) + label + '</span>' + pill + '</h3>' +
+        '<div class="metric"><span>Data</span><b class="' + (hotD ? 'bad' : '') + '">' + pct(d) + ' · ' + fmt(data[s]) + '</b></div>' +
+        '<div class="bar"><i class="' + (hotD ? 'bad' : '') + '" style="width:' + Math.min(100, d / scale * 100) + '%"></i><span class="fair" style="left:' + (fair / scale * 100) + '%"></span></div>' +
+        '<div class="metric"><span>Traffic</span><b class="' + (hotT ? 'bad' : '') + '">' + pct(t) + '</b></div>' +
+        '<div class="bar"><i class="' + (hotT ? 'bad' : '') + '" style="width:' + Math.min(100, t / scale * 100) + '%"></i><span class="fair" style="left:' + (fair / scale * 100) + '%"></span></div>' +
+        '<div class="top">' + (data[s] ? 'Top source: ' + ts + '<br>Top team: ' + tt : 'No records here') + '</div>' +
+        '<div class="moved">' + (last && movedIn[s] ? fmt(movedIn[s]) + ' moved in' : '') + '</div></div>';
+    }
+    $('shards').innerHTML = html;
+    $('nOut').textContent = n + ' shards';
+    $('minus').disabled = n <= 2; $('plus').disabled = n >= 8;
+    $('stBig').textContent = pct(maxD); $('stBigS').textContent = 'of records, on shard ' + (maxDi + 1);
+    $('stBusy').textContent = pct(maxT); $('stBusyS').textContent = 'of questions, on shard ' + (maxTi + 1);
+    $('stFair').textContent = pct(fair);
+    $('stEmpty').textContent = empty;
+    $('stBigBox').classList.toggle('bad', maxD > 1.5 * fair);
+    $('stBusyBox').classList.toggle('bad', maxT > 1.5 * fair);
+    $('stEmptyBox').classList.toggle('bad', empty > 0);
+    $('place').querySelectorAll('button').forEach(function (b) { b.disabled = state.key === 'range'; });
+
+    // story
+    var st;
+    if (state.key === 'hash') {
+      st = 'Hashing the document id spreads records almost evenly: the biggest shard holds ' + pct(maxD) + ' against a fair share of ' + pct(fair) +
+        '. The big wiki and the busy team are scattered over every shard, so no single shard carries them. The price: a question that needs all of one source\'s records has to ask every shard.';
+    } else if (state.key === 'range') {
+      st = 'Splitting by source name keeps each source together on one shard, which makes "all records of this source" a one-shard question. But the big wiki sits on shard ' +
+        (rangeOf(BIG, n) + 1) + ', which holds ' + pct(data[rangeOf(BIG, n)] / TOTAL) + ' of the records. Equal letter ranges are not equal amounts of data.';
+    } else {
+      st = 'Using the owning team as the key puts each team on one shard. With only ' + TEAMS.length + ' teams there are only ' + TEAMS.length +
+        ' different keys, so some shards may get several teams and some none. The busy team\'s shard serves ' + pct(maxT) + ' of all questions: a hot key.';
+    }
+    $('story').textContent = st;
+
+    // change panel
+    if (last) {
+      var moved = 0;
+      last.newA.forEach(function (s2, i) { if (s2 !== last.oldA[i]) moved++; });
+      // least possible move: the fair share of the shard that was added (or removed)
+      var ideal = Math.round(TOTAL / Math.max(last.from, last.to));
+      var how = state.key === 'range' ? 'equal letter ranges' : state.place === 'ring' ? 'consistent hashing' : 'hash mod number of shards';
+      $('change').innerHTML = 'From <b>' + last.from + '</b> to <b>' + last.to + '</b> shards with ' + how + ': <b class="big">' + fmt(moved) + '</b> of ' + fmt(TOTAL) +
+        ' records had to move (<b class="big">' + pct(moved / TOTAL) + '</b>). The least possible is about <b>' + fmt(ideal) + '</b> (' + pct(ideal / TOTAL) +
+        '): the share of the shard that was ' + (last.to > last.from ? 'added' : 'removed') + '.';
+      var mp = moved / TOTAL * 100;
+      $('mvbar').innerHTML = '<i class="mv" style="width:' + mp + '%"></i><i class="st" style="width:' + (100 - mp) + '%"></i>';
+    } else {
+      $('change').innerHTML = 'No change yet. Press <b>+ Add a shard</b> or <b>− Remove a shard</b> to see how many records have to move to their new shard.';
+      $('mvbar').innerHTML = '';
+    }
+
+    // samples
+    var picks = [0, 1, 2, 3, 4, 5];
+    var bigIdx = records.findIndex(function (r) { return r.src === BIG; }); if (bigIdx > 5) picks[5] = bigIdx;
+    $('samples').innerHTML = picks.map(function (i) {
+      var r = records[i], now = a[i] + 1;
+      var was = last ? last.oldA[i] + 1 : null;
+      return '<div><b>' + r.id + '</b> · ' + r.src + ' · ' + r.team + ' → shard ' + now + (was && was !== now ? ' <span style="color:var(--accent)">(was shard ' + was + ')</span>' : '') + '</div>';
+    }).join('');
+  }
+
+  function changeN(to) {
+    if (to < 2 || to > 8) return;
+    var from = state.n, oldA = assign(from);
+    state.n = to;
+    state.last = { from: from, to: to, oldA: oldA, newA: assign(to) };
+    render();
+  }
+
+  function setOn(container, attr, val) {
+    container.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute(attr) === val); });
+  }
+  $('keys').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    state.key = b.getAttribute('data-k'); state.last = null; setOn($('keys'), 'data-k', state.key); render();
+  });
+  $('place').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    state.place = b.getAttribute('data-p'); state.last = null; setOn($('place'), 'data-p', state.place); render();
+  });
+  $('plus').addEventListener('click', function () { changeN(state.n + 1); });
+  $('minus').addEventListener('click', function () { changeN(state.n - 1); });
+  $('reset').addEventListener('click', function () {
+    state.key = 'hash'; state.place = 'mod'; state.n = 4; state.big = 35; state.busy = 50; state.last = null;
+    $('big').value = 35; $('busy').value = 50; setOn($('keys'), 'data-k', 'hash'); setOn($('place'), 'data-p', 'mod');
+    sliders(); buildRecords(); render();
+  });
+  function sliders() { $('bigOut').textContent = state.big + '% of records'; $('busyOut').textContent = state.busy + '% of questions'; }
+  $('big').addEventListener('input', function () { state.big = +this.value; state.last = null; sliders(); buildRecords(); render(); });
+  $('busy').addEventListener('input', function () { state.busy = +this.value; state.last = null; sliders(); buildRecords(); render(); });
+
+  sliders(); buildRecords(); render();
+  window.__lab9 = { state: state, records: function () { return records; }, assign: assign, changeN: changeN };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: second thing: the arithmetic still needs checking. The chain is set up well, but a multiplication
+// or a unit can slip; redo two or three lines; only the order of magnitude matters.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = S.mu;
+const F = S.fader(), G = F.group();
+S.three(G, 0.1, 1);
+// the arithmetic: a calculator
+S.calc(1620, 480, 170, 220, A('arithmetic') - 0.2, G.o({ w: 5 }));
+G.text('?', 1810, 470, A('checking.') - 0.2, { size: 72, dur: 0.15 });
+// assistants set up the chain well
+S.robot(170, 270, 0.55, A('Assistants') - 0.3, { head: true, parent: G.g });
+const CX = [420, 760, 1100, 1440], names = ['words', 'tokens', 'chunks', 'storage'], BY = 290, BW = 240, BH = 96;
+const ch = A('setting') - 0.4;
+CX.forEach((cx, i) => {
+  const t = ch + i * 0.45;
+  G.k(DRAW.box(cx - BW / 2, BY, BW, BH, names[i], t, G.o({ w: 6, size: 44 })));
+  if (i) { WB.arrow(CX[i - 1] + BW / 2 + 8, BY + 48, cx - BW / 2 - 8, BY + 48, t - 0.25, 0.25, G.o({ w: 5, head: 16 }));
+    G.text('×', (CX[i - 1] + cx) / 2, BY - 40, t - 0.15, { align: 'center', size: 44, color: mu, dur: 0.15 }); }
+});
+S.tick(1590, 340, A('chain,') + 0.2, G.o({ w: 8 }));
+// they can slip: a multiplication, or a unit
+const sl = A('multiplication') - 0.3, sx = (CX[1] + CX[2]) / 2;
+WB.poly([[sx - 24, BY + 6], [sx + 8, BY + 42], [sx - 14, BY + 56], [sx + 20, BY + 96]], sl, 0.3, G.o({ w: 7, color: 'var(--accent)', amp: 0.6 }));
+G.text('slip', sx, BY + 110, A('slip') - 0.1, { align: 'center', size: 44 });
+const un = A('unit.') - 0.3;
+G.k(S.chip(CX[3], BY + BH + 50, 'MB or GB?', un, G.o({ center: true, size: 38, w: 4, dashed: true })).el);
+// recompute two or three lines yourself
+const rc = A('Recompute') - 0.2;
+DRAW.person(330, 790, rc, { s: 0.95, parent: G.g });
+const LY = [560, 640, 720];
+LY.forEach((y, k) => WB.line(470, y, 1100 - k * 80, y, rc + 0.4 + k * 0.25, 0.4, G.o({ w: 5, color: mu })));
+[0, 1].forEach((k) => S.tick(1130 - k * 80, LY[k] - 4, A('lines') - 0.3 + k * 0.35, G.o({ w: 7, s: 0.9 })));
+G.text('yourself', 330, 800, A('yourself.') - 0.1, { align: 'center', size: 40, color: mu });
+// only the order of magnitude: a scale with a band
+const om = A('order') - 0.6, SY = 830 - 20;
+const SC = F.group();
+WB.line(1240, SY - 60, 1840, SY - 60, om, 0.6, SC.o({ w: 6 }));
+[0, 1, 2, 3, 4].forEach((k) => WB.line(1270 + k * 140, SY - 80, 1270 + k * 140, SY - 40, om + 0.3 + k * 0.08, 0.12, SC.o({ w: 5 })));
+SC.tint(1410, SY - 100, 140, 80, A('magnitude.') - 0.3, 0.35, 0.5);
+SC.text('order of magnitude', 1480, SY - 14, A('magnitude.') - 0.1, { align: 'center', size: 40 });
+const dot = WB.group(); SC.g.appendChild(dot);
+WB.circle(0, 0, 13, A('magnitude.') + 0.5, 0.3, { w: 9, parent: dot });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-25 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(1190, 660, 680, 220, A('need'), { opacity: 0.34 });   // you only need the order of magnitude: the scale
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const p = prog(t, A('magnitude.') + 0.6, 0.9, 'outBack');
+  dot.setAttribute('transform', `translate(${(1300 + 170 * p).toFixed(1)} ${SY - 60})`);
+}});
+</script></body></html>

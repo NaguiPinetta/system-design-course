@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the desk of cards is a cache (dashed frame, "cache"). Small and fast; it keeps copies (a card flies
+// from the shelves) of results that are slow or costly to make (hourglass, coin over the shelves); the next request
+// for the same thing reuses a card. The card is a copy; the original is still on the shelves.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu, B = SC.LIB, F = SC.fader();
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+// ---- the library board, from the first word
+const PEO = F.group();
+WB.seed(11); const L = SC.library({ desk: 0.05, cards: 0.35, shelf: 0.3 }, { sp: 0.6 });
+WB.seed(12); SC.library({ lib: 0.1, asker: 0.5 }, { parent: PEO.g });
+const books = L.books;
+WB.seed(33);
+// ---- that desk of cards is a cache
+const ca = A('cache.');
+SC.dashRect(775, 462, 460, 156, ca - 0.7, 0.7, { w: 5 });
+WB.text('cache', 1005, 360, ca - 0.1, { align: 'center', size: 64, cls: 'accent' });
+// small, fast store
+const sm = A('small,');
+WB.text('small', 800, 150, sm - 0.1, { align: 'center', size: 48 });
+WB.line(740, 212, 860, 212, sm + 0.2, 0.25, { w: 4, color: mu });
+const fs = A('fast');
+SC.bolt(1010, 178, 0.6, fs - 0.2, { w: 6 });
+WB.text('fast', 1140, 150, fs, { align: 'center', size: 48 });
+WB.line(1080, 212, 1200, 212, fs + 0.3, 0.25, { w: 4, color: mu });
+// keeps copies: a card flies from the shelves to the desk
+const cp = A('copies');
+const chip = SC.chip(WB.group(), 1.1);
+// slow or costly to make: an hourglass and a coin over the shelves
+const sl = A('slow');
+const sand = SC.hourglass(1560, 145, 52, sl - 0.2, { w: 6 });
+SC.coin(1730, 145, 46, A('costly') - 0.2, { w: 6 });
+// the next request for the same thing reuses a card
+const nx = A('next');
+const QA = F.group();
+SC.bubble(230, 260, 300, 104, nx - 0.3, QA.o({ w: 5, tx: 0.55 }));
+QA.text('holiday?', 380, 282, nx, { align: 'center', size: 42 });
+const ru = A('reuse');
+SC.arc(758, 478, 870, 486, -70, ru - 0.4, 0.35, { w: 5, hl: 14 });
+const cardTint = SC.glow(804, 496, 182, 96, WB.group());
+SC.tick(560, 520, ru + 0.3, QA.o({ w: 7 }));
+// a cache never holds the only copy: the card is a copy, the book on the shelf is the original
+const no = A('notice:');
+PEO.then(no - 0.2, 0.3); QA.then(no - 0.2, 0.3);
+const bk = books.filter((b) => b[1] > 300 && b[1] < 400).sort((a, b) => Math.abs(a[0] - 1640) - Math.abs(b[0] - 1640))[0];
+const BX = bk[0] + bk[2] / 2, BY = bk[1] + bk[3] / 2;
+const oc = A('copy.');
+WB.text('copy', 1005, 652, A('only') - 0.1, { align: 'center', size: 48 });
+SC.dashLine(1222, 530, bk[0] - 8, BY, A('never') - 0.1, 0.8, { w: 4, color: mu });
+WB.circle(BX, BY, Math.max(bk[2], bk[3]) * 0.75, A('original') - 0.2, 0.5, { w: 6, color: 'var(--accent)', ry: bk[3] * 0.7 });
+WB.text('original', 1640, 800, A('original') + 0.1, { align: 'center', size: 48 });
+H_(1450, 230, 380, 560, A('shelves.') - 0.2, { hold: 1.2, parent: MK });
+// hold-fix: tints through quiet stretches of the real voice
+H_(700, 100, 560, 140, A('fast', 9) - 0.2, { hold: 0.5, parent: MK });
+H_(775, 462, 460, 156, A('keeps', 12), { hold: 0.5, parent: MK });
+H_(775, 462, 460, 156, A('cache', 37), { hold: 0.5, parent: MK });
+H_(900, 610, 210, 90, A('only', 41) + 0.1, { hold: 0.5, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  sand(t, prog(t, sl, 6, 'linear'));
+  // the copy travels from the shelf to the desk
+  const p = prog(t, cp - 0.2, 1.4, 'inOutCubic');
+  if (t > cp - 0.2 && t < cp + 1.6) { const [x, y] = SC.arcAt(1560, 420, 895, 544, -220, p); SC.place(chip, x, y, 1, -20 * (1 - p)); } else chip.style.opacity = 0;
+  cardTint.style.opacity = 0.4 * (prog(t, cp + 1.1, 0.3) * (1 - prog(t, cp + 2.0, 0.4)) + prog(t, ru - 0.1, 0.3) * (1 - prog(t, ru + 1.8, 0.4)));
+}});
+</script></body></html>

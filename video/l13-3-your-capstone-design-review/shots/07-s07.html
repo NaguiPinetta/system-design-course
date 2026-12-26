@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s07: option A, the whole pipeline (the course strip, every part) at a scale stated at the top (scale tag);
+// the estimation sheet's worked example as a good default: fifty thousand documents, two thousand people, about six
+// thousand questions a day; or ten times that, and what changes (? on parts); broadest, so deep dives are shorter.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(107);
+const T = NARR.words('s07').duration, mu = SC.mu, ac = SC.ac, F = SC.fader();
+SC.card(70, 50, 100, 100, 0.2, { w: 6 });
+WB.text('A', 120, 52, 0.4, { align: 'center', size: 80, dur: 0.2 });
+WB.text('the whole pipeline', 200, 70, A('whole') - 0.2, { size: 52 });
+// the strip, every part
+const w0 = A('whole') + 0.1, n = ['sources', 'collect', 'clean', 'chunk', 'embed', 'index', 'vec', 'retrieve', 'ask', 'answer', 'ret'];
+const S = STRIP.make(Object.fromEntries(n.map((k, i) => [k, w0 + i * 0.22])), { d: 0.5 });
+// scale stated at the top
+const sc = A('scale');
+L.tag(1300, 100, 300, 'scale: ?', sc - 0.1, { h: 70, size: 42 });
+WB.arrow(1450, 60 + 120, 1450, 145, A('top.') - 0.2, 0.25, { w: 4, head: 12, color: mu });
+// the worked example (bottom; fades before "broadest")
+const EG = F.group(A('broadest') - 0.6, 0, 0.6);
+L.kit(90, 600, 'estimate', 'estimation sheet', A('worked') - 0.2, { w: 200, h: 150, parent: EG.g });
+EG.k(document.querySelectorAll('.wb-text')[document.querySelectorAll('.wb-text').length - 1]);
+DRAW.tick(240, 610, A('default.') - 0.1, EG.o({ w: 7, color: ac }));
+EG.text('good default', 190, 800, A('good') - 0.1, { align: 'center', size: 38, color: mu });
+const fd = A('fifty');
+DRAW.docs(470, 620, 70, 86, 3, fd - 0.4, EG.o({ w: 5 }));
+EG.text('50,000 documents', 560, 730, fd, { align: 'center', size: 44 });
+const tp = A('two');
+[0, 1, 2].forEach((k) => SC.person(890 + k * 50, 714, tp - 0.4 + k * 0.12, { s: 0.5, w: 5, parent: EG.g }));
+EG.text('2,000 people', 940, 730, tp, { align: 'center', size: 44 });
+const sx = A('six');
+SC.bubble(1260, 620, 120, 70, sx - 0.5, EG.o({ w: 5 }));
+EG.text('?', 1320, 616, sx - 0.3, { align: 'center', size: 56, dur: 0.15 });
+EG.text('about 6,000 questions a day', 1420, 730, A('about') + 0.1, { align: 'center', size: 44 });
+// ten times that: what changes
+const tt = A('ten');
+WB.path(`M470 800 Q470 820 490 820 L1700 820 Q1720 820 1720 800`, tt - 0.4, 0.5, EG.o({ w: 5, color: mu }));
+EG.text('or ten times that', 1100, 826, tt - 0.1, { align: 'center', size: 42, cls: 'accent' });
+const wc = A('changes.');
+[['embed', 0], ['index', 1], ['retrieve', 2]].forEach(([p, k]) => { const r = S.rect(p);
+  EG.text('?', p === 'index' ? r.x + 30 : r.x + r.w - 6, r.y - 64, A('what', 48) + k * 0.2, { size: 64, dur: 0.15 }); });
+// broadest, so the deep dives can be shorter
+const br = A('broadest');
+WB.arrow(980, 640, 1800, 640, br - 0.1, 0.4, { w: 6, head: 22 });
+WB.arrow(940, 640, 120, 640, br - 0.1, 0.4, { w: 6, head: 22 });
+WB.text('broadest', 960, 560, br, { align: 'center', size: 48 });
+const dd = A('deep');
+['collect', 'clean', 'chunk', 'embed', 'retrieve'].forEach((p, k) => { const r = S.rect(p);
+  WB.arrow(r.x + r.w / 2, 690, r.x + r.w / 2, 760, dd - 0.2 + k * 0.12, 0.2, { w: 6, head: 16 }); });
+WB.text('short deep dives', 960, 780, A('shorter.') - 0.4, { align: 'center', size: 48 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(70, 170, 170, 220, A('Sources') - 0.1, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(1440, 400, 210, 140, A('answers,') - 0.1, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(270, 185, 1390, 130, A('every') - 0.05, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(80, 590, 230, 230, A('estimation') - 0.1, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(1180, 600, 500, 190, A('day.') + 0.3, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(120, 590, 1680, 110, A('option,', 50) + 0.2, { hold: 0.4, opacity: 0.25, parent: MK });
+MARK.hl(260, 680, 1400, 160, A('shorter.') + 0.6, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(60, 580, 400, 330, A('default.') + 0.6, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(420, 600, 1420, 200, A('ten') + 0.6, { hold: 0.5, opacity: 0.23, parent: MK });
+MARK.hl(270, 185, 1150, 180, A('changes.') + 0.5, { hold: 0.5, opacity: 0.32, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

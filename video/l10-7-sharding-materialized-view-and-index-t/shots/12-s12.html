@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: when to use a view: frequent questions, expensive questions, and an answer a few minutes old is fine.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(712);
+const T = NARR.words('s12').duration, mu = SC.mu, ac = SC.ac;
+WB.text('use a view for', 960, 60, 0.2, { align: 'center', size: 56, color: mu });
+SC.icoView(960, 230, 0.6, 0.3, { d: 0.6 });
+const X = [380, 960, 1540], Y = 520;
+// frequent: many question bubbles
+const fq = A('frequent,');
+[[-90, -40], [10, -90], [100, -30], [-40, 50], [70, 70]].forEach(([dx, dy], k) => {
+  SC.bubble(X[0] + dx - 40, Y + dy - 40, 80, 70, fq - 0.4 + k * 0.12, { w: 4, dur: 0.3 });
+  WB.text('?', X[0] + dx, Y + dy - 36, fq - 0.2 + k * 0.12, { align: 'center', size: 46, dur: 0.1 }); });
+WB.text('frequent', X[0], 680, fq, { align: 'center', size: 52 });
+// expensive: a stack of coins
+const ex = A('expensive');
+[[-62, 30], [62, 30], [0, -60]].forEach(([dx, dy], k) => SC.coin(X[1] + dx, Y + dy, 56, ex - 0.3 + k * 0.15, { w: 6 }));
+WB.text('expensive', X[1], 680, ex, { align: 'center', size: 52 });
+// a few minutes old: a clock, then fine
+const mn = A('minutes'), fi = A('fine.');
+const hand = SC.clock(X[2], Y, 90, A('answer') - 0.2, { w: 7 });
+WB.text('a few minutes old', X[2], 680, mn - 0.3, { align: 'center', size: 52 });
+WB.text('is fine', X[2], 750, fi - 0.1, { align: 'center', size: 52, cls: 'accent' });
+DRAW.tick(X[2] + 120, Y - 100, fi, { w: 9, color: ac });
+WB.line(X[0] + 200, 380, X[0] + 200, 760, fq + 0.6, 0.4, { w: 4, color: mu });
+WB.line(X[1] + 290, 380, X[1] + 290, 760, ex + 0.6, 0.4, { w: 4, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(X[2] - 220, 400, 440, 420, fi + 0.4, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.spin(hand, X[2], Y, -60 * prog(t, mn - 0.2, 1.2, 'inOutCubic'));
+}});
+</script></body></html>

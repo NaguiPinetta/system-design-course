@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: the precondition. A time-out cannot tell a failed call from a lost reply, so only retry work that is
+// safe to repeat: an upsert is fine, adding to a counter is not (unless it carries an idempotency key).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu;
+SC.warn(560, 170, 0.6, 0.5, { w: 5 });
+WB.text('precondition: safe to repeat', 1010, 130, A('precondition.') - 0.1, { align: 'center', size: 58, cps: 24 });
+// the call: request may have failed, or only the reply got lost
+const to = A('time-out');
+DRAW.box(300, 300, 260, 110, 'caller', to - 0.8, { w: 6 });
+DRAW.box(1360, 300, 260, 110, 'service', to - 0.6, { w: 6 });
+const SW = SC.stopwatch(220, 365, 38, to - 0.3, { w: 5 });
+WB.arrow(570, 330, 1350, 330, to - 0.1, 0.6, { w: 5, head: 18 });
+SC.cross(760, 330, 14, A('failed,') - 0.1, { w: 6 });
+WB.text('failed?', 760, 252, A('failed,') + 0.1, { align: 'center', size: 42, color: mu });
+WB.arrow(1350, 382, 570, 382, A('only', 20) - 0.1, 0.6, { w: 5, head: 18 });
+SC.cross(1160, 382, 14, A('lost.') - 0.1, { w: 6 });
+WB.text('lost?', 1160, 408, A('lost.') + 0.1, { align: 'center', size: 42, color: mu });
+WB.text('?', 410, 196, A('lost.') + 0.5, { size: 96, cls: 'accent' });
+// left card: write chunk 42-3 as an upsert -> fine
+WB.rect(180, 470, 720, 400, A('Writing') - 0.4, 0.6, { w: 5, color: mu });
+WB.text('write chunk 42-3', 540, 486, A('chunk') - 0.2, { align: 'center', size: 46 });
+DRAW.doc(230, 580, 90, 112, A('forty-two') - 0.2, { w: 5 });
+WB.arrow(340, 615, 620, 615, A('three') - 0.1, 0.4, { w: 5, head: 16 });
+SC.dashArrow(340, 665, 620, 665, A('upsert,') - 0.1, 0.4, { w: 5, color: mu });
+DRAW.db(720, 590, 120, 100, A('as') - 0.1, { w: 5 });
+WB.text('upsert', 480, 690, A('upsert,'), { align: 'center', size: 42 });
+SC.tick(640, 790, A('fine.') - 0.1, { w: 7 });
+WB.text('fine', 740, 770, A('fine.'), { align: 'center', size: 46 });
+// right card: add one to a usage counter -> counts twice, not fine; an idempotency key makes it safe
+WB.rect(1020, 470, 720, 400, A('Adding') - 0.4, 0.6, { w: 5, color: mu });
+WB.text('usage counter', 1380, 486, A('usage') - 0.2, { align: 'center', size: 46 });
+WB.rect(1200, 570, 220, 120, A('counter,') - 0.2, 0.4, { w: 6 });
+WB.text('#', 1310, 586, A('counter,') + 0.1, { align: 'center', size: 70 });
+SC.cross(1212, 792, 18, A('not') - 0.1, { w: 7 });
+WB.text('not fine', 1340, 770, A('not'), { align: 'center', size: 46 });
+const CG = WB.group(), c1 = R12.chip(CG, 'add one', { size: 36 }), c2 = R12.chip(CG, 'add one', { size: 36, color: 'var(--accent)' });
+const ad = A('Adding'), ct = A('counts');
+const sk = A('idempotency');
+R12.key(1500, 610, 0.9, sk - 0.3, { w: 6 });
+WB.text('idempotency key', 1590, 650, sk - 0.1, { align: 'center', size: 40 });
+WB.text('lesson 7.5', 1600, 780, A('lesson') - 0.1, { align: 'center', size: 38, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(180, 470, 720, 400, A('fine.') - 0.2, { hold: 0.5, opacity: 0.17, parent: MK });            // upsert: fine
+MARK.hl(480, 110, 1060, 120, A('safe') - 0.1, { hold: 0.6, opacity: 0.42, parent: MK });          // safe to repeat
+MARK.hl(300, 240, 1320, 260, A('whether') - 0.1, { hold: 0.5, opacity: 0.15, parent: MK });         // which one failed?
+MARK.hl(1020, 470, 720, 400, A('Make') - 0.1, { hold: 0.5, opacity: 0.17, parent: MK });            // make it safe first
+MARK.hl(1020, 470, 720, 400, A('key,') + 0.1, { hold: 0.4, opacity: 0.17, parent: MK });
+MARK.hl(300, 240, 1320, 260, A('reply') + 0.2, { hold: 0.6, opacity: 0.15, parent: MK });              // can't tell which
+MARK.hl(1200, 570, 220, 120, ct + 0.3, { hold: 0.6, opacity: 0.45, parent: MK });                    // counted twice
+MARK.hl(1020, 470, 720, 400, A('five.') + 0.4, { hold: 0.7, opacity: 0.12, parent: MK });           // the right card
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.spin(SW, 220, 365, 360 * prog(t, to, 1.2, 'inOutQuad'));
+  SC.track(c1, [[ad - 0.1, 1100, 560, 0], [ad + 0.2, 1100, 560, 1], [ad + 0.7, 1100, 560, 1], [ad + 1.2, 1310, 620, 0, 0.6]], t);
+  SC.track(c2, [[ct - 0.5, 1100, 560, 0], [ct - 0.2, 1100, 560, 1], [ct + 0.2, 1100, 560, 1], [ct + 0.7, 1310, 620, 0, 0.6]], t);
+}});
+</script></body></html>

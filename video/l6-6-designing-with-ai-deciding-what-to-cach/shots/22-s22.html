@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s22: the design kit (a toolbox with its cards) gains one piece, the caching policy card. Then the policy
+// itself: one row per cached item, with the key, the time to live, what removes it and the risk if it's stale
+// (each column written and tinted on its word; small warning signs in the risk column).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(221);
+const T = NARR.words('s22').duration, mu = SC.mu;
+// the design kit: a box with cards standing in it
+[0, 1].forEach((k) => { const r = WB.rect(110 + k * 80, 500 - k * 14, 150, 200, 0.6 + k * 0.2, 0.35, { w: 4, color: mu }); r.setAttribute('fill', 'var(--ground)'); });
+const card = WB.group();
+const cr = WB.rect(300, 230, 210, 180, A('caching') - 0.3, 0.45, { w: 6, parent: card, color: 'var(--accent)' }); cr.setAttribute('fill', 'var(--ground)');
+const cardTx = WB.text('caching', 405, 262, A('caching') - 0.1, { align: 'center', size: 42 });
+const cardTx2 = WB.text('policy', 405, 318, A('policy.') - 0.2, { align: 'center', size: 42 });
+const bx = WB.rect(80, 620, 450, 200, 0.2, 0.6, { w: 7 }); bx.setAttribute('fill', 'var(--ground)');
+WB.text('design kit', 305, 680, A('design') - 0.1, { align: 'center', size: 46 });
+const cp = A('policy.');
+// the policy: one row per cached item
+const cell = SC.grid(620, 200, [220, 250, 270, 250, 270], 120, 4, A('One', 8) - 0.4, { w: 6, head: true });
+const H = [['item', A('item,')], ['key', A('key,')], ['time to live', A('time')], ['removed by', A('removes')], ['risk if stale', A('risk')]];
+H.forEach(([s, t0], c) => { const q = cell(c, 0); WB.text(s, q.cx, q.y + 38, t0 - 0.1, { align: 'center', size: 38 }); });
+for (let r = 1; r < 4; r++) for (let c = 0; c < 4; c++) { const q = cell(c, r); SC.scribble(q.x + 24, q.cy, q.w - 48, A('row') - 0.1 + r * 0.25 + c * 0.06); }
+const rowHl = SC.glow(cell(0, 1).x + 4, cell(0, 1).y + 4, 1252, 112);
+const colHl = H.map(([s, t0], c) => { const q = cell(c, 0); return [SC.glow(q.x + 4, q.y + 4, q.w - 8, 472), t0]; });
+const st = A('stale.') - 0.4;
+[1, 2, 3].forEach((r, k) => SC.warn(cell(4, r).cx, cell(4, r).cy - 4, 0.42, st + k * 0.2, { w: 4 }));
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(80, 480, 450, 340, A('one'), { hold: 0.5, opacity: 0.25, parent: MK });
+H_(80, 480, 450, 340, A('kit:') + 0.1, { hold: 0.4, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const p = prog(t, cp + 0.2, 0.8, 'inOutCubic');
+  card.setAttribute('transform', `translate(0 ${(200 * p).toFixed(1)})`);
+  [cardTx, cardTx2].forEach((el) => (el.style.translate = `0px ${(200 * p).toFixed(1)}px`));
+  rowHl.style.opacity = 0.3 * prog(t, A('row'), 0.3) * (1 - prog(t, A('key,') - 0.4, 0.3));
+  colHl.forEach(([el, t0], c) => { if (c === 0) return; el.style.opacity = 0.25 * prog(t, t0 - 0.2, 0.3) * (c === 4 ? 1 : 1 - prog(t, H[c + 1][1] - 0.3, 0.3)); });
+}});
+</script></body></html>

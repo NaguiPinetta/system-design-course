@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 5 · Cut the network</title>
+<style>
+  :root {
+    --paper: #f5f5f5; --panel: #ffffff; --ink: #2d3142; --muted: #4f5d75; --soft: #8b93a7;
+    --rule: rgba(45,49,66,0.14); --accent: #eb6c36; --accent-tint: rgba(235,108,54,0.10);
+    --ok: #2d3142; --sans: system-ui, -apple-system, "Segoe UI", sans-serif; --mono: ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); }
+  body { font-family: var(--sans); color: var(--ink); }
+  header { padding: 20px 24px 12px; border-bottom: 1px solid var(--rule); }
+  .eyebrow { font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 900px; line-height: 1.45; }
+  main { padding: 16px 24px 32px; display: grid; gap: 18px; max-width: 1100px; }
+  .group { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+  h2 { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; }
+  .seg button + button { border-left: 1px solid var(--rule); }
+  button { font: 500 13px var(--sans); color: var(--ink); background: var(--paper); border: 1px solid var(--rule);
+           border-radius: 8px; padding: 8px 12px; cursor: pointer; touch-action: manipulation; }
+  button:hover { border-color: var(--muted); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.on { background: var(--accent); color: #fff; }
+  button.cut { border-color: var(--accent); color: var(--accent); background: var(--accent-tint); }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 6px; }
+  .scene { display: grid; grid-template-columns: minmax(0,1fr) 56px minmax(0,1fr); gap: 0; align-items: stretch; }
+  .side { display: grid; gap: 8px; min-width: 0; }
+  .side h3 { font: 600 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .card { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; background: var(--paper); min-width: 0; }
+  .card .k { font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .card .v { font: 600 20px var(--mono); margin-top: 2px; }
+  .card .s { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.35; overflow-wrap: anywhere; min-height: 2.7em; }
+  .card.replica { background: var(--panel); border-color: var(--muted); }
+  .card.err { border-color: var(--accent); background: var(--accent-tint); }
+  .card.err .v { color: var(--accent); }
+  .card.stale .v { color: var(--accent); }
+  .link { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+  .link .wire { position: absolute; left: 6px; right: 6px; top: 50%; border-top: 2px solid var(--muted); }
+  .link.cut .wire { border-top: 2px dashed var(--soft); }
+  .link .tag { position: relative; background: var(--panel); font: 600 10px var(--mono); letter-spacing: .06em;
+               text-transform: uppercase; color: var(--muted); padding: 2px 3px; text-align: center; line-height: 1.3; }
+  .link.cut .tag { color: var(--accent); }
+  .link .x { position: relative; font: 700 22px var(--mono); color: var(--accent); background: var(--panel); line-height: 1; display: none; }
+  .link.cut .x { display: block; }
+  table { border-collapse: collapse; font-size: 13px; width: 100%; max-width: 560px; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--rule); }
+  th { font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  td.num { font-family: var(--mono); }
+  .story { font-size: 14px; line-height: 1.5; margin-top: 10px; }
+  ol.log { list-style: none; font: 12px var(--mono); color: var(--ink); max-height: 220px; overflow-y: auto; }
+  ol.log li { padding: 4px 0; border-bottom: 1px solid var(--rule); line-height: 1.4; overflow-wrap: anywhere; }
+  ol.log li .t { color: var(--soft); margin-right: 6px; }
+  ol.log li.warn { color: var(--accent); }
+  @media (max-width: 560px) {
+    header { padding: 16px 16px 10px; }
+    main { padding: 12px 16px 24px; }
+    .group { padding: 12px; }
+    .scene { grid-template-columns: minmax(0,1fr) 40px minmax(0,1fr); }
+    .card .v { font-size: 17px; }
+    .link .tag { font-size: 9px; }
+    button { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Lab 5 · Module 3 · Simulator</div>
+  <h1>Cut the network</h1>
+  <p>Two replicas of the index and metadata store hold one example document. A writer changes it on side A; one reader asks on each side. Cut the link between the replicas, choose CP or AP, and see what each reader gets. Every button press is one simulated minute, and both readers ask once after it.</p>
+</header>
+<main>
+  <section class="group" aria-label="Controls">
+    <h2>Controls</h2>
+    <div class="row">
+      <span class="seg" role="group" aria-label="During a partition">
+        <button id="modeCP" type="button">CP · refuse if unsure</button>
+        <button id="modeAP" type="button">AP · always answer</button>
+      </span>
+    </div>
+    <div class="row">
+      <button id="writeA" type="button">Write new version (side A)</button>
+      <button id="writeB" type="button">Write on side B</button>
+      <button id="link" type="button">Cut the link</button>
+      <button id="ask" type="button">Readers ask again</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <p class="hint">In this lab replica A holds the primary role (Lesson 3.5), so in CP mode side A keeps working and side B refuses. Real systems decide which side may continue with a majority vote. In AP mode, the reconciliation rule after healing is "latest timestamp wins": the higher version number is kept.</p>
+  </section>
+
+  <section class="group" aria-label="The two replicas">
+    <h2>The two sides</h2>
+    <div class="scene">
+      <div class="side">
+        <h3>Side A</h3>
+        <div class="card" id="cWriterA"><div class="k">Writer A</div><div class="v" id="wA">–</div><div class="s" id="wAs"></div></div>
+        <div class="card replica"><div class="k">Replica A</div><div class="v" id="rA"></div><div class="s" id="rAs"></div></div>
+        <div class="card" id="cReaderA"><div class="k">Reader A got</div><div class="v" id="qA"></div><div class="s" id="qAs"></div></div>
+      </div>
+      <div class="link" id="linkBox" aria-live="polite"><div class="wire"></div><div class="tag" id="linkTag">link up</div><div class="x">✕</div></div>
+      <div class="side">
+        <h3>Side B</h3>
+        <div class="card" id="cWriterB"><div class="k">Writer B</div><div class="v" id="wB">–</div><div class="s" id="wBs"></div></div>
+        <div class="card replica"><div class="k">Replica B</div><div class="v" id="rB"></div><div class="s" id="rBs"></div></div>
+        <div class="card" id="cReaderB"><div class="k">Reader B got</div><div class="v" id="qB"></div><div class="s" id="qBs"></div></div>
+      </div>
+    </div>
+    <p class="story" id="story" aria-live="polite"></p>
+  </section>
+
+  <section class="group" aria-label="Counts">
+    <h2>What the readers experienced</h2>
+    <table>
+      <thead><tr><th>Reader</th><th>Current</th><th>Stale</th><th>Errors</th><th>Most behind</th></tr></thead>
+      <tbody>
+        <tr><td>Reader A</td><td class="num" id="nAok"></td><td class="num" id="nAst"></td><td class="num" id="nAer"></td><td class="num" id="nAmax"></td></tr>
+        <tr><td>Reader B</td><td class="num" id="nBok"></td><td class="num" id="nBst"></td><td class="num" id="nBer"></td><td class="num" id="nBmax"></td></tr>
+      </tbody>
+    </table>
+    <p class="hint">"Stale" means the answer missed at least one write made anywhere. "Most behind" is the largest number of versions a reader's answer has missed so far.</p>
+  </section>
+
+  <section class="group" aria-label="Event log">
+    <h2>Event log (newest first)</h2>
+    <ol class="log" id="log"></ol>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var S;
+
+  function fresh() {
+    return {
+      t: 0, mode: 'CP', cut: false, cutAt: null, nextV: 2,
+      writes: [{ v: 1, side: 'A', t: 0 }],
+      rep: { A: { v: 1, seen: { 1: true } }, B: { v: 1, seen: { 1: true } } },
+      q: { A: null, B: null },
+      n: { A: { ok: 0, st: 0, er: 0, max: 0 }, B: { ok: 0, st: 0, er: 0, max: 0 } },
+      lastWrite: { A: null, B: null },
+      log: []
+    };
+  }
+
+  function log(text, warn) { S.log.unshift({ t: S.t, text: text, warn: !!warn }); if (S.log.length > 60) S.log.pop(); }
+  function unseen(side) { var r = S.rep[side], c = 0; S.writes.forEach(function (w) { if (!r.seen[w.v]) c++; }); return c; }
+  function latest() { return S.writes.reduce(function (m, w) { return w.v > m ? w.v : m; }, 0); }
+
+  function apply(side, w) { var r = S.rep[side]; r.seen[w.v] = true; if (w.v > r.v) r.v = w.v; }
+
+  function write(side) {
+    S.t++;
+    var v = S.nextV;
+    if (side === 'B' && S.cut && S.mode === 'CP') {
+      S.lastWrite.B = { ok: false, text: 'refused', sub: 'B cannot reach the primary' };
+      log('Writer B tries to write. Refused: in CP mode the cut-off side accepts no writes.', true);
+      return readers();
+    }
+    S.nextV++;
+    var w = { v: v, side: side, t: S.t };
+    S.writes.push(w);
+    if (!S.cut) {
+      apply('A', w); apply('B', w);
+      S.lastWrite[side] = { ok: true, text: 'v' + v, sub: side === 'B' ? 'forwarded to the primary, copied to both' : 'copied to both replicas' };
+      log('Writer ' + side + ' writes version ' + v + '. Link up, so both replicas have it.');
+    } else {
+      apply(side, w);
+      S.lastWrite[side] = { ok: true, text: 'v' + v, sub: 'only replica ' + side + ' has it' };
+      log('Writer ' + side + ' writes version ' + v + '. Link cut, so only replica ' + side + ' has it.', side === 'B');
+    }
+    readers();
+  }
+
+  function read(side) {
+    var r = S.rep[side], n = S.n[side], miss = unseen(side);
+    if (S.cut && S.mode === 'CP' && side === 'B') {
+      n.er++;
+      S.q[side] = { kind: 'err', v: null, miss: miss };
+      return;
+    }
+    if (miss > 0) { n.st++; if (miss > n.max) n.max = miss; S.q[side] = { kind: 'stale', v: r.v, miss: miss }; }
+    else { n.ok++; S.q[side] = { kind: 'ok', v: r.v, miss: 0 }; }
+  }
+
+  function readers() { read('A'); read('B'); render(); }
+
+  function toggleLink() {
+    S.t++;
+    if (!S.cut) {
+      S.cut = true; S.cutAt = S.t;
+      log('The link between the replicas is cut. Both replicas are still running.', true);
+    } else {
+      S.cut = false; heal();
+    }
+    readers();
+  }
+
+  function heal() {
+    var onlyA = S.writes.filter(function (w) { return S.rep.A.seen[w.v] && !S.rep.B.seen[w.v]; });
+    var onlyB = S.writes.filter(function (w) { return S.rep.B.seen[w.v] && !S.rep.A.seen[w.v]; });
+    var mins = S.t - S.cutAt;
+    log('The link heals after ' + mins + ' simulated minute' + (mins === 1 ? '' : 's') + '.');
+    if (!onlyA.length && !onlyB.length) {
+      log('Nothing to copy: no writes happened while the link was cut.');
+    } else if (onlyA.length && !onlyB.length) {
+      log('Replica B catches up from version ' + S.rep.B.v + ' to version ' + S.rep.A.v + '. Nothing to merge.');
+    } else if (!onlyA.length && onlyB.length) {
+      log('Replica A receives version ' + S.rep.B.v + ' from side B. No conflict: only side B wrote.');
+    } else {
+      var winner = Math.max(S.rep.A.v, S.rep.B.v);
+      var losers = S.writes.filter(function (w) { return (onlyA.indexOf(w) >= 0 || onlyB.indexOf(w) >= 0) && w.v !== winner; });
+      var lostB = losers.filter(function (w) { return w.side === 'B'; }).map(function (w) { return w.v; });
+      var lostA = losers.filter(function (w) { return w.side === 'A'; }).map(function (w) { return w.v; });
+      log('Conflict: both sides changed the document while cut off. Latest timestamp wins: version ' + winner + ' is kept.', true);
+      if (lostB.length) log('Lost: version' + (lostB.length > 1 ? 's ' : ' ') + lostB.join(', ') + ' written on side B ' + (lostB.length > 1 ? 'are' : 'is') + ' discarded.', true);
+      if (lostA.length) log('Lost: version' + (lostA.length > 1 ? 's ' : ' ') + lostA.join(', ') + ' written on side A ' + (lostA.length > 1 ? 'are' : 'is') + ' overwritten.', true);
+    }
+    S.writes.forEach(function (w) { apply('A', w); apply('B', w); });
+    var top = latest(); S.rep.A.v = top; S.rep.B.v = top;
+    ['A', 'B'].forEach(function (k) { var lw = S.lastWrite[k]; if (lw && lw.ok) lw.sub = 'both replicas have version ' + top + ' now'; if (lw && !lw.ok) S.lastWrite[k] = null; });
+    S.cutAt = null;
+  }
+
+  function setMode(m) {
+    if (S.mode === m) return;
+    S.mode = m; S.t++;
+    log('Mode set to ' + m + (m === 'CP' ? ': a side that cannot confirm it is current refuses.' : ': every side keeps answering with what it has.'));
+    readers();
+  }
+
+  function card(id, q) {
+    var c = $(id === 'A' ? 'cReaderA' : 'cReaderB'), v = $('q' + id), s = $('q' + id + 's');
+    c.className = 'card' + (q && q.kind === 'err' ? ' err' : q && q.kind === 'stale' ? ' stale' : '');
+    if (!q) { v.textContent = '–'; s.textContent = ''; return; }
+    if (q.kind === 'err') { v.textContent = 'error'; s.textContent = 'cannot confirm it has the latest version'; }
+    else if (q.kind === 'stale') { v.textContent = 'v' + q.v; s.textContent = q.miss + ' version' + (q.miss > 1 ? 's' : '') + ' behind (stale)'; }
+    else { v.textContent = 'v' + q.v; s.textContent = 'current'; }
+  }
+
+  function render() {
+    $('modeCP').className = S.mode === 'CP' ? 'on' : '';
+    $('modeAP').className = S.mode === 'AP' ? 'on' : '';
+    $('modeCP').setAttribute('aria-pressed', S.mode === 'CP'); $('modeAP').setAttribute('aria-pressed', S.mode === 'AP');
+    $('link').textContent = S.cut ? 'Heal the link' : 'Cut the link';
+    $('link').className = S.cut ? 'cut' : '';
+    $('linkBox').className = 'link' + (S.cut ? ' cut' : '');
+    $('linkTag').textContent = S.cut ? 'link cut' : 'link up';
+    ['A', 'B'].forEach(function (k) {
+      var r = S.rep[k], miss = unseen(k);
+      $('r' + k).textContent = 'v' + r.v;
+      $('r' + k + 's').textContent = miss ? 'missing ' + miss + ' write' + (miss > 1 ? 's' : '') : 'has every write';
+      var lw = S.lastWrite[k];
+      $('w' + k).textContent = lw ? lw.text : '–';
+      $('w' + k + 's').textContent = lw ? lw.sub : (k === 'A' ? 'press "Write new version"' : 'press "Write on side B"');
+      $('cWriter' + k).className = 'card' + (lw && !lw.ok ? ' err' : '');
+      card(k, S.q[k]);
+      var n = S.n[k];
+      $('n' + k + 'ok').textContent = n.ok; $('n' + k + 'st').textContent = n.st; $('n' + k + 'er').textContent = n.er;
+      $('n' + k + 'max').textContent = n.max ? n.max + ' version' + (n.max > 1 ? 's' : '') : '0';
+    });
+    var st;
+    if (!S.cut) {
+      st = 'The link is up: every write reaches both replicas, so both readers get version ' + latest() + '. No choice is needed while the network works.';
+    } else if (S.mode === 'CP') {
+      st = 'CP during a partition: side A has the primary and keeps answering with the latest version. Side B cannot confirm it is current, so reader B gets an error instead of a possibly stale answer. Correct, but less available.';
+    } else {
+      var mb = unseen('B'), ma = unseen('A');
+      st = 'AP during a partition: both sides keep answering. Reader B is ' + mb + ' version' + (mb === 1 ? '' : 's') + ' behind' +
+        (ma ? ', and reader A is missing ' + ma + ' write' + (ma === 1 ? '' : 's') + ' made on side B' : '') +
+        '. Available, but possibly stale until the link heals' + (ma && mb ? ', and one side\'s change will be lost when it does.' : '.');
+    }
+    $('story').textContent = st;
+    var ol = $('log'); ol.textContent = '';
+    S.log.forEach(function (e) {
+      var li = document.createElement('li'); if (e.warn) li.className = 'warn';
+      var t = document.createElement('span'); t.className = 't'; t.textContent = 'min ' + e.t;
+      li.appendChild(t); li.appendChild(document.createTextNode(e.text)); ol.appendChild(li);
+    });
+    window.__lab5 = { mode: S.mode, cut: S.cut, A: S.rep.A.v, B: S.rep.B.v, behindB: unseen('B'), behindA: unseen('A'),
+      readerA: S.q.A, readerB: S.q.B, counts: JSON.parse(JSON.stringify(S.n)), log: S.log.map(function (e) { return e.text; }) };
+  }
+
+  function reset() { S = fresh(); log('Start: both replicas hold version 1. Link up, CP mode.'); readers(); }
+
+  $('modeCP').addEventListener('click', function () { setMode('CP'); });
+  $('modeAP').addEventListener('click', function () { setMode('AP'); });
+  $('writeA').addEventListener('click', function () { write('A'); });
+  $('writeB').addEventListener('click', function () { write('B'); });
+  $('link').addEventListener('click', toggleLink);
+  $('ask').addEventListener('click', function () { S.t++; readers(); });
+  $('reset').addEventListener('click', reset);
+  reset();
+})();
+</script>
+</body>
+</html>

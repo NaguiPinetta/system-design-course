@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: more costs. Data spread over many stores that must agree; much more to run (deployment,
+// monitoring, alerts, health checks for each of the six services); one request followed across many services
+// to find where it broke.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T;
+// ---- data spread out
+const th = A("There's");
+const D = F.group(th - 0.4);
+const DX = [560, 960, 1360];
+DX.forEach((x, k) => { DRAW.db(x, 330, 150, 110, 0.2 + k * 0.3, D.o({ w: 7 }));
+  SC.doc(x - 30, 366, A('spread') - 0.2 + k * 0.2, { dw: 60, dh: 76, parent: D.g, lines: 2, fresh: k === 1 }); });
+const ag = A('agreement');
+[[640, 1, 880], [1040, 1, 1280]].forEach(([a, s, b], k) => { SC.dashLine(a + 10, 300, b - 10, 300, A('keeping') - 0.2 + k * 0.3, 0.5, D.o({ w: 5, color: mu }));
+  D.text('?', (a + b) / 2, 196, ag - 0.2 + k * 0.3, { align: 'center', size: 80, dur: 0.15 }); });
+D.text('agree?', 960, 560, ag + 0.2, { align: 'center', size: 56 });
+WB.line(860, 640, 1060, 636, A('hard.') - 0.1, 0.4, D.o({ w: 7, color: mu }));
+// ---- much more to run: six services, four things each
+const XS = [440, 700, 960, 1220, 1480, 1740], NM = ['ingestion', 'chunking', 'embedding', 'retrieval', 'answer', 'access'];
+const Bx = F.group();
+XS.forEach((x, k) => { WB.rect(x - 110, 110, 220, 80, th - 0.1 + k * 0.15, 0.35, Bx.o({ w: 6 }));
+  Bx.text(NM[k], x, 124, th + 0.2 + k * 0.15, { align: 'center', size: 36 }); });
+XS.forEach((x, k) => MARK.hl(x - 112, 106, 224, 88, A('Each') - 0.1 + k * 0.25, { hold: 0.5, opacity: 0.35 }));
+const an = A('And', 26);
+const G = F.group(an - 0.4);
+const RY = [330, 450, 570, 690];
+const rows = [['deployment', A('deployment,')], ['monitoring', A('monitoring,')], ['alerts', A('alerts')], ['health checks', A('health')]];
+rows.forEach(([s, t0], r) => G.text(s, 70, RY[r] - 24, t0 - 0.2, { size: 36, color: mu }));
+const icon = [(x, y, t) => SC.release(x, y, 0.55, t, G.o({ w: 5 })),
+  (x, y, t) => { const n = DRAW.gauge(x, y + 22, 34, t, G.o({ w: 5 })); G.g.appendChild(n); },
+  (x, y, t) => SC.bell(x, y, 0.9, t, G.o({ w: 5 })),
+  (x, y, t) => SC.heart(x, y, 0.9, t, G.o({ w: 5 }))];
+rows.forEach(([s, t0], r) => XS.forEach((x, k) => icon[r](x, RY[r], t0 + 0.1 + k * 0.1)));
+// ---- one request across many services, to find where it broke
+const br = A('breaks,'), fo = A('follow'), wh = A('where.');
+const C = F.group();
+const path = [[230, 300]]; XS.forEach((x, k) => { path.push([x - 40, 300]); path.push([x, 200]); path.push([x + 40, 300]); });
+WB.poly(path, fo - 0.4, 2.5, C.o({ w: 5, color: mu, amp: 0.8 }));
+SC.warn(1700, 520, 0.9, br - 0.2, C.o({ w: 6 }));
+C.text('?', 1700, 600, br + 0.3, { align: 'center', size: 64, dur: 0.15 });
+DRAW.cross(1480, 150, 46, wh - 0.1, { w: 9, color: 'var(--accent)', parent: C.g });
+const L = WB.group(); C.g.appendChild(L);
+SC.lens(0, 0, 34, fo, { w: 6, parent: L });
+const pts = path.slice(0, 1 + 3 * 5);
+const MK = WB.group();
+MARK.hl(1110, 90, 740, 120, A('many') - 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(1366, 106, 228, 88, A('find') - 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1366, 106, 228, 88, A('where.') + 0.5, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const p = prog(t, fo, wh - fo - 0.2, 'inOutSine') * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(p)), f = p - i;
+  const x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f;
+  L.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+}});
+</script></body></html>

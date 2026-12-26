@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: the costs, in three panels. (1) Hard to see who reacts: a topic with arrows to unknown boxes, a
+// magnifier; change the event and something breaks. (2) The event's format is a promise (a sealed card) to readers you
+// may not know (dashed people). (3) Subscribers don't wait for each other: two lanes, two dots at different speeds.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(210);
+const T = NARR.words('s10').duration, mu = SC.mu, ac = 'var(--accent)';
+DRAW.title('the costs', 0.3, { size: 60, y: 40 });
+WB.line(660, 200, 660, 840, 0.8, 0.5, { w: 3, color: mu }); WB.line(1260, 200, 1260, 840, 1.0, 0.5, { w: 3, color: mu });
+// (1) who reacts to what?
+const hd = A('harder');
+SC.topic(hd - 0.5, { x: 100, y: 380, w: 170, h: 100, size: 38 });
+const BY = [230, 400, 570];
+BY.forEach((y, i) => { WB.arrow(280, 430, 440, y + 40, hd + 0.1 + i * 0.12, 0.3, { w: 4, head: 14 });
+  SC.dashRect(450, y, 160, 80, hd + 0.3 + i * 0.15, 0.4, { w: 4 });
+  WB.text('?', 565, y + 6, A('who') + i * 0.2, { align: 'center', size: 56, dur: 0.12 }); });
+WB.circle(200, 290, 46, A('see') - 0.2, 0.4, { w: 6 }); WB.line(167, 257, 124, 214, A('see') + 0.15, 0.2, { w: 9 });
+const ch = A('change');
+const tk = SC.ticket(WB.group(), { w: 70, h: 90 });
+WB.line(250, 640, 320, 580, ch + 0.2, 0.25, { w: 8 }); WB.poly([[250, 640], [242, 660], [262, 652]], ch + 0.4, 0.1, { w: 4, amp: 0.3 });
+const bk = A('breaks?');
+BY.forEach((y, i) => WB.poly([[468, y + 10], [494, y + 38], [480, y + 46], [508, y + 74]], bk - 0.2 + i * 0.12, 0.25, { w: 5, color: i === 1 ? ac : 'var(--ink)', amp: 0.4 }));
+WB.text('what breaks?', 360, 730, bk - 0.1, { align: 'center', size: 44, cls: 'accent' });
+// (2) the format is a promise to readers you may not know
+const fm = A('format');
+WB.rect(760, 260, 260, 300, fm - 0.4, 0.5, { w: 6 });
+[0, 1, 2, 3].forEach((k) => { WB.line(790, 310 + k * 50, 840, 310 + k * 50, fm + k * 0.12, 0.15, { w: 5 }); WB.line(860, 310 + k * 50, 990, 310 + k * 50, fm + 0.06 + k * 0.12, 0.2, { w: 4, color: mu }); });
+const pr = A('promise');
+WB.circle(1010, 540, 40, pr - 0.2, 0.4, { w: 6 }); WB.poly([[990, 574], [980, 630], [1000, 616], [1010, 636], [1018, 578]], pr + 0.2, 0.3, { w: 5, amp: 0.4 });
+WB.text('a promise', 900, 650, pr + 0.1, { align: 'center', size: 44 });
+const rd = A('readers');
+SC.person(760, 830, rd - 0.1, { s: 0.55 });
+const nk = A('know.');
+[[880, 0], [1000, 0.25], [1120, 0.5]].forEach(([x, dt]) => { const t0 = A('may') - 0.2 + dt, top = 830 - 99;
+  WB.circle(x, top + 14, 14, t0, 0.3, { w: 3, color: mu }); WB.line(x, top + 30, x, top + 75, t0 + 0.2, 0.2, { w: 4, color: mu });
+  WB.poly([[x - 18, 830], [x, top + 75], [x + 18, 830]], t0 + 0.3, 0.2, { w: 4, color: mu, amp: 0.4 });
+  WB.text('?', x + 34, top - 30, nk - 0.3 + dt * 0.6, { align: 'center', size: 44, dur: 0.1 }); });
+// (3) subscribers don't wait for each other
+const sb = A('subscribers');
+const LY = [380, 560];
+LY.forEach((y, i) => { WB.line(1320, y, 1800, y, sb - 0.3 + i * 0.2, 0.5, { w: 5 }); WB.line(1800, y - 30, 1800, y + 30, sb + 0.1 + i * 0.2, 0.15, { w: 5 }); });
+WB.text('subscriber', 1440, 290, sb, { align: 'center', size: 38, color: mu });
+WB.text('subscriber', 1440, 470, sb + 0.2, { align: 'center', size: 38, color: mu });
+WB.text("don't wait", 1560, 650, A('wait') - 0.1, { align: 'center', size: 48 });
+const G = WB.group(), d1 = SC.dot(G, 18), d2 = SC.dot(G, 18);
+MARK.T = T; const MK = WB.group();
+MARK.hl(90, 210, 560, 440, A('reacts') - 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(700, 240, 540, 440, A('format') - 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(1290, 260, 540, 360, A('other.') - 0.1, { hold: 0.7, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.track(tk, [[ch - 0.4, 200, 650, 0], [ch - 0.2, 200, 620, 1]], t);
+  const s0 = sb + 0.5, run = (v, off) => { const u = Math.max(0, t - s0) * v + off; return 1320 + (u % 1) * 480; };
+  [[d1, 0.55, 0, LY[0]], [d2, 0.22, 0.3, LY[1]]].forEach(([dd, v, off, y]) => {
+    dd.setAttribute('transform', `translate(${run(v, off).toFixed(1)} ${y})`); dd.style.opacity = prog(t, s0, 0.3); });
+}});
+</script></body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18 (cut from s17): three more for the "never" column. Deletions and takedowns (a crossed-out page).
+// Ingestion progress: collected documents with version tags; losing it skips one (dashed gap) or embeds one twice.
+// Audit records: a log with silent gaps (dashed lines, magnifier).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage'));
+const T = NARR.words('s18').duration, mu = SC.mu;
+SC.sorterBefore(['counters', 'lastused', 'thumbs', 'perms']);
+const F = SC.fader();
+const nv = A('Never.'), ig = A('Ingestion'), au = A('Audit');
+SC.card('deletes', nv - 0.3);
+SC.card('ingest', A('Losing') - 0.3);
+SC.card('audit', au + 0.2);
+WB.seed(181);
+// ---- deletions and takedowns
+const P1 = F.group(ig - 0.4, 0, 0.5);
+DRAW.doc(870, 330, 180, 230, A('Document') - 0.2, P1.o({ w: 6 }));
+DRAW.cross(960, 445, 90, A('takedowns?') - 0.2, P1.o({ w: 10, color: 'var(--accent)' }));
+P1.text('takedown', 960, 610, A('takedowns?'), { align: 'center', size: 44 });
+// ---- ingestion progress
+const P2 = F.group(au - 0.9, 0, 0.5);
+const DX = [640, 780, 920, 1060, 1200];
+DX.forEach((x, k) => { if (k === 2) return; DRAW.doc(x, 330, 90, 115, ig - 0.1 + k * 0.15, P2.o({ w: 5, lines: 2 })); });
+const ve = A('version?');
+DX.forEach((x, k) => { if (k === 2) return; WB.rect(x + 10, 460, 70, 42, ve - 0.3 + k * 0.1, 0.25, P2.o({ w: 4 }));
+  P2.text('v?', x + 45, 458, ve - 0.1 + k * 0.1, { align: 'center', size: 34 }); });
+SC.progress(640, 560, 650, 50, 0.6, A('collected') - 0.2, P2.o({ w: 5 }));
+P2.text('ingestion progress', 965, 630, A('collected') + 0.2, { align: 'center', size: 40, color: mu });
+const sk = A('skipped,');
+SC.dashRect(DX[2], 330, 90, 115, sk - 0.3, 0.5, P2.o({ w: 4, color: mu }));
+P2.text('skipped', DX[2] + 45, 250, sk, { align: 'center', size: 40 });
+const tw = A('twice.');
+DRAW.doc(DX[4] + 22, 312, 90, 115, A('embedded') - 0.1, P2.o({ w: 5, lines: 2 }));
+P2.text('twice', DX[4] + 50, 250, tw - 0.1, { align: 'center', size: 40 });
+// ---- audit records: a log with silent gaps
+const P3 = F.group(T - 0.9, 0, 0.6);
+WB.rect(720, 290, 480, 520, au - 0.1, 0.5, P3.o({ w: 6 }));
+P3.text('audit log', 960, 300, au + 0.2, { align: 'center', size: 44 });
+const LY = [390, 450, 510, 570, 630, 690, 750];
+const gp = A('gaps');
+LY.forEach((y, k) => { if (k === 2 || k === 5) SC.dashLine(770, y, 1150, y, gp - 0.2 + (k === 5 ? 0.3 : 0), 0.4, P3.o({ w: 4, color: mu, dash: 14, gap: 14 }));
+  else WB.line(770, y, k % 2 ? 1080 : 1150, y, au + 0.3 + k * 0.12, 0.25, P3.o({ w: 5 })); });
+SC.lens(1120, 520, 46, A('silent', 20) - 0.1, P3.o({ w: 7, color: 'var(--accent)' }));
+const GL = SC.cardGlow('audit', A('purpose.') - 0.1);
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); GL(t); } });
+</script></body></html>

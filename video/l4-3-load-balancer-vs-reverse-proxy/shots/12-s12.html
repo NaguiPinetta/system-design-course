@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s12: where the load balancer fits. Part 1: a load balancer is a reverse proxy spreading requests over
+// copies of one service. Part 2: the reverse proxy is the general idea (a big frame: stand in front, act for the
+// servers); its jobs sit inside it, and load balancing (the spread icon, circled) is one of them.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu;
+const F = SC.fader();
+const out = A('Put') - 0.4;
+// part 1
+const P1 = F.group(out, 0);
+SC.person(230, 700, 0.2, P1.o({ s: 1 }));
+P1.text('load balancer?', 960, 40, A('load') - 0.4, { align: 'center', size: 72, cps: 22 });
+const PX = 760, PY = 340, PW = 320, PH = 240, SX = 1420, SY = [220, 430, 640], SW = 220, SH = 120;
+const lb = A('load', 7);
+P1.k(SC.proxy(PX, PY, PW, PH, 'load balancer', lb - 0.4, P1.o({ w: 8 })));
+WB.arrow(300, 600, PX - 12, 520, lb + 0.2, 0.4, P1.o({ w: 6, head: 22 }));
+P1.text('a reverse proxy', PX + PW / 2, PY + PH + 16, A('reverse') - 0.1, { align: 'center', size: 44, color: mu });
+SC.spread(PX + PW / 2, PY + 140, 1.3, A('spreading') - 0.3, P1.o({ w: 6 }));
+const sv = A('several');
+SY.forEach((y, k) => DRAW.server(SX, y, SW, SH, sv - 0.4 + k * 0.2, P1.o({ w: 7 })));
+SY.forEach((y, k) => WB.arrow(PX + PW + 10, PY + PH / 2 + (k - 1) * 40, SX - 14, y + SH / 2, sv + 0.1 + k * 0.12, 0.35, P1.o({ w: 5, head: 18 })));
+P1.text('copies', SX + SW / 2, 150, A('copies') - 0.1, { align: 'center', size: 44 });
+WB.path(`M${SX + SW + 30} ${SY[0]} L${SX + SW + 50} ${SY[0]} L${SX + SW + 50} ${SY[2] + SH} L${SX + SW + 30} ${SY[2] + SH}`, A('same') - 0.2, 0.5, P1.o({ w: 5, color: mu }));
+P1.text('same service', SX + SW / 2, SY[2] + SH + 14, A('service.') - 0.3, { align: 'center', size: 42, color: mu });
+const dots = [...Array(5)].map(() => SC.dot(P1.g, 12));
+const go = A('spreading') + 0.2;
+// part 2: the general idea, with its jobs inside
+const rp = A('reverse', 31);
+const fr = WB.rect(300, 180, 1320, 660, A('Put') + 0.1, 1.0, { w: 8 });
+WB.fill(306, 186, 1308, 648, rp - 0.1, 0.6, 'var(--tint)', { opacity: 0.1 });
+WB.text('reverse proxy', 960, 200, rp - 0.2, { align: 'center', size: 64, cps: 20 });
+WB.text('the general idea', 960, 284, A('general') - 0.1, { align: 'center', size: 44, color: mu });
+// stand in front, act for the servers: a small picture
+const st = A('stand');
+SC.person(700, 480, st - 0.2, { s: 0.55, w: 6 });
+WB.arrow(740, 420, 860, 420, st + 0.2, 0.3, { w: 5, head: 16 });
+SC.card(870, 370, 150, 100, st + 0.3, { w: 6, fill: 0.25 });
+const ac = A('act');
+[0, 1].forEach((k) => { WB.arrow(1030, 410 + k * 20, 1120, 380 + k * 60, ac + k * 0.1, 0.25, { w: 4, head: 14 });
+  DRAW.server(1130, 350 + k * 70, 110, 52, ac + 0.2 + k * 0.15, { w: 5 }); });
+// the jobs inside it
+const IX = [480, 660, 840, 1020, 1200], IY = 640;
+const jb = A('servers.', 40) - 0.2;
+IX.forEach((x, k) => { WB.seed(4000 + k * 31); SC.ICONS[k](x, IY, 1.0, jb + k * 0.18, { w: 5, color: mu }); });
+WB.seed(129);
+const lbt = A('Load', 46);
+SC.spread(1420, IY, 1.2, lbt - 0.1, { w: 7 });
+WB.circle(1424, IY, 100, A('one') - 0.1, 0.6, { w: 7, color: 'var(--accent)', amp: 3 });
+WB.text('load balancing', 1424, IY + 110, A('job', 50) + 0.2, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(400, 570, 900, 150, A('do.') + 0.4, { opacity: 0.2, parent: MK, hold: 1.0 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  dots.forEach((d, i) => { const ph = (t - go - i * 0.4) / 1.6, n = Math.floor(ph), k = ((n + i) % 3 + 3) % 3;
+    SC.along(d, [[300, 600], [PX - 12, 520], [PX + PW + 10, PY + PH / 2 + (k - 1) * 40], [SX - 14, SY[k] + SH / 2]], ph < 0 ? -1 : ph - n); });
+}});
+</script></body></html>

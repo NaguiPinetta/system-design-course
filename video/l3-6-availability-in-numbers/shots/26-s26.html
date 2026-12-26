@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s26: a short capsule next. Every choice in this module is a decision someone will question later; next we
+// learn to record it, with an AI assistant.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s26', p, f);
+WB.init($('#stage')); WB.seed(261);
+const T = NARR.words('s26').duration, mu = S.mu;
+// a short capsule: a pill
+const P = S.layer(), nx = A('Next,');
+WB.path('M820 70 L1100 70 A45 45 0 0 1 1100 160 L820 160 A45 45 0 0 1 820 70 Z', 0.2, 0.7, P.o({ w: 6 }));
+WB.line(960, 72, 960, 158, 0.8, 0.2, P.o({ w: 5 }));
+P.text('capsule', 1200, 86, A('capsule.') - 0.2, { size: 52 });
+// choices: consistency or availability
+const ch = A('choice');
+WB.line(180, 440, 420, 440, ch - 0.2, 0.3, P.o({ w: 6 }));
+WB.arrow(420, 440, 560, 330, ch + 0.1, 0.3, P.o({ w: 6, head: 18 })); WB.arrow(420, 440, 560, 550, ch + 0.3, 0.3, P.o({ w: 6, head: 18 }));
+P.text('consistency', 580, 290, A('consistency') - 0.1, { size: 52 });
+P.text('availability', 580, 520, A('availability,') - 0.1, { size: 52 });
+// one copy or two
+const oc = A('one copy'), tw = A('two,');
+DRAW.server(1080, 270, 150, 100, oc - 0.2, P.o({ w: 5 }));
+P.text('or', 1290, 290, A('or', 14), { size: 48, color: mu });
+DRAW.server(1380, 240, 150, 100, tw - 0.3, P.o({ w: 5 })); DRAW.server(1400, 360, 150, 100, tw - 0.1, P.o({ w: 5 }));
+// a decision someone will question later
+const dc = A('decision');
+P.text('a decision', 960, 650, dc - 0.1, { align: 'center', size: 64 });
+WB.line(800, 740, 1120, 740, dc + 0.5, 0.4, P.o({ w: 5, color: mu }));
+DRAW.person(1690, 860, A('someone') - 0.3, P.o({ s: 0.9 }));
+S.bubble(1600, 560, 220, 110, A('question') - 0.3, P.o({ w: 5 }));
+P.text('why?', 1710, 580, A('question'), { align: 'center', size: 56 });
+DRAW.clock(1450, 790, 40, A('later.') - 0.3, P.o({ w: 5 }));
+P.text('later', 1450, 836, A('later.'), { align: 'center', size: 40, color: mu });
+// next: record it, with an AI assistant
+const R = S.layer(), rc = A('record');
+R.text('record the decision', 960, 80, nx + 0.2, { align: 'center', size: 64, cps: 24 });
+WB.line(660, 162, 1260, 162, rc + 0.4, 0.5, R.o({ w: 5, color: mu }));
+DRAW.doc(700, 240, 320, 420, rc - 0.4, R.o({ w: 7, lines: 0 }));
+[0, 1, 2, 3, 4].forEach((k) => WB.line(750, 360 + k * 56, k === 4 ? 880 : 970, 360 + k * 56, rc + 0.2 + k * 0.3, 0.3, R.o({ w: 5, color: mu })));
+R.text('why we chose it', 830, 266, rc + 0.1, { align: 'center', size: 36 });
+const ai = A('AI');
+S.robot(1330, 440, 1.3, ai - 0.4, R.o({ w: 6 }));
+R.text('AI assistant', 1330, 560, A('assistant.') - 0.2, { align: 'center', size: 52 });
+WB.arrow(1230, 440, 1050, 440, A('assistant.') + 0.3, 0.35, R.o({ w: 5, head: 18 }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-31 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(700, 40, 800, 240, A('first,'), { hold: 1.0, opacity: 0.27, parent: MK });   // a short capsule
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  P.set(1 - prog(t, nx - 0.4, 0.6, 'inOutCubic'));
+}});
+</script></body></html>

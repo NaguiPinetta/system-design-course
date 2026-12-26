@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/l02.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: step four, the deep dive: pick the parts that matter, look closer (data, failure), go where the risk is.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = 'var(--muted)';
+const S = L2.strip(-2, { done: [0, 1, 2] }); [0, 1, 2].forEach((i) => L2.hl(S[i], -2)); L2.hl(S[3], A('Step') - 0.1); L2.tickBox(S[3], A('is.') + 0.5);
+const C = L2.layer();
+const G = L2.generic(-3, { parent: C });
+// leftovers of the last scene, cleared at once
+const old = L2.layer();
+old.text('a first diagram', 960, 200, -3, { align: 'center', size: 48, color: mu }); old.text('start', 230, 230, -3, { align: 'center', size: 40, color: mu });
+old.text('?', 230, 410, -3, { align: 'center', size: 56 }); old.text('searchable', 1160, 470, -3, { align: 'center', size: 40, color: mu });
+// pick the two or three parts that matter most
+const pk = A('two') - 0.2;
+[[1264, 312, 192, 106], [484, 544, 232, 92], [1244, 614, 232, 92]].forEach(([x, y, w, h], k) => WB.fill(x, y, w, h, pk + k * 0.35, 0.5, 'var(--tint)', { opacity: 0.3, parent: C.g }));
+// look closer
+const lc = A('look') - 0.2;
+L2.magnifier(1360, 352, 132, lc, { parent: C.g, w: 7 });
+const K = L2.layer(C), ko = K.o, wd = A('data') - 0.4;
+WB.rect(760, 470, 440, 390, wd, 0.6, ko({ w: 5 }));
+WB.line(1240, 430, 1204, 476, wd + 0.1, 0.3, ko({ w: 4, color: mu }));
+K.text('what data?', 980, 490, wd + 0.4, { align: 'center', size: 44 });
+WB.fill(800, 548, 360, 96, A('hold?') - 0.3, 0.5, 'var(--tint)', { opacity: 0.45, parent: K.g });
+[0, 1, 2].forEach((k) => WB.line(830, 570 + k * 30, 1130, 570 + k * 30, A('hold?') - 0.2 + k * 0.1, 0.2, ko({ w: 4, color: mu })));
+WB.line(940, 556, 940, 632, A('hold?') + 0.15, 0.2, ko({ w: 4, color: mu }));
+const fl = A('fail?') - 0.4;
+WB.fill(800, 664, 360, 180, A('happens') - 0.2, 0.5, 'var(--tint)', { opacity: 0.35, parent: K.g });
+K.text('if it fails?', 980, 670, A('happens') - 0.1, { align: 'center', size: 44 });
+DRAW.server(900, 740, 110, 90, fl, { parent: K.g, w: 5 });
+DRAW.cross(955, 785, 34, fl + 0.4, { parent: K.g, w: 8 });
+K.text('?', 1080, 745, fl + 0.6, { align: 'center', size: 64, dur: 0.15 });
+// go where the risk is
+const rk = A('risk') - 0.3;
+C.keep(L2.warn(1700, 350, 0.75, rk, { parent: C.g, color: 'var(--accent)' }));
+C.keep(L2.warn(410, 600, 0.75, rk + 0.3, { parent: C.g, color: 'var(--accent)' }));
+const dimT = A("don't") - 0.1, dimmed = ['chat', 'service', 'search', 'docs', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6'];
+// motion mark: a light tint on the thing named, so the picture keeps moving through the pause (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1250, 300, 220, 130, A('look'), { parent: C.g });  // "look closer": the part under the magnifier
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  L2.focus(S, 3, t, A('Step') - 0.1, [0.45, 0.45, 1, 0.45, 0.45]);
+  old.set(1 - prog(t, 0.1, 0.5));
+  const d = 1 - 0.7 * prog(t, dimT, 0.6);
+  dimmed.forEach((k) => G[k].set(d));
+  C.set(1 - prog(t, T - 0.95, 0.5, 'inOutCubic'));
+}});
+</script></body></html>

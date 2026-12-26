@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11: flaw 3, nothing about quality, freshness or cost (three dashed, empty sections). The plan's
+// dashboard stays green (ticks) while: the pipeline answers "I couldn't find anything" to every question; search
+// goes a week stale; a looping tool spends the month's budget overnight. Those are the signals that matter, and
+// the ones generic advice leaves out (an accent bracket round the three).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = SC.mu;
+SC.flaw(3, 'nothing on quality, freshness, cost', 0.5);
+// the three missing sections, dashed
+const RY = [280, 480, 680], NM = [['quality', A('quality,')], ['freshness', A('freshness,')], ['cost', A('cost.')]];
+NM.forEach(([s, t1], k) => { SC.dashRect(720, RY[k] - 46, 260, 92, t1 - 0.4, 0.5, { w: 5, color: mu });
+  WB.text(s, 850, RY[k] - 28, t1 - 0.1, { align: 'center', size: 46 }); });
+// the plan's dashboard: six tiles, all ticked
+const pl = A('plan') - 0.3, gr = A('green') - 0.2;
+WB.text('the plan', 350, 190, pl, { align: 'center', size: 46, color: mu });
+for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) { const x = 110 + c * 165, y = 260 + r * 150, t0 = pl + 0.2 + (r * 3 + c) * 0.1;
+  WB.rect(x, y, 145, 125, t0, 0.3, { w: 5 });
+  DRAW.tick(x + 48, y + 66, gr + (r * 3 + c) * 0.12, { w: 7 }); }
+WB.text('all green', 350, 570, gr + 0.6, { align: 'center', size: 50 });
+// quality: "I couldn't find anything" to every question
+const qa = A('answers') - 0.3, eq = A('every') - 0.3;
+SC.bubble(1040, RY[0] - 60, 560, 96, qa, { w: 6 });
+WB.text('“I couldn\'t find anything”', 1320, RY[0] - 40, qa + 0.3, { align: 'center', size: 42, cps: 30 });
+[0, 1, 2].forEach((k) => { const x = 1630 + k * 80, t0 = eq + k * 0.2;
+  SC.bubble(x, RY[0] - 50, 56, 60, t0, { w: 4, dur: 0.3 });
+  WB.text('?', x + 28, RY[0] - 50, t0 + 0.2, { align: 'center', size: 40, dur: 0.1 }); });
+// freshness: search goes a week stale
+const se = A('search') - 0.3, wk = A('week') - 0.3;
+SC.magnifier(1080, RY[1] - 14, 34, se, { w: 6 });
+SC.calendar(1200, RY[1] - 60, 150, 120, se + 0.4, { w: 5 });
+for (let k = 0; k < 7; k++) WB.line(1400 + k * 30, RY[1] - 40, 1400 + k * 30, RY[1] + 20, wk + k * 0.08, 0.1, { w: 5 });
+WB.line(1385, RY[1] + 10, 1600, RY[1] - 30, wk + 0.6, 0.2, { w: 5 });
+WB.text('a week stale', 1720, RY[1] - 30, A('stale.') - 0.2, { align: 'center', size: 44 });
+// cost: a looping tool spends the month's budget overnight
+const lo = A('looping') - 0.3, bu = A('budget') - 0.3, ov = A('overnight.') - 0.2;
+SC.loop(1090, RY[2], 38, lo, { w: 6 });
+WB.text('tool', 1090, RY[2] + 44, lo + 0.3, { align: 'center', size: 38, color: mu });
+WB.arrow(1150, RY[2], 1240, RY[2], lo + 0.5, 0.25, { w: 5, head: 16 });
+[0, 1, 2].forEach((k) => SC.coin(1300 + k * 70, RY[2], 30, bu + k * 0.15, { w: 5 }));
+[0, 1, 2].forEach((k) => DRAW.cross(1300 + (2 - k) * 70, RY[2], 22, ov + 0.3 + k * 0.2, { w: 6 }));
+WB.text('month\'s budget', 1370, RY[2] + 44, bu + 0.3, { align: 'center', size: 38, color: mu });
+SC.moon(1600, RY[2], 36, ov - 0.2, { w: 6 });
+WB.text('overnight', 1730, RY[2] - 24, ov + 0.1, { align: 'center', size: 40, color: mu });
+// left out by generic advice
+const lv = A('leaves') - 0.4;
+WB.poly([[700, 220], [680, 220], [680, 740], [700, 740]], A('generic') - 0.2, 0.5, { w: 8, color: 'var(--accent)' });
+WB.text('generic advice leaves these out', 680, 790, lv, { size: 46, cls: 'accent' });
+MARK.T = T; const MK = WB.group(), H_ = MARK.hl;
+H_(705, 225, 280, 515, A('generic') + 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+H_(670, 780, 760, 70, A('leaves') + 0.2, { hold: 0.6, opacity: 0.35, parent: MK });
+H_(705, 225, 1130, 110, A('Those') - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+H_(705, 425, 1130, 110, A('signals') - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+H_(705, 625, 1130, 110, A('knowledge') - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: a restarted cache starts empty (restart arrow, "empty"); write-through fills it only on writes (one
+// card arrives from the app). So it is paired with cache-aside for reads: a reader misses, the cache fetches from
+// the database and fills the second slot, as before.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, SC.from('s10', f));
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu, B = SC.TB;
+MARK.T = T;
+const F = SC.fader();
+SC.board({ cache: 0.2 }, { card: false });
+SC.board({ db: 1.2 }, { d: 0.6 });
+SC.restart(1150, 250, 34, A('restarted') - 0.1, { w: 6 });
+const EM = F.group(A('fills') + 0.3, 0, 0.4);
+EM.text('empty', 930, 440, A('empty,') - 0.2, { align: 'center', size: 40, color: mu });
+SC.dashRect(790, 352, 130, 80, A('starts') - 0.2, 0.5, EM.o({ w: 4, color: mu }));
+SC.dashRect(940, 352, 130, 80, A('starts') + 0.1, 0.5, EM.o({ w: 4, color: mu }));
+// only fills on writes
+const be = A('because');
+SC.board({ app: be - 0.2 }, { d: 0.6 });
+WB.arrow(...B.a1, A('write-through') - 0.1, 0.4, { w: 6, head: 20 });
+const S1 = [790, 352, 130, 80], S2 = [940, 352, 130, 80];
+const G = WB.group(), tw = SC.cardTok(G, 130, 80, true), tf = SC.cardTok(G, 130, 80, true);
+const w0 = A('fills') - 0.1, w1 = A('writes.') - 0.1;
+WB.text('on writes', 575, 330, A('writes.') - 0.2, { align: 'center', size: 40, color: mu });
+// paired with cache-aside for reads
+const ca = A('cache-aside');
+WB.text('+ cache-aside', 960, 60, ca - 0.1, { align: 'center', size: 60, cls: 'accent' });
+SC.person(930, 862, A('reads.') - 0.3, { s: 0.8 });
+WB.arrow(930, 700, 930, 530, A('On', 21) - 0.3, 0.4, { w: 6, head: 20 });
+const ms = A('miss,');
+WB.text('miss', 1000, 580, ms - 0.1, { size: 48 });
+SC.cross(1130, 610, 22, ms + 0.2, { w: 8 });
+const fe = A('fetch');
+SC.arc(1095, 330, 1500, 330, -120, fe - 0.2, 0.5, { w: 6 });
+WB.text('fetch', 1300, 160, fe, { align: 'center', size: 44, color: mu });
+const f0 = A('fill,') - 0.3, f1 = A('as') + 0.1;
+MARK.hl(760, 290, 340, 220, A('only') - 0.1, { hold: 0.8, opacity: 0.2 });
+MARK.hl(110, 300, 1000, 220, A('almost') - 0.1, { hold: 1.0, opacity: 0.15 });
+MARK.hl(930, 340, 150, 110, A('before.') + 0.1, { hold: 1.0, opacity: 0.4 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  if (t >= w0) SC.travel(tw, t, w0, w1, B.appC, [855, 392]); else tw.style.opacity = 0;
+  if (t >= f0) { const p = prog(t, f0, f1 - f0, 'inOutCubic'), [x, y] = SC.arcAt(1610, 422, 1005, 392, -160, p); SC.place(tf, x, y, Math.min(1, (t - f0) / 0.15)); }
+  else tf.style.opacity = 0;
+}});
+</script></body></html>

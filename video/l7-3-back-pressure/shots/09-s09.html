@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: answer three, slow the producers (its card, top left). Two producers (a scanner, a sync job) feed
+// the bounded queue; when it is full they wait for room: the scanner pauses, the sync job sleeps. Nothing lost,
+// queue bounded (ticks). Look closely: the hourglass slides from the queue back to the producers (upstream).
+// Two timelines of equal length: before, the change waits in the queue; now it waits at the source. Just as long.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu, B = SC.QB;
+SC.card('slow', 70, 50, 200, 150, 0.2, { w: 5 });
+WB.text('slow the producers', 300, 80, A('slow') - 0.3, { size: 64, cps: 26 });
+SC.board({ tube: 0.5 }, { dur: 0.45 });
+WB.line(B.tx, B.ty - 30, B.tx, B.ty + B.th + 30, 0.9, 0.3, { w: 12 });
+const G = SC.gear(B.gx, B.gy, B.gr, 1.0, { w: 7 }); WB.arrow(1300, B.cy, 1440, B.cy, 0.9, 0.3, { w: 6, head: 20 });
+const TOK = WB.group();
+const row = SC.qrow(TOK, 12, B.front, B.cy, B.step);
+const out = SC.stream(TOK, 3, 1290, B.cy, 1430, B.cy, 0.6, 1.6);
+// two producers
+const sc = A('scanner'), sy = A('sync');
+SC.magnifier(150, 260, 38, A('producers.') - 0.4, { w: 6 });
+WB.text('scanner', 170, 330, A('producers.') - 0.1, { align: 'center', size: 38 });
+SC.sync(160, 470, 40, A('producers.') + 0.1, { w: 6 });
+WB.text('sync job', 170, 530, A('producers.') + 0.4, { align: 'center', size: 38 });
+WB.arrow(260, 290, 480, 350, 1.4, 0.4, { w: 5, head: 18 }); WB.arrow(260, 460, 480, 385, 1.6, 0.4, { w: 5, head: 18 });
+// waiting for room: tokens held just before the wall
+const held = [SC.token(TOK, 1.3), SC.token(TOK, 1.3)];
+const wr = A('room.');
+SC.pause(290, 230, 0.9, sc + 0.3, { w: 9 });
+const zz = [WB.text('z', 240, 400, sy + 0.6, { size: 40, dur: 0.15 }), WB.text('z', 266, 366, sy + 0.9, { size: 48, dur: 0.15 }), WB.text('z', 298, 322, sy + 1.2, { size: 56, dur: 0.15 })];
+// nothing lost, bounded
+const F = SC.fader();
+const ch = A('A change', 30) - 0.5;
+const TK = F.group(ch, 0);
+TK.text('wait for room', 380, 590, wr - 0.6, { size: 40, color: mu });
+DRAW.tick(820, 660, A('Nothing') - 0.1, TK.o({ w: 8 })); TK.text('nothing lost', 880, 630, A('Nothing'), { size: 48 });
+DRAW.tick(820, 760, A('bounded.') - 0.3, TK.o({ w: 8 })); TK.text('queue bounded', 880, 730, A('bounded.') - 0.2, { size: 48 });
+// the waiting moved upstream: the hourglass slides left
+const HG = WB.group();
+const sand = SC.hourglass(580, 210, 46, A('look') - 0.2, { w: 6, parent: HG });
+const mv = A('moved');
+WB.text('upstream', 740, 186, mv + 0.3, { size: 44, cls: 'accent' });
+WB.arrow(720, 215, 580, 215, mv, 0.4, { w: 6, head: 18, color: 'var(--accent)' });
+// two timelines, equal length
+const tl = A('change', 30), ys = 640, yn = 770, X0 = 340, X1 = 1380;
+const seg = (x, y, w, t0, lab, fill) => { WB.rect(x, y, w, 80, t0, 0.4, { w: 5 }); if (fill) WB.fill(x + 4, y + 4, w - 8, 72, t0 + 0.3, 0.6, 'var(--tint)', { opacity: 0.35 });
+  if (lab) WB.text(lab, x + w / 2, y + 14, t0 + 0.3, { align: 'center', size: 38 }); };
+WB.text('before', 230, ys + 16, tl - 0.3, { align: 'center', size: 40, color: mu });
+seg(X0, ys, 130, tl - 0.2, 'source'); seg(X0 + 130, ys, X1 - X0 - 130, tl + 0.1, 'waits in the queue', true);
+WB.text('now', 230, yn + 16, A('waits', 50) - 0.4, { align: 'center', size: 40, color: mu });
+seg(X0, yn, X1 - X0 - 130, A('waits', 50) - 0.3, 'waits at the source', true); seg(X1 - 130, yn, 130, A('instead') - 0.2, 'queue');
+SC.magnifier(X1 + 70, ys + 34, 30, tl + 0.6, { w: 6 }); SC.magnifier(X1 + 70, yn + 34, 30, A('queue.', 50) - 0.3, { w: 6 });
+SC.dashLine(X1, ys - 20, X1, yn + 100, A('long') - 0.2, 0.5, { w: 5, color: mu });
+WB.text('just as long', X1 + 140, ys + 70, A('long') + 0.1, { size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(90, 200, 260, 380, A('look') - 0.1, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const slow = prog(t, A('wait', 0) - 0.3, 1.5);
+  SC.spin(G, t * 90);
+  row.set(keys(t, [[0, 3], [1.4, 6], [A('wait') , 12, 'linear']]));
+  out(t, 1.4, T);
+  held.forEach((g, k) => SC.place(g, 440 - k * 50, B.cy + (k ? 34 : -34), prog(t, wr - 0.6 + k * 0.3, 0.3)));
+  zz.forEach((z, i) => { z.style.marginTop = (-24 * ((t * 0.6 + i / 3) % 1)).toFixed(1) + 'px'; });
+  const dx = -200 * prog(t, mv - 0.1, 1.2, 'inOutCubic');
+  HG.setAttribute('transform', `translate(${dx.toFixed(1)} 0)`);
+  sand(t, prog(t, A('look'), T - A('look'), 'linear'));
+}});
+</script></body></html>

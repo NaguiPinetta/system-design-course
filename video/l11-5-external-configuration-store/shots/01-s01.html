@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s01: a restaurant prints prices inside every menu; fish goes up, every menu is reprinted, one table keeps the old one.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// the restaurant
+const r0 = A('restaurant') - 0.4;
+WB.rect(130, 300, 380, 300, r0, 0.5, { w: 7 });
+WB.poly([[110, 300], [150, 240], [490, 240], [530, 300]], r0 + 0.3, 0.4, { w: 7, amp: 1 });
+WB.path(WB.roughD([...Array(9)].map((_, k) => [110 + k * 52.5, 300 + (k % 2 ? 26 : 0)]), 0.6), r0 + 0.6, 0.4, { w: 5 });
+WB.rect(270, 460, 100, 140, r0 + 0.8, 0.3, { w: 6 });
+WB.rect(170, 370, 70, 60, r0 + 0.9, 0.2, { w: 5 }); WB.rect(400, 370, 70, 60, r0 + 1.0, 0.2, { w: 5 });
+// the menu, prices printed inside
+const pr = A('prints');
+WB.rect(640, 170, 380, 500, pr - 0.2, 0.5, { w: 7 });
+WB.text('menu', 830, 190, pr + 0.2, { align: 'center', size: 56 });
+const RY = [330, 420, 510, 600];
+RY.forEach((y, k) => k && WB.line(690, y, 860 - (k % 2) * 40, y, A('prices') - 0.3 + k * 0.1, 0.2, { w: 4, color: mu }));
+RY.forEach((y, k) => WB.line(900, y, 970, y, A('prices') + k * 0.12, 0.15, { w: 6 }));
+// every menu: small copies on the tables
+const SM = [[1160, 190], [1380, 190], [1600, 190], [1160, 440], [1380, 440], [1600, 440]];
+SM.forEach(([x, y], k) => SC.menu(x, y, 150, 190, A('every') - 0.1 + k * 0.12, { w: 5 }));
+// fish goes up
+const fi = A('fish');
+WB.fill(682, 300, 300, 58, fi - 0.2, 0.4, 'var(--tint)', { opacity: 0.25 });
+const fishT = WB.text('fish', 700, 286, fi - 0.1, { size: 48 });
+WB.arrow(1000, 360, 1000, 290, A('goes') - 0.05, 0.3, { w: 6, head: 18 });
+WB.line(895, 342, 975, 318, A('up,') + 0.1, 0.2, { w: 6 });
+WB.line(900, 300, 970, 300, A('up,') + 0.4, 0.15, { w: 6 });
+// someone reprints every single menu (all but one)
+DRAW.person(330, 860, A('someone') - 0.3, { s: 0.9 });
+WB.arrow(1030, 420, 1140, 420, A('reprint') - 0.1, 0.3, { w: 5, head: 18 });
+const rp = A('reprint');
+SM.forEach(([x, y], k) => { if (k === 5) return; WB.fill(x + 4, y + 4, 142, 182, rp + k * 0.3, 0.35, 'var(--tint)', { opacity: 0.3 });
+  DRAW.tick(x + 52, y + 120, rp + 0.2 + k * 0.3, { w: 6 }); });
+// a busy night: a moon, people at the tables
+const ni = A('night,');
+WB.path(`M1080 64 A46 46 0 1 0 1080 156 A60 60 0 0 1 1080 64`, ni - 0.4, 0.5, { w: 6 });
+[1240, 1460, 1680].forEach((x, k) => DRAW.person(x, 860, A('busy') - 0.2 + k * 0.2, { s: 0.6 }));
+// some tables still get the old one
+const ol = A('old');
+WB.circle(1675, 535, 120, ol - 0.3, 0.5, { ry: 130, w: 8, amp: 4, color: 'var(--accent)' });
+WB.text('old', 1520, 640, ol, { size: 52, cls: 'accent' });
+WB.text('?', 1675, 470, A('tables') - 0.1, { align: 'center', size: 72, color: mu, dur: 0.2 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1150, 180, 620, 430, ol + 0.7, { hold: 0.6, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

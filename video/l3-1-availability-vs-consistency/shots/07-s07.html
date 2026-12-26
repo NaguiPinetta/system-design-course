@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: consistency means every answer reflects the latest change; whichever copy you ask, you get the same,
+// current data; a consistent system never shows a version edited a minute ago as the old one.
+// The copies (S.copy: a database with its page; tinted page = latest version) continue in s08-s14.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = S.mu;
+WB.text('consistency', 960, 50, A('Consistency') - 0.3, { align: 'center', size: 76, cps: 20 });
+// the latest change: a page being edited
+const lc = A('latest');
+const pgG = WB.group(); const gDoc = S.glow(134, 244, 122, 162, pgG, 4);
+DRAW.doc(130, 240, 130, 170, A('every') - 0.2, { w: 6, parent: pgG });
+S.pencil(240, 360, 0.9, lc - 0.2, { w: 5 });
+WB.line(150, 384, 222, 384, A('change.') - 0.1, 0.3, { w: 6, color: 'var(--accent)' });
+// three copies
+const X = [700, 1060, 1420], wc = A('Whichever');
+const C = X.map((x, i) => S.copy(x, 240, wc - 0.3 + i * 0.25));
+// you ask any copy
+const ak = A('ask,');
+S.person(1060, 860, ak - 0.6, { s: 0.8, w: 6 });
+X.forEach((x, i) => WB.arrow(1060 + (i - 1) * 40, 690, x + (i === 1 ? 0 : (i ? -40 : 40)), 420, ak - 0.1 + i * 0.15, 0.35, { w: 5, head: 18 }));
+// the same, current data
+const sm = A('same,');
+S.eq(880, 290, 0.8, sm, { w: 6 }); S.eq(1240, 290, 0.8, sm + 0.2, { w: 6 });
+S.tick(1150, 560, A('data.') - 0.1, { w: 8 });
+// edited a minute ago
+const ed = A('edited');
+WB.line(150, 352, 210, 352, ed - 0.1, 0.3, { w: 6, color: 'var(--accent)' });
+const ck = S.clock(400, 520, 54, A('document') - 0.2, { w: 6 });
+WB.text('a minute ago', 400, 590, A('minute') + 0.1, { align: 'center', size: 42, color: mu });
+// never the old version: a reply holding an old page, crossed out
+const nv = A('never');
+S.bubble(1300, 560, 240, 170, nv - 0.3, { w: 6, tail: 'l' });
+DRAW.doc(1380, 580, 80, 110, nv + 0.1, { w: 5 });
+WB.text('old', 1420, 760, A('old') - 0.1, { align: 'center', size: 44, color: mu });
+S.cross(1420, 645, 80, A('version.') - 0.1, { w: 9, color: 'var(--accent)' });
+WB.line(780, 150, 1140, 150, A('version.') + 0.8, 0.5, { w: 6, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-26 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(90, 220, 410, 420, A('edited'), { opacity: 0.3 });   // a document edited a minute ago
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  gDoc.style.opacity = 0.5 * prog(t, A('change.'), 0.5);
+  C.forEach((c, i) => S.ver(c, prog(t, sm - 0.4 + i * 0.2, 0.5)));
+  ck.turn(t, keys(t, [[A('document'), 0], [A('ago,'), 90]]));
+}});
+</script></body></html>

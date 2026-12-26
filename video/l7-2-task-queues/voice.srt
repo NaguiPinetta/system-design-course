@@ -1,0 +1,544 @@
+1
+00:00:00,600 --> 00:00:02,360
+A message queue carries notes.
+
+2
+00:00:03,323 --> 00:00:04,863
+A task queue carries jobs,
+
+3
+00:00:04,663 --> 00:00:06,523
+with rules about how to do them.
+
+4
+00:00:07,967 --> 00:00:09,307
+Go back to the kitchen rail.
+
+5
+00:00:10,104 --> 00:00:12,544
+“Table six ordered soup” is a fact.
+
+6
+00:00:13,416 --> 00:00:15,736
+Whoever reads it decides what to do.
+
+7
+00:00:16,524 --> 00:00:19,324
+But “make one soup, ready by quarter past eight,
+
+8
+00:00:19,364 --> 00:00:21,164
+and if it burns twice, tell the chef”?
+
+9
+00:00:21,988 --> 00:00:22,868
+That's a task.
+
+10
+00:00:23,028 --> 00:00:24,188
+It says what to do,
+
+11
+00:00:23,988 --> 00:00:25,968
+and what to do when things go wrong.
+
+12
+00:00:27,467 --> 00:00:29,867
+A task queue is a queue where each message
+
+13
+00:00:29,667 --> 00:00:31,567
+names a piece of work and its inputs.
+
+14
+00:00:32,537 --> 00:00:34,057
+Around it sits a system of
+
+15
+00:00:33,857 --> 00:00:35,457
+workers that run those tasks,
+
+16
+00:00:35,257 --> 00:00:37,057
+and handle the usual troubles.
+
+17
+00:00:38,034 --> 00:00:39,614
+A task that takes too long.
+
+18
+00:00:40,426 --> 00:00:41,406
+A task that fails.
+
+19
+00:00:41,826 --> 00:00:43,446
+A task that should wait until later.
+
+20
+00:00:44,900 --> 00:00:46,980
+Most teams don't build this themselves.
+
+21
+00:00:48,095 --> 00:00:48,995
+They use a ready-made
+
+22
+00:00:49,075 --> 00:00:51,035
+library or a cloud service,
+
+23
+00:00:51,235 --> 00:00:53,775
+because the troubles are the same everywhere.
+
+24
+00:00:55,333 --> 00:00:57,893
+A task description usually holds three things.
+
+25
+00:00:58,774 --> 00:01:01,614
+What to run, like “embed document”.
+
+26
+00:01:02,585 --> 00:01:04,565
+Its inputs, small and specific,
+
+27
+00:01:04,925 --> 00:01:06,785
+like “document forty-two, version seven”.
+
+28
+00:01:07,730 --> 00:01:08,490
+And its rules:
+
+29
+00:01:08,670 --> 00:01:11,090
+how long it may run, how many times to retry,
+
+30
+00:01:11,230 --> 00:01:12,470
+and how important it is.
+
+31
+00:01:13,933 --> 00:01:15,753
+Workers take tasks and run them.
+
+32
+00:01:16,496 --> 00:01:17,696
+And each worker can run a
+
+33
+00:01:17,496 --> 00:01:19,256
+set number of tasks at once.
+
+34
+00:01:19,676 --> 00:01:20,896
+That's its concurrency.
+
+35
+00:01:22,967 --> 00:01:23,947
+Here's why that matters.
+
+36
+00:01:24,367 --> 00:01:27,267
+Ten workers, each running four tasks at once,
+
+37
+00:01:27,267 --> 00:01:29,047
+means forty tasks in progress.
+
+38
+00:01:29,992 --> 00:01:31,672
+And forty tasks in progress
+
+39
+00:01:31,812 --> 00:01:33,512
+means up to forty calls
+
+40
+00:01:33,312 --> 00:01:34,512
+hitting the embedding
+
+41
+00:01:34,312 --> 00:01:36,032
+service at the same moment.
+
+42
+00:01:36,843 --> 00:01:38,903
+That's the number the outside world feels.
+
+43
+00:01:39,854 --> 00:01:42,594
+Remember Little's law from module two?
+
+44
+00:01:42,394 --> 00:01:43,474
+This is it again.
+
+45
+00:01:45,000 --> 00:01:46,260
+Now the troubles.
+
+46
+00:01:47,767 --> 00:01:48,787
+Timeouts first.
+
+47
+00:01:49,167 --> 00:01:50,507
+Say an embedding task
+
+48
+00:01:50,307 --> 00:01:52,127
+normally takes five seconds.
+
+49
+00:01:53,074 --> 00:01:54,654
+A timeout of two minutes says:
+
+50
+00:01:54,994 --> 00:01:56,394
+if it's not done by then,
+
+51
+00:01:56,614 --> 00:01:58,574
+give up on this try and free the worker.
+
+52
+00:01:59,646 --> 00:02:02,166
+Make it too short, and healthy tasks get killed.
+
+53
+00:02:02,945 --> 00:02:05,165
+Too long, and stuck tasks hide.
+
+54
+00:02:05,978 --> 00:02:08,018
+And it has to match the queue's own timer.
+
+55
+00:02:08,893 --> 00:02:10,493
+If the queue hands the task out
+
+56
+00:02:10,293 --> 00:02:11,773
+again while the first worker
+
+57
+00:02:11,573 --> 00:02:12,533
+is still running it,
+
+58
+00:02:12,873 --> 00:02:15,053
+now two workers are doing the same job.
+
+59
+00:02:16,500 --> 00:02:17,400
+Retries next.
+
+60
+00:02:17,560 --> 00:02:19,300
+Some failures go away on their own.
+
+61
+00:02:20,087 --> 00:02:22,767
+The embedding service said “too many requests”.
+
+62
+00:02:23,901 --> 00:02:24,981
+The network blinked.
+
+63
+00:02:25,081 --> 00:02:27,161
+So the task goes back to try again later.
+
+64
+00:02:27,958 --> 00:02:29,458
+Two rules keep that safe.
+
+65
+00:02:30,375 --> 00:02:32,175
+Wait longer after each failure.
+
+66
+00:02:33,045 --> 00:02:35,025
+And stop after a set number of tries,
+
+67
+00:02:35,185 --> 00:02:36,985
+so a task that can never work,
+
+68
+00:02:37,045 --> 00:02:38,945
+like one pointing at a deleted document,
+
+69
+00:02:38,965 --> 00:02:40,005
+doesn't retry forever.
+
+70
+00:02:41,533 --> 00:02:42,573
+Then priorities.
+
+71
+00:02:43,173 --> 00:02:44,473
+Imagine someone starts a
+
+72
+00:02:44,273 --> 00:02:45,873
+full rebuild of the index.
+
+73
+00:02:46,787 --> 00:02:48,227
+Half a million documents.
+
+74
+00:02:48,687 --> 00:02:49,727
+Five minutes later,
+
+75
+00:02:49,927 --> 00:02:52,347
+a person fixes an important policy page.
+
+76
+00:02:53,244 --> 00:02:54,624
+Should that fix wait behind
+
+77
+00:02:54,424 --> 00:02:55,664
+half a million tasks?
+
+78
+00:02:56,164 --> 00:02:57,064
+Of course not.
+
+79
+00:02:58,467 --> 00:03:00,447
+The usual answer is two lanes.
+
+80
+00:03:01,361 --> 00:03:03,321
+A fast lane for single changes.
+
+81
+00:03:04,287 --> 00:03:05,647
+A bulk lane for big jobs.
+
+82
+00:03:06,616 --> 00:03:08,656
+Workers check the fast lane first,
+
+83
+00:03:09,036 --> 00:03:12,076
+or a few workers serve only the fast lane.
+
+84
+00:03:12,923 --> 00:03:15,243
+Simple to see, and simple to watch.
+
+85
+00:03:16,800 --> 00:03:17,940
+And delayed tasks.
+
+86
+00:03:18,440 --> 00:03:19,960
+“Retry in five minutes.”
+
+87
+00:03:20,590 --> 00:03:22,480
+“Re-check this in an hour.”
+
+88
+00:03:22,980 --> 00:03:24,320
+The task queue holds them
+
+89
+00:03:24,120 --> 00:03:25,460
+and releases them on time.
+
+90
+00:03:26,933 --> 00:03:27,733
+In our pipeline,
+
+91
+00:03:27,953 --> 00:03:30,153
+the document path breaks into a few tasks.
+
+92
+00:03:31,096 --> 00:03:32,696
+Fetch and clean a document.
+
+93
+00:03:33,713 --> 00:03:34,893
+Chunk and embed it.
+
+94
+00:03:35,053 --> 00:03:36,513
+Remove a deleted document.
+
+95
+00:03:37,450 --> 00:03:39,570
+Each with an input, a typical time,
+
+96
+00:03:39,790 --> 00:03:41,470
+a timeout and a retry limit.
+
+97
+00:03:42,967 --> 00:03:44,807
+And watch out for one kind of task:
+
+98
+00:03:44,887 --> 00:03:46,127
+the one that takes hours.
+
+99
+00:03:47,122 --> 00:03:48,962
+Like “rebuild this whole source”.
+
+100
+00:03:49,920 --> 00:03:51,600
+A crash near the end loses everything,
+
+101
+00:03:51,640 --> 00:03:53,900
+and one worker is stuck the whole time.
+
+102
+00:03:54,692 --> 00:03:56,392
+The better design splits it.
+
+103
+00:03:57,052 --> 00:03:59,012
+One short task lists the documents,
+
+104
+00:03:58,812 --> 00:04:01,112
+and drops one small task per
+
+105
+00:04:00,912 --> 00:04:02,452
+document into the bulk lane.
+
+106
+00:04:03,900 --> 00:04:05,420
+Whether fetching and embedding are
+
+107
+00:04:05,220 --> 00:04:07,620
+one task or two is your choice.
+
+108
+00:04:08,543 --> 00:04:10,963
+Two tasks mean a failed embedding doesn't
+
+109
+00:04:10,763 --> 00:04:12,583
+fetch the document all over again.
+
+110
+00:04:13,403 --> 00:04:15,603
+One task means fewer moving parts.
+
+111
+00:04:16,531 --> 00:04:18,971
+Either is fine, as long as it's written down.
+
+112
+00:04:19,799 --> 00:04:21,799
+And every timeout and retry number is a
+
+113
+00:04:21,599 --> 00:04:24,259
+guess until you measure, so mark it as one.
+
+114
+00:04:25,633 --> 00:04:26,473
+Try the numbers.
+
+115
+00:04:26,973 --> 00:04:28,713
+Say the embedding service allows
+
+116
+00:04:28,803 --> 00:04:30,253
+twenty-four documents a second,
+
+117
+00:04:30,513 --> 00:04:32,233
+and one task in progress
+
+118
+00:04:32,033 --> 00:04:33,833
+does about two a second.
+
+119
+00:04:34,874 --> 00:04:36,654
+Then about twelve tasks in
+
+120
+00:04:36,454 --> 00:04:38,334
+progress is the most that helps.
+
+121
+00:04:39,189 --> 00:04:40,709
+Anything above that just collects
+
+122
+00:04:40,509 --> 00:04:42,849
+“too many requests” answers.
+
+123
+00:04:44,500 --> 00:04:45,800
+In lab eleven,
+
+124
+00:04:45,600 --> 00:04:47,460
+start sixteen workers and
+
+125
+00:04:47,260 --> 00:04:48,460
+press the burst button.
+
+126
+00:04:49,271 --> 00:04:51,071
+They could do thirty-two a second.
+
+127
+00:04:51,941 --> 00:04:53,441
+The service lets through twenty-four.
+
+128
+00:04:54,722 --> 00:04:57,142
+Four workers' worth of cost, for nothing.
+
+129
+00:04:58,733 --> 00:04:59,913
+For your design document,
+
+130
+00:05:00,133 --> 00:05:02,813
+list your tasks in a table, and write down how
+
+131
+00:05:02,613 --> 00:05:04,533
+many tasks in progress you allow,
+
+132
+00:05:04,773 --> 00:05:06,613
+and which outside limit that protects.
+
+133
+00:05:08,367 --> 00:05:08,887
+Next:
+
+134
+00:05:09,127 --> 00:05:10,827
+what happens when work keeps arriving
+
+135
+00:05:10,627 --> 00:05:12,787
+faster than workers can finish it?
+
+136
+00:05:13,287 --> 00:05:14,347
+That's back pressure.
+

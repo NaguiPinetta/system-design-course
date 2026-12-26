@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s21: most designs mix the two. The core workflow is orchestrated (a scheduler over the line, the part people
+// ask about). When a run finishes it publishes "document indexed" onto a bus; cache, audit and notifications follow
+// by choreography. Each can fail on its own.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s21', p, f);
+WB.init($('#stage')); WB.seed(211);
+const T = NARR.words('s21').duration, mu = 'var(--muted)', NM = L3.LN.names;
+// mix the two: two small words joined by a plus
+const mx = A('mix');
+WB.text('orchestrate', 300, 120, mx - 0.3, { align: 'center', size: 44 });
+WB.text('+', 560, 112, mx, { align: 'center', size: 60, dur: 0.1 });
+WB.text('choreography', 820, 120, mx + 0.2, { align: 'center', size: 44 });
+// the core: a scheduler and the line
+const co = A('core');
+const bx = (i) => 170 + i * 300, BY = 340, BW = 210, BH = 90;
+DRAW.box(1500, 130, 300, 90, 'scheduler', A('Orchestrate') - 0.1, { w: 7, size: 42 });
+NM.forEach((nm, i) => { WB.rect(bx(i), BY, BW, BH, co - 0.6 + i * 0.15, 0.3, { w: 6 });
+  WB.text(nm, bx(i) + BW / 2, BY + 18, co - 0.4 + i * 0.15, { align: 'center', size: 42, dur: 0.2 });
+  if (i < 4) WB.arrow(bx(i) + BW + 6, BY + BH / 2, bx(i + 1) - 8, BY + BH / 2, co + i * 0.15, 0.2, { w: 5, head: 16 });
+  SC.dashLine(1650, 226, bx(i) + BW / 2, BY - 8, A('workflow') - 0.2 + i * 0.1, 0.3, { w: 4, color: mu }); });
+// the part people ask about
+DRAW.person(1800, 520, A('people') - 0.3, { s: 0.9, w: 6 });
+WB.text('?', 1800, 250, A('ask') - 0.1, { align: 'center', size: 64, dur: 0.12 });
+// publish "document indexed" onto the bus
+const pb = A('publish'), fin = A('finishes');
+const BUS = { x: 100, y: 610, w: 1720, h: 56 };
+L4.bus(pb - 0.6, { ...BUS, d: 0.7 });
+const TG = WB.group(); const TK = L3.tag(TG, 'document indexed', { size: 36, h: 64, fill: 0.4 });
+// side reactions: cache, audit, notifications
+const SX = [480, 960, 1440], SN = ['cache', 'audit', 'notifications'], SY = 760;
+const sr = A('reactions');
+SN.forEach((nm, i) => { const t0 = A(nm) - 0.3, w = nm.length > 6 ? 300 : 200;
+  WB.arrow(SX[i], BUS.y + BUS.h + 8, SX[i], SY - 8, t0 - 0.1, 0.2, { w: 5, head: 16 });
+  WB.rect(SX[i] - w / 2, SY, w, 90, t0, 0.3, { w: 6 });
+  WB.text(nm, SX[i], SY + 18, t0 + 0.15, { align: 'center', size: 42, dur: 0.25 }); });
+WB.text('choreography', 1600, 548, A('choreography', 30) - 0.1, { align: 'center', size: 40, color: mu });
+// each can fail on its own: audit fails, the others carry on
+const fl = A('fail');
+L4.bolt(SX[1] + 130, SY - 10, 0.9, fl - 0.3, { w: 7, color: 'var(--accent)' });
+DRAW.tick(SX[0] + 120, SY + 20, A('own') - 0.1, { w: 7 });
+DRAW.tick(SX[2] + 170, SY + 20, A('own') + 0.1, { w: 7 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(300, 600, 1560, 260, A('choreography') - 0.2, { hold: 0.7, opacity: 0.16, parent: MK });
+MARK.hl(140, 310, 1460, 150, co - 0.2, { hold: 0.5, opacity: 0.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const x0 = bx(4) + BW / 2, by = BUS.y + BUS.h / 2;
+  SC.track(TK, [[fin - 0.4, x0, BY + BH + 30, 0], [fin - 0.2, x0, BY + BH + 50, 1], [fin + 0.5, x0, by, 1], [sr - 0.2, 960, by, 1], [sr + 0.4, 960, by, 1]], t);
+}});
+</script></body></html>

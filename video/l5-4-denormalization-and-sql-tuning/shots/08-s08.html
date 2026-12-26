@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: rule of thumb. Index the columns the frequent questions filter or sort by; not the others.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu;
+DRAW.title('rule of thumb', 0.4, { y: 50, size: 64 });
+const G = SC.table(210, 420, [300, 300, 300, 300, 300], ['source', 'status', 'updated', 'title', 'owner'], 3, 70, 0.9, { hh: 70, sp: 0.7 });
+// frequent questions: filter and sort
+const fq = A('frequent');
+SC.bubble(300, 200, 420, 100, fq - 0.2, { w: 5 });
+WB.text('filter', 510, 220, A('filter') - 0.1, { align: 'center', size: 48 });
+SC.bubble(890, 200, 260, 100, A('or') - 0.1, { w: 5 });
+WB.text('sort', 1020, 220, A('sort') - 0.1, { align: 'center', size: 48 });
+WB.arrow(420, 330, 360, 412, A('filter') + 0.2, 0.25, { w: 5, head: 16 });
+WB.arrow(600, 330, 660, 412, A('filter') + 0.35, 0.25, { w: 5, head: 16 });
+WB.arrow(1020, 330, 960, 412, A('sort') + 0.2, 0.25, { w: 5, head: 16 });
+// an index under each of those columns
+const by = A('by.');
+[0, 1, 2].forEach((j) => { const x = G.cellX(j) - 45, t0 = by - 0.2 + j * 0.2;
+  WB.rect(x, 730, 90, 120, t0, 0.3, { w: 5 });
+  [0, 1].forEach((k) => WB.line(x + 16, 770 + k * 40, x + 74, 770 + k * 40, t0 + 0.25 + k * 0.05, 0.1, { w: 3, color: mu })); });
+const cols = [0, 1, 2].map((j) => SC.glow(G.xs[j] + 4, 424, 292, 282, WB.group(), 4));
+// and not much else
+const nm = A('not');
+[3, 4].forEach((j, i) => DRAW.cross(G.cellX(j), 790, 28, A('much') - 0.1 + i * 0.3, { w: 7, color: mu }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(210, 420, 1500, 70, A('columns') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(250, 720, 820, 140, A('else.') + 0.3, { hold: 1.0, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  cols.forEach((g, j) => (g.style.opacity = 0.3 * prog(t, by + j * 0.2, 0.4) * (1 - 0.5 * prog(t, nm, 0.5))));
+}});
+</script></body></html>

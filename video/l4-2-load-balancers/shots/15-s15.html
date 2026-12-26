@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s15: our pipeline (the course strip, with the outside language model); a load balancer with a question
+// mark below it: where does it fit?
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu;
+const at = {}; SC.PIPE.forEach((n, i) => (at[n] = 0.1 + i * 0.2)); at.llm = at.ret + 0.2;
+SC.pipe(at);
+const fi = A('fit');
+SC.lb(700, 620, 300, 150, fi - 0.6, { w: 7 });
+WB.text('?', 1080, 600, A('pipeline?') - 0.1, { align: 'center', size: 120, cls: 'accent', dur: 0.2 });
+const pq = A('pipeline?') + 0.5;
+[[620, 330], [1380, 360]].forEach(([x, y], k) => WB.text('?', x, y, pq + k * 0.6, { align: 'center', size: 72, color: mu, dur: 0.15 }));
+SC.dashArrow(1000, 610, 1330, 470, pq + 1.2, 0.5, { w: 4, color: mu });
+MG.scene({ duration: T, render(t) { WB.render(t); } });
+</script></body></html>

@@ -1,0 +1,122 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: three traps, one after another under a strip of their names.
+// 1 starvation: urgent tickets never stop, so bulk never runs; fixes: a worker for bulk, a guaranteed share,
+//   an old ticket raised to urgent. 2 priority inflation: anyone marks "!", soon every ticket is "!"; rules decide.
+// 3 no overtaking: a half-done long job finishes before the urgent ticket; small jobs keep that wait short.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(216);
+const T = NARR.words('s16').duration, mu = SC.mu, ac = 'var(--accent)', NS = 'http://www.w3.org/2000/svg';
+const F = SC.fader();
+const p2 = A('inflation:'), p3 = A('overtaking:');
+// ---- the strip of names
+const th = A('three');
+[['starvation', 330], ['priority inflation', 960], ['no overtaking', 1590]].forEach(([s, x], k) => WB.text(s, x, 60, th + 0.3 * k, { align: 'center', size: 44, color: mu }));
+WB.line(120, 150, 1800, 150, th + 0.9, 0.5, { w: 3, color: mu });
+[[A('Starvation:'), 210, 450, p2], [p2, 760, 1160, p3], [p3, 1430, 1750, Infinity]].forEach(([t0, x1, x2, out]) => {
+  const U = F.group(out - 0.3, 0, 0.4); WB.line(x1, 122, x2, 122, t0 - 0.2, 0.4, U.o({ w: 6 })); });
+const plainT = (G) => SC.ticket(G, { w: 60, h: 78 }), urgT = (G) => SC.ticket(G, { w: 60, h: 78, label: '!', size: 44, ly: 16, color: ac, fill: 0.25 });
+const bar = (x, y, w, h, G) => { const r = document.createElementNS(NS, 'rect'); Object.entries({ x, y, width: 0, height: h, fill: 'var(--muted)', rx: 3 }).forEach(([k, v]) => r.setAttribute(k, v)); G.appendChild(r); return r; };
+// ======== 1 starvation
+const P1 = F.group(p2 - 0.5, 0, 0.5);
+const QX = 330, QW = 860, CU = 320, CB = 520, sl = (i) => QX + QW - 50 - i * 80;
+const s1 = A('Starvation:');
+SC.tube(CU, s1 - 0.2, { x: QX, w: QW, h: 110, parent: P1.g });
+SC.tube(CB, s1 + 0.2, { x: QX, w: QW, h: 110, parent: P1.g });
+P1.text('urgent', 200, CU - 28, s1 + 0.1, { align: 'center', size: 44 });
+P1.text('bulk', 200, CB - 28, s1 + 0.4, { align: 'center', size: 44 });
+const W1 = [1330, CU - 60], W2 = [1330, CB - 60];
+SC.srv(W1[0], W1[1], null, s1 + 0.5, { sw: 190, sh: 120, w: 7, parent: P1.g });
+WB.arrow(QX + QW + 10, CU, W1[0] - 14, CU, s1 + 0.8, 0.2, P1.o({ w: 5, head: 18 }));
+const nr = A('runs.');
+P1.text('never runs', QX + QW / 2, CB + 74, nr - 0.2, { align: 'center', size: 44 });
+const hc = SC.clock(QX + 120, CB + 110, 30, A('never', 14) - 0.2, { w: 5, parent: P1.g });
+const fw = A('few');
+SC.srv(W2[0], W2[1], null, fw - 0.2, { sw: 190, sh: 120, w: 7, parent: P1.g });
+WB.arrow(QX + QW + 10, CB, W2[0] - 14, CB, fw + 0.3, 0.2, P1.o({ w: 5, head: 18 }));
+P1.text('for bulk', W2[0] + 95, W2[1] + 132, A('bulk,', 22) - 0.1, { align: 'center', size: 40 });
+// a guaranteed share: a bar split between urgent and bulk
+const gs = A('guarantee'), BX = 1290, BY = 740, BW = 520;
+WB.rect(BX, BY, BW, 56, gs - 0.1, 0.4, P1.o({ w: 5 }));
+WB.line(BX + BW * 0.7, BY, BX + BW * 0.7, BY + 56, gs + 0.3, 0.15, P1.o({ w: 5 }));
+WB.fill(BX + 4, BY + 4, BW * 0.7 - 8, 48, gs + 0.4, 0.3, 'var(--muted)', { opacity: 0.3, parent: P1.g });
+P1.text('share', BX + BW * 0.85, BY + 72, A('share,') - 0.1, { align: 'center', size: 40 });
+P1.text('urgent', BX + BW * 0.35, BY + 72, gs + 0.5, { align: 'center', size: 40, color: mu });
+const rz = A('raise');
+P1.text('waited too long', 760, CB + 170, A('waited') - 0.1, { align: 'center', size: 40, color: mu });
+const G1 = WB.group(); P1.g.appendChild(G1);
+const flow = [...Array(22)].map((_, k) => ({ g: urgT(G1), t0: A('urgent') + 0.6 * k }));
+const bulk = [0, 1, 2, 3, 4].map(() => plainT(G1));
+const old = urgT(G1);   // the old bulk ticket, once raised
+// ======== 2 priority inflation
+const P2 = F.group(p3 - 0.5, 0, 0.5);
+const CY2 = 420, sl2 = (i) => 1240 - i * 100;
+SC.tube(CY2, p2 - 0.2, { x: 300, w: 1000, h: 120, parent: P2.g });
+const am = A('anyone');
+[480, 800, 1120].forEach((x, k) => SC.person(x, 860, am - 0.2 + 0.2 * k, { s: 0.8, parent: P2.g }));
+[480, 800, 1120].forEach((x, k) => WB.arrow(x, 690, x + 40, CY2 + 90, A('mark') + 0.2 * k, 0.3, P2.o({ w: 5, head: 16 })));
+P2.text('everything urgent', 800, 230, A('everything') - 0.1, { align: 'center', size: 48 });
+const rl = A('rules.');
+SC.book(1480, 340, 230, 170, A('come') - 0.2, { parent: P2.g });
+P2.text('rules', 1595, 530, rl - 0.1, { align: 'center', size: 48 });
+WB.arrow(1470, CY2, 1316, CY2, rl + 0.3, 0.3, P2.o({ w: 5, head: 18 }));
+const G2 = WB.group(); P2.g.appendChild(G2);
+const inf = [...Array(9)].map(() => ({ p: plainT(G2), u: urgT(G2) }));
+// ======== 3 no overtaking
+const CY3 = 470, WX = 1320, WY = 400;
+SC.tube(CY3, p3 - 0.1, { x: 380, w: 760, h: 120 });
+SC.srv(WX, WY, null, p3 + 0.1, { sw: 220, sh: 140, w: 7 });
+WB.arrow(1150, CY3, WX - 14, CY3, p3 + 0.4, 0.2, { w: 5, head: 18 });
+const L3 = F.group(A('Small') - 0.3, 0, 0.4);
+WB.rect(WX - 10, 260, 380, 50, A('long', 62) - 0.4, 0.3, L3.o({ w: 5 }));
+L3.text('long job', WX + 180, 180, A('long', 62) - 0.1, { align: 'center', size: 44 });
+L3.text('halfway', WX + 90, 318, A('halfway') + 0.1, { align: 'center', size: 40, color: mu });
+const lb = bar(WX - 6, 264, 0, 42, L3.g);
+const hw = A('halfway');
+const fi = A('first.');
+const sj = A('Small');
+const S3 = F.group(Infinity);
+[0, 1, 2, 3].forEach((k) => WB.rect(WX - 10 + k * 96, 260, 84, 50, sj + 0.1 + k * 0.1, 0.2, S3.o({ w: 5 })));
+S3.text('small jobs', WX + 180, 180, sj + 0.1, { align: 'center', size: 44 });
+const sbars = [0, 1, 2, 3].map((k) => bar(WX - 6 + k * 96, 264, 0, 42, S3.g));
+const wcl = SC.clock(1080, 330, 32, A('worker', 58) + 0.6, { w: 5 });
+const swt = A('short.');
+WB.text('short wait', 760, 610, swt - 0.2, { align: 'center', size: 44 });
+const G3 = WB.group();
+const u1 = urgT(G3), u2 = urgT(G3), u3 = urgT(G3);
+DRAW.tick(920, 650, T - 1.4, { s: 0.8, w: 7 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(QX, CB - 56, QW, 112, A('runs.') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(300, CY2 - 60, 1000, 120, A('is.') - 0.1, { hold: 0.6, opacity: 0.18, parent: MK });
+const take = (g, x0, y0, tx, ty, t0, t, d = 0.5) => { const p = prog(t, t0, d, 'inOutCubic'); SC.place(g, x0 + (tx - x0) * p, y0 + (ty - y0) * p, 1 - prog(t, t0 + d - 0.1, 0.3)); };
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // 1: the urgent stream never stops
+  flow.forEach(({ g, t0 }) => { const p = prog(t, t0, 2.4, 'linear');
+    SC.place(g, QX + 30 + (W1[0] + 40 - QX - 30) * p, CU, Math.min(prog(t, t0, 0.2), 1 - prog(t, t0 + 2.2, 0.25)) * (t > t0 ? 1 : 0)); });
+  SC.spin(hc, QX + 120, CB + 110, 50 * Math.max(0, t - A('never', 14)));
+  const tb = fw + 0.8, tb2 = fw + 2.2, sh = prog(t, tb + 0.3, 0.4, 'inOutCubic') + prog(t, tb2 + 0.3, 0.4, 'inOutCubic');
+  bulk.forEach((g, i) => { const op = prog(t, s1 + 0.5 + i * 0.1, 0.3);
+    if (i === 0 && t > tb) return take(g, sl(0), CB, W2[0] + 40, CB, tb, t);
+    if (i === 1 && t > tb2) return take(g, sl(0), CB, W2[0] + 40, CB, tb2, t);
+    if (i === 4 && t > rz + 0.3) { g.style.opacity = 1 - prog(t, rz + 0.3, 0.4); return; }
+    SC.place(g, sl(i - (i > 1 ? sh : 0)), CB, op); });
+  const ox = sl(4 - sh), lift = prog(t, rz + 0.3, 0.8, 'inOutCubic');
+  SC.place(old, ox + (sl(0) - 80 - ox) * prog(t, rz + 1.2, 0.6, 'inOutCubic'), CB + (CU - CB) * lift, prog(t, rz + 0.3, 0.4));
+  // 2: tickets fill the queue; one by one each gets a "!"
+  inf.forEach(({ p, u }, i) => { const x = sl2(i), op = prog(t, p2 + 0.2 + 0.1 * i, 0.3), m = prog(t, A('mark') + 0.4 + 0.25 * i, 0.3);
+    SC.place(p, x, CY2, op * (1 - m)); SC.place(u, x, CY2, op * m); });
+  // 3: the long job finishes first, then the urgent ticket; with small jobs, a short wait
+  lb.setAttribute('width', (372 * (0.5 * prog(t, A('worker', 58) - 0.4, 0.6) + 0.5 * prog(t, hw + 0.3, fi - hw - 0.3, 'linear'))).toFixed(1));
+  sbars.forEach((r, k) => r.setAttribute('width', (76 * prog(t, sj + 0.5 + k * 0.7, 0.6, 'linear')).toFixed(1)));
+  SC.spin(wcl, 1080, 330, 70 * Math.max(0, Math.min(t, fi) - A('worker', 58) - 0.6));
+  wcl.parentNode && 0;
+  const ua = A('through'), ub = A('urgent', 71);
+  if (t < fi + 0.1) SC.track(u1, [[ua - 0.3, 400, CY3, 0], [ua, 440, CY3, 1], [ua + 1, 1080, CY3, 1]], t); else take(u1, 1080, CY3, WX + 60, CY3 + 10, fi + 0.1, t);
+  const ut2 = sj + 0.5 + 0.7 + 0.6;   // taken right after the small job in progress ends
+  if (t < ut2) SC.track(u2, [[ub - 1.6, 400, CY3, 0], [ub - 1.3, 440, CY3, 1], [ub - 0.4, 1080, CY3, 1]], t); else take(u2, 1080, CY3, WX + 60, CY3 + 10, ut2, t);
+  if (t < ub - 1.6) u2.style.opacity = 0;
+  const a3 = ut2 + 0.7;
+  if (t < a3 + 1.2) SC.track(u3, [[a3 - 0.1, 400, CY3, 0], [a3 + 0.1, 440, CY3, 1], [a3 + 0.9, 1080, CY3, 1]], t); else take(u3, 1080, CY3, WX + 60, CY3 + 10, a3 + 1.2, t);
+  if (t < a3 - 0.1) u3.style.opacity = 0;
+}});
+</script></body></html>

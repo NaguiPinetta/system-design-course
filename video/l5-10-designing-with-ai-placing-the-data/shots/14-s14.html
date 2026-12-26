@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = S.mu, F = S.fader();
+// Scene s14: the module adds the data placement list (a card going into the design kit case). Below, the list:
+// one row per kind of data, columns from size and access pattern to the chosen store, backups and owner.
+const G = F.group(), PU = S.pulser();
+// the design kit: a case with earlier cards in it
+WB.rect(760, 130, 400, 280, 0.2, 0.6, G.o({ w: 7 }));
+WB.path('M890 130 L890 96 Q890 80 906 80 L1014 80 Q1030 80 1030 96 L1030 130', 0.6, 0.35, G.o({ w: 7 }));
+G.text('design kit', 560, 236, A('module') - 0.2, { align: 'center', size: 50 });
+[[790, 0], [880, 0.15], [970, 0.3]].forEach(([x, d]) => DRAW.doc(x, 190, 80, 110, 0.8 + d, { parent: G.g, w: 4, lines: 2, color: mu }));
+// the data placement list, added to the kit
+const dp = A('data') - 0.4;
+WB.rect(1300, 170, 500, 120, dp, 0.5, G.o({ w: 6, color: 'var(--accent)' }));
+WB.fill(1304, 174, 492, 112, dp + 0.4, 0.4, 'var(--tint)', { opacity: 0.3, parent: G.g });
+G.text('data placement list', 1550, 200, A('placement') - 0.1, { align: 'center', size: 46 });
+WB.arrow(1290, 290, 1170, 290, A('kit.') - 0.6, 0.3, G.o({ w: 7, head: 22 }));
+DRAW.doc(1062, 190, 80, 110, A('kit.') - 0.2, { parent: G.g, w: 5, lines: 2, color: 'var(--accent)' });
+// the list: columns and rows
+const X0 = 80, Y0 = 470, COLS = [['kind of data', 340, A('kind')], ['size', 200, A('size')], ['access pattern', 360, A('access')],
+  ['store', 280, A('store,')], ['backups', 280, A('backups')], ['owner', 300, A('owner.')]];
+const tb = A('One') - 0.4;
+WB.rect(X0, Y0, 1760, 390, tb, 0.7, G.o({ w: 6 }));
+WB.line(X0, Y0 + 76, X0 + 1760, Y0 + 76, tb + 0.5, 0.4, G.o({ w: 4 }));
+let x = X0;
+COLS.forEach(([s, w, t], k) => {
+  if (k) WB.line(x, Y0, x, Y0 + 390, t - 0.3, 0.3, G.o({ w: 3, color: mu }));
+  G.text(s, x + w / 2, Y0 + 14, t - 0.1, { align: 'center', size: 40, color: k === 3 ? undefined : mu });
+  PU.add(x + 4, Y0 + 4, w - 8, 382, t - 0.1, 0.6, 0.2, G.g);
+  x += w; });
+const KR = [['embeddings', A('row') - 0.1], ['jobs', A('kind') + 0.2], ['question logs', A('data,', 10) - 0.1]];
+KR.forEach(([s, t], k) => { const y = Y0 + 76 + k * 104;
+  if (k) WB.line(X0, y, X0 + 1760, y, t - 0.3, 0.4, G.o({ w: 3, color: mu }));
+  G.text(s, X0 + 24, y + 26, t, { size: 40 }); });
+PU.add(X0 + 4, Y0 + 4, 1752, 382, A('owner.') + 0.9, 0.7, 0.14, G.g);
+MG.scene({ duration: T, render(t) { WB.render(t); PU.apply(t); F.apply(t); }});
+</script></body></html>

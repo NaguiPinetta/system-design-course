@@ -1,0 +1,516 @@
+1
+00:00:00,600 --> 00:00:02,620
+Imagine a bank with one cashier.
+
+2
+00:00:03,430 --> 00:00:05,410
+On a quiet morning, that's fine.
+
+3
+00:00:06,263 --> 00:00:08,623
+On payday, the line goes out the door.
+
+4
+00:00:10,667 --> 00:00:12,627
+So the bank opens four more windows.
+
+5
+00:00:13,593 --> 00:00:15,473
+And now somebody has to stand
+
+6
+00:00:15,273 --> 00:00:16,433
+at the entrance and say:
+
+7
+00:00:16,573 --> 00:00:18,713
+window three is free, please go there.
+
+8
+00:00:19,474 --> 00:00:21,394
+That person is the load balancer.
+
+9
+00:00:22,833 --> 00:00:25,453
+In a computer system, when one copy of a service
+
+10
+00:00:25,253 --> 00:00:28,193
+can't keep up, you run several identical copies.
+
+11
+00:00:29,098 --> 00:00:31,358
+The load balancer sits in front of them.
+
+12
+00:00:32,152 --> 00:00:33,752
+It receives every request,
+
+13
+00:00:33,552 --> 00:00:36,012
+and passes each one to one of the copies.
+
+14
+00:00:36,966 --> 00:00:39,426
+The people sending requests see one address.
+
+15
+00:00:40,372 --> 00:00:42,192
+They don't know, and don't care,
+
+16
+00:00:42,332 --> 00:00:43,892
+how many copies sit behind it.
+
+17
+00:00:45,267 --> 00:00:47,347
+A load balancer does three jobs.
+
+18
+00:00:48,867 --> 00:00:50,527
+First, it spreads the work.
+
+19
+00:00:51,337 --> 00:00:54,057
+Each request goes to one copy, picked by a rule.
+
+20
+00:00:54,860 --> 00:00:56,180
+We look at those rules in
+
+21
+00:00:55,980 --> 00:00:56,760
+lesson four point four.
+
+22
+00:00:58,461 --> 00:01:00,761
+The point is that no copy drowns
+
+23
+00:01:00,561 --> 00:01:01,801
+while the others sit idle.
+
+24
+00:01:03,267 --> 00:01:05,147
+Second, it watches the copies.
+
+25
+00:01:06,100 --> 00:01:07,040
+Every few seconds,
+
+26
+00:01:07,220 --> 00:01:09,620
+it sends each copy a small test request.
+
+27
+00:01:10,626 --> 00:01:11,346
+Are you there?
+
+28
+00:01:11,826 --> 00:01:12,486
+Are you healthy?
+
+29
+00:01:13,413 --> 00:01:14,853
+That's called a health check.
+
+30
+00:01:15,667 --> 00:01:17,807
+If a copy fails a few checks in a row,
+
+31
+00:01:18,047 --> 00:01:18,907
+the load balancer
+
+32
+00:01:18,707 --> 00:01:20,167
+takes it off its list and
+
+33
+00:01:19,967 --> 00:01:21,067
+stops sending it anything.
+
+34
+00:01:22,166 --> 00:01:23,466
+When the copy passes again,
+
+35
+00:01:23,706 --> 00:01:24,906
+it goes back on the list.
+
+36
+00:01:26,433 --> 00:01:28,893
+Third, it gives everyone one stable address.
+
+37
+00:01:29,831 --> 00:01:32,191
+The team can add copies, remove them,
+
+38
+00:01:32,251 --> 00:01:33,951
+restart them or replace them,
+
+39
+00:01:33,971 --> 00:01:36,271
+and nobody outside has to change a thing.
+
+40
+00:01:37,733 --> 00:01:39,473
+Health checks are what make copies
+
+41
+00:01:39,273 --> 00:01:40,693
+useful when something breaks.
+
+42
+00:01:41,622 --> 00:01:43,442
+Without them, the load balancer keeps
+
+43
+00:01:43,242 --> 00:01:45,202
+sending requests to a copy that has crashed.
+
+44
+00:01:45,742 --> 00:01:46,762
+Those requests fail.
+
+45
+00:01:47,442 --> 00:01:48,002
+Forever.
+
+46
+00:01:49,633 --> 00:01:52,093
+With health checks, there's still a short gap.
+
+47
+00:01:52,924 --> 00:01:54,084
+Between the moment a copy
+
+48
+00:01:53,884 --> 00:01:55,544
+dies and the moment it fails
+
+49
+00:01:55,344 --> 00:01:56,164
+enough checks,
+
+50
+00:01:56,584 --> 00:01:58,904
+some requests still go to it, and fail.
+
+51
+00:01:59,933 --> 00:02:01,433
+How long is the gap?
+
+52
+00:02:02,294 --> 00:02:03,734
+It depends on two settings.
+
+53
+00:02:04,708 --> 00:02:06,048
+How often the checks run,
+
+54
+00:02:06,288 --> 00:02:08,588
+and how many failures in a row count as down.
+
+55
+00:02:09,404 --> 00:02:12,104
+Check every two seconds, require two failures,
+
+56
+00:02:12,424 --> 00:02:14,764
+and the gap is roughly two to four seconds.
+
+57
+00:02:16,300 --> 00:02:17,480
+You could make it shorter.
+
+58
+00:02:18,426 --> 00:02:20,086
+But then a copy that's just briefly
+
+59
+00:02:19,886 --> 00:02:22,286
+slow might get thrown out by mistake.
+
+60
+00:02:23,240 --> 00:02:24,680
+Like most things in this course,
+
+61
+00:02:25,140 --> 00:02:25,760
+it's a trade-off.
+
+62
+00:02:27,433 --> 00:02:28,613
+And here's a subtle one.
+
+63
+00:02:29,412 --> 00:02:31,632
+What should a health check actually test?
+
+64
+00:02:32,562 --> 00:02:35,182
+“The program is running” is a weak check.
+
+65
+00:02:36,022 --> 00:02:37,802
+“The program is running and can
+
+66
+00:02:37,602 --> 00:02:39,162
+reach the index” sounds better.
+
+67
+00:02:39,972 --> 00:02:41,312
+But think about what happens
+
+68
+00:02:41,112 --> 00:02:42,732
+if the index goes down.
+
+69
+00:02:43,602 --> 00:02:46,202
+Every copy fails its check at the same moment,
+
+70
+00:02:46,462 --> 00:02:48,702
+and the load balancer removes all of them.
+
+71
+00:02:49,464 --> 00:02:50,644
+Choosing what a health check
+
+72
+00:02:50,444 --> 00:02:52,544
+tests is a real design decision.
+
+73
+00:02:54,033 --> 00:02:55,633
+Now, notice something.
+
+74
+00:02:56,013 --> 00:02:58,153
+Every request goes through the load balancer.
+
+75
+00:02:58,900 --> 00:03:01,300
+So what happens if the load balancer fails?
+
+76
+00:03:02,264 --> 00:03:03,204
+Everything stops.
+
+77
+00:03:03,864 --> 00:03:06,084
+It has become a single point of failure.
+
+78
+00:03:07,633 --> 00:03:09,453
+The usual answer is a pair.
+
+79
+00:03:10,306 --> 00:03:11,786
+Two load balancers.
+
+80
+00:03:12,086 --> 00:03:14,466
+One working and one ready to take over,
+
+81
+00:03:14,666 --> 00:03:16,286
+or both working at once.
+
+82
+00:03:17,202 --> 00:03:20,302
+Module three covers how those pairs hand over.
+
+83
+00:03:21,067 --> 00:03:22,547
+Cloud providers sell load
+
+84
+00:03:22,347 --> 00:03:24,387
+balancers already built this way,
+
+85
+00:03:24,607 --> 00:03:26,427
+which is one reason most teams use
+
+86
+00:03:26,227 --> 00:03:27,927
+one instead of running their own.
+
+87
+00:03:29,333 --> 00:03:30,353
+There's a bonus, too.
+
+88
+00:03:30,733 --> 00:03:32,893
+With several copies behind a load balancer,
+
+89
+00:03:33,113 --> 00:03:34,193
+you can release a new
+
+90
+00:03:33,993 --> 00:03:35,493
+version one copy at a time.
+
+91
+00:03:36,470 --> 00:03:38,810
+Take a copy off the list, update it,
+
+92
+00:03:38,850 --> 00:03:41,670
+check it, put it back, move to the next.
+
+93
+00:03:42,564 --> 00:03:44,644
+People keep getting answers the whole time.
+
+94
+00:03:45,522 --> 00:03:47,162
+That's called a rolling update.
+
+95
+00:03:48,800 --> 00:03:50,900
+So where does this fit in our pipeline?
+
+96
+00:03:52,433 --> 00:03:54,793
+The question service is the obvious place.
+
+97
+00:03:55,732 --> 00:03:57,352
+That's the part that takes a question,
+
+98
+00:03:57,632 --> 00:03:59,712
+finds the chunks, and calls the model.
+
+99
+00:04:00,514 --> 00:04:02,494
+When the whole company asks at once,
+
+100
+00:04:02,674 --> 00:04:04,294
+several copies share the work.
+
+101
+00:04:05,104 --> 00:04:07,844
+And if one crashes, people should barely notice.
+
+102
+00:04:09,467 --> 00:04:10,987
+The document path usually
+
+103
+00:04:10,787 --> 00:04:12,847
+doesn't need a load balancer.
+
+104
+00:04:13,652 --> 00:04:16,132
+Workers there typically take jobs from a queue.
+
+105
+00:04:16,972 --> 00:04:18,952
+Each free worker grabs the next job,
+
+106
+00:04:19,072 --> 00:04:20,932
+and that spreads the work on its own.
+
+107
+00:04:21,733 --> 00:04:23,493
+We'll see queues in module seven.
+
+108
+00:04:25,033 --> 00:04:25,913
+And one warning.
+
+109
+00:04:26,373 --> 00:04:28,673
+All copies of the question service read
+
+110
+00:04:28,473 --> 00:04:31,113
+the same index, and call the same model.
+
+111
+00:04:31,916 --> 00:04:34,456
+A load balancer spreads work over our copies.
+
+112
+00:04:35,397 --> 00:04:37,157
+It does not add any capacity
+
+113
+00:04:36,957 --> 00:04:38,297
+to those shared parts.
+
+114
+00:04:39,190 --> 00:04:40,410
+We'll come back to that.
+
+115
+00:04:42,000 --> 00:04:43,320
+For your design document,
+
+116
+00:04:43,540 --> 00:04:45,300
+draw the load balancer in
+
+117
+00:04:45,100 --> 00:04:46,320
+front of the question service.
+
+118
+00:04:47,241 --> 00:04:49,421
+Then write down what its health check tests,
+
+119
+00:04:49,861 --> 00:04:51,481
+how long a dead copy might
+
+120
+00:04:51,281 --> 00:04:53,681
+still get traffic, and what takes over
+
+121
+00:04:53,481 --> 00:04:55,581
+if the load balancer itself fails.
+
+122
+00:04:57,200 --> 00:04:58,460
+Try it in lab seven.
+
+123
+00:04:59,382 --> 00:05:01,162
+Stop a copy with health checks on,
+
+124
+00:05:01,322 --> 00:05:03,642
+and watch the failures stop after a few seconds.
+
+125
+00:05:04,583 --> 00:05:06,183
+Then turn health checks off,
+
+126
+00:05:05,983 --> 00:05:07,843
+and watch them never stop.
+
+127
+00:05:09,333 --> 00:05:11,373
+Next, we clear up a common confusion:
+
+128
+00:05:11,713 --> 00:05:13,233
+what's the difference between a
+
+129
+00:05:13,033 --> 00:05:15,213
+load balancer and a reverse proxy?
+

@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: by range. A bar of key values cut into stretches, one per shard (the first: source names A to H).
+// Easy; records of one source stay together. But ranges rarely hold equal amounts: one big source fills its shard.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu;
+WB.text('by range', 960, 46, 0.1, { align: 'center', size: 60, cps: 18 });
+// four shards with fill levels
+const SX = [360, 760, 1160, 1560], SY = 330, DW = 220, DH = 150;
+const lv = SX.map((x) => SC.level(x, SY, null, { dw: DW, dh: DH, opacity: 0.4 }));
+SX.forEach((x, k) => DRAW.db(x, SY, DW, DH, A('Each') - 0.3 + k * 0.25, { w: 7 }));
+// the bar of key values, one stretch per shard
+const rg = A('range', 4);
+WB.rect(260, 130, 1400, 76, A('takes') - 0.2, 0.6, { w: 6 });
+[610, 960, 1310].forEach((x, k) => WB.line(x, 130, x, 206, rg - 0.2 + k * 0.12, 0.15, { w: 6 }));
+SX.forEach((x, k) => WB.arrow(x, 214, x, SY - 40, A('values,') - 0.3 + k * 0.12, 0.25, { w: 5, head: 16, color: mu }));
+WB.text('A–H', 435, 136, A('A', 12) - 0.1, { align: 'center', size: 46 });
+[785, 1135, 1485].forEach((x, k) => WB.text('…', x, 130, A('H.') + 0.1 + k * 0.1, { align: 'center', size: 46, color: mu }));
+WB.text('source names', 1760, 228, A('source') - 0.2, { align: 'center', size: 36, color: mu });
+SC.tick(1700, 160, A('understand,') - 0.1, { w: 8 });
+// records that belong together stay together: one source's records travel as one group
+const GR = WB.group(), ge = [];
+[0, 1, 2].forEach((k) => SC.doc(760 + k * 64, 690, A('records') - 0.2 + k * 0.15, { parent: GR, dw: 52, dh: 64 }));
+ge.push(WB.text('one source', 850, 770, A('belong') - 0.1, { align: 'center', size: 38, color: mu }));
+const ga = WB.group(); WB.circle(852, 724, 130, A('together') - 0.2, 0.5, { ry: 62, w: 5, color: mu, parent: GR });
+// one big source
+const BG = WB.group(), be = [];
+DRAW.docs(260, 680, 80, 96, 5, A('big') - 0.4, { w: 5, parent: BG });
+be.push(WB.text('big source', 360, 800, A('source', 30) - 0.1, { align: 'center', size: 42 }));
+const fl = A('fills');
+WB.circle(360, 405, 160, A('shard.', 33) - 0.1, 0.6, { ry: 140, w: 6, amp: 4, color: 'var(--accent)' });
+const hot = SC.glow(254, 300, 212, 200, WB.group(), 10);
+// highlights on what the voice names (keep the frame moving)
+MARK.T = T;
+MARK.hl(SX[1] - 130, SY - 60, 260, 260, A('ranges') - 0.05, { hold: 0.8 });
+MARK.hl(SX[3] - 130, SY - 60, 260, 260, A('amounts.') - 0.05, { hold: 0.8 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // the group of one source flies up into one shard and stays together there
+  const p = prog(t, A('stay') - 0.1, 0.8, 'inOutCubic'), s = 1 - 0.45 * p;
+  GR.setAttribute('transform', `translate(${(852 + (760 - 852) * p).toFixed(1)} ${(724 + (430 - 724) * p).toFixed(1)}) scale(${s.toFixed(3)}) translate(-852 -724)`);
+  ge.forEach((e) => (e.style.opacity = 1 - prog(t, A('stay') - 0.3, 0.3)));
+  // the levels: uneven; then the big source fills its shard
+  const f = prog(t, A('rarely') - 0.2, 1.2);
+  const base = [0.3, 0.45, 0.2, 0.35];
+  lv.forEach((r, k) => (r.style.opacity = 0.4 * prog(t, A('Each') + 0.1 + k * 0.25, 0.4)));
+  lv.forEach((r, k) => SC.lvl(r, 0.08 + f * base[k] + (k === 0 ? 0.6 * prog(t, fl - 0.3, 1.0) : 0)));
+  const q = prog(t, fl - 0.4, 0.9, 'inOutCubic');
+  BG.setAttribute('transform', `translate(${(40 * q).toFixed(1)} ${(-250 * q).toFixed(1)}) scale(1)`);
+  BG.style.opacity = 1 - prog(t, fl + 0.2, 0.4); be.forEach((e) => (e.style.opacity = BG.style.opacity));
+  hot.style.opacity = 0.3 * prog(t, A('shard.', 33) + 0.4, 0.5);
+}});
+</script></body></html>

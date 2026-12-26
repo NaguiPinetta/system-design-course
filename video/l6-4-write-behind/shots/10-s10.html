@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: the loss is silent. A muted speaker; no error window (dashed, crossed out); four confirmed writes
+// (pages with ticks) that then are not there (dashed outlines, the ticks stay).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu;
+DRAW.title('a silent loss', A('And', 0) - 0.1, { y: 40, size: 60 });
+// muted speaker
+const si = A('silent.');
+WB.poly([[200, 380], [260, 380], [340, 300], [340, 560], [260, 480], [200, 480]], A('loss') - 0.2, 0.6, { w: 7, closed: true, amp: 0.8 });
+DRAW.cross(440, 430, 40, si - 0.1, { w: 8 });
+// no error
+const er = A('error.');
+SC.dashRect(660, 280, 520, 300, A('Nobody') - 0.2, 0.9, { w: 5, color: mu });
+SC.dashLine(660, 340, 1180, 340, A('Nobody') + 0.5, 0.4, { w: 4, color: mu });
+SC.warn(790, 460, 0.9, A('gets') - 0.1, { w: 5, color: mu });
+WB.text('error', 1010, 430, er - 0.3, { align: 'center', size: 50, color: mu });
+DRAW.cross(920, 430, 150, er + 0.2, { w: 9, color: 'var(--accent)' });
+// confirmed writes that then are not there
+const cf = A('confirmed,');
+const ROWS = [0, 1, 2, 3].map((k) => [1420, 300 + k * 130]);
+const TK = ROWS.map(() => SC.token(null, 1.4));
+ROWS.forEach(([x, y], k) => DRAW.tick(x + 90, y - 8, cf - 0.2 + k * 0.2, { w: 7 }));
+WB.text('confirmed', 1560, 790, cf, { align: 'center', size: 44 });
+const wt = A("weren't");
+ROWS.forEach(([x, y], k) => SC.dashRect(x - 22, y - 28, 44, 56, wt + 0.1 + k * 0.15, 0.4, { w: 4, color: mu }));
+WB.text('?', 1720, 360, A('there.') - 0.1, { align: 'center', size: 120 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1380, 250, 400, 520, A('there.') + 0.2, { hold: 1.2, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  TK.forEach((g, k) => SC.place(g, ROWS[k][0], ROWS[k][1], prog(t, A('writes') - 0.3 + k * 0.2, 0.3) * (1 - prog(t, wt - 0.2 + k * 0.15, 0.5))));
+}});
+</script></body></html>

@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: answer four, add workers (its card, top left). On the board, gears join when the queue is long and
+// leave when it is empty; the hourglass shrinks (the only answer that shortens the wait). Costs: a clock (time to
+// start) and a coin (money). Then the shared limit: twelve gears all feed one embedding service (24 a second, 2
+// each); the thirteenth gear's work bounces off it with "too many requests".
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu, B = SC.QB;
+SC.card('workers', 70, 50, 200, 150, 0.2, { w: 5 });
+WB.text('add workers', 300, 80, A('add') - 0.3, { size: 64 });
+const F = SC.fader();
+const sh = A('shared') - 0.9;
+const PA = F.group(sh, 0);
+SC.board({ tube: 0.5, docs: 0.7 }, { dur: 0.45, parent: PA.g });
+WB.arrow(1300, B.cy, 1420, B.cy, 0.9, 0.3, PA.o({ w: 6, head: 20 }));
+const TOK = WB.group(); PA.g.appendChild(TOK);
+const row = SC.qrow(TOK, 12, B.front, B.cy, B.step);
+const inN = SC.stream(TOK, 4, 330, B.cy, 490, B.cy, 0.6, 0.5);
+// gears: one, then more while the queue is long, then back to one
+const st = A('Start'), em = A('empty.');
+const GP = [[1520, 365], [1690, 290], [1690, 450], [1520, 530]];
+const GG = GP.map(([x, y], k) => { const g = WB.group(); PA.g.appendChild(g);
+  return { g, gear: SC.gear(x, y, 58, k ? st + 0.2 + k * 0.35 : 1.0, { w: 7, parent: g }) }; });
+const ra = A('Raise');
+WB.arrow(1830, 470, 1830, 280, ra - 0.1, 0.4, PA.o({ w: 7, head: 20 }));
+PA.text('speed', 1830, 480, ra + 0.2, { align: 'center', size: 38 });
+// shortens the wait
+const sw = A('shortens');
+const HG = WB.group(); PA.g.appendChild(HG);
+const sand = SC.hourglass(580, 210, 46, A('This') - 0.3, { w: 6, parent: HG });
+PA.text('shorter wait', 680, 180, sw, { size: 44, cls: 'accent' });
+// costs: time to start, money
+const tm = A('time'), mo = A('money.');
+DRAW.clock(330, 680, 56, tm - 0.4, PA.o({ w: 6 }));
+PA.text('time to start', 330, 760, tm, { align: 'center', size: 42 });
+PA.k(SC.coin(760, 680, 56, mo - 0.6, PA.o({ w: 6 })));
+PA.text('money', 760, 760, mo - 0.2, { align: 'center', size: 42 });
+// the shared limit
+const PB = F.group();
+const GRID = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) GRID.push([210 + c * 130, 340 + r * 130]);
+const gb = sh + 0.5;
+const GB = GRID.map(([x, y], k) => SC.gear(x, y, 46, gb + k * 0.12, { w: 5, parent: PB.g, dur: 0.35 }));
+[340, 470, 600].forEach((y, k) => WB.arrow(660, y, 1185, 470 + (y - 470) * 0.3, gb + 1.4 + k * 0.1, 0.4, PB.o({ w: 5, head: 18 })));
+const es = A('embedding');
+WB.rect(1200, 380, 420, 180, A('bottleneck.') - 0.6, 0.5, PB.o({ w: 8 }));
+PB.text('embedding', 1410, 400, es - 0.2, { align: 'center', size: 48 });
+PB.text('service', 1410, 456, es + 0.2, { align: 'center', size: 48 });
+PB.text('24 a second', 1410, 580, A('twenty-four') - 0.1, { align: 'center', size: 48 });
+PB.text('2 a second each', 405, 230, A('two,') - 0.3, { align: 'center', size: 44 });
+const th = A('thirteenth');
+SC.gear(860, 760, 46, th - 0.3, { w: 6, parent: PB.g, color: 'var(--accent)', dur: 0.35 });
+PB.text('13th', 760, 740, th + 0.1, { align: 'center', size: 44, cls: 'accent' });
+WB.arrow(910, 750, 1190, 560, th + 0.3, 0.4, PB.o({ w: 5, head: 18 }));
+DRAW.cross(1150, 600, 22, A('collects') - 0.1, PB.o({ w: 7 }));
+SC.bubble(1220, 680, 440, 90, A('too') - 0.4, PB.o({ w: 5 }));
+PB.text('too many requests', 1440, 694, A('too') - 0.1, { align: 'center', size: 44 });
+const bounce = SC.token(PB.g, 1.2);
+MARK.T = T; const MK = WB.group();
+MARK.hl(1200, 380, 420, 180, A('bottleneck.') + 0.1, { hold: 1.2, parent: MK });
+MARK.hl(150, 280, 520, 380, A('each') - 0.1, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const n = keys(t, [[0, 6], [st, 12], [A('long,') + 0.3, 12], [em, 0, 'inOutQuad'], [A('This'), 0], [A('But'), 3]]);
+  row.set(n); inN(t, 0.8, A('stop') - 0.3);
+  GG.forEach(({ g, gear }, k) => { SC.spin(gear, t * (k % 2 ? -110 : 110)); if (k) g.style.opacity = 1 - prog(t, em - 0.2 + k * 0.15, 0.4); });
+  const s = 1 - 0.45 * prog(t, sw - 0.3, 1.2, 'inOutCubic');
+  HG.setAttribute('transform', `translate(580 210) scale(${s.toFixed(3)}) translate(-580 -210)`);
+  sand(t, 0.3 + 0.5 * prog(t, A('This'), 3, 'linear'));
+  GB.forEach((g, k) => SC.spin(g, t * 100));
+  const p = ((t - th - 0.7) / 1.4) % 1, on = t > th + 0.7;
+  const bx = p < 0.6 ? 910 + 260 * (p / 0.6) : 1170 - 200 * ((p - 0.6) / 0.4), by = p < 0.6 ? 750 - 180 * (p / 0.6) : 570 + 150 * ((p - 0.6) / 0.4);
+  SC.place(bounce, bx, by, on ? Math.min(1, p * 6, (1 - p) * 6) : 0);
+}});
+</script></body></html>

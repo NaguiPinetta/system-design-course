@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: the trap in the exercise (page with a warning). Someone says: only 20 permission changes a day, so
+// the risk is tiny. The chance is small (short bar). Risk = chance x harm. Here the harm is a security failure
+// (full bar, broken padlock).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu;
+const tr = A('trap');
+DRAW.doc(110, 90, 150, 190, A('Here\'s') - 0.1, { w: 6, lines: 2 });
+SC.warn(185, 225, 0.55, tr - 0.1, { w: 5 });
+WB.text('the trap', 380, 130, tr, { size: 50 });
+WB.text('in the exercise', 380, 195, A('exercise') - 0.1, { size: 40, color: mu });
+// someone says
+const so = A('Someone');
+SC.person(220, 800, so - 0.2, { s: 0.9 });
+SC.bubble(320, 380, 560, 220, A('says:') - 0.2, { w: 6 });
+SC.padlock(390, 450, 0.6, A('permission') - 0.3, { w: 5 });
+WB.text('only 20 a day', 450, 410, A('twenty') - 0.1, { size: 50 });
+WB.text('so the risk is tiny', 360, 500, A('risk', 0) - 0.2, { size: 46 });
+// risk = chance x harm
+const rc = A('risk', 28);
+WB.text('risk = chance × harm', 1390, 120, rc - 0.1, { align: 'center', size: 64, cps: 22 });
+const cs = A('chance', 0);
+WB.text('chance', 1100, 300, cs - 0.2, { size: 46 });
+WB.rect(1260, 300, 520, 60, cs - 0.1, 0.4, { w: 6 });
+const cbar = SC.glow(1265, 305, 510, 50, null, 4);
+const hm = A('harm', 37);
+WB.text('harm', 1100, 440, A('harm.', 0) - 0.1, { size: 46 });
+WB.rect(1260, 440, 520, 60, A('harm.', 0), 0.4, { w: 6 });
+const hbar = SC.glow(1265, 445, 510, 50, null, 4);
+const sf = A('security');
+SC.padlock(1320, 660, 1.1, sf - 0.4, { w: 6, open: true });
+WB.text('security failure', 1590, 625, sf, { align: 'center', size: 50, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(90, 70, 720, 240, A('trap') + 0.1, { hold: 0.4, opacity: 0.3, parent: MK });
+MARK.hl(90, 70, 220, 240, A('page.') - 0.2, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(1250, 590, 580, 150, A('failure.') + 0.2, { hold: 1.2, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  cbar.style.opacity = 0.5 * prog(t, cs + 0.3, 0.3); cbar.setAttribute('width', 510 * (0.08 * prog(t, A('small.') - 0.2, 0.6)));
+  hbar.style.opacity = 0.5 * prog(t, hm - 0.2, 0.3); hbar.setAttribute('width', 510 * prog(t, hm - 0.2, 1.2, 'inOutCubic')); } });
+</script></body></html>

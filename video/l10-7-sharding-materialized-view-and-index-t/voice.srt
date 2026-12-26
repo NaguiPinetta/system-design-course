@@ -1,0 +1,572 @@
+1
+00:00:00,600 --> 00:00:02,580
+A big library keeps its books on
+
+2
+00:00:02,380 --> 00:00:04,400
+shelves in order of a catalogue number.
+
+3
+00:00:05,201 --> 00:00:07,281
+That's perfect when you know the number.
+
+4
+00:00:08,127 --> 00:00:09,667
+But readers ask other things.
+
+5
+00:00:10,626 --> 00:00:12,066
+What do you have by this author?
+
+6
+00:00:12,912 --> 00:00:14,732
+How many books did we add this month,
+
+7
+00:00:14,892 --> 00:00:15,892
+per subject?
+
+8
+00:00:17,533 --> 00:00:18,973
+So the library keeps a card
+
+9
+00:00:18,773 --> 00:00:20,133
+file sorted by author,
+
+10
+00:00:20,273 --> 00:00:22,433
+each card pointing to a catalogue number.
+
+11
+00:00:23,232 --> 00:00:25,592
+It keeps a noticeboard with this month's totals,
+
+12
+00:00:25,632 --> 00:00:26,952
+updated every evening.
+
+13
+00:00:27,812 --> 00:00:29,392
+And when one building fills up,
+
+14
+00:00:29,592 --> 00:00:31,172
+books move to a second building,
+
+15
+00:00:31,192 --> 00:00:32,112
+split by number.
+
+16
+00:00:33,600 --> 00:00:34,520
+Split the shelves.
+
+17
+00:00:34,740 --> 00:00:36,040
+Keep a prepared summary.
+
+18
+00:00:36,891 --> 00:00:38,771
+Keep a second way to look things up.
+
+19
+00:00:39,572 --> 00:00:41,552
+Those are today's three patterns.
+
+20
+00:00:43,167 --> 00:00:44,327
+The first is sharding.
+
+21
+00:00:44,667 --> 00:00:47,007
+We met it in lesson five point three,
+
+22
+00:00:46,807 --> 00:00:47,767
+so just a recap.
+
+23
+00:00:49,333 --> 00:00:50,033
+The problem:
+
+24
+00:00:50,233 --> 00:00:52,353
+one store can't hold all the data,
+
+25
+00:00:52,153 --> 00:00:53,913
+or keep up, on one machine.
+
+26
+00:00:54,819 --> 00:00:55,559
+The solution:
+
+27
+00:00:55,839 --> 00:00:57,819
+split the records over several stores,
+
+28
+00:00:57,619 --> 00:00:58,679
+called shards,
+
+29
+00:00:58,479 --> 00:01:00,739
+using one field, the shard key,
+
+30
+00:01:00,859 --> 00:01:02,339
+to decide where each lives.
+
+31
+00:01:03,900 --> 00:01:06,480
+Use it only when one machine truly isn't enough,
+
+32
+00:01:06,620 --> 00:01:09,000
+after tuning, caching and read copies.
+
+33
+00:01:09,943 --> 00:01:10,963
+Because here's the catch.
+
+34
+00:01:11,363 --> 00:01:13,163
+Sharding makes the shard key fast,
+
+35
+00:01:13,263 --> 00:01:15,043
+and almost everything else slower.
+
+36
+00:01:15,920 --> 00:01:17,440
+Any question without the shard
+
+37
+00:01:17,240 --> 00:01:19,380
+key has to ask every shard.
+
+38
+00:01:20,129 --> 00:01:21,109
+Joins get hard.
+
+39
+00:01:21,329 --> 00:01:23,289
+And the key is very hard to change later.
+
+40
+00:01:24,767 --> 00:01:27,387
+On a diagram, look for a stack of identical
+
+41
+00:01:27,187 --> 00:01:29,267
+store boxes with a router in front.
+
+42
+00:01:30,800 --> 00:01:32,880
+The next two patterns are the usual
+
+43
+00:01:32,680 --> 00:01:34,380
+answers to what sharding breaks.
+
+44
+00:01:35,967 --> 00:01:38,267
+The second is the materialized view.
+
+45
+00:01:39,733 --> 00:01:40,433
+The problem:
+
+46
+00:01:40,633 --> 00:01:42,353
+some questions are asked often,
+
+47
+00:01:42,653 --> 00:01:44,273
+but answering them means counting,
+
+48
+00:01:44,513 --> 00:01:46,753
+grouping or combining a lot of data.
+
+49
+00:01:47,555 --> 00:01:49,995
+Do that fresh on every request, and it's slow,
+
+50
+00:01:50,115 --> 00:01:51,815
+and it loads the store for everyone.
+
+51
+00:01:53,333 --> 00:01:54,053
+The solution:
+
+52
+00:01:54,353 --> 00:01:56,633
+work out the answer in advance and store it,
+
+53
+00:01:56,873 --> 00:01:58,633
+shaped exactly like the question.
+
+54
+00:01:59,472 --> 00:02:00,392
+That's the view.
+
+55
+00:02:00,612 --> 00:02:01,712
+The view isn't the truth.
+
+56
+00:02:02,505 --> 00:02:03,805
+The original records are.
+
+57
+00:02:04,145 --> 00:02:06,505
+The view is a copy, kept up to date by a rule.
+
+58
+00:02:07,279 --> 00:02:09,339
+Either a job rebuilds it on a schedule,
+
+59
+00:02:09,619 --> 00:02:12,379
+or every change also updates the view,
+
+60
+00:02:12,179 --> 00:02:13,299
+through a message.
+
+61
+00:02:14,833 --> 00:02:17,233
+Use it for frequent, expensive questions
+
+62
+00:02:17,033 --> 00:02:19,693
+where an answer a few minutes old is fine.
+
+63
+00:02:21,200 --> 00:02:23,020
+Don't use it when the answer
+
+64
+00:02:22,820 --> 00:02:24,180
+must be exactly current.
+
+65
+00:02:25,057 --> 00:02:26,577
+A permission check, for example.
+
+66
+00:02:27,481 --> 00:02:28,441
+And know the costs.
+
+67
+00:02:28,961 --> 00:02:29,701
+More storage.
+
+68
+00:02:30,642 --> 00:02:32,342
+A refresh job to run and watch.
+
+69
+00:02:33,323 --> 00:02:34,803
+And the view can be stale.
+
+70
+00:02:35,569 --> 00:02:38,389
+If the refresh fails quietly, the view goes on
+
+71
+00:02:38,189 --> 00:02:39,629
+looking fine while it
+
+72
+00:02:39,429 --> 00:02:40,589
+drifts away from the truth.
+
+73
+00:02:41,353 --> 00:02:42,973
+So show people how old it is.
+
+74
+00:02:44,400 --> 00:02:45,200
+The good news:
+
+75
+00:02:45,400 --> 00:02:47,040
+a view can always be rebuilt
+
+76
+00:02:46,840 --> 00:02:48,100
+from the original data.
+
+77
+00:02:49,040 --> 00:02:50,520
+Mistakes are recoverable.
+
+78
+00:02:51,900 --> 00:02:52,700
+On a diagram,
+
+79
+00:02:52,920 --> 00:02:55,160
+it's a box labelled view or summary,
+
+80
+00:02:55,320 --> 00:02:58,180
+fed by a refresh job, read by a dashboard.
+
+81
+00:02:59,031 --> 00:03:01,451
+Nobody writes to it except the refresh.
+
+82
+00:03:03,100 --> 00:03:04,760
+The third is the index table.
+
+83
+00:03:06,233 --> 00:03:06,933
+The problem:
+
+84
+00:03:07,153 --> 00:03:08,953
+records are stored by one key,
+
+85
+00:03:09,153 --> 00:03:11,213
+but people need to find them by another field.
+
+86
+00:03:12,071 --> 00:03:13,831
+Many stores can only look
+
+87
+00:03:13,631 --> 00:03:15,351
+up fast by the main key.
+
+88
+00:03:16,205 --> 00:03:18,365
+So finding everything one team owns means
+
+89
+00:03:18,165 --> 00:03:20,285
+reading everything, on every shard.
+
+90
+00:03:21,700 --> 00:03:22,500
+The solution:
+
+91
+00:03:22,660 --> 00:03:25,000
+a second table, keyed by that other field,
+
+92
+00:03:25,200 --> 00:03:26,680
+pointing to the main keys.
+
+93
+00:03:27,613 --> 00:03:30,293
+Look up the owner, get a list of document ids,
+
+94
+00:03:30,093 --> 00:03:31,153
+fetch those documents.
+
+95
+00:03:32,064 --> 00:03:34,144
+It can even carry a few copied fields,
+
+96
+00:03:34,324 --> 00:03:35,104
+like the title,
+
+97
+00:03:35,344 --> 00:03:37,244
+so a list screen needs only one read.
+
+98
+00:03:38,733 --> 00:03:40,593
+Don't build one if your database
+
+99
+00:03:40,393 --> 00:03:41,973
+can just index the field.
+
+100
+00:03:42,782 --> 00:03:45,062
+A relational database usually can.
+
+101
+00:03:45,953 --> 00:03:47,013
+And know the cost.
+
+102
+00:03:47,133 --> 00:03:48,913
+Every write now updates two places.
+
+103
+00:03:49,850 --> 00:03:51,710
+If one fails, they drift apart.
+
+104
+00:03:52,669 --> 00:03:54,409
+So keep a check that compares them.
+
+105
+00:03:55,833 --> 00:03:56,673
+On a diagram,
+
+106
+00:03:56,833 --> 00:03:58,533
+look for a small table labelled “by
+
+107
+00:03:58,333 --> 00:04:00,293
+owner” or “lookup”, read first,
+
+108
+00:04:00,373 --> 00:04:01,413
+before the main store.
+
+109
+00:04:02,867 --> 00:04:05,347
+In our pipeline, say we've sharded document
+
+110
+00:04:05,147 --> 00:04:08,167
+records by document id, over four shards.
+
+111
+00:04:08,996 --> 00:04:10,936
+Looking up one document is fast.
+
+112
+00:04:11,911 --> 00:04:14,011
+But the admin screen “show me everything the
+
+113
+00:04:13,811 --> 00:04:16,651
+support team owns” now asks all four shards.
+
+114
+00:04:17,504 --> 00:04:20,464
+So we add an index table keyed by owner.
+
+115
+00:04:21,296 --> 00:04:22,576
+One read gives the list.
+
+116
+00:04:23,486 --> 00:04:25,386
+The document record stays the truth,
+
+117
+00:04:25,786 --> 00:04:27,046
+the index is updated
+
+118
+00:04:26,846 --> 00:04:28,246
+with each write,
+
+119
+00:04:28,046 --> 00:04:30,346
+and a nightly check fixes any differences.
+
+120
+00:04:31,498 --> 00:04:32,638
+And one firm rule.
+
+121
+00:04:33,098 --> 00:04:34,858
+What a person may read is still
+
+122
+00:04:34,658 --> 00:04:36,218
+decided at retrieval time,
+
+123
+00:04:36,278 --> 00:04:38,238
+from the truth, never from a copy.
+
+124
+00:04:39,667 --> 00:04:41,367
+Then the operations dashboard.
+
+125
+00:04:41,627 --> 00:04:43,607
+For each source, how many documents,
+
+126
+00:04:43,827 --> 00:04:46,047
+how many failed, and how stale is the oldest.
+
+127
+00:04:46,988 --> 00:04:48,928
+Counting that on every visit means
+
+128
+00:04:48,728 --> 00:04:51,028
+reading every record on every shard.
+
+129
+00:04:51,791 --> 00:04:54,231
+So a job runs every five minutes and writes
+
+130
+00:04:54,031 --> 00:04:56,271
+one row per source into a small view.
+
+131
+00:04:57,053 --> 00:04:58,633
+The dashboard reads it and shows
+
+132
+00:04:58,433 --> 00:05:00,173
+“updated two minutes ago”.
+
+133
+00:05:00,992 --> 00:05:02,012
+If the job stops,
+
+134
+00:05:02,372 --> 00:05:04,912
+the dashboard says “updated three hours ago”,
+
+135
+00:05:05,172 --> 00:05:06,872
+and monitoring raises an alert.
+
+136
+00:05:08,400 --> 00:05:09,620
+For your design document,
+
+137
+00:05:09,800 --> 00:05:11,680
+list every copy of data you keep.
+
+138
+00:05:12,499 --> 00:05:14,419
+What it copies, how it's refreshed,
+
+139
+00:05:14,719 --> 00:05:16,839
+how stale it may be, and what checks it.
+
+140
+00:05:18,167 --> 00:05:18,647
+Next:
+
+141
+00:05:18,907 --> 00:05:20,667
+the two biggest patterns in the module,
+
+142
+00:05:20,467 --> 00:05:21,867
+and the most expensive.
+
+143
+00:05:22,467 --> 00:05:24,847
+Event sourcing and CQRS.
+

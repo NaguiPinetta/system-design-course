@@ -1,0 +1,99 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s07: the question path. Ask -> retrieve (only what the person may see) -> answer from the chunks -> send back.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, I = STRIP.ICON, mu = 'var(--muted)';
+const DOCP = ['docLabel', 'sources', 'collect', 'clean', 'chunk', 'embed'];
+const S = STRIP.make({ ...STRIP.before([...DOCP, 'index', 'vec']), qLabel: A('question') - 0.2, ask: A('Someone') - 0.3,
+  retrieve: A('retrieve') - 0.2, answer: A('give') - 0.2, ret: A('send') - 0.1 });
+const PH = [];
+// 0. also called retrieval and answering
+const P0 = STRIP.phase(A('Someone') - 0.5, PH);
+P0.k(WB.text('also called', 700, 470, A('Sometimes') - 0.1, { size: 40, align: 'center', color: mu }));
+P0.k(WB.text('retrieval & answering', 700, 540, A('retrieval') - 0.1, { size: 60, align: 'center', dur: A('answering.') + 0.3 - A('retrieval') }));
+// 1. someone asks in a chat, or a tool sends a question automatically
+const P1 = STRIP.phase(A('retrieve') - 0.5, PH), o1 = P1.o;
+const ch = A('chat,');
+const scr = DRAW.laptop(180, 470, 330, 210, A('asks') - 0.2, o1());
+I.bubble(220, 500, 150, 60, ch - 0.2, o1({ w: 5 }));
+P1.k(WB.text('?', 296, 498, ch + 0.2, { size: 48, align: 'center' }));
+P1.k(WB.text('chat', 345, 760, ch, { size: 42, align: 'center' }));
+const tl = A('tool');
+DRAW.server(700, 500, 230, 150, tl - 0.2, o1());
+P1.k(WB.text('tool', 815, 690, tl + 0.1, { size: 42, align: 'center' }));
+const au = A('automatically.');
+WB.arrow(950, 575, 1110, 575, au - 0.3, 0.4, o1({ w: 6 }));
+P1.k(WB.text('?', 1150, 530, au, { size: 72, align: 'center' }));
+P1.k(WB.text('automatic', 1030, 610, au + 0.2, { size: 36, align: 'center', color: mu }));
+// 2. retrieve the most relevant chunks, by meaning, keyword or both, only from what that person may see
+const P2 = STRIP.phase(A("That's") - 0.4, PH), o2 = P2.o;
+const r0 = A('retrieve');
+DRAW.db(200, 470, 160, 110, r0, o2({ label: null }));
+P2.k(WB.text('index', 200, 610, r0 + 0.3, { size: 40, align: 'center' }));
+const mr = A('most');
+WB.arrow(300, 530, 420, 530, mr - 0.3, 0.3, o2({ w: 6 }));
+[0, 1, 2].forEach((k) => DRAW.doc(450 + k * 22, 470 - k * 16, 110, 140, mr + k * 0.2, o2({ w: 5, opaque: true, lines: k === 2 ? 3 : 0 })));
+P2.k(WB.text('most relevant', 530, 620, A('relevant') - 0.1, { size: 40, align: 'center' }));
+const CHIPS = [['by meaning', A('meaning,'), 160], ['by keyword', A('keyword,'), 450], ['or both', A('both.'), 740]];
+CHIPS.forEach(([s, t0, x]) => { WB.rect(x, 720, 250, 76, t0 - 0.2, 0.35, o2({ w: 5 })); P2.k(WB.text(s, x + 125, 730, t0, { size: 40, align: 'center' })); });
+const al = A('allowed');
+DRAW.doc(1080, 456, 110, 140, A('documents') - 0.2, o2({ w: 5 }));
+DRAW.person(1290, 640, A('person') - 0.2, o2({ s: 0.8, w: 5 }));
+I.lock(1135, 640, al - 0.2, o2(), 0.8);
+DRAW.cross(1135, 526, 46, A('see.') - 0.1, o2({ w: 8 }));
+P2.k(WB.text('not allowed', 1135, 720, A('see.'), { size: 40, align: 'center' }));
+// 3. access control is checked at retrieval time: the model never gets what the person shouldn't read
+const P3 = STRIP.phase(A('give') - 0.5, PH), o3 = P3.o;
+const ac = A('access');
+const LK = WB.group(); I.lock(1692, 190, ac - 0.1, { parent: LK, color: 'var(--accent)' }, 0.7);
+P3.k(WB.text('checked here', 1290, 400, A('retrieval', 50) - 0.1, { size: 40, align: 'center', cls: 'accent' }));
+WB.arrow(1400, 420, 1470, 340, A('retrieval', 50) + 0.4, 0.3, o3({ w: 5, color: 'var(--accent)' }));
+const c0 = A('access') + 0.3;
+[0, 1].forEach((k) => DRAW.doc(150 + k * 22, 520 - k * 16, 110, 140, c0 + k * 0.2, o3({ w: 5, opaque: true, lines: k ? 3 : 0 })));
+WB.line(560, 450, 560, 820, A('checked:') - 0.2, 0.5, o3({ w: 9 }));
+I.lock(560, 470, A('checked:'), o3(), 0.7);
+P3.k(WB.text('retrieval time', 560, 830, A('time,') - 0.2, { size: 38, align: 'center', color: mu }));
+WB.arrow(320, 570, 840, 570, A('time,') + 0.2, 0.6, o3({ w: 6 }));
+const md = A('model');
+WB.rect(860, 480, 300, 190, md - 0.2, 0.5, o3()); P3.k(WB.text('model', 1010, 548, md + 0.1, { size: 44, align: 'center' }));
+const nv = A('never');
+DRAW.doc(380, 690, 90, 110, nv - 0.3, o3({ w: 5 }));
+WB.arrow(480, 745, 544, 745, nv, 0.25, o3({ w: 5 }));
+DRAW.cross(512, 745, 26, A('handed') + 0.1, o3({ w: 8 }));
+// 4. give the question and the chunks to a language model; it answers from them, with references
+const P4 = STRIP.phase(T - 0.7, PH), o4 = P4.o;
+const q = A('question', 60), cks = A('chunks', 70), lm = A('language');
+I.bubble(140, 440, 200, 80, q - 0.2, o4({ w: 5 })); P4.k(WB.text('?', 240, 446, q + 0.1, { size: 56, align: 'center' }));
+[0, 1].forEach((k) => DRAW.doc(160 + k * 22, 640 - k * 16, 110, 140, cks - 0.2 + k * 0.2, o4({ w: 5, opaque: true, lines: k ? 3 : 0 })));
+WB.arrow(350, 500, 500, 580, cks + 0.2, 0.3, o4({ w: 5 })); WB.arrow(320, 690, 500, 640, cks + 0.4, 0.3, o4({ w: 5 }));
+WB.rect(520, 500, 330, 200, lm - 0.3, 0.5, o4());
+P4.k(WB.text('language', 685, 540, lm, { size: 44, align: 'center' })); P4.k(WB.text('model', 685, 596, lm + 0.3, { size: 44, align: 'center' }));
+const an = A('answer', 80);
+WB.arrow(860, 600, 960, 600, an - 0.4, 0.3, o4({ w: 6 }));
+WB.rect(980, 470, 240, 280, an - 0.2, 0.5, o4());
+P4.k(WB.text('answer', 1100, 486, an, { size: 42, align: 'center' }));
+[560, 600, 640].forEach((y, k) => WB.line(1004, y, 1196 - k * 30, y, an + 0.3 + k * 0.1, 0.15, o4({ w: 4, color: mu })));
+P4.k(WB.text('[1] [2]', 1100, 670, A('references.') - 0.1, { size: 40, align: 'center' }));
+WB.path('M1060 760 C1000 840 500 860 290 790', A('references.') + 0.3, 0.7, o4({ w: 4, color: mu }));
+// 5. send back the answer and its sources
+P4.k(WB.text('answer + sources', 1660, 560, A('send') + 0.2, { size: 40, align: 'center', dur: A('sources.') + 0.4 - A('send') - 0.2 }));
+STRIP.hl(1440, 150, 440, 420, A('second') + 0.1, { hold: 1.1, opacity: 0.2 });
+STRIP.hl(436, 436, 190, 184, A('only') - 0.1, { hold: 0.9, opacity: 0.35, parent: P2.g });
+STRIP.hl(360, 670, 220, 150, A('person', 65) - 0.1, { hold: 0.8, opacity: 0.45, parent: P3.g });
+// 'at retrieval time': the check barrier, then the path from the chunks to the model (area x opacity >= 50 000 px)
+STRIP.hl(430, 425, 260, 430, A('retrieval', 50) - 0.4, { hold: 0.6, opacity: 0.45, parent: P3.g });
+STRIP.hl(140, 480, 1030, 200, A('time,') + 0.1, { hold: 0.6, opacity: 0.25, parent: P3.g });
+STRIP.hl(856, 476, 308, 198, A('read.') - 0.1, { hold: 0.6, opacity: 0.35, parent: P3.g });
+STRIP.hl(974, 464, 252, 292, A('them,') - 0.1, { hold: 0.7, opacity: 0.35, parent: P4.g });
+STRIP.hlPart('answer', A('send') - 0.2, { hold: 0.8, opacity: 0.45 });
+STRIP.hlPart('ask', A('sources.') - 0.6, { hold: 0.8, opacity: 0.3 });
+STRIP.hl(430, 526, 540, 96, A('answering.') + 0.2, { hold: 0.6, opacity: 0.3, parent: P0.g });
+STRIP.hl(690, 490, 520, 220, A('automatically.') + 0.4, { hold: 0.6, opacity: 0.25, parent: P1.g });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); STRIP.marks(t);
+  STRIP.fade(t, PH);
+  LK.style.opacity = 1 - prog(t, T - 0.7, 0.6, 'inOutCubic');
+  // the document path steps back while the question path is drawn, and returns at the end
+  S.op(DOCP, 1 - 0.65 * prog(t, A('second') - 0.2, 0.6, 'inOutCubic') + 0.65 * prog(t, T - 0.7, 0.6, 'inOutCubic'));
+}});
+</script></body></html>

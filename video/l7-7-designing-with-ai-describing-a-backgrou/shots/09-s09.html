@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: the workers line (mini reply, third line): 20 workers, a 10,000-document burst, about 4 minutes.
+// The arithmetic on the left (20 x 2 a second = 40 a second; the service allows 24; about 7 minutes), the
+// picture on the right: twenty worker boxes send to one service; eight of them collect refusals; a person with a
+// question finds nothing left of the same service.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu;
+SC.miniReply(2, 0.1, 'workers');
+// the claim, in three parts
+const CX = [330, 860, 1420], CY = 230;
+const PARTS = [['20 workers', A('twenty', 0) - 0.2, 300], ['10,000-document burst', A('ten-thousand-document') - 0.2, 540], ['about 4 minutes', A('about', 0) - 0.2, 380]];
+PARTS.forEach(([s, t0, w], k) => { WB.rect(CX[k] - w / 2, CY, w, 80, t0 - 0.1, 0.4, { w: 5, amp: 1 });
+  WB.text(s, CX[k], CY + 14, t0, { align: 'center', size: 44 }); });
+// do the arithmetic
+const da = A('arithmetic.') - 0.4;
+SC.dashLine(100, 360, 820, 360, da, 0.5, { w: 4, color: mu });
+const ar = A('Twenty', 15) - 0.2;
+WB.text('20 workers × 2 a second', 110, 390, ar, { size: 48, cps: 20 });
+WB.text('= 40 a second', 110, 460, A('forty') - 0.2, { size: 48 });
+WB.text('service allows 24', 110, 560, A('allows') - 0.3, { size: 48 });
+WB.line(110, 625, 520, 625, A('twenty-four.') + 0.3, 0.4, { w: 5, color: mu });
+const sv = A('seven') - 0.3;
+WB.text('≈ 7 minutes', 110, 660, sv, { size: 56, cls: 'accent' });
+WB.line(CX[2] - 170, CY + 70, CX[2] + 170, CY + 10, sv + 0.3, 0.3, { w: 7, color: 'var(--accent)' });
+// the picture: twenty workers -> one service
+const wk = A('workers', 15) - 0.3, GX = 930, GY = 400, BW = 56, BH = 40, GAP = 16, BOXES = [];
+for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) { const k = r * 5 + c, x = GX + c * (BW + GAP), y = GY + r * (BH + GAP);
+  BOXES.push([x, y]); WB.rect(x, y, BW, BH, wk + k * 0.05, 0.2, { w: 4, amp: 0.5 }); }
+WB.text('workers', GX + 176, GY + 4 * (BH + GAP) + 6, wk + 0.4, { align: 'center', size: 40, color: mu });
+const se = A('service', 0) - 0.3;
+DRAW.server(1560, 410, 200, 160, se, { w: 6 });
+WB.text('service', 1620, 330, se + 0.3, { align: 'center', size: 44 });
+WB.arrow(1300, 480, 1540, 480, A('forty') - 0.1, 0.4, { w: 9, head: 26 });
+WB.text('40', 1420, 410, A('forty') + 0.2, { align: 'center', size: 44 });
+WB.text('24', 1745, 330, A('twenty-four.') - 0.2, { align: 'center', size: 48 });
+WB.poly([[1560, 400], [1660, 385], [1760, 400]], A('twenty-four.') - 0.3, 0.3, { w: 5, amp: 0.4 });
+// eight workers collect refusals
+const ei = A('eight') - 0.2;
+const REF = BOXES.slice(12);
+REF.forEach(([x, y], k) => { WB.fill(x + 2, y + 2, BW - 4, BH - 4, ei + k * 0.08, 0.2, 'var(--tint)', { opacity: 0.55 });
+  DRAW.cross(x + BW / 2, y + BH / 2, 11, A('refusals.') - 0.2 + k * 0.06, { w: 5 }); });
+WB.text('refusals', GX + 176, GY + 4 * (BH + GAP) + 56, A('refusals.') - 0.1, { align: 'center', size: 40 });
+SC.arc(1540, 540, 1300, 600, 60, A('collect') - 0.2, 0.5, { w: 5 });
+// nothing left for questions
+const qu = A('questions,') - 0.3;
+SC.person(1760, 860, qu, { s: 0.75 });
+SC.bubble(1570, 690, 110, 80, qu + 0.2, { right: true, w: 5 });
+WB.text('?', 1625, 690, qu + 0.4, { align: 'center', size: 56, dur: 0.1 });
+SC.dashArrow(1640, 680, 1650, 585, A('same', 40) - 0.2, 0.3, { w: 5 });
+DRAW.cross(1645, 632, 16, A('service.', 45) - 0.2, { w: 7 });
+WB.text('nothing left', 1380, 780, A('nothing') - 0.1, { align: 'center', size: 42, color: mu });
+// requests flow from the workers into the service
+const dots = [0, 1, 2, 3, 4].map(() => SC.dot(null, 9));
+MARK.T = T; const H_ = MARK.hl;
+H_(80, 375, 760, 160, A('Twenty', 15) + 0.8, { hold: 1.0, opacity: 0.2 });
+H_(170, 220, 1450, 100, A('Do') - 0.1, { hold: 0.8, opacity: 0.2 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const f0 = A('forty') + 0.2;
+  dots.forEach((d, k) => { const p = ((t - f0) * 1.2 + k * 0.2) % 1, on = t > f0;
+    d.setAttribute('cx', 1300 + 230 * p); d.setAttribute('cy', 480 + ((k % 3) - 1) * 18); d.style.opacity = on ? Math.min(1, p * 5, (1 - p) * 5) : 0; });
+}});
+</script></body></html>

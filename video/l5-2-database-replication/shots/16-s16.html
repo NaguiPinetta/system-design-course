@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: fix four, watch the lag. Measure it (a gauge), alert on it (a bell), stop sending reads to a replica
+// that is far behind. A replica ten minutes behind is worse than no replica at all.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu, F = SC.fader();
+// the gauge (the fix's icon from s12), labelled lag
+const GX = 340, GY = 520;
+const needle = DRAW.gauge(GX, GY, 170, 0.2, { w: 7 });
+WB.text('watch the lag', GX, 120, A('watch') - 0.2, { align: 'center', size: 56 });
+WB.text('lag', GX, GY + 24, A('lag.') - 0.2, { align: 'center', size: 48 });
+WB.text('measure', GX, GY + 100, A('Measure') - 0.2, { align: 'center', size: 42, color: mu });
+const al = A('alert') - 0.3;
+SC.bell(GX + 200, 270, 1, al, { w: 6, color: 'var(--accent)' });
+WB.text('alert', GX + 200, 360, al + 0.3, { align: 'center', size: 42, color: mu });
+// part 1: reads go to replicas; the one far behind gets none
+const P1 = F.group(A('A', 21) - 0.4, 0, 0.5);
+const QX = 940, QY = 720, RX = 1380, RYs = [170, 400, 630], LB = [50, 80, 300];
+DRAW.person(QX, QY, A('stop') - 0.9, P1.o({ s: 0.8, w: 6 }));
+RYs.forEach((y, i) => { SC.dbL(RX, y, 200, 90, null, A('stop') - 0.6 + i * 0.15, P1.o({ w: 6 }));
+  WB.rect(RX + 130, y + 30, LB[i], 40, A('replica', 0) - 0.6 + i * 0.15, 0.3, P1.o({ w: 5 }));
+  WB.fill(RX + 134, y + 34, LB[i] - 8, 32, A('replica', 0) - 0.3 + i * 0.15, 0.3, 'var(--tint)', { opacity: 0.45, parent: P1.g }); });
+P1.text('lag', RX + 230, RYs[0] - 40, A('replica', 0) - 0.3, { size: 40, color: mu });
+const sd = A('sending') - 0.3;
+WB.arrow(QX + 50, QY - 150, RX - 120, RYs[0] + 50, sd, 0.4, P1.o({ w: 5, head: 18 }));
+WB.arrow(QX + 50, QY - 130, RX - 120, RYs[1] + 50, sd + 0.15, 0.4, P1.o({ w: 5, head: 18 }));
+SC.dashArrow(QX + 60, QY - 100, RX - 120, RYs[2] + 50, sd + 0.3, 0.4, P1.o({ w: 4, color: mu }));
+DRAW.cross(1250, RYs[2] + 20, 30, A('far') - 0.2, P1.o({ w: 9, color: 'var(--accent)' }));
+P1.text('far behind', RX + 130 + LB[2] / 2, RYs[2] + 80, A('behind.', 0) - 0.2, { align: 'center', size: 42 });
+// part 2: ten minutes behind is worse than no replica at all
+const P2 = F.group();
+const tm = A('ten') - 0.3;
+SC.dbL(1000, 330, 250, 130, null, tm, P2.o({ w: 7 }));
+const clk = WB.group(); P2.g.appendChild(clk);
+WB.circle(1000, 400, 34, tm + 0.3, 0.3, P2.o({ w: 5 }));
+WB.line(1000, 400, 1000, 378, tm + 0.5, 0.1, P2.o({ w: 5 })); WB.line(1000, 400, 1016, 400, tm + 0.55, 0.1, P2.o({ w: 5 }));
+P2.text('ten minutes behind', 1000, 520, A('minutes') - 0.1, { align: 'center', size: 44 });
+const ws = A('worse') - 0.2;
+P2.text('worse than', 1390, 370, ws, { align: 'center', size: 52 });
+WB.line(1290, 450, 1490, 450, ws + 0.4, 0.3, P2.o({ w: 5, color: mu }));
+const nr = A('no') - 0.2;
+SC.dashRect(1650, 300, 200, 160, nr, 0.6, P2.o({ w: 5, color: mu }));
+P2.text('no replica', 1750, 520, A('replica', 29) - 0.1, { align: 'center', size: 44, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(860, 280, 280, 300, A('all.') - 0.1, { hold: 0.8, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const m = prog(t, A('Measure') - 0.1, 0.8) * 0.4 + prog(t, A('alert') - 0.3, 0.8) * 0.75;
+  needle.setAttribute('transform', `rotate(${(128 * Math.min(1, m) + 3 * Math.sin(t * 7) * prog(t, 1, 1)).toFixed(1)} ${GX} ${GY})`);
+}});
+</script></body></html>

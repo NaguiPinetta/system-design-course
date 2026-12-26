@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: checklist line eight, every cache earns its place. Three caches in the plan, each asked "?"; two
+// keep their place (ticks), the one that cannot justify itself is crossed out and fades.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu;
+// the clipboard from s12, already there (cut transition), earlier lines written and ticked
+SC.clipboard(-3, 7, { skip: 7 });
+WB.text('checklist', 792, 64, -3, { size: 44, color: mu });
+const LINE = SC.clipLine(7, 0.3, T - 1.1);
+const F = SC.fader();
+const Y = [190, 400, 610], ev = A('every') - 0.2;
+const G = Y.map((y, k) => { const g = F.group(k === 1 ? A('out.') + 0.4 : Infinity, 0.35, 0.6);
+  WB.rect(940, y, 860, 150, ev + k * 0.2, 0.45, g.o({ w: 6 }));
+  SC.cacheBox(980, y + 25, 80, 100, ev + 0.3 + k * 0.2, g.o({ w: 5, n: 2 }));
+  SC.scribble(1100, y + 75, 360, ev + 0.5 + k * 0.2, g.o());
+  g.text('?', 1600, y + 30, A('justify') - 0.1 + k * 0.2, { align: 'center', size: 72, dur: 0.12 });
+  return g; });
+const nt = A('not,') - 0.1;
+DRAW.tick(1700, Y[0] + 75, nt, { w: 8 }); DRAW.tick(1700, Y[2] + 75, nt + 0.25, { w: 8 });
+WB.line(920, Y[1] + 80, 1820, Y[1] + 70, A('cross') - 0.1, 0.5, { w: 10, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

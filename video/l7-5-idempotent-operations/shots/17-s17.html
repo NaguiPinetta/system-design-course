@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: lab 12, both ways. Left, idempotency off: a crash leaves two duplicate chunks (second row), the batch
+// run again adds a copy of every chunk (third row). Right, on: one copy of each chunk however often it runs (the
+// again arrow turns, the index flashes, nothing is added).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu;
+// flask + heading
+WB.poly([[880, 40], [880, 90], [845, 150], [935, 150], [900, 90], [900, 40]], 0.2, 0.5, { w: 6, amp: 0.5 });
+WB.line(870, 40, 910, 40, 0.6, 0.15, { w: 6 });
+WB.text('lab 12', 1040, 50, A('twelve,') - 0.3, { align: 'center', size: 72, cps: 14 });
+WB.text('both ways', 1040, 148, A('both') - 0.2, { align: 'center', size: 44, color: mu });
+SC.dashLine(960, 230, 960, 870, A('ways.') - 0.3, 0.6, { w: 4, color: mu });
+// a switch: track + knob, off (knob left) or on (knob right, tinted)
+const toggle = (x, y, on, t0) => { WB.rect(x, y - 30, 120, 60, t0, 0.4, { w: 6 });
+  if (on) WB.fill(x + 4, y - 26, 112, 52, t0 + 0.4, 0.3, 'var(--tint)', { opacity: 0.45 });
+  WB.circle(on ? x + 90 : x + 30, y, 20, t0 + 0.3, 0.25, { w: 6 }); };
+const MARKS = ['circle', 'tri', 'square', 'diamond'];
+const grid = (x0, y0) => (r, c) => [x0 + 75 + c * 190, y0 + 60 + r * 120];
+// ---- off
+const wo = A('With');
+toggle(90, 290, false, wo - 0.2);
+WB.text('idempotency off', 240, 262, A('off,') - 0.4, { size: 48 });
+const GO = grid(110, 380);
+WB.rect(90, 370, 800, 380, wo + 0.3, 0.6, { w: 5, color: mu });
+WB.text('index', 490, 760, wo + 0.6, { align: 'center', size: 40, color: mu });
+const OFF = [];
+MARKS.forEach((m, c) => OFF.push([SC.chunk(null, 1.4, { mark: m }), GO(0, c), wo + 0.6 + c * 0.15]));
+const cr = A('crash');
+SC.bolt(860, 330, 0.5, cr - 0.1, { w: 6 });
+[0, 1].forEach((c) => OFF.push([SC.chunk(null, 1.4, { mark: MARKS[c] }), GO(1, c), A('leaves') + c * 0.3]));
+const dup = A('duplicate');
+WB.rect(GO(1, 0)[0] - 70, GO(1, 0)[1] - 50, 330, 100, dup - 0.1, 0.5, { w: 6, color: 'var(--accent)', amp: 1.2 });
+WB.text('two duplicates', 690, 536, A('chunks,') - 0.2, { align: 'center', size: 40 });
+const ag = A('again');
+SC.again(845, 640, 28, A('running') - 0.2, { w: 5 });
+MARKS.forEach((m, c) => OFF.push([SC.chunk(null, 1.4, { mark: m }), GO(2, c), ag + c * 0.2]));
+WB.text('doubled', 490, 810, A('everything.') - 0.1, { align: 'center', size: 48 });
+// ---- on
+const tn = A('Turn');
+toggle(1030, 290, true, tn - 0.2);
+WB.text('idempotency on', 1180, 262, A('on,') - 0.3, { size: 48 });
+const GN = grid(1050, 380);
+WB.rect(1030, 370, 800, 380, tn + 0.3, 0.6, { w: 5, color: mu });
+WB.text('index', 1430, 760, tn + 0.6, { align: 'center', size: 40, color: mu });
+const ON = MARKS.map((m, c) => [SC.chunk(null, 1.4, { mark: m }), GN(0, c), A('index') + c * 0.15]);
+const GL = SC.glow(1040, 380, 780, 120);
+WB.text('one copy each', 1430, 500, A('one', 20) - 0.1, { align: 'center', size: 52, cls: 'accent' });
+const AG = WB.group();
+SC.again(0, 0, 40, A('matter') - 0.3, { w: 6, parent: AG });
+WB.text('run again', 1630, 622, A('run') - 0.4, { align: 'center', size: 44 });
+const RUNS = [A('matter') + 0.2, A('often') + 0.1, A('run') + 0.1, A('it.', 40) + 0.5];
+MARK.T = T;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  [...OFF, ...ON].forEach(([g, [x, y], t0]) => { const p = prog(t, t0, 0.35, 'outCubic'); SC.place(g, x, y - 40 * (1 - p), p); });
+  GL.style.opacity = 0.3 * SC.flash(t, RUNS, 0.6);
+  AG.setAttribute('transform', `translate(1480 650) rotate(${(200 * Math.max(0, t - A('matter'))).toFixed(1)})`);
+}});
+</script></body></html>

@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: the same board as s07. The consumer holding the ticket crashes (cross) before saying done; the
+// clock runs out, the hidden ticket becomes visible again, another consumer takes it and finishes (tick).
+// Nothing is lost: queues are reliable.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(108);
+const T = NARR.words('s08').duration, mu = SC.mu, Q = SC.Q, B = SC.B, ac = 'var(--accent)';
+const F = SC.fader();
+SC.queueBox(0.05, { d: 0.6 });
+SC.producer(0.1, { d: 0.6 });
+WB.arrow(B.px + B.pw + 8, 465, Q.x - 14, 465, 0.4, 0.3, { w: 5, head: 18 });
+const CX = 1620, CY = [230, 440, 650];
+const cr = A('crashes');
+const GA = F.group(cr + 0.3, 0.35, 0.6);
+SC.srv(CX, CY[0], null, 0.2, { sw: 200, sh: 110, w: 7, parent: GA.g });
+GA.text('consumer', CX + 100, CY[0] + 120, 0.4, { align: 'center', size: 40 });
+const an = A('another');
+const GB = F.group(Infinity);
+SC.srv(CX, CY[1], null, 0.3, { sw: 200, sh: 110, w: 6, color: mu, parent: GB.g });
+SC.srv(CX, CY[1], null, an - 0.3, { sw: 200, sh: 110, w: 7, parent: GB.g });
+GB.text('another', CX + 100, CY[1] + 120, an, { align: 'center', size: 40 });
+SC.srv(CX, CY[2], null, 0.4, { sw: 200, sh: 110, w: 6, color: mu });
+// the crash
+DRAW.cross(CX + 100, CY[0] + 55, 60, cr - 0.1, { color: ac, w: 9 });
+[[CX - 20, CY[0] - 10, CX - 50, CY[0] - 40], [CX + 220, CY[0] - 10, CX + 250, CY[0] - 40], [CX + 100, CY[0] - 14, CX + 100, CY[0] - 50]]
+  .forEach(([x1, y1, x2, y2], k) => WB.line(x1, y1, x2, y2, cr + 0.2 + k * 0.08, 0.15, { w: 6, parent: GA.g }));
+// hidden ticket, clock, timeout
+const RG = F.group(A('visible') - 0.6, 0, 0.4);
+WB.circle(SC.slotX(0), Q.cy, 80, 0.3, 0.5, RG.o({ w: 5, color: mu, ry: 86, amp: 2 }));
+RG.text('hidden', SC.slotX(0), 575, 0.4, { align: 'center', size: 44, color: mu });
+const hand = SC.clock(1000, 260, 50, 0.3, { w: 6 });
+const to = A('timeout');
+WB.text('timeout', 850, 236, to - 0.1, { align: 'center', size: 44, color: mu });
+const vs = A('visible');
+const VG = F.group(A('picks') + 0.3, 0, 0.5);
+VG.text('visible again', SC.slotX(0), 575, vs, { align: 'center', size: 44 });
+// done by another consumer
+const nl = A('Nothing');
+DRAW.tick(CX + 210, CY[1] - 20, nl - 0.2, { w: 8 });
+const rl = A('reliable.');
+WB.text('reliable', 420, 110, A('queues') - 0.1, { align: 'center', size: 64, cls: 'accent', cps: 16 });
+WB.line(230, 200, 610, 200, rl, 0.4, { w: 5, color: mu });
+// tickets
+const TK = WB.group(), tk = [0, 1, 2].map(() => SC.ticket(TK)), copy = SC.ticket(TK), copy2 = SC.ticket(TK);
+const pk = A('picks');
+MARK.T = T; const MK = WB.group();
+MARK.hl(Q.x - 10, Q.y - 10, Q.w + 20, Q.h + 20, A('lost.') - 0.1, { hold: 0.8, parent: MK });
+// hold fixes: the crashed consumer, then the ticket still hidden because it never said done
+MARK.hl(CX - 20, CY[0] - 20, 240, 150, cr + 0.4, { hold: 0.3, parent: MK });
+MARK.hl(SC.slotX(0) - 100, Q.y - 10, 200, Q.h + 20, A('says'), { hold: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the clock ticks slowly, then runs out quickly
+  SC.spin(hand, 1000, 260, 30 * t + 300 * prog(t, to, 1.2, 'inOutCubic'));
+  tk.forEach((g, i) => SC.place(g, SC.slotX(i), Q.cy, i === 0 ? 0.3 + 0.7 * prog(t, vs - 0.2, 0.5) - 0.7 * prog(t, pk, 0.5) : 1));
+  // the crashed consumer's copy falls away
+  const f = prog(t, cr + 0.1, 0.8, 'inQuad');
+  SC.place(copy, CX - 80, CY[0] + 55 + 200 * f, t > 0.3 ? 1 - f : 0);
+  // the ticket goes to another consumer; the queue keeps it hidden again until that one says done
+  const p = prog(t, pk - 0.4, 0.9, 'inOutCubic');
+  SC.place(copy2, SC.slotX(0) + (CX - 80 - SC.slotX(0)) * p, Q.cy + (CY[1] + 55 - Q.cy) * p, t > pk - 0.4 ? 1 : 0);
+}});
+</script></body></html>

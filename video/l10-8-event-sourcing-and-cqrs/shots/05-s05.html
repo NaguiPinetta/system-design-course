@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s05: current state only. A change overwrites the record; the old version and the reason are gone; no way to
+// ask about last Tuesday.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(505);
+const T = NARR.words('s05').duration, mu = 'var(--muted)';
+const F = SC.fader();
+const TOP = F.group(A('You') - 0.3, 0.45, 0.7);
+// the record (current state)
+const r0 = A('Most');
+DRAW.db(250, 240, 200, 150, r0 - 0.3, { w: 6, parent: TOP.g });
+TOP.text('database', 250, 432, r0 + 0.3, { align: 'center', size: 42 });
+WB.arrow(370, 330, 640, 330, A('store') - 0.2, 0.4, TOP.o({ w: 5, head: 20 }));
+WB.rect(660, 170, 560, 330, A('only') - 0.3, 0.6, TOP.o({ w: 7 }));
+TOP.text('record', 940, 186, A('only') + 0.1, { align: 'center', size: 50 });
+const OLD = F.group(A('overwritten.') + 0.3, 0, 0.5); TOP.g.appendChild(OLD.g);
+[0, 1, 2].forEach((k) => WB.line(720, 300 + k * 60, k === 2 ? 1000 : 1160, 300 + k * 60, A('the') - 0.2 + k * 0.15, 0.25, OLD.o({ w: 5, color: mu })));
+TOP.text('current state', 940, 520, A('current') - 0.1, { align: 'center', size: 50 });
+// a change arrives and overwrites the record
+const ch = A('changes,');
+const ow = A('overwritten.');
+const SCR = F.group(ow + 0.5, 0, 0.5); TOP.g.appendChild(SCR.g);
+SC.pencil(860, 410, 1.1, A('document') - 0.2, SCR.o({ w: 6 }));
+WB.path(WB.roughD([...Array(14)].map((_, k) => [720 + k * 34, 290 + (k % 2) * 140]), 1), ow - 0.3, 0.6, SCR.o({ w: 6 }));
+const NL = WB.group(); TOP.g.appendChild(NL);
+[0, 1, 2].forEach((k) => WB.line(720, 300 + k * 60, k === 2 ? 1060 : 1160, 300 + k * 60, ow + 0.8 + k * 0.15, 0.25, { w: 6, parent: NL }));
+// the old version, gone; the reason, gone
+const ov = A('old');
+const GH = F.group(A('gone,') + 0.6, 0.25, 0.7); TOP.g.appendChild(GH.g);
+SC.dashRect(1340, 170, 420, 330, ov - 0.3, 0.8, GH.o({ w: 5, color: mu }));
+GH.text('old version', 1550, 290, ov + 0.1, { align: 'center', size: 48, color: mu });
+const gn = A('gone,');
+WB.line(1370, 200, 1730, 470, gn - 0.2, 0.3, TOP.o({ w: 8 })); WB.line(1730, 200, 1370, 470, gn, 0.3, TOP.o({ w: 8 }));
+const RS = F.group(A('reason.') + 0.5, 0, 0.7); TOP.g.appendChild(RS.g);
+SC.bubble(1400, 560, 300, 110, A('so') - 0.2, RS.o({ w: 5, color: mu }));
+RS.text('why?', 1550, 580, A('reason.') - 0.3, { align: 'center', size: 52, color: mu });
+// last Tuesday: a question nobody can answer
+const q0 = A('You');
+SC.person(250, 860, q0 - 0.1, { s: 0.85 });
+SC.bubble(340, 610, 120, 100, q0 + 0.4, { w: 5, left: true });
+WB.text('?', 400, 616, A('ask') - 0.1, { align: 'center', size: 70 });
+WB.rect(620, 650, 260, 170, A('index') - 0.3, 0.45, { w: 6 });
+WB.text('index', 750, 700, A('index') + 0.1, { align: 'center', size: 50 });
+const lt = A('last');
+SC.calendar(980, 650, 170, 160, lt - 0.4, { w: 6 });
+WB.text('last Tuesday', 1180, 690, lt, { size: 56 });
+const cx = A('Tuesday.') + 0.4;
+WB.line(620, 650, 880, 820, cx, 0.3, { w: 9, color: 'var(--accent)' }); WB.line(880, 650, 620, 820, cx + 0.2, 0.3, { w: 9, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(660, 170, 560, 330, A('record') - 0.2, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(950, 630, 640, 210, cx + 0.7, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

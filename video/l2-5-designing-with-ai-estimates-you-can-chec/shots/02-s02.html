@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: under the one number sit choices the assistant made for you, quietly. Some fine, some not;
+// the answer does not say which.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = S.mu;
+const F = S.fader(), G = F.group();
+// the answer card at the top, with the number
+WB.rect(800, 60, 320, 190, 0.2, 0.5, G.o({ w: 6 }));
+const num = G.text('#', 960, 66, 0.5, { align: 'center', size: 130, dur: 0.25 });
+// what sits underneath: a water line, the choices below it
+const wl = A('sits') - 0.2;
+S.dashLine(140, 320, 1780, 320, wl, 0.9, G.o({ w: 4, color: mu, dash: 30, gap: 18 }));
+const DN = F.group(A('picked') - 0.6);
+WB.arrow(960, 262, 960, 380, A('underneath') - 0.1, 0.4, DN.o({ w: 6, head: 22 }));
+const water = WB.fill(140, 326, 1640, 520, A('quietly.') - 0.3, 1.0, 'var(--tint)', { opacity: 0.13, parent: G.g });
+// the assistant picked them
+const as = A('assistant') - 0.4;
+S.robot(520, 96, 0.55, as, { head: true, parent: G.g });
+WB.line(1130, 230, 1200, 230, A('that') - 0.1, 0.25, G.o({ w: 5, color: mu }));
+G.text('that number', 1220, 200, A('number,') - 0.2, { size: 40, color: mu });
+// the choices: four cards
+const CX = [330, 750, 1170, 1590], CY = 420, CW = 340, CH = 250;
+const cardT = [A('document', 0) - 0.3, A('document', 18) - 0.3, A('embedding') - 0.3, A('lot') - 0.3];
+const names = ['document count', 'document length', 'embedding size', 'a lot more'];
+CX.forEach((cx, i) => {
+  const t = cardT[i];
+  if (i < 3) WB.rect(cx - CW / 2, CY, CW, CH, t, 0.5, G.o({ w: 5 }));
+  else S.dashRect(cx - CW / 2, CY, CW, CH, t, 0.6, G.o({ w: 5, dash: 18, gap: 12 }));
+  G.text(names[i], cx, CY + 14, t + 0.3, { align: 'center', size: 40, cps: 26 });
+});
+// icons in the cards
+DRAW.docs(CX[0] - 70, 530, 90, 100, 3, cardT[0] + 0.6, { parent: G.g, w: 4 });
+DRAW.doc(CX[1] - 40, 510, 90, 130, cardT[1] + 0.6, { parent: G.g, w: 5 });
+WB.arrow(CX[1] + 90, 575, CX[1] + 90, 510, cardT[1] + 1.0, 0.2, G.o({ w: 4, head: 14 }));
+WB.arrow(CX[1] + 90, 575, CX[1] + 90, 640, cardT[1] + 1.1, 0.2, G.o({ w: 4, head: 14 }));
+[0, 1, 2, 3, 4, 5].forEach((k) => WB.rect(CX[2] - 135 + k * 46, 560, 38, 44, cardT[2] + 0.6 + k * 0.08, 0.15, G.o({ w: 4 })));
+[0, 1, 2].forEach((k) => WB.circle(CX[3] - 50 + k * 50, 580, 8, cardT[3] + 0.5 + k * 0.12, 0.15, G.o({ w: 7 })));
+// it picked them for you: dashed arrows from the assistant into each card
+const pk = A('picked') - 0.2;
+CX.forEach((cx, i) => S.dashLine(520 + (i - 1.5) * 16, 218, cx, CY - 10, pk + i * 0.18, 0.5, G.o({ w: 4, color: mu, dash: 14, gap: 10 })));
+// some reasonable, some not
+const MK = F.group(A('answer', 40) + 0.2);
+const ok = A('reasonable.') - 0.4;
+[0, 2].forEach((i, k) => S.tick(CX[i] - 20, 720, ok + k * 0.3, MK.o({ w: 9, s: 1.3 })));
+const no = A("won't.") - 0.4;
+[1, 3].forEach((i, k) => DRAW.cross(CX[i], 720, 28, no + k * 0.3, MK.o({ w: 9, color: 'var(--accent)' })));
+// the answer won't tell you which
+const wh = A('which.') - 0.4;
+CX.forEach((cx, i) => G.text('?', cx, 676, A('answer', 40) + 0.8 + i * 0.25, { align: 'center', size: 80, dur: 0.15 }));
+WB.circle(960, 156, 118, A('tell') - 0.2, 0.6, G.o({ ry: 78, w: 6, amp: 3 }));
+const whEl = G.text('which?', 1260, 110, wh + 0.2, { size: 56, cps: 14 });
+S.under(whEl, wh + 1.2, G.o({ w: 6, dur: 0.5 }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-25 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(160, 410, 1600, 280, A('choices'), { opacity: 0.18 });   // some of those choices: the four cards
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const s = 1 + 0.1 * Math.sin(Math.PI * prog(t, A('tell') - 0.2, 0.5, 'linear'));
+  num.style.transform = `translateX(-50%) scale(${s.toFixed(3)})`;
+}});
+</script></body></html>

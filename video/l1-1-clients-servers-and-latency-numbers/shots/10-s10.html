@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(107);
+const T = NARR.words('s10').duration, mu = 'var(--muted)';
+const Hd = S.layer(); S.ladderHead(-2, Hd, 0.25);
+const LD = S.ladder(4, { rows: [-2, -2, -2, A('continent') - 0.2], timeAt: [-2, -2, -2, A('about') - 0.1], grow: [0.2, 0.2, 0.2, 1.4], fast: [true, true, true] });
+// a request goes over and the answer comes back, around the globe
+const d = S.dot(12);
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(60, 560, 130, 130, A('request')); H_(80, 560, 640, 120, A('about'));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  LD.update(t, S.logLerp(S.LADDER.rows[2].sec, S.LADDER.rows[3].sec, prog(t, LD.rows[3].t0 + 0.1, 1.4, 'inOutCubic')));
+  const a = 2 * Math.PI * prog(t, A('request') - 0.1, A('back') + 0.4 - A('request'), 'inOutSine');
+  d.set(120 + 58 * Math.cos(a - Math.PI / 2), 628 + 58 * Math.sin(a - Math.PI / 2), t > A('request') - 0.1 && t < A('back') + 0.3);
+}});
+</script></body></html>

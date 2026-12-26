@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s08: scale up. The one machine becomes a bigger one (processors, memory, disks). Simple: the design does not
+// change. But there is a size limit, the biggest are expensive, and one machine is still one machine.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s08').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+// ---- the end state of s07 (same seed, same order, so the cut does not jump)
+const S7 = F.group(0.1, 0, 0.5), S7up = F.group(A('bigger') - 0.6, 0, 0.4);
+const S7m = F.group(A('bigger') - 0.3, 0, 0.4);
+DRAW.server(860, 450, 200, 140, -3, { w: 7, parent: S7m.g });
+S7m.text('system', 960, 610, -3, { align: 'center', size: 44 });
+DRAW.docs(380, 480, 100, 124, 4, -3, S7.o({ w: 5 }));
+WB.arrow(560, 520, 840, 520, -3, 0.4, S7.o({ w: 6, head: 22 }));
+WB.line(600, 470, 800, 470, -3, 0.3, S7.o({ w: 4, color: mu })); WB.line(600, 570, 800, 570, -3, 0.3, S7.o({ w: 4, color: mu }));
+const S7t = F.group(A('scale') - 0.5, 0, 0.4);
+S7t.text('two moves', 960, 70, -3, { align: 'center', size: 64 });
+WB.arrow(960, 430, 960, 210, -3, 0.5, S7up.o({ w: 8, head: 30 }));
+S7up.text('up', 1010, 270, -3, { size: 60, cls: 'accent' });
+WB.arrow(1080, 520, 1450, 520, -3, 0.5, S7.o({ w: 8, head: 30 }));
+S7.text('out', 1265, 420, -3, { align: 'center', size: 60, cls: 'accent' });
+[0, 1, 2].forEach((k) => DRAW.server(1490, 340 + k * 130, 200, 110, -3, S7.o({ w: 5, color: mu })));
+// ---- scale up
+WB.seed(81);
+DRAW.title('scale up', A('scale') - 0.2, { size: 72 });
+// a bigger machine: the box grows, then fills with more processors, more memory, faster disks
+const MB = WB.group(), mt = A('bigger') - 0.2;
+const BX = 700, BY = 250, BW = 520, BH = 580;
+const big = SC.holder(MB);
+WB.rect(BX, BY, BW, BH, mt, 0.7, { w: 8, parent: big });
+[0, 1, 2, 3].forEach((k) => SC.chip(790 + k * 113, 340, 32, A('processors,') - 0.3 + k * 0.15, { parent: big }));
+[0, 1, 2].forEach((k) => SC.stick(740 + k * 152, 450, 136, 74, A('memory,') - 0.3 + k * 0.15, { parent: big }));
+[0, 1, 2].forEach((k) => SC.disk(810 + k * 150, 620, 110, A('disks.') - 0.4 + k * 0.15, { parent: big }));
+// simple: the design around it does not change
+const SI = F.group(A('But') - 0.3, 0.35, 0.6);
+DRAW.person(220, 640, A('It', 0) - 0.2, { s: 0.85, w: 6, parent: SI.g });
+WB.arrow(290, 540, 680, 540, A('It', 0) + 0.3, 0.4, SI.o({ w: 6, head: 22 }));
+SI.text('simple', 470, 330, A('simple,') - 0.1, { align: 'center', size: 56 });
+DRAW.tick(600, 360, A('simple,') + 0.4, SI.o({ w: 7 }));
+SI.text('design unchanged', 470, 580, A('design') - 0.1, { align: 'center', size: 42, color: mu });
+// machines only get so big: a ceiling
+const ce = A('only') - 0.2;
+[...Array(13)].forEach((_, k) => WB.line(580 + k * 60, 205, 616 + k * 60, 205, ce + k * 0.04, 0.08, { w: 7, color: ac }));
+WB.text('max size', 1500, 170, A('big.') - 0.2, { align: 'center', size: 44, color: mu });
+// the biggest ones are expensive
+SC.coins(1500, 400, 5, A('biggest') - 0.1, { s: 1.4 });
+WB.text('expensive', 1500, 440, A('expensive.') - 0.4, { align: 'center', size: 48 });
+// one machine is still one machine; if it fails, everything stops
+WB.text('still one machine', 1500, 560, A('still') - 0.3, { align: 'center', size: 44 });
+DRAW.cross(960, 540, 230, A('fails,') - 0.1, { color: ac, w: 10 });
+WB.text('everything stops', 1500, 660, A('everything') - 0.1, { align: 'center', size: 48 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(920, 200, 180, 240, A('scale'));   // scale up: the up move
+H_(240, 520, 460, 140, A('design'));   // the design does not change
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the machine grows from the small one (bottom-anchored) while it is drawn
+  const g = 0.35 + 0.65 * prog(t, mt - 0.1, 0.9, 'outCubic');
+  big.setAttribute('transform', `translate(960 ${BY + BH}) scale(${g.toFixed(4)}) translate(-960 ${-(BY + BH)})`);
+  // it pushes against the ceiling
+  const push = -Math.sin(Math.PI * prog(t, A('so') - 0.1, 0.5, 'linear')) * 40;
+  // "one machine": a small nudge
+  const nud = Math.sin(Math.PI * prog(t, A('one', 0) - 0.1, 0.4, 'linear')) * 12 + Math.sin(Math.PI * prog(t, A('one', 40) - 0.1, 0.4, 'linear')) * 12;
+  MB.setAttribute('transform', `translate(0 ${(push - nud).toFixed(1)})`);
+  MB.style.opacity = 1 - 0.55 * prog(t, A('fails,') + 0.2, 0.6);
+}});
+</script></body></html>

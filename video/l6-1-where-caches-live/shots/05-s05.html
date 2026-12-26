@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: a hit-rate gauge decides. At 2% the slow-work bar is nearly whole and the cache is mostly extra
+// machinery (gears); at 60% more than half the bar disappears (dashed where it was).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+// ---- the gauge
+const GX = 960, GY = 330;
+const needle = DRAW.gauge(GX, GY, 150, 0.1, { w: 7 });
+WB.text('hit rate', GX, GY + 24, A('rate') - 0.1, { align: 'center', size: 48 });
+const wo = A('worth');
+WB.text('worth it?', GX, 90, wo - 0.1, { align: 'center', size: 48, color: mu });
+// ---- two percent
+const tp = A('two');
+WB.text('2%', 420, 200, tp - 0.1, { align: 'center', size: 80 });
+const BY = 450, BH = 340, BW = 130;
+WB.rect(220, BY, BW, BH, tp, 0.5, { w: 6 });
+WB.fill(224, BY + 10, BW - 8, BH - 14, tp + 0.4, 0.5, 'var(--tint)', { opacity: 0.4 });
+WB.line(222, BY + 7, 222 + BW - 4, BY + 7, tp + 0.7, 0.2, { w: 6, color: 'var(--ink)' });
+WB.text('slow work', 285, 810, tp + 0.6, { align: 'center', size: 40 });
+const mc = A('machinery.');
+SC.stack(430, 520, A('extra') - 0.3, { w: 5 });
+SC.gear(500, 690, 44, A('extra'), { w: 6 });
+SC.gear(620, 630, 32, mc - 0.1, { w: 5, tw: 7 });
+SC.gear(640, 760, 26, mc + 0.3, { w: 5, tw: 7 });
+// ---- sixty percent
+const sx = A('sixty');
+WB.text('60%', 1500, 200, sx - 0.1, { align: 'center', size: 80 });
+const RX = 1300;
+SC.stack(1490, 700, sx + 0.2, { w: 5 });
+const topG = WB.group(), botG = WB.group();
+WB.rect(RX, BY, BW, BH * 0.6, sx, 0.4, { w: 6, parent: topG });
+WB.fill(RX + 4, BY + 4, BW - 8, BH * 0.6 - 6, sx + 0.3, 0.4, 'var(--tint)', { opacity: 0.4, parent: topG });
+WB.rect(RX, BY + BH * 0.6, BW, BH * 0.4, sx + 0.3, 0.4, { w: 6, parent: botG });
+WB.fill(RX + 4, BY + BH * 0.6 + 4, BW - 8, BH * 0.4 - 8, sx + 0.6, 0.4, 'var(--tint)', { opacity: 0.4, parent: botG });
+WB.text('slow work', RX + BW / 2, 810, sx + 0.6, { align: 'center', size: 40 });
+const di = A('disappears.');
+SC.dashRect(RX, BY, BW, BH * 0.6, A('half') - 0.2, 0.8, { w: 4, color: 'var(--accent)' });
+WB.text('more than half', 1640, 470, A('more') - 0.1, { align: 'center', size: 44 });
+WB.text('gone', 1640, 530, di, { align: 'center', size: 44 });
+H_(1490, 460, 300, 130, di + 0.4, { hold: 0.9, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const a = keys(t, [[0, 0], [0.9, 0], [1.6, 40], [2.2, 15], [2.8, 30], [tp - 0.3, 30], [tp + 0.4, -26], [sx - 0.3, -26], [sx + 0.5, 78]]) + Math.sin(t * 9) * 1.5 * prog(t, 1, 0.3);
+  needle.setAttribute('transform', `rotate(${a.toFixed(1)} ${GX} ${GY})`);
+  topG.style.opacity = 1 - 0.9 * prog(t, di - 0.3, 1.0, 'inOutCubic');
+  topG.setAttribute('transform', `translate(0 ${(-30 * prog(t, di - 0.3, 1.0, 'inOutCubic')).toFixed(1)})`);
+}});
+</script></body></html>

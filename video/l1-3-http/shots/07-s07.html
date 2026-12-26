@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s07 (continues s06): headers are names and values: who is asking (access token), body format, format wanted back.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = H.mu;
+const C = H.reqCard(-1, 2);
+const R1 = C.rows[1], R2 = C.rows[2];
+const g1 = H.glow(H.RC.x + 6, R1.y + 6, H.RC.w - 12, R1.h - 10);
+const hl0 = A('headers.', 2) - 0.4;
+const g2 = H.glow(H.RC.x + 6, R2.y + 6, H.RC.w - 12, R2.h - 10);
+const F = H.fader(), RG = F.group(T - 0.7);
+// right side headings
+RG.k(WB.text('extra information', 1440, 80, A('Extra') - 0.1, { align: 'center', size: 48, color: mu }));
+RG.k(WB.text('name : value', 1440, 150, A('names') - 0.1, { align: 'center', size: 52, cps: 14 }));
+// header lines in the slot, each with its picture on the right
+const L = (l, t0) => { const [x, y] = H.rvAt(C, 2, l); return WB.text(H.RV[2][l][0], x, y, t0, { size: 36 }); };
+const w0 = A('who') - 0.2;
+L(0, w0);
+DRAW.person(1100, 400, w0, { parent: RG.g, s: 0.75, w: 6 });
+RG.k(WB.text('who is asking', 1300, 262, w0 + 0.3, { size: 46 }));
+const k0 = A('access') - 0.2;
+H.key(1150, 330, 0.9, k0, { parent: RG.g, w: 6, color: 'var(--accent)' });
+RG.k(WB.text('access token', 1300, 326, k0 + 0.2, { size: 42, cls: 'accent' }));
+const f0 = A('format', 27) - 0.2;
+L(1, f0);
+DRAW.doc(1060, 470, 90, 112, f0, { parent: RG.g, w: 5 });
+RG.k(WB.text('body format', 1300, 470, f0 + 0.3, { size: 46 }));
+RG.k(WB.text('json', 1300, 530, A('body', 10) - 0.1, { size: 40, color: mu }));
+H.dashArrow(1050, 540, 950, 700, A('body', 10) + 0.2, 0.5, { parent: RG.g, w: 4, color: mu, head: 16, dash: 14, gap: 10 });
+const b0 = A('wants') - 0.4;
+L(2, b0);
+WB.arrow(1200, 700, 1050, 700, b0, 0.4, { parent: RG.g, w: 6, head: 20 });
+DRAW.doc(1080, 610, 70, 76, b0 + 0.2, { parent: RG.g, w: 5, lines: 2 });
+RG.k(WB.text('format wanted back', 1240, 660, b0 + 0.3, { size: 46 }));
+RG.k(WB.text('json', 1240, 720, A('back.') - 0.1, { size: 40, color: mu }));
+// the most important one: a tint behind the token line
+const [tx, ty] = H.rvAt(C, 2, 0);
+const tg = H.glow(tx - 8, ty - 2, 380, 46);
+const imp = w0 + 0.1;
+WB.arrow(1060, ty + 24, 960, ty + 24, A('important') - 0.1, 0.35, { parent: RG.g, w: 6, head: 18, color: 'var(--ink)' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1080, 300, 600, 90, A('access'));   // the access token
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  g1.style.opacity = 0.35 * (1 - prog(t, hl0, 0.5)); g2.style.opacity = 0.35 * prog(t, hl0, 0.5);
+  tg.style.opacity = 0.35 * prog(t, imp, 0.5) * (1 - prog(t, f0, 0.5));
+}});
+</script></body></html>

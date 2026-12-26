@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/scene10.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: what competing consumers ask of you, four panels: any worker handles any message (nothing only on one
+// machine, a shared store instead); a message can arrive twice (safe to repeat); order between messages is gone;
+// a message that always fails needs a retry limit and a dead-letter queue, or it circles forever.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(115);
+const T = NARR.words('s15').duration, mu = SC.mu, ac = 'var(--accent)';
+const ST = S10.strip(0.1, 1);
+WB.text('what it asks of you', 960, 150, 0.4, { align: 'center', size: 52, cps: 26 });
+WB.line(760, 222, 1160, 222, A('asks') - 0.1, 0.4, { w: 5, color: mu });
+WB.line(960, 280, 960, 860, A('Any', 0) - 0.6, 0.5, { w: 4, color: mu }); WB.line(100, 590, 1820, 590, A('Any', 0) - 0.4, 0.6, { w: 4, color: mu });
+// P1: any worker, any message
+const aw = A('Any', 0), am = A('any', 13), nt = A('nothing'), mc = A('machine.');
+WB.text('any worker, any message', 520, 250, aw, { align: 'center', size: 44 });
+S10.worker(150, 360, 190, 90, aw - 0.2, { w: 6 }); S10.worker(700, 360, 190, 90, aw + 0.1, { w: 6 });
+const T1 = WB.group(), tk1 = SC.ticket(T1, { w: 46, h: 58 });
+DRAW.db(245, 455, 90, 30, nt - 0.1, { w: 5 });
+WB.text('only here', 245, 512, nt + 0.3, { align: 'center', size: 34, color: mu });
+DRAW.cross(245, 472, 40, mc - 0.3, { w: 7, color: ac });
+DRAW.db(520, 446, 130, 46, mc + 0.1, { w: 6 });
+WB.text('shared', 520, 522, mc + 0.4, { align: 'center', size: 38 });
+WB.line(340, 430, 455, 450, mc + 0.5, 0.25, { w: 4, color: mu }); WB.line(700, 430, 585, 450, mc + 0.6, 0.25, { w: 4, color: mu });
+// P2: might arrive twice -> safe to repeat
+const tw = A('twice,'), sr = A('safe');
+WB.text('safe to repeat', 1400, 250, A('arrive') - 0.3, { align: 'center', size: 44 });
+const T2 = WB.group(), tA = SC.ticket(T2, { w: 60, h: 76 }), tB = SC.ticket(T2, { w: 60, h: 76 });
+WB.text('twice', 1180, 470, tw, { align: 'center', size: 40, color: mu });
+SC.again(1580, 410, 64, sr - 0.3, { w: 6 });
+DRAW.tick(1562, 410, sr + 0.4, { w: 8 });
+// P3: order between messages is gone
+const od = A('Order'), gn = A('gone.');
+WB.text('no order', 520, 608, od - 0.1, { align: 'center', size: 44 });
+SC.queueBox(od - 0.3, { x: 150, y: 700, w: 400, h: 110, d: 0.5 });
+const T3 = WB.group(), L3 = ['A', 'B', 'C'].map((s) => SC.ticket(T3, { w: 56, h: 72, label: s, size: 40, ly: 14 }));
+WB.arrow(560, 755, 640, 755, gn - 0.6, 0.25, { w: 5, head: 16 });
+// P4: always fails -> retry limit, dead-letter queue, or circles forever
+const af = A('always'), rl = A('retry'), dq = A('dead-letter'), cf = A('circles');
+WB.text('retry limit · dead-letter queue', 1400, 608, af - 0.2, { align: 'center', size: 42 });
+SC.again(1230, 770, 70, af - 0.1, { w: 5, color: mu });
+const T4 = WB.group(), t4 = SC.ticket(T4, { w: 46, h: 58 });
+DRAW.cross(1230, 770, 16, af + 0.3, { w: 6 });
+WB.text('fails', 1100, 750, af + 0.1, { align: 'center', size: 34, color: mu });
+S10.limitTag(1440, 690, 'limit', rl - 0.2, { tw: 130, hang: false, size: 36 });
+SC.queueBox(dq - 0.3, { x: 1560, y: 720, w: 240, h: 90, d: 0.5, color: ac });
+WB.text('dead-letter', 1680, 820, dq, { align: 'center', size: 38, cls: 'accent' });
+WB.text('or: forever', 1230, 840, cf - 0.1, { align: 'center', size: 36, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(980, 620, 840, 260, A('forever.') + 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(460, 120, 1000, 170, A('things') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(100, 230, 860, 340, A('must', 0) - 0.1, { hold: 0.6, opacity: 0.22, parent: MK });
+MARK.hl(100, 230, 860, 340, A('message,', 0) + 0.2, { hold: 0.5, opacity: 0.22, parent: MK });
+MARK.hl(100, 420, 400, 420, A('live') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1080, 300, 520, 330, A('so', 30) - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(100, 600, 860, 260, A('And', 43) - 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(1500, 640, 360, 470, A('queue,', 50) + 0.3, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // P1: one message swings between the two workers (either can take it)
+  const s1 = prog(t, am - 0.3, 0.5), sw = Math.sin((t - am) * 2.2);
+  SC.place(tk1, 520 + 230 * (t > am ? sw : -1), 410 - 60 * (1 - Math.abs(t > am ? sw : -1)), s1);
+  // P2: the same message twice
+  SC.place(tA, 1200, 380, prog(t, A('message', 25) - 0.2, 0.3));
+  const q2 = prog(t, tw - 0.3, 0.5, 'outBack'); SC.place(tB, 1200 + 110 * q2, 380, prog(t, tw - 0.3, 0.2));
+  // P3: A B C in order, then out as C A B
+  const out = [[700, 755], [780, 755], [860, 755]], ord = [1, 2, 0];
+  L3.forEach((g, k) => { const x0 = 470 - k * 100, p = prog(t, gn - 0.4 + k * 0.15, 0.6, 'inOutCubic'), [x1, y1] = out[ord[k]];
+    SC.place(g, x0 + (x1 - x0) * p, 755 - 50 * Math.sin(Math.PI * p) * (k - 1), prog(t, od + k * 0.12, 0.3)); });
+  // P4: the failing message circles until it goes to the dead-letter queue
+  const a0 = af + 0.2, dqT = dq - 0.2;
+  if (t < dqT) { const a = (t - a0) * 3.2; SC.place(t4, 1230 + 70 * Math.cos(a), 770 + 70 * Math.sin(a), prog(t, a0, 0.3)); }
+  else { const a = (dqT - a0) * 3.2, x0 = 1230 + 70 * Math.cos(a), y0 = 770 + 70 * Math.sin(a), q = prog(t, dqT, 0.6, 'inOutCubic');
+    SC.place(t4, x0 + (1740 - x0) * q, y0 + (765 - y0) * q, 1); }
+} });
+</script></body></html>

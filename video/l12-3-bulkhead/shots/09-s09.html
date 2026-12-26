@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s09: the costs. Unused capacity: the question pool half empty at night while the re-index waits in its own
+// line; more numbers to choose and revisit ("?" sizes, a loop); a "full" signal per pool on the dashboard; a pool
+// that's too small makes its own work slow even on a good day.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(909);
+const T = NARR.words('s09').duration, mu = SC.mu, ac = SC.ac;
+DRAW.title('the costs', 0.3, { size: 60, y: 40 });
+// two pools
+const bg = A('big');
+WB.text('questions', 460, 160, bg - 0.3, { align: 'center', size: 44 });
+const QC = SC.pool(260, 230, 4, 2, 100, 90, bg - 0.4, { w: 8 });
+WB.text('re-index', 1400, 160, bg + 0.1, { align: 'center', size: 44 });
+const RC = SC.pool(1200, 230, 4, 2, 100, 90, bg, { w: 8 });
+// unused capacity: the empty half
+const un = A('unused');
+const UF = SC.glow(264, 324, 392, 82); 
+WB.text('unused', 460, 420, un + 0.1, { align: 'center', size: 42, cls: 'accent' });
+// half empty at night
+const ni = A('night,');
+SC.moon(170, 250, 40, A('half') - 0.3, { w: 6 });
+const QD = WB.group(), qd = SC.popDots(QD, QC.slice(0, 4), 20);
+// the re-index waits in its own line
+const ri = A('re-index');
+const RD = WB.group(), rd = SC.popDots(RD, RC, 20);
+const QQ = WB.group(), rq = SC.popDots(QQ, [[1150, 320], [1105, 320], [1060, 320], [1015, 320], [970, 320]], 14, 'var(--muted)');
+// more numbers to choose and revisit
+const nu = A('numbers');
+[460, 1400].forEach((x, k) => { WB.poly([[x - 200, 222], [x - 200, 212], [x + 200, 212], [x + 200, 222]], nu - 0.3 + k * 0.2, 0.3, { w: 4, color: mu, amp: 0.4 });
+  WB.text('?', x + 230, 186, nu + k * 0.25, { size: 56 }); });
+const lp = A('revisit.');
+WB.path(WB.roughD([...Array(17)].map((_, k) => { const a = Math.PI * (0.8 + 1.5 * k / 16); return [930 + 40 * Math.cos(a), 190 + 40 * Math.sin(a)]; }), 0.5), lp - 0.3, 0.5, { w: 5 });
+WB.poly([[954, 212], [964, 226], [978, 208]], lp + 0.2, 0.12, { w: 5, amp: 0.3 });
+// a "full" signal per pool on the dashboard
+const da = A('each', 20);
+const inn = SC.windowBox(170, 540, 760, 300, da - 0.4, { w: 6 });
+WB.text('questions', 300, 640, da + 0.1, { align: 'center', size: 36 });
+WB.text('re-index', 300, 740, da + 0.3, { align: 'center', size: 36 });
+[660, 760].forEach((y, k) => WB.rect(420, y, 340, 48, da + 0.2 + k * 0.2, 0.35, { w: 5 }));
+const B1 = SC.glow(424, 664, 332, 40), B2 = SC.glow(424, 764, 332, 40);
+const fu = A('“full”');
+WB.text('full', 830, 742, fu + 0.1, { align: 'center', size: 44, cls: 'accent' });
+WB.text('dashboard', 550, 852, A('dashboard.') - 0.1, { align: 'center', size: 38, color: mu });
+// a pool that's too small
+const ts = A('small');
+const TC = SC.pool(1500, 610, 2, 1, 90, 90, A('pool', 40) - 0.3, { w: 8 });
+WB.text('too small', 1590, 720, ts, { align: 'center', size: 42 });
+const TD = WB.group(), td = SC.popDots(TD, TC, 20);
+const TQ = WB.group(), tq = SC.popDots(TQ, [1, 2, 3, 4, 5, 6].map((k) => [1490 - k * 48, 655]), 14, 'var(--muted)');
+SC.snail(1250, 760, 0.6, A('slow') - 0.2, { w: 5 });
+SC.sun(1760, 590, 30, A('good') - 0.3, { w: 5 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(240, 150, 1460, 150, A('choose') - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(170, 540, 760, 300, A('signal') + 0.3, { hold: 0.6, opacity: 0.28, parent: MK });
+MARK.hl(950, 150, 700, 300, A('line.') - 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(1150, 590, 640, 220, A('day.') + 0.4, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  UF.style.opacity = 0.3 * prog(t, un - 0.1, 0.5);
+  qd.show(t, [0, 1, 2, 3].map((k) => A('half') - 0.2 + k * 0.15));
+  rd.show(t, RC.map((_, k) => ri - 0.4 + k * 0.1));
+  rq.show(t, [0, 1, 2, 3, 4].map((k) => A('waits') + k * 0.15));
+  B1.setAttribute('width', 332 * 0.5 * prog(t, da + 0.6, 0.8)); B1.style.opacity = 0.4;
+  B2.setAttribute('width', 332 * prog(t, da + 0.8, 1.0)); B2.style.opacity = 0.5;
+  td.show(t, [ts - 0.6, ts - 0.4]);
+  tq.show(t, [0, 1, 2, 3, 4, 5].map((k) => A('makes') - 0.2 + k * 0.3));
+}});
+</script></body></html>

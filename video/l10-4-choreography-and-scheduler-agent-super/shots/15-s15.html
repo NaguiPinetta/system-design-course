@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: the key idea: recovery is a separate job (a dashed fence round the supervisor). The scheduler crashes;
+// every step is written down, so the supervisor finds the run in the state store and moves it on to the next agent.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = 'var(--muted)', SB = L4.SB;
+S10.strip(0, 1, { hiAt: 0 });
+const F = SC.fader();
+// the whole board, redrawn (scheduler in its own group so it can dim when it crashes)
+const SCH = F.group(A('crash') + 0.5, 0.3, 0.6);
+const B = L4.board(0.1, { d: 0.4, sparent: SCH.g }), G = B.G; SCH.els.push(...B.sEls);
+L4.agents([0.6, 0.7, 0.8], { d: 0.4 });
+L4.supervisor(0.9, { d: 0.4, fill: 0.25 });
+const CK = SC.clock(SB.kx, SB.ky, 56, 1.1, { w: 6 });
+// recovery is a separate job: a dashed fence round the supervisor and its clock
+const rc = A('recovery'), sp = A('separate');
+WB.text('recovery', 1690, SB.vy - 78, rc - 0.1, { align: 'center', size: 50 });
+SC.dashRect(SB.vx - 30, SB.vy - 90, 650, 250, sp - 0.4, 1.0, { w: 4, color: mu });
+// the scheduler crashes
+const cr = A('crash');
+L4.bolt(170, 380, 1.1, cr - 0.2, { w: 8, color: 'var(--accent)' });
+const glowS = SC.glow(SB.sx, SB.sy, SB.sw, SB.sh, WB.group());
+// every step written down: the rows
+MARK.T = T; const MK = WB.group();
+MARK.hl(G.x(0), G.y(1), G.W, SB.rh * 3, A('written') - 0.2, { hold: 0.6, opacity: 0.2, parent: MK });
+// the supervisor finds the run: magnifier settles on row 1, then a ring
+const MAG = S10.magnifier(A('finds') - 0.6, { r: 40 });
+const fd = A('finds');
+WB.circle(G.x(0) + G.W / 2, G.cy(1), G.W / 2 + 30, fd + 0.4, 0.6, { ry: 56, w: 6, amp: 3 });
+SC.dashArrow(SB.vx - 10, SB.vy + 50, G.x(4) + 14, SB.vy + 50, fd - 0.8, 0.4, { w: 5, head: 18 });
+// and moves it on: an arrow from the supervisor to the next agent, a call dot to its cloud
+const mv = A('moves');
+WB.arrow(1240, SB.vy - 8, 1240, SB.ay[2] + SB.ah + 10, mv - 0.2, 0.4, { w: 6, head: 20 });
+const dt = SC.dot(WB.group(), 11);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  SC.spin(B.CK, G.cx(3), G.cy(1), 360 * prog(t, 0.6, T - 1, 'linear'));
+  SC.spin(CK, SB.kx, SB.ky, 720 * prog(t, 1.2, T - 1.8, 'linear'));
+  const sh = t > cr && t < cr + 0.7 ? Math.sin((t - cr) * 50) * 7 : 0;
+  SCH.g.setAttribute('transform', `translate(${sh.toFixed(1)} 0)`);
+  const p = prog(t, fd - 0.6, 1.0, 'inOutCubic');
+  SC.place(MAG, 1100 - p * (1100 - G.cx(1)), SB.vy - 20 - p * (SB.vy - 20 - G.cy(1) + 10), prog(t, fd - 0.6, 0.2) * (1 - prog(t, fd + 1.2, 0.3)));
+  const q = prog(t, mv + 0.4, 0.8, 'inOutSine'), y = SB.ay[2] + SB.ah / 2;
+  dt.setAttribute('cx', SB.ax + SB.aw + 20 + q * (SB.ccx - 110 - SB.ax - SB.aw - 20)); dt.setAttribute('cy', y);
+  dt.style.opacity = prog(t, mv + 0.4, 0.1) * (1 - prog(t, mv + 1.3, 0.2));
+}});
+</script></body></html>

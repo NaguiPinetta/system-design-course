@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: checklist line five, hit rate. Your numbers (a page) feed the hit-rate gauge; one key split by group
+// becomes three keys, and the needle drops.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu;
+// the clipboard from s12, already there (cut transition), earlier lines written and ticked
+SC.clipboard(-3, 4, { skip: 4 });
+WB.text('checklist', 792, 64, -3, { size: 44, color: mu });
+const LINE = SC.clipLine(4, 0.3, T - 1.1);
+const hr = A('hit') - 0.3;
+const ndl = DRAW.gauge(1580, 380, 140, hr, { w: 7 });
+WB.text('hit rate', 1580, 410, A('rate') - 0.1, { align: 'center', size: 44 });
+const nm = A('your') - 0.3;
+DRAW.doc(950, 180, 140, 180, nm, { w: 6 });
+WB.text('your numbers', 1020, 375, A('numbers,') - 0.2, { align: 'center', size: 40 });
+WB.arrow(1110, 280, 1400, 320, A('argued') - 0.1, 0.4, { w: 6 });
+// keys split by group
+const ks = A('keys') - 0.3;
+SC.keyIcon(980, 680, 34, ks, { w: 6, L: 140 });
+const sp = A('split') - 0.2;
+[560, 680, 800].forEach((y, k) => { WB.arrow(1200, 680, 1360, y, sp + k * 0.12, 0.3, { w: 5 });
+  SC.keyIcon(1410, y, 24, sp + 0.2 + k * 0.15, { w: 5, L: 100 });
+  WB.text(['group A', 'group B', 'group C'][k], 1680, y - 26, A('group?') - 0.2 + k * 0.12, { size: 40, color: mu }); });
+MG.scene({ duration: T, render(t) { WB.render(t);
+  const a = 120 * prog(t, A('argued'), 0.8, 'outBack') - 55 * prog(t, A('group?'), 0.8, 'inOutCubic');
+  ndl.setAttribute('transform', `rotate(${a.toFixed(1)} 1580 380)`); }});
+</script></body></html>

@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s19: the exercise. Five request cards on the left, the front door in the middle; for each one the door
+// does something different (right column: route to the app files, route to the question service, refuse, block,
+// slow down). One box, five jobs.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu;
+WB.text('a small exercise', 960, 30, 0.2, { align: 'center', size: 64, cps: 22 });
+const CX = 70, CW = 560, CH = 100, YS = [170, 300, 430, 560, 690];
+const DX = 820, DY = 260, DW = 200, DH = 460, DM = [DX - 10, DY + DH / 2], DO = [DX + DW + 10, DY + DH / 2];
+const tk = A('Take');
+SC.card(DX, DY, DW, DH, tk - 0.4, { w: 8, fill: 0.22 });
+WB.circle(DX + DW - 26, DY + DH / 2 + 40, 8, tk, 0.15, { w: 6 });
+WB.text('front door', DX + DW / 2, DY - 62, tk + 0.1, { align: 'center', size: 44 });
+// the five requests
+const CARDS = [['opens the app', A('Someone') - 0.2], ['signed in, asks', A('Someone', 13) - 0.2], ['no access token', A('A request') - 0.2],
+  ['outside: re-index', A('Someone', 26) - 0.2], ['500 in a minute', A('A tool') - 0.2]];
+CARDS.forEach(([s, t0], k) => { const y = YS[k];
+  WB.rect(CX, y, CW, CH, t0 - 0.2, 0.45, { w: 5 });
+  WB.circle(CX + 40, y + CH / 2, 12, t0, 0.15, { w: 6 });
+  WB.text(s, CX + 80, y + 22, t0 + 0.1, { size: 44, cps: 26 });
+  WB.arrow(CX + CW + 10, y + CH / 2, DM[0], DM[1] + (k - 2) * 50, t0 + 0.5, 0.35, { w: 4, head: 14, color: mu }); });
+// what the door does with each
+const OX = 1210, dc = A('decide'), step = Math.max(0.6, (A('You\'ll') - dc - 0.2) / 5);
+const OUT = [['app files', SC.signpost], ['question service', SC.spread], ['refused', SC.shield], ['blocked', SC.barrier], ['slowed', SC.stopwatch]];
+const ot = OUT.map((_, k) => dc - 0.6 + k * step);
+OUT.forEach(([s, fn], k) => { const y = YS[k], t0 = ot[k];
+  WB.arrow(DO[0], DO[1] + (k - 2) * 50, OX - 12, y + CH / 2, t0, 0.35, { w: 5, head: 16 });
+  WB.seed(1900 + k * 13); fn(OX + 50, y + CH / 2, 0.6, t0 + 0.2, { w: 5 });
+  WB.text(s, OX + 110, y + 24, t0 + 0.3, { size: 44, cps: 24 }); });
+WB.seed(199);
+// one box, five different jobs
+WB.circle(DX + DW / 2, DY + DH / 2 + 10, 160, A('one box') - 0.1, 0.7, { ry: 248, w: 7, color: 'var(--accent)', amp: 3 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(CX - 10, YS[2] - 10, CW + 20, CH + 20, A('access') - 0.1, { opacity: 0.3, parent: MK, hold: 0.6 });
+MARK.hl(CX - 10, YS[4] - 10, CW + 20, CH + 20, A('hundred') - 0.1, { opacity: 0.3, parent: MK, hold: 0.6 });
+MARK.hl(OX - 10, YS[0] - 10, 640, YS[4] + CH - YS[0] + 20, A('different') - 0.1, { opacity: 0.2, parent: MK, hold: 1.2 });
+const dots = YS.map(() => SC.dot(WB.group(), 11));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  dots.forEach((d, k) => { const y = YS[k] + CH / 2, t0 = ot[k] - 0.3, ph = (t - t0) / 2.4, n = Math.floor(ph);
+    if (ph < 0) { d.style.opacity = 0; return; }
+    const stop = k >= 2 && k <= 3; // refused / blocked stop at the door
+    const path = stop ? [[CX + CW + 10, y], [DM[0], DM[1] + (k - 2) * 50]] : [[CX + CW + 10, y], [DM[0], DM[1] + (k - 2) * 50], [DO[0], DO[1] + (k - 2) * 50], [OX - 12, y]];
+    SC.along(d, path, ph - n); });
+}});
+</script></body></html>

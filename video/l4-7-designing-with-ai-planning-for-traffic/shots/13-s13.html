@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/marks.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = S.mu, F = S.fader();
+// Scene s13: checklist row 2: is anything planned above about seventy percent busy? Three load meters (as in s07),
+// a line at seventy percent, one meter goes over it.
+const { G } = S.ckFrame(F, 1, { labelAt: 0.5, hiAt: 0.3, tickAt: A('busy?') + 0.9 });
+const CX = [1120, 1380, 1640], MY = 230, MH = 460;
+const M = CX.map((x, k) => { S.srv(x, 110, 0.3 + k * 0.15, { sw: 150, sh: 90, w: 5, parent: G.g }); return S.meter(x - 45, MY, 90, MH, 0.6 + k * 0.15, { parent: G.g }); });
+const LY = MY + MH - 0.7 * MH, sv = A('seventy') - 0.3;
+S.dashLine(1010, LY, 1710, LY, sv, 0.6, G.o({ w: 5 }));
+G.text('70%', 1800, LY - 30, A('percent') - 0.2, { align: 'center', size: 48 });
+const bz = A('busy?') - 0.2;
+G.text('!', CX[2] + 80, MY - 10, bz + 0.5, { size: 90, cls: 'accent', dur: 0.15 });
+const lv = [0.5, 0.58, 0.88];
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  M.forEach((m, k) => m.set(lv[k] * Math.min(1, prog(t, A('planned') - 0.2, 1.2) * (k === 2 ? 0.62 / 0.88 : 1) + (k === 2 ? (1 - 0.62 / 0.88) * prog(t, bz - 0.1, 0.6) : 0))));
+}});
+</script></body></html>

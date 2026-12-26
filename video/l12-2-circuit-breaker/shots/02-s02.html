@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: software borrowed the idea. The fuse-box switch (from s01) on the left; an arrow carries the same
+// switch into software: app -> switch -> service. Nygard's book Release It! made it famous. Its name: circuit breaker.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(202);
+const T = NARR.words('s02').duration, mu = S12.mu, ac = 'var(--accent)';
+// the fuse box switch, as in s01
+WB.rect(130, 220, 300, 200, 0.2, 0.5, { w: 7 });
+WB.fill(134, 224, 292, 192, 0.5, 0.4, 'var(--tint)', { opacity: 0.12 });
+const S0 = S12.sw(280, 330, 120, 0.4, { stub: 44 });
+WB.text('fuse box', 280, 140, 0.5, { align: 'center', size: 44, color: mu });
+// borrowed: a curved arrow into software
+SC.arc(450, 280, 690, 280, -90, A('borrowed') - 0.1, 0.5, { w: 6, color: mu });
+// the software version: app -> breaker -> service
+const s0 = A('idea.') - 0.4;
+DRAW.box(720, 240, 240, 160, null, s0, { w: 6 });
+WB.text('app', 840, 292, s0 + 0.2, { align: 'center', size: 46 });
+WB.arrow(966, 320, 1080, 320, s0 + 0.4, 0.25, { w: 5, head: 18 });
+const S1 = S12.sw(1170, 320, 120, s0 + 0.5, { stub: 0 });
+WB.arrow(1250, 320, 1440, 320, s0 + 0.7, 0.3, { w: 5, head: 18 });
+DRAW.cloud(1620, 310, s0 + 0.8, { r: 1.9, w: 7 });
+WB.text('service', 1620, 380, s0 + 1.0, { align: 'center', size: 42 });
+// the book that made it famous
+const bk = A('Michael') - 0.1;
+WB.rect(330, 520, 300, 340, bk, 0.6, { w: 7 });
+WB.line(368, 524, 368, 856, bk + 0.5, 0.25, { w: 5 });
+WB.fill(372, 524, 254, 332, bk + 0.4, 0.5, 'var(--tint)', { opacity: 0.18 });
+WB.text('Release', 500, 590, A('Release') - 0.1, { align: 'center', size: 56, cps: 18 });
+WB.text('It!', 500, 660, A('It,') - 0.1, { align: 'center', size: 56, dur: 0.25 });
+WB.text('Nygard', 500, 770, A('Nygard\'s') - 0.1, { align: 'center', size: 40, color: mu });
+// famous: little stars round the book
+const star = (cx, cy, r, t0) => WB.poly([...Array(11)].map((_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)]; }), t0, 0.35, { w: 5, amp: 0.4 });
+const fm = A('famous.') - 0.2;
+star(240, 560, 40, fm); star(720, 540, 34, fm + 0.25); star(730, 800, 40, fm + 0.5);
+// its name
+const nm = A('circuit');
+WB.text('circuit breaker', 1270, 560, nm - 0.1, { align: 'center', size: 96, cps: 16 });
+WB.line(960, 690, 1580, 686, A('breaker.') + 0.5, 0.5, { w: 8, color: ac });
+WB.circle(1170, 312, 110, A('breaker.') - 0.1, 0.6, { ry: 70, w: 6, color: ac, amp: 3 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(940, 220, 1100, 210, A('breaker.') + 1.1, { hold: 0.6, opacity: 0.18, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // both switches flick open and closed together: same idea
+  const f = (t0) => -30 * Math.sin(Math.PI * prog(t, t0, 0.8, 'linear'));
+  S0.set(f(A('borrowed') + 0.3)); S1.set(f(A('borrowed') + 0.3 + 1.4) + f(A('breaker.') + 0.4));
+}});
+</script></body></html>

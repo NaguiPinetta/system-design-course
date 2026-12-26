@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s05: settings scattered (code, a file per service, a spreadsheet); a change means build and redeploy;
+// copies disagree (500 vs 400) and answers get quietly worse; nobody knows what was live or who changed it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(505);
+const T = NARR.words('s05').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// ---- A: scattered
+const GA = F.group(A('To') - 0.3);
+GA.text('scattered', 960, 50, A('problem.') - 0.3, { align: 'center', size: 72, cps: 16 });
+WB.line(790, 146, 1130, 146, A('scattered.') - 0.1, 0.4, GA.o({ w: 6, color: mu }));
+// little settings tokens land in three places
+const sc = A('scattered.');
+const tok = (x, y, t0) => { WB.rect(x, y, 120, 54, t0, 0.3, GA.o({ w: 5 })); WB.fill(x + 3, y + 3, 114, 48, t0 + 0.2, 0.3, 'var(--tint)', { opacity: 0.45, parent: GA.g });
+  WB.line(x + 16, y + 27, x + 50, y + 27, t0 + 0.25, 0.1, GA.o({ w: 4 })); WB.line(x + 70, y + 27, x + 104, y + 27, t0 + 0.3, 0.1, GA.o({ w: 4 })); };
+tok(300, 420, sc - 0.3); tok(840, 640, sc - 0.1); tok(1520, 400, sc + 0.1);
+// in the code
+const cd = A('code.');
+DRAW.doc(240, 260, 300, 380, A('written') - 0.3, GA.o({ lines: 0 }));
+GA.text('</>', 390, 300, A('into') - 0.1, { align: 'center', size: 56, color: mu });
+[530, 580].forEach((y, k) => WB.line(280, y, 480 - k * 50, y, cd + k * 0.12, 0.2, GA.o({ w: 4, color: mu })));
+GA.text('code', 390, 680, cd, { align: 'center', size: 46 });
+// a file shipped with each service
+const fl = A('file');
+[[700, 260], [700, 450]].forEach(([x, y], k) => { SC.svc(x, y, 300, 130, 'service', A('Some', 13) + k * 0.3, GA.o({ size: 42 }));
+  DRAW.doc(x + 320, y + 10, 80, 110, fl - 0.1 + k * 0.4, GA.o({ w: 5, lines: 2 })); });
+GA.text('file', 1060, 600, A('shipped') + 0.2, { align: 'center', size: 42, color: mu });
+// a spreadsheet someone keeps
+const ss = A('spreadsheet');
+SC.grid(1440, 260, 340, 210, 4, 3, ss - 0.2, GA.o({ w: 6 }));
+GA.text('spreadsheet', 1610, 490, ss + 0.2, { align: 'center', size: 44 });
+DRAW.person(1610, 860, A('someone') - 0.1, { s: 0.85, parent: GA.g });
+// ---- B: a change means build and redeploy, sometimes several services
+const GB = F.group(A('And', 43) - 0.3);
+const ch = A('change');
+WB.rect(140, 300, 300, 120, ch - 0.3, 0.4, GB.o({ w: 6 }));
+WB.fill(144, 304, 292, 112, ch, 0.3, 'var(--tint)', { opacity: 0.4, parent: GB.g });
+GB.text('change one', 290, 330, ch, { align: 'center', size: 44 });
+const bu = A('build');
+WB.arrow(460, 360, 620, 360, bu - 0.3, 0.3, GB.o({ w: 6, head: 20 }));
+SC.gear(720, 360, 70, bu - 0.1, GB.o({ w: 6 }));
+GB.text('build', 720, 450, bu + 0.1, { align: 'center', size: 44 });
+const rd = A('redeploy');
+WB.arrow(820, 360, 1000, 360, rd - 0.3, 0.3, GB.o({ w: 6, head: 20 }));
+const SY = [300, 480, 660];
+SY.forEach((y, k) => { const t0 = k ? A('several') - 0.2 + (k - 1) * 0.4 : rd;
+  SC.svc(1040, y, 380, 130, 'service', t0, GB.o({ size: 42 }));
+  SC.undo(1520, y + 65, 44, t0 + 0.4, GB.o({ w: 6, head: 16 })); });
+GB.text('redeploy', 1230, 200, rd + 0.3, { align: 'center', size: 44, color: mu });
+WB.arrow(820, 380, 1000, 545, A('several') - 0.1, 0.3, GB.o({ w: 4, color: mu, head: 16 }));
+WB.arrow(820, 400, 1000, 725, A('several') + 0.3, 0.3, GB.o({ w: 4, color: mu, head: 16 }));
+WB.fill(1030, 290, 560, 520, A('once.') - 0.1, 0.5, 'var(--tint)', { opacity: 0.15, parent: GB.g });
+// ---- C: copies disagree
+const GC = F.group(A('And', 67) - 0.3);
+const dg = A('copies');
+SC.svc(160, 220, 520, 150, '', dg - 0.1, GC.o());
+SC.svc(1240, 220, 520, 150, '', dg + 0.2, GC.o());
+WB.line(925, 270, 995, 270, A('disagree.'), 0.15, GC.o({ w: 8, color: 'var(--accent)' }));
+WB.line(925, 320, 995, 320, A('disagree.') + 0.15, 0.15, GC.o({ w: 8, color: 'var(--accent)' }));
+WB.line(1000, 235, 920, 355, A('disagree.') + 0.3, 0.15, GC.o({ w: 8, color: 'var(--accent)' }));
+GC.text('chunker', 420, 262, A('chunker') - 0.1, { align: 'center', size: 50 });
+GC.text('chunks: 500 tokens', 420, 400, A('five') - 0.1, { align: 'center', size: 46, cps: 20 });
+GC.text('retrieval', 1500, 262, A('Retrieval') - 0.1, { align: 'center', size: 50 });
+GC.text('chunks: 400', 1500, 400, A('four') - 0.1, { align: 'center', size: 46, cps: 16 });
+DRAW.tick(620, 240, A('crashes.') - 0.2, GC.o({ w: 7 })); DRAW.tick(1700, 240, A('crashes.') + 0.1, GC.o({ w: 7 }));
+// answers get quietly worse
+const an = A('answers');
+SC.chat = null;
+WB.poly([[700, 540], [700, 820], [1240, 820]], an - 0.3, 0.4, GC.o({ w: 5, amp: 0.6 }));
+GC.text('answers', 970, 480, an - 0.1, { align: 'center', size: 46 });
+WB.path(WB.roughD([[720, 580], [820, 590], [920, 610], [1020, 650], [1120, 700], [1220, 760]], 1), A('quietly') - 0.4, 1.4, GC.o({ w: 6 }));
+WB.arrow(1180, 730, 1225, 770, A('worse.'), 0.2, GC.o({ w: 6, head: 18 }));
+// ---- D: what was live last Tuesday, who changed it?
+const GD = F.group();
+const tu = A('Tuesday,');
+SC.store(760, 300, 420, 260, A('value') - 0.4, { rows: 3, parent: GD.g });
+GD.text('?', 1240, 340, A('value') + 0.2, { size: 80, color: 'var(--accent)', dur: 0.2 });
+SC.calendar(240, 330, 300, 240, A('last') - 0.4, GD.o({ w: 6, grid: true }));
+GD.text('last Tuesday', 390, 600, tu - 0.1, { align: 'center', size: 46 });
+GD.text('?', 390, 160, tu + 0.3, { align: 'center', size: 96, color: mu, dur: 0.2 });
+DRAW.person(1540, 760, A('who') - 0.3, { s: 1, parent: GD.g });
+GD.text('who?', 1540, 500, A('changed') + 0.1, { align: 'center', size: 56 });
+GD.text('nobody knows', 960, 150, A('nobody') - 0.1, { align: 'center', size: 56, cps: 20 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1230, 210, 540, 260, A('four') - 0.1, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(1010, 260, 110, 330, A('each') + 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(1400, 480, 300, 300, A('it.') + 0.2, { hold: 0.4, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

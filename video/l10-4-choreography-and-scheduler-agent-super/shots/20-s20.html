@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: avoiding the half-done document. No undo per step (crossed); new chunks are written next to the old
+// ones; search switches over only when all new chunks are in; if a run fails halfway, people still see the old.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// the half-done document
+const hd = A('half-done');
+DRAW.doc(140, 110, 150, 190, hd - 0.4, { w: 6, lines: 0 });
+WB.fill(146, 205, 138, 90, hd + 0.1, 0.5, 'var(--tint)', { opacity: 0.5 });
+WB.text('?', 330, 140, A('document') + 0.1, { size: 90, dur: 0.15 });
+// no undo for every step
+const ud = A('undo');
+[0, 1, 2, 3].forEach((k) => { SC.dashRect(1080 + k * 190, 130, 160, 80, ud - 0.6 + k * 0.15, 0.4, { w: 4 });
+  WB.text('undo', 1160 + k * 190, 142, ud - 0.3 + k * 0.15, { align: 'center', size: 38 }); });
+WB.line(1060, 120, 1820, 225, A('step') - 0.1, 0.4, { w: 8 }); WB.line(1060, 225, 1820, 120, A('step') + 0.15, 0.4, { w: 8 });
+// old chunks and new chunks, side by side
+const OX = 470, NX = 820, CW = 220, CH = 64, CY = (k) => 420 + k * 84;
+const wr = A('write');
+[0, 1, 2, 3].forEach((k) => WB.rect(OX, CY(k), CW, CH, wr - 0.4 + k * 0.1, 0.3, { w: 6 }));
+WB.text('old', OX + CW / 2, 340, A('old') - 0.1, { align: 'center', size: 50 });
+const NW = WB.group(), nc = A('new');
+const NEWB = [0, 1, 2, 3].map((k) => { const g = WB.group(); NW.appendChild(g); WB.rect(NX, CY(k), CW, CH, nc + 0.1 + k * 0.45, 0.3, { w: 6, parent: g });
+  WB.fill(NX + 4, CY(k) + 4, CW - 8, CH - 8, nc + 0.3 + k * 0.45, 0.3, 'var(--tint)', { opacity: 0.35, parent: g }); return g; });
+WB.text('new', NX + CW / 2, 340, nc, { align: 'center', size: 50 });
+// search: a magnifier with a pointer to the version people see
+const sw = A('Switch');
+L4.mag(230, 600, 50, sw - 0.6, { w: 7 });
+WB.text('search', 230, 700, sw - 0.3, { align: 'center', size: 44 });
+const PO = F.group(A('in') - 0.1).then(A('If') + 0.2, 1, 0.4);
+WB.arrow(300, 590, OX - 14, 590, sw - 0.1, 0.5, PO.o({ w: 6, head: 22 }));
+const PN = F.group(A('If') + 0.2);
+SC.arc(310, 740, NX + CW / 2, CY(3) + CH + 14, 60, A('in') + 0.1, 0.5, PN.o({ w: 6, head: 22, color: 'var(--accent)' }));
+// all of them in: ticks
+const TK = WB.group(); DRAW.tick(NX + CW + 30, CY(3) + 10, A('all') + 0.2, { w: 7, parent: TK });
+// fails halfway: the last two new chunks vanish, a bolt
+const fl = A('fails');
+L4.bolt(NX + CW / 2, CY(3) + 20, 1.0, fl - 0.1, { w: 7 });
+// people still see the old version
+const pp = A('people');
+DRAW.person(1080, 880, pp - 0.3, { s: 1.0, w: 6 });
+L4.eye(950, 820, 100, A('see') - 0.3, { w: 5 });
+SC.arc(890, 830, 310, 730, 50, A('see'), 0.4, { w: 4, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(OX - 20, 320, CW + 40, 440, A('version') - 0.3, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  TK.style.opacity = 1 - prog(t, fl - 0.2, 0.3);
+  [2, 3].forEach((k) => (NEWB[k].style.opacity = 1 - prog(t, fl - 0.2, 0.5)));
+}});
+</script></body></html>

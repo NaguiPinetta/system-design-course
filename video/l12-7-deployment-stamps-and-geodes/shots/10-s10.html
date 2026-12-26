@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: identical nodes in several regions; a global load balancer sends each person to the nearest healthy one; a failed region's traffic moves on.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration; MARK.T = T;
+const mu = 'var(--muted)', ac = 'var(--accent)';
+GEO.regions(0, { d: 0.4 }); [0, 1, 2].forEach((i) => GEO.people(i, 0.15 + i * 0.1, { d: 0.4 }));
+// identical nodes in every region
+[0, 1, 2].forEach((i) => GEO.nodeAt(i, A('identical') - 0.2 + i * 0.3));
+const up = (i) => { const [x, y, w, h] = GEO.node(i); return [[GEO.cx(i), 700], [x + w / 2 + 20, y + h + 72]]; };
+[0, 1, 2].forEach((i) => { const [[a, b], [c, d]] = up(i); WB.arrow(a, b, c, d, A('any') - 0.1 + i * 0.2, 0.3, { w: 5, head: 16 }); });
+const UD = [0, 1, 2].map(() => S.dot(WB.group(), 12));
+// the global load balancer
+DRAW.box(560, 110, 800, 110, 'global load balancer', A('global') - 0.3, { w: 7, size: 50 });
+[0, 1, 2].forEach((i) => SC.dashLine(960 + (i - 1) * 300, 226, GEO.cx(i), 326, A('balancer') + 0.1 + i * 0.12, 0.35, { w: 4, color: mu }));
+WB.text('nearest healthy', 1390, 130, A('nearest') - 0.1, { size: 44, color: mu });
+const D1 = S.dot(WB.group(), 15, ac), D2 = S.dot(WB.group(), 15, ac);
+const n2 = GEO.node(2), n0 = GEO.node(0), n1 = GEO.node(1);
+const P1 = [[GEO.cx(2) + 140, 700], [GEO.cx(2) + 140, 330], [1260, 226], [GEO.cx(2), 330], [n2[0] + n2[2] / 2, n2[1] + n2[3] + 10]];
+// a region fails: its traffic goes to the next nearest
+const g1 = SC.glow(GEO.RG[1] + 4, GEO.RY + 4, GEO.RW - 8, GEO.RH - 8, null, 6);
+SC.cross(n1[0] + n1[2] / 2, n1[1] + n1[3] / 2, 70, A('fails') - 0.2, { w: 9 });
+SC.arc(GEO.cx(1) - 140, 700, n0[0] + n0[2] + 14, n0[1] + n0[3] / 2, -60, A('traffic') - 0.1, 0.6, { w: 5 });
+const P2 = [...Array(21)].map((_, k) => SC.arcAt(GEO.cx(1) - 140, 700, n0[0] + n0[2] + 14, n0[1] + n0[3] / 2, -60, k / 20));
+// no switch-over moment
+WB.circle(150, 200, 12, A('No') - 0.3, 0.2, { w: 6 }); WB.line(110, 230, 190, 230, A('No') - 0.2, 0.2, { w: 6 });
+WB.line(150, 200, 190, 140, A('No') - 0.1, 0.2, { w: 7 });
+SC.cross(150, 185, 58, A('moment') - 0.2, { w: 7 });
+WB.text('no switch-over', 340, 140, A('switch-over') - 0.1, { align: 'center', size: 42 });
+const MK = WB.group();
+const TT = (t0, x, y, w, h, hold = 0.6) => MARK.hl(x, y, w, h, t0, { hold, opacity: Math.min(0.45, 66000 / (w * h)), parent: MK });
+TT(A('regions') + 0.2, 190, 390, 1600, 130);
+TT(A('request') + 0.2, 120, 560, 1680, 140);
+TT(A('balancer') + 0.4, 560, 110, 800, 110);
+TT(A('healthy') + 0.4, 1300, 330, 500, 530);
+TT(A('traffic') + 0.3, 710, 330, 500, 530);
+TT(A('No') + 0.1, 100, 120, 460, 140);
+MARK.hl(GEO.RG[0], GEO.RY, GEO.RW, GEO.RH, A('moment') + 0.4, { hold: 0.5, opacity: 0.15, parent: MK });
+MARK.hl(GEO.RG[2], GEO.RY, GEO.RW, GEO.RH, A('moment') + 0.4, { hold: 0.5, opacity: 0.15, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); S.render(t);
+  UD.forEach((d, i) => S.along(d, up(i), prog(t, A('serve') + i * 0.2, 0.8, 'inOutSine')));
+  S.along(D1, P1, prog(t, A('sends') - 0.1, 2.0, 'inOutSine'));
+  S.along(D2, P2, prog(t, A('goes') - 0.1, 1.2, 'inOutSine'));
+  g1.style.opacity = 0.15 * prog(t, A('fails') - 0.3, 0.5);
+  MARK.marks(t);
+}});
+</script></body></html>

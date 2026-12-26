@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: next, Module 11, design and implementation patterns. Three service boxes reshape themselves (shaping
+// the services); a balance weighs a pattern tag against a coin: is each one worth its cost?
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = L.mu, NS = 'http://www.w3.org/2000/svg';
+WB.arrow(100, 110, 280, 110, 0.15, 0.4, { w: 7, head: 24, color: 'var(--accent)' });
+WB.text('next', 190, 130, 0.3, { align: 'center', size: 42, color: mu });
+WB.text('Module 11', 960, 60, A('module') - 0.2, { align: 'center', size: 84, cps: 16 });
+WB.text('design and implementation patterns', 960, 190, A('design') - 0.2, { align: 'center', size: 52, cps: 26 });
+// services that get reshaped
+const sv = A('services') - 0.4, SV = [];
+[[200, 420], [500, 420], [800, 420]].forEach(([x, y], k) => { const g = WB.group();
+  WB.rect(x, y, 240, 150, sv + k * 0.2, 0.4, { w: 6, parent: g });
+  WB.line(x + 30, y + 110, x + 210, y + 110, sv + 0.3 + k * 0.2, 0.2, { w: 4, color: mu, parent: g });
+  WB.rect(x + 30, y + 30, 70, 50, sv + 0.4 + k * 0.2, 0.2, { w: 4, parent: g }); WB.rect(x + 130, y + 30, 70, 50, sv + 0.45 + k * 0.2, 0.2, { w: 4, parent: g });
+  SV.push([g, x + 120, y + 75, k]); });
+WB.text('services', 640, 610, sv + 0.4, { align: 'center', size: 44 });
+const sh = A('shaping') - 0.2;
+// worth its cost: a balance
+const wc = A('worth') - 0.9, BX = 1500, BY = 470, BG = WB.group();
+WB.line(BX, BY, BX, 780, wc - 0.6, 0.35, { w: 7 }); WB.line(BX - 90, 780, BX + 90, 780, wc - 0.4, 0.25, { w: 7 });
+WB.line(BX - 250, BY, BX + 250, BY, wc - 0.2, 0.4, { w: 7, parent: BG });
+WB.poly([[BX - 310, BY - 70], [BX - 170, BY - 70], [BX - 170, BY - 6], [BX - 310, BY - 6], [BX - 330, BY - 38]], wc + 0.3, 0.3, { w: 5, closed: true, amp: 0.6, parent: BG });
+SC.coin(BX + 230, BY - 40, 32, A('cost.') - 0.3, { w: 6, parent: BG });
+WB.text('pattern', BX - 240, BY + 24, wc + 0.4, { align: 'center', size: 38, color: mu });
+WB.text('cost', BX + 230, BY + 24, A('cost.') - 0.1, { align: 'center', size: 38, color: mu });
+WB.text('worth it?', BX, 800, A('worth') - 0.1, { align: 'center', size: 48 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(580, 50, 760, 230, A('patterns.') - 0.3, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(1160, 380, 680, 460, T - 1.9, { hold: 0.6, opacity: 0.18, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SV.forEach(([g, cx, cy, k]) => { const p = prog(t, sh + k * 0.3, 1.2, 'inOutCubic'), sx = 1 + 0.12 * Math.sin(Math.PI * p) * (k % 2 ? -1 : 1), sy = 1 - 0.1 * Math.sin(Math.PI * p) * (k % 2 ? -1 : 1);
+    g.setAttribute('transform', `translate(${cx} ${cy}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-cx} ${-cy})`); });
+  const a = 5 * Math.sin(Math.max(0, t - A('worth')) * 2.2) * (1 - prog(t, T - 1.2, 0.6)) * prog(t, A('worth'), 0.3);
+  BG.setAttribute('transform', `rotate(${a.toFixed(2)} ${BX} ${BY})`);
+}});
+</script></body></html>

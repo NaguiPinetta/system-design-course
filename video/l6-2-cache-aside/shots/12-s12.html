@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: embeddings. A chunk on its way to the embedding service first looks up the cache with a key: a
+// fingerprint of its text plus the model's name. No time to live needed (crossed hourglass). A changed chunk
+// gets a new fingerprint (so a new key).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f); const Ak = (p, k) => SC.nth('s12', p, k);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, F = SC.fader();
+WB.text('embeddings', 110, 60, 0.1, { size: 64, cps: 22 });
+WB.line(110, 150, 470, 146, 0.7, 0.3, { w: 5, color: mu });
+SC.badge(560, 105, 0.5, { w: 5 });
+// chunk and the embedding service
+const ck = A('chunk', 0);
+DRAW.doc(140, 340, 170, 220, ck - 0.6, { w: 6 });
+WB.text('chunk', 225, 575, ck - 0.1, { align: 'center', size: 44 });
+const es = A('embedding');
+WB.rect(1480, 360, 320, 180, es - 0.4, 0.5, { w: 7 });
+WB.text('embedding', 1640, 390, es, { align: 'center', size: 44 });
+WB.text('service', 1640, 445, es + 0.3, { align: 'center', size: 44 });
+SC.dashArrow(330, 450, 1470, 450, A('sending') - 0.1, 0.9, { w: 5, color: mu });
+// look up the cache first
+const lu = A('look');
+WB.rect(800, 620, 340, 200, lu - 0.5, 0.5, { w: 7 });
+WB.text('cache', 1160, 690, lu - 0.3, { size: 46 });
+[0, 1].forEach((k) => SC.cardD(840 + k * 100, 655, 80, 110, lu - 0.1 + k * 0.15, { w: 5 }));
+WB.arrow(320, 560, 790, 700, lu, 0.4, { w: 5, head: 18 });
+// the key: fingerprint + model name
+const fp = A('fingerprint', 0);
+SC.tag(420, 200, 560, 110, fp - 0.5, { w: 6 });
+const FP1 = F.group(Ak('fingerprint', 1) - 0.4, 0, 0.4);
+SC.fingerprint(530, 258, 42, fp - 0.1, FP1.o({ w: 4 }));
+WB.text('text', 600, 228, A('text') - 0.1, { size: 40, color: mu });
+WB.text('+ model name', 690, 228, A('plus') - 0.1, { size: 44 });
+WB.text('key', 700, 130, fp + 0.6, { align: 'center', size: 40, color: mu });
+// no time to live
+const nt = A('No');
+const sand = SC.hourglass(1460, 720, 70, nt - 0.3, { w: 6 });
+DRAW.cross(1460, 720, 70, A('needed.') - 0.2, { w: 8 });
+WB.text('no time to live', 1640, 800, A('needed.'), { align: 'center', size: 40, color: mu });
+// a changed chunk: a new fingerprint
+const cc = A('changed');
+WB.path('M170 430 q18 -24 36 0 t36 0 t36 0', cc - 0.1, 0.4, { w: 6, color: 'var(--accent)' });
+const FP2 = WB.group(); FP2.setAttribute('transform', 'rotate(150 530 258)');
+SC.fingerprint(530, 258, 42, Ak('fingerprint', 1) - 0.3, { w: 4, parent: FP2, color: 'var(--accent)' });
+WB.text('new', 530, 320, Ak('fingerprint', 1) + 0.1, { align: 'center', size: 38 });
+const chunkDot = SC.dot(null, 12);
+MARK.T = T; const MK = WB.group();
+MARK.hl(470, 200, 140, 120, fp - 0.1, { hold: 1.0, parent: MK });
+MARK.hl(680, 205, 300, 90, A('model\'s') - 0.1, { hold: 1.0, parent: MK });
+MARK.hl(460, 195, 150, 170, Ak('fingerprint', 1) + 0.2, { hold: 1.4, parent: MK });
+// hold fixes (real voice): tints on what is named
+MARK.hl(1370, 620, 260, 230, A('needed.') + 0.8, { hold: 0.7, parent: MK });
+MARK.hl(420, 195, 570, 120, A('needed.') + 2.2, { hold: 0.7, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  sand(t, prog(t, nt, 3, 'linear') * 0.3);
+  // the chunk's request: down to the cache, again and again
+  const s0 = lu + 0.4;
+  if (t > s0) { const p = ((t - s0) / 1.8) % 1; SC.placeDot(chunkDot, 320 + 470 * p, 560 + 140 * p, Math.min(1, p * 6, (1 - p) * 6)); }
+  else chunkDot.style.opacity = 0;
+}});
+</script></body></html>

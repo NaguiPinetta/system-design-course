@@ -1,0 +1,149 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/chat.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s09: a six-item checklist for an AI-drafted design (left), each item drawn on the right while it is
+// explained: requirements trace back to you, a number nobody gave, both paths walked, the company boundary,
+// failures / permissions / monitoring, and what the design gives up.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(509);
+const T = NARR.words('s09').duration, mu = 'var(--muted)';
+const H = CHAT.layer();
+H.text('checklist for an AI draft', 560, 56, A('checklist') - 0.2, { align: 'center', size: 60, cps: 24 });
+WB.line(240, 140, 880, 140, A('AI-drafted') - 0.1, 0.5, H.o({ w: 5, color: mu }));
+CHAT.robot(H, 970, 34, 0.5, A('AI-drafted') - 0.3, { head: true });
+// the list
+const S = [A('Did'), A('Is'), A('Can'), A('Does'), A("What's"), A('And does')];
+const items = ['invented requirements?', "numbers you didn't give?", 'walk both paths', 'edges + boundaries', "what's missing?", 'what it gives up'];
+const Y = (i) => 200 + i * 112;
+items.forEach((s, i) => {
+  WB.rect(110, Y(i) + 10, 48, 48, S[i] - 0.3, 0.35, H.o({ w: 5 }));
+  H.text(s, 190, Y(i), S[i], { size: 48, cps: 22 });
+  const done = i < 5 ? S[i + 1] - 0.5 : A('again.') + 0.2;
+  DRAW.tick(114, Y(i) + 22, done, { parent: H.g, w: 6 });
+  const Hk = CHAT.layer(); Hk.tint(176, Y(i) - 4, 760, 70, S[i] - 0.1, 0.25);
+  if (i < 5) CHAT.op(Hk, [[S[i + 1] - 0.3, 1], [S[i + 1] + 0.1, 0]]);
+});
+const phase = (i) => { const L = CHAT.layer(); if (i < 5) CHAT.op(L, [[S[i + 1] - 0.6, 1], [S[i + 1] - 0.1, 0]]); return L; };
+
+// 1. requirements trace back to you, or are marked as assumptions
+const L1 = phase(0), tb = A('trace');
+[0, 1, 2].forEach((k) => WB.line(1100, 300 + k * 100, k === 1 ? 1340 : 1400, 300 + k * 100, A('invent') - 0.1 + k * 0.2, 0.4, L1.o({ w: 6 })));
+DRAW.person(1690, 560, A('Every', 6) - 0.1, { parent: L1.g, s: 1.3, w: 7 });
+L1.text('you', 1690, 572, A('you,') - 0.1, { align: 'center', size: 44 });
+[0, 1, 2].forEach((k) => WB.arrow(1420, 300 + k * 100, 1620, 420 + k * 10, tb + k * 0.2, 0.4, L1.o({ w: 4, color: mu, head: 16 })));
+const am = A('assumption.');
+WB.line(1100, 680, 1300, 680, A('marked') - 0.2, 0.4, L1.o({ w: 6 }));
+WB.rect(1330, 646, 260, 70, A('marked'), 0.4, L1.o({ w: 5 }));
+L1.tint(1334, 650, 252, 62, am - 0.1, 0.35);
+L1.text('assumption', 1460, 652, am - 0.2, { align: 'center', size: 42 });
+
+// 2. a number you did not give: made up until checked (no number shown: the script names none)
+const L2 = phase(1), nb = A('number');
+CHAT.robot(L2, 1180, 260, 0.6, S[1] + 0.2, { head: true });
+WB.poly([[1262, 330], [1340, 330]], nb - 0.3, 0.2, L2.o({ w: 5 }));
+L2.text('# ?', 1565, 272, nb - 0.1, { align: 'center', size: 100, dur: 0.6 });
+L2.text('a number you never gave', 1565, 412, nb + 0.4, { align: 'center', size: 40, color: mu });
+const gv = A('give');
+DRAW.person(1180, 720, gv - 0.4, { parent: L2.g, s: 0.9, w: 6 });
+L2.text("you didn't give it", 1250, 560, gv - 0.2, { size: 42, color: mu });
+const mu2 = A('made');
+WB.rect(1365, 256, 400, 146, A('Treat') - 0.1, 0.5, L2.o({ w: 7, color: 'var(--accent)', amp: 2 }));
+L2.text('made up?', 1565, 470, mu2, { align: 'center', size: 52 });
+const ck = A('checked.');
+WB.circle(1660, 720, 50, ck - 0.4, 0.4, L2.o({ w: 7 }));
+WB.line(1696, 756, 1740, 800, ck - 0.1, 0.2, L2.o({ w: 9 }));
+DRAW.tick(1640, 720, ck + 0.2, { parent: L2.g });
+
+// 3. walk both paths: a document from source to index, a question from user to answer
+const L3 = phase(2), wk = A('walk');
+DRAW.docs(1080, 300, 90, 110, 2, wk - 0.2, { parent: L3.g, w: 5 });
+WB.arrow(1200, 350, 1290, 350, wk + 0.3, 0.3, L3.o({ w: 5, head: 16 }));
+WB.rect(1300, 300, 190, 100, wk + 0.4, 0.4, L3.o()); L3.text('ingest', 1395, 322, wk + 0.6, { align: 'center', size: 40 });
+WB.arrow(1500, 350, 1590, 350, wk + 0.8, 0.3, L3.o({ w: 5, head: 16 }));
+DRAW.db(1665, 306, 140, 80, wk + 0.9, { parent: L3.g, w: 6 });
+L3.text('index', 1800, 326, wk + 1.2, { align: 'center', size: 40 });
+DRAW.person(1110, 760, A('paths') - 0.2, { parent: L3.g, s: 0.8, w: 6 });
+WB.arrow(1160, 660, 1290, 660, A('paths') + 0.2, 0.3, L3.o({ w: 5, head: 16 }));
+WB.rect(1300, 610, 190, 100, A('paths') + 0.3, 0.4, L3.o()); L3.text('chat', 1395, 632, A('paths') + 0.5, { align: 'center', size: 40 });
+WB.arrow(1500, 620, 1640, 446, A('through') , 0.4, L3.o({ w: 5, head: 16 }));
+WB.arrow(1290, 696, 1160, 696, A('through') + 0.3, 0.3, L3.o({ w: 5, head: 16 }));
+L3.text('source → index', 1395, 196, A('document') - 0.1, { align: 'center', size: 42, color: mu });
+L3.text('question → answer', 1500, 770, A('question') - 0.1, { align: 'center', size: 42, color: mu });
+// a marker walks each path
+const NS = 'http://www.w3.org/2000/svg';
+const dot = (r) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', r); c.setAttribute('fill', 'var(--ink)'); L3.g.appendChild(c); return c; };
+const d1 = dot(14), d2 = dot(14);
+const p1 = [[1125, 350], [1395, 350], [1680, 350]], p2 = [[1110, 650], [1395, 650], [1640, 446], [1395, 690], [1110, 690]];
+const along = (pts, f) => { const segs = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])), tot = segs.reduce((a, b) => a + b, 0);
+  let d = f * tot; for (let i = 0; i < segs.length; i++) { if (d <= segs[i]) { const u = d / segs[i]; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u]; } d -= segs[i]; } return pts[pts.length - 1]; };
+const w1 = [A('document'), A('index,') + 0.3], w2 = [A('question'), A('answer?') + 0.4];
+
+// 4. edges and boundaries: where data leaves your control
+const L4 = phase(3), eg = A('edges');
+WB.rect(1070, 230, 560, 520, eg - 0.3, 0.8, L4.o({ w: 6, amp: 3 }));
+L4.text('your company', 1350, 670, A('boundaries,') - 0.1, { align: 'center', size: 42, color: mu });
+WB.rect(1130, 300, 170, 90, eg + 0.2, 0.4, L4.o({ w: 5 }));
+WB.rect(1130, 480, 170, 90, eg + 0.4, 0.4, L4.o({ w: 5 }));
+DRAW.db(1480, 380, 130, 80, eg + 0.6, { parent: L4.g, w: 5 });
+WB.arrow(1300, 345, 1410, 390, eg + 0.9, 0.3, L4.o({ w: 4, head: 14 }));
+WB.arrow(1300, 525, 1410, 450, eg + 1.0, 0.3, L4.o({ w: 4, head: 14 }));
+const lv = A('leaves');
+DRAW.cloud(1760, 470, lv - 0.3, { parent: L4.g, r: 1.1, w: 6 });
+L4.text('outside', 1760, 520, lv + 0.2, { align: 'center', size: 40, color: mu });
+WB.arrow(1550, 430, 1700, 452, lv, 0.5, L4.o({ w: 8, head: 24 }));
+WB.circle(1630, 440, 46, A('control?') - 0.2, 0.5, L4.o({ w: 6, amp: 3 }));
+
+// 5. what's missing: failures, permissions, monitoring; ask for each one by name
+const L5 = phase(4);
+const fx = 1170, px = 1440, mx = 1710;
+WB.poly([[fx + 20, 380], [fx - 20, 460], [fx + 20, 460], [fx - 14, 540]], A('failures,') - 0.2, 0.5, L5.o({ w: 8, amp: 0.4 }));
+L5.text('failures', fx, 580, A('failures,'), { align: 'center', size: 42 });
+WB.rect(px - 40, 450, 80, 70, A('permissions,') - 0.2, 0.3, L5.o({ w: 7 }));
+WB.path(WB.roughD([...Array(7)].map((_, k) => [px - 26 * Math.cos(Math.PI * k / 6), 450 - 40 * Math.sin(Math.PI * k / 6)]), 0.5), A('permissions,'), 0.3, L5.o({ w: 7 }));
+L5.text('permissions', px, 580, A('permissions,') + 0.1, { align: 'center', size: 42 });
+DRAW.gauge(mx, 520, 70, A('monitoring?') - 0.2, { parent: L5.g, w: 7 });
+L5.text('monitoring', mx, 580, A('monitoring?') + 0.1, { align: 'center', size: 42 });
+const bn = A('name.');
+[fx, px, mx].forEach((x, k) => {
+  const t0 = A('Ask') + k * 0.45;
+  WB.poly([[x - 70, 230], [x + 70, 230], [x + 70, 310], [x + 10, 310], [x - 10, 340], [x - 14, 310], [x - 70, 310]], t0, 0.4, L5.o({ w: 5, closed: true, amp: 1 }));
+  L5.tint(x - 66, 234, 132, 72, t0 + 0.3, 0.2);
+  L5.text('?', x, 236, t0 + 0.3, { align: 'center', size: 56, dur: 0.15 });
+});
+L5.text('ask by name', 1440, 680, bn - 0.3, { align: 'center', size: 46 });
+
+// 6. what the design gives up: "no downsides" means ask again
+const L6 = phase(5), gu = A('gives');
+const sw = WB.group(); L6.g.appendChild(sw); const swo = (o = {}) => ({ w: 8, parent: sw, ...o });
+WB.poly([[1400, 560], [1440, 490], [1480, 560]], gu - 0.4, 0.3, L6.o({ w: 7, closed: true }));
+WB.line(1180, 490, 1700, 490, gu - 0.2, 0.5, swo());
+WB.rect(1200, 400, 130, 84, gu + 0.2, 0.3, swo({ w: 6 }));
+L6.text('gain', 1265, 290, gu + 0.3, { align: 'center', size: 42 });
+WB.rect(1560, 400, 110, 84, A('gives') + 0.4 - 0.1, 0.3, swo({ w: 6 }));
+L6.text('give up', 1615, 290, A('gives') + 0.4, { align: 'center', size: 42 });
+const nd = A('downsides,');
+CHAT.robot(L6, 1150, 640, 0.5, A('claims') - 0.3, { head: true });
+WB.poly([[1230, 680], [1610, 680], [1610, 770], [1290, 770], [1250, 800], [1260, 770], [1230, 770]], A('claims') + 0.1, 0.5, L6.o({ w: 5, closed: true, amp: 1 }));
+L6.text('no downsides!', 1420, 694, nd - 0.3, { align: 'center', size: 44 });
+const ag = A('again.');
+L6.text('ask again', 1690, 790, ag - 0.3, { align: 'center', size: 52, cls: 'accent' });
+WB.circle(1760, 720, 40, ag - 0.1, 0.6, L6.o({ w: 6, turns: 0.8, amp: 1 }));
+WB.poly([[1796, 690], [1802, 716], [1776, 712]], ag + 0.5, 0.2, L6.o({ w: 6, amp: 0.3 }));
+
+// motion marks: light tints on the thing named, so the picture keeps moving (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(110, 40, 800, 110, A('So')); H_(110, 40, 800, 110, A('AI-drafted'));
+H_(1090, 280, 700, 300, A('should'));
+H_(1360, 250, 420, 240, A('made') + 0.2);
+H_(1070, 290, 760, 140, A('diagram,')); H_(1070, 290, 760, 140, A('source')); H_(1060, 590, 500, 200, A('question'));
+H_(1070, 230, 560, 520, A('boundaries,') + 0.2); H_(1540, 360, 320, 240, A('leaves'));
+H_(1090, 370, 720, 240, A('monitoring?') + 0.5);
+H_(1100, 640, 520, 170, A('there are')); H_(1180, 280, 520, 300, A('downsides,') + 0.5);
+H_(176, 756, 760, 90, A('again.') + 0.5);
+H_(1360, 380, 230, 220, A('permissions,'));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); CHAT.render(t); MARK.marks(t);
+  const f1 = prog(t, w1[0], w1[1] - w1[0], 'inOutQuad'), f2 = prog(t, w2[0], w2[1] - w2[0], 'inOutQuad');
+  [[d1, p1, f1, w1], [d2, p2, f2, w2]].forEach(([d, p, f, w]) => { const [x, y] = along(p, f); d.setAttribute('cx', x); d.setAttribute('cy', y); d.style.opacity = t < w[0] - 0.1 ? 0 : 1; });
+  // the balance tips towards what is given up
+  sw.setAttribute('transform', `rotate(${6 * prog(t, A('gives') + 0.4 + 0.2, 0.7, 'outBack')} 1440 490)`);
+}});
+</script></body></html>

@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: when not to use a view (a permission check must use the truth), then the costs (storage, a job to run
+// and watch, staleness), then the quiet failure: the job stops, the view still looks fine and drifts from the truth;
+// so the view shows how old it is.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(713);
+const T = NARR.words('s13').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+// ---- phase A: exactly current, e.g. a permission check
+const co = A('costs.');
+const PA = F.group(co - 0.6, 0, 0.5);
+PA.text('don\'t use it when the answer must be', 960, 60, 0.3, { align: 'center', size: 50, color: mu });
+PA.text('exactly current', 960, 140, A('exactly') - 0.1, { align: 'center', size: 64 });
+const cu = A('current.');
+const hA = SC.clock(1340, 180, 44, cu - 0.4, { w: 6, parent: PA.g });
+const pm = A('permission');
+SC.person(330, 800, pm - 0.6, { s: 1, parent: PA.g });
+WB.rect(500, 450, 190, 330, pm - 0.3, 0.5, { w: 7, parent: PA.g });
+SC.padlock(595, 600, 1, pm, { w: 6, parent: PA.g });
+PA.text('permission check', 595, 800, pm + 0.2, { align: 'center', size: 44 });
+SC.cyl(1240, 330, 240, 170, A('check,') - 0.2, { w: 7, parent: PA.g });
+PA.text('the truth', 1240, 560, A('check,') + 0.1, { align: 'center', size: 44 });
+WB.arrow(700, 560, 1100, 440, A('check,'), 0.4, { w: 6, head: 20, parent: PA.g });
+DRAW.tick(1460, 360, A('for') - 0.1, { w: 8, parent: PA.g });
+SC.icoView(1300, 720, 0.7, A('check,') + 0.3, { d: 0.6, parent: PA.g });
+SC.dashArrow(700, 650, 1190, 710, A('for'), 0.4, { w: 5, color: mu, parent: PA.g });
+DRAW.cross(950, 690, 28, A('example.') - 0.1, { w: 8, parent: PA.g });
+// ---- phase B: the costs
+WB.text('the costs', 960, 50, co - 0.1, { align: 'center', size: 56, color: mu });
+const X = [380, 960, 1540];
+const ms = A('More'), rj = A('refresh'), wa = A('watch.'), sl = A('stale.');
+SC.cyl(X[0] - 50, 170, 120, 110, ms - 0.3, { w: 6 }); SC.cyl(X[0] + 60, 200, 120, 110, ms - 0.1, { w: 6 });
+WB.text('more storage', X[0], 360, ms, { align: 'center', size: 46 });
+const gB = SC.gear(X[1] - 60, 250, 40, rj - 0.2, { w: 6 });
+SC.eye(X[1] + 80, 250, 120, wa - 0.3, { w: 6 });
+WB.text('a job to run and watch', X[1], 360, A('job') - 0.1, { align: 'center', size: 46 });
+const hB = SC.clock(X[2], 250, 64, sl - 0.6, { w: 6 });
+WB.text('can be stale', X[2], 360, sl - 0.2, { align: 'center', size: 46 });
+// ---- phase C: fails quietly, drifts from the truth
+const fl = A('fails'), lf = A('looking'), dr = A('drifts'), tr = A('truth.'), sh = A('show'), ol = A('old');
+SC.cyl(300, 540, 230, 200, fl - 0.7, { w: 7 });
+WB.text('the truth', 300, 800, fl - 0.4, { align: 'center', size: 44 });
+const gC = SC.gear(720, 640, 44, fl - 0.3, { w: 6 });
+DRAW.cross(720, 640, 40, fl + 0.2, { w: 8, color: ac });
+WB.text('fails quietly', 720, 730, A('quietly,') - 0.2, { align: 'center', size: 42, color: mu });
+WB.arrow(430, 640, 660, 640, fl - 0.2, 0.3, { w: 5, head: 16 });
+const V = F.group(Infinity), vx = 1000;
+const tb = SC.table(vx, 560, [230, 170], 2, 66, lf - 0.6, { w: 6, parent: V.g, d: 0.7 });
+[1, 2].forEach((r) => { WB.line(vx + 30, tb.cy(r), vx + 180, tb.cy(r), lf - 0.2 + r * 0.1, 0.15, { w: 4, color: mu, parent: V.g });
+  V.text('#', tb.cx(1), tb.cy(r) - 26, lf + r * 0.1, { align: 'center', size: 40, color: mu, dur: 0.1 }); });
+V.text('the view', vx + 200, 470, lf - 0.4, { align: 'center', size: 44 });
+DRAW.tick(vx + 340, 500, A('fine') - 0.1, { w: 8, parent: V.g });
+V.text('updated ? ago', vx + 200, 780, ol - 0.6, { align: 'center', size: 46, cls: 'accent' });
+SC.eye(vx - 40, 806, 90, A('people') - 0.1, { w: 5, parent: V.g });
+const hC = SC.clock(vx + 430, 806, 34, A('is.') - 0.1, { w: 5, parent: V.g });
+// the truth keeps changing: new lines appear in the store while the view stands still
+for (let k = 0; k < 4; k++) WB.line(220, 600 + k * 34, 380, 600 + k * 34, dr - 0.6 + k * 0.4, 0.2, { w: 4, color: mu });
+SC.dashLine(785, 600, 990, 600, dr + 0.2, 0.3, { w: 4, color: mu });
+WB.text('drifting away', 960, 470, dr + 0.8, { align: 'center', size: 42, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(170, 520, 260, 330, tr - 0.2, { hold: 0.6, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  gB.setAttribute('transform', `rotate(${(120 * prog(t, rj, 2)).toFixed(1)} ${X[1] - 60} 250)`);
+  SC.spin(hB, X[2], 250, 300 * prog(t, sl - 0.2, 1.6));
+  SC.spin(hA, 1340, 180, 720 * prog(t, cu - 0.2, 3, 'linear'));
+  gC.setAttribute('transform', `rotate(${(60 * prog(t, fl - 0.3, 0.6, 'outCubic')).toFixed(1)} 720 640)`);
+  SC.spin(hC, vx + 430, 806, 540 * prog(t, A('is.') + 0.3, T - A('is.') - 0.4, 'linear'));
+  SC.shift(V, 330 * prog(t, dr, 2.2, 'inOutCubic'), 0);
+}});
+</script></body></html>

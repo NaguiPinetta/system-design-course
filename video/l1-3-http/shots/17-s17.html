@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s17: our question API is an HTTP API: POST a question, get an answer; long answers streamed piece by piece.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = H.mu;
+const F = H.fader();
+WB.text('our pipeline', 960, 50, A('pipeline?') - 0.4, { align: 'center', size: 64 });
+WB.line(780, 140, 1140, 140, A('pipeline?') + 0.3, 0.4, { w: 5, color: mu });
+// the person and the chat window
+const p0 = A('So', 0) ;
+DRAW.person(150, 620, p0, { s: 1, w: 6 });
+const cw = H.chat(260, 240, 420, 400, p0 + 0.4);
+// the question API, an HTTP API
+const q0 = A('question', 10) - 0.2;
+DRAW.box(880, 320, 360, 150, 'question API', q0, { size: 46 });
+WB.text('HTTP API', 1060, 486, A('HTTP') - 0.1, { align: 'center', size: 44, cls: 'accent' });
+// post a question
+const po = A('post') - 0.2;
+WB.arrow(690, 350, 870, 350, po, 0.4, { w: 6, head: 20 });
+WB.text('POST', 780, 280, po + 0.1, { align: 'center', size: 46 });
+H.bubble(cw.x + 150, cw.y + 10, 230, 64, cw.x + 340, cw.y + 110, po - 0.4, { w: 5, dur: 0.4 });
+WB.text('?', cw.x + 265, cw.y + 10, po, { align: 'center', size: 48, dur: 0.15 });
+// an answer back
+const an = A('answer') - 0.3;
+WB.arrow(870, 440, 690, 440, an, 0.4, { w: 6, head: 20 });
+WB.text('answer', 780, 456, an + 0.2, { align: 'center', size: 40, color: mu });
+// the model writes; long answers are streamed
+const m0 = A('Long') - 0.3;
+DRAW.cloud(1600, 400, m0, { r: 2.4, w: 7 });
+WB.text('model', 1600, 490, m0 + 0.4, { align: 'center', size: 46 });
+WB.arrow(1460, 410, 1250, 410, A('streamed:') - 0.4, 0.4, { w: 6, head: 20 });
+WB.text('streamed', 1360, 330, A('streamed:') - 0.1, { align: 'center', size: 44 });
+// pieces travel to the chat window, each adds a line of text
+const ps = A('piece', 34) - 0.2, N = 5;
+const pieces = [...Array(N)].map((_, i) => { const g = WB.group(); WB.rect(0, 0, 44, 30, ps + i * 0.9, 0.2, { w: 5, parent: g }); WB.fill(2, 2, 40, 26, ps + i * 0.9, 0.2, 'var(--tint)', { opacity: 0.5, parent: g }); return g; });
+const arrive = (i) => ps + i * 0.9 + 1.4;
+for (let i = 0; i < N; i++) WB.line(cw.x + 20, cw.y + 140 + i * 44, cw.x + (i === N - 1 ? 200 : 360), cw.y + 140 + i * 44, arrive(i), 0.5, { w: 5, color: mu });
+const ap = H.glow(cw.x + 6, cw.y + 120, cw.w - 12, 230); const apT = A('text') - 0.2;
+// instead of staring at nothing until the whole reply is done
+const st = A('staring') - 0.4;
+const NG = F.group(T + 1);
+DRAW.person(1000, 860, st - 0.3, { s: 0.75, w: 5, parent: NG.g });
+WB.rect(1070, 640, 280, 200, st, 0.5, NG.o({ w: 5 }));
+WB.line(1070, 680, 1350, 680, st + 0.4, 0.2, NG.o({ w: 4 }));
+DRAW.clock(1450, 740, 46, A('nothing') - 0.2, { w: 5, parent: NG.g });
+NG.k(WB.text('...', 1210, 700, A('until') - 0.2, { align: 'center', size: 80, color: mu, dur: 0.6 }));
+DRAW.cross(1210, 740, 120, A('done.') - 0.4, { w: 9, color: mu, parent: NG.g });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(870, 310, 380, 220, A('likely'));   // the question API, an HTTP API
+H_(690, 420, 180, 80, A('get', 20));   // the answer back
+H_(1460, 310, 280, 210, A('may'));   // the model
+H_(cw.x + 6, cw.y + 120, cw.w - 12, 230, A('as', 37));   // the pieces arriving in the chat window
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  ap.style.opacity = 0.3 * prog(t, apT, 0.5);
+  pieces.forEach((g, i) => { const t0 = ps + i * 0.9, p = prog(t, t0 + 0.2, 1.2, 'inOutSine');
+    const x = 1470 - (1470 - 700) * p, y = x > 1060 ? 395 : 425;
+    g.setAttribute('transform', `translate(${x.toFixed(1)} ${y})`);
+    g.style.opacity = t < t0 || p >= 1 || (x < 1250 && x > 860) ? 0 : 1; });
+}});
+</script></body></html>

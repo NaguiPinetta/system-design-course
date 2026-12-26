@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: reaction time. The breaker (top) reacts only to finished calls. Timeline: the provider goes down; every
+// call waits ten seconds for its time-out, so for those ten seconds the breaker sees nothing; then failures pile up and
+// it opens a little later. Shorter time-outs: the bars shrink and the opening moves earlier. Then the other end: the
+// provider recovers just after the breaker opened, and people get fallbacks for up to one more open period.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(1616);
+const T = NARR.words('s16').duration, mu = S12.mu, ac = 'var(--accent)', NS = 'http://www.w3.org/2000/svg';
+const F = SC.fader();
+// the breaker, top centre, and an eye
+const S = S12.box(860, 140, 240, 120, 0.3, {});
+WB.text('breaker', 980, 270, 0.6, { align: 'center', size: 40, color: mu });
+const P1 = F.group(A('And', 55) - 0.5);
+S11.eye(720, 200, 120, 0.7, { w: 6, parent: P1.g });
+// results arrive only when calls finish: one sample call
+const SM = F.group(A('If') - 0.4);
+const r0 = A('results', 11) - 0.2;
+WB.line(380, 420, 760, 420, r0, 1.2, { w: 10, parent: SM.g, color: mu, ease: 'linear' });
+SM.text('call', 360, 396, r0, { size: 40 }).style.transform = 'translateX(-100%)';
+const RT = WB.group(); S12.mark(true, 0, 0, A('finish.') - 0.4, { parent: RT, w: 6 });
+// the timeline: outage at x0, each call waits ten seconds (600 px)
+const X0 = 300, AY = 770, LANES = [420, 470, 520, 570, 620, 670], tl = A('If') - 0.1;
+WB.arrow(160, AY, 1760, AY, tl, 0.6, { w: 5, head: 18, parent: P1.g });
+P1.text('time', 1770, AY - 20, tl + 0.4, { size: 36, color: mu });
+WB.line(X0, 380, X0, AY + 10, tl + 0.2, 0.3, { w: 6, parent: P1.g });
+P1.text('provider down', X0, AY + 14, tl + 0.4, { align: 'center', size: 38 });
+DRAW.cross(X0, 360, 20, tl + 0.5, { w: 7, parent: P1.g });
+const BR = WB.group(); P1.g.appendChild(BR);
+// results feed the breaker: a tick and a cross fly up into it
+const RA = WB.group(), RB = WB.group(); P1.g.appendChild(RA); P1.g.appendChild(RB);
+S12.mark(true, 0, 0, A('reacts') - 0.3, { parent: RA, w: 6 }); S12.mark(false, 0, 0, A('reacts'), { parent: RB, w: 6 });
+const bars = LANES.map(() => { const r = document.createElementNS(NS, 'rect'); Object.entries({ height: 18, rx: 9, fill: 'var(--ink)' }).forEach(([k, v]) => r.setAttribute(k, v)); r.style.opacity = 0.75; BR.appendChild(r); return r; });
+const XS = LANES.map((_, k) => X0 + 20 + k * 55), bt = (k) => A('waits') - 0.2 + k * 0.28;
+// ten seconds bracket
+const BK = WB.group(); P1.g.insertBefore(BK, BR);
+const bk = A('ten') - 0.2;
+WB.poly([[X0, 372], [X0, 352], [X0 + 600, 352], [X0 + 600, 372]], bk, 0.5, { w: 5, amp: 0.4, parent: BK, color: mu });
+const L10 = P1.text('10 s', X0 + 300, 296, bk + 0.3, { align: 'center', size: 46 });
+// sees nothing for those ten seconds
+WB.fill(X0 + 4, 392, 596, 300, A('nothing') - 0.2, 0.6, 'var(--tint)', { opacity: 0.18, parent: BK });
+P1.text('sees nothing', 560, 180, A('nothing') - 0.1, { align: 'center', size: 44 }).style.transform = 'translateX(-100%)';
+// failures pile up at the bar ends
+const XR = LANES.map(() => { const g = WB.group(); P1.g.appendChild(g); S12.mark(false, 0, 0, 0, { parent: g, w: 6 }); return g; });
+// it opens a few seconds later
+const OP = WB.group(); P1.g.appendChild(OP);
+const ot = A('opens') - 0.2;
+WB.line(0, 390, 0, AY + 6, ot, 0.4, { w: 7, color: ac, parent: OP });
+const LO = P1.text('opens', 0, 330, ot + 0.1, { align: 'center', size: 46, cls: 'accent' });
+// shorter time-outs
+const sh = A('Shorter') - 0.1;
+P1.text('shorter time-outs', 1400, 470, sh, { align: 'center', size: 44 });
+P1.text('react faster', 1400, 530, A('faster.') - 0.2, { align: 'center', size: 44, color: mu });
+// ---- the other end
+const e0 = A('And', 55) - 0.1, BY = 640;
+WB.arrow(160, 720, 1760, 720, e0 + 0.3, 0.6, { w: 5, head: 18 });
+WB.text('time', 1770, 700, e0 + 0.6, { size: 36, color: mu });
+const rcX = 560, rc = A('recovers') - 0.2;
+WB.line(rcX, 470, rcX, 730, rc, 0.3, { w: 6 });
+S11.heart(rcX, 430, 0.6, rc + 0.2, { w: 5 });
+WB.text('recovers', rcX, 330, rc + 0.3, { align: 'center', size: 40 });
+const ob = A('opened,') - 0.3, bar2 = document.createElementNS(NS, 'rect');
+Object.entries({ x: 480, y: BY, height: 60, fill: 'var(--tint)' }).forEach(([k, v]) => bar2.setAttribute(k, v)); bar2.style.opacity = 0.35; WB.group().appendChild(bar2);
+WB.rect(480, BY, 600, 60, ob, 0.6, { w: 5 });
+WB.text('open', 1000, BY + 6, ob + 0.3, { align: 'center', size: 40 });
+// people get fallbacks for up to one more open period
+const pf = A('people', 69) - 0.2;
+[700, 820, 940].forEach((x, k) => { DRAW.person(x, 610, pf + k * 0.2, { s: 0.55, w: 5 }); DRAW.doc(x + 26, 534, 32, 42, A('fallbacks') - 0.1 + k * 0.15, { w: 4, lines: 1 }); });
+WB.poly([[480, 750], [480, 770], [1080, 770], [1080, 750]], A('one', 75) - 0.3, 0.5, { w: 5, amp: 0.4, color: mu });
+WB.text('one open period', 780, 778, A('one', 75), { align: 'center', size: 40 });
+// the price of the protection
+SC.coin(1360, 560, 46, A('price') - 0.2, { w: 6 });
+S12.shield(1520, 560, 1.4, A('protection.') - 0.2, { w: 6 });
+const TK = WB.group();
+MARK.T = T; const MK = WB.group();
+MARK.hl(280, 330, 830, 180, A('when') - 0.1, { hold: 0.6, opacity: 0.44, parent: MK });
+MARK.hl(900, 380, 400, 390, A('few') - 0.1, { hold: 0.6, opacity: 0.42, parent: MK });
+MARK.hl(X0, 392, 600, 300, A('first') - 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(480, 470, 600, 230, A('That\'s') - 0.6, { hold: 0.5, opacity: 0.36, parent: MK });
+MARK.hl(480, 470, 600, 230, A('protection.') + 0.6, { hold: 0.5, opacity: 0.36, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  S12.lever(S, [[0, 0], [A('opens') + 0.1, -34], [e0 + 0.3, 0], [A('opened,') - 0.2, -34]], t, 0.3);
+  const rr = A('reacts');
+  SC.track(RA, [[rr - 0.4, 900, 470, 0], [rr - 0.3, 900, 470, 1], [rr + 0.6, 930, 248, 1], [rr + 0.75, 930, 248, 0]], t);
+  SC.track(RB, [[rr - 0.1, 1060, 470, 0], [rr, 1060, 470, 1], [rr + 0.9, 1030, 248, 1], [rr + 1.05, 1030, 248, 0]], t);
+  // the sample result travels up into the breaker
+  SC.track(RT, [[A('finish.') - 0.5, 780, 420, 0], [A('finish.') - 0.4, 780, 420, 1], [A('finish.') + 0.5, 980, 248, 1], [A('finish.') + 0.65, 980, 248, 0]], t);
+  // bars grow for ten seconds (600 px), then shrink to half for shorter time-outs
+  const shrink = prog(t, sh + 0.2, 1.2, 'inOutCubic'), W = 600 - 300 * shrink;
+  bars.forEach((r, k) => { const w = W * prog(t, bt(k), 3.2, 'linear'); r.setAttribute('x', XS[k]); r.setAttribute('y', LANES[k] - 9); r.setAttribute('width', w); r.style.opacity = t < bt(k) ? 0 : 0.75; });
+  XR.forEach((g, k) => { const ft = A('failures') - 0.2 + k * 0.22; g.setAttribute('transform', `translate(${XS[k] + W + 18} ${LANES[k]})`); g.style.opacity = prog(t, ft, 0.15); });
+  BK.setAttribute('transform', `translate(${X0} 0) scale(${(1 - 0.5 * shrink).toFixed(3)} 1) translate(${-X0} 0)`);
+  L10.style.opacity = Math.min(L10.style.opacity === '' ? 1 : +L10.style.opacity, 1 - shrink);
+  const ox = 1150 - 300 * shrink;
+  OP.setAttribute('transform', `translate(${ox} 0)`); LO.style.left = ox + 'px';
+  bar2.setAttribute('width', 600 * prog(t, ob, 0.8, 'inOutCubic'));
+}});
+</script></body></html>

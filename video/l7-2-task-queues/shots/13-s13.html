@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: delayed tasks. Two task cards wait in a holding area, each with a clock: "retry in 5 minutes",
+// "re-check in an hour". The clocks run; the task queue releases each one into the queue on time.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = SC.mu;
+MARK.T = T;
+WB.text('delayed tasks', 160, 66, A('delayed') - 0.3, { size: 64 });
+SC.dashRect(140, 190, 860, 600, 0.6, 1.0, { w: 4, color: mu });
+const c1 = A('“Retry') - 0.3, c2 = A('“Re-check') - 0.2;
+SC.ticket(190, 250, 760, 200, c1, { w: 6 });
+const h1 = SC.clock(290, 350, 56, c1 + 0.2, { w: 6, h: 120, m: 0 });
+WB.text('retry in 5 minutes', 380, 318, c1 + 0.3, { size: 48 });
+SC.ticket(190, 530, 760, 200, c2, { w: 6 });
+const h2 = SC.clock(290, 630, 56, c2 + 0.2, { w: 6, h: 120, m: 0 });
+WB.text('re-check in an hour', 380, 598, c2 + 0.3, { size: 48 });
+const ho = A('holds');
+WB.text('held', 570, 810, ho - 0.1, { align: 'center', size: 46, color: mu });
+const QX = 1200, QY = 420;
+SC.queue(QX, QY, 560, 110, 4, A('task') - 0.3, { w: 6 });
+WB.text('task queue', QX + 280, QY + 130, A('queue') - 0.1, { align: 'center', size: 44 });
+const rl = A('releases');
+SC.arc(1010, 350, QX - 10, QY + 30, 0, rl - 0.3, 0.4, { w: 5 });
+SC.arc(1010, 630, QX - 10, QY + 80, 0, rl + 0.6, 0.4, { w: 5 });
+const ot = A('time.');
+WB.text('on time', 1480, 300, ot - 0.2, { align: 'center', size: 52, cls: 'accent' });
+const C1 = SC.chip(WB.group(), 1.6, { tint: true }), C2 = SC.chip(WB.group(), 1.6, { tint: true });
+// hold fixes (real-voice build): short tints on the thing the voice names, so the board keeps moving
+const MK2 = WB.group();
+[
+  [190, 530, 760, 200, A('this', 8)],
+  [1190, 410, 580, 130, A('The', 12)]
+].forEach(([x, y, w, h, t0]) => MARK.hl(x, y, w, h, t0, { hold: 0.6, opacity: 0.3, parent: MK2 }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // clocks run and reach the top as each task is released
+  const r1 = 360 * prog(t, c1 + 0.8, rl - c1 - 0.8, 'linear'), r2 = 360 * prog(t, c2 + 0.8, rl + 0.9 - c2 - 0.8, 'linear');
+  h1.setAttribute('transform', `rotate(${r1.toFixed(1)} 290 350)`); h2.setAttribute('transform', `rotate(${r2.toFixed(1)} 290 630)`);
+  [[C1, 350, rl, QX + 500], [C2, 630, rl + 0.9, QX + 390]].forEach(([g, y, s, xq]) => { const p = prog(t, s, 0.8, 'inOutQuad');
+    SC.place(g, 880 + (xq - 880) * p, y + (QY + 55 - y) * p, prog(t, s - 1.2, 0.3)); });
+}});
+</script></body></html>

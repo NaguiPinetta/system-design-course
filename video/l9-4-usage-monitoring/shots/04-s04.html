@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: usage monitoring asks the café's questions of a running system: who, for what, helps, cost.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = L94.mu;
+DRAW.title('usage monitoring', Math.min(0.3, A('Usage') - 0.2), { size: 72, y: 56 });
+// a running system: people ask, the pipeline answers
+const rs = A('running');
+L94.person(220, 250, 0.9, rs - 0.9, { w: 6 }); L94.person(320, 250, 0.9, rs - 0.7, { w: 6 });
+WB.arrow(400, 340, 640, 340, rs - 0.4, 0.4, { w: 6, head: 20 });
+DRAW.box(660, 270, 460, 150, '', rs - 0.3, { w: 7 });
+WB.text('pipeline', 840, 312, rs - 0.1, { align: 'center', size: 52 });
+const gear = WB.group(); const GX = 1040, GY = 345;
+WB.circle(GX, GY, 34, rs, 0.4, { w: 6, parent: gear, amp: 0.8 }); WB.circle(GX, GY, 10, rs + 0.3, 0.15, { w: 5, parent: gear, amp: 0.4 });
+for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; WB.line(GX + 34 * Math.cos(a), GY + 34 * Math.sin(a), GX + 50 * Math.cos(a), GY + 50 * Math.sin(a), rs + 0.3 + k * 0.03, 0.08, { w: 7, parent: gear }); }
+WB.arrow(1140, 340, 1360, 340, rs + 0.5, 0.4, { w: 6, head: 20 });
+DRAW.doc(1390, 255, 130, 165, rs + 0.7, { w: 6 });
+WB.text('answer', 1455, 432, rs + 1.0, { align: 'center', size: 40, color: mu });
+// the same questions: four cards, filled as each is asked
+const sq = A('same'), CX = [330, 750, 1170, 1590];
+CX.forEach((x, k) => WB.rect(x - 180, 540, 360, 320, sq - 0.2 + k * 0.15, 0.45, { w: 5, color: mu }));
+const Q = [['who', 'who?', A('Who')], ['what', 'for what?', A('For')], ['helps', 'helps?', A('help')], ['cost', 'cost?', A('cost?') - 0.3]];
+Q.forEach(([kind, str, t0], k) => { WB.seed(4100 + k);
+  L94.icon(kind, CX[k], 655, 1.2, t0 - 0.15, { w: 6, color: k === 3 ? 'var(--accent)' : undefined });
+  WB.text(str, CX[k], 760, t0 + 0.1, { align: 'center', size: 52, cls: k === 3 ? 'accent' : '' }); });
+MARK.T = T; const MK = WB.group();
+Q.forEach(([, , t0], k) => MARK.hl(CX[k] - 176, 544, 352, 312, t0 - 0.1, { hold: 0.5, opacity: 0.25, parent: MK }));
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  gear.setAttribute('transform', `rotate(${(Math.max(0, t - rs) * 60).toFixed(2)} ${GX} ${GY})`);
+}});
+</script></body></html>

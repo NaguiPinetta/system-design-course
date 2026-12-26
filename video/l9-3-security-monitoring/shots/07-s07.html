@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s07: signal two, permission denials: normal on their own; the pattern matters: a jump (probing or a broken rule), a drop to zero (the check stopped).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = 'var(--muted)';
+const F = SC.fader();
+SC.strip(0.2, 1, { hiAt: A('denials.') - 0.2 });
+// phase A: the pipeline refuses something this person may not see
+const PA = F.group(A('pattern') - 0.5, 0, 0.6);
+const ev = A('Every');
+DRAW.person(250, 660, ev - 0.2, { s: 1, parent: PA.g });
+WB.arrow(320, 520, 560, 520, A('time') - 0.1, 0.4, PA.o({ w: 5, head: 20 }));
+PA.k(DRAW.box(580, 450, 300, 140, 'pipeline', A('pipeline') - 0.2, PA.o({ size: 48 })));
+const rf = A('refuses');
+WB.arrow(890, 520, 1090, 520, rf - 0.2, 0.4, PA.o({ w: 5, head: 20 }));
+SC.noEntry(990, 520, 44, rf + 0.1, PA.o({ w: 7 }));
+DRAW.doc(1110, 420, 140, 190, A('something,') - 0.1, PA.o({ w: 6 }));
+WB.fill(200, 470, 110, 200, A('person') - 0.1, 0.4, 'var(--tint)', { opacity: 0.3, parent: PA.g });
+const se = A('see');
+SC.eye(1180, 700, 130, se - 0.3, PA.o({ w: 5 }));
+WB.line(1110, 750, 1250, 650, se + 0.2, 0.2, PA.o({ w: 6 }));
+const dn = A('Denials', 16);
+[0, 1, 2, 3, 4].forEach((k) => SC.noEntry(1430 + (k % 3) * 110, 440 + Math.floor(k / 3) * 110, 36, dn - 0.2 + k * 0.14, PA.o({ w: 5 })));
+PA.k(WB.text('normal', 1540, 680, A('normal.') - 0.1, { align: 'center', size: 48 }));
+// phase B: the pattern over time
+const pt = A('pattern');
+SC.axes(260, 260, 1500, 540, pt - 0.2, { w: 6 });
+WB.text('denials', 290, 196, pt, { size: 40, color: mu });
+WB.text('time', 1700, 812, pt + 0.3, { size: 36, color: mu });
+const wob = (x0, x1, y, n, amp) => [...Array(n + 1)].map((_, k) => [x0 + (x1 - x0) * k / n, y + (k % 2 ? -amp : amp) * (0.5 + 0.5 * Math.sin(k * 1.7))]);
+SC.trace(wob(280, 900, 640, 12, 24), pt + 0.1, 1.4, { w: 7 });
+WB.fill(270, 600, 1480, 80, A('matters.') - 0.2, 0.8, 'var(--tint)', { opacity: 0.15 });
+WB.text('normal', 330, 530, A('matters.'), { size: 40, color: mu });
+const ju = A('jump');
+SC.trace([[900, 640], [940, 330], [990, 300], [1050, 320], [1100, 640]], ju - 0.4, 0.8, { w: 7 });
+WB.text('someone probing?', 1140, 280, A('probing.') - 0.3, { size: 44 });
+WB.text('broken rule?', 1140, 370, A('broken') - 0.1, { size: 44 });
+const wr = A('wrong');
+[1430, 1500].forEach((x, k) => { WB.circle(x, 382, 14, wr - 0.3 + k * 0.15, 0.15, { w: 5 }); WB.path(`M${x - 24} ${424} Q${x} ${390} ${x + 24} ${424}`, wr - 0.2 + k * 0.15, 0.15, { w: 5 }); });
+DRAW.cross(1465, 400, 40, A('people.') - 0.1, { w: 5 });
+const an = A('And');
+SC.trace(wob(1100, 1300, 640, 4, 20), an - 0.3, 0.6, { w: 7 });
+const dr = A('drop');
+SC.trace([[1300, 640], [1340, 796], [1740, 796]], dr - 0.3, 0.9, { w: 7, color: 'var(--accent)' });
+WB.text('zero', 1560, 700, A('zero') - 0.1, { align: 'center', size: 52, cls: 'accent' });
+SC.bell(1720, 330, 0.8, A('alarming.') - 0.4, { w: 6 });
+[[1660, 300, 1636, 286], [1780, 300, 1804, 286]].forEach(([a, b, c, d], k) => WB.line(a, b, c, d, A('alarming.') + 0.1 + k * 0.1, 0.12, { w: 5 }));
+WB.arrow(1560, 690, 1560, 570, A('It', 50) - 0.1, 0.4, { w: 5, head: 18 });
+WB.text('check stopped?', 1560, 500, A('check') - 0.1, { align: 'center', size: 42 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(880, 270, 260, 380, A('sudden') - 0.1, { hold: 0.4, opacity: 0.25, parent: MK });
+MARK.hl(1300, 640, 480, 240, A('altogether.') + 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1380, 480, 360, 200, A('altogether.') + 1.0, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(1290, 620, 500, 240, A('drop') + 0.45, { hold: 0.6, opacity: 0.42, parent: MK });   // hold fix: the drop
+MARK.hl(1620, 240, 220, 500, A('just') - 0.1, { hold: 0.6, opacity: 0.45, parent: MK });   // hold fix: bell
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

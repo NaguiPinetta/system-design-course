@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s06: signal one, sign-ins: a burst on one account (guessing) vs failures spread over many accounts from one place (a stolen list).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = 'var(--muted)';
+SC.strip(0.2, 0, { hiAt: A('sign-ins.') - 0.1 });
+// successful and failed
+const sc = A('Successful');
+DRAW.tick(150, 240, sc - 0.1, { w: 7 }); WB.text('successful', 210, 206, sc, { size: 44 });
+const fl = A('failed.');
+DRAW.cross(560, 236, 18, fl - 0.2, { w: 7 }); WB.text('failed', 600, 206, fl, { size: 44 });
+// left: a burst of failures on one account
+const bu = A('burst');
+DRAW.person(190, 690, bu - 0.4, { s: 0.85 });
+WB.text('one account', 190, 706, A('account') - 0.1, { align: 'center', size: 40 });
+WB.arrow(290, 560, 880, 560, bu - 0.1, 0.5, { w: 4, color: mu, head: 18 });
+const f0 = A('failures') - 0.2;
+for (let k = 0; k < 9; k++) DRAW.cross(420 + k * 46, 520, 14, f0 + k * 0.09, { w: 6 });
+WB.fill(390, 490, 420, 64, A('on') - 0.1, 0.5, 'var(--tint)', { opacity: 0.25 });
+const gs = A('guessing');
+SC.key(400, 640, 1.0, gs - 0.3, { w: 6 });
+WB.text('?', 520, 596, gs, { size: 56 }); WB.text('?', 566, 580, gs + 0.2, { size: 48 });
+WB.text('guessing', 720, 610, A('password.') - 0.2, { align: 'center', size: 46 });
+// right: failures spread across hundreds of accounts, from one place
+WB.line(960, 300, 960, 860, A('Failures', 18) - 0.3, 0.6, { w: 4, color: mu });
+const sp = A('spread');
+const PX = 1090, PY = 470;
+WB.path(`M${PX} ${PY + 70} L${PX - 40} ${PY + 8} A48 48 0 1 1 ${PX + 40} ${PY + 8} Z`, sp - 0.2, 0.6, { w: 6 });
+WB.circle(PX, PY - 10, 14, sp + 0.3, 0.2, { w: 5 });
+const ac = A('across');
+const rows = [300, 420, 540, 660], cols = [1320, 1430, 1540, 1650, 1760];
+rows.forEach((y, r) => WB.arrow(PX + 60, PY - 10 + (r - 1.5) * 30, 1270, y + 20, ac - 0.1 + r * 0.1, 0.35, { w: 4, head: 16 }));
+const hu = A('hundreds');
+rows.forEach((y, r) => cols.forEach((x, c) => { const t = hu - 0.2 + (r * 5 + c) * 0.035;
+  WB.circle(x, y, 15, t, 0.15, { w: 5 }); WB.path(`M${x - 26} ${y + 46} Q${x} ${y + 8} ${x + 26} ${y + 46}`, t + 0.08, 0.15, { w: 5 }); }));
+const acc = A('accounts');
+rows.forEach((y, r) => cols.forEach((x, c) => DRAW.cross(x + 34, y - 12, 9, acc - 0.2 + (r * 5 + c) * 0.03, { w: 5 })));
+WB.text('hundreds of accounts', 1540, 730, acc + 0.4, { align: 'center', size: 40 });
+const op = A('place');
+WB.text('one place', PX, 330, A('one', 24) - 0.1, { align: 'center', size: 40 });
+WB.fill(PX - 70, 390, 140, 170, op, 0.4, 'var(--tint)', { opacity: 0.3 });
+// a list of stolen passwords
+const ls = A('list');
+DRAW.doc(1040, 620, 100, 130, ls - 0.3, { w: 5, lines: 3 });
+WB.text('stolen list', PX, 770, A('stolen') - 0.1, { align: 'center', size: 42, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1280, 270, 540, 450, A('trying') - 0.1, { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(980, 400, 230, 480, A('passwords.') + 0.5, { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

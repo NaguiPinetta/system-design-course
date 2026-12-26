@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: the problem, on the valet board. The browser wants a big document; the simple design sends it through
+// the service, which reads it from storage and passes every byte on: an expensive pipe that holds workers and eats
+// network capacity, slowing everyone else. Uploads: the same, the other way round.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(1505);
+const T = NARR.words('s05').duration, mu = SC.mu, ac = 'var(--accent)', B = SC.B;
+WB.text('the problem', 250, 60, 0.3, { align: 'center', size: 56, color: mu });
+WB.line(120, 132, 380, 132, 0.9, 0.4, { w: 5, color: mu });
+// a person wants a forty-megabyte document
+SC.board({ lap: A('person') - 0.3 });
+const dl = A('download') - 0.2;
+SC.bubble(130, 300, 330, 170, dl, {});
+DRAW.doc(160, 322, 80, 110, dl + 0.3, {});
+WB.text('40 MB', 350, 345, A('fortymegabyte') - 0.1, { align: 'center', size: 50 });
+// the simple design: through the service
+SC.board({ sto: A('simple') - 0.2, srv: A('design') });
+const th = A('through') - 0.3;
+WB.arrow(B.via[0][0], B.via[0][1], B.via[1][0], B.via[1][1], th, 0.4, { w: 5, head: 20 });
+WB.arrow(B.via[2][0], B.via[2][1], B.via[3][0], B.via[3][1], th + 0.4, 0.4, { w: 5, head: 20 });
+// reads it from storage, passes every byte along
+const DOT = WB.group();
+const rd = A('reads') - 0.2, pa = A('passes') - 0.2, few = A('few') - 0.3, up = A('Uploads') - 0.2;
+const tok = SC.fileTok(WB.group(), { w: 120, h: 140, label: '40 MB', size: 36 });
+const off = (d) => B.via.map(([x, y]) => [x + d * 0.5, y + d]);
+const S = [SC.stream(DOT, B.via, 7, pa, up, { per: 1.6 }), SC.stream(DOT, off(-26), 7, few, up, { per: 1.6 }), SC.stream(DOT, off(26), 7, few + 0.4, up, { per: 1.6 }),
+  SC.stream(DOT, B.via, 7, up + 0.3, T + 1, { per: 1.6, rev: true }), SC.stream(DOT, off(-26), 7, up + 0.6, T + 1, { per: 1.6, rev: true })];
+// no useful work in the middle
+const nu = A('useful') - 0.3;
+WB.fill(B.sx + 6, B.sy + 6, B.sw - 12, B.sh - 12, nu, 0.6, 'var(--tint)', { opacity: 0.2 });
+WB.text('no useful work', 1320, 190, nu + 0.1, { size: 44, color: mu });
+// just a very expensive pipe
+const pp = A('pipe.') - 0.5;
+WB.line(B.sx - 90, B.sy - 4, B.sx + B.sw + 90, B.sy - 4, pp, 0.5, { w: 8, color: ac });
+WB.line(B.sx - 90, B.sy + B.sh + 8, B.sx + B.sw + 90, B.sy + B.sh + 8, pp + 0.2, 0.5, { w: 8, color: ac });
+const ex = A('expensive') - 0.2;
+WB.circle(1240, 470, 40, ex, 0.35, { w: 6 }); WB.text('$', 1240, 436, ex + 0.25, { align: 'center', size: 50, dur: 0.15 });
+// holds a worker: three worker slots under the service
+const WX = [830, 925, 1020], wk = A('worker') - 0.4;
+WX.forEach((x, k) => WB.rect(x, 440, 72, 60, wk - 0.3 + k * 0.12, 0.3, { w: 5 }));
+WB.text('workers', 960, 510, wk + 0.2, { align: 'center', size: 40, color: mu });
+const busy = [wk + 0.3, few + 0.2, few + 0.6];
+WX.forEach((x, k) => WB.fill(x + 4, 444, 64, 52, busy[k], 0.4, 'var(--tint)', { opacity: 0.55 }));
+// eats network capacity: a meter that fills
+const nw = A('network') - 0.3;
+WB.rect(700, 720, 520, 56, nw, 0.4, { w: 6 });
+WB.text('network', 960, 640, nw + 0.2, { align: 'center', size: 42, color: mu });
+const meter = SC.glow(704, 724, 512, 48, WB.group(), 4); meter.style.opacity = 0.5;
+// slow everyone else down: two people waiting, a clock turning
+const sl = A('slow') - 0.3;
+DRAW.person(530, 880, sl, { s: 0.6 }); DRAW.person(610, 880, sl + 0.2, { s: 0.6 });
+const hand = SC.clock(570, 680, 42, A('everyone') - 0.2, { w: 5 });
+// uploads: the other way round
+SC.dashArrow(B.via[3][0] + 40, B.via[3][1] + 40, B.via[2][0] + 10, B.via[2][1] + 54, up + 0.1, 0.5, { w: 4, color: mu });
+SC.dashArrow(B.via[1][0] + 10, B.via[1][1] + 54, B.via[0][0] + 20, B.via[0][1] + 44, up + 0.5, 0.5, { w: 4, color: mu });
+WB.text('uploads too', 1420, 330, A('same') - 0.2, { size: 46 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1440, 500, 400, 230, A('problem,', 60) - 0.2, { hold: 0.6, opacity: 0.6, parent: MK });
+MARK.hl(100, 270, 420, 480, A('document.') - 0.1, { hold: 0.5, opacity: 0.25, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.track(tok, [[rd, 1620, 600, 0], [rd + 0.15, 1620, 600, 1], [rd + 1.1, B.sc[0], B.sc[1], 1], [pa + 0.6, B.sc[0], B.sc[1], 1], [pa + 1.2, B.sc[0], B.sc[1], 0]], t);
+  S.forEach((f) => f(t));
+  const fill = Math.min(1, 0.25 * prog(t, nw, 1.2) + 0.75 * prog(t, few, 1.6));
+  meter.setAttribute('width', (512 * fill).toFixed(1)); meter.style.opacity = t < nw + 0.2 ? 0 : 0.5;
+  SC.spin(hand, 570, 680, (t - A('everyone')) * 160 * (t > A('everyone') ? 1 : 0));
+}});
+</script></body></html>

@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: recall. Of the true top ten (a row of ten cards), how many did the search find? Then the trade-off:
+// a slider between speed and recall. More districts: recall up, every search slower. No free setting; the team
+// picks a point by testing on its own questions, not by trusting a default.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = SC.mu, GG = WB.group(), MK = WB.group(), F = SC.fader();
+// recall
+const rc = A('recall.');
+WB.text('recall', 960, 70, A('measure') - 0.2, { align: 'center', size: 80 });
+WB.line(830, 180, 1090, 180, rc - 0.1, 0.4, { w: 6, color: mu });
+// phase 1: of the true top ten, how many did the search find?
+const P1 = F.group(A('Every') - 0.5, 0, 0.5);
+const tt = A('true');
+P1.text('the true top 10', 960, 250, tt - 0.2, { align: 'center', size: 48 });
+const X0 = 250, CW = 120, GAP = 22;
+for (let k = 0; k < 10; k++) SC.doc(X0 + k * (CW + GAP) + 20, 350, A('top') - 0.3 + k * 0.08, { dw: 80, dh: 104, lines: 2, parent: P1.g });
+const hm = A('how');
+const found = [0, 1, 2, 4, 5, 6, 8, 9];
+found.forEach((k, i) => DRAW.tick(X0 + k * (CW + GAP) + 40, 510, hm + 0.1 + i * 0.16, P1.o({ w: 7 })));
+P1.text('found by the search?', 960, 580, A('search') - 0.2, { align: 'center', size: 48, color: mu });
+P1.text('?', 1360, 560, A('find?') - 0.1, { size: 90, color: 'var(--accent)' });
+// phase 2: settings trade recall for speed (a slider)
+const ev = A('Every');
+const SX0 = 380, SX1 = 1540, SY = 330;
+WB.line(SX0, SY, SX1, SY, ev + 0.2, 0.6, { w: 7 });
+WB.text('speed', SX0 - 170, SY - 34, A('speed.') - 0.2, { size: 52 });
+WB.text('recall', SX1 + 40, SY - 34, A('recall', 20) - 0.2, { size: 52 });
+const se = A('settings');
+const knob = WB.group();
+WB.circle(0, 0, 26, se - 0.1, 0.35, { w: 7, amp: 0.5, parent: knob }).setAttribute('fill', 'var(--ground)');
+WB.text('settings', 960, 400, se, { align: 'center', size: 40, color: mu });
+// look in more districts: recall goes up, every search gets slower
+const lm = A('Look');
+const mx = 260, my = 680;
+WB.rect(mx - 140, my - 110, 280, 220, lm - 0.3, 0.4, { w: 5 });
+[[-70, -40], [60, -50], [-60, 55], [70, 50]].forEach(([dx, dy], k) => WB.circle(mx + dx, my + dy, 40, lm + 0.1 + k * 0.15, 0.3, { w: 4, amp: 0.6 }));
+const dg = [[-70, -40], [60, -50], [-60, 55]].map(([dx, dy]) => SC.glowC(mx + dx, my + dy, 40, GG));
+WB.text('more districts', mx, my + 120, A('districts,') - 0.2, { align: 'center', size: 40 });
+const up = A('up,');
+WB.arrow(SX1 + 110, SY + 150, SX1 + 110, SY + 60, up - 0.3, 0.35, { w: 8, head: 24 });
+const sl = A('slower.');
+SC.hourglass(SX0 - 110, SY + 110, 0.55, A('gets') - 0.4, { w: 5 });
+WB.text('slower', SX0 - 110, SY + 166, sl - 0.1, { align: 'center', size: 40, color: mu });
+// no free setting
+const nf = A('free');
+SC.tag(620, 520, 230, 90, A('no') - 0.2, { w: 6 });
+WB.text('free', 750, 530, nf - 0.2, { align: 'center', size: 48 });
+DRAW.cross(735, 565, 56, A('setting.') - 0.1, { w: 8 });
+// the team picks a point by testing on its own questions
+const tm = A('team');
+[1040, 1120, 1200].forEach((x, k) => SC.person(x, 760, tm - 0.2 + k * 0.15, { s: 0.6 }));
+const pk = A('picks');
+const pin = WB.group();
+WB.line(0, -26, 0, -70, pk + 0.2, 0.2, { w: 6, color: 'var(--accent)', parent: pin });
+WB.circle(0, -80, 12, pk + 0.35, 0.2, { w: 8, color: 'var(--accent)', parent: pin, amp: 0.3 });
+const ts = A('testing');
+[[1290, 470], [1380, 530], [1470, 470]].forEach(([x, y], k) => { SC.bubble(x, y, 70, 56, ts - 0.1 + k * 0.2, { w: 4, dur: 0.3 });
+  WB.text('?', x + 35, y - 2, ts + 0.15 + k * 0.2, { align: 'center', size: 44 }); });
+WB.text('its own questions', 1380, 780, A('own') - 0.2, { align: 'center', size: 40, color: mu });
+// not by trusting a default
+const df = A('default.');
+SC.tag(1580, 640, 250, 90, A('trusting') - 0.3, { w: 6 });
+WB.text('default', 1715, 652, df - 0.3, { align: 'center', size: 44 });
+DRAW.cross(1710, 685, 60, df + 0.2, { w: 8 });
+const kx = (t) => keys(t, [[0, 960], [lm, 960], [lm + 1.2, 1300], [nf - 0.3, 1300], [nf + 0.5, 960], [pk - 0.2, 960], [pk + 0.6, 1180]]);
+MARK.T = T;
+MARK.hl(1270, 440, 300, 160, A('questions,') + 0.2, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(1570, 630, 270, 110, A('trusting'), { hold: 0.6, opacity: 0.4, parent: MK });
+const gu = SC.glow(SX1 + 20, SY - 50, 200, 210, GG, 10);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const x = kx(t);
+  knob.setAttribute('transform', `translate(${x} ${SY})`); pin.setAttribute('transform', `translate(${x} ${SY})`);
+  gu.style.opacity = 0.3 * prog(t, up - 0.3, 0.4) * (1 - prog(t, up + 1.4, 0.5));
+  dg.forEach((g, k) => (g.style.opacity = 0.35 * prog(t, lm + 0.4 + k * 0.2, 0.3)));
+}});
+</script></body></html>

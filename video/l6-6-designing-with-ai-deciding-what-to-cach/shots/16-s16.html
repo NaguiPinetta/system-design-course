@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: checklist line four, pattern fits. Three kinds of data (shapes) on the left, three patterns (matching
+// holes) on the right; each shape is joined to the hole it fits.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s16').duration, mu = SC.mu;
+// the clipboard from s12, already there (cut transition), earlier lines written and ticked
+SC.clipboard(-3, 3, { skip: 3 });
+WB.text('checklist', 792, 64, -3, { size: 44, color: mu });
+const LINE = SC.clipLine(3, 0.3, T - 1.1);
+WB.text('data', 1020, 170, 0.3, { align: 'center', size: 46 });
+const pt = A('pattern') - 0.2;
+WB.text('pattern', 1600, 170, pt, { align: 'center', size: 46 });
+const Y = [330, 520, 710];
+const shape = (k, cx, cy, t0, o) => k === 0 ? WB.circle(cx, cy, 50, t0, 0.35, o)
+  : k === 1 ? WB.rect(cx - 48, cy - 48, 96, 96, t0, 0.35, o)
+  : WB.poly([[cx, cy - 55], [cx + 55, cy + 45], [cx - 55, cy + 45]], t0, 0.35, { ...o, closed: true, amp: 0.8 });
+[0, 1, 2].forEach((k) => { shape(k, 1020, Y[k], 0.4 + k * 0.2, { w: 7 });
+  WB.rect(1490, Y[k] - 75, 220, 150, pt + k * 0.15, 0.35, { w: 5, color: mu });
+  shape(k, 1600, Y[(k + 1) % 3] , pt + 0.3 + k * 0.15, { w: 5, color: mu }); });
+const ft = A('fit') - 0.2;
+[0, 1, 2].forEach((k) => { const yh = Y[(k + 1) % 3];
+  SC.arc(1090, Y[k], 1520, yh, -30, ft + k * 0.3, 0.5, { w: 5 }); });
+DRAW.tick(1760, 760, A('data?') + 0.3, { w: 8, color: 'var(--accent)' });
+MG.scene({ duration: T, render(t) { WB.render(t); }});
+</script></body></html>

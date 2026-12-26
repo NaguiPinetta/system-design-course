@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s04: the two stories side by side, as the lesson's two antipatterns. Left: house and shop, many
+// small trips (arcs, a walker shuttling). Right: house, the whole stall, the bin.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s04').duration, mu = SC.mu;
+DRAW.title('two antipatterns', 0.15, { size: 64, y: 46 });
+SC.dashLine(960, 190, 960, 860, 0.3, 0.8, { w: 4, color: mu });
+// left: many small trips
+const l0 = 0.5, GY = 640;
+SC.house(230, GY, 200, l0, { w: 6 });
+SC.shop(720, GY, 220, l0 + 0.3, { w: 6 });
+const W = SC.walker(l0 + 0.5, { s: 0.7 });
+[0, 1, 2, 3, 4, 5].forEach((k) => SC.arc(360, 420 - k * 6, 600, 420 - k * 6, -60 - k * 34, A('two') - 0.6 + k * 0.12, 0.3, { w: 4, hl: 14, color: k % 2 ? mu : 'var(--ink)' }));
+WB.text('too many trips', 480, 720, A('antipatterns') - 0.2, { align: 'center', size: 48 });
+// right: one huge haul
+const r0 = A('are') - 0.2;
+SC.house(1130, GY, 200, r0, { w: 6 });
+const slots = SC.stall(1290, GY - 20, 330, 70, r0 + 0.3, { w: 6, cols: 6, rows: 2 });
+const FR = slots.map((s, k) => { const f = SC.fruit(null, 13, k % 3); f.dataset.x = s[0]; f.dataset.y = s[1]; return f; });
+SC.bin(1760, GY, 110, r0 + 0.8, { w: 6 });
+WB.text('too much at once', 1440, 720, A('lesson.') - 0.3, { align: 'center', size: 48 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const p = t / 0.9, k = Math.floor(p), f = p - k, X0 = 370, X1 = 590;
+  SC.place(W, k % 2 ? X1 + (X0 - X1) * f : X0 + (X1 - X0) * f, GY + SC.bob(f), prog(t, l0 + 0.5, 0.3));
+  FR.forEach((el, i) => { const pop = prog(t, r0 + 0.9 + i * 0.05, 0.25, 'outBack'); SC.place(el, +el.dataset.x, +el.dataset.y, pop > 0 ? 1 : 0, Math.max(0.01, pop)); });
+}});
+</script></body></html>

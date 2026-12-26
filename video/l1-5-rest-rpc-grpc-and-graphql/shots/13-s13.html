@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s13: our pipeline, a starting point to discuss. The question API (people and tools): simple HTTP with JSON,
+// every tool can call it; stream the answer as it is written.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = S.mu, L = S.layer();
+L.text('our pipeline: a starting point', 960, 40, A('pipeline,') - 0.4, { align: 'center', size: 60, dur: 1.6 });
+L.text('to discuss, not to adopt', 960, 120, A('discuss,') - 0.2, { align: 'center', size: 40, color: mu });
+// the map, part by part (same places in s13-s16)
+const p0 = A('pipeline,') - 0.2, k = (i) => p0 + i * 0.4;
+S.pipe({ people: k(0), qapi: k(1), ret: k(2), idx: k(3), emb: k(4), src: k(5), proc: k(6), adm: k(7),
+  ask: k(1) - 0.1, hret: k(2) - 0.1, hidx: k(3) - 0.1, hemb: k(4) - 0.1, dir: k(6) - 0.1, toEmb: k(7) - 0.1 }, L);
+L.text('?', 1840, 120, A('discuss,') + 0.3, { size: 80, dur: 0.2, align: 'center' });
+// the question API: the one people and tools use
+const qa = A('question'), pe = A('people');
+const gq = S.glow(434, 294, 282, 112, L.g), gp = S.glow(60, 240, 250, 210, L.g);
+const ht = A('HTTP');
+S.tag('HTTP + JSON', S.PTAG.ask[0], S.PTAG.ask[1], ht - 0.2, L, { size: 38, fill: 0.3 });
+// every tool can call it: calls arrive one after another
+const ev = A('every');
+const calls = [0, 1, 2].map((i) => S.walker(S.HOP.ask, ev - 0.2 + i * 0.45, 0.45, { r: 11 }));
+DRAW.tick(560, 226, A('it.') - 0.2, L.o({ w: 7 }));
+// stream the answer as it is written: pieces flow back, the bubble fills line by line
+const sm = A('stream');
+WB.arrow(420, 390, 300, 390, sm - 0.3, 0.3, L.o({ w: 5, head: 16 }));
+S.bubble(20, 120, 160, 84, sm - 0.1, L.o({ w: 5, tail: 'r' }));
+const back = [0, 1, 2, 3, 4].map((i) => S.walker([[420, 390], [300, 390]], sm + 0.3 + i * 0.4, 0.4, { r: 8, color: 'var(--ink)' }));
+[0, 1, 2].forEach((i) => WB.line(44, 140 + i * 22, 156 - (i === 2 ? 50 : 0), 140 + i * 22, sm + 0.6 + i * 0.6, 0.5, L.o({ w: 4, color: mu })));
+L.text('streamed', 575, 420, A('written.') - 0.2, { align: 'center', size: 36, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(660, 120, 600, 60, A('not to adopt'));   // to discuss, not to adopt
+H_(434, 294, 282, 112, A('tool can call'));   // the question API every tool can call
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); calls.forEach((c) => c(t)); back.forEach((b) => b(t));
+  gq.style.opacity = 0.35 * prog(t, qa - 0.1, 0.4); gp.style.opacity = 0.25 * prog(t, pe - 0.1, 0.4) * (1 - prog(t, ht, 0.5));
+}});
+</script></body></html>

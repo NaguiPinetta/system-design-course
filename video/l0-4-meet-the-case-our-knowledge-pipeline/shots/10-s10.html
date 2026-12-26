@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s10: the two paths want different things; many choices help one and cost the other; keep both in view.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, I = STRIP.ICON, mu = 'var(--muted)';
+const S = STRIP.make(STRIP.before(['docLabel', 'qLabel', 'sources', 'collect', 'clean', 'chunk', 'embed', 'index', 'vec', 'retrieve', 'ask', 'answer', 'ret']));
+WB.seed(111);
+const PH = [], HL = [];
+// they want different things: a divider
+const P1 = STRIP.phase(A('Many') - 0.4, PH), o1 = P1.o;
+WB.line(960, 580, 960, 860, A('different') - 0.2, 0.5, o1({ w: 5, color: mu }));
+// the document path: throughput and completeness; every change processed, exactly once, eventually
+const dp = A('document');
+['collect', 'clean', 'chunk', 'embed'].forEach((n, k) => HL.push([S.tint(n, dp - 0.1 + k * 0.1, { opacity: 0.4 }), dp - 0.2, A('Many') - 0.6]));
+P1.k(WB.text('throughput', 300, 584, A('throughput') - 0.1, { size: 50, align: 'center' }));
+P1.k(WB.text('completeness', 700, 584, A('completeness:') - 0.1, { size: 50, align: 'center' }));
+const DX = (k) => 140 + k * 110;
+const ev = A('every');
+[0, 1, 2, 3, 4].forEach((k) => DRAW.doc(DX(k), 712, 66, 84, ev - 0.2 + k * 0.1, o1({ w: 5, lines: 2 })));
+const pc = A('processed,');
+[0, 1, 2, 3, 4].forEach((k) => DRAW.tick(DX(k) + 30, 690, pc - 0.1 + k * 0.12, o1({ w: 5 })));
+P1.k(WB.text('once', 672, 716, A('once,') - 0.2, { size: 46 }));
+DRAW.clock(820, 756, 40, A('eventually.') - 0.3, o1({ w: 5 }));
+P1.k(WB.text('exactly once', 380, 812, A('exactly') - 0.1, { size: 36, align: 'center', color: mu }));
+P1.k(WB.text('eventually', 820, 812, A('eventually.'), { size: 36, align: 'center', color: mu }));
+// the question path: speed and quality; a good answer, now
+const qp = A('question');
+['retrieve', 'answer'].forEach((n, k) => HL.push([S.tint(n, qp - 0.1 + k * 0.1, { opacity: 0.4 }), qp - 0.2, A('Many') - 0.6]));
+P1.k(WB.text('speed', 1200, 584, A('speed') - 0.1, { size: 50, align: 'center' }));
+P1.k(WB.text('quality', 1600, 584, A('quality:') - 0.1, { size: 50, align: 'center' }));
+const ga = A('good');
+I.bubble(1460, 680, 280, 80, ga - 0.3, o1({ w: 5 }));
+P1.k(WB.text('good answer', 1600, 690, ga, { size: 40, align: 'center' }));
+I.stopwatch(1200, 730, 50, A('now.') - 0.4, o1());
+P1.k(WB.text('now', 1200, 800, A('now.'), { size: 40, align: 'center' }));
+// many choices help one path and cost the other: a seesaw
+const P2 = STRIP.phase(T + 1, PH), o2 = P2.o;
+const sw = A('Many');
+WB.poly([[960, 760], [910, 850], [1010, 850]], sw, 0.5, o2({ closed: true, amp: 1 }));
+const PL = WB.group(); P2.g.appendChild(PL);
+WB.line(500, 760, 1420, 760, sw + 0.3, 0.6, { w: 8, parent: PL });
+DRAW.docs(560, 680, 70, 70, 2, sw + 0.7, { w: 5, parent: PL });
+DRAW.person(1330, 756, sw + 0.9, { s: 0.55, w: 5, parent: PL });
+const hl = A('help'), cs = A('cost');
+const LT = [WB.text('document path', 640, 600, sw + 0.8, { size: 40, align: 'center' }), WB.text('question path', 1300, 600, sw + 1.0, { size: 40, align: 'center' })];
+P2.k(LT[0]); P2.k(LT[1]);
+// keeping both in view
+const kp = A('both', 40);
+WB.circle(610, 96, 200, kp - 0.2, 0.7, { ry: 44, w: 6, color: 'var(--accent)', amp: 3 });
+WB.circle(1658, 96, 200, kp + 0.2, 0.7, { ry: 44, w: 6, color: 'var(--accent)', amp: 3 });
+STRIP.hl(430, 36, 360, 110, A('both') - 0.3, { hold: 1.0, opacity: 0.35 });
+STRIP.hl(1480, 36, 370, 110, A('paths') - 0.1, { hold: 1.0, opacity: 0.35 });
+STRIP.hl(1480, 36, 370, 110, A('cares', 24) - 0.1, { hold: 1.0, opacity: 0.35 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); STRIP.marks(t);
+  STRIP.fade(t, PH);
+  HL.forEach(([el, a, b]) => (el.style.opacity = 0.4 * (1 - prog(t, b, 0.6))));
+  const ang = keys(t, [[0, 0], [hl - 0.1, 0], [hl + 0.5, -7], [cs, -7], [cs + 0.5, 7], [kp, 7], [kp + 0.8, 0]], 'inOutCubic');
+  PL.setAttribute('transform', `rotate(${ang.toFixed(2)} 960 760)`);
+  const r = ang * Math.PI / 180;
+  LT[0].style.translate = `0px ${(-320 * Math.sin(r)).toFixed(1)}px`; LT[1].style.translate = `0px ${(340 * Math.sin(r)).toFixed(1)}px`;
+}});
+</script></body></html>

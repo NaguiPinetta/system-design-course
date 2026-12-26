@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: three levels on the document path, one lane each. Most urgent ("!" tickets, fast): access changes and
+// deletions; someone loses access to a folder, its content leaves the answers fast: security. Next (plain tickets):
+// a person who fixed a page and pressed refresh. Last (faint tickets, slow): the nightly scan and full rebuilds.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(219);
+const T = NARR.words('s19').duration, mu = SC.mu, ac = 'var(--accent)';
+WB.text('the document path', 960, 30, 0.3, { align: 'center', size: 52, color: mu });
+WB.arrow(560, 128, 1360, 128, A('path,') - 0.1, 0.8, { w: 5, head: 20, color: mu });
+const L = [260, 520, 780], QX = 340, QW = 660, starts = [A('Most') - 0.2, A('Next:') - 0.2, A('Last:') - 0.2];
+['most urgent', 'next', 'last'].forEach((s, k) => { SC.tube(L[k], starts[k], { x: QX, w: QW, h: 110 });
+  WB.text(s, 175, L[k] - 28, starts[k] + 0.2, { align: 'center', size: 44 }); });
+// lane 1: access changes and deletions; lose access to a folder; content leaves the answers fast; security
+WB.text('access changes, deletions', QX + QW / 2, L[0] + 66, A('access') - 0.1, { align: 'center', size: 40, color: mu });
+const fo = A('folder,'), FX = 1110, FY = 150;
+WB.poly([[FX, FY + 20], [FX + 50, FY + 20], [FX + 64, FY + 36], [FX + 170, FY + 36], [FX + 170, FY + 140], [FX, FY + 140]], fo - 0.4, 0.5, { w: 6, closed: true });
+WB.text('folder', FX + 85, FY + 150, fo + 0.1, { align: 'center', size: 40 });
+SC.person(1440, 330, A('someone') - 0.1, { s: 0.8 });
+SC.dashLine(1395, 230, FX + 184, 230, A('loses') - 0.1, 0.3, { w: 4, color: mu });
+DRAW.cross(1340, 230, 20, A('access', 16) + 0.1, { w: 7 });
+const an = A('answers'), AX = 1560, AY = 160;
+DRAW.box(AX, AY, 280, 110, 'answers', A('content') - 0.3, { w: 6, size: 42 });
+const lf = A('leave');
+WB.text('security', 1700, 300, A('security.') - 0.1, { align: 'center', size: 48, cls: 'accent' });
+// lane 2: a person fixed a page and pressed refresh
+const ps = A('person'), PX = 1170;
+SC.person(PX, 640, ps - 0.1, { s: 0.8 });
+DRAW.doc(1290, 420, 130, 170, A('page') - 0.4, { w: 6 });
+WB.line(1440, 560, 1380, 500, A('fixed') - 0.1, 0.2, { w: 7 });   // a pencil stroke
+WB.line(1380, 500, 1372, 512, A('fixed') + 0.1, 0.1, { w: 5 });
+SC.again(1600, 500, 46, A('pressed') - 0.1, { w: 6 });
+WB.text('refresh', 1600, 560, A('refresh.') - 0.1, { align: 'center', size: 42 });
+WB.text('fixed a page', QX + QW / 2, L[1] + 66, A('fixed') + 0.1, { align: 'center', size: 40, color: mu });
+// lane 3: nightly scan and full rebuilds
+const ni = A('nightly');
+WB.path(`M1210 700 A60 60 0 1 0 1250 800 A46 46 0 1 1 1210 700 Z`, ni - 0.3, 0.5, { w: 6 });
+WB.text('nightly scan', QX + QW / 2, L[2] + 66, ni + 0.1, { align: 'center', size: 40, color: mu });
+DRAW.docs(1420, 720, 110, 140, 3, A('full') - 0.3, { w: 6 });
+WB.text('full rebuilds', 1520, 870, A('rebuilds.') - 0.1, { align: 'center', size: 40 });
+// tickets: fast, medium, slow
+const G = WB.group(), lanes = [
+  { t0: A('urgent') + 0.2, every: 0.9, dur: 1.3, n: 24, mk: () => SC.ticket(G, { w: 56, h: 72, label: '!', size: 40, ly: 14, color: ac, fill: 0.25 }) },
+  { t0: A('person') + 0.1, every: 1.6, dur: 3.0, n: 7, mk: () => SC.ticket(G, { w: 56, h: 72 }) },
+  { t0: A('nightly') + 0.1, every: 2.2, dur: 6.0, n: 3, mk: () => SC.ticket(G, { w: 56, h: 72, color: mu }) }];
+lanes.forEach((ln) => (ln.g = [...Array(ln.n)].map(ln.mk)));
+// a document token leaving the answers box
+const out = DRAW && WB.group(), dt = SC.small(out);
+MARK.T = T; const MK = WB.group();
+MARK.hl(AX, AY, 280, 110, an - 0.1, { hold: 0.6, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  lanes.forEach((ln, k) => ln.g.forEach((g, j) => { const s = ln.t0 + j * ln.every, p = prog(t, s, ln.dur, 'linear');
+    SC.place(g, QX + 40 + (QW - 80) * p, L[k], t < s ? 0 : Math.min(prog(t, s, 0.2), 1 - prog(t, s + ln.dur - 0.25, 0.25)) * (k === 2 ? 0.6 : 1)); }));
+  const q = prog(t, lf, 0.6, 'inCubic');
+  SC.place(dt, AX + 245, AY + 55 + 150 * q, t < lf - 0.3 ? 0 : Math.min(prog(t, lf - 0.3, 0.2), 1 - prog(t, lf + 0.4, 0.2)));
+}});
+</script></body></html>

@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/strip.js"></script><script>
+// Scene s17: to raise the provider's ceiling, adding copies does nothing. Ask the provider for more, use a second
+// provider or region, or make each answer cheaper (shorter prompts, fewer chunks, caching).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = SC.mu;
+// the ceiling (it rises when the provider gives more)
+const CG = WB.group(), cEls = [];
+SC.dashLine(120, 300, 1820, 300, 0.1, 1.0, { w: 7, color: 'var(--accent)', parent: CG });
+cEls.push(WB.text('ceiling', 230, 214, A('ceiling,') - 0.3, { align: 'center', size: 52, cls: 'accent' }));
+// adding copies does not raise it
+const ad = A('add');
+[440, 550, 660, 770].forEach((y, k) => DRAW.server(140, y, 200, 80, ad - 0.5 + k * 0.15, { w: 5 }));
+WB.arrow(240, 430, 240, 320, A('copies.') - 0.4, 0.3, { w: 6, head: 20 });
+DRAW.cross(240, 370, 40, A('copies.'), { w: 9 });
+WB.text('add copies', 240, 850, A('copies.') + 0.2, { align: 'center', size: 40, color: mu });
+// ask the provider for more
+const as = A('ask');
+DRAW.cloud(740, 470, as + 0.3, { r: 1.5, w: 6 });
+SC.person(560, 830, as - 0.3, { s: 0.8 });
+SC.bubble(600, 590, 160, 80, as + 0.2, { w: 5 });
+WB.text('more?', 680, 600, A('more.') - 0.2, { align: 'center', size: 44 });
+WB.arrow(720, 585, 735, 520, A('provider') - 0.1, 0.3, { w: 5, head: 16 });
+// a second provider or region
+const se = A('second');
+DRAW.cloud(1080, 470, se - 0.4, { r: 1.2, w: 5, color: mu });
+DRAW.cloud(1260, 470, se, { r: 1.2, w: 6 });
+WB.text('second provider', 1170, 560, A('provider', 19) - 0.2, { align: 'center', size: 42 });
+WB.text('or region', 1170, 620, A('region.') - 0.3, { align: 'center', size: 42, color: mu });
+// cheaper answers
+const ch = A('cheaper,');
+WB.text('cheaper answers', 1630, 330, ch - 0.5, { align: 'center', size: 48 });
+const sh = A('shorter');
+SC.doc(1410, 420, sh - 0.4, { dw: 50, dh: 96, lines: 4 });
+WB.arrow(1470, 470, 1500, 470, sh - 0.1, 0.15, { w: 4, head: 12 });
+SC.doc(1510, 440, sh, { dw: 50, dh: 56, lines: 1 });
+WB.text('shorter prompts', 1580, 440, A('prompts,') - 0.2, { size: 38 });
+const fe = A('fewer');
+[0, 1, 2].forEach((k) => WB.rect(1410 + k * 8, 580 - k * 12, 46, 40, fe - 0.4 + k * 0.08, 0.15, { w: 4 }));
+WB.arrow(1480, 590, 1505, 590, fe - 0.1, 0.15, { w: 4, head: 12 });
+WB.rect(1512, 572, 46, 40, fe, 0.15, { w: 4 });
+WB.text('fewer chunks', 1580, 566, A('chunks,') - 0.2, { size: 38 });
+const ca = A('caching.');
+WB.rect(1420, 700, 120, 90, ca - 0.4, 0.4, { w: 5 });
+WB.line(1420, 730, 1540, 730, ca - 0.1, 0.15, { w: 4 });
+DRAW.tick(1460, 752, ca + 0.2, { w: 6 });
+WB.text('caching', 1580, 712, ca - 0.1, { size: 38 });
+const gc = [SC.glow(1400, 410, 460, 110, WB.group()), SC.glow(1400, 550, 460, 90, WB.group()), SC.glow(1400, 690, 460, 110, WB.group())];
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const up = -70 * prog(t, A('more.') - 0.1, 0.8, 'inOutCubic');
+  CG.setAttribute('transform', `translate(0 ${up.toFixed(1)})`); cEls.forEach((e) => (e.style.translate = `0 ${up.toFixed(1)}px`));
+  gc.forEach((g, k) => (g.style.opacity = 0.25 * prog(t, [A('prompts,'), A('chunks,'), ca][k] + 0.2, 0.4)));
+}});
+</script></body></html>

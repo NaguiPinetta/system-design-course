@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: "back pressure". A busy worker (gear spinning fast) tells the parts upstream (the producers on the
+// left) "slow down" and "not now", in bubbles, instead of a silent pile of work (crossed). Then the pipe: a
+// tank (the source) feeds a pipe that narrows at its outlet; water can't get out fast enough, and pressure
+// arrows build back along the pipe towards the source, right to left.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu;
+DRAW.title('back pressure', 0.3, { size: 72, y: 60, cps: 20 });
+const F = SC.fader();
+const pp = A('pipes.') - 0.6;
+const PA = F.group(pp, 0);
+// the busy part
+const bz = A('busy');
+const G = SC.gear(1300, 450, 110, bz - 0.4, PA.o({ w: 8 }));
+[[1440, 360, 1490, 330], [1460, 450, 1520, 450], [1440, 540, 1490, 570]].forEach(([a, b, c, d], k) => WB.line(a, b, c, d, bz + 0.2 + k * 0.1, 0.15, PA.o({ w: 5, color: mu })));
+PA.text('busy', 1300, 590, bz + 0.1, { align: 'center', size: 48 });
+// the parts upstream
+const up = A('upstream:');
+DRAW.docs(170, 380, 100, 124, 3, 0.9, PA.o({ w: 5 }));
+DRAW.docs(170, 620, 100, 124, 3, 1.3, PA.o({ w: 5 }));
+WB.arrow(330, 450, 1160, 450, 2.0, 0.6, PA.o({ w: 6, head: 22 }));
+WB.arrow(330, 690, 1170, 520, 2.4, 0.6, PA.o({ w: 6, head: 22 }));
+WB.arrow(1000, 250, 420, 250, up - 0.4, 0.6, PA.o({ w: 5, head: 18, color: mu }));
+PA.text('upstream', 710, 180, up - 0.1, { align: 'center', size: 44, color: mu });
+// slow down / not now
+const sd = A('slow'), nn = A('not');
+SC.bubble(560, 310, 330, 100, sd - 0.4, PA.o({ w: 5, right: true }));
+PA.text('slow down', 725, 326, sd - 0.05, { align: 'center', size: 48 });
+SC.bubble(720, 700, 290, 100, nn - 0.4, PA.o({ w: 5, right: true }));
+PA.text('not now', 865, 716, nn - 0.05, { align: 'center', size: 48 });
+// instead of a silent pile
+const pl = A('piling');
+const PILE = [[1400, 780], [1450, 780], [1500, 780], [1550, 780], [1425, 732], [1475, 732], [1525, 732], [1450, 684], [1500, 684]];
+const pile = PILE.map(() => SC.token(PA.g, 1.4));
+const si = A('silently');
+DRAW.cross(1475, 735, 80, A('work.') - 0.3, PA.o({ w: 9, color: 'var(--accent)' }));
+// the pipe
+const PB = F.group();
+const wa = A('water'), fl = A('flow'), pr = A('pressure', 10);
+WB.rect(140, 300, 260, 420, pp + 0.3, 0.6, PB.o({ w: 7 }));
+PB.text('source', 270, 740, pp + 0.7, { align: 'center', size: 46 });
+const water = SC.glow(146, 380, 248, 334, PB.g, 4);
+WB.poly([[400, 520], [1400, 520], [1560, 570]], A('word') - 0.1, 0.7, PB.o({ w: 7, amp: 0.8 }));
+WB.poly([[400, 640], [1400, 640], [1560, 590]], A('word') + 0.1, 0.7, PB.o({ w: 7, amp: 0.8 }));
+PB.text('pipe', 900, 430, A('pipes.') - 0.1, { align: 'center', size: 46, color: mu });
+const pipeW = SC.glow(402, 524, 996, 112, PB.g, 2);
+const drips = [0, 1, 2].map(() => SC.dot(PB.g, 9));
+PB.text("can't get out fast", 1600, 680, A('fast') - 0.2, { align: 'center', size: 40 });
+const ARR = [1300, 1080, 860, 640];
+ARR.forEach((x, k) => WB.arrow(x, 580, x - 140, 580, pr + k * 0.45, 0.3, PB.o({ w: 8, head: 22, color: 'var(--accent)' })));
+MARK.T = T; const MK = WB.group();
+MARK.hl(150, 360, 160, 420, A('tells') - 0.1, { hold: 0.8, parent: MK });
+MARK.hl(140, 300, 260, 420, A('source.') - 0.2, { hold: 0.8, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  SC.spin(G, t * 260);
+  const n = prog(t, si - 0.3, 1.8, 'linear') * PILE.length;
+  pile.forEach((g, k) => SC.place(g, PILE[k][0], PILE[k][1], Math.max(0, Math.min(1, n - k))));
+  water.style.opacity = 0.4 * prog(t, wa - 0.3, 0.5);
+  pipeW.style.opacity = 0.4 * prog(t, wa, 0.8) * (1 + 0.6 * prog(t, pr, 1.5));
+  drips.forEach((d, k) => { const p = ((t - fl) / 1.5 + k / 3) % 1, on = t > fl;
+    d.setAttribute('cx', 1575); d.setAttribute('cy', 590 + 160 * p * p); d.style.opacity = on ? Math.min(1, (1 - p) * 4) : 0; });
+}});
+</script></body></html>

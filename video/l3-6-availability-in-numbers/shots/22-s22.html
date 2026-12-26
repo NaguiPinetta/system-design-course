@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s22 (cut from s21): a second, independent model service in parallel. The model step is almost never down;
+// the path rises to about 99.75%, about 22 hours a year: the downtime cut to a third.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s22', p, f);
+WB.init($('#stage')); WB.seed(221);
+const T = NARR.words('s22').duration, mu = S.mu, Q = S.QP;
+S.qpathDone();
+const vy = Q.y + Q.h + 14;
+[0, 1, 2].forEach((k) => WB.text('×', (Q.cx(k) + Q.cx(k + 1)) / 2, vy - 10, -1, { align: 'center', size: 80, dur: 0.1 }));
+// s21's end state, cleared at the start
+const O = S.layer();
+WB.line(Q.x[0], 540, Q.x[3] + Q.w, 540, -1, 0.1, O.o({ w: 5, color: mu })); WB.line(960, 540, 960, 566, -1, 0.1, O.o({ w: 5, color: mu }));
+WB.line(Q.x[0], 520, Q.x[0], 540, -1, 0.1, O.o({ w: 5, color: mu })); WB.line(Q.x[3] + Q.w, 520, Q.x[3] + Q.w, 540, -1, 0.1, O.o({ w: 5, color: mu }));
+O.text('≈ 99.25%', 960, 570, -1, { align: 'center', size: 100, dur: 0.1 });
+DRAW.clock(560, 790, 50, -1, O.o({ w: 6 }));
+O.text('≈ 66 hours of downtime a year', 640, 750, -1, { size: 56, dur: 0.1 });
+const R = S.layer();
+WB.circle(Q.cx(3), Q.y + 80, 190, -1, 0.1, R.o({ ry: 130, w: 7, color: 'var(--accent)', amp: 4 }));
+R.text('weakest link', Q.cx(3), 160, -1, { align: 'center', size: 52, cls: 'accent', dur: 0.1 });
+// a second, independent model service in parallel
+const sc = A('second,'), M2Y = 580;
+WB.line(1320, Q.y + Q.h + 4, 1320, M2Y + 60, sc - 0.3, 0.3, { w: 5 });
+WB.arrow(1320, M2Y + 60, Q.x[3] - 10, M2Y + 60, sc, 0.25, { w: 5, head: 18 });
+S.part(Q.x[3], M2Y, Q.w, Q.h, 'model', sc + 0.2, { val: '99.5%', valAt: A('parallel.') - 0.3, valSize: 48 });
+WB.text('independent', Q.cx(3), M2Y + Q.h + 80, A('independent') - 0.1, { align: 'center', size: 44, color: mu });
+// the model step: almost never down
+const st = A('step');
+const gl = S.glow(Q.x[3] - 20, Q.y - 20, Q.w + 40, M2Y + Q.h + 140 - Q.y);
+const nd = WB.text('almost never down', 1410, 680, A('almost') - 0.1, { size: 48, align: 'center' });
+nd.style.transform = 'translateX(-100%)';
+// the whole path rises
+const rs = A('rises');
+WB.text('whole path', 560, 510, A('whole') - 0.1, { align: 'center', size: 44, color: mu });
+WB.text('≈ 99.75%', 560, 556, A('ninety-nine') - 0.1, { align: 'center', size: 100, cps: 10 });
+WB.arrow(890, 670, 890, 570, rs - 0.1, 0.35, { w: 7, head: 22 });
+DRAW.clock(250, 740, 36, A('twenty-two') - 0.4, { w: 5 });
+WB.text('≈ 22 hours a year', 300, 706, A('twenty-two') - 0.1, { size: 56, cps: 20 });
+// cut to a third: the old downtime bar, and a third of it
+const rm = A('Removing'), td = A('third.');
+WB.rect(340, 810, 600, 46, rm - 0.2, 0.5, { w: 4, color: mu });
+WB.text('before', 960, 806, rm + 0.2, { size: 40, color: mu });
+WB.fill(343, 813, 194, 40, td - 0.6, 0.6, 'var(--accent)', { opacity: 0.8 });
+WB.text('a third', 120, 804, td - 0.1, { size: 44 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  O.set(1 - prog(t, 0.3, 0.6, 'inOutCubic')); R.set(1 - prog(t, 0.3, 0.6, 'inOutCubic'));
+  gl.style.opacity = 0.25 * prog(t, st - 0.2, 0.5);
+}});
+</script></body></html>

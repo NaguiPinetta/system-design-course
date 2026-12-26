@@ -1,0 +1,660 @@
+1
+00:00:00,600 --> 00:00:02,060
+Every module in this course
+
+2
+00:00:01,860 --> 00:00:03,220
+comes back to one case:
+
+3
+00:00:03,540 --> 00:00:05,780
+the knowledge pipeline our team is designing.
+
+4
+00:00:06,651 --> 00:00:09,011
+Here it is, in the general form most
+
+5
+00:00:08,811 --> 00:00:10,491
+knowledge pipelines take today.
+
+6
+00:00:11,337 --> 00:00:13,017
+Where our real pipeline is different,
+
+7
+00:00:13,317 --> 00:00:15,177
+the team's design notes will say so.
+
+8
+00:00:16,633 --> 00:00:17,713
+It has two paths,
+
+9
+00:00:17,893 --> 00:00:20,013
+and they meet in the middle, at the index.
+
+10
+00:00:22,267 --> 00:00:24,287
+The first is the document path.
+
+11
+00:00:25,097 --> 00:00:28,517
+People also call it ingestion, or indexing.
+
+12
+00:00:29,250 --> 00:00:31,850
+Its job is to turn scattered company
+
+13
+00:00:31,650 --> 00:00:33,750
+knowledge into something searchable.
+
+14
+00:00:35,233 --> 00:00:36,513
+It starts with the sources.
+
+15
+00:00:37,530 --> 00:00:40,370
+Documentation sites, wikis, ticket systems,
+
+16
+00:00:40,490 --> 00:00:42,170
+shared drives, chat archives.
+
+17
+00:00:43,144 --> 00:00:43,904
+Then we collect:
+
+18
+00:00:44,204 --> 00:00:46,564
+connectors fetch what's new or changed,
+
+19
+00:00:46,784 --> 00:00:47,784
+either on a schedule,
+
+20
+00:00:47,584 --> 00:00:49,744
+or when a source announces a change.
+
+21
+00:00:50,774 --> 00:00:51,514
+Then we clean:
+
+22
+00:00:51,654 --> 00:00:52,994
+strip out menus and clutter,
+
+23
+00:00:53,034 --> 00:00:55,054
+turn every format, web pages,
+
+24
+00:00:55,114 --> 00:00:56,414
+PDFs, slides,
+
+25
+00:00:56,634 --> 00:00:58,694
+into plain text that keeps its structure.
+
+26
+00:00:59,758 --> 00:01:02,578
+And we attach details like the title, the owner,
+
+27
+00:01:02,718 --> 00:01:04,938
+the date, and who's allowed to see it.
+
+28
+00:01:06,900 --> 00:01:07,740
+Then we chunk.
+
+29
+00:01:07,960 --> 00:01:09,640
+Long documents get split into
+
+30
+00:01:09,440 --> 00:01:11,480
+passages small enough to search,
+
+31
+00:01:11,560 --> 00:01:13,000
+and small enough to fit into what
+
+32
+00:01:12,800 --> 00:01:14,400
+a language model can read at once.
+
+33
+00:01:15,479 --> 00:01:17,239
+Where you cut really matters.
+
+34
+00:01:18,277 --> 00:01:20,297
+A chunk that splits a table or a
+
+35
+00:01:20,097 --> 00:01:22,137
+procedure in half gives bad answers.
+
+36
+00:01:24,300 --> 00:01:25,380
+Then we embed.
+
+37
+00:01:25,920 --> 00:01:27,840
+Each chunk becomes an embedding:
+
+38
+00:01:27,960 --> 00:01:30,020
+a list of numbers that captures its meaning,
+
+39
+00:01:30,320 --> 00:01:31,760
+so passages with similar
+
+40
+00:01:31,560 --> 00:01:33,240
+meaning end up close together.
+
+41
+00:01:34,234 --> 00:01:36,754
+And finally, we store everything in the index.
+
+42
+00:01:37,661 --> 00:01:39,261
+Usually a vector index,
+
+43
+00:01:39,061 --> 00:01:40,801
+for meaning-based search,
+
+44
+00:01:41,101 --> 00:01:42,821
+and often a keyword index too,
+
+45
+00:01:43,121 --> 00:01:44,581
+for exact things like product
+
+46
+00:01:44,381 --> 00:01:45,721
+names and error codes.
+
+47
+00:01:46,838 --> 00:01:48,798
+Each one catches what the other misses.
+
+48
+00:01:51,067 --> 00:01:52,967
+The second is the question path.
+
+49
+00:01:53,801 --> 00:01:56,301
+Sometimes called retrieval and answering.
+
+50
+00:01:57,199 --> 00:01:59,699
+Someone asks a question, in a chat,
+
+51
+00:01:59,499 --> 00:02:01,739
+or a tool sends one automatically.
+
+52
+00:02:02,645 --> 00:02:04,585
+We retrieve the most relevant chunks,
+
+53
+00:02:04,665 --> 00:02:06,985
+by meaning, by keyword, or both.
+
+54
+00:02:07,907 --> 00:02:09,587
+But only from documents that
+
+55
+00:02:09,387 --> 00:02:11,047
+person is allowed to see.
+
+56
+00:02:11,793 --> 00:02:14,173
+That's where access control has to be checked:
+
+57
+00:02:13,973 --> 00:02:17,253
+at retrieval time, so the model is never
+
+58
+00:02:17,053 --> 00:02:19,353
+handed something the person shouldn't read.
+
+59
+00:02:20,330 --> 00:02:22,330
+Then we give the question and
+
+60
+00:02:22,130 --> 00:02:23,810
+those chunks to a language model,
+
+61
+00:02:24,010 --> 00:02:26,190
+and ask it to answer from them, with references.
+
+62
+00:02:27,349 --> 00:02:29,789
+And we send back the answer and its sources.
+
+63
+00:02:32,067 --> 00:02:34,487
+Around both paths sit the parts
+
+64
+00:02:34,287 --> 00:02:35,427
+that keep things healthy.
+
+65
+00:02:36,230 --> 00:02:38,350
+A metadata store, which is a record of
+
+66
+00:02:38,150 --> 00:02:40,890
+what's been processed, when, and from where.
+
+67
+00:02:41,708 --> 00:02:44,168
+A job queue, holding work waiting to be done.
+
+68
+00:02:44,986 --> 00:02:45,586
+Monitoring:
+
+69
+00:02:45,806 --> 00:02:48,666
+is it up, is it fast, are the answers good,
+
+70
+00:02:48,786 --> 00:02:49,686
+and what does it cost?
+
+71
+00:02:50,600 --> 00:02:51,900
+And access control:
+
+72
+00:02:52,120 --> 00:02:53,020
+who may see what.
+
+73
+00:02:55,133 --> 00:02:56,633
+Each of these parts gets
+
+74
+00:02:56,433 --> 00:02:58,193
+its own attention later.
+
+75
+00:02:59,040 --> 00:03:00,760
+Collecting and cleaning raise the
+
+76
+00:03:00,560 --> 00:03:02,160
+question of keeping up with changes,
+
+77
+00:03:02,360 --> 00:03:05,420
+and what to do when a source is slow or down.
+
+78
+00:03:06,478 --> 00:03:09,218
+Chunking and embedding raise the question of how
+
+79
+00:03:09,018 --> 00:03:11,458
+much work there is, and how to redo it safely.
+
+80
+00:03:12,340 --> 00:03:14,580
+The index raises the question of which store,
+
+81
+00:03:14,760 --> 00:03:16,280
+how big, and how fresh.
+
+82
+00:03:17,229 --> 00:03:19,849
+Retrieving and answering raise speed, reuse,
+
+83
+00:03:20,129 --> 00:03:21,929
+and what to do when the model is slow.
+
+84
+00:03:22,779 --> 00:03:24,199
+The table on this page shows
+
+85
+00:03:23,999 --> 00:03:26,039
+which module covers which part,
+
+86
+00:03:26,199 --> 00:03:27,879
+so you can always find your way back.
+
+87
+00:03:30,000 --> 00:03:32,040
+Here's why seeing both paths matters.
+
+88
+00:03:32,990 --> 00:03:34,070
+They want different things.
+
+89
+00:03:34,490 --> 00:03:35,890
+The document path cares about
+
+90
+00:03:35,690 --> 00:03:37,270
+throughput and completeness:
+
+91
+00:03:37,490 --> 00:03:38,750
+every change processed,
+
+92
+00:03:38,890 --> 00:03:40,390
+exactly once, eventually.
+
+93
+00:03:41,305 --> 00:03:43,725
+The question path cares about speed and quality:
+
+94
+00:03:43,945 --> 00:03:45,285
+a good answer, now.
+
+95
+00:03:46,077 --> 00:03:47,797
+Many design choices help one
+
+96
+00:03:47,597 --> 00:03:49,157
+path and cost the other.
+
+97
+00:03:49,965 --> 00:03:52,125
+Keeping both in view helps you notice.
+
+98
+00:03:53,700 --> 00:03:56,000
+A real case also makes the ideas stick.
+
+99
+00:03:56,885 --> 00:03:59,005
+Take a phrase like “back pressure”.
+
+100
+00:03:59,963 --> 00:04:00,963
+It sounds vague.
+
+101
+00:04:01,643 --> 00:04:03,303
+Now picture ten thousand changed
+
+102
+00:04:03,103 --> 00:04:04,723
+documents arriving at once,
+
+103
+00:04:04,903 --> 00:04:06,923
+and the embedding step falling behind.
+
+104
+00:04:07,806 --> 00:04:09,526
+Suddenly you know exactly
+
+105
+00:04:09,326 --> 00:04:10,886
+what problem it's solving.
+
+106
+00:04:12,433 --> 00:04:13,733
+And one honest note.
+
+107
+00:04:14,193 --> 00:04:16,453
+Knowledge pipelines are a young kind of system.
+
+108
+00:04:17,354 --> 00:04:19,774
+The classic system design maps don't
+
+109
+00:04:19,574 --> 00:04:22,134
+mention embeddings or vector indexes.
+
+110
+00:04:22,914 --> 00:04:26,174
+But the classic ideas, queues, caching,
+
+111
+00:04:25,974 --> 00:04:28,994
+consistency, monitoring, apply to them directly.
+
+112
+00:04:29,904 --> 00:04:31,504
+This course connects the two.
+
+113
+00:04:33,033 --> 00:04:34,973
+Let's walk two stories through the pipeline.
+
+114
+00:04:35,927 --> 00:04:37,767
+This is the exercise for this lesson,
+
+115
+00:04:37,927 --> 00:04:40,267
+so feel free to pause and do it yourself first.
+
+116
+00:04:42,433 --> 00:04:43,813
+Story one.
+
+117
+00:04:43,613 --> 00:04:45,953
+A wiki page is edited at ten in the morning.
+
+118
+00:04:46,820 --> 00:04:48,860
+Follow it through every part until
+
+119
+00:04:48,660 --> 00:04:50,440
+a question can find the new text.
+
+120
+00:04:51,336 --> 00:04:53,816
+Collected, cleaned, chunked, embedded,
+
+121
+00:04:54,036 --> 00:04:55,816
+indexed, and recorded as done.
+
+122
+00:04:56,611 --> 00:04:58,171
+At each step, ask:
+
+123
+00:04:58,231 --> 00:04:59,951
+what could go wrong here?
+
+124
+00:05:00,753 --> 00:05:02,213
+What you'll notice is that the
+
+125
+00:05:02,013 --> 00:05:03,933
+edit touches six or seven parts,
+
+126
+00:05:04,013 --> 00:05:06,333
+and any one of them can fail silently.
+
+127
+00:05:07,410 --> 00:05:10,090
+Nobody is watching a single document go through.
+
+128
+00:05:10,944 --> 00:05:12,304
+That's why the pipeline needs a
+
+129
+00:05:12,104 --> 00:05:13,424
+record of what was processed.
+
+130
+00:05:15,633 --> 00:05:16,993
+Story two.
+
+131
+00:05:16,793 --> 00:05:17,773
+Someone asks:
+
+132
+00:05:17,833 --> 00:05:19,713
+how do I reset my access token?
+
+133
+00:05:20,586 --> 00:05:23,306
+Follow the question until the answer comes back.
+
+134
+00:05:24,141 --> 00:05:26,961
+Ask, retrieve, answer, return.
+
+135
+00:05:27,441 --> 00:05:28,921
+At each step, ask:
+
+136
+00:05:28,941 --> 00:05:30,101
+what would make this slow?
+
+137
+00:05:30,918 --> 00:05:32,698
+The question touches fewer parts.
+
+138
+00:05:33,684 --> 00:05:35,364
+But each one adds waiting time,
+
+139
+00:05:35,404 --> 00:05:36,744
+and the language model step
+
+140
+00:05:36,544 --> 00:05:38,144
+is usually the slowest.
+
+141
+00:05:38,914 --> 00:05:39,814
+Those two lists,
+
+142
+00:05:40,034 --> 00:05:41,994
+what can fail and what can be slow,
+
+143
+00:05:42,174 --> 00:05:43,574
+preview most of this course.
+
+144
+00:05:45,167 --> 00:05:46,547
+What this lesson doesn't have
+
+145
+00:05:46,347 --> 00:05:48,047
+yet is our real details.
+
+146
+00:05:48,978 --> 00:05:50,398
+Which sources come first,
+
+147
+00:05:50,618 --> 00:05:52,858
+and roughly how many documents each holds.
+
+148
+00:05:53,731 --> 00:05:56,691
+Which tools or services we use for each part.
+
+149
+00:05:57,532 --> 00:05:58,672
+How people will ask:
+
+150
+00:05:58,972 --> 00:06:01,952
+a chat page, an integration in another tool,
+
+151
+00:06:02,092 --> 00:06:03,852
+or an interface for other systems.
+
+152
+00:06:04,834 --> 00:06:07,414
+And anything already decided, and why.
+
+153
+00:06:08,306 --> 00:06:10,266
+That's the team's first design note.
+
+154
+00:06:11,051 --> 00:06:13,111
+Your version of it goes in the “Current
+
+155
+00:06:12,911 --> 00:06:14,971
+state” section of your design document.
+
+156
+00:06:15,790 --> 00:06:16,690
+Write what you know,
+
+157
+00:06:16,490 --> 00:06:18,290
+and mark the unknowns clearly.
+
+158
+00:06:19,196 --> 00:06:21,056
+It's the input for the first lab.
+
+159
+00:06:21,909 --> 00:06:24,269
+Until it's filled in, every number in
+
+160
+00:06:24,069 --> 00:06:26,089
+this course is labelled as an example.
+
+161
+00:06:27,600 --> 00:06:28,060
+Next:
+
+162
+00:06:28,260 --> 00:06:29,280
+a short capsule.
+
+163
+00:06:29,080 --> 00:06:31,360
+Using an AI assistant for your
+
+164
+00:06:31,160 --> 00:06:32,400
+first design conversation,
+
+165
+00:06:32,200 --> 00:06:34,360
+and how to check what it gives you.
+

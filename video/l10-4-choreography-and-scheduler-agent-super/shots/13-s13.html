@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13 (cut from s12): the agents make the actual calls, one per remote service (clouds); they handle
+// timeouts (hourglass) and short retries (loop), and report back to the scheduler (dashed arrows).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = 'var(--muted)', SB = L4.SB;
+S10.strip(0, 1, { hiAt: 0 });
+const B = L4.board(0);
+// the agents and the calls to them
+const ag = A('agents');
+L4.agents([ag - 0.3, ag - 0.1, ag + 0.1], { clouds: false });
+// one per remote service: a cloud each
+const rs = A('remote');
+SB.ay.forEach((y, i) => { const t0 = rs - 0.6 + i * 0.25;
+  DRAW.cloud(SB.ccx, y + SB.ah / 2 + 4, t0 + 0.2, { r: 1.25, w: 6 });
+  WB.arrow(SB.ax + SB.aw + 12, y + SB.ah / 2, SB.ccx - 90, y + SB.ah / 2, t0, 0.3, { w: 5, head: 18 }); });
+// timeouts and short retries
+const HG = S10.hourglass(1460, 298, 0.75, A('timeouts') - 0.3, { w: 5 });
+SC.again(1460, 448, 36, A('retries') - 0.3, { w: 5, hl: 14 });
+// report back: a dot runs back along each call arrow to the scheduler
+const rb = A('report');
+const back = SB.ay.map(() => SC.dot(WB.group(), 12, 'var(--accent)'));
+DRAW.tick(SB.sx + SB.sw + 30, SB.sy + SB.sh + 30, A('back') + 0.2, { w: 7 });
+// call tokens: a dot runs from each agent to its cloud during "actual calls"
+const DG = WB.group(), dots = SB.ay.map(() => SC.dot(DG, 10));
+MARK.T = T; const MK = WB.group();
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  SC.spin(B.CK, B.G.cx(3), B.G.cy(1), 360 * prog(t, 0.6, T - 1, 'linear'));
+  dots.forEach((d, i) => { const a = A('calls') - 0.3 + i * 0.3, y = SB.ay[i] + SB.ah / 2, p = prog(t, a, 0.7, 'inOutSine');
+    d.setAttribute('cx', SB.ax + SB.aw + 20 + p * (SB.ccx - 110 - SB.ax - SB.aw - 20)); d.setAttribute('cy', y);
+    d.style.opacity = prog(t, a, 0.1) * (1 - prog(t, a + 0.7, 0.2)) + (i === 0 ? prog(t, A('timeouts') - 0.2, 0.1) * (1 - prog(t, A('retries'), 0.2)) : 0); });
+  back.forEach((d, i) => { const a = rb - 0.1 + i * 0.25, p = prog(t, a, 0.8, 'inOutSine'), y = SB.ay[i] + SB.ah / 2;
+    d.setAttribute('cx', SB.ax - 14 + p * (SB.sx + SB.sw + 12 - SB.ax + 14)); d.setAttribute('cy', y + p * (SB.sy + SB.sh / 2 - y));
+    d.style.opacity = prog(t, a, 0.1) * (1 - prog(t, a + 0.8, 0.2)); });
+}});
+</script></body></html>

@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: the cache stampede. After a restart the cache empties; a crowd asks the same popular question; they
+// all miss, and the application sends the same slow work to the source many times at once (a fan of arrows, the
+// source shakes). The fix: the first request does the work, the others wait in line, then all get its result.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f); const Ak = (p, k) => SC.nth('s08', p, k);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = SC.mu, BD = SC.BD, F = SC.fader();
+const SRC = WB.group();
+SC.board({ app: 0.2, cache: 0.4, ac: 0.9, as: 1.0 });
+SC.board({ src: 0.6 }, { parent: SRC });
+const CARDS = F.group(A('empty.') - 0.6, 0, 0.6);
+SC.cacheCards(0.8, 3, CARDS.o());
+// restart
+const rs = A('restart,');
+WB.path('M1600 120 A40 40 0 1 1 1560 80', rs - 0.3, 0.5, { w: 6 });
+WB.poly([[1546, 66], [1562, 80], [1546, 96]], rs + 0.2, 0.15, { w: 6, amp: 0.3 });
+WB.text('restart', 1660, 70, rs, { size: 40, color: mu });
+SC.cacheCards(A('empty.') - 0.1, 0);
+// the crowd
+const CR = [[110, 470], [230, 470], [350, 470], [150, 790], [270, 790], [390, 790]];
+const lp = A('lots');
+CR.forEach(([x, y], k) => SC.person(x, y, lp - 0.3 + k * 0.15, { s: 0.7, w: 5 }));
+const qs = A('same', 0);
+CR.forEach(([x, y], k) => WB.text('?', x + 34, y - 190, qs - 0.2 + k * 0.12, { align: 'center', size: 44, dur: 0.15 }));
+// they all miss: crosses on the empty places
+const am = A('all');
+const MISS = F.group(A('usual') - 0.3);
+BD.slots.forEach(([x, y], k) => DRAW.cross(x, y, 26, am + 0.5 + k * 0.12, MISS.o({ w: 6 })));
+// the same slow work, many times at once: a fan of arrows to the source
+const sw = A('does');
+const FAN = F.group(A('usual') - 0.3);
+const FY = [470, 500, 530, 560, 590, 620];
+FY.forEach((y, k) => WB.arrow(965, y, 1495, 470 + k * 30, sw + 0.4 + k * 0.12, 0.3, FAN.o({ w: 4, head: 14, color: mu })));
+FAN.text('same work, at once', 1230, 380, A('dozens') - 0.2, { align: 'center', size: 42 });
+// the name
+const st = A('stampede.');
+WB.text('cache stampede', 110, 70, Ak('cache', 1) - 0.2, { size: 72, cls: 'accent', cps: 20 });
+// the fix
+const fr = A('first');
+WB.text('first', 1230, 470, fr - 0.1, { align: 'center', size: 42 });
+const wt = A('wait');
+WB.text('wait', 470, 330, wt - 0.1, { align: 'center', size: 42, color: mu });
+const sand = SC.hourglass(470, 420, 40, wt - 0.4, { w: 5 });
+SC.cardD(1390, 155, 80, 110, A('result.') + 0.2, { w: 6, color: 'var(--accent)' });
+// moving dots
+const D = CR.map(() => SC.dot(null, 12));
+const firstDot = SC.dot(null, 14, 'var(--accent)');
+const result = SC.cardTok(null, 56, 72);
+const copies = CR.map(() => SC.cardTok(null, 40, 52));
+const fanDots = FY.map(() => SC.dot(FAN.g, 11));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1120, 90, 400, 240, A('empty.') - 0.1, { hold: 1.0, parent: MK });
+MARK.hl(60, 260, 420, 560, lp, { hold: 1.2, parent: MK });
+// hold fixes (real voice): tints on what is named
+MARK.hl(60, 250, 420, 120, A('moment,', 0) - 0.3, { hold: 0.6, parent: MK });
+MARK.hl(1120, 90, 400, 240, A('miss,') + 0.1, { hold: 0.7, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the source shakes under the load
+  const sh = (prog(t, sw + 0.8, 0.4) - prog(t, A('usual') - 0.4, 0.4)) * Math.sin(t * 40) * 6;
+  SRC.setAttribute('transform', `translate(${sh.toFixed(1)} 0)`);
+  // each person's request: to the application, up to the cache (miss), then (fix) a queue at the application
+  const r0 = am - 0.6, q0 = A('others') - 0.3;
+  D.forEach((d, k) => { const [px, py] = CR[k], start = [px + 30, py - 90];
+    if (t < r0) { d.style.opacity = 0; return; }
+    if (t < sw) { const p = prog(t, r0 + k * 0.08, 1.0, 'inOutQuad'); const [x, y] = SC.along([start, [700, 525], [960, 470], [1150, 300]], p);
+      SC.placeDot(d, x, y, 1 - prog(t, r0 + 1.0, 0.3)); return; }
+    if (t < q0) { d.style.opacity = 0; return; }
+    const out = prog(t, A('result.') + 0.4, 0.2);
+    const p = prog(t, q0 + k * 0.1, 0.8, 'inOutQuad'); const qx = 590 - k * 34;
+    SC.placeDot(d, start[0] + (qx - start[0]) * p, start[1] + (525 - start[1]) * p, 1 - out); });
+  // the fan: many dots to the source at once
+  fanDots.forEach((d, k) => { const t0 = sw + 0.8 + k * 0.1; if (t < t0) { d.style.opacity = 0; return; }
+    const p = ((t - t0) / 1.2) % 1; SC.placeDot(d, 965 + 530 * p, FY[k] + (470 + k * 30 - FY[k]) * p, Math.min(1, p * 6, (1 - p) * 6)); });
+  // the first request: does the work alone
+  const f0 = A('let') - 0.1;
+  if (t > f0 && t < A('result.') + 0.2) { const p = ((t - f0) / 2.4) % 1; const [x, y] = SC.along(p < 0.5 ? BD.toSrc : BD.fromSrc, (p % 0.5) * 2);
+    SC.placeDot(firstDot, x, y, 1); } else firstDot.style.opacity = 0;
+  // its result comes back, goes into the cache, and copies go to everyone
+  const r1 = A('result.') - 0.4;
+  if (t > r1) { const p = prog(t, r1, 0.6, 'inOutQuad'), p2 = prog(t, r1 + 0.6, 0.6, 'inOutQuad');
+    const [x, y] = p2 > 0 ? SC.along([[960, 500], [1150, 300], [1430, 210]], p2) : SC.along(BD.fromSrc, p); SC.place(result, x, y, 1 - prog(t, r1 + 1.1, 0.2)); }
+  copies.forEach((c, k) => { const t0 = r1 + 0.9 + k * 0.12; if (t < t0) { c.style.opacity = 0; return; }
+    const p = prog(t, t0, 0.8, 'inOutQuad'), [px, py] = CR[k]; SC.place(c, 600 + (px + 58 - 600) * p, 525 + (py - 100 - 525) * p, 1); });
+  sand(t, prog(t, wt, 1.8, 'linear'));
+}});
+</script></body></html>

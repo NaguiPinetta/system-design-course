@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: someone asks the assistant what performance problems their knowledge pipeline might have. The
+// assistant hands back a tidy list, one row per antipattern it knows, each ending in "you may want to consider".
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu;
+// you, asking
+SC.person(150, 720, 0.15, { s: 1.1 });
+const pp = A('performance') - 0.3;
+SC.bubble(300, 130, 620, 130, A('what') - 0.4, { w: 6 });
+WB.text('performance problems?', 610, 162, pp, { align: 'center', size: 50, cps: 22 });
+// your knowledge pipeline: three small parts in a row
+const pl = A('pipeline') - 0.5;
+[0, 1, 2].forEach((k) => { WB.rect(360 + k * 190, 380, 120, 76, pl + k * 0.2, 0.3, { w: 5 });
+  if (k) WB.arrow(360 + k * 190 - 66, 418, 360 + k * 190 - 8, 418, pl + k * 0.2 - 0.05, 0.2, { w: 4, head: 14 }); });
+WB.text('your pipeline', 610, 480, pl + 0.4, { align: 'center', size: 42, color: mu });
+// the assistant
+const ai = A('AI') - 0.2;
+SC.bot(1680, 250, 1.3, ai, { w: 6 });
+WB.text('assistant', 1680, 350, A('assistant') - 0.1, { align: 'center', size: 42, color: mu });
+WB.arrow(940, 190, 1560, 230, A('have,') - 0.2, 0.5, { w: 5, head: 18 });
+// a tidy list: a page, then a row per antipattern
+const tl = A('tidy') - 0.3;
+WB.rect(1010, 360, 440, 510, tl, 0.6, { w: 6 });
+WB.line(1040, 420, 1300, 420, tl + 0.5, 0.3, { w: 6 });
+const ev = A('Every') - 0.2, rows = 9, rEnd = A('consider”.') - 0.2;
+for (let k = 0; k < rows; k++) { const y = 480 + k * 44, t0 = ev + (rEnd - ev) * k / rows;
+  WB.circle(1050, y, 7, t0, 0.12, { w: 5 });
+  WB.line(1075, y, 1075 + (k % 3 === 1 ? 220 : k % 3 === 2 ? 280 : 250), y, t0 + 0.08, 0.25, { w: 4, color: mu });
+  WB.text('…', 1375, y - 30, t0 + 0.3, { size: 36, color: mu, dur: 0.1 }); }
+WB.arrow(1585, 300, 1465, 380, tl + 0.2, 0.35, { w: 5, head: 16 });
+// each with "you may want to consider"
+const yc = A('“you') - 0.1;
+WB.text('“you may want to consider…”', 660, 590, yc, { align: 'center', size: 48, cls: 'accent', cps: 18 });
+WB.arrow(955, 630, 1000, 670, A('each') - 0.1, 0.4, { w: 5, head: 16, color: 'var(--accent)' });
+MARK.T = T; const H_ = MARK.hl;
+H_(1015, 450, 430, 410, A('antipattern') - 0.1, { hold: 1.0, opacity: 0.18 });
+H_(340, 570, 640, 110, A('consider”.') + 0.4, { hold: 0.9, opacity: 0.45 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

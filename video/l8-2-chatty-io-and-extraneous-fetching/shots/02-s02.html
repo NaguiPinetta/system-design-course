@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02 (cut from s01): the errand board stays; the recipe and tally clear. A time strip fills in the middle:
+// long "walk" cells with tiny "buy" cells between. The buying is quick (stopwatch), the walking fills the
+// strip (tinted), and the evening is long (moon, a long arrow under the strip).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s02').duration, mu = SC.mu;
+const F = SC.fader();
+const HX = 330, SX = 1580, GY = 800, X0 = 560, X1 = 1300, PRE = -3;
+// ---- s01's end state, already drawn
+SC.house(HX, GY, 320, PRE);
+const W = SC.walker(PRE, { s: 0.95 });
+SC.shop(SX, GY, 380, PRE);
+WB.text('shop', SX, GY + 16, PRE, { align: 'center', size: 44 });
+SC.dashLine(X0 - 20, GY + 22, X1 + 20, GY + 22, PRE, 0.8, { w: 4, color: mu });
+SC.sack(110, 760, 0.7, PRE, { w: 4 }); SC.eggs(110, 680, 0.6, PRE, {});
+const OLD = F.group(0.1, 0, 0.5);
+SC.recipe(90, 60, 270, 270, 8, PRE, OLD.o());
+OLD.text('recipe', 225, 340, PRE, { align: 'center', size: 40, color: mu });
+OLD.text('twenty ingredients', 400, 150, PRE, { size: 46 });
+SC.tally(740, 400, 20, PRE, 0, OLD.o({ h: 64 }));
+OLD.text('trips', 650, 404, PRE, { size: 44, color: mu, align: 'center' });
+OLD.text('twenty trips', 960, 500, PRE, { align: 'center', size: 56, cls: 'accent' });
+// ---- the time strip: walk, buy, walk, walk, buy, walk ...
+const SY = 220, SH = 70, WK = 150, BY = 30, sx0 = 560;
+const cells = []; let x = sx0;
+const pattern = ['w', 'b', 'w', 'w', 'b', 'w', 'w', 'b', 'w'];
+pattern.forEach((k) => { const w = k === 'w' ? WK : BY; cells.push({ k, x, w }); x += w; });
+const s0 = 0.45, s1 = A('walking') + 0.2;
+cells.forEach((c, i) => { c.t = s0 + (s1 - s0) * i / cells.length;
+  WB.rect(c.x, SY, c.w, SH, c.t, 0.25, { w: 5, amp: 0.5 });
+  if (c.k === 'b') WB.fill(c.x + 3, SY + 3, c.w - 6, SH - 6, c.t + 0.2, 0.2, 'var(--accent)', { opacity: 0.7 }); });
+const q = A('quick.');
+WB.text('buy', cells[1].x + BY / 2, SY + SH + 12, A('trip') - 0.1, { align: 'center', size: 40 });
+const hand = SC.stopwatch(cells[1].x + BY / 2, SY - 90, 44, A('Each') - 0.2, { w: 5 });
+WB.text('quick', cells[1].x + BY / 2 + 70, SY - 120, q - 0.1, { size: 44, cls: 'accent' });
+const wk = A('walking');
+WB.text('walk', cells[3].x + WK / 2, SY + SH + 12, wk - 0.4, { align: 'center', size: 40 });
+cells.forEach((c, i) => { if (c.k === 'w') WB.fill(c.x + 3, SY + 3, c.w - 6, SH - 6, wk - 0.1 + i * 0.05, 0.3, 'var(--tint)', { opacity: 0.3 }); });
+// the evening: a moon, and a long arrow under the whole strip
+const ev = A('evening');
+const mx = 1720, my = 150;
+WB.path(`M${mx} ${my - 60} A60 60 0 1 0 ${mx + 30} ${my + 52} A46 46 0 1 1 ${mx} ${my - 60}`, ev - 0.3, 0.6, { w: 6 });
+WB.text('evening', mx - 10, my + 80, ev, { align: 'center', size: 42, color: mu });
+const lg = A('long.');
+const ex = cells[cells.length - 1].x + WK;
+WB.line(sx0, SY + SH + 80, ex, SY + SH + 80, lg - 0.4, 0.6, { w: 5 });
+WB.arrow(ex - 10, SY + SH + 80, ex + 90, SY + SH + 80, lg + 0.15, 0.25, { w: 5, head: 20 });
+WB.text('long', (sx0 + ex) / 2, SY + SH + 92, lg, { align: 'center', size: 48 });
+// walker: back and forth at walking pace
+const L = 2.6;
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  const p = t / L, k = Math.floor(p), f = prog(p - k, 0, 1, 'inOutSine'), xw = k % 2 ? X0 + (X1 - X0) * f : X1 + (X0 - X1) * f;
+  SC.place(W, xw, GY + SC.bob(f), 1);
+  SC.spin(hand, cells[1].x + BY / 2, SY - 90, 360 * prog(t, A('Each'), 1.2, 'outCubic'));
+}});
+</script></body></html>

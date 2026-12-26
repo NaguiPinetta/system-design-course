@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/timing.js"></script><script>
+// Scene s10: separate from the shape is the timing. The timing board (writer, primary, replica) draws in; when
+// does the primary tell the writer "done"? s11 continues this drawing (cut).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = S5.mu;
+// the shapes fade away; the timing is a separate question
+const SH = S5.layer();
+DRAW.db(300, 120, 110, 60, 0.2, SH.o({ w: 5 })); DRAW.db(470, 80, 80, 44, 0.35, SH.o({ w: 5 })); DRAW.db(470, 180, 80, 44, 0.45, SH.o({ w: 5 }));
+WB.arrow(360, 140, 420, 110, 0.55, 0.15, SH.o({ w: 4, head: 12 })); WB.arrow(360, 160, 420, 200, 0.6, 0.15, SH.o({ w: 4, head: 12 }));
+SH.text('the shape', 400, 270, A('shape') - 0.3, { align: 'center', size: 40, color: mu });
+const B = TB.make(A('shape') + 0.1, { d: 0.8 });
+// the timing: a stopwatch next to the heading
+const tm = A('timing.') - 0.3;
+WB.text('timing', 1000, 50, tm, { align: 'center', size: 64, cps: 16 });
+const hand = S5.stopwatch(820, 100, 44, tm - 0.3, { w: 6 });
+// when does the primary tell the writer "done"?
+const td = A('tell') - 0.3;
+const RP = TB.reply(td, 'done?', { cls: 'accent' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  SH.set((1 - 0.75 * prog(t, A('timing.') - 0.2, 0.6)) * (1 - prog(t, td - 0.6, 0.5)));
+  hand.setAttribute('transform', `rotate(${(Math.max(0, t - tm) * 120).toFixed(1)} 820 100)`);
+}});
+</script></body></html>

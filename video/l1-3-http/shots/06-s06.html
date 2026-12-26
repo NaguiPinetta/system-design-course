@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s06 (continues s05): the address says what the request is about; often a version number in it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = H.mu;
+const F = H.fader();
+const C = H.reqCard(-1, 1);
+const m0 = H.glow(H.RC.x + 6, C.rows[0].y + 6, H.RC.w - 12, C.rows[0].h - 10);
+const R1 = C.rows[1];
+const hl0 = A('address.') - 0.4;
+const hl = H.glow(H.RC.x + 6, R1.y + 6, H.RC.w - 12, R1.h - 10);
+const [vx, vy] = H.rvAt(C, 1, 0);
+WB.text('/v2/search', vx, vy, A('address.') - 0.1, { size: 44 });
+const RG = F.group(T - 0.7);
+// right side: things on the server; the address points at one of them
+const b0 = A('What') - 0.3;
+const BX = 1260, BY = [210, 350, 490], NAMES = ['search', 'files', 'users'];
+RG.k(WB.text('on the server', BX + 150, 110, b0, { align: 'center', size: 44, color: mu }));
+NAMES.forEach((n, i) => RG.k(DRAW.box(BX, BY[i], 300, 110, n, b0 + 0.2 + i * 0.25, { parent: RG.g, size: 44 })));
+const ab = A('about.') - 0.4;
+WB.arrow(950, R1.cy, BX - 14, BY[0] + 55, ab, 0.5, { parent: RG.g, w: 6, head: 22 });
+WB.fill(BX + 4, BY[0] + 4, 292, 102, ab + 0.4, 0.4, 'var(--tint)', { opacity: 0.35, parent: RG.g });
+// version number: ring in the slot; version two: a tag on the search box
+WB.circle(431, R1.cy + 2, 34, A('number') - 0.1, 0.5, { parent: RG.g, ry: 30, w: 5, color: 'var(--accent)', amp: 2 });
+const v0 = A('two”') - 0.2;
+WB.rect(BX + 320, BY[0] + 20, 110, 70, v0, 0.4, { parent: RG.g, w: 5 });
+RG.k(WB.text('v2', BX + 375, BY[0] + 26, v0 + 0.3, { align: 'center', size: 44, cls: 'accent' }));
+RG.k(WB.text('version two', BX + 375, BY[0] - 50, A('search', 20) - 0.1, { align: 'center', size: 36, color: mu }));
+// one common way of versioning, met in the last lesson
+const wv = A('versioning,') - 0.6;
+RG.k(WB.text('one way of versioning', 1440, 650, wv, { align: 'center', size: 44, color: mu }));
+const lw = A('last') - 0.3;
+RG.k(WB.text('last lesson', 1440, 730, lw + 0.3, { align: 'center', size: 48 }));
+WB.path('M1700 790 C 1560 860, 1320 860, 1200 790', lw, 0.7, { parent: RG.g, w: 5, color: mu });
+WB.poly([[1222, 782], [1200, 790], [1214, 810]], lw + 0.7, 0.15, { parent: RG.g, w: 5, color: mu, amp: 0.4 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(H.RC.x + 6, R1.y + 6, H.RC.w - 12, R1.h - 10, A('version number'));   // the version number in the address
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  hl.style.opacity = 0.35 * prog(t, hl0, 0.5);
+  m0.style.opacity = 0.35 * (1 - prog(t, hl0, 0.5));
+}});
+</script></body></html>

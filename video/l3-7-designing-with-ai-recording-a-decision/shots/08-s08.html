@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = S.mu, F = S.fader();
+// Scene s08 (cut from s07): flaw one: three options, but the third (a third zone) was never discussed.
+// Presenting it as discussed rewrites history: remove it, or label it a later suggestion.
+const rec = S.recFrame(F, [0]);
+S.rowTint(rec, 0, A('First,') - 0.1);
+const L = F.group(T - 0.8);
+// it lists three options
+const ch = [...rec.R[0].C.els, rec.third.el];
+ch.forEach((el, k) => { const [l, r, , b] = S.span(el); WB.line(l - 18, b + 22, r + 18, b + 20, A('three') - 0.1 + k * 0.25, 0.25, (k === 2 ? rec.third.G : rec.R[0].G).o({ w: 5, color: mu })); });
+// the third: adding a third zone
+S.ring(rec.third.el, A('third,') - 0.1, rec.third.G.o({ w: 6, px: 44, py: 30 }));
+const zn = A('adding') - 0.2;
+WB.rect(110, 170, 190, 130, zn, 0.4, L.o({ w: 6 })); L.text('zone', 205, 206, zn + 0.2, { align: 'center', size: 42 });
+WB.rect(330, 170, 190, 130, zn + 0.3, 0.4, L.o({ w: 6 })); L.text('zone', 425, 206, zn + 0.5, { align: 'center', size: 42 });
+const z3 = A('zone,') - 0.3;
+S.dashRect(550, 170, 190, 130, z3, 0.6, L.o({ w: 5, dash: 16, gap: 10 })); L.text('zone', 645, 206, z3 + 0.3, { align: 'center', size: 42, color: mu });
+// ...was never discussed
+const nd = A('was') - 0.2;
+DRAW.doc(110, 380, 440, 400, nd, { parent: L.g, lines: 0, w: 5 });
+L.text('our discussion', 300, 396, nd + 0.3, { align: 'center', size: 40 });
+L.text('A P', 170, 480, A('never') - 0.1, { size: 46 }); S.tick(290, 512, A('never') + 0.2, L.o({ w: 6, s: 0.8 }));
+L.text('C P', 170, 560, A('never') + 0.3, { size: 46 }); S.tick(290, 592, A('never') + 0.6, L.o({ w: 6, s: 0.8 }));
+L.text('never discussed', 645, 330, A('discussed.') - 0.1, { align: 'center', size: 42, cps: 26 });
+// it might be a good idea
+S.bulb(810, 214, 0.8, A('might') - 0.2, L.o({ w: 5 }));
+// but presenting it as part of the discussion
+const ps = A('presenting') - 0.1;
+S.dashLine(rec.third.x - 10, 330, 560, 640, ps, 0.8, L.o({ w: 5, dash: 16, gap: 10 }));
+const fk = L.text('third zone', 170, 640, A('discussion', 20) - 0.2, { size: 46, color: mu, cps: 18 });
+// rewrites history
+const rh = A('rewrites') - 0.1;
+const rhEl = L.text('rewrites history', 330, 800, rh, { align: 'center', size: 46, cps: 22 });
+// remove it...
+const rm = A('Remove') - 0.1;
+const thirdEl = rec.third.el, [tl, tr, tt, tb] = S.span(thirdEl);
+WB.line(tl - 30, tb + 10, tr + 30, tt - 6, rm, 0.3, rec.third.G.o({ w: 8, color: 'var(--accent)' }));
+S.strike(fk, rm + 0.3, L.o({ w: 7 }));
+// ...or label it as a later suggestion
+const lb = A('label') - 0.2;
+rec.third.G.then(lb, 0, 0.4);
+const N = F.group();
+S.laterTag(N, rec.third.x, lb + 0.3, 0.5);
+rec.flags[0].then(A('suggestion.') - 0.2, 0, 0.4);
+S.okMark(rec, 0, A('suggestion.') + 0.3, N);
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); }});
+</script></body></html>

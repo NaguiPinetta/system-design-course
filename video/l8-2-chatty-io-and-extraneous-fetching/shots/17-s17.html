@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: our question path, version one. The index hands twenty chunk ids to the question service, which
+// asks the metadata store one chunk at a time, three times over (text, permission, title); a tally on the right
+// adds them up to sixty calls, while the model below still waits (hourglass).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(271);
+const T = NARR.words('s17').duration, mu = SC.mu;
+WB.text('our pipeline: the question path', 700, 60, 0.2, { align: 'center', size: 52, cps: 30 });
+const ix = A('index'), md = A('metadata'), mo = A('model');
+SC.qpBoard({ svc: 0.6, index: ix - 0.3, store: md - 0.3, model: mo - 0.4 });
+const [sx, sy, sw, sh] = SC.QP.svc, [cx, cy] = SC.QP.st;
+// the twenty ids
+WB.arrow(296, 385, 462, 385, ix + 0.2, 0.3, { w: 6, head: 20 });
+SC.idCard(340, 300, 80, 70, 5, A('chunk') - 0.2, { w: 4 });
+WB.text('twenty chunk ids', 380, 490, A('twenty') - 0.1, { align: 'center', size: 40 });
+// the call lanes to the store
+WB.arrow(sx + sw + 8, 350, 970, 330, A('asks') - 0.1, 0.4, { w: 5, head: 18 });
+WB.arrow(970, 380, sx + sw + 8, 400, A('asks') + 0.3, 0.4, { w: 5, head: 18, color: mu });
+WB.text('one at a time', 870, 250, A('one', 18) - 0.1, { align: 'center', size: 36, color: mu });
+// the tally on the right
+const RX = 1300, R = [210, 290, 370];
+WB.line(1280, 170, 1280, 560, md + 0.2, 0.4, { w: 4, color: mu });
+const t1 = A('text,'), t2 = A('permission'), t3 = A('source');
+DRAW.doc(RX + 10, R[0] - 4, 36, 46, t1 - 0.2, { w: 4, lines: 2 });
+WB.text('text', RX + 62, R[0], t1 - 0.1, { size: 40 });
+WB.text('twenty', RX + 270, R[0], A('Twenty', 23) - 0.1, { size: 38 });
+WB.path(`M${RX + 14} ${R[1] + 16} L${RX + 14} ${R[1] + 6} A14 14 0 0 1 ${RX + 42} ${R[1] + 6} L${RX + 42} ${R[1] + 16}`, t2 - 0.2, 0.25, { w: 4 });
+WB.rect(RX + 6, R[1] + 16, 44, 30, t2 - 0.05, 0.25, { w: 4 });
+WB.text('permission', RX + 62, R[1], t2, { size: 38 });
+WB.text('twenty more', RX + 270, R[1], A('Twenty', 31) - 0.1, { size: 38 });
+WB.poly([[RX + 6, R[2] + 22], [RX + 20, R[2] + 6], [RX + 50, R[2] + 6], [RX + 50, R[2] + 38], [RX + 20, R[2] + 38]], t3 - 0.2, 0.3, { w: 4, closed: true, amp: 0.4 });
+WB.text('title', RX + 62, R[2], t3 + 0.1, { size: 40 });
+WB.text('twenty more', RX + 270, R[2], A('Twenty', 39) - 0.1, { size: 38 });
+const sx6 = A('Sixty');
+WB.line(RX, 450, 1780, 450, sx6 - 0.4, 0.4, { w: 5 });
+WB.text('sixty calls', 1540, 466, sx6 - 0.1, { align: 'center', size: 56, cls: 'accent' });
+// the model waits
+const sand = SC.hourglass(870, 725, 60, A('seen') - 0.4, { w: 5 });
+WB.text('not a word yet', 960, 700, A('word') - 0.2, { size: 42, color: mu });
+const TOK = SC.dot(null, 12);
+MARK.T = T;
+MARK.hl(SC.QP.model[0], SC.QP.model[1], SC.QP.model[2], SC.QP.model[3], mo - 0.1, { hold: 1.2, opacity: 0.3 });
+WB.fill(RX - 6, 458, 490, 84, sx6 + 0.3, 0.5, 'var(--tint)', { opacity: 0.25 });
+const MK = WB.group();
+MARK.hl(70, 300, 220, 170, A('index', 4), { hold: 0.6, parent: MK });
+MARK.hl(320, 290, 140, 240, A('ids.', 8) - 0.2, { hold: 0.6, parent: MK });
+MARK.hl(770, 320, 210, 100, A('text,', 18), { hold: 0.6, parent: MK });
+MARK.hl(970, 250, 260, 200, A('time.', 22) - 0.1, { hold: 0.6, parent: MK });
+MARK.hl(1290, 280, 480, 64, A('permission', 27), { hold: 0.6, parent: MK });
+MARK.hl(770, 320, 210, 100, A('chunk.', 30), { hold: 0.6, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // one call at a time: out along the top lane, back along the bottom, again and again
+  const a0 = A('asks') + 0.4, a1 = sx6 + 0.4;
+  if (t < a0 || t > a1) TOK.style.opacity = 0;
+  else { const q = ((t - a0) / 0.55) % 1; if (q < 0.5) SC.setDot(TOK, sx + sw + 8 + (970 - sx - sw - 8) * q * 2, 350 - 20 * q * 2);
+    else SC.setDot(TOK, 970 - (970 - sx - sw - 8) * (q - 0.5) * 2, 380 + 20 * (q - 0.5) * 2); }
+  sand(t, prog(t, A('seen'), T - A('seen') - 0.3));
+}});
+</script></body></html>

@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(21);
+const T = NARR.words('s02').duration, mu = SC.mu; MARK.T = T;
+// Scene s02: the shop's timeline. A short accent bar for the fault (a minute); a long bar for the time the line
+// stayed down (half an hour), dotted with redial loops that keep coming.
+const X0 = 330, Y1 = 330, Y2 = 600, XE = 1780;
+SC.phone(170, 250, 0.7, 0.15, { w: 5 });
+WB.line(X0, 200, X0, 800, 0.3, 0.4, { w: 5, color: mu });
+WB.arrow(X0, 800, XE + 40, 800, 0.5, 0.6, { w: 5, color: mu, head: 18 });
+WB.text('time', XE - 10, 815, 0.9, { align: 'center', size: 40, color: mu });
+const fa = A('fault');
+WB.text('fault', X0 + 20, Y1 - 120, fa - 0.1, { size: 46 });
+WB.rect(X0 + 10, Y1 - 40, 150, 80, fa, 0.4, { w: 6, color: 'var(--accent)' });
+WB.fill(X0 + 14, Y1 - 36, 142, 72, fa + 0.3, 0.4, 'var(--tint)', { opacity: 0.4 });
+WB.text('a minute', X0 + 200, Y1 - 28, A('minute.') - 0.2, { size: 44, color: mu });
+const rd = A('redialling');
+WB.text('line down', X0 + 20, Y2 - 130, rd - 0.1, { size: 46 });
+// the long bar grows while the voice talks; redial loops along it
+const grow = WB.group(); const barEnd = A('hour.') + 0.2;
+WB.line(X0 + 10, Y2 - 40, X0 + 10, Y2 + 40, rd - 0.2, 0.2, { w: 6, parent: grow });
+['-', '+'].forEach((sg) => WB.path(WB.roughD([[X0 + 10, Y2 + (sg === '-' ? -40 : 40)], [XE, Y2 + (sg === '-' ? -40 : 40)]], 1.6), rd, barEnd - rd, { w: 6, parent: grow, ease: 'linear' }));
+WB.line(XE, Y2 - 40, XE, Y2 + 40, barEnd, 0.2, { w: 6, parent: grow });
+const fillEl = SC.glow(X0 + 14, Y2 - 36, XE - X0 - 18, 72, grow);
+const NL = 9; for (let k = 0; k < NL; k++) { const x = X0 + 80 + k * 160; SC.loop(x, Y2, 22, rd + 0.3 + k * ((barEnd - rd) / NL), { w: 4, head: 12, dur: 0.25 }); }
+const ha = A('half');
+WB.text('half an hour', (X0 + XE) / 2, Y2 + 70, ha - 0.1, { align: 'center', size: 48 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const p = prog(t, rd, barEnd - rd + 0.4, 'linear');
+  fillEl.style.opacity = 0.25 * prog(t, rd, 0.3); fillEl.setAttribute('width', ((XE - X0 - 18) * p).toFixed(1));
+}});
+</script></body></html>

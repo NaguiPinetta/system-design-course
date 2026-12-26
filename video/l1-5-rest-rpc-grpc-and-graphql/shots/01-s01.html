@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s01: HTTP carries requests, but says nothing about how to organise an API on top. Styles trade simplicity,
+// flexibility and speed. Four of them.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = S.mu, F = S.fader();
+// ---- phase A: HTTP between two programs, and the open questions above it
+const ov = A('Over');
+const PA = F.group(ov - 0.4);
+S.ends(0.2, PA, { left: 'program', right: 'program', ts: 0.5 });
+const ht = A('HTTP');
+WB.arrow(440, 480, 1550, 480, ht, 0.6, PA.o({ w: 6, head: 22 }));
+PA.text('HTTP', 995, 500, ht + 0.3, { align: 'center', size: 48, color: mu });
+const w1 = S.walker([[440, 480], [1550, 480]], A('send'), 1.0);
+// the API layer on top: a dashed box with a question mark
+const og = A('organise');
+S.dashRect(520, 250, 950, 170, A('say') - 0.3, 1.6, PA.o({ w: 5, color: mu, dash: 22, gap: 14 }));
+PA.text('API', 640, 300, A('API') - 0.1, { align: 'center', size: 56 });
+PA.text('?', 995, 268, A('top') - 0.1, { size: 110, cls: 'accent', dur: 0.2, align: 'center' });
+WB.arrow(995, 424, 995, 466, A('top') + 0.2, 0.2, PA.o({ w: 5, head: 14, color: mu }));
+// three questions: addresses, operation names, replies
+const cards = [['/ ? / ?', 'address', A('addresses')], ['? ( )', 'operation', A('operation')], ['', 'reply', A('comes')]];
+cards.forEach(([glyph, lab, t0], i) => { const x = 500 + i * 340;
+  WB.rect(x, 610, 300, 230, t0 - 0.3, 0.45, PA.o({ w: 5 }));
+  if (glyph) PA.text(glyph, x + 150, 640, t0, { align: 'center', size: 64, dur: 0.4 });
+  PA.text(lab, x + 150, 760, t0 + 0.3, { align: 'center', size: 42, color: mu });
+});
+WB.seed(13); DRAW.doc(1290, 630, 90, 110, A('comes') - 0.1, PA.o({ w: 5, lines: 0 }));
+PA.text('?', 1255 + 80, 640, A('back?'), { align: 'center', size: 72, dur: 0.2 });
+// ---- phase B: a few styles; each trades simplicity, flexibility and speed
+const PB = F.group();
+const st = A('styles');
+PB.text('API styles', 960, 60, st - 0.2, { align: 'center', size: 64 });
+WB.line(800, 146, 1120, 146, st + 0.4, 0.4, PB.o({ w: 5, color: mu }));
+PB.text('conventions, not technologies', 960, 162, A('conventions') - 0.1, { align: 'center', size: 40, color: mu, dur: 1.2 });
+// the triangle of trade-offs
+const tr = A('trades'), V = [[450, 330], [170, 760], [730, 760]];
+WB.poly([...V, V[0]], A('technologies,') - 0.1, 1.2, PB.o({ w: 6, amp: 1 }));
+PB.text('simplicity', 450, 258, A('simplicity,') - 0.1, { align: 'center', size: 44 });
+PB.text('flexibility', 190, 784, A('flexibility') - 0.1, { align: 'center', size: 44 });
+PB.text('speed', 720, 784, A('speed') - 0.1, { align: 'center', size: 44 });
+V.forEach(([x, y], k) => WB.circle(x, y, 12, [A('simplicity,'), A('flexibility'), A('speed')][k] - 0.2, 0.2, PB.o({ w: 6 })));
+const pick = S.dot(20, 'var(--accent)', PB.g);
+const df = A('differently.');
+// four empty cards, filled with the four styles
+const C = [[1000, 250], [1430, 250], [1000, 560], [1430, 560]], fw = A('few');
+C.forEach(([x, y], i) => WB.rect(x, y, 390, 270, fw + i * 0.25, 0.5, PB.o({ w: 6 })));
+const mf = A('meet');
+C.forEach(([x, y], i) => { const t0 = mf - 0.2 + i * 0.3;
+  S.icon(i, x + 195, y + 95, 1.15, t0, PB);
+  PB.text(S.STYLES[i], x + 195, y + 168, t0 + 0.2, { align: 'center', size: 56, dur: 0.35 }); });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(110, 380, 300, 190, A('programs'));   // the programs HTTP connects
+H_(520, 250, 950, 170, A('top'));   // the API layer on top of HTTP
+H_(840, 610, 300, 230, A('called?'));   // what an operation is called
+H_(170, 330, 560, 430, A('differently.'));   // the trade-off triangle
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t); w1(t);
+  // phase B fades in only as phase A leaves (it has nothing drawn before)
+  // the accent dot wanders between the three corners while "differently" is said, then rests in the middle
+  if (t >= df - 0.2) {
+    const P = [[450, 600], [300, 690], [610, 690], [450, 610]];
+    const k = Math.min(3, Math.floor((t - (df - 0.2)) / 0.5)), f = MG.prog(t, df - 0.2 + k * 0.5, 0.45, 'inOutCubic');
+    const a = P[Math.max(0, k - 1)], b = P[k], p = k === 0 ? 1 : f;
+    pick.set(a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p, true);
+  } else pick.set(0, 0, false);
+}});
+</script></body></html>

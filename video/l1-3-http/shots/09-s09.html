@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s09 (continues s08): the response has three parts: headers and a body like the request, plus a status code.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = H.mu;
+const F = H.fader();
+// the request from the previous scenes, dimmed once the response arrives
+const RQ = F.group(A('response') - 0.2, 0.4, 0.8);
+const C = H.reqCard(-1, 4, { parent: RQ.g, k: RQ.k });
+const g3 = H.glow(H.RC.x + 6, C.rows[3].y + 6, H.RC.w - 12, C.rows[3].h - 10, RQ.g);
+// the response card: headers and body first (aligned with the request's), then the status row
+const X = 1020, Y = 300, W = 800, r0 = A('response') - 0.2;
+WB.seed(960);
+const S = H.card(X, Y, W, H.RES, r0, { rowAt: [A('status') - r0, A('Headers') - r0, A('body,') - r0] });
+WB.text('response', X + W / 2, Y - 90, r0 + 0.2, { align: 'center', size: 56 });
+WB.text('3 parts', X + W / 2, 120, A('three') - 0.1, { align: 'center', size: 44, color: mu });
+WB.seed(92);
+// like the request: equals signs between matching rows
+const lk = A('like') - 0.2;
+[S.rows[1].cy, S.rows[2].cy].forEach((y, i) => { WB.line(955, y - 10, 1005, y - 10, lk + i * 0.25, 0.2, { w: 5, color: mu }); WB.line(955, y + 10, 1005, y + 10, lk + 0.1 + i * 0.25, 0.2, { w: 5, color: mu }); });
+// status code: tinted, three digit slots with "?", then a tick and a cross for "how it went"
+const s0 = A('status') - 0.1, R = S.rows[0];
+WB.fill(X + 6, R.y + 6, W - 12, R.h - 10, s0 + 0.2, 0.5, 'var(--tint)', { opacity: 0.35 });
+const d0 = A('three-digit') - 0.2;
+[0, 1, 2].forEach((k) => { const x = S.vx + k * 86;
+  WB.rect(x, R.y + 32, 70, 86, d0 + k * 0.2, 0.3, { w: 5 });
+  WB.text('?', x + 35, R.y + 40, d0 + 0.3 + k * 0.2, { align: 'center', size: 52, dur: 0.15 }); });
+const hw = A('went.') - 0.4;
+DRAW.tick(S.vx + 300, R.cy, hw, { w: 8 });
+DRAW.cross(S.vx + 420, R.cy, 22, hw + 0.4, { w: 8, color: 'var(--accent)' });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(S.vx - 10, R.y + 20, 290, 110, A('number'));   // the three digit slots
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  g3.style.opacity = 0.35 * (1 - prog(t, 0.3, 0.6));
+}});
+</script></body></html>

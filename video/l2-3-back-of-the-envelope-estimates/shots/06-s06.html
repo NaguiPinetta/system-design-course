@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s06: storage units climb a staircase, about a thousand times per step.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu;
+const C = SC.conv(-3);
+// the staircase: four treads, each higher than the last
+const X0 = 260, SW = 350, SH = 125, BASE = 860;
+const st = A('go') - 0.2, pts = [[X0, BASE]];
+for (let k = 0; k < 4; k++) pts.push([X0 + k * SW, BASE - (k + 1) * SH], [X0 + (k + 1) * SW, BASE - (k + 1) * SH]);
+pts.push([X0 + 4 * SW, BASE]);
+WB.poly(pts, st, 1.6, { w: 7, amp: 1 });
+WB.line(X0 - 30, BASE, X0 + 4 * SW + 30, BASE, st - 0.2, 0.4, { w: 5, color: mu });
+// × 1,000 on each riser
+const th = A('thousand');
+[1, 2, 3].forEach((k, i) => WB.text('× 1,000', X0 + k * SW + SW / 2, BASE - (k + 1) * SH + 22, th - 0.1 + i * 0.35, { align: 'center', size: 46, color: mu }));
+// the units, one per tread
+const U = [['KB', A('Kilobytes,')], ['MB', A('megabytes,')], ['GB', A('gigabytes,')], ['TB', A('terabytes.')]];
+const F = U.map(([u, t0], k) => {
+  const x = X0 + k * SW, y = BASE - (k + 1) * SH;
+  WB.fill(x + 6, y + 6, SW - 12, (k + 1) * SH - 12, t0 - 0.1, 0.5, 'var(--tint)', { opacity: 0.1 + k * 0.06 });
+  return WB.text(u, x + SW / 2, y - 98, t0 - 0.1, { align: 'center', size: 76 });
+});
+// each step up: a hop over the riser, then the top unit circled
+const cl = A('terabytes.');
+[0, 1, 2].forEach((k) => { const x1 = X0 + k * SW + SW * 0.8, y1 = BASE - (k + 1) * SH - 16, x2 = X0 + (k + 1) * SW + SW * 0.2, y2 = BASE - (k + 2) * SH - 16;
+  WB.path(`M${x1} ${y1} Q${(x1 + x2) / 2} ${y2 - 40} ${x2} ${y2}`, cl + 0.3 + k * 0.3, 0.3, { w: 5, color: mu });
+  WB.poly([[x2 - 18, y2 - 18], [x2, y2], [x2 - 24, y2 + 4]], cl + 0.6 + k * 0.3, 0.12, { w: 5, color: mu, amp: 0.4 }); });
+SC.ring(F[3], cl + 1.4, { color: 'var(--accent)', px: 30, py: 10 });
+MG.scene({ duration: T, render(t) { WB.render(t); C.apply(t, 1, 0.3); } });
+</script></body></html>

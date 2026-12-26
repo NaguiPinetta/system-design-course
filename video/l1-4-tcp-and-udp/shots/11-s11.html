@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s11: reliability has a price: a handshake round trip and an encryption round trip before the question is even asked.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = S.mu, AC = 'var(--accent)';
+const F = S.fader();
+// A: the design lesson: reliability has a price
+const op = A('Opening');
+const PA = F.group(op - 0.7);
+DRAW.doc(820, 200, 220, 280, A('lesson') - 0.3, PA.o({ lines: 3 }));
+S.magnifier(1010, 390, 70, A('hiding') - 0.2, PA.o({ w: 7 }));
+PA.text('design lesson', 930, 540, A('lesson'), { align: 'center', size: 48 });
+const rl = A('Reliability'), pr = A('price.');
+S.tag(520, 640, 420, 110, rl - 0.4, PA.o({ w: 6 }));
+PA.text('reliability', 750, 662, rl, { align: 'center', size: 48 });
+WB.line(940, 695, 1060, 695, pr - 0.4, 0.2, PA.o({ w: 4, color: mu }));
+PA.k(S.coin(1120, 695, 56, pr - 0.3, PA.o({ w: 6 })));
+// B: the cost of opening a connection, on the sequence diagram from the handshake scene
+const CX = 420, SX = 1300;
+const E = S.layer();
+S.ends(op - 0.2, E, { d: 0.5, cl: { x: CX - 130, y: 140, w: 260, h: 150 }, sv: { x: SX - 90, y: 110, w: 180, h: 190 }, left: false, right: false });
+E.text('client', CX + 230, 196, op + 0.2, { align: 'center', size: 44 });
+E.text('server', SX + 200, 180, op + 0.4, { align: 'center', size: 44 });
+WB.line(CX, 360, CX, 870, op + 0.3, 0.5, { w: 5, color: mu });
+WB.line(SX, 360, SX, 870, op + 0.5, 0.5, { w: 5, color: mu });
+const tm = A('time.');
+const hand = S.stopwatch(860, 240, 50, tm - 0.4, { w: 6 });
+// round trip 1: the handshake
+const r1 = A('One', 0);
+WB.arrow(CX + 10, 400, SX - 10, 450, r1 - 0.2, 0.5, { w: 6, head: 20 });
+WB.arrow(SX - 10, 460, CX + 10, 510, r1 + 0.4, 0.5, { w: 6, head: 20 });
+WB.poly([[CX - 30, 400], [CX - 50, 400], [CX - 50, 510], [CX - 30, 510]], A('handshake.') - 0.3, 0.3, { w: 5, amp: 0.5 });
+WB.text('handshake', 210, 400, A('handshake.') - 0.1, { align: 'center', size: 44 });
+// round trip 2: encryption for HTTPS
+const r2 = A('another');
+WB.arrow(CX + 10, 560, SX - 10, 610, r2 - 0.2, 0.5, { w: 6, head: 20 });
+WB.arrow(SX - 10, 620, CX + 10, 670, r2 + 0.4, 0.5, { w: 6, head: 20 });
+WB.poly([[CX - 30, 560], [CX - 50, 560], [CX - 50, 670], [CX - 30, 670]], A('encryption') - 0.3, 0.3, { w: 5, amp: 0.5 });
+WB.text('encryption', 210, 546, A('encryption') - 0.1, { align: 'center', size: 44 });
+S.lock(1220, 702, 0.7, A('HTTPS.') - 0.2, { w: 5 });
+WB.text('HTTPS', 210, 604, A('HTTPS.'), { align: 'center', size: 38, color: mu });
+// a hundred milliseconds each, two hundred gone
+const hm = A('hundred', 0);
+WB.text('100 ms', 210, 448, hm, { align: 'center', size: 40, color: mu });
+WB.text('100 ms', 210, 654, hm + 0.4, { align: 'center', size: 40, color: mu });
+const th = A('two');
+WB.poly([[1340, 400], [1380, 400], [1380, 670], [1340, 670]], th - 0.4, 0.5, { w: 7, color: AC, amp: 0.6 });
+WB.text('200 ms', 1530, 500, th, { align: 'center', size: 64, cls: 'accent' });
+WB.text('gone', 1530, 576, A('gone'), { align: 'center', size: 44, color: mu });
+// only then: the question
+const qs = A('question.');
+WB.arrow(CX + 10, 760, SX - 10, 810, A('asked') - 0.3, 0.6, { w: 8, head: 24 });
+WB.text('your question', 760, 700, A('asked'), { align: 'center', size: 44, cps: 18 });
+// far away feels slow
+const fa = A('far-away');
+S.globe(1640, 770, 66, fa - 0.4, { w: 5 });
+WB.path('M1590 735 Q 1640 650 1700 800', fa, 0.5, { w: 5, color: mu });
+WB.text('far away', 1640, 640, fa + 0.1, { align: 'center', size: 40, color: mu });
+S.hourglass(1790, 790, 0.8, A('slow.') - 0.2, { w: 5 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(100, 400, 230, 290, A('hundred', 0));   // 100 ms each
+H_(1560, 620, 280, 240, A('far-away'));   // far away
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  hand.setAttribute('transform', `rotate(${(140 * (t - tm)).toFixed(1)} 860 240)`);
+  if (t < tm) hand.setAttribute('transform', '');
+}});
+</script></body></html>

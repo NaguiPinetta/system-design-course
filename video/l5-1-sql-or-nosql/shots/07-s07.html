@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s07: the transaction groups several changes so they all happen or none do. Example: mark a document as
+// indexed and save its forty chunks; if the machine dies halfway, the database undoes the partial work, so nobody
+// ever sees a document marked indexed with half its chunks missing.
+const sy = A('Say');
+const P1 = F.group(sy - 0.4);
+DRAW.db(240, 300, 200, 220, 0.3, P1.o({ w: 7 }));
+SC.tableIcon(170, 370, 140, 110, 0.9, P1);
+// strongest feature: a star over the database
+const sg = A('strongest');
+WB.poly([[240, 120], [256, 162], [300, 164], [266, 190], [278, 234], [240, 208], [202, 234], [214, 190], [180, 164], [224, 162], [240, 120]], sg - 0.1, 0.5, P1.o({ w: 6, amp: 0.4 }));
+WB.text('transaction', 960, 40, A('transaction.', 0) - 0.2, { align: 'center', size: 72, cps: 18 });
+WB.line(780, 135, 1140, 135, A('transaction.', 0) + 0.5, 0.3, { w: 5, color: mu });
+// several changes grouped
+const gr = A('groups');
+SC.dashRect(560, 210, 820, 260, gr - 0.2, 0.8, P1.o({ w: 5, color: mu }));
+const cards = [A('several') - 0.1, A('changes') - 0.1, A('changes') + 0.3];
+cards.forEach((t0, k) => { WB.rect(610 + k * 250, 260, 200, 160, t0, 0.4, P1.o({ w: 6 })); SC.scrib(650 + k * 250, 310, 120, t0 + 0.3, P1.o()); SC.scrib(650 + k * 250, 360, 90, t0 + 0.4, P1.o()); });
+// all happen, or none
+const al = A('all');
+P1.text('all', 680, 520, al - 0.1, { align: 'center', size: 50 });
+[0, 1, 2].forEach((k) => { WB.rect(600 + k * 90, 600, 70, 80, al + 0.1 + k * 0.12, 0.25, P1.o({ w: 5 })); DRAW.tick(614 + k * 90, 640, al + 0.4 + k * 0.15, P1.o({ w: 6 })); });
+const no = A('none');
+P1.text('none', 1220, 520, no - 0.1, { align: 'center', size: 50 });
+[0, 1, 2].forEach((k) => SC.dashRect(1140 + k * 90, 600, 70, 80, no + 0.1 + k * 0.12, 0.3, P1.o({ w: 4, color: mu, dash: 12, gap: 10 })));
+P1.text('or', 960, 610, A('or') - 0.1, { align: 'center', size: 46, color: mu });
+// phase 2: mark a document as indexed and save its forty chunks
+const P2 = F.group(A('Nobody') - 0.3, 0.25);
+const ma = A('marks');
+SC.dashRect(110, 200, 1250, 430, sy + 0.2, 0.9, P2.o({ w: 5, color: mu }));
+DRAW.doc(170, 250, 280, 300, A('pipeline') - 0.1, P2.o({ w: 6, lines: 0 }));
+P2.text('status:', 200, 320, ma - 0.1, { size: 40 });
+WB.rect(200, 390, 220, 70, ma + 0.3, 0.3, P2.o({ w: 5 }));
+const ix = P2.text('indexed', 310, 398, A('indexed', 0) - 0.1, { align: 'center', size: 42, cls: 'accent' });
+const GX = 560, GY = 250, sq = [];
+for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) {
+  const k = r * 8 + c, x = GX + c * 92, y = GY + r * 58;
+  WB.rect(x, y, 76, 44, A('saves') - 0.3 + k * 0.02, 0.15, P2.o({ w: 4 }));
+  sq.push(SC.glow(x + 3, y + 3, 70, 38, P2.g, 3)); }
+P2.text('40 chunks', GX + 360, GY + 296, A('forty') - 0.1, { align: 'center', size: 44 });
+// the machine dies halfway
+const md = A('machine'), dies = A('dies');
+DRAW.server(1500, 280, 240, 150, md - 0.3, P2.o({ w: 6 }));
+P2.text('machine', 1620, 450, md, { align: 'center', size: 40, color: mu });
+DRAW.cross(1620, 355, 60, dies, P2.o({ w: 10, color: 'var(--accent)' }));
+const fillStart = A('saves') + 0.2, fillEnd = A('halfway,') + 0.1, step = (fillEnd - fillStart) / 20;
+// the database undoes the partial work
+const un = A('undoes');
+SC.undo(1620, 640, 100, un - 0.2, P2.o({ w: 6 }));
+P2.text('undo', 1620, 630, un, { align: 'center', size: 44 });
+// nobody ever sees: indexed + half the chunks
+const nb = A('Nobody');
+const P3 = F.group();
+SC.person(1640, 870, nb - 0.2, { s: 0.85, parent: P3.g });
+SC.bubble(820, 670, 620, 150, A('sees') - 0.3, P3.o({ w: 6 }));
+P3.text('indexed', 980, 714, A('marked') - 0.1, { align: 'center', size: 42 });
+[0, 1, 2, 3, 4, 5].forEach((k) => { WB.rect(1110 + k * 50, 724, 40, 40, A('half') - 0.2 + k * 0.06, 0.12, P3.o({ w: 4 }));
+  if (k < 3) P3.tint(1112 + k * 50, 726, 36, 36, A('half') + 0.1 + k * 0.06, 0.15, 0.6); });
+WB.line(840, 690, 1420, 800, A('missing.') - 0.2, 0.3, P3.o({ w: 9 }));
+WB.line(1420, 690, 840, 800, A('missing.'), 0.3, P3.o({ w: 9 }));
+P3.text('never', 700, 720, A('ever') - 0.1, { align: 'center', size: 52 });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  const back = prog(t, un + 0.2, 0.9);
+  sq.forEach((el, k) => { const on = k < 20 && t > fillStart + k * step ? 0.55 : 0; el.style.opacity = on * (1 - back); });
+  ix.style.opacity = (1 - back) * (1 - 0.75 * prog(t, nb - 0.3, 0.6));
+} });
+
+</script></body></html>

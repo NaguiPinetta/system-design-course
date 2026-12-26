@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: the cost. The queue is one more part to run (play sign) and watch (an eye). Work is no longer done
+// "now" (crossed), so somebody must tell people when it is finished (a person, a bell, "finished").
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(116);
+const T = NARR.words('s16').duration, mu = SC.mu, Q = SC.Q, ac = 'var(--accent)';
+const F = SC.fader();
+SC.coin(820, 120, 46, 0.2, { w: 6 });
+WB.text('the cost', 1000, 84, A('cost,') - 0.3, { size: 64 });
+const G = F.group(A('And', 10) - 0.3, 0.35, 0.6);
+SC.queueBox(0.4, { parent: G.g, x: 200, w: 720 });
+const TK = WB.group(); G.g.appendChild(TK);
+const tk = [0, 1, 2].map(() => SC.ticket(TK));
+const om = A('one');
+G.text('one more part', 560, 575, om - 0.1, { align: 'center', size: 48 });
+const rn = A('run');
+WB.poly([[380, 190], [380, 280], [455, 235]], rn - 0.2, 0.4, G.o({ closed: true, w: 6, amp: 0.6 }));
+G.text('run', 418, 290, rn, { align: 'center', size: 40, color: mu });
+const wt = A('watch.');
+WB.path('M620 235 Q700 170 780 235 Q700 300 620 235', wt - 0.3, 0.5, G.o({ w: 6 }));
+WB.circle(700, 235, 22, wt, 0.3, G.o({ w: 6 }));
+G.text('watch', 700, 290, wt + 0.1, { align: 'center', size: 40, color: mu });
+// not "now"
+const nw = A('“now”,');
+const hand = SC.clock(1240, 260, 56, A('longer') - 0.3, { w: 6 });
+WB.text('now', 1440, 226, nw - 0.2, { size: 64 });
+DRAW.cross(1495, 265, 56, nw + 0.3, { color: ac, w: 9 });
+// tell people when it's finished
+const sb = A('somebody');
+SC.person(1340, 830, sb - 0.3, { s: 1.0 });
+const tl = A('tell');
+// a bell
+WB.path('M1520 640 Q1520 560 1570 555 Q1620 560 1620 640 L1635 660 L1505 660 Z', tl - 0.3, 0.5, { w: 6 });
+WB.circle(1570, 675, 12, tl + 0.1, 0.2, { w: 5 });
+[[1650, 590, 1690, 570], [1655, 625, 1700, 625]].forEach(([a, b, c, d], k) => WB.line(a, b, c, d, tl + 0.3 + k * 0.1, 0.15, { w: 5 }));
+const pp = A('people');
+[0, 1].forEach((k) => SC.person(1700 + k * 90, 830, pp - 0.2 + k * 0.15, { s: 0.75 }));
+const fn = A('finished.');
+SC.bubble(1430, 410, 300, 100, fn - 0.5, { w: 5 });
+WB.text('finished', 1580, 424, fn - 0.2, { align: 'center', size: 52 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(190, 360, 740, 210, A('part') - 0.1, { hold: 0.8, parent: MK });
+// hold fix: the clock on "no longer", then "now"
+MARK.hl(1150, 170, 180, 180, A('longer'), { hold: 0.3, parent: MK });
+MARK.hl(1400, 190, 200, 150, nw + 0.4, { hold: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  tk.forEach((g, i) => SC.place(g, 860 - i * 120, Q.cy, prog(t, 0.6 + i * 0.15, 0.3)));
+  SC.spin(hand, 1240, 260, 90 * Math.max(0, t - A('longer')));
+}});
+</script></body></html>

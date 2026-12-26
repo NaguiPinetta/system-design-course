@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s08: suggestion 2, leader election for the triple re-index. Left: three copies, one crowned, three arrows
+// into one re-index box; the election's parts: lease (page), renewal (loop), fencing token (ticket). A dashed
+// frame: the right family, but the left member is too big. Right: one start each night (moon), a lock per run
+// (padlock, accent); three copies race to tonight's run record, the first wins, the others skip.
+// Then the board clears: a timeline of nights with the crowned leader riding along; between runs: "?", then
+// "nothing"; padlocks on the runs: the lock wins.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s08', p, f);
+WB.init($('#stage')); WB.seed(81);
+const T = NARR.words('s08').duration, mu = M.mu, F = S9.fader();
+M.flaw(2, 0.6);
+const out = A('Ask,') - 0.3, GA = F.group(out, 0, 0.6), o = GA.o;
+// left: the election
+const cp = A('leader') - 0.6;
+[120, 370, 620].forEach((x, k) => M.machine(x, 290, 200, 110, cp + k * 0.2, o({ w: 6 })));
+M.crown(470, 280, 0.8, A('election') - 0.3, o({ w: 6 }));
+const ri = A('triple') - 0.3;
+WB.rect(370, 490, 200, 84, ri, 0.35, o({ w: 6 }));
+GA.text('re-index', 470, 506, ri + 0.2, { align: 'center', size: 40 });
+[220, 470, 720].forEach((x, k) => WB.arrow(x, 408, 470 + (k - 1) * 60, 482, A('re-index.') - 0.1 + k * 0.15, 0.2, o({ w: 5, head: 14 })));
+const ls = A('Leases,') - 0.3;
+DRAW.doc(140, 640, 130, 160, ls, o({ w: 5, lines: 3 }));
+GA.text('lease', 205, 816, A('Leases,'), { align: 'center', size: 40 });
+S9.loop(470, 720, 66, A('renewal,') - 0.2, o({ w: 6, dur: 0.5 }));
+GA.text('renewal', 470, 816, A('renewal,') + 0.1, { align: 'center', size: 40 });
+const fk = A('fencing') - 0.3;
+WB.rect(650, 680, 150, 84, fk, 0.3, o({ w: 5 })); WB.circle(686, 722, 12, fk + 0.25, 0.12, o({ w: 4 }));
+WB.line(716, 710, 776, 710, fk + 0.3, 0.1, o({ w: 4, color: mu })); WB.line(716, 734, 760, 734, fk + 0.35, 0.1, o({ w: 4, color: mu }));
+GA.text('fencing token', 725, 816, A('tokens.') - 0.1, { align: 'center', size: 40 });
+// right family, too big a member
+const rf = A('Right') - 0.3;
+S9.dashRect(90, 205, 1740, 672, rf, 1.0, o({ w: 4, color: mu }));
+GA.text('right family', 1660, 120, A('family,') - 0.2, { align: 'center', size: 44 });
+GA.text('too big', 790, 118, A('big') - 0.2, { align: 'center', size: 44, color: mu });
+WB.line(905, 230, 905, 850, A('member.') - 0.2, 0.4, o({ w: 5, color: mu }));
+// right: one start each night, a lock per run
+const ns = A('one') - 0.3;
+S9.moon(1040, 320, 36, ns, o({ w: 6 }));
+WB.arrow(1100, 320, 1240, 320, A('start') - 0.1, 0.3, o({ w: 6, head: 18 }));
+GA.text('one start each night', 1260, 296, A('each') - 0.1, { size: 42 });
+const lk = A('lock') - 0.4;
+S9.padlock(1060, 470, 1.2, lk, o({ w: 7, color: 'var(--accent)' }));
+GA.text('lock per run', 1150, 446, A('per') - 0.1, { size: 44 });
+// the race to tonight's run record
+const fc = A('first') - 0.3, BY = [600, 685, 770];
+BY.forEach((y, k) => WB.rect(990, y, 150, 62, fc + k * 0.12, 0.25, o({ w: 5 })));
+WB.arrow(1146, 631, 1490, 690, A('create') - 0.2, 0.4, o({ w: 6, head: 18 }));
+const rr = A('tonight\'s') - 0.2;
+DRAW.doc(1500, 600, 170, 200, rr, o({ w: 6, lines: 3 }));
+GA.text('tonight\'s run', 1585, 806, A('record') - 0.2, { align: 'center', size: 38 });
+DRAW.tick(1700, 690, A('wins.') - 0.1, o({ w: 8 }));
+GA.text('wins', 1700, 716, A('wins.') + 0.1, { size: 40 });
+const sk = A('others') - 0.2;
+[716, 801].forEach((y, k) => { WB.arrow(1146, y, 1320, y, sk + k * 0.15, 0.25, o({ w: 5, head: 14, color: mu })); WB.line(1340, y - 26, 1340, y + 26, sk + 0.25 + k * 0.15, 0.12, o({ w: 7 })); });
+GA.text('skip', 1365, 735, A('skip.') - 0.1, { size: 40, color: mu });
+// between runs
+const tl = A('Ask,') + 0.1, GC = F.group(), oc = GC.o;
+WB.line(180, 560, 1740, 560, tl, 0.6, oc({ w: 6 }));
+const RX = [400, 960, 1520];
+RX.forEach((x, k) => { WB.line(x, 530, x, 590, A('what') - 0.1 + k * 0.15, 0.15, oc({ w: 7 }));
+  S9.moon(x, 420, 30, A('what') + k * 0.15, oc({ w: 5 })); });
+GC.text('runs', 160, 600, A('runs?') - 0.1, { size: 40, color: mu });
+const CG = WB.group(); M.crown(0, 0, 0.7, A('leader', 40) - 0.4, { w: 6, parent: CG });
+const q = [GC.text('?', 680, 590, A('between') - 0.1, { align: 'center', size: 80 }), GC.text('?', 1240, 590, A('between') + 0.1, { align: 'center', size: 80 })];
+const nt = A('nothing,') - 0.1;
+const nn = [GC.text('nothing', 680, 600, nt, { align: 'center', size: 44, color: mu }), GC.text('nothing', 1240, 600, nt + 0.15, { align: 'center', size: 44, color: mu })];
+const lw = A('lock', 50) - 0.4;
+RX.forEach((x, k) => S9.padlock(x, 690, 0.8, lw + k * 0.12, oc({ w: 6 })));
+GC.text('the lock wins', 960, 760, A('wins.', 50) - 0.2, { align: 'center', size: 50 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(100, 215, 790, 640, A('member.') + 0.1, { hold: 0.6, opacity: 0.12, parent: MK });
+MARK.hl(180, 640, 1560, 200, A('wins.', 50) + 0.5, { hold: 0.6, opacity: 0.2, parent: MK });
+// pacing tints (short marks where only thin strokes move)
+MARK.hl(100, 260, 820, 320, 3.4, { hold: 0.4, opacity: 0.2, parent: MK });
+MARK.hl(110, 620, 780, 240, 6.4, { hold: 0.4, opacity: 0.27, parent: MK });
+MARK.hl(980, 250, 820, 130, 11.0, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(980, 380, 500, 160, 13.5, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(980, 590, 720, 260, 16.4, { hold: 0.4, opacity: 0.27, parent: MK });
+MARK.hl(1490, 590, 350, 250, 18.2, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(180, 380, 1560, 140, 21.2, { hold: 0.4, opacity: 0.23, parent: MK });
+MARK.hl(540, 560, 840, 100, 23.2, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(540, 580, 840, 100, 24.9, { hold: 0.3, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const p = prog(t, A('leader', 40), 2.4, 'inOutCubic'), x = 400 + 1120 * p;
+  CG.setAttribute('transform', `translate(${x.toFixed(1)} 526)`); CG.style.opacity = 1 - 0.7 * prog(t, lw + 0.3, 0.5);
+  const qq = 1 - prog(t, nt - 0.4, 0.3); q.forEach((e) => (e.style.opacity = qq));
+}});
+</script></body></html>

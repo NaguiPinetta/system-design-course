@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('note', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('note').duration;
+const mu = 'var(--muted)';
+// everything before "Next" lives in one group and clears for the end card
+const g = WB.group(), els = [], o = (x = {}) => ({ w: 6, parent: g, ...x }), k = (el) => (els.push(el), el);
+k(WB.text('your first design note', 960, 66, A('Finally') - 0.2, { align: 'center', size: 64 }));
+WB.line(700, 152, 1220, 152, A('note') - 0.2, 0.6, o({ w: 8, color: mu }));
+// the design document page
+const pg = A('note') + 0.3;
+WB.rect(520, 190, 880, 660, pg, 0.8, o({ w: 7 }));
+k(WB.text('design document', 560, 214, A('In') - 0.2, { size: 50 }));
+WB.line(560, 290, 1360, 290, A('In') + 0.4, 0.4, o({ w: 5 }));
+// two or three sentences
+const G = [[A('two'), 380], [A('three'), 450], [A('sentences'), 520]];
+G.forEach(([t0, y]) => WB.line(570, y, 1350, y, t0 - 0.1, 0.4, o({ w: 4, color: mu })));
+WB.poly([[480, 330], [462, 340], [462, 420], [446, 432], [462, 444], [462, 520], [480, 530]], A('sentences') - 0.2, 0.6, o({ w: 7, amp: 0.8 }));
+k(WB.text('2–3', 300, 360, A('sentences'), { align: 'center', size: 72 }));
+k(WB.text('sentences', 300, 450, A('sentences') + 0.3, { align: 'center', size: 46 }));
+// write it down: a pencil that wiggles while the job line is written
+const wd = A('write'), pen = WB.group(); g.appendChild(pen);
+WB.poly([[1500, 340], [1760, 220], [1790, 270], [1530, 390], [1490, 400]], wd - 0.2, 0.6, { w: 7, closed: true, parent: pen });
+WB.line(1724, 236, 1754, 296, wd + 0.3, 0.2, { w: 6, parent: pen });
+const wig0 = A('job') - 0.4, wig1 = A('for', 8) + 0.6;
+// what the job is, and who it's for
+k(WB.text('Our knowledge pipeline’s job is …', 580, 326, A('job') - 0.4, { size: 48, cps: 22 }));
+k(WB.text('It is for …', 580, 396, A('who') - 0.2, { size: 48, cps: 16 }));
+const wh = A('who');
+[1300, 1352].forEach((x, i) => { const t0 = wh + 0.2 + i * 0.2, c = o({ w: 5, amp: 0.5 });
+  WB.circle(x, 392, 11, t0, 0.2, c); WB.poly([[x, 403], [x, 432]], t0 + 0.1, 0.12, c); WB.poly([[x - 12, 452], [x, 432], [x + 12, 452]], t0 + 0.15, 0.12, c); });
+WB.poly([[580, 486], [640, 470], [700, 492], [760, 472], [830, 490], [900, 470], [980, 488], [1050, 474]], A('for') + 0.4, 0.8, o({ w: 5, amp: 1.5 }));
+// put it at the top
+const tp = A('top');
+WB.fill(556, 312, 820, 220, A('Put') - 0.1, 0.8, 'var(--tint)', { opacity: 0.32, parent: g });
+WB.arrow(1640, 470, 1420, 420, tp + 0.3, 0.45, o({ w: 7 }));
+k(WB.text('at the top', 1650, 480, tp + 0.5, { align: 'center', size: 52 }));
+// the rest of the document
+const dd = A('design document');
+[[600, 900], [640, 1300], [640, 1200], [600, 860], [640, 1320], [640, 1100]].forEach(([x1, x2], i) => {
+  const y = 600 + i * 40 + (i >= 3 ? 30 : 0);
+  WB.line(x1 === 600 ? 570 : 600, y, x2, y, dd + 0.1 + i * 0.16, 0.35, o({ w: x1 === 600 ? 9 : 4, color: x1 === 600 ? 'var(--ink)' : mu }));
+});
+// doesn't need to be perfect
+const pf = A('perfect');
+WB.rect(1470, 600, 360, 190, pf - 1.0, 0.6, o({ w: 6 }));
+WB.fill(1474, 604, 352, 182, pf - 0.6, 0.6, 'var(--muted)', { opacity: 0.12, parent: g });
+k(WB.text('doesn’t need', 1650, 622, pf - 0.7, { align: 'center', size: 48 }));
+k(WB.text('to be perfect', 1650, 690, pf - 0.2, { align: 'center', size: 48 }));
+// refine it all through the course
+const rf = A('refine');
+WB.fill(140, 600, 300, 230, rf - 0.3, 0.6, 'var(--muted)', { opacity: 0.12, parent: g });
+WB.circle(290, 690, 70, rf - 0.1, 0.7, o({ w: 8, turns: 0.82, amp: 1.5 }));
+WB.poly([[348, 640], [362, 676], [326, 678]], rf + 0.6, 0.2, o({ w: 8, amp: 0.4 }));
+k(WB.text('refine as you go', 290, 784, rf + 0.3, { align: 'center', size: 44 }));
+const cr = A('course');
+WB.line(130, 860, 450, 860, cr - 0.6, 0.6, o({ w: 5, color: mu }));
+[130, 237, 343, 450].forEach((x, i) => WB.circle(x, 860, 13, cr - 0.4 + i * 0.15, 0.2, o({ w: 7 })));
+// end card: next lesson
+const nx = A('Next');
+WB.text('Next', 960, 200, nx + 0.15, { align: 'center', size: 120, cls: 'accent' });
+WB.text('Lesson 0.2', 960, 390, A('method') - 0.1, { align: 'center', size: 56, color: mu });
+WB.text('How to approach a design', 960, 470, A('answering') - 0.1, { align: 'center', size: 80, cps: 22 });
+WB.line(560, 590, 1360, 590, A('sensible') - 0.1, 0.7, { w: 8 });
+const sw = A('same way');
+[660, 860, 1060, 1260].forEach((x, i) => { const t0 = sw - 0.2 + i * 0.25;
+  WB.circle(x, 720, 46, t0, 0.35, { w: 7 }); WB.text(String(i + 1), x, 690, t0 + 0.15, { align: 'center', size: 56 });
+  if (i) WB.arrow(x - 146, 720, x - 54, 720, t0 - 0.1, 0.2, { w: 6 }); });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const w = t > wig0 && t < wig1 ? 9 * Math.sin((t - wig0) * 7) * Math.min(1, (t - wig0) * 2, (wig1 - t) * 2) : 0;
+  pen.setAttribute('transform', `rotate(${w.toFixed(2)} 1640 310)`);
+  const f = 1 - prog(t, nx - 0.4, 0.6, 'inOutCubic'); g.style.opacity = f; els.forEach((el) => (el.style.opacity = f));
+}});
+</script></body></html>

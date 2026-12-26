@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s12 (cut from s11): the APIs we depend on: source APIs (wiki, docs site, ticket system) and model APIs from an outside provider.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(1111);   // same seed and drawing order as s11, so the redraw matches it stroke for stroke
+const T = NARR.words('s12').duration, mu = 'var(--muted)', F = S.fader();
+const z = -4, out = A('depend') - 0.3;
+// ---- s11's end state, drawn before the scene starts
+S.pipe({ d: 0.7, times: { boundary: z, ingestion: z, embedding: z, index: z, answering: z, retrieval: z, people: z } });
+const QD = F.group(out, 0), SD = F.group(out, 0), DD = F.group(out, 0);
+S.socket(505, 630, 'l', z, { label: false });
+WB.text('question API', 650, 694, z, { align: 'center', size: 44 });
+QD.k(WB.text('in: question, identity', 40, 750, z, { size: 36, color: mu }));
+WB.arrow(462, 662, 370, 662, z, 0.25, { w: 5, head: 16 });
+QD.k(WB.text('out: answer + sources', 40, 806, z, { size: 36, color: mu }));
+S.socket(905, 630, 'l', z, { label: false });
+WB.text('search API', 1050, 694, z, { align: 'center', size: 44 });
+SD.k(WB.text('in: question, identity', 900, 750, z, { size: 38, color: mu }));
+SD.k(WB.text('out: ranked passages', 900, 806, z, { size: 38, color: mu }));
+WB.fill(412, 214, 1056, 134, z, 0.7, 'var(--tint)', { opacity: 0.12, parent: DD.g });
+S.socket(505, 280, 'l', z, { label: false });
+WB.text('indexing API', 650, 344, z, { align: 'center', size: 44 });
+DRAW.doc(150, 220, 70, 90, z, { w: 5, lines: 2, parent: DD.g });
+DD.k(WB.text('“this document changed”', 60, 140, z, { size: 38, color: mu, cps: 26 }));
+WB.arrow(240, 260, 462, 260, z, 0.3, DD.o({ w: 5, head: 16 }));
+WB.arrow(462, 312, 240, 312, z, 0.25, DD.o({ w: 5, head: 16 }));
+WB.poly([[270, 330], [330, 330], [330, 376], [315, 370], [300, 376], [285, 370], [270, 376], [270, 330]], z, 0.35, DD.o({ w: 4, amp: 0.4 }));
+DD.k(WB.text('receipt', 300, 384, z, { size: 36, color: mu, align: 'center' }));
+DD.k(S.chip(520, 430, 'asynchronous', z, DD.o({ size: 40, fill: 0.3 })).el);
+// ---- the ones we depend on: shown outside the pipeline
+const tab = (x, y, t0, vert = true) => { const w = vert ? 22 : 56, h = vert ? 46 : 22;
+  WB.rect(x - w / 2, y - h / 2, w, h, t0, 0.25, { w: 4 }); WB.fill(x - w / 2 + 2, y - h / 2 + 2, w - 4, h - 4, t0 + 0.2, 0.2, 'var(--tint)', { opacity: 0.6 }); };
+// source APIs: export or change feeds from the wiki, the docs site, the ticket system
+const sa = A('source');
+WB.text('source APIs', 200, 70, sa - 0.1, { align: 'center', size: 44 });
+WB.text('export / change feed', 200, 130, A('export') - 0.1, { align: 'center', size: 36, color: mu });
+const SRC = [['wiki', 210, A('wiki,')], ['docs site', 300, A('docs')], ['ticket system', 390, A('ticket')]];
+SRC.forEach(([lab, y, t0]) => {
+  WB.rect(50, y - 32, 300, 64, t0 - 0.3, 0.35, { w: 5 });
+  WB.text(lab, 190, y - 24, t0 - 0.05, { align: 'center', size: 38 });
+  tab(350, y, t0 + 0.1);
+  WB.arrow(364, y, 462, 280 + (y - 300) * 0.25, t0 + 0.3, 0.25, { w: 4, head: 14 });
+});
+// model APIs: embeddings and writing answers, from an outside provider
+const ma = A('model');
+DRAW.cloud(1700, 500, ma - 0.2, { r: 2.4, w: 6 });
+WB.text('model APIs', 1700, 600, ma, { align: 'center', size: 44 });
+const em = A('embeddings');
+WB.poly([[1015, 230], [1015, 196], [1680, 196], [1680, 404]], em - 0.3, 0.7, { w: 5, amp: 1 });
+WB.poly([[1666, 386], [1680, 406], [1694, 386]], em + 0.4, 0.15, { w: 5, amp: 0.3 });
+tab(1680, 420, em + 0.3, false);
+WB.text('embeddings', 1600, 140, em, { align: 'center', size: 38, color: mu });
+const wa = A('writing');
+WB.poly([[700, 580], [700, 520], [1540, 520]], wa - 0.3, 0.7, { w: 5, amp: 1 });
+WB.poly([[1522, 506], [1542, 520], [1522, 534]], wa + 0.4, 0.15, { w: 5, amp: 0.3 });
+tab(1560, 520, wa + 0.3);
+WB.text('writing answers', 1060, 464, wa, { align: 'center', size: 38, color: mu });
+const op = A('outside');
+WB.text('outside provider', 1700, 670, op - 0.1, { align: 'center', size: 44 });
+WB.text('probably', 1700, 730, A('probably') - 0.1, { align: 'center', size: 36, color: mu });
+// pointer tints on the things the voice names (keep the picture moving)
+MARK.T = T;
+MARK.hl(60, 60, 300, 70, A('APIs:'));                          // source APIs
+MARK.hl(40, 120, 330, 60, A('feeds'));                         // export or change feeds
+MARK.hl(40, 170, 330, 260, A('system.') + 0.2);                // wiki, docs site, ticket system
+MARK.hl(1580, 420, 240, 150, A('APIs,', 20));                  // the model APIs
+MARK.hl(1560, 410, 280, 230, A('probably') + 0.2);             // from an outside provider
+MARK.hl(1530, 660, 340, 70, A('provider.') + 0.3);             // outside provider
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

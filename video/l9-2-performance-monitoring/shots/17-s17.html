@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17: the workers' pace sets the plan: the queue empties in about a hundred minutes, the oldest job never much older.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(171);
+const T = NARR.words('s17').duration, mu = 'var(--muted)', DY = -420;
+const P = S.pipe({ dLabel: 0, sources: 0, queue: 0.05, workers: 0.1, dembed: 0.15, index: 0.2 }, { d: 0.4, dy: DY, fast: true });
+WB.text('example', 1760, 100, 0, { align: 'center', size: 44, color: mu, dur: 0.2 });
+WB.rect(1660, 94, 200, 64, 0, 0.3, { w: 4, color: mu });
+// jobs moving from the queue into the workers
+const FLOW = [...Array(4)].map(() => S.dot(0, 275, 9, null));
+const fh = A('four');
+WB.text('400 jobs a minute', 805, 350, fh - 0.1, { align: 'center', size: 42 });
+// left: queue length falls to empty in about a hundred minutes
+const LX0 = 140, LX1 = 860, LB = 800, LT = 500, mx = (m) => LX0 + m * 4.2;
+const em = A('empty');
+WB.text('queue length', 500, 404, A('queue') - 0.2, { align: 'center', size: 46 });
+WB.line(LX0, LB, LX1, LB, A('queue') - 0.1, 0.5, { w: 5, color: mu }); WB.line(LX0, LB, LX0, LT - 20, A('queue'), 0.4, { w: 5, color: mu });
+WB.line(LX0 + 6, LT, mx(100), LB - 4, em - 0.4, 1.2, { w: 7 });
+WB.text('empty', mx(100) + 20, LB - 70, em + 0.6, { size: 44 });
+S.dashLine(mx(100), LB - 20, mx(100), LB + 16, A('hundred', 10) - 0.2, 0.2, { w: 5 });
+WB.text('about a hundred minutes', mx(100), LB + 20, A('hundred', 10) - 0.1, { align: 'center', size: 40 });
+// right: the oldest job's age climbs, never much older than that
+const RX0 = 1080, RB = 800, rx = (m) => RX0 + m * 4.2, ry = (m) => RB - m * 2.4, ol = A('oldest');
+WB.text('oldest job age', 1330, 404, ol - 0.2, { align: 'center', size: 46 });
+WB.line(RX0, RB, 1800, RB, ol - 0.1, 0.5, { w: 5, color: mu }); WB.line(RX0, RB, RX0, 480, ol, 0.4, { w: 5, color: mu });
+WB.poly([[RX0 + 6, RB - 4], [rx(100), ry(100)], [rx(100) + 6, RB - 4]], A('never') - 0.4, 1.4, { w: 7, amp: 1 });
+S.dashLine(RX0, ry(100), 1800, ry(100), A('older') - 0.2, 0.5, { w: 5, color: mu });
+WB.text('never much older', 1500, ry(100) - 56, A('older') + 0.1, { size: 40, color: mu });
+MARK.T = T; const MK = WB.group();
+MARK.hl(670, 210, 270, 210, fh - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(mx(100) - 30, LB - 90, 180, 100, em + 0.5, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(RX0, ry(100) - 70, 760, 100, A('that.') + 0.2, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const on = prog(t, fh, 0.4);
+  FLOW.forEach((d, k) => { const x = 600 + ((t * 70 + k * 25) % 90); d.setAttribute('cx', x.toFixed(1)); d.style.opacity = on * Math.min(1, (686 - x) / 20); });
+}});
+</script></body></html>

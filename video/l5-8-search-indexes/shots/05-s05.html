@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s05: at question time the search looks up a few lists in the index and combines them: milliseconds,
+// over millions of chunks, because the build was done in advance.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s05', p, f);
+WB.init($('#stage')); WB.seed(51);
+const T = NARR.words('s05').duration, mu = SC.mu, F = SC.fader();
+// the question
+SC.person(170, 470, 0.15, { s: 0.9 });
+SC.bubble(250, 130, 390, 100, A('question') - 0.3, { w: 5 });
+WB.text('sign in failed', 445, 148, A('time,') - 0.4, { align: 'center', size: 46 });
+WB.arrow(560, 300, 680, 360, A('search') - 0.3, 0.3, { w: 6, head: 20 });
+// the index (stacked: millions of chunks behind it)
+const IX = SC.invIndex(700, 170, 560, [{ word: 'error', n: 2 }, { word: 'failed', n: 2 }, { word: 'in', n: 4 }, { word: 'sign', n: 3 }, { word: 'token', n: 1 }],
+  A('the', 2) - 0.3, { rh: 100, wordW: 170, cw: 40, gap: 54 });
+// look up a few lists
+const lk = A('looks');
+const rows = [1, 2, 3].map((r, k) => [SC.glow(714, IX.rowY(r) - 6, 532, 84, WB.group()), lk + k * 0.3]);
+// combine them
+const cb = A('combines');
+[1, 2, 3].forEach((r, k) => WB.arrow(1270, IX.rowY(r) + 36, 1370, 470, cb - 0.3 + k * 0.12, 0.3, { w: 5, head: 16 }));
+DRAW.box(1380, 410, 220, 110, 'combine', cb, { size: 42 });
+WB.arrow(1610, 465, 1680, 465, cb + 0.6, 0.25, { w: 5, head: 16 });
+[0, 1].forEach((k) => SC.page(1700 + k * 70, 420, cb + 0.8 + k * 0.2, { dw: 56, dh: 80, fresh: 0.35 }));
+// milliseconds
+const ms = A('milliseconds,');
+SC.stopwatch(1490, 680, 62, ms - 0.4, { w: 6 });
+WB.text('milliseconds', 1490, 770, ms, { align: 'center', size: 42 });
+// millions of chunks: the index has a deep stack behind it
+const mi = A('millions');
+const back = WB.group(); back.style.opacity = 0;
+[1, 2, 3].forEach((k) => WB.poly([[700 + 560 + k * 12, 170 + k * 12], [700 + 560 + k * 12, 170 + IX.h + k * 12], [700 + k * 12, 170 + IX.h + k * 12]], mi - 0.2 + k * 0.15, 0.4, { w: 4, color: mu, parent: back, amp: 0.6 }));
+WB.text('millions of chunks', 990, 812, mi + 0.1, { align: 'center', size: 40, color: mu });
+// done in advance
+const hw = A('hard');
+SC.gear(250, 660, 58, hw - 0.3, { w: 6 });
+WB.text('in advance', 250, 760, A('advance.') - 0.3, { align: 'center', size: 42 });
+WB.arrow(330, 640, 680, 560, A('done') - 0.2, 0.4, { w: 5, head: 18, color: mu });
+DRAW.tick(220, 540, A('advance.') + 0.5, { w: 8, color: 'var(--accent)' });
+const MK = WB.group(); MARK.T = T;
+// hold fixes (real voice)
+MARK.hl(700, 170, 560, 590, A('hard'), { hold: 0.5, opacity: 0.2, parent: MK });
+MARK.hl(160, 580, 200, 230, A('advance.'), { hold: 0.6, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t);
+  rows.forEach(([g, t0]) => (g.style.opacity = 0.35 * prog(t, t0, 0.3)));
+  back.style.opacity = prog(t, mi - 0.3, 0.2);
+}});
+</script></body></html>

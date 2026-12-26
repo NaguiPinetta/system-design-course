@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s19: two kinds of data deserve different answers. Two panels (S.panels): a page on the left, a padlock on the
+// right, each with a slider from "answer" to "current". s20, s21 and s22 continue this board after cuts.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = S.mu;
+const PN = S.panels(0.3, { tS: A('different') - 0.4, tKnob: A('answers.') + 0.1, tKnob2: A('answers.') + 0.4 });
+const gL = S.glow(S.PAN.L - 90, 86, 180, 180), gR = S.glow(S.PAN.R - 90, 86, 180, 180);
+const Q1 = WB.text('?', S.PAN.L, 560, A('answers.') + 0.8, { align: 'center', size: 80, color: mu });
+const Q2 = WB.text('?', S.PAN.R, 560, A('answers.') + 1.2, { align: 'center', size: 80, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  gL.style.opacity = 0.25 * prog(t, A('data') - 0.2, 0.4); gR.style.opacity = 0.25 * prog(t, A('data'), 0.4);
+  const w = Math.sin(Math.max(0, t - A('answers.') - 0.4) * 2.2) * 0.12 * prog(t, A('answers.') + 0.4, 0.4) * (1 - prog(t, T - 0.9, 0.8));
+  PN.sA.set(0.5 + w, t); PN.sB.set(0.5 - w, t);
+}});
+</script></body></html>

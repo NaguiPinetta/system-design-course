@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: a message should be small. A ticket reads "document 42 / from: wiki / version 7": enough. The worker
+// fetches the document itself from the wiki. Then: whole documents stuffed into tickets clog the queue: slow
+// (clock) and expensive (coins).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(120);
+const T = NARR.words('s20').duration, mu = SC.mu, Q = SC.Q, ac = 'var(--accent)';
+const F = SC.fader();
+const out = A('Stuff') - 0.6;
+const G = F.group(out, 0, 0.5);
+// the small message: a big ticket card
+const sm = A('small.');
+WB.rect(380, 230, 520, 330, 0.2, 0.6, G.o({ w: 7 }));
+WB.rect(605, 212, 70, 30, 0.6, 0.2, G.o({ w: 6 }));
+G.text('a small message', 640, 120, sm - 0.4, { align: 'center', size: 52, cls: 'accent' });
+const dc = A('Document');
+G.text('document 42', 430, 270, dc - 0.1, { size: 52 });
+G.text('from: wiki', 430, 360, A('wiki,') - 0.3, { size: 52 });
+G.text('version 7', 430, 450, A('version') - 0.1, { size: 52 });
+DRAW.tick(830, 480, A('enough.') - 0.2, G.o({ w: 9 }));
+// the worker fetches the document itself
+const wk = A('worker');
+SC.srv(1400, 280, null, wk - 0.4, { sw: 240, sh: 130, w: 7, parent: G.g });
+G.text('worker', 1520, 200, wk, { align: 'center', size: 44 });
+WB.arrow(910, 380, 1385, 345, wk, 0.4, G.o({ w: 5, head: 18 }));
+const fe = A('fetches');
+DRAW.db(1520, 600, 170, 90, fe - 0.4, { w: 6, parent: G.g });
+G.text('wiki', 1520, 720, fe - 0.1, { align: 'center', size: 44 });
+SC.dashArrow(1520, 585, 1520, 440, fe + 0.2, 0.4, G.o({ w: 5 }));
+const TD = WB.group(); G.g.appendChild(TD);
+DRAW.doc(1570, 460, 80, 100, A('itself.') - 0.3, { w: 5, parent: G.g });
+// whole documents in messages
+const st = A('Stuff');
+SC.queueBox(st - 0.4, { d: 0.6 });
+WB.text('whole documents', 960, 290, st + 0.2, { align: 'center', size: 48 });
+const TK = WB.group(), fat = [0, 1, 2].map(() => SC.ticket(TK, { w: 200, h: 200 }));
+const sl = A('slow');
+const hand = SC.clock(820, 720, 56, sl - 0.3, { w: 6 });
+WB.text('slow', 920, 696, sl, { size: 48 });
+const ex = A('expensive.');
+SC.coin(1130, 700, 34, ex - 0.4, { w: 6 }); SC.coin(1170, 740, 34, ex - 0.2, { w: 6 });
+WB.text('expensive', 1230, 696, ex, { size: 48 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(370, 220, 540, 350, A("That's") - 0.1, { hold: 0.8, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // fat tickets squeeze in, one after another, slowly
+  fat.forEach((g, i) => { const p = prog(t, st + 0.3 + i * 0.9, 1.4, 'inOutCubic');
+    SC.place(g, 480 + (1200 - i * 230 - 480) * p, Q.cy, p > 0 ? Math.min(1, p * 4) : 0); });
+  SC.spin(hand, 820, 720, 60 * Math.max(0, t - sl));
+}});
+</script></body></html>

@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: whole answers sit high on the map (a model call each): only with numbers. The map fades and the sum is
+// written out: top fifty questions x five groups x every hour over a ten-hour day = two thousand five hundred model
+// calls a day, used or not. Asked thousands of times a day: it pays (tick). Asked a few times each: it doesn't (cross).
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(114);
+const T = NARR.words('s14').duration, mu = SC.mu, M = SC.PM;
+const F = SC.fader();
+const MAP = F.group(A('Say') - 0.3);
+MAP.text('in our pipeline', 960, 50, 0, { align: 'center', size: 60, dur: 0.4 });
+WB.line(800, 122, 1120, 122, 0.3, 0.3, MAP.o({ w: 5, color: mu }));
+SC.pmap({ y: 0.05, x: 0.2 }, { parent: MAP.g }).forEach((el) => MAP.k(el));
+const Z = [1060, 400, 680, 360];
+SC.dashRect(...Z, 0.1, 0.5, MAP.o({ w: 5, color: mu }));
+WB.fill(Z[0] + 6, Z[1] + 6, Z[2] - 12, Z[3] - 12, 0.3, 0.4, 'var(--tint)', { opacity: 0.22, parent: MAP.g });
+MAP.text('refresh ahead', Z[0] + Z[2] / 2, Z[1] + 14, 0.3, { align: 'center', size: 50, cls: 'accent', dur: 0.4 });
+SC.dashRect(530, 250, 470, 300, 0.2, 0.5, MAP.o({ w: 5, color: mu }));
+MAP.text('search results', 760, 380, 0.3, { align: 'center', size: 46, dur: 0.4 });
+// whole answers: high up, a model call each
+const wa = A('Whole') - 0.2;
+SC.star(1180, 230, 44, wa, MAP.o({ w: 6 }));
+MAP.text('whole answers', 1250, 190, wa + 0.2, { size: 50 });
+MAP.text('only with numbers', 1250, 260, A('numbers.') - 0.4, { size: 42, color: mu });
+// the sum
+const S = F.group();
+const t50 = A('fifty') - 0.3;
+DRAW.doc(200, 170, 120, 150, t50, S.o({ w: 5, lines: 3 }));
+S.text('top 50', 260, 340, A('fifty') - 0.1, { align: 'center', size: 44 });
+S.text('questions', 260, 395, A('questions,', 0) - 0.1, { align: 'center', size: 40, color: mu });
+S.text('×', 430, 220, A('for') - 0.1, { align: 'center', size: 64 });
+const t5 = A('five', 0) - 0.3;
+SC.trio(600, 300, 1.2, t5, S.o({ w: 5 }));
+S.text('5 groups', 600, 340, A('five', 0) - 0.1, { align: 'center', size: 44 });
+S.text('×', 790, 220, A('refreshed') - 0.2, { align: 'center', size: 64 });
+const hand = SC.wallClock(960, 245, 70, A('refreshed') - 0.1, S.o({ w: 6 }));
+S.text('every hour', 960, 340, A('every') - 0.1, { align: 'center', size: 44 });
+S.text('×', 1130, 220, A('over') - 0.2, { align: 'center', size: 64 });
+const td = A('ten-hour') - 0.3;
+WB.rect(1220, 210, 400, 70, td, 0.4, S.o({ w: 5 }));
+[...Array(9)].forEach((_, k) => WB.line(1260 + k * 40, 216, 1260 + k * 40, 274, td + 0.3 + k * 0.03, 0.08, S.o({ w: 3, color: mu })));
+S.text('10-hour day', 1420, 340, A('ten-hour') - 0.1, { align: 'center', size: 44 });
+// equals
+const eq = A('two') - 0.2;
+WB.line(200, 445, 1700, 445, eq - 0.3, 0.6, S.o({ w: 4, color: mu }));
+SC.star(560, 530, 44, eq, S.o({ w: 6, color: 'var(--accent)' }));
+S.text('= 2,500 model calls a day', 640, 488, eq + 0.1, { size: 64, cls: 'accent', cps: 18 });
+S.text('used or not', 1460, 506, A('used') - 0.1, { size: 44, color: mu });
+// the two outcomes
+const th = A('thousands') - 0.3;
+[0, 1, 2, 3, 4, 5].forEach((k) => SC.person(250 + k * 55, 800, th + k * 0.08, { s: 0.5, parent: S.g }));
+S.text('asked thousands of times a day', 250, 640, th, { size: 42 });
+DRAW.tick(640, 730, A('pays.') - 0.2, S.o({ w: 8 }));
+S.text('pays', 700, 712, A('pays.'), { size: 52 });
+const fw = A('few') - 0.4;
+SC.person(1120, 800, fw, { s: 0.5, parent: S.g });
+S.text('asked a few times each', 1060, 640, fw, { size: 42 });
+DRAW.cross(1300, 745, 26, A('doesn\'t.') - 0.2, S.o({ w: 8 }));
+S.text('doesn\'t', 1350, 712, A('doesn\'t.'), { size: 52 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(560, 470, 900, 110, A('day,', 21) + 0.2, { hold: 1.0, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  hand(Math.max(0, t - A('refreshed')) / 2.5);
+}});
+</script></body></html>

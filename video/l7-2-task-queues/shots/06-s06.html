@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06 (s07 continues it with a cut): workers take tasks and run them. One big worker next to the queue: a gear and four slots. Tasks move
+// from the queue into the slots, one by one, until all run at once: that is its concurrency (bracket over the slots).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, B = SC.B6;
+MARK.T = T;
+const slots = SC.board6(0.1, { dw: A('Workers') - 0.2, da: A('take') - 0.3 });
+const MK = WB.group();
+const QCH = [0, 1, 2, 3, 4].map(() => SC.chip(WB.group(), 1.7));
+const MV = [0, 1, 2, 3].map(() => SC.chip(WB.group(), 1.9));
+// progress bars under the running tasks
+const BAR = [0, 1, 2, 3].map(() => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l.setAttribute('stroke', 'var(--muted)'); l.setAttribute('stroke-width', 6); l.setAttribute('stroke-linecap', 'round'); WB.group().appendChild(l); return l; });
+// tasks enter the slots: the first on "take", the rest on "set number ... at once"
+const IN = [A('take') + 0.1, A('set') - 0.1, A('number') + 0.1, A('tasks', 12) - 0.1];
+const ru = A('run', 4);
+const sw = slots.length ? (slots[1][0] - slots[0][0]) - 10 : 100;
+// concurrency: a bracket over the four slots
+const cc = A('concurrency.');
+const x0 = slots[0][0] - sw / 2, x1 = slots[3][0] + sw / 2;
+WB.poly([[x0, B.wy + B.wh + 24], [x0, B.wy + B.wh + 50], [x1, B.wy + B.wh + 50], [x1, B.wy + B.wh + 24]], A('once.') - 0.1, 0.5, { w: 5, color: 'var(--accent)', amp: 0.6 });
+WB.text('concurrency', (x0 + x1) / 2, B.wy + B.wh + 70, cc - 0.1, { align: 'center', size: 56, cls: 'accent' });
+MARK.hl(x0 - 10, B.wy + 6, x1 - x0 + 20, B.wh - 12, A('once.') - 0.2, { hold: 1.0, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  // queued tasks (front one leaves on each IN time)
+  QCH.forEach((g, k) => { const left = IN.filter((s) => t >= s).length;
+    const pos = k - left; const [x, y] = [B.qx + B.qw - 56 - pos * 112, B.qy + B.qh / 2];
+    SC.place(g, x, y, k < left ? 0 : prog(t, 0.3 + k * 0.1, 0.3)); });
+  // moving into the slots
+  IN.forEach((s, k) => { const p = prog(t, s, 0.6, 'inOutQuad');
+    const xa = B.qx + B.qw - 56, ya = B.qy + B.qh / 2, [xb, yb] = slots[k];
+    SC.place(MV[k], xa + (xb - xa) * p, ya + (yb - ya) * p - 12 * p, t >= s ? 1 : 0);
+    const run = t > s + 0.6 ? ((t - s - 0.6) / (2.2 + k * 0.4)) % 1 : 0, L = sw - 40;
+    BAR[k].setAttribute('x1', xb - L / 2); BAR[k].setAttribute('x2', xb - L / 2 + L * Math.max(0.02, run)); BAR[k].setAttribute('y1', yb + 50); BAR[k].setAttribute('y2', yb + 50);
+    BAR[k].style.opacity = t > s + 0.6 ? 1 - prog(t, T - 1.0, 0.5) : 0; });
+}});
+</script></body></html>

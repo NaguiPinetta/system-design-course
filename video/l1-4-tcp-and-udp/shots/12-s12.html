@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s12: reuse connections: open one, keep it open, send many requests. A fresh connection per call is slow; the mistake's name.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = S.mu, AC = 'var(--accent)';
+const F = S.fader();
+const bt = A('But'), mn = A('Many the API');
+const E = F.group(mn - 0.8);
+S.ends(0.2, E, { d: 0.6 });
+// A: one connection, kept open, many requests
+const PA = F.group(bt - 0.4);
+PA.text('reuse', 995, 170, A('reuse') - 0.1, { align: 'center', size: 64 });
+WB.line(900, 254, 1090, 254, A('connections.') , 0.3, PA.o({ w: 5, color: mu }));
+const o1 = A('open', 0);
+S.shake(560, 300, 0.9, o1 - 0.3, PA.o({ w: 5 }));
+S.tube(440, 425, 1550, 425, o1, { r: 34, w: 6, dur: 0.8, parent: PA.g });
+PA.text('kept open', 995, 480, A('keep') + 0.1, { align: 'center', size: 44, color: mu });
+const rq = A('requests');
+const dots = [...Array(20)].map(() => S.dot(11, 'var(--ink)', PA.g));
+const tl = A('tools');
+PA.k(DRAW.box(790, 640, 410, 120, 'most tools', tl - 0.3, PA.o({ size: 48 })));
+DRAW.tick(1230, 700, A('you.', 0) - 0.1, PA.o({ w: 8 }));
+// B: a fresh connection for every small call
+const PB = F.group(mn - 0.8);
+const fr = A('fresh');
+const cyc = [0, 1, 2].map((k) => { const L = S.layer(PB), t0 = A('opens') - 0.2 + k * 2.2;
+  S.shake(560, 300, 0.9, t0, L.o({ w: 5 }));
+  S.tube(440, 425, 1550, 425, t0 + 0.3, { r: 34, w: 6, dur: 0.4, parent: L.g });
+  L.t0 = t0; L.d = S.dot(11, 'var(--ink)', L.g); return L; });
+PB.text('every call: a new one', 995, 480, A('every', 0) , { align: 'center', size: 44, color: mu });
+const sw = A('slow,', 0);
+const hand = S.stopwatch(1700, 160, 46, fr, PB.o({ w: 6 }));
+PB.text('slow', 1700, 220, sw, { align: 'center', size: 48 });
+// no diagram shows it: the same two boxes either way
+const dg = A('diagram');
+PB.k(DRAW.box(560, 680, 260, 110, 'app', dg - 0.4, PB.o({ size: 44 })));
+DRAW.arrow(830, 735, 1150, 735, dg - 0.1, PB.o({ w: 5 }));
+PB.k(DRAW.box(1160, 680, 260, 110, 'API', dg + 0.1, PB.o({ size: 44 })));
+S.magnifier(990, 700, 40, A('show') - 0.2, PB.o({ w: 6 }));
+PB.text('?', 990, 640 - 60, A('show') + 0.3, { align: 'center', size: 64, dur: 0.15 });
+// C: the real cause, and its name
+const PC = F.group();
+DRAW.person(300, 600, mn - 0.4, { s: 1.1, parent: PC.g });
+S.bubble(500, 140, 800, 130, 380, 380, mn - 0.2, PC.o({ w: 6 }));
+PC.text('“the API is slow”', 900, 168, A('API') - 0.2, { align: 'center', size: 56, cps: 20 });
+const rl = A('really');
+WB.arrow(900, 290, 900, 392, rl - 0.2, 0.3, PC.o({ w: 6, head: 20 }));
+PC.text('really', 990, 310, rl, { align: 'center', size: 40, color: mu });
+WB.rect(420, 400, 960, 120, A('we') - 0.3, 0.5, PC.o({ w: 7 }));
+PC.text('we open a new connection every time', 900, 432, A('we'), { align: 'center', size: 48, cps: 26 });
+const md = A('Module');
+WB.rect(760, 580, 280, 80, md - 0.3, 0.4, PC.o({ w: 5 }));
+PC.text('Module 8', 900, 588, md, { align: 'center', size: 48 });
+const ii = A('improper');
+PC.text('improper instantiation', 900, 700, ii - 0.1, { align: 'center', size: 68, cls: 'accent', cps: 18 });
+WB.line(560, 796, 1240, 796, ii + 1.2, 0.5, PC.o({ w: 6, color: AC }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(860, 150, 270, 110, A('reuse'));   // reuse
+H_(500, 140, 800, 130, A('slow', 49));   // "the API is slow"
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  dots.forEach((d, i) => { const e = rq - 0.3 + i * 0.32, p = (t - e) / 1.3;
+    if (p < 0 || p > 1) return d.set(0, 0, false); d.set(460 + p * 1070, 425, true); });
+  cyc.forEach((L, k) => { const p = (t - L.t0 - 0.8) / 0.6;
+    if (p >= 0 && p <= 1) L.d.set(460 + p * 1070, 425, true); else L.d.set(0, 0, false);
+    L.set(PB.op * (t < L.t0 ? 0 : 1 - prog(t, L.t0 + 1.6, 0.3))); });
+  hand.setAttribute('transform', `rotate(${(220 * Math.max(0, t - fr)).toFixed(1)} 1700 160)`);
+}});
+</script></body></html>

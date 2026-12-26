@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s20: for the design document, write down: do we run keyword search; which exact terms users type
+// (real examples); how we merge the two lists; how permissions and deletions apply equally to both.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(201);
+const T = NARR.words('s20').duration, mu = SC.mu, F = SC.fader();
+// the design document
+DRAW.doc(130, 150, 400, 560, 0.15, { w: 7, lines: 0 });
+WB.text('design doc', 330, 730, A('design') - 0.1, { align: 'center', size: 50 });
+const DL = [290, 380, 470, 560];
+const RY = [170, 330, 540, 710];
+// the four entries: a line in the doc, an arrow, the entry on the right
+const ROWS = [
+  ['keyword search?', A('whether') - 0.1],
+  ['exact terms users type', A('exact') - 0.2],
+  ['how we merge', A('how') - 0.1],
+  ['permissions, deletions', A('permissions') - 0.4]];
+ROWS.forEach(([s, t], k) => {
+  WB.line(180, DL[k], 460, DL[k], t - 0.3, 0.3, { w: 5, color: mu });
+  WB.rect(640, RY[k] + 6, 56, 56, t, 0.3, { w: 5 });
+  WB.text(s, 730, RY[k], t + 0.1, { size: 50, cps: 26 }); });
+// details
+DRAW.tick(648, RY[0] + 40, A('search,') + 0.1, { w: 8 });
+const ex = A('real');
+['“ … ”', '“ … ”', '“ … ”'].forEach((q, k) => SC.chip(q, 740 + k * 200, RY[1] + 80, ex - 0.1 + k * 0.3, { size: 40, color: mu, cw: 170 }));
+WB.text('real examples', 1400, RY[1] + 88, A('examples') - 0.1, { size: 44, color: mu });
+DRAW.tick(648, RY[1] + 40, A('them,') - 0.1, { w: 8 });
+// how we merge the two lists: two small lists into one
+const mg = A('merge');
+[1120, 1200].forEach((x, i) => [0, 1, 2].forEach((k) => WB.rect(x + 200, RY[2] + 4 + k * 22, 60, 14, mg + 0.2 + i * 0.2 + k * 0.05, 0.15, { w: 3 })));
+WB.arrow(1490, RY[2] + 32, 1560, RY[2] + 32, A('lists,') - 0.1, 0.25, { w: 5, head: 16 });
+[0, 1, 2].forEach((k) => WB.rect(1580, RY[2] + 4 + k * 22, 70, 14, A('lists,') + 0.1 + k * 0.05, 0.15, { w: 3 }));
+DRAW.tick(648, RY[2] + 40, A('lists,') + 0.4, { w: 8 });
+// permissions and deletions apply equally to both
+SC.lock(1330, RY[3] + 24, 0.9, A('permissions') + 0.1, { w: 5 });
+SC.bin(1440, RY[3] + 10, 0.6, A('deletions') - 0.1, { w: 5 });
+WB.text('both', 1620, RY[3], A('equally') - 0.1, { size: 50 });
+WB.line(1610, RY[3] + 74, 1740, RY[3] + 74, A('both.') - 0.1, 0.4, { w: 7, color: 'var(--accent)' });
+DRAW.tick(648, RY[3] + 40, A('both.') + 0.2, { w: 8 });
+const MK = WB.group(); MARK.T = T;
+MARK.hl(120, 140, 420, 580, A('both.') + 0.8, { hold: 0.7, opacity: 0.25, parent: MK });
+// hold fix (real voice)
+MARK.hl(1280, 680, 220, 120, A('deletions', 0) + 0.2, { hold: 0.5, opacity: 0.35, parent: MK });
+MARK.hl(1590, 690, 180, 110, A('to', 41), { hold: 0.5, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); }});
+</script></body></html>

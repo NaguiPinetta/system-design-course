@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: alerts: too many is as bad as too few; alerts that fire for nothing stop being read; the real one is missed.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration; MARK.T = T; const mu = S.mu; const F = S.fader();
+S.bell(150, 110, 0.9, A('And') - 0.2, { w: 6 });
+WB.text('alerts', 230, 56, A('alerts.') - 0.2, { size: 80 });
+const hl0 = A('hardest');
+WB.text('the hardest lesson', 1400, 80, hl0, { align: 'center', size: 48, color: mu, cps: 24 });
+// too many = too few: a level balance
+const P1 = F.group(A('When') - 0.4, 0, 0.6);
+const tm = A('Too');
+WB.poly([[900, 640], [960, 540], [1020, 640]], tm - 0.3, 0.4, P1.o({ closed: true, w: 7 }));
+WB.line(500, 540, 1420, 540, tm - 0.1, 0.5, P1.o({ w: 8 }));
+[[620, 'too many', A('many')], [1300, 'too few', A('few.')]].forEach(([x, s, t0]) => {
+  WB.line(x, 540, x - 100, 420, t0 - 0.3, 0.2, P1.o({ w: 4, color: mu })); WB.line(x, 540, x + 100, 420, t0 - 0.3, 0.2, P1.o({ w: 4, color: mu }));
+  WB.path(WB.roughD([[x - 140, 420], [x + 140, 420]], 1), t0 - 0.2, 0.3, P1.o({ w: 7 }));
+  P1.k(WB.text(s, x, 600, t0, { align: 'center', size: 52 })); });
+const mn = A('many');
+[[560, 360], [640, 360], [720, 360], [520, 290], [600, 290], [680, 290], [600, 220]].forEach(([x, y], k) => S.bell(x, y, 0.5, mn + k * 0.12, P1.o({ w: 5 })));
+P1.k(WB.text('?', 1300, 290, A('few.') + 0.2, { align: 'center', size: 96, dur: 0.2 }));
+P1.k(WB.text('=', 960, 400, A('bad') - 0.1, { align: 'center', size: 110, dur: 0.2 }));
+// alerts fire often for nothing; people stop reading
+const fi = A('fire');
+const BX = [180, 290, 400, 510, 620, 730, 840, 950, 1060];
+BX.forEach((x, k) => { if (k !== 6) S.bell(x, 400, 0.6, fi - 0.3 + k * 0.18, { w: 5 }); });
+WB.text('fire often', 620, 500, fi + 0.3, { align: 'center', size: 48 });
+WB.text('nothing to do', 620, 580, A('nothing') - 0.1, { align: 'center', size: 48, color: mu });
+const st = A('stop');
+DRAW.person(1450, 640, A('people') - 0.2, { s: 1.1 });
+S.zzz(1510, 400, st);
+WB.text('not read', 1450, 670, A('reading') - 0.1, { align: 'center', size: 48 });
+// the one that matters gets missed
+const on = A('one');
+S.bell(BX[6], 400, 0.75, on - 0.2, { w: 8, color: 'var(--accent)', ring: true });
+const ms = A('missed.');
+WB.circle(BX[6], 410, 90, ms - 0.2, 0.5, { w: 6, color: 'var(--accent)' });
+WB.text('missed', BX[6], 230, ms, { align: 'center', size: 56, cls: 'accent' });
+const MK = WB.group();
+MARK.hl(90, 40, 400, 140, A('alerts.') + 0.2, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(1180, 60, 440, 90, A('monitoring') + 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(470, 190, 300, 210, A('many') + 0.9, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1150, 260, 300, 300, A('few.') + 0.4, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(460, 560, 320, 90, A('doing,'), { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(1360, 320, 260, 400, A('stop') + 0.4, { hold: 0.4, opacity: 0.35, parent: MK });
+MARK.hl(BX[6] - 110, 300, 220, 220, A('matters') - 0.1, { hold: 0.3, opacity: 0.45, parent: MK });
+MARK.hl(140, 330, 960, 140, A('often') + 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(BX[6] - 110, 300, 220, 220, ms + 0.6, { hold: 0.6, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s01: one kitchen where everyone does everything, then the big restaurant split into three stations,
+// each with its own cooks, tools and fridge (the station board continues in s02).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T;
+// ---- phase 1: the small restaurant, one kitchen
+const big = A('big');
+const K = F.group(big - 0.5);
+const k0 = A('small');
+WB.rect(560, 170, 800, 470, k0 - 0.3, 0.7, K.o({ w: 7 }));
+K.text('one kitchen', 960, 184, A('one') - 0.2, { align: 'center', size: 50 });
+const ev = A('everyone');
+[700, 960, 1220].forEach((x, k) => SC.person(x, 612, ev - 0.3 + k * 0.2, { s: 0.7, parent: K.g }));
+const eg = A('everything.');
+SC.kitchen.pan(700, 330, eg - 0.6, K.o({ w: 5 }));
+SC.kitchen.cake(960, 330, 0.6, eg - 0.4, K.o({ w: 5 }));
+SC.kitchen.snow(1220, 320, 0.6, eg - 0.2, K.o({ w: 5 }));
+// everyone reaches for everything: crossing arrows between cooks and tools
+[[700, 470, 1180, 380], [1220, 470, 740, 380], [960, 470, 700, 380], [960, 470, 1220, 380]].forEach(([x1, y1, x2, y2], k) =>
+  WB.arrow(x1, y1, x2, y2, A('does') + k * 0.2, 0.3, K.o({ w: 4, head: 14, color: mu })));
+// ---- phase 2: the big restaurant splits into stations
+const sp = A('splits'), gr = A('grill.'), pa = A('pastry'), co = A('cold');
+const S = SC.stations({ box: [sp - 0.2, sp + 0.1, sp + 0.4], label: [gr - 0.1, pa - 0.1, co - 0.1], icon: [gr + 0.2, pa + 0.2, co + 0.2],
+  cook: [A('cooks') - 0.3, A('cooks') - 0.05, A('cooks') + 0.2], tool: [A('tools') - 0.3, A('tools') - 0.05, A('tools') + 0.2],
+  fridge: [A('fridge') - 0.4, A('fridge') - 0.15, A('fridge') + 0.1] }, F);
+// a pointer on each station as it is named, and on what each one has
+SC.STN.cx.forEach((cx, i) => MARK.hl(cx - 236, 174, 472, 462, [gr, pa, co][i] - 0.1, { hold: 0.6, opacity: 0.18 }));
+SC.STN.cx.forEach((cx, i) => {
+  MARK.hl(cx - 215, 474, 110, 150, A('cooks') - 0.1 + i * 0.25, { hold: 0.7, opacity: 0.3 });
+  MARK.hl(cx - 90, 510, 160, 110, A('tools') - 0.1 + i * 0.25, { hold: 0.7, opacity: 0.3 });
+  MARK.hl(cx + 82, 422, 126, 198, A('fridge') + 0.2 + i * 0.25, { hold: 0.7, opacity: 0.3 }); });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s13: what our pipeline's store might hold: chunk size 500 tokens, overlap, embedding model, top-k 8,
+// a schedule per source, and whether each source is on.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(1313);
+const T = NARR.words('s13').duration, mu = 'var(--muted)';
+WB.text('our pipeline', 960, 24, A('In') - 0.1, { align: 'center', size: 60, cps: 18 });
+SC.store(200, 130, 1520, 740, A('In') + 0.1, { rows: 0, d: 1.2 });
+const Y = [170, 280, 390, 500, 610, 720], KX = 300, EX = 1000, VX = 1080;
+const R = [['chunk size', A('chunk'), '500 tokens', A('five')], ['overlap', A('overlap.'), '?', A('overlap.') + 0.5],
+  ['embedding model', A('embedding'), '?', A('name.')], ['top-k', A("Retrieval's") + 0.2, '8', A('eight.')],
+  ['schedule per source', A('schedule'), null, 0], ['source on / off', A('whether'), null, 0]];
+R.forEach(([k, t0, v, tv], i) => { WB.text(k, KX, Y[i], t0 - 0.15, { size: 50, cps: 24 });
+  WB.text('=', EX, Y[i], t0 + 0.3, { size: 50, color: mu, dur: 0.15 });
+  if (v) WB.text(v, VX, Y[i], tv - 0.1, { size: 50, cps: 18, color: v === '?' ? mu : undefined }); });
+// the schedule: a small clock; on / off: a switch
+const sc = A('each');
+WB.circle(1110, Y[4] + 32, 30, sc - 0.1, 0.3, { w: 5 }); WB.line(1110, Y[4] + 32, 1110, Y[4] + 12, sc + 0.15, 0.1, { w: 4 }); WB.line(1110, Y[4] + 32, 1126, Y[4] + 32, sc + 0.2, 0.1, { w: 4 });
+const on = A('on.');
+const knob = SC.toggle(1080, Y[5] + 6, 120, 56, A('switched') - 0.3, { w: 5 });
+const onFill = WB.fill(1084, Y[5] + 10, 112, 48, on + 0.2, 0.3, 'var(--tint)', { opacity: 0.5, rx: 24 });
+WB.text('on', 1230, Y[5], on + 0.3, { size: 50 });
+// lines under rows
+Y.slice(0, 5).forEach((y, i) => WB.line(280, y + 92, 1640, y + 92, R[i + 1][1] - 0.3, 0.5, { w: 3, color: mu }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(270, 165, 1380, 100, A('five') + 0.1, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(270, Y[3] - 6, 700, 92, A('eight.') + 0.1, { hold: 0.4, opacity: 0.3, parent: MK });
+MARK.hl(270, Y[5] - 6, 1100, 92, on + 0.7, { hold: 0.4, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  const p = prog(t, on, 0.4, 'outBack'); knob.setAttribute('transform', `translate(${(64 * p).toFixed(1)} 0)`); } });
+</script></body></html>

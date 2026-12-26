@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: choreography on a diagram: boxes connected only through an event bus, past-tense event names on the
+// arrows, and no box called "orchestrator".
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s10').duration, mu = 'var(--muted)', LN = L3.LN;
+S10.strip(0.1, 4, { hiAt: A('diagram') - 0.2 });
+const BY = 200, BH = 110, BUSY = 500, BUSH = 64, cx = (i) => LN.cx(i);
+// a diagram sheet
+WB.rect(64, 160, 1796, 720, 0.4, 0.9, { w: 4, color: mu });
+// boxes
+const bx = A('boxes');
+LN.names.forEach((nm, i) => { WB.rect(LN.bx(i), BY, LN.bw, BH, bx - 0.4 + i * 0.12, 0.35, { w: 7 });
+  WB.text(nm, cx(i), BY + 26, bx - 0.2 + i * 0.12, { align: 'center', size: 46, dur: 0.2 }); });
+// connected only through an event bus
+const cn = A('connected');
+LN.names.forEach((_, i) => { WB.arrow(cx(i) + 50, BY + BH + 10, cx(i) + 50, BUSY - 8, cn - 0.1 + i * 0.1, 0.3, { w: 5, head: 16 });
+  WB.arrow(cx(i) - 50, BUSY - 8, cx(i) - 50, BY + BH + 10, cn + 0.4 + i * 0.1, 0.3, { w: 5, head: 16 }); });
+L4.bus(A('only') - 0.2, { y: BUSY, h: BUSH, d: 0.6 });
+WB.text('event bus', 960, BUSY + BUSH + 10, A('event') - 0.1, { align: 'center', size: 48 });
+// past-tense event names on the arrows
+['fetched', 'cleaned', 'chunked', 'embedded', 'indexed'].forEach((s, i) => WB.text(s, cx(i) + 58, 380, A('Past-tense') - 0.2 + i * 0.25, { size: 36, color: 'var(--ink)', dur: 0.3 }));
+// no box called "orchestrator"
+const nb = A('No');
+SC.dashRect(760, 700, 400, 110, nb - 0.3, 0.6, { w: 5, color: mu });
+WB.text('orchestrator', 960, 724, nb, { align: 'center', size: 46, color: mu });
+DRAW.cross(960, 755, 80, A('orchestrator') + 0.2, { w: 9, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(100, BUSY - 10, 1720, BUSH + 20, A('bus') + 0.1, { hold: 0.5, opacity: 0.3, parent: MK });
+MARK.hl(LN.bx(0) + LN.bw / 2 + 50, 352, 1610, 94, A('names') + 0.2, { hold: 0.5, opacity: 0.34, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

@@ -1,0 +1,568 @@
+1
+00:00:00,600 --> 00:00:02,280
+Think about the dashboard of a car.
+
+2
+00:00:03,113 --> 00:00:05,353
+You don't watch forty gauges while you drive.
+
+3
+00:00:06,231 --> 00:00:07,251
+You watch about four.
+
+4
+00:00:07,491 --> 00:00:08,651
+How fast am I going?
+
+5
+00:00:09,477 --> 00:00:10,737
+How far have I come?
+
+6
+00:00:11,595 --> 00:00:12,955
+Is any warning light on?
+
+7
+00:00:13,745 --> 00:00:15,705
+How close is the needle to the red?
+
+8
+00:00:17,767 --> 00:00:20,347
+Speed, distance, faults, and strain.
+
+9
+00:00:21,240 --> 00:00:23,580
+Almost every question about how the drive
+
+10
+00:00:23,380 --> 00:00:25,740
+is going can be answered from those four.
+
+11
+00:00:27,233 --> 00:00:29,273
+Running services have the same four,
+
+12
+00:00:29,393 --> 00:00:30,313
+and they have a name.
+
+13
+00:00:31,119 --> 00:00:33,559
+Google's book on site reliability engineering
+
+14
+00:00:33,359 --> 00:00:35,699
+calls them the four golden signals.
+
+15
+00:00:36,608 --> 00:00:38,708
+If you can only measure four things about
+
+16
+00:00:38,508 --> 00:00:41,048
+a service people use, measure these.
+
+17
+00:00:42,633 --> 00:00:43,133
+Latency.
+
+18
+00:00:43,533 --> 00:00:44,773
+How long requests take.
+
+19
+00:00:45,626 --> 00:00:47,486
+And we measure it as percentiles,
+
+20
+00:00:47,586 --> 00:00:48,646
+never just the average.
+
+21
+00:00:49,522 --> 00:00:51,502
+We saw why in module two.
+
+22
+00:00:52,352 --> 00:00:53,432
+One more twist here.
+
+23
+00:00:53,692 --> 00:00:55,992
+Measure the time of failed requests separately.
+
+24
+00:00:56,985 --> 00:00:59,225
+An error that comes back in five milliseconds
+
+25
+00:00:59,025 --> 00:01:00,865
+makes the average look wonderful,
+
+26
+00:01:00,665 --> 00:01:02,425
+and tells you nothing about
+
+27
+00:01:02,225 --> 00:01:03,565
+the people who got answers.
+
+28
+00:01:05,200 --> 00:01:05,680
+Traffic.
+
+29
+00:01:06,220 --> 00:01:08,080
+How much is being asked of the system,
+
+30
+00:01:07,880 --> 00:01:09,080
+in its own unit.
+
+31
+00:01:09,857 --> 00:01:10,997
+Questions per minute.
+
+32
+00:01:11,277 --> 00:01:12,577
+Documents per hour.
+
+33
+00:01:13,425 --> 00:01:15,225
+Tokens per minute to the model.
+
+34
+00:01:16,700 --> 00:01:17,300
+Errors.
+
+35
+00:01:17,480 --> 00:01:19,220
+The share of requests that fail.
+
+36
+00:01:20,077 --> 00:01:21,617
+That includes the obvious ones,
+
+37
+00:01:21,777 --> 00:01:23,837
+like an error message or a timeout.
+
+38
+00:01:24,605 --> 00:01:25,545
+And the quiet ones.
+
+39
+00:01:25,965 --> 00:01:27,625
+An answer that took forty seconds,
+
+40
+00:01:27,425 --> 00:01:29,105
+when people give up after fifteen.
+
+41
+00:01:30,073 --> 00:01:32,113
+An empty reply that looked like success.
+
+42
+00:01:33,767 --> 00:01:34,647
+And saturation.
+
+43
+00:01:35,107 --> 00:01:36,327
+How full the system is.
+
+44
+00:01:37,141 --> 00:01:39,401
+Every part has something that runs out first.
+
+45
+00:01:40,347 --> 00:01:40,827
+Workers.
+
+46
+00:01:41,027 --> 00:01:41,567
+Memory.
+
+47
+00:01:41,887 --> 00:01:42,527
+Connections.
+
+48
+00:01:43,107 --> 00:01:45,607
+The provider's allowance of tokens per minute.
+
+49
+00:01:46,452 --> 00:01:49,472
+Saturation is how close you are to that limit.
+
+50
+00:01:50,276 --> 00:01:51,816
+And here's why it matters.
+
+51
+00:01:52,789 --> 00:01:55,309
+It warns you before latency and errors climb.
+
+52
+00:01:56,206 --> 00:01:57,826
+A service using ninety-five
+
+53
+00:01:57,626 --> 00:01:59,046
+percent of its workers is
+
+54
+00:01:58,846 --> 00:01:59,946
+fine right now,
+
+55
+00:01:59,746 --> 00:02:02,186
+and in trouble at the next small rise.
+
+56
+00:02:03,700 --> 00:02:05,920
+Two more ideas complete the picture.
+
+57
+00:02:07,433 --> 00:02:09,933
+Throughput is traffic that's been finished.
+
+58
+00:02:10,820 --> 00:02:12,440
+Questions answered per minute.
+
+59
+00:02:12,560 --> 00:02:14,120
+Documents processed per hour.
+
+60
+00:02:14,898 --> 00:02:17,438
+On the question path, it should match traffic.
+
+61
+00:02:18,304 --> 00:02:19,524
+On the document path,
+
+62
+00:02:19,724 --> 00:02:21,284
+where work waits in a queue,
+
+63
+00:02:21,624 --> 00:02:23,724
+the gap between them is the whole story.
+
+64
+00:02:25,200 --> 00:02:27,940
+And for queues, there are two numbers to watch.
+
+65
+00:02:28,951 --> 00:02:29,491
+Queue length,
+
+66
+00:02:29,831 --> 00:02:31,511
+which is how many jobs are waiting.
+
+67
+00:02:32,343 --> 00:02:35,423
+And the age of the oldest job, which is how long
+
+68
+00:02:35,223 --> 00:02:37,143
+the one at the front has been sitting there.
+
+69
+00:02:38,103 --> 00:02:39,263
+The age is more telling,
+
+70
+00:02:39,523 --> 00:02:41,503
+because it's close to what people feel.
+
+71
+00:02:42,288 --> 00:02:44,408
+If the oldest job is three hours old,
+
+72
+00:02:44,568 --> 00:02:46,148
+a document that changed three
+
+73
+00:02:45,948 --> 00:02:48,148
+hours ago still isn't searchable.
+
+74
+00:02:50,133 --> 00:02:51,293
+That's freshness lag.
+
+75
+00:02:51,673 --> 00:02:53,613
+The document path's version of latency.
+
+76
+00:02:55,200 --> 00:02:56,420
+Let's put it on our pipeline.
+
+77
+00:02:58,600 --> 00:03:00,920
+On the question path, measure the four
+
+78
+00:03:00,720 --> 00:03:02,580
+signals for the service as a whole.
+
+79
+00:03:03,403 --> 00:03:05,663
+Then time each step inside one question.
+
+80
+00:03:06,543 --> 00:03:07,643
+The access check.
+
+81
+00:03:08,103 --> 00:03:09,263
+Embedding the question.
+
+82
+00:03:10,186 --> 00:03:10,786
+Search.
+
+83
+00:03:11,006 --> 00:03:12,206
+Fetching chunk text.
+
+84
+00:03:12,326 --> 00:03:13,666
+And the model, timed twice.
+
+85
+00:03:14,693 --> 00:03:16,973
+Once until the first words appear,
+
+86
+00:03:17,353 --> 00:03:19,253
+and once until the answer is complete.
+
+87
+00:03:20,867 --> 00:03:21,507
+Why twice?
+
+88
+00:03:21,807 --> 00:03:24,287
+Because answers usually appear word by word,
+
+89
+00:03:24,467 --> 00:03:26,967
+and people judge speed by when the words start,
+
+90
+00:03:27,047 --> 00:03:28,307
+not when they stop.
+
+91
+00:03:29,800 --> 00:03:32,260
+The model is nearly always the slowest step.
+
+92
+00:03:33,078 --> 00:03:35,658
+So put its tokens per minute next
+
+93
+00:03:35,458 --> 00:03:36,718
+to the provider's allowance.
+
+94
+00:03:37,703 --> 00:03:39,003
+That's the main saturation
+
+95
+00:03:38,803 --> 00:03:40,623
+signal on the question path.
+
+96
+00:03:42,033 --> 00:03:43,553
+Now the document path.
+
+97
+00:03:43,653 --> 00:03:44,513
+Here's an example.
+
+98
+00:03:45,354 --> 00:03:47,334
+Monday, nine o'clock,
+
+99
+00:03:47,134 --> 00:03:49,554
+a source publishes forty thousand changed pages.
+
+100
+00:03:50,456 --> 00:03:51,836
+The queue jumps from fifty
+
+101
+00:03:51,636 --> 00:03:53,276
+to forty thousand and fifty.
+
+102
+00:03:54,203 --> 00:03:55,003
+Is that a problem?
+
+103
+00:03:55,143 --> 00:03:55,583
+No.
+
+104
+00:03:56,404 --> 00:03:58,164
+That's exactly what the queue is for.
+
+105
+00:03:59,633 --> 00:04:01,260
+Say the workers finish four
+
+106
+00:04:01,060 --> 00:04:02,393
+hundred jobs a minute.
+
+107
+00:04:03,167 --> 00:04:04,447
+Then the queue should be empty
+
+108
+00:04:04,247 --> 00:04:05,727
+in about a hundred minutes,
+
+109
+00:04:05,827 --> 00:04:07,827
+and the oldest job should never
+
+110
+00:04:07,627 --> 00:04:08,947
+get much older than that.
+
+111
+00:04:11,033 --> 00:04:13,373
+But suppose at eleven o'clock the oldest
+
+112
+00:04:13,173 --> 00:04:15,673
+job is two hours old and still growing.
+
+113
+00:04:16,530 --> 00:04:18,290
+And jobs finished per minute
+
+114
+00:04:18,090 --> 00:04:19,530
+have fallen to fifty.
+
+115
+00:04:20,373 --> 00:04:22,193
+Now something's wrong with the workers,
+
+116
+00:04:21,993 --> 00:04:23,773
+or the embedding service,
+
+117
+00:04:24,033 --> 00:04:26,533
+and the freshness target is about to be missed.
+
+118
+00:04:28,100 --> 00:04:29,200
+Queue length said busy.
+
+119
+00:04:29,480 --> 00:04:31,440
+Age and throughput said stuck.
+
+120
+00:04:32,967 --> 00:04:33,907
+One last signal.
+
+121
+00:04:34,267 --> 00:04:36,627
+If a cache sits in front of search or embedding,
+
+122
+00:04:36,747 --> 00:04:38,627
+its hit rate belongs on the list too.
+
+123
+00:04:39,666 --> 00:04:41,846
+When it drops, the work behind it rises,
+
+124
+00:04:42,006 --> 00:04:43,826
+and latency and cost follow.
+
+125
+00:04:45,333 --> 00:04:46,513
+Why does all this matter?
+
+126
+00:04:47,374 --> 00:04:48,994
+Because slow is the new down.
+
+127
+00:04:49,852 --> 00:04:51,752
+People rarely see a crash.
+
+128
+00:04:52,799 --> 00:04:53,839
+They see it get slow,
+
+129
+00:04:54,159 --> 00:04:55,779
+and they quietly stop using it.
+
+130
+00:04:56,472 --> 00:04:58,832
+And because the document path fails silently.
+
+131
+00:04:59,728 --> 00:05:01,348
+Without queue age and freshness,
+
+132
+00:05:01,528 --> 00:05:02,748
+search can go stale for
+
+133
+00:05:02,548 --> 00:05:04,008
+days before anyone says,
+
+134
+00:05:04,308 --> 00:05:05,668
+it gave me last month's policy.
+
+135
+00:05:07,167 --> 00:05:08,487
+For your design document,
+
+136
+00:05:08,687 --> 00:05:09,987
+write the steps you'll time,
+
+137
+00:05:10,067 --> 00:05:11,307
+proposed targets for the
+
+138
+00:05:11,107 --> 00:05:13,047
+whole answer and for first words,
+
+139
+00:05:12,847 --> 00:05:15,407
+and what too old means for the oldest job.
+
+140
+00:05:16,867 --> 00:05:17,427
+Next:
+
+141
+00:05:17,587 --> 00:05:19,887
+who is signing in, who is being refused,
+
+142
+00:05:20,327 --> 00:05:21,527
+and what looks like misuse.
+

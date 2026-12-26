@@ -1,0 +1,99 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s10: synchronous (ask and wait) versus asynchronous (hand over, get a receipt, result later). Choosing is API design.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(1010);
+const T = NARR.words('s10').duration, mu = 'var(--muted)', F = S.fader();
+const dimAt = A('choosing') - 0.4;
+// ---- synchronous lane
+const SY = F.group(dimAt, 0.08);
+const sy = A('synchronous:');
+SY.k(WB.text('synchronous', 120, 90, sy - 0.1, { size: 52 }));
+WB.line(120, 160, 420, 160, sy + 0.5, 0.3, SY.o({ w: 5, color: mu }));
+WB.line(80, 450, 1840, 450, A('distinction.') - 0.3, 0.8, SY.o({ w: 3, color: mu }));
+SY.k(S.program(120, 190, 300, 200, 'caller', A('Some') - 0.1, SY.o()));
+SY.k(S.program(1480, 190, 320, 200, 'search', A('search') - 0.2, SY.o()));
+WB.arrow(430, 250, 1470, 250, A('ask,') - 0.1, 0.6, SY.o({ w: 6, head: 22 }));
+SY.k(WB.text('ask', 950, 186, A('ask,'), { align: 'center', size: 40, color: mu }));
+// waiting: a clock whose hand turns
+const wt = A('wait');
+WB.circle(950, 330, 44, wt - 0.2, 0.4, SY.o({ w: 6 }));
+const HAND = WB.group(); SY.g.appendChild(HAND);
+WB.line(950, 330, 950, 298, wt + 0.1, 0.2, { w: 5, parent: HAND });
+SY.k(WB.text('wait', 1030, 304, wt, { size: 40, color: mu }));
+WB.arrow(1470, 400, 430, 400, A('answer.') - 0.2, 0.6, SY.o({ w: 6, head: 22 }));
+SY.k(WB.text('answer', 1260, 336, A('answer.'), { align: 'center', size: 40, color: mu }));
+SY.k(WB.text('simple', 1640, 400, A('simple,') - 0.1, { align: 'center', size: 40, color: mu }));
+// the caller is stuck
+const sk = A('stuck');
+WB.fill(124, 238, 292, 148, sk - 0.2, 0.5, 'var(--tint)', { opacity: 0.3, parent: SY.g });
+[230, 270, 310].forEach((x, k) => WB.circle(x, 360, 6, sk + k * 0.15, 0.12, SY.o({ w: 5 })));
+SY.k(WB.text('stuck', 270, 396, sk + 0.3, { align: 'center', size: 40 }));
+// an hour on an open line: no
+const hr = A('hour');
+SY.k(WB.text('an hour?', 820, 304, hr - 0.2, { align: 'center', size: 40 }));
+DRAW.cross(950, 330, 56, A('line.') - 0.2, { w: 9, color: 'var(--accent)', parent: SY.g });
+// ---- asynchronous lane
+const AS = F.group(dimAt, 0.08);
+const as = A('asynchronous:');
+AS.k(WB.text('asynchronous', 120, 470, as - 0.1, { size: 52 }));
+WB.line(120, 540, 450, 540, as + 0.6, 0.3, AS.o({ w: 5, color: mu }));
+AS.k(S.program(120, 570, 300, 220, 'caller', as + 0.2, AS.o()));
+AS.k(S.program(1480, 570, 320, 220, 'service', as + 0.5, AS.o()));
+const ho = A('hand');
+WB.arrow(430, 610, 1470, 610, ho - 0.1, 0.6, AS.o({ w: 6, head: 22 }));
+DRAW.doc(700, 548, 44, 54, ho + 0.1, { w: 4, lines: 0, parent: AS.g });
+AS.k(WB.text('work', 780, 550, ho + 0.3, { size: 40, color: mu }));
+// receipt, straight away
+const rc = A('receipt');
+WB.arrow(1470, 680, 430, 680, rc - 0.2, 0.25, AS.o({ w: 5, head: 18 }));
+WB.poly([[880, 652], [960, 652], [960, 712], [940, 704], [920, 712], [900, 704], [880, 712], [880, 652]], rc, 0.4, AS.o({ w: 5, amp: 0.4 }));
+AS.k(WB.text('receipt', 980, 692, rc + 0.2, { size: 40, color: mu }));
+DRAW.tick(350, 600, A('away,') - 0.1, { w: 7, parent: AS.g });
+// the result comes later
+const lt = A('later.');
+S.dashArrow(1470, 765, 430, 765, A('result') - 0.1, 0.8, AS.o({ w: 5, head: 18, dash: 16, gap: 12 }));
+AS.k(WB.text('result, later', 1300, 700, lt - 0.1, { align: 'center', size: 40 }));
+// three ways back: another call, a notification, checking back
+const w1 = A('another'), w2 = A('notification,'), w3 = A('checking');
+WB.arrow(560, 840, 640, 840, w1 - 0.1, 0.3, AS.o({ w: 5, head: 16 }));
+AS.k(WB.text('a call', 660, 812, w1 + 0.1, { size: 40 }));
+WB.path(`M900 862 L960 862 L952 850 L950 818 A20 20 0 0 0 910 818 L908 850 Z`, w2 - 0.2, 0.5, AS.o({ w: 5 }));
+WB.circle(930, 872, 6, w2 + 0.2, 0.12, AS.o({ w: 4 }));
+AS.k(WB.text('a notification', 990, 812, w2 + 0.1, { size: 40 }));
+S.refresh(1380, 840, 24, w3 - 0.2, AS.o({ w: 5 }));
+AS.k(WB.text('check back', 1420, 812, w3, { size: 40 }));
+// re-index ten thousand documents should be asynchronous
+const ri = A('“Re-index');
+AS.k(S.chip(560, 500, 're-index ten thousand documents', ri - 0.1, AS.o({ size: 40, fill: 0.25 })).el);
+// module seven
+AS.k(S.chip(1480, 500, 'module 7', A('Module') - 0.1, AS.o({ size: 40 })).el);
+WB.arrow(1470, 500, 1340, 500, A('For', 80) - 0.1, 0.35, AS.o({ w: 4, head: 14, color: mu }));
+const veil = S.glow(500, 270, 920, 300, WB.group(), 20);
+veil.setAttribute('fill', 'var(--ground)');
+WB.circle(285, 502, 200, A('second') - 0.2, 0.6, AS.o({ ry: 46, w: 4, amp: 3, color: mu }));
+WB.circle(270, 122, 185, A('remember') - 0.2, 0.6, SY.o({ ry: 46, w: 4, amp: 3, color: mu }));
+// the choice is part of designing the API
+WB.text('sync or async?', 960, 300, A('choosing') + 0.2, { align: 'center', size: 76, cps: 18 });
+WB.text('part of designing the API', 960, 440, A('part') - 0.1, { align: 'center', size: 56, cps: 26 });
+WB.line(660, 528, 1260, 528, A('API.') + 0.1, 0.5, { w: 7, color: 'var(--accent)' });
+// pointer tints on the things the voice names (keep the picture moving)
+MARK.T = T;
+MARK.hl(80, 410, 1760, 80, A('distinction.') + 0.4, { opacity: 0.35 });   // the line between the two kinds
+MARK.hl(1480, 190, 320, 200, A('works'));                                  // a search works like that
+MARK.hl(120, 190, 300, 200, A('caller'));                                  // the caller
+MARK.hl(440, 340, 1020, 90, A('arrives.'));                                // until the answer arrives
+MARK.hl(870, 640, 100, 80, A('receipt') + 0.3);                            // a receipt straight away
+MARK.hl(1150, 690, 300, 60, A('later.') + 0.3);                            // the result comes later
+MARK.hl(890, 800, 350, 80, A('notification,') + 0.2);                      // a notification
+MARK.hl(550, 465, 640, 70, A('documents”'));                               // re-index ten thousand documents
+MARK.hl(890, 270, 130, 130, A('wants'));                                   // waiting on an open line
+MARK.hl(1470, 460, 240, 80, A('seven'));                                   // module 7
+MARK.hl(110, 460, 360, 90, A('kind.'));                                    // that second kind
+MARK.hl(560, 430, 800, 80, A('API.') + 0.3, { parent: WB.group() });  // part of designing the API, above the veil
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  const a = 360 * prog(t, wt + 0.3, A('line.') - wt - 0.3, 'linear') * 6;
+  HAND.setAttribute('transform', `rotate(${a.toFixed(1)} 950 330)`);
+  veil.style.opacity = 0.9 * prog(t, dimAt, 0.6);
+} });
+</script></body></html>

@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: job three, one stable address. Behind the load balancer the team adds a copy, removes one,
+// restarts one and replaces one; the people outside keep the same address and change nothing.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu, B = SC.B;
+const F = SC.fader();
+const hi = SC.jobStrip(2, 0.05);
+const ad = A('add'), rmv = A('remove'), rs = A('restart'), rp = A('replace');
+const R = SC.board(F, { people: 0.3, lb: 0.5, copies: [0.7, 0.85, 1.0, null], links: [1.2, 1.3, 1.4, null], label: 1.6 });
+// one stable address
+const AD = F.group();
+SC.pin(B.lc - 130, 372, 0.62, A('stable') - 0.4, AD.o({ w: 5 }));
+AD.text('one address', B.lc + 30, 336, A('address.') - 0.4, { align: 'center', size: 46, cls: 'accent' });
+// the team works behind it
+const TM = F.group();
+SC.person(1790, 330, A('team') - 0.3, TM.o({ s: 0.7 }));
+TM.text('team', 1790, 340, A('team'), { align: 'center', size: 40, color: mu });
+// add a copy (bottom row)
+WB.seed(434);
+SC.srv(B.cx, B.cy[3], ad - 0.3, R.copy[3].o({ w: 6 }));
+WB.arrow(B.lr + 6, B.ay, B.mid(3)[0], B.mid(3)[1], ad, 0.35, R.link[3].o({ w: 5, head: 18 }));
+const PL = F.group(rmv, 0);
+PL.text('+', B.cx + B.cw + 44, B.cy[3] + 20, ad - 0.1, { align: 'center', size: 72, dur: 0.15 });
+// remove one (top row)
+const RX = F.group(rmv + 0.8, 0);
+DRAW.cross(B.cx + B.cw / 2, B.cy[0] + 60, 50, rmv - 0.1, RX.o({ w: 8 }));
+R.copy[0].then(rmv + 0.6, 0, 0.5); R.link[0].then(rmv + 0.5, 0, 0.5);
+// restart one: a circular arrow beside it
+const RS = F.group(rp + 0.2, 0);
+const cx = B.cx + B.cw + 50, cy = B.cy[1] + 60;
+WB.path(`M${cx + 30} ${cy} A30 30 0 1 1 ${cx} ${cy - 30}`, rs - 0.2, 0.45, RS.o({ w: 6 }));
+WB.poly([[cx - 12, cy - 44], [cx + 2, cy - 30], [cx - 12, cy - 16]], rs + 0.2, 0.15, RS.o({ w: 6, amp: 0.3 }));
+R.copy[1].then(rs, 0.3, 0.3).then(rs + 0.9, 1, 0.4);
+// replace one: the old copy fades, a new one is drawn in its place
+R.copy[2].then(rp - 0.1, 0, 0.35);
+const NW = F.group();
+WB.seed(436); SC.srv(B.cx, B.cy[2], rp + 0.3, NW.o({ w: 6 }));
+const nwT = SC.glow(B.cx + 4, B.cy[2] + 4, B.cw - 8, B.ch - 8, NW.g);
+// nobody outside changes a thing: a dashed line between outside and inside; a tick by the people
+const ou = A('outside');
+const OU = F.group();
+SC.dashLine(1140, 170, 1140, 860, ou - 0.6, 0.6, OU.o({ w: 4, color: mu }));
+OU.text('outside', 980, 800, ou - 0.1, { align: 'center', size: 42, color: mu });
+OU.text('inside', 1240, 800, ou + 0.2, { align: 'center', size: 42, color: mu });
+DRAW.tick(470, 400, A('change') - 0.1, OU.o({ w: 8 }));
+const route = (i, te) => { const av = [];
+  if (te < rmv - 0.8) av.push(0);
+  if (te < rs - 0.4 || te > rs + 1.0) av.push(1);
+  if (te < rp - 0.5 || te > rp + 0.9) av.push(2);
+  if (te > ad + 0.1) av.push(3);
+  return av.length ? av[i % av.length] : 3; };
+const TR = SC.traffic(WB.group(), { t0: 1.8, t1: T - 0.9, period: 0.4, route });
+MARK.T = T; const MK = WB.group();
+MARK.hl(B.lc - 200, 300, 420, 320, A('thing.') + 0.2, { opacity: 0.3, parent: MK, hold: 0.9 });   // the same address
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t); TR.render(t);
+  hi.style.opacity = 0.4 * prog(t, 0.4, 0.5);
+  nwT.style.opacity = 0.45 * prog(t, rp + 0.6, 0.4) * (1 - prog(t, rp + 2.2, 0.8));
+} });
+</script></body></html>

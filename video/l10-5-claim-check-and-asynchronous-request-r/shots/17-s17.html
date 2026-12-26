@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s17: request-reply in our pipeline. A person asks the chat app for a summary of a folder of three hundred
+// documents (minutes). The service checks the person may read the folder, records a job, queues it and answers
+// at once: 202, check this address, try again in ten seconds. "Working on it"; the worker writes progress; the
+// summary appears; close the tab and come back later, it is still there.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(117);
+const T = NARR.words('s17').duration, mu = SC.mu, ac = 'var(--accent)';
+const F = SC.fader();
+WB.text('request-reply in our pipeline', 960, 60, 0.2, { align: 'center', size: 60, cps: 30 });
+WB.line(600, 140, 1320, 140, A('person') + 0.2, 0.5, { w: 5, color: mu });
+// the chat app window (closes and comes back)
+const W = F.group(A('Close') + 0.2, 0, 0.4).then(A('back') - 0.1, 1, 0.5);
+const im = A('imagine');
+SC.windowBox(100, 190, 500, 450, im - 0.4, W.o({ w: 6 }));
+W.text('chat app', 350, 648, im, { align: 'center', size: 36, color: mu });
+const as = A('asks');
+WB.poly([[130, 260], [570, 260], [570, 330], [540, 330], [555, 350], [515, 330], [130, 330]], as - 0.3, 0.4, W.o({ w: 4, closed: true, amp: 0.6 }));
+W.text('summary of this folder?', 350, 272, A('summary') - 0.2, { align: 'center', size: 36 });
+// the person, the folder, minutes
+DRAW.person(170, 870, A('person') - 0.4, { s: 0.95, w: 6 });
+const fo = A('folder');
+WB.poly([[260, 760], [260, 860], [420, 860], [420, 770], [330, 770], [315, 750], [270, 750], [260, 760]], fo - 0.2, 0.5, { w: 6, amp: 0.6 });
+WB.text('300 docs', 440, 780, A('three') - 0.1, { size: 44 });
+const mn = A('minutes');
+DRAW.clock(780, 805, 44, mn - 0.4, { w: 5 });
+WB.text('minutes', 840, 780, mn, { size: 44 });
+// the service checks the person may read the folder
+const sv = A('service');
+DRAW.box(800, 250, 300, 120, 'service', sv - 0.3, { w: 6, size: 46 });
+WB.arrow(605, 290, 790, 290, sv - 0.1, 0.3, { w: 5, head: 18 });
+SC.padlock(1060, 220, 0.6, A('checks') - 0.2, { w: 5 });
+SC.tick(1120, 214, A('read') - 0.1, { w: 7 });
+// records a job, queues it, the worker
+const rj = A('records');
+DRAW.db(1320, 470, 170, 110, rj - 0.3, { w: 6, label: 'jobs', size: 40 });
+WB.arrow(1060, 375, 1230, 470, rj - 0.1, 0.3, { w: 5, head: 18 });
+const qi = A('queues');
+SC.queue(1170, 270, 300, 80, 4, qi - 0.3, { w: 6 });
+WB.arrow(1105, 310, 1162, 310, qi - 0.1, 0.2, { w: 5, head: 16 });
+SC.gear(1680, 310, 50, qi + 0.2, { w: 6 });
+WB.text('worker', 1680, 390, qi + 0.4, { align: 'center', size: 40, color: mu });
+WB.arrow(1478, 310, 1612, 310, qi + 0.4, 0.2, { w: 5, head: 16 });
+// answers at once: 202, check this address, try again in ten seconds
+const an = A('answers');
+WB.arrow(790, 345, 610, 345, an - 0.1, 0.3, { w: 5, head: 18 });
+SC.receipt(640, 430, 470, 250, an + 0.1, { w: 6, color: ac, lines: 0, d: 0.8 });
+WB.text('202', 875, 450, A('Two') - 0.1, { align: 'center', size: 48 });
+WB.text('check this address', 875, 518, A('check') - 0.1, { align: 'center', size: 42 });
+WB.text('try again in 10 s', 875, 582, A('try') - 0.1, { align: 'center', size: 42 });
+// in the window: working on it, progress, the summary
+const Wi = F.group(A('Close') + 0.2, 0, 0.4).then(A('back') - 0.1, 1, 0.5);
+const wo = A('“working');
+Wi.text('“working on it”', 350, 370, wo - 0.3, { align: 'center', size: 40 });
+WB.rect(150, 440, 400, 40, A('progress') - 0.6, 0.4, Wi.o({ w: 5 }));
+const bar = SC.glow(154, 444, 392, 32, Wi.g, 4);
+const su = A('summary', 60);
+DRAW.doc(260, 500, 110, 130, su - 0.4, { w: 5, lines: 3, parent: Wi.g });
+Wi.text('summary', 400, 540, su - 0.1, { size: 40 });
+WB.arrow(1640, 360, 1410, 470, A('writes') - 0.2, 0.4, { w: 5, head: 16 });
+// close the tab, come back later: still there
+const cl = A('Close');
+const X = F.group(A('back') - 0.2, 0, 0.3);
+SC.cross(570, 212, 16, cl - 0.3, X.o({ w: 6 }));
+SC.tick(620, 210, A('still') - 0.2, { w: 8 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1110, 180, 620, 240, A('queues') + 0.5, { hold: 0.4, opacity: 0.2, parent: MK });
+MARK.hl(110, 490, 480, 150, A('appears') - 0.1, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(230, 690, 760, 190, A('hundred') - 0.05, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(110, 400, 480, 300, A('as') - 0.05, { hold: 0.6, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  const p = prog(t, A('progress') - 0.1, 3.4, 'linear');
+  bar.setAttribute('width', (392 * Math.min(1, p + 0.0001)).toFixed(1)); bar.style.opacity = p > 0 ? 0.45 : 0; } });
+</script></body></html>

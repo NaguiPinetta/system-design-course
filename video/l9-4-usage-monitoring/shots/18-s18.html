@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s18: attach cost to who caused it: a vague complaint leads nowhere; one tool account's share leads to a conversation.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s18', p, f);
+WB.init($('#stage')); WB.seed(181);
+const T = NARR.words('s18').duration, mu = L94.mu;
+L94.badge('cost', 0.1);
+const at = Math.min(0.4, A('attach') - 0.2);
+WB.text('attach cost to who caused it', 960, 60, at, { align: 'center', size: 60, cps: 24 });
+WB.line(620, 146, 1300, 146, A('caused') + 0.3, 0.5, { w: 5, color: mu });
+// "the pipeline is expensive" leads nowhere
+const ex = A('expensive”'), nw = A('nowhere.');
+L94.bubble(180, 250, 460, 120, A('pipeline') - 0.4, { w: 6, text: 'it’s expensive', size: 48 });
+WB.arrow(410, 420, 410, 560, A('leads') - 0.2, 0.4, { w: 6, head: 20 });
+WB.line(250, 600, 570, 600, nw - 0.5, 0.35, { w: 9 });
+[0, 1, 2, 3, 4, 5, 6].forEach((k) => WB.line(270 + k * 46, 606, 250 + k * 46, 640, nw - 0.2 + k * 0.05, 0.1, { w: 4, color: mu }));
+WB.text('leads nowhere', 410, 670, nw, { align: 'center', size: 48, color: mu });
+WB.line(880, 230, 880, 840, A('One') - 0.6, 0.5, { w: 4, color: mu });
+// one tool account caused forty percent of yesterday's cost
+const on = A('One'), fp = A('forty'), ys = A("yesterday's");
+const CX = 1130, CY = 420, R = 140;
+WB.circle(CX, CY, R, on - 0.2, 0.6, { w: 6, amp: 1.2 });
+const a1 = -Math.PI / 2, a2 = a1 + Math.PI * 2 * 0.4, pt = (a) => [CX + R * Math.cos(a), CY + R * Math.sin(a)];
+const NS = 'http://www.w3.org/2000/svg', wedge = document.createElementNS(NS, 'path');
+wedge.setAttribute('d', `M${CX} ${CY} L${pt(a1).join(' ')} A${R} ${R} 0 0 1 ${pt(a2).join(' ')} Z`);
+wedge.setAttribute('fill', 'var(--accent)'); wedge.style.opacity = 0; document.querySelector('svg').insertBefore(wedge, document.querySelector('svg').firstChild);
+WB.line(CX, CY, ...pt(a1), fp - 0.3, 0.2, { w: 5 }); WB.line(CX, CY, ...pt(a2), fp - 0.2, 0.2, { w: 5 });
+L94.robot(1420, 300, 0.8, A('tool') - 0.2, { w: 5 });
+WB.line(1370, 318, 1258, 346, A('account') + 0.1, 0.3, { w: 4, color: mu });
+WB.text('40%', CX + 64, CY - 14, fp + 0.2, { align: 'center', size: 44 });
+WB.text("of yesterday's cost", CX, 590, ys - 0.1, { align: 'center', size: 44 });
+// leads to a conversation
+const cv = A('conversation.');
+WB.arrow(1380, 600, 1470, 660, A('leads', 15) - 0.1, 0.3, { w: 5, head: 16 });
+L94.person(1560, 610, 0.9, cv - 0.6, { w: 5 }); L94.person(1760, 610, 0.9, cv - 0.4, { w: 5 });
+L94.bubble(1480, 480, 120, 70, cv - 0.2, { w: 4 }); L94.bubble(1680, 470, 120, 70, cv + 0.2, { w: 4, tail: 'right' });
+[[1500, 515], [1700, 505]].forEach(([x, y], k) => WB.line(x, y, x + 80, y, cv + k * 0.4, 0.2, { w: 4, color: mu }));
+WB.text('a conversation', 1660, 790, cv + 0.1, { align: 'center', size: 44 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(610, 60, 700, 90, A('caused') + 0.6, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(980, 270, 300, 300, ys + 0.3, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(170, 240, 480, 140, ex + 0.2, { hold: 0.5, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t);
+  wedge.style.opacity = 0.55 * prog(t, fp, 0.5); }});
+</script></body></html>

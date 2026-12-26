@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s15: try it with a pencil. On paper (the map frame): twenty dots in four clumps, a circle round each clump,
+// a question at the edge of one. Search only inside the nearest circle and you may miss a dot just across the
+// border that's actually closer. That's recall, on paper.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(151);
+const T = NARR.words('s15').duration, mu = SC.mu, M = SC.M, GG = WB.group(), MK = WB.group();
+// a pencil and the paper
+SC.pencil(130, 300, 0.85, 0.3, { w: 6 });
+WB.text('with a pencil', 330, 110, A('pencil.') - 0.6, { size: 60 });
+const MP = SC.map(M.x, M.y, M.s, { frame: A('this') - 0.3 });
+SC.pencil(M.x + M.s - 110, M.y + M.s - 50, 0.5, A('pencil.') - 0.1, { w: 5 });
+// twenty dots in four clumps
+const dr = A('Draw');
+SC.map(M.x, M.y, M.s, { dots: dr - 0.1, stagger: (A('clumps,') - dr + 0.4) / 20 });
+const L = (s, y, t0, o = {}) => WB.text(s, 330, y, t0, { size: 44, ...o });
+L('20 dots, 4 clumps', 280, A('twenty') - 0.1);
+// circle each clump as a neighbourhood
+const ci = A('circle');
+[0, 1, 2, 3].forEach((k) => MP.circle(k, ci - 0.1 + k * 0.3, { w: 5, amp: 1 }));
+L('circle each clump', 370, ci);
+// a question right at the edge of one clump
+const qu = A('question');
+const [qx, qy] = MP.q;
+SC.qpt(qx, qy, A('edge') - 0.2);
+L('a question at the edge', 460, qu - 0.1);
+// search only inside the nearest circle
+const se = A('Search');
+const gA = SC.glowC(...MP.centre(0), MP.rad(0), GG);
+[0, 1, 2, 3, 4].forEach((i, k) => WB.line(qx, qy, ...MP.dot(i), A('inside') + k * 0.12, 0.25, { w: 3, amp: 0.5 }));
+L('search the nearest circle only', 550, se - 0.1, { cps: 26 });
+// you may miss a dot just across the border that's actually closer
+const ms = A('miss');
+const [nx, ny] = MP.dot(9);
+SC.dashLine(qx, qy, nx, ny, A('across') - 0.2, 0.4, { w: 4, dash: 10, gap: 8 });
+WB.circle(nx, ny, 28, A('closer.') - 0.3, 0.4, { w: 7, amp: 0.6, color: 'var(--accent)' });
+L('missed: a closer dot', 640, ms - 0.1, { color: mu });
+// that's recall, on paper
+const rc = A('recall,');
+WB.text('recall, on paper', 330, 750, rc - 0.1, { size: 64, cps: 22 });
+WB.line(330, 840, 790, 840, rc + 0.9, 0.4, { w: 6, color: mu });
+MARK.T = T;
+MARK.hl(qx - 70, qy - 70, 140, 140, A('edge'), { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(...MP.centre(0).map((v) => v - MP.rad(0) - 20), 2 * MP.rad(0) + 40, 2 * MP.rad(0) + 40, A('one clump') + 0.2, { hold: 0.6, opacity: 0.3, parent: MK });
+MARK.hl(320, 530, 560, 70, A('only') , { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(320, 530, 560, 70, A('nearest circle') + 0.4, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(nx - 70, ny - 70, 140, 140, A('closer.') + 0.4, { hold: 0.8, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  gA.style.opacity = 0.3 * prog(t, se - 0.1, 0.5);
+}});
+</script></body></html>

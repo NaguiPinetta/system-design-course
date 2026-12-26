@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the dry cleaner. You drop a coat at the counter, you walk away with a ticket, the machine cleans it.
+// Later you hear back in one of three ways: you call and ask, they text you, you look it up on their website.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s01', p, SC.from('s01', f));
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu, F = SC.fader();
+MARK.T = T; const MK = WB.group();
+// ---- the person (walks a little away later)
+const PE = F.group();
+SC.person(300, 790, 0.2, PE.o({ s: 1.05, w: 7 }));
+// ---- the shop
+const SH = F.group();
+const sh = 0.5;
+WB.rect(560, 170, 640, 96, sh, 0.5, SH.o({ w: 7 }));
+WB.fill(564, 174, 632, 88, sh + 0.5, 0.5, 'var(--tint)', { opacity: 0.3, parent: SH.g });
+WB.line(580, 266, 580, 790, sh + 0.4, 0.35, SH.o({ w: 6 })); WB.line(1180, 266, 1180, 790, sh + 0.5, 0.35, SH.o({ w: 6 }));
+WB.line(520, 790, 1240, 790, sh + 0.7, 0.4, SH.o({ w: 6, color: mu }));
+SH.text('dry cleaner', 880, 184, A('dry') - 0.1, { align: 'center', size: 50 });
+const ct = A('counter');
+WB.rect(620, 610, 520, 70, sh + 0.9, 0.5, SH.o({ w: 7 }));
+WB.line(640, 680, 640, 790, sh + 1.2, 0.2, SH.o({ w: 6 })); WB.line(1120, 680, 1120, 790, sh + 1.25, 0.2, SH.o({ w: 6 }));
+// ---- the coat: held, then on the counter, then into the machine
+const CO = F.group();
+const co = A('coat');
+SC.coat(420, 470, 0.72, co - 0.2, CO.o({ w: 6 }));
+const onCounter = A("cleaner's") - 0.1;
+// ---- the machine cleans it
+const cl = A('clean', 14);
+const spin = SC.washer(900, 340, 220, 250, cl - 0.5, SH.o({ w: 6 }));
+CO.then(cl + 0.2, 0, 0.5);
+// "you don't stand": the person steps back
+const st = A('stand');
+// ---- the ticket
+const tk = A('ticket.');
+SC.ticket(190, 420, 190, 92, tk - 0.3, PE.o({ w: 5 }));
+PE.text("#", 316, 436, tk + 0.1, { align: 'center', size: 46 });
+// ---- later: three ways to hear back (right column)
+const la = A('later,');
+const lclock = SC.clock(245, 330, 44, la - 0.2, PE.o({ w: 5, h: 3, m: 0 }));
+const R = F.group();
+const ca = A('call');
+SC.phone(1310, 120, 96, 170, ca - 0.2, R.o({ w: 6 }));
+SC.bubble(1450, 110, 300, 100, A('ask') - 0.2, R.o({ w: 5 }));
+R.text('ready?', 1600, 128, A('ready?”,') - 0.1, { align: 'center', size: 46 });
+const tx = A('text');
+SC.phone(1310, 360, 96, 170, tx - 0.2, R.o({ w: 6 }));
+SC.bubble(1450, 350, 300, 100, A('when', 30) - 0.2, R.o({ w: 5 }));
+R.text('ready', 1580, 368, A('is,', 36) - 0.2, { align: 'center', size: 46 });
+SC.tick(1662, 398, A('is,', 36) + 0.3, R.o({ w: 6 }));
+const lk = A('look');
+SC.browser(1310, 600, 450, 240, lk - 0.2, R.o({ w: 6 }));
+WB.line(1350, 700, 1480, 700, lk + 0.5, 0.2, R.o({ w: 5, color: mu }));
+WB.line(1350, 770, 1440, 770, lk + 0.6, 0.2, R.o({ w: 5, color: mu }));
+R.text('ready', 1600, 670, A('website.') - 0.2, { align: 'center', size: 46 });
+SC.tick(1630, 760, A('website.') + 0.2, R.o({ w: 6 }));
+// accent: the ticket number and the question you ask
+WB.circle(316, 466, 62, tk + 0.4, 0.4, { w: 5, color: 'var(--accent)', ry: 52, parent: PE.g });
+// tints on what the voice names
+MARK.hl(620, 500, 520, 220, ct - 0.1, { hold: 1.0, parent: MK });
+MARK.hl(1300, 590, 470, 260, A('website.') + 0.5, { hold: 1.2, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); F.apply(t);
+  // the coat moves from the hand onto the counter
+  const pc = prog(t, onCounter, 0.9, 'inOutCubic');
+  SC.shift(CO, pc * 340, pc * -30);
+  // the person steps back from the counter
+  const ps = prog(t, st, 1.0, 'inOutCubic');
+  SC.shift(PE, -ps * 90, 0);
+  spin(t > cl ? (t - cl) * 200 : 0);
+  lclock(t > la ? (t - la) * 120 : 0);
+}});
+</script></body></html>

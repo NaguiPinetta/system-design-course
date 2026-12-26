@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: the balance. A pair of scales: many small calls on one pan, too much data on the other. Batching
+// too much grows the data crate and tips the beam. Below: filtering in the database is fine (funnel, tick), heavy
+// processing there is not (spinning gears, heat, cross: the busy database). Then the beam levels and the
+// bottom shows the goal: a few calls, each with a right-sized parcel.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(261);
+const T = NARR.words('s16').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+const F = SC.fader();
+const PX = 960, PY = 190, L = 380;
+// the stand
+WB.poly([[PX - 70, 470], [PX, 420], [PX + 70, 470]], 0.2, 0.3, { w: 6, closed: true, amp: 0.6 });
+WB.line(PX, 420, PX, PY, 0.3, 0.3, { w: 7 });
+WB.circle(PX, PY, 10, 0.5, 0.15, { w: 6 });
+// the beam (rotates)
+const beam = WB.group();
+WB.line(PX - L, PY, PX + L, PY, 0.5, 0.5, { w: 8, parent: beam });
+// the pans (hang from the beam ends, stay upright)
+function pan(cx, t0) { const g = WB.group();
+  WB.line(-80, 110, 0, 0, t0, 0.2, { w: 4, parent: g }); WB.line(80, 110, 0, 0, t0 + 0.05, 0.2, { w: 4, parent: g });
+  WB.path('M-110 110 Q0 160 110 110 Z', t0 + 0.2, 0.3, { w: 6, parent: g }); return g; }
+const LP = pan(PX - L, 0.8), RP = pan(PX + L, 0.9);
+// left pan: many small calls
+const mc = A('calls,');
+const LC = WB.group(); LP.appendChild(LC);
+[0, 1, 2, 3, 4].forEach((k) => WB.arrow(-70 + k * 30, 100, -50 + k * 30, 60, 1.1 + k * 0.1, 0.15, { w: 4, head: 10, parent: LC }));
+const lL = WB.text('many small calls', 0, 0, 1.4, { align: 'center', size: 40 });
+// right pan: data, a crate that grows
+const RC = WB.group(); RP.appendChild(RC);
+const crate = document.createElementNS(NS, 'g'); RC.appendChild(crate);
+WB.rect(-40, -70, 80, 70, 1.2, 0.3, { w: 6, parent: crate });
+WB.line(-40, -35, 40, -35, 1.4, 0.15, { w: 4, parent: crate });
+const lR = WB.text('data', 0, 0, 1.5, { align: 'center', size: 40 });
+const bt = A('Batch'), fe = A('fetching'), ne = A('need.');
+const lR2 = WB.text('too much', 0, 0, fe - 0.1, { align: 'center', size: 44, cls: 'accent' });
+// ---- bottom: filter yes, heavy processing no
+const fl = A('Filter'), ys = A('yes,'), hv = A('heavy'), bz = A('busy'), gl = A('goal');
+const PB = F.group(gl - 0.6, 0);
+SC.dashLine(100, 500, 1820, 500, fl - 0.6, 0.5, PB.o({ w: 4, color: mu }));
+SC.store(560, 600, 240, 190, null, fl - 0.3, PB.o());
+SC.funnel(560, 640, 110, fl + 0.1, PB.o({ w: 5 }));
+PB.text('filter in the database', 560, 820, fl + 0.2, { align: 'center', size: 40 });
+DRAW.tick(720, 660, ys - 0.1, PB.o({ w: 9 }));
+SC.store(1360, 600, 240, 190, null, hv - 0.4, PB.o());
+const G1 = SC.gear(1320, 700, 30, hv - 0.1, { parent: PB.g }), G2 = SC.gear(1400, 680, 24, hv + 0.1, { parent: PB.g });
+[1290, 1360, 1430].forEach((x, k) => WB.path(`M${x} 560 q10 -16 0 -32 q-10 -16 0 -32`, A('processing') + k * 0.1, 0.25, PB.o({ w: 4, color: 'var(--accent)' })));
+PB.text('heavy processing', 1360, 820, A('processing') - 0.1, { align: 'center', size: 40 });
+DRAW.cross(1560, 660, 28, A('there.') - 0.2, PB.o({ w: 9 }));
+PB.text('the busy database', 1640, 540, bz - 0.2, { align: 'center', size: 40, color: mu });
+// ---- the goal
+const PG = F.group();
+const fw = A('few');
+DRAW.box(300, 620, 260, 140, 'service', gl - 0.2, PG.o({ size: 44 }));
+SC.store(1560, 600, 220, 160, 'store', gl, PG.o());
+WB.arrow(570, 660, 1430, 660, fw - 0.2, 0.5, PG.o({ w: 6, head: 20 }));
+WB.arrow(570, 730, 1430, 730, fw + 0.1, 0.5, PG.o({ w: 6, head: 20 }));
+PG.text('a few calls', 1000, 570, fw - 0.1, { align: 'center', size: 44 });
+PG.text('exactly what the next step needs', 1000, 780, A('exactly') - 0.1, { align: 'center', size: 42, cls: 'accent' });
+const PAR = [SC.parcel(PG.g, 50, 36), SC.parcel(PG.g, 50, 36)];
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  // tilt: right side down when batching too much, level again at the goal
+  const tilt = 9 * prog(t, bt, 1.0, 'inOutCubic') * (1 - prog(t, gl, 1.0, 'inOutCubic'));
+  beam.setAttribute('transform', `rotate(${tilt.toFixed(2)} ${PX} ${PY})`);
+  const a = tilt * Math.PI / 180;
+  const lx = PX - L * Math.cos(a), ly = PY - L * Math.sin(a), rx = PX + L * Math.cos(a), ry = PY + L * Math.sin(a);
+  LP.setAttribute('transform', `translate(${lx.toFixed(1)} ${ly.toFixed(1)})`); RP.setAttribute('transform', `translate(${rx.toFixed(1)} ${ry.toFixed(1)})`);
+  const grow = 1 + 0.9 * prog(t, bt + 0.2, 1.2, 'outBack') * (1 - prog(t, gl, 1.0, 'inOutCubic'));
+  crate.setAttribute('transform', `translate(0 132) scale(${grow.toFixed(3)})`);
+  const place = (el, x, y) => { el.style.left = x.toFixed(1) + 'px'; el.style.top = y.toFixed(1) + 'px'; };
+  place(lL, lx, ly + 150); place(lR, rx, ry + 150);
+  place(lR2, rx + 200, ry + 40); lR2.style.opacity = 1 - prog(t, gl, 0.6);
+  SC.spin(G1, 1320, 700, Math.max(0, t - hv) * 150); SC.spin(G2, 1400, 680, -Math.max(0, t - hv) * 190);
+  // the goal: two right-sized parcels travel
+  PAR.forEach((p, k) => { const q = ((t - fw - k * 0.4) / 1.8) % 1, on = t > fw + 0.3 + k * 0.4; SC.place(p, 600 + 800 * q, k ? 730 : 660, on ? Math.min(1, q * 8, (1 - q) * 8) : 0); });
+}});
+</script></body></html>

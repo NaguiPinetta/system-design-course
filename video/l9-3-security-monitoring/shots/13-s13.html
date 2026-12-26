@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s13: monitoring can't read intentions but can count symptoms: four noisy signals that together show a pattern.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(131);
+const T = NARR.words('s13').duration, mu = 'var(--muted)';
+const F = SC.fader();
+// phase A: can't read intentions, can count symptoms
+const PA = F.group(A('Questions') - 0.5, 0, 0.6);
+const mo = A('Monitoring');
+DRAW.person(560, 780, mo - 0.3, PA.o({ s: 1.6, w: 7 }));
+const it = A('intentions.');
+DRAW.cloud(820, 320, it - 0.6, PA.o({ r: 2.2, w: 6 }));
+[[680, 412, 16], [636, 456, 10]].forEach(([x, y, r], k) => WB.circle(x, y, r, it - 0.4 + k * 0.1, 0.2, PA.o({ w: 5 })));
+PA.k(WB.text('?', 820, 252, it - 0.2, { align: 'center', size: 72 }));
+DRAW.cross(820, 318, 90, it + 0.2, PA.o({ w: 6 }));
+const ct = A('count');
+[0, 1, 2, 3].forEach((k) => WB.line(1230 + k * 40, 400, 1230 + k * 40, 540, ct - 0.2 + k * 0.12, 0.15, PA.o({ w: 8 })));
+WB.line(1205, 520, 1375, 420, ct + 0.35, 0.2, PA.o({ w: 8 }));
+PA.k(WB.text('symptoms', 1300, 570, A('symptoms.') - 0.1, { align: 'center', size: 52 }));
+// phase B: four symptoms, each with a noisy line
+WB.text('symptoms', 960, 66, A('Questions') - 0.2, { align: 'center', size: 60 });
+WB.line(800, 150, 1120, 150, A('Questions') + 0.3, 0.4, { w: 5, color: mu });
+const RY = [210, 370, 530, 690];
+const rows = [['known injection phrases', A('Questions'), A('known')], ['long word-for-word quotes', A('Answers'), A('long')],
+  ['links in no source', A('Links'), A('appear')], ['flagged chunks', A('Chunks'), A('flagged')]];
+const icon = [
+  (y, t) => SC.bubble(150, y + 22, 90, 56, t, { w: 5, dur: 0.4 }),
+  (y, t) => WB.text('“ ”', 195, y - 2, t, { align: 'center', size: 96, dur: 0.3 }),
+  (y, t) => { WB.circle(175, y + 52, 26, t, 0.3, { ry: 16, w: 5, turns: 1 }); WB.circle(215, y + 52, 26, t + 0.2, 0.3, { ry: 16, w: 5, turns: 1 }); },
+  (y, t) => { WB.line(165, y + 10, 165, y + 110, t, 0.25, { w: 6 }); WB.poly([[165, y + 14], [235, y + 34], [165, y + 58]], t + 0.2, 0.3, { w: 5, closed: true, amp: 0.5 }); },
+];
+const R = MG.rng(13);
+const noisy = (y, x0, x1) => [...Array(Math.round((x1 - x0) / 26) + 1)].map((_, k) => [x0 + k * 26, y + 80 - 50 * R()]);
+rows.forEach(([lab, t0, tl], i) => { const y = RY[i];
+  icon[i](y, t0 - 0.2);
+  WB.text(lab, 290, y + 26, tl - 0.1, { size: 44 });
+  WB.line(1000, y + 110, 1760, y + 110, t0 + 0.2, 0.4, { w: 3, color: mu });
+  SC.trace(noisy(y, 1000, 1520), tl + 0.3, 1.2, { w: 5, amp: 0.4 }); });
+const lk = A('look');
+DRAW.doc(640, RY[3] + 10, 80, 100, lk - 0.3, { w: 4, lines: 0 });
+SC.dashLine(654, RY[3] + 62, 706, RY[3] + 62, lk + 0.2, 0.4, { w: 5, dash: 10, gap: 7 });
+WB.text('like instructions', 740, RY[3] + 30, A('instructions.') - 0.2, { size: 38, color: mu });
+const tg = A('Together,');
+rows.forEach((_, i) => { const y = RY[i], pts = [[1520, y + 60], [1546, y + 70], [1572, y + 4], [1598, y + 68], ...noisy(y, 1624, 1760)];
+  SC.trace(pts, tg - 0.1 + i * 0.12, 0.7, { w: 5, amp: 0.4 }); });
+const pa = A('pattern.');
+WB.rect(1540, 196, 66, 640, pa - 0.5, 0.6, { w: 7, color: 'var(--accent)' });
+WB.text('pattern', 1573, 836, pa - 0.1, { align: 'center', size: 40, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+rows.forEach((_, i) => MARK.hl(990, RY[i], 780, 130, A('Each') - 0.1 + i * 0.35, { hold: 0.25, opacity: 0.45, parent: MK }));
+MARK.hl(1500, 190, 150, 650, pa + 0.6, { hold: 0.6, opacity: 0.45, parent: MK });
+MARK.hl(130, RY[2] - 10, 820, 150, A('no') - 0.2, { hold: 0.6, opacity: 0.42, parent: MK });   // hold fix: links row
+MARK.hl(130, RY[3] - 10, 820, 150, A('ingestion') - 0.1, { hold: 0.6, opacity: 0.42, parent: MK });   // hold fix: flagged row
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

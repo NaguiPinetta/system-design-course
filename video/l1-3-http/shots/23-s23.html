@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s23: next: what is underneath HTTP: the connection itself, TCP, and its faster, rougher cousin, UDP.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s23', p, f);
+WB.init($('#stage')); WB.seed(231);
+const T = NARR.words('s23').duration, mu = H.mu;
+WB.text('next', 960, 60, A('Next:') - 0.2, { align: 'center', size: 60, color: mu });
+// HTTP on top, a layer below it
+const h0 = A('HTTP.') - 0.5;
+DRAW.box(560, 170, 800, 150, 'HTTP', A('underneath') - 0.4, { size: 64, fill: 0.25 });
+WB.arrow(960, 340, 960, 420, h0, 0.3, { w: 6, head: 20 });
+WB.text('underneath', 1100, 350, h0 + 0.1, { size: 40, color: mu });
+// TCP: a steady connection, a pipe with messages in order
+const t0 = A('connection') - 0.3;
+WB.line(240, 470, 900, 470, t0, 0.6, { w: 7 });
+WB.line(240, 590, 900, 590, t0 + 0.2, 0.6, { w: 7 });
+[0, 1, 2, 3].forEach((k) => H.mini(290 + k * 150, 490, 90, 80, 2, t0 + 0.6 + k * 0.15, { w: 4 }));
+WB.text('TCP', 570, 620, A('TCP,') - 0.1, { align: 'center', size: 72 });
+WB.text('the connection', 570, 712, A('TCP,') + 0.2, { align: 'center', size: 42, color: mu });
+// UDP: faster, rougher: loose dashed lines, pieces flying, speed lines
+const u0 = A('faster,') - 0.3;
+H.dashLine(1020, 470, 1680, 470, u0, 0.5, { w: 5, color: mu });
+H.dashLine(1020, 590, 1680, 590, u0 + 0.1, 0.5, { w: 5, color: mu });
+[[1090, 500], [1260, 520], [1460, 490]].forEach(([x, y], k) => { H.mini(x, y, 80, 64, 2, u0 + 0.4 + k * 0.15, { w: 4 });
+  [0, 1, 2].forEach((j) => WB.line(x - 60, y + 14 + j * 18, x - 14, y + 14 + j * 18, A('rougher') - 0.2 + k * 0.12, 0.12, { w: 4, color: mu })); });
+WB.text('UDP', 1350, 620, A('UDP.') - 0.2, { align: 'center', size: 72, cls: 'accent' });
+WB.text('faster, rougher', 1350, 712, A('cousin,') - 0.2, { align: 'center', size: 42, color: mu });
+MG.scene({ duration: T, render(t) { WB.render(t); } });
+</script></body></html>

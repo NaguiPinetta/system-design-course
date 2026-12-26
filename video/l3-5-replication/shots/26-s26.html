@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s26: a question for your team. Do any of our reads go to replicas today? Which ones? Could they be stale?
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s26', p, f);
+WB.init($('#stage')); WB.seed(261);
+const T = NARR.words('s26').duration, mu = S5.mu;
+// the team, with a question
+WB.text('a question for your team', 960, 46, A('question') - 0.2, { align: 'center', size: 60, cps: 24 });
+const tm = A('team:') - 0.4;
+[200, 320, 440].forEach((x, i) => DRAW.person(x, 700, tm + i * 0.15, { s: 0.9, w: 6 }));
+S5.bubble(250, 300, 170, 120, tm + 0.5, { w: 6, tail: 'l', th: 36 });
+WB.text('?', 335, 310, tm + 0.8, { align: 'center', size: 80, dur: 0.15, cls: 'accent' });
+// do any of our reads go to replicas today?
+const PX = 960, RX = 1500, DY = 250;
+const pd = A('reads') - 0.4;
+DRAW.db(PX, DY, 220, 120, pd); WB.text('primary', PX, DY + 160, pd + 0.3, { align: 'center', size: 42 });
+DRAW.db(RX, DY, 220, 120, pd + 0.3); WB.text('replica', RX, DY + 160, pd + 0.6, { align: 'center', size: 42 });
+WB.arrow(PX + 125, DY + 60, RX - 125, DY + 60, pd + 0.5, 0.35, { w: 5, head: 18 });
+const rx = [880, 1200, 1500, 1760];
+const rr = A('replicas') - 0.3;
+rx.forEach((x, i) => WB.rect(x - 60, 700, 120, 80, rr + i * 0.12, 0.3, { w: 5 }));
+WB.text('reads', 1320, 800, rr + 0.5, { align: 'center', size: 40, color: mu });
+WB.arrow(880, 690, PX - 40, 470, rr + 0.5, 0.3, { w: 5, head: 16 });
+S5.dashArrow(1200, 690, RX - 70, 470, rr + 0.6, 0.35, { w: 5, head: 16 });
+S5.dashArrow(1500, 690, RX, 470, rr + 0.7, 0.35, { w: 5, head: 16 });
+S5.dashArrow(1760, 690, RX + 70, 470, rr + 0.8, 0.35, { w: 5, head: 16 });
+WB.text('today?', 1840, 610, A('today?') - 0.2, { align: 'center', size: 44, color: mu });
+// which ones?
+const wo = A('Which') - 0.2;
+const MAG = WB.group();
+WB.circle(1350, 580, 60, wo, 0.4, { w: 7, parent: MAG }); WB.line(1393, 623, 1450, 680, wo + 0.35, 0.2, { w: 10, parent: MAG });
+// could they be stale?
+const sl = A('stale?') - 0.5;
+S5.clockAt(RX + 190, DY - 10, 46, 9, 30, sl, { w: 6 });
+WB.text('stale?', RX + 190, DY + 50, sl + 0.4, { align: 'center', size: 46, cls: 'accent' });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  // the magnifier sweeps across the reads
+  const sx = keys(t, [[wo, 0], [wo + 1.2, 180], [wo + 2.4, 330], [T, 360]]);
+  MAG.setAttribute('transform', `translate(${(sx - 180).toFixed(1)} 0)`);
+}});
+</script></body></html>

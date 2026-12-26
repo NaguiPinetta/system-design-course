@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s09', p, f);
+WB.init($('#stage')); WB.seed(91);
+const T = NARR.words('s09').duration, mu = SC.mu, F = SC.fader(); MARK.T = T;
+// Scene s09: now the folders. NoSQL is a loose label for databases that don't use tables and joins. Four main
+// families: the 2 x 2 grid that s10-s13 fill (they cut in on this drawing).
+const fo = A('four');
+const P = F.group(A('There') - 0.2);
+SC.folderIcon(160, 250, 300, 240, 0.2, P, { tint: true });
+P.text('folders', 310, 520, A('folders.') - 0.3, { align: 'center', size: 44, color: mu });
+// a loose label: a tag hanging on a slack string
+const lo = A('NoSQL');
+WB.path('M460 330 Q 560 420 640 350', A('loose') - 0.2, 0.5, P.o({ w: 4, color: mu }));
+SC.dashRect(640, 290, 380, 130, lo - 0.1, 0.6, P.o({ w: 5, dash: 18, gap: 10 }));
+P.text('NoSQL', 830, 312, lo, { align: 'center', size: 64, cls: 'accent', dur: 0.4 });
+P.text('a loose label', 830, 450, A('label') - 0.2, { align: 'center', size: 42, color: mu });
+// no tables, no joins
+const tb = A('tables'), jo = A('joins.');
+SC.tableIcon(1170, 260, 220, 180, tb - 0.4, P);
+DRAW.cross(1280, 350, 70, tb + 0.1, P.o({ w: 9 }));
+P.text('tables', 1280, 470, tb, { align: 'center', size: 42, color: mu });
+SC.tableIcon(1500, 240, 150, 120, jo - 0.6, P); SC.tableIcon(1600, 330, 150, 120, jo - 0.4, P);
+DRAW.cross(1625, 345, 70, jo + 0.1, P.o({ w: 9 }));
+P.text('joins', 1625, 470, jo - 0.1, { align: 'center', size: 42, color: mu });
+WB.line(160, 640, 1760, 640, 0.6, 0.6, P.o({ w: 4, color: mu }));
+P.text("don't use", 960, 680, A("don't") - 0.1, { align: 'center', size: 44 });
+// four main families: an empty grid
+SC.grid(fo - 0.4);
+const Q = F.group(T - 0.7, 0, 0.5);
+SC.CELLS.forEach((c, k) => Q.text('?', c.x + c.w / 2, c.y + c.h / 2 - 60, A('main') + k * 0.3, { align: 'center', size: 100, dur: 0.15 }));
+MARK.hl(SC.CELLS[0].x, SC.CELLS[0].y, 1740, 720, A('families.') + 0.3, { hold: 0.6, opacity: 0.12 });
+const MK = WB.group();
+MARK.hl(630, 280, 400, 150, A('loose') - 0.2, { hold: 0.9, opacity: 0.35, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+
+</script></body></html>

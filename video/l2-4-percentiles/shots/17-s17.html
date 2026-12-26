@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s17 (continues s16 after a cut): p50 promises a good typical experience; p95 limits how bad the bad moments
+// get; measuring every hour matters, because one number for a month hides the Monday morning that went wrong.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s17', p, f);
+WB.init($('#stage')); WB.seed(161);
+const T = NARR.words('s17').duration, mu = S.mu, SH = S.SH;
+WB.text('a latency requirement', 960, 60, 0, { align: 'center', size: 60, dur: 0.2 });
+const z = 0.05;
+const SHT = S.sheet({ sheet: 0, pl: z, tl: z, row1: z, row2: 0.1, ex: z, v1a: 0.1, v1b: 0.15, v2a: 0.2, v2b: 0.25, clock: 0.2, hour: 0.3 }, { d: 0.35, fast: true });
+DRAW.tick(930, SH.r3 + 34, 0.3, { w: 8, color: 'var(--accent)', dur: 0.1 });
+// the s16 chart, redrawn and cleared
+const LC = S.layer(), n = 40, X = (i) => 1170 + i * 16.5, H = (i) => S.REQ.h(i * 99 / 39) * 0.75, BY = 760;
+WB.line(1140, BY + 8, 1830, BY + 8, 0, 0.2, LC.o({ w: 5, color: mu }));
+S.bars(0, 0, { n, x: X, h: H, base: BY, w: 9, parent: LC.g, at: (i) => i * 0.008, d: 0.1 });
+LC.text('p50', X(20), BY - H(20) - 110, 0.1, { align: 'center', size: 48, dur: 0.1 });
+LC.text('p95', X(37) - 16, BY - H(37) - 84, 0.1, { size: 48, dur: 0.1 }).style.transform = 'translateX(-100%)';
+// rows light up one after another
+const rowGlow = [SH.r1, SH.r2, SH.r3].map((y) => S.glow(SH.ax - 20, y - 14, 800, SH.bh + 28));
+const rowAt = [A('p', 1) - 0.2, A('p', 8) - 0.2, A('measuring') - 0.2];
+// p50: a good typical experience
+const f0 = A('promises');
+WB.circle(1250, 300, 62, f0 - 0.2, 0.5, { w: 6 });
+WB.circle(1228, 284, 5, f0 + 0.2, 0.1, { w: 6 }); WB.circle(1272, 284, 5, f0 + 0.25, 0.1, { w: 6 });
+WB.path('M1222 318 Q1250 344 1278 318', f0 + 0.35, 0.3, { w: 6 });
+WB.text('typical: good', 1340, 270, A('typical') - 0.1, { size: 52 });
+// p95: limits how bad the bad moments get
+const l0 = A('limits');
+WB.line(1170, 470, 1810, 470, l0 - 0.1, 0.5, { w: 9 });
+WB.text('limit', 1810, 404, l0 + 0.2, { size: 44, color: mu }).style.transform = 'translateX(-100%)';
+const sp = [[1170, 560], [1220, 520], [1260, 556], [1320, 486], [1370, 552], [1450, 476], [1500, 556], [1560, 500], [1610, 554], [1690, 480], [1740, 556], [1810, 530]];
+WB.poly(sp, A('bad', 13) - 0.1, 1.6, { w: 6, amp: 0.6 });
+WB.text('bad moments', 1170, 400, A('moments') - 0.1, { size: 44, color: mu });
+// every hour vs one number for a month
+const hr = A('hour'), HX = (k) => 1170 + k * 10.6, HH = (k) => (k === 18 ? 120 : 22 + 18 * Math.abs(Math.sin(k * 1.7)));
+const strip = WB.group();
+for (let k = 0; k < 61; k++) WB.line(HX(k), 790, HX(k), 790 - HH(k), hr - 0.2 + k * 0.012, 0.1, { w: 6, amp: 0.3, parent: strip, color: k === 18 ? 'var(--accent)' : 'var(--ink)' });
+WB.line(1150, 798, 1830, 798, hr - 0.3, 0.4, { w: 4, color: mu });
+WB.text('every hour', 1810, 808, hr, { size: 44, color: mu }).style.transform = 'translateX(-100%)';
+const NS = 'http://www.w3.org/2000/svg', cover = document.createElementNS(NS, 'rect');
+Object.entries({ x: 1150, y: 640, width: 680, height: 166, rx: 6, fill: 'var(--ground)' }).forEach(([k, v]) => cover.setAttribute(k, v));
+const CG = WB.group(); CG.appendChild(cover);
+const n0 = A('number');
+WB.rect(1150, 640, 680, 166, n0 - 0.3, 0.6, { w: 6, parent: CG });
+const coverTxt = WB.text('a month: one number', 1490, 696, n0 + 0.2, { align: 'center', size: 48 });
+const md = A('Monday');
+const mtxt = WB.text('Monday morning', HX(18) + 40, 600, md + 0.2, { size: 48 });
+WB.arrow(HX(18) + 50, 660, HX(18) + 10, 684, A('wrong.') - 0.2, 0.3, { w: 5, head: 16 });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(1180, 230, 640, 140, A('good'));   // a good typical experience: the smiley and its label
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  LC.set(1 - prog(t, 0.5, 0.5));
+  rowGlow.forEach((g, i) => (g.style.opacity = 0.3 * prog(t, rowAt[i], 0.4) * (1 - (i < 2 ? prog(t, rowAt[i + 1], 0.4) : 0))));
+  const cov = prog(t, A('one') - 0.1, 0.5) * (1 - prog(t, md - 0.1, 0.6));
+  cover.style.opacity = cov; CG.style.opacity = prog(t, n0 - 0.3, 0.01) * (1 - prog(t, md - 0.1, 0.6)); coverTxt.style.opacity = 1 - prog(t, md - 0.1, 0.6);
+  cover.style.opacity = Math.min(1, cov * 1.0);
+}});
+</script></body></html>

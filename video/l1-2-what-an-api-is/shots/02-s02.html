@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s02: a restaurant menu. The diner orders from it, never walks into the kitchen; the kitchen changes, the menu stays.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(202);
+const T = NARR.words('s02').duration, mu = 'var(--muted)', F = S.fader();
+// the menu, centre
+const mn = A('restaurant');
+S.menu(760, 230, 360, 440, mn - 0.1, { dishes: 3, times: [A('order') - 0.1, A('order') + 0.3, A('order') + 0.6] });
+const ring = A('each');
+WB.circle(940, 362, 190, ring - 0.1, 0.6, { ry: 52, w: 5, amp: 3, color: mu });
+// the diner
+DRAW.person(380, 690, A('tells') - 0.1, { s: 1.2 });
+WB.text('you', 380, 710, A('you') + 0.1, { align: 'center', size: 44 });
+WB.arrow(470, 460, 740, 420, A('order') + 0.1, 0.4, { w: 5, head: 18, color: mu });
+// the kitchen, right
+const kt = A('kitchen');
+WB.rect(1260, 230, 560, 470, kt - 0.3, 0.7, { w: 7 });
+WB.text('kitchen', 1540, 140, kt, { align: 'center', size: 48 });
+// walking in: a dashed path from the diner into the kitchen, crossed out (with the onion bubble)
+const WALK = F.group(A('the kitchen can') - 0.4);
+S.dashArrow(470, 800, 1300, 800, A('walk') - 0.1, 0.9, WALK.o({ w: 5, color: mu, head: 18 }));
+WB.poly([[1300, 800], [1330, 704]], A('into') + 0.3, 0.2, WALK.o({ w: 5, color: mu }));
+S.bubble(160, 150, 200, 150, 340, 470, A('tell') - 0.1, WALK.o({ w: 5 }));
+// onion + knife in the bubble
+const on = A('onions.');
+WB.circle(225, 238, 34, A('chop') - 0.2, 0.35, WALK.o({ w: 5 }));
+WB.poly([[212, 208], [225, 178], [238, 208]], A('chop') + 0.05, 0.2, WALK.o({ w: 4, amp: 0.5 }));
+WB.line(280, 190, 320, 270, A('chop') + 0.2, 0.25, WALK.o({ w: 6 }));
+WB.line(830, 745, 940, 855, on + 0.15, 0.25, WALK.o({ w: 9, color: 'var(--accent)' }));
+WB.line(940, 745, 830, 855, on + 0.35, 0.25, WALK.o({ w: 9, color: 'var(--accent)' }));
+// the kitchen's insides: cook, oven, supplies; each one is swapped while the menu stays
+function cook(x, t0, G, tall) {
+  DRAW.person(x, 660, t0, { s: 1.0, parent: G.g, w: 6 });
+  if (tall) WB.poly([[x - 24, 484], [x - 30, 430], [x, 418], [x + 30, 430], [x + 24, 484]], t0 + 0.3, 0.35, G.o({ w: 5, amp: 0.8 }));
+  else DRAW.cloud(x, 470, t0 + 0.3, { r: 0.55, parent: G.g, w: 5 });
+}
+function oven(t0, G, round) {
+  WB.rect(1490, 470, 170, 190, t0, 0.45, G.o({ w: 6 }));
+  if (round) WB.circle(1575, 580, 46, t0 + 0.35, 0.3, G.o({ w: 5 })); else WB.rect(1515, 540, 120, 90, t0 + 0.35, 0.3, G.o({ w: 5 }));
+  [1530, 1575, 1620].forEach((x, k) => WB.circle(x, 500, 9, t0 + 0.5 + k * 0.06, 0.12, G.o({ w: 4 })));
+}
+function crates(t0, G, sacks) {
+  if (sacks) { [[1700, 610], [1760, 610]].forEach(([x, y], k) => WB.poly([[x - 26, y + 48], [x - 30, y], [x - 12, y - 30], [x + 12, y - 30], [x + 30, y], [x + 26, y + 48]], t0 + k * 0.15, 0.35, G.o({ w: 5, closed: true, amp: 1 }))); return; }
+  [[1690, 600], [1700, 540]].forEach(([x, y], k) => { WB.rect(x, y, 90, 58, t0 + k * 0.15, 0.3, G.o({ w: 5 })); WB.line(x, y, x + 90, y + 58, t0 + 0.2 + k * 0.15, 0.15, G.o({ w: 3 })); });
+}
+const c1 = F.group(A('cooks,') - 0.2), c2 = F.group();
+cook(1360, A('cook') - 0.1, c1, false);
+const o1 = F.group(A('ovens,') - 0.2), o2 = F.group();
+oven(kt + 0.4, o1, false);
+const s1 = F.group(A('suppliers,') - 0.2), s2 = F.group();
+crates(kt + 0.7, s1, false);
+cook(1370, A('cooks,') + 0.25, c2, true);
+oven(A('ovens,') + 0.25, o2, true);
+crates(A('suppliers,') + 0.25, s2, true);
+S.refresh(1820, 140, 40, A('change') - 0.1, { w: 5 });
+// the menu stays the same; the meal still arrives
+const sm = A('same,');
+WB.fill(764, 234, 352, 432, A('menu', 40) - 0.1, 0.6, 'var(--tint)', { opacity: 0.25 });
+DRAW.tick(1060, 196, sm - 0.1, { color: 'var(--accent)' });
+const nt = A('notice.');
+WB.circle(590, 600, 70, nt - 0.2, 0.4, { ry: 16, w: 5 });
+[560, 590, 620].forEach((x, k) => WB.poly([[x, 570], [x - 8, 548], [x + 4, 526]], nt + 0.1 + k * 0.08, 0.15, { w: 4, color: mu }));
+// pointer tints on the things the voice names (keep the picture moving)
+MARK.T = T;
+MARK.hl(310, 440, 140, 320, A('tells'));                  // you, the diner
+MARK.hl(790, 425, 300, 170, A('dish.'));                  // the other dishes
+MARK.hl(310, 440, 140, 320, A('never') - 0.1);            // you never notice
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); } });
+</script></body></html>

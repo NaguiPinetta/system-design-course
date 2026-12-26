@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s12: why it happens. One shared server for four tenants costs one coin; one server each costs four. Sharing
+// works (tick, load gauge low) until one tenant grows, one runs a big batch job, one has a bug that loops: the
+// shared load climbs.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = SC.mu, F = SC.fader();
+// ---- shared: one server, four tenants
+const PX = [220, 400, 580, 760], FEET = 800;
+DRAW.server(370, 300, 240, 160, 0.2, { w: 7 });
+const GROW = F.group();
+SC.person(PX[0], FEET, 0.5, { s: 0.7, parent: GROW.g });
+PX.slice(1).forEach((x, k) => SC.person(x, FEET, 0.65 + k * 0.15));
+PX.forEach((x, k) => WB.arrow(x, 570, 440 + k * 33, 476, 1.0 + k * 0.1, 0.3, { w: 4, head: 14, color: mu }));
+WB.text('sharing', 490, 200, A('sharing', 0) - 0.1, { align: 'center', size: 46 });
+SC.coin(740, 240, 40, A('cheaper') - 0.2, { w: 5 });
+// ---- everyone their own (fades)
+const OWN = F.group(A('works') - 0.6, 0);
+const ow = A('own.');
+[1100, 1280, 1460, 1640].forEach((x, k) => { DRAW.server(x - 65, 330, 130, 90, A('giving') - 0.2 + k * 0.15, OWN.o({ w: 5 }));
+  SC.person(x, FEET, A('everyone') - 0.1 + k * 0.12, { s: 0.6, parent: OWN.g });
+  OWN.k(SC.coin(x, 240, 34, ow - 0.3 + k * 0.15, OWN.o({ w: 5 }))); });
+OWN.text('their own', 1370, 480, A('their') - 0.1, { align: 'center', size: 44 });
+// ---- the shared load
+const wk = A('works');
+const GX = 1370, GY = 640, GR = 220;
+const needle = DRAW.gauge(GX, GY, GR, wk - 0.1, { w: 6 });
+WB.text('load', GX, GY + 20, wk + 0.6, { align: 'center', size: 44 });
+DRAW.tick(820, 380, A('well,') - 0.1, { w: 8 });
+// one tenant grows
+const gr = A('grows,');
+// a big batch job
+const bj = A('batch');
+DRAW.docs(448, 712, 54, 66, 3, bj - 0.4, { w: 4 });
+// a bug that loops
+const bu = A('bug');
+SC.bug(670, 735, 0.6, bu - 0.2, { w: 4 });
+SC.loop(670, 725, 56, A('loops.') - 0.2, { w: 5, color: 'var(--accent)', head: 16 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t);
+  const g = 1 + 0.6 * prog(t, gr - 0.2, 0.8, 'outBack');
+  GROW.g.setAttribute('transform', `translate(${PX[0] - PX[0] * g} ${FEET - FEET * g}) scale(${g})`);
+  // needle: low while sharing works, a step up for each trouble, shaking at the top
+  const lvl = 15 * prog(t, wk, 0.8) + 30 * prog(t, gr, 0.8) + 30 * prog(t, bj, 0.8) + 45 * prog(t, bu, 0.8) + (t > bu + 0.8 ? 3 * Math.sin(t * 30) : 0);
+  needle.setAttribute('transform', `rotate(${lvl.toFixed(1)} ${GX} ${GY})`);
+}});
+</script></body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// s04: the simple test. Slow for one person, nothing else going on -> performance. Fast for one, slow for many -> scalability.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu, ac = 'var(--accent)';
+DRAW.title('a simple test', 0.5, { size: 72 });
+WB.line(960, 230, 960, 840, A('If', 0) - 0.2, 0.6, { w: 4, color: mu });
+const Y = 430, FEET = 500;
+// one column: person -> system -> stopwatch. Returns the stopwatch hand.
+function column(x0, t0) {
+  DRAW.person(x0 + 110, FEET, t0, { s: 0.75, w: 6 });
+  WB.arrow(x0 + 170, Y, x0 + 270, Y, t0 + 0.4, 0.25, { w: 5, head: 16 });
+  WB.rect(x0 + 280, Y - 100, 240, 200, t0 + 0.5, 0.5, { w: 6 });
+  WB.text('system', x0 + 400, Y - 34, t0 + 0.8, { align: 'center', size: 44 });
+  WB.arrow(x0 + 530, Y, x0 + 630, Y, t0 + 0.9, 0.25, { w: 5, head: 16 });
+  return SC.stopwatch(x0 + 740, Y, 70, t0 + 1.0, { w: 6 });
+}
+// left: slow for one person, with nothing else going on
+const hL = column(60, A('system') - 0.6);
+WB.text('slow', 800, Y + 100, A('slow', 0) + 0.1, { align: 'center', size: 48, color: mu });
+const quiet = SC.glow(90, Y - 140, 840, 290);
+WB.text('performance', 500, 690, A('performance') - 0.1, { align: 'center', size: 68, cls: 'accent' });
+WB.text('problem', 500, 780, A('problem.', 0) - 0.1, { align: 'center', size: 48, color: mu });
+// right: fast for one person ...
+const hR = column(1000, A('If', 20) - 0.2);
+const FA = WB.group(), fa = WB.text('fast', 1740, Y + 100, A('fast') + 0.1, { align: 'center', size: 48, color: mu });
+DRAW.tick(1810, Y + 120, A('fast') + 0.4, { parent: FA, w: 6 });
+const sl = WB.text('slow', 1740, Y + 100, A('slow', 30) + 0.1, { align: 'center', size: 48, color: mu });
+// ... but slow when many people use it at once
+const m0 = A('many');
+[1020, 1085, 1150, 1215, 1280, 1030].forEach((x, k) =>
+  DRAW.person(k < 5 ? x : x + 20, k < 5 ? 650 : 500, m0 - 0.1 + k * 0.15, { s: k < 5 ? 0.5 : 0.55, w: 5 }));
+WB.arrow(1300, 610, 1340, 545, A('once,') - 0.3, 0.25, { w: 5, head: 14, color: mu });
+WB.text('scalability', 1440, 690, A('scalability') - 0.1, { align: 'center', size: 68, cls: 'accent' });
+WB.text('problem', 1440, 780, A('problem.', 40) - 0.1, { align: 'center', size: 48, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  quiet.style.opacity = 0.1 * prog(t, A('nothing') - 0.2, 0.6) * (1 - prog(t, A('performance') - 0.2, 0.6));
+  // left hand crawls (slow); right hand whips round (fast), then crawls under the crowd
+  SC.turn(hL, 120 * prog(t, A('slow', 0), 6.0, 'linear'), 800, Y);
+  const r0 = A('fast'), r1 = A('slow', 30);
+  SC.turn(hR, 720 * prog(t, r0, 1.0, 'outCubic') + 60 * prog(t, r1, 5, 'linear'), 1740, Y);
+  const fo = 1 - prog(t, r1 - 0.3, 0.3);
+  fa.style.opacity = fo; FA.style.opacity = fo;
+}});
+</script></body></html>

@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s01: the module's five pieces appear scattered, then slide into one row (put together). One document
+// follows a path under them; something goes wrong (a bolt), the document loops back and still gets through.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(11);
+const T = NARR.words('s01').duration, mu = SC.mu;
+const F = SC.fader();
+// ---- the pieces (one per lesson of the module), scattered, then in a row
+const NAMES = ['message queue', 'task queue', 'back-pressure', 'background job', 'idempotency'];
+const OFF = [[40, -150], [-60, 170], [30, -40], [-40, 190], [-80, -120]];
+const BW = 300, BH = 120, X0 = 80, STEP = 352, Y = 300;
+const t1 = A('Every') - 0.3, tPiece = A('piece.');
+const PIECES = NAMES.map((n, k) => { const g = F.group(), t0 = t1 + k * ((tPiece - t1) / 4.4);
+  WB.seed(40 + k);
+  g.k(DRAW.box(X0 + k * STEP, Y, BW, BH, n, t0, g.o({ w: 6, size: 40, fill: k === 4 ? 0.0 : false })));
+  return { g, t0 }; });
+const tg = A('together,') - 0.5;
+// arrows between pieces once they are in a row
+for (let k = 0; k < 4; k++) WB.arrow(X0 + k * STEP + BW + 6, Y + BH / 2, X0 + (k + 1) * STEP - 8, Y + BH / 2, tg + 1.0 + k * 0.12, 0.2, { w: 5, head: 14 });
+// a bracket under the row: one design
+const tb = A('and', 12) - 0.1;
+WB.poly([[X0, Y + BH + 30], [X0, Y + BH + 54], [X0 + 4 * STEP + BW, Y + BH + 54], [X0 + 4 * STEP + BW, Y + BH + 30]], tb, 0.6, { w: 5, color: mu, amp: 1 });
+// ---- one document and its path
+const fo = A('follow') - 0.1, PY = 650;
+DRAW.doc(70, PY - 70, 100, 124, fo - 0.1, { w: 6 });
+const pa = A('path') - 0.3;
+WB.arrow(200, PY, 1740, PY, pa, 0.9, { w: 6, head: 22 });
+// it keeps working: a tick at the end
+const tick = A('keeps') + 0.2;
+DRAW.tick(1780, PY - 6, A('working') + 0.6, { w: 8 });
+// things go wrong: a bolt on the path, the document loops back and goes round again
+const wr = A('wrong.') - 0.6, BX = 980;
+SC.bolt(BX, PY - 110, 1, wr, { color: 'var(--accent)', w: 7 });
+const LOOP = [BX - 40, PY - 6, BX - 340, PY - 6, -190];
+SC.arc(...LOOP, wr + 0.5, 0.6, { w: 5, color: mu });
+// because they will: more bolts along the path
+const bw = A('Because');
+[[560, PY + 110, 0.7], [1420, PY + 110, 0.7]].forEach(([x, y, s], k) => SC.bolt(x, y, s, bw + k * 0.35, { w: 6 }));
+SC.warn(960, 800, 0.62, A('will.') - 0.2, { w: 6, color: 'var(--accent)' });
+const tok = SC.token(null, 1.5);
+MARK.T = T;
+MARK.hl(60, 560, 1800, 180, A('will.') + 0.4, { hold: 0.9, opacity: 0.25 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  const p = prog(t, tg, 1.0, 'inOutCubic');
+  PIECES.forEach(({ g }, k) => SC.shift(g, OFF[k][0] * (1 - p), OFF[k][1] * (1 - p) + (1 - p) * 60));
+  // the document travels: to the bolt, back round the loop, then on to the end (and again until the end)
+  const s0 = pa + 0.5, s1 = wr + 0.3, s2 = wr + 1.4, s3 = A('Because') + 1.6;
+  let x = 0, y = PY, op = 0;
+  if (t >= s0 && t < s1) { const q = prog(t, s0, s1 - s0 - 0.1, 'inOutSine'); x = 200 + (BX - 50 - 200) * q; op = 1; }
+  else if (t >= s1 && t < s2) { const q = prog(t, s1, s2 - s1, 'inOutSine'); [x, y] = SC.arcAt(LOOP[0], LOOP[1], LOOP[2], LOOP[3], LOOP[4], q); y += 6; op = 1; }
+  else if (t >= s2 && t < s3) { const q = prog(t, s2, s3 - s2, 'inOutSine'); x = BX - 340 + (1700 - (BX - 340)) * q; op = 1; }
+  else if (t >= s3) { x = 1700; op = 1 - prog(t, T - 0.8, 0.5); }
+  SC.place(tok, x, y - 4, op);
+}});
+</script></body></html>

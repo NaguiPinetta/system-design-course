@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the average hides the spread. Bars squash to the average line, then spring back to their real
+// heights; the spread is where the pain is; people remember the slow one.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = S.mu;
+const BY = 760, H = [90, 140, 70, 110, 300, 80, 60, 420, 100, 130, 75, 95, 560, 85, 120, 65, 240, 105, 90, 150];
+const AV = H.reduce((a, b) => a + b, 0) / H.length, X = (k) => 150 + k * 58;
+const NS = 'http://www.w3.org/2000/svg';
+// the requests, one bar each
+WB.line(110, BY + 8, 1290, BY + 8, 0.1, 0.5, { w: 5, color: mu });
+const gs = H.map((h, k) => { const g = document.createElementNS(NS, 'g'); document.querySelector('svg').appendChild(g);
+  WB.line(X(k), BY, X(k), BY - h, 0.2 + k * 0.05, 0.2, { w: 26, amp: 0.6, parent: g }); return g; });
+// the average: one flat line
+const av = A('average');
+S.dashLine(110, BY - AV, 1290, BY - AV, av - 0.2, 0.6, { w: 5, color: mu });
+WB.text('average', 120, BY - AV - 62, av + 0.1, { size: 44, color: mu });
+// the spread
+const sp = A('spread.', 4);
+const LSp = S.layer();
+WB.arrow(1330, BY - 60, 1330, BY - 560, sp + 0.3, 0.4, LSp.o({ w: 5, head: 18 }));
+WB.arrow(1330, BY - 560, 1330, BY - 60, sp + 0.5, 0.4, LSp.o({ w: 5, head: 18 }));
+LSp.text('spread', 1352, 430, sp + 0.6, { size: 48 });
+// how different one request is from the next
+const nx = A('different');
+const pair = S.glow(X(6) - 30, BY - 430, 2 * 58 + 2, 440);
+WB.arrow(X(6) + 20, BY - 72, X(7) - 22, BY - 408, A('next.') - 0.2, 0.4, { w: 5, head: 16, color: mu });
+// the spread is where the pain is
+const tallGlow = [4, 7, 12, 16].map((k) => S.glow(X(k) - 25, BY - H[k] - 10, 50, H[k] + 10));
+const pn = A('pain');
+WB.poly([[X(12) - 60, 150], [X(12) - 30, 110], [X(12) - 6, 150], [X(12) + 18, 106], [X(12) + 42, 150], [X(12) + 66, 112]], pn - 0.1, 0.45, { w: 7, color: 'var(--accent)', amp: 0.4 });
+// people remember the slow one
+const pe = A('People');
+DRAW.person(1660, 820, pe - 0.2, { s: 1.1 });
+S.thought(1610, 300, 190, 120, 1650, 610, A('remember', 25) - 0.2, { w: 6 });
+const fastG = WB.group();
+WB.line(1610, 380, 1610, 330, A('typical') - 0.1, 0.25, { w: 26, parent: fastG, amp: 0.4 });
+WB.line(1650, 380, 1650, 330, A('fast') - 0.1, 0.25, { w: 26, parent: fastG, amp: 0.4 });
+WB.line(1570, 380, 1570, 330, A('fast') + 0.1, 0.25, { w: 26, parent: fastG, amp: 0.4 });
+WB.line(1610, 390, 1610, 210, A('slow') - 0.15, 0.4, { w: 30, amp: 0.4, color: 'var(--accent)' });
+WB.arrow(1405, 280, X(12) + 40, 210, A('one.', 30) + 0.1, 0.5, { w: 5, head: 18, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl)
+MARK.T = T; const H_ = MARK.hl;
+H_(430, 310, 200, 460, A('is'));   // how different one request is from the next: the neighbouring pair of bars
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const sq = prog(t, A('hides') - 0.1, 0.5, 'inOutCubic') * (1 - prog(t, sp - 0.1, 0.6, 'outBack'));
+  gs.forEach((g, k) => { const s = 1 + (AV / H[k] - 1) * sq; g.setAttribute('transform', `translate(0 ${BY}) scale(1 ${s.toFixed(4)}) translate(0 ${-BY})`); });
+  pair.style.opacity = 0.35 * prog(t, nx - 0.1, 0.4) * (1 - prog(t, A('latency,') , 0.5));
+  tallGlow.forEach((g, i) => (g.style.opacity = 0.35 * prog(t, A('spread', 15) - 0.1 + i * 0.12, 0.4)));
+  LSp.set(1 - prog(t, A('They') - 0.4, 0.5));
+  fastG.style.opacity = 1 - prog(t, A('answer.') + 0.2, 0.6);
+}});
+</script></body></html>

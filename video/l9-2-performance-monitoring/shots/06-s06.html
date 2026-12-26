@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: errors, the share of requests that fail: the obvious ones and the quiet ones.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = 'var(--muted)';
+const ST = S.strip(0.3), K = 2;
+WB.fill(S.SIG.x[K] - 54, 66, 290, 96, 0.6, 0.4, 'var(--tint)', { opacity: 0.3 });
+// a row of requests; some fail
+const rq = A('requests'), fl = A('fail.'), BAD = [2, 6, 9];
+for (let k = 0; k < 11; k++) { const x = 260 + k * 110;
+  WB.rect(x, 220, 70, 70, rq - 0.6 + k * 0.06, 0.25, { w: 5 });
+  if (BAD.includes(k)) { DRAW.cross(x + 35, 255, 20, fl - 0.2 + BAD.indexOf(k) * 0.15, { w: 7 }); WB.fill(x + 4, 224, 62, 62, fl + 0.2, 0.3, 'var(--tint)', { opacity: 0.45 }); } }
+WB.text('requests', 120, 228, A('share') - 0.2, { align: 'center', size: 40, color: mu });
+WB.text('share', 1530, 196, A('share') + 0.1, { size: 44 });
+WB.text('that fail', 1530, 248, fl + 0.3, { size: 44 });
+// the obvious ones
+const ob = A('obvious');
+WB.line(900, 420, 900, 860, ob - 0.4, 0.5, { w: 4, color: mu });
+WB.text('obvious', 460, 400, ob - 0.1, { align: 'center', size: 52 });
+const em = A('error', 12);
+WB.rect(170, 520, 240, 160, em - 0.3, 0.45, { w: 6 }); WB.line(170, 556, 410, 556, em + 0.1, 0.2, { w: 5 });
+WB.text('!', 290, 570, em + 0.2, { align: 'center', size: 64, dur: 0.15 });
+WB.text('error message', 290, 700, em + 0.1, { align: 'center', size: 42 });
+const to = A('timeout.');
+DRAW.clock(660, 600, 80, to - 0.4, { w: 6 }); DRAW.cross(728, 668, 20, to + 0.1, { w: 8 });
+WB.text('timeout', 660, 700, to, { align: 'center', size: 42 });
+// the quiet ones
+const qu = A('quiet');
+WB.text('quiet', 1400, 400, qu - 0.1, { align: 'center', size: 52, cls: 'accent' });
+const an = A('answer'), fo = A('forty'), gu = A('give');
+WB.arrow(1040, 650, 1820, 650, an - 0.2, 0.7, { w: 5, head: 18, color: mu });
+const wait = S.layer();
+DRAW.person(1040, 640, an - 0.4, wait.o({ s: 0.5, w: 5 }));
+S.bubble(1700, 520, 130, 70, fo - 0.4, { w: 5, d: 0.4 });
+WB.line(1725, 545, 1800, 545, fo, 0.15, { w: 4, color: mu }); WB.line(1725, 568, 1775, 568, fo + 0.1, 0.15, { w: 4, color: mu });
+WB.text('forty seconds', 1720, 664, fo + 0.1, { align: 'center', size: 40 });
+S.dashLine(1380, 520, 1380, 646, gu - 0.3, 0.3, { w: 5 });
+DRAW.person(1440, 640, gu, { s: 0.5, w: 5 });
+WB.arrow(1470, 550, 1540, 510, gu + 0.5, 0.25, { w: 4, head: 14 });
+WB.text('give up: fifteen', 1310, 664, A('fifteen.') - 0.1, { align: 'center', size: 40 });
+// an empty reply that looked like success
+const er = A('empty');
+S.bubble(1020, 750, 200, 80, er - 0.3, { w: 6, color: 'var(--accent)' });
+WB.text('empty reply', 1280, 740, er + 0.2, { size: 44 });
+DRAW.tick(1560, 770, A('success.') - 0.2, { w: 8 });
+WB.text('?', 1630, 726, A('success.') + 0.4, { size: 60, dur: 0.15 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(1100, 660, 820, 200, A('looked') - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(140, 380, 640, 360, ob - 0.1, { hold: 0.6, opacity: 0.2, parent: MK });
+MARK.hl(980, 380, 860, 140, qu - 0.1, { hold: 0.6, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  ST.items.forEach((L, i) => L.set(i === K ? 1 : 1 - 0.65 * prog(t, 0.9, 0.5)));
+  ST.dials[K].set(0.35 + 0.05 * Math.sin(t * 2.5));
+  wait.set(1 - prog(t, gu - 0.1, 0.4));
+}});
+</script></body></html>

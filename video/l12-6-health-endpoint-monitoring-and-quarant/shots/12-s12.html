@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = 'var(--muted)', F = SC.fader(); MARK.T = T;
+// Scene s12: the table by the door. New things go first to a quarantine area cut off from the live system
+// (a wall). Checks run there. Each item is quarantined, approved or rejected; only approved items move on;
+// rejected ones stay with a reason for a person to review.
+const tb = A('table'), dr = A('door.'), nt = A('New'), qa = A('quarantine'), cu = A('cut'), ls = A('live');
+K.door(90, 420, 150, 360, 0.3, { w: 6 });
+K.table(420, 760, 620, 100, tb - 0.2, { w: 7 });
+WB.text('quarantine', 780, 140, qa - 0.1, { align: 'center', size: 56 });
+SC.dashRect(320, 210, 900, 660, qa - 0.3, 1.2, { w: 5 });
+WB.rect(1500, 260, 320, 180, ls - 0.3, 0.5, { w: 7 });
+WB.text('live', 1660, 318, ls + 0.1, { align: 'center', size: 50 });
+SC.wall(1300, 570, 90, 300, cu - 0.2, { w: 5 });
+// a new item comes in through the door to the table
+const DG = WB.group(); K.sdoc(0, 0, 70, 90, nt - 0.2, { w: 5, parent: DG });
+// the checks
+const ck = A('Checks'), ft = A('File'), ma = A('malware'), rd = A('Text'), su = A('Suspicious');
+const rows = [['file type and size', ft], ['malware scan', ma], ['readable text', rd], ['suspicious instructions', su]];
+rows.forEach(([s, t0], k) => { const y = 250 + k * 95; WB.rect(380, y + 12, 44, 44, (k ? t0 : ck) - 0.3, 0.3, { w: 5 }); WB.text(s, 450, y, t0 - 0.1, { size: 44 });
+  SC.tick(384, y + 30, t0 + 0.6, { w: 6, s: 0.9 }); });
+// three items on the table: quarantined, approved, rejected
+const qd = A('quarantined,'), ap = A('approved,'), rj = A('rejected.');
+[[540, qd], [740, ap], [940, rj]].forEach(([x, t0], k) => K.sdoc(x, 660, 70, 90, t0 - 0.4, { w: 5 }));
+K.hourglass(575, 620, 0.45, qd, { w: 5 });
+SC.tick(756, 620, ap, { w: 7 });
+SC.cross(975, 620, 20, rj, { w: 7, color: 'var(--accent)' });
+// only approved items move on
+const on = A('Only'), mv = A('move');
+const AG = WB.group(); K.sdoc(740, 660, 70, 90, on - 0.6, { w: 5, parent: AG });
+WB.arrow(1060, 600, 1490, 420, on - 0.2, 0.6, { w: 7, head: 24, color: 'var(--accent)' });
+// rejected ones stay, with a reason, for a person to review
+const re = A('reason,'), pe = A('person'), rv = A('review.');
+WB.poly([[1018, 735], [1060, 718], [1092, 735], [1060, 752], [1018, 735]], re - 0.2, 0.3, { w: 5, closed: true });
+WB.text('reason', 1110, 772, re, { align: 'center', size: 40 });
+DRAW.person(1470, 860, pe - 0.3, { s: 0.85 });
+SC.magnifier(1540, 690, 26, rv - 0.3, { w: 6 });
+const MK = WB.group();
+K.hls([[80, 410, 170, 380, 0.7], [400, 700, 660, 170, dr - 0.2], [310, 200, 920, 680, qa + 0.3, 0.4], [1490, 250, 340, 200, ls + 0.3], [1290, 560, 110, 320, cu + 0.3],
+  [370, 240, 820, 380, ck + 0.1, 0.4], [370, 240, 500, 90, ft + 0.3], [370, 335, 500, 90, ma + 0.3], [370, 430, 500, 90, rd + 0.3], [370, 525, 600, 90, su + 0.3],
+  [520, 590, 120, 170, qd + 0.1], [720, 590, 120, 170, ap + 0.1], [920, 590, 120, 170, rj + 0.1], [1060, 380, 460, 240, mv], [920, 590, 120, 170, A('Rejected ones') + 0.1], [900, 580, 340, 280, A('Rejected ones') + 1.0, 0.4], [1000, 700, 220, 140, re + 0.3],
+  [1400, 640, 200, 240, rv + 0.2, 0.6]], MK);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  const m = prog(t, nt, 1.1, 'inOutCubic');
+  DG.setAttribute('transform', `translate(${(170 + 370 * m).toFixed(1)} ${(560 + 100 * m).toFixed(1)})`); DG.style.opacity = t < on ? 1 - prog(t, qd - 0.6, 0.3) : 0;
+  const a = prog(t, mv - 0.3, 1.0, 'inOutCubic');
+  AG.setAttribute('transform', `translate(${(840 * a).toFixed(1)} ${(-340 * a).toFixed(1)})`); AG.style.opacity = t < on - 0.6 ? 0 : 1 - prog(t, mv + 0.6, 0.3);
+}});
+</script></body></html>

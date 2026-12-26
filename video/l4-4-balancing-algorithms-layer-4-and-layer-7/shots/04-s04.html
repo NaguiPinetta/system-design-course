@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s04', p, f);
+WB.init($('#stage')); WB.seed(41);
+const T = NARR.words('s04').duration, mu = SC.mu; MARK.T = T;
+// Scene s04: the weakness of round robin. It counts requests, not work: every fourth request is heavy, so they all
+// land on the same copy, which builds a queue while the others sit idle.
+const NS = 'http://www.w3.org/2000/svg';
+const hi = SC.ruleStrip(0, 0.2);
+WB.text('its weakness?', 80, 50, 0.3, { size: 64 });
+const bd = SC.board({ lb: 0.4, copies: 0.7 });
+const ten = A('ten');
+const R = SC.stream(0.6, T - 0.6, 0.55, 0.4, (k) => k % 4 === 1 && 0.6 + k * 0.55 >= ten - 0.3, 6.0);
+const F = SC.flow(bd, R, 'rr', { gap: 52 });
+// it counts requests: equal tallies
+const cnt = A('counts'), TL = WB.group(), tallies = bd.copies.map((c) => [...Array(9)].map((_, j) => {
+  const el = document.createElementNS(NS, 'path'); const x = 1530 + j * 20, y = c.y + c.h / 2;
+  el.setAttribute('d', `M${x} ${y - 26} L${x + 3} ${y + 26}`); el.setAttribute('stroke', 'var(--ink)'); el.setAttribute('stroke-width', 6);
+  el.setAttribute('stroke-linecap', 'round'); el.style.opacity = 0; TL.appendChild(el); return el; }));
+WB.text('count', 1610, bd.copies[3].y + bd.copies[3].h + 14, cnt + 0.2, { align: 'center', size: 40, color: mu });
+// legend: short and ten times longer
+const lg = WB.group();
+const d1 = SC.dot(lg, 13, 'var(--muted)'); d1.setAttribute('cx', 110); d1.setAttribute('cy', 676);
+const d2 = SC.dot(lg, 22, 'var(--ink)'); d2.setAttribute('cx', 110); d2.setAttribute('cy', 776);
+WB.text('short', 160, 648, A('some') - 0.1, { size: 44 });
+WB.text('ten times longer', 160, 748, ten - 0.1, { size: 44 });
+// the queue and the idle neighbours
+const qu = A('queue'), c1 = bd.copies[1], yq = c1.y + c1.h / 2 + 40;
+WB.line(1060, yq, 1250, yq, qu - 0.2, 0.4, { w: 7, color: 'var(--accent)' });
+WB.text('queue', 1155, yq + 10, qu, { align: 'center', size: 44 });
+const zz = [0, 2, 3].flatMap((i) => SC.zz(1740, bd.copies[i].y + 20, A('idle') - 0.3 + i * 0.12));
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['few',null,1000,360,500,100],['row',null,80,730,440,90],['builds',null,1000,360,500,100]]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.marksRender(t, T); F.render(t);
+  bd.glows.forEach((g, i) => (g.style.opacity = 0.35 * F.busy(i, t)));
+  tallies.forEach((row, i) => { const n = F.sent(i, t); row.forEach((el, j) => (el.style.opacity = t > cnt - 0.2 && j < n ? 1 : 0)); });
+  hi.style.opacity = 0.35;
+  d1.style.opacity = prog(t, A('some') - 0.3, 0.3); d2.style.opacity = prog(t, ten - 0.3, 0.3);
+}});
+
+</script></body></html>

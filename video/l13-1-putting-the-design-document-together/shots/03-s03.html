@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s03: the folder becomes a few pages: what the house is for, what has to change, the floor plan, the big
+// choices and why, what could go wrong. Then the folder slides in behind the pages, for the detail.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(303);
+const T = NARR.words('s03').duration, mu = SC.mu, ac = SC.ac;
+const F = SC.fader();
+// the folder (moves later): SVG group under the pages
+const FG = F.group(Infinity); const fgl = FG.text('folder', 300, 700, 0.5, { align: 'center', size: 44 });
+L.folder(110, 300, 380, 380, 0.1, FG.o({ w: 7 }));
+[0, 1].forEach((k) => WB.line(170, 420 + k * 40, 430, 420 + k * 40, 0.6 + k * 0.1, 0.2, FG.o({ w: 4, color: mu })));
+FG.then(A('folder', 20) - 0.2, 1, 0.1);
+// arrow folder -> pages
+const at = A('turns') - 0.2;
+const AG = F.group(A('folder', 20) - 0.3);
+WB.arrow(520, 490, 640, 490, at, 0.4, AG.o({ w: 6, head: 20 }));
+// a few pages: a stack with the top page holding five rows
+const px = 640, py = 110, pw = 760, ph = 740, pt = A('pages.') - 0.6;
+const PP = F.group(Infinity), po = (o = {}) => PP.o(o);
+[2, 1].forEach((k) => { const e = WB.rect(px + k * 18, py - k * 14, pw, ph, pt + (2 - k) * 0.12, 0.4, po({ w: 5 })); e.setAttribute('fill', 'var(--ground)'); });
+const tp = WB.rect(px, py, pw, ph, pt + 0.3, 0.5, po({ w: 7 })); tp.setAttribute('fill', 'var(--ground)');
+PP.text('a few pages', px + pw / 2, py + 20, A('pages.') - 0.1, { align: 'center', size: 46 });
+WB.line(px + 200, py + 90, px + pw - 200, py + 90, A('pages.') + 0.4, 0.3, po({ w: 4, color: mu }));
+const RY = (k) => py + 130 + k * 120, IX = px + 90;
+const rows = [['what it\'s for', A('What') - 0.1], ['what changes', A('What', 13) - 0.1], ['floor plan', A('floor') - 0.2], ['big choices + why', A('big') - 0.2], ['what could go wrong', A('What', 20) - 0.1]];
+rows.forEach(([s, t0], k) => PP.text(s, px + 190, RY(k) + 20, t0 + 0.2, { size: 44, cps: 26 }));
+// icons, one per row
+L.house(IX, RY(0) + 100, 0.36, rows[0][1] - 0.2, po({ w: 5 }));
+L.checklist(IX - 40, RY(1) + 32, 80, 2, rows[1][1] - 0.1, po({ w: 4, gap: 36 }));
+L.floorplan(IX - 50, RY(2) + 22, 100, 70, rows[2][1], po({ w: 4 }));
+L.balance(IX, RY(3) + 56, 0.5, rows[3][1], po({ w: 4 }));
+SC.warn(IX, RY(4) + 58, 0.6, rows[4][1], po({ w: 5 }));
+SC.tick(px + pw - 90, RY(3) + 50, A('why.') - 0.2, po({ w: 6 }));
+// the folder slides in behind, to the right
+const mv = A('folder', 20) - 0.2;
+WB.text('the detail', 1440, 720, A('detail.') - 0.4, { align: 'center', size: 48 });
+WB.arrow(1440, 700, 1440, 640, A('detail.') - 0.2, 0.3, { w: 5, head: 16 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(px + 10, RY(2) - 4, pw - 20, 116, A('floor') + 0.5, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(px + 10, RY(4) - 4, pw - 20, 116, A('What', 20) + 0.5, { hold: 0.3, opacity: 0.45, parent: MK });
+// the folder must sit under the pages: move its group to the bottom of the SVG
+FG.g.parentNode.insertBefore(FG.g, FG.g.parentNode.firstChild);
+MARK.hl(100, 290, 400, 400, A('down') + 0.1, { hold: 0.5, opacity: 0.4, parent: MK });
+MARK.hl(px + 10, RY(0) - 4, pw - 20, 236, A('change.') + 0.3, { hold: 0.5, opacity: 0.37, parent: MK });
+MARK.hl(px + 10, RY(3) - 4, pw - 20, 116, A('why.') + 0.4, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1100, 180, 400, 400, A('detail.') + 0.1, { hold: 0.5, opacity: 0.4, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); F.apply(t); MARK.marks(t);
+  const p = prog(t, mv, 1.2, 'inOutCubic');
+  FG.g.setAttribute('transform', `translate(${(960 * p).toFixed(1)} ${(-110 * p).toFixed(1)})`); SC.shift(PP, -260 * p, 0);
+  fgl.style.opacity = 1 - prog(t, mv - 0.2, 0.3);
+}});
+</script></body></html>

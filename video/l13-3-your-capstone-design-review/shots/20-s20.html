@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s20: one rule over all of it: the nine tiles of s16 (fast), all ticked as strong except one with a blocker
+// (stop sign) on it: not done yet, however strong the rest is.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s20', p, f);
+WB.init($('#stage')); WB.seed(116);
+const T = NARR.words('s20').duration, mu = SC.mu, ac = SC.ac, F = SC.fader();
+// shared by s16 and s20: the rubric board, nine tiles (area icon + name) in a 3 x 3 grid.
+const RB = { X: [120, 700, 1280], Y: [170, 410, 650], W: 520, H: 210,
+  names: ['requirements', 'estimates', 'design', 'trade-offs', 'data', 'reliability', 'monitoring', 'security and access', 'clarity'] };
+RB.pos = (k) => [RB.X[k % 3], RB.Y[Math.floor(k / 3)]];
+function rbIcon(k, t0, d = 1) {
+  const [x, y] = RB.pos(k), cx = x + 95, cy = y + RB.H / 2, q = (e = {}) => ({ w: 5, ...e });
+  if (k === 0) L.checklist(cx - 50, cy - 40, 110, 3, t0, { gap: 40, ticks: d === 1 });
+  else if (k === 1) L.icon('estimate', cx, cy, 0.8, t0, q, d);
+  else if (k === 2) L.icon('callmap', cx, cy, 0.8, t0, q, d);
+  else if (k === 3) L.balance(cx, cy, 0.8, t0, { w: 5 });
+  else if (k === 4) DRAW.db(cx, cy - 40, 90, 70, t0, { w: 5 });
+  else if (k === 5) SC.pulse(cx - 60, cy, 120, t0, { w: 6 });
+  else if (k === 6) L.icon('monitor', cx, cy, 0.8, t0, q, d);
+  else if (k === 7) SC.lock(cx, cy - 10, 1.0, t0, { w: 6 });
+  else SC.eye(cx, cy, 0.9, t0, { w: 6 });
+}
+function rbTile(k, tBox, tIn, o = {}) {
+  const [x, y] = RB.pos(k);
+  SC.card(x, y, RB.W, RB.H, tBox, { w: 6, dur: o.dur || 0.4 });
+  if (tIn == null) return null;
+  rbIcon(k, tIn, o.d || 1);
+  return WB.text(RB.names[k], x + (k === 7 ? 160 : 175), y + RB.H / 2 - 28, tIn + 0.1, { size: k === 7 ? 40 : 48, dur: o.tdur });
+}
+
+const els = [];
+for (let k = 0; k < 9; k++) els.push(rbTile(k, 0.1 + k * 0.08, 0.3 + k * 0.08, { d: 0.4, dur: 0.3, tdur: 0.3 }));
+const TT = F.group(A('not') - 0.5, 0, 0.4);
+TT.text('one rule over all of it', 960, 50, A('rule') - 0.1, { align: 'center', size: 60 });
+// a blocker anywhere
+const bl = A('blocker'), BK = 4, [bx, by] = RB.pos(BK);
+SC.stopSign(bx + RB.W - 70, by + RB.H / 2, 48, bl - 0.2, { w: 7, color: ac });
+WB.text('blocker', bx + RB.W - 70, by + RB.H - 50, bl + 0.1, { align: 'center', size: 36, color: mu });
+// however strong the rest is: ticks on the other eight
+const st = A('strong');
+[0, 1, 2, 3, 5, 6, 7, 8].forEach((k, j) => { const [x, y] = RB.pos(k); DRAW.tick(x + RB.W - 80, y + 40, st - 0.4 + j * 0.1, { w: 7 }); });
+// not done yet
+const nd = A('not');
+WB.text('not done yet', 960, 40, nd - 0.05, { align: 'center', size: 80, cls: 'accent' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(110, 160, 1700, 710, A('all') - 0.1, { hold: 0.4, opacity: 0.12, parent: MK });
+MARK.hl(700, 50, 520, 110, A('yet,') + 0.4, { hold: 0.4, opacity: 0.4, parent: MK });
+MARK.hl(110, 160, 1700, 710, A('is.') + 0.3, { hold: 0.5, opacity: 0.1, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+}});
+</script></body></html>

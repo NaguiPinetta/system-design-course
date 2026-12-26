@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: sharding. One kind of data (the document records table) is divided by rows over four shards; same
+// table on every shard, different rows. A small router decides where each row goes, using the shard key.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = SC.mu, NS = 'http://www.w3.org/2000/svg';
+WB.text('sharding', 960, 50, 0.2, { align: 'center', size: 64, cps: 18 });
+// the table of document records (8 rows)
+const TB = { x: 80, y: 160, w: 400, rh: 32, n: 8 };
+const take = A('take');
+SC.table(TB.x, TB.y, TB.w, TB.n, take - 0.3, { rh: TB.rh, cols: 0.3, step: 0.06 });
+WB.text('document records', 280, 92, A('processed-document') - 0.1, { align: 'center', size: 42 });
+const keyCol = SC.glow(TB.x + 4, TB.y + TB.rh + 2, TB.w * 0.3 - 6, TB.rh * TB.n - 4, WB.group(), 2);
+// four shards in a row
+const SX = [360, 760, 1160, 1560], SY = 560, DW = 220, DH = 140;
+const dv = A('divide');
+SX.forEach((x, k) => DRAW.db(x, SY, DW, DH, dv - 0.2 + k * 0.3, { w: 7 }));
+SX.forEach((x, k) => WB.text('shard', x, SY + DH + 42, A('shards.') - 0.2 + k * 0.15, { align: 'center', size: 40, color: mu }));
+// same table on every shard: a small header band inside each cylinder
+SX.forEach((x, k) => { WB.rect(x - 80, SY + 18, 160, 24, A('tables') - 0.3 + k * 0.2, 0.3, { w: 4 });
+  WB.fill(x - 77, SY + 21, 154, 18, A('tables') + k * 0.2, 0.3, 'var(--tint)', { opacity: 0.45 }); });
+// the rows: chips that fly from the table into the shards, two per shard
+const G = WB.group();
+const chip = () => { const r = document.createElementNS(NS, 'rect'); Object.entries({ width: 150, height: 22, rx: 4, fill: 'var(--ground)', stroke: 'var(--ink)', 'stroke-width': 4 })
+  .forEach(([k, v]) => r.setAttribute(k, v)); r.style.opacity = 0; G.appendChild(r); return r; };
+const rows = [...Array(8)].map((_, i) => ({ el: chip(), r: i, k: [0, 2, 1, 3, 2, 0, 3, 1][i], slot: [0, 0, 0, 0, 1, 1, 1, 1][i] }));
+const fly0 = A('across') - 0.2;
+// different rows: a light tint on each shard's rows in turn
+const gd = SX.map((x) => SC.glow(x - 92, SY + 50, 184, 80, WB.group(), 6));
+// the router, with arrows to every shard
+const ro = A('router');
+SC.router(810, 170, 300, 100, A('small') - 0.1, { label: 'router', size: 44 });
+WB.arrow(510, 220, 800, 220, ro + 0.2, 0.35, { w: 5, head: 18 });
+SX.forEach((x, k) => WB.arrow(960 + (x - 960) * 0.12, 280, x + (960 - x) * 0.1, SY - 44, A('decides') - 0.1 + k * 0.12, 0.3, { w: 5, head: 18, color: mu }));
+// the shard key: one field (the first column)
+SC.key(1180, 220, 0.8, A('shard', 41) - 0.2, { w: 6, color: 'var(--accent)' });
+WB.text('shard key', 1340, 190, A('key.') - 0.2, { size: 46, cls: 'accent' });
+// one new row routed through the router to its shard, twice
+const nr = chip();
+const route = (t, t0, k) => { const p = (t - t0) / 1.4; if (p < 0 || p > 1) return null;
+  if (p < 0.4) { const f = p / 0.4; return [TB.x + 125 + (640 - TB.x - 125) * f, 209]; }
+  if (p < 0.5) return [-999, 0];
+  const f = (p - 0.5) / 0.5; return [885 + (SX[k] - 75 - 885) * f, 290 + (SY + 60 - 290) * f]; };
+// highlights on what the voice names (keep the frame moving)
+MARK.T = T;
+MARK.hl(800, 160, 320, 120, A('decides') - 0.1, { hold: 0.9 });
+MARK.hl(1050, 490, 220, 220, A('goes,', 30) + 0.3, { hold: 0.8 });
+MARK.hl(1140, 160, 420, 110, A('shard', 41) - 0.1, { hold: 0.9 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  gd.forEach((g, k) => { const t0 = A('different') - 0.2 + k * 0.25; g.style.opacity = 0.4 * prog(t, t0, 0.3) * (1 - prog(t, t0 + 0.9, 0.4)); });
+  keyCol.style.opacity = 0.4 * prog(t, A('field') - 0.2, 0.4);
+  rows.forEach((c, i) => { const t0 = fly0 + i * 0.18, p = prog(t, t0, 0.8, 'inOutCubic');
+    const x0 = TB.x + 125, y0 = TB.y + TB.rh * (c.r + 1) + 5, x1 = SX[c.k] - 75, y1 = SY + 58 + c.slot * 34;
+    c.el.setAttribute('x', (x0 + (x1 - x0) * p).toFixed(1)); c.el.setAttribute('y', (y0 + (y1 - y0) * p).toFixed(1));
+    c.el.style.opacity = t >= t0 ? 1 : 0; });
+  const a = route(t, A('goes,', 30) - 0.4, 2) || route(t, A('key.') + 0.5, 1);
+  if (a) { nr.setAttribute('x', a[0].toFixed(1)); nr.setAttribute('y', a[1].toFixed(1)); }
+  nr.style.opacity = a && a[0] > 0 ? 1 : 0;
+}});
+</script></body></html>

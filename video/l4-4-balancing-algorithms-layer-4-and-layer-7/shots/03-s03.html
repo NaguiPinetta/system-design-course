@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s03', p, f);
+WB.init($('#stage')); WB.seed(31);
+const T = NARR.words('s03').duration, mu = SC.mu; MARK.T = T;
+// Scene s03: round robin. Requests go to the copies in turn (one, two, three, four, back to one); each copy gets
+// the same count; the balancer needs no information.
+const NS = 'http://www.w3.org/2000/svg';
+const hi = SC.ruleStrip(0, 0.3);
+WB.text('round robin', 80, 50, A('round') - 0.3, { size: 64 });
+const bd = SC.board({ lb: 0.5, copies: 0.9 });
+const travel = 0.55, R = [];
+const s0 = A('Send') + 0.2;
+for (let k = 0; k < 4; k++) R.push({ t: s0 + k * 0.75, cost: 0.9, copy: k });
+const W = [A('One', 14), A('two'), A('three'), A('four'), A('one', 20)];
+W.forEach((w, k) => R.push({ t: w - travel, cost: 0.9, copy: k % 4 }));
+for (let t = W[4] + 0.7, k = 1; t < T - 0.8; t += 0.7, k++) R.push({ t, cost: 0.9, copy: k % 4 });
+const F = SC.flow(bd, R, 'fixed');
+// one, two, three, four
+const nums = ['1', '2', '3', '4'].map((s, i) => WB.text(s, 1530, bd.copies[i].y + 18, W[i] - 0.1, { size: 56, dur: 0.15 }));
+WB.circle(1540, bd.copies[0].y + 52, 36, A('back') - 0.1, 0.4, { w: 6, color: 'var(--accent)' });
+// fair by count: a tally per copy
+const fair = A('fair'), TL = WB.group(), tallies = bd.copies.map((c) => [...Array(8)].map((_, j) => {
+  const el = document.createElementNS(NS, 'path'); const x = 1610 + j * 20, y = c.y + c.h / 2;
+  el.setAttribute('d', `M${x} ${y - 26} L${x + 3} ${y + 26}`); el.setAttribute('stroke', 'var(--ink)'); el.setAttribute('stroke-width', 6);
+  el.setAttribute('stroke-linecap', 'round'); el.style.opacity = 0; TL.appendChild(el); return el; }));
+// properties
+const props = [['simple', A('simple')], ['fair by count', fair], ['no information needed', A('information')]];
+props.forEach(([s, t0], i) => { DRAW.tick(80, 672 + i * 76, t0 + 0.2, { w: 7 }); WB.text(s, 140, 640 + i * 76, t0 - 0.1, { size: 46 }); });
+// motion marks on the things named (pace for the inspector)
+SC.marks(A, [['round',3,70,40,420,100],['Send',null,320,400,220,140],['next',null,1250,190,250,600]]);
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t); SC.marksRender(t, T); F.render(t);
+  bd.glows.forEach((g, i) => (g.style.opacity = 0.35 * F.busy(i, t)));
+  tallies.forEach((row, i) => { const n = F.sent(i, t); row.forEach((el, j) => (el.style.opacity = t > fair - 0.2 && j < n ? 1 : 0)); });
+  hi.style.opacity = 0.35 * prog(t, A('round') - 0.2, 0.5);
+}});
+
+</script></body></html>

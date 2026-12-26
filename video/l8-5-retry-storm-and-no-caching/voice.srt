@@ -1,0 +1,564 @@
+1
+00:00:00,600 --> 00:00:02,220
+A popular shop's phone line
+
+2
+00:00:02,020 --> 00:00:03,160
+goes down for a minute.
+
+3
+00:00:03,974 --> 00:00:06,674
+Everyone who gets a busy tone presses redial.
+
+4
+00:00:07,465 --> 00:00:08,465
+And keeps pressing.
+
+5
+00:00:08,845 --> 00:00:10,005
+When the line comes back,
+
+6
+00:00:10,165 --> 00:00:12,325
+a thousand calls arrive in the same second.
+
+7
+00:00:13,154 --> 00:00:14,614
+The switchboard fails again.
+
+8
+00:00:14,814 --> 00:00:16,594
+And the redialling starts over.
+
+9
+00:00:18,033 --> 00:00:19,353
+The fault lasted a minute.
+
+10
+00:00:20,116 --> 00:00:21,336
+The redialling kept the
+
+11
+00:00:21,136 --> 00:00:22,656
+line down for half an hour.
+
+12
+00:00:24,100 --> 00:00:25,680
+And in the back of the same shop,
+
+13
+00:00:25,800 --> 00:00:27,280
+a clerk is asked the same
+
+14
+00:00:27,080 --> 00:00:29,000
+question fifty times a day.
+
+15
+00:00:29,802 --> 00:00:31,602
+What time do you close on Saturday?
+
+16
+00:00:32,536 --> 00:00:34,616
+Each time, she walks to the office,
+
+17
+00:00:34,776 --> 00:00:37,016
+opens the binder, and reads the answer.
+
+18
+00:00:37,883 --> 00:00:39,923
+She never writes it on a card by the phone.
+
+19
+00:00:41,400 --> 00:00:43,240
+Those are the last two antipatterns.
+
+20
+00:00:45,100 --> 00:00:46,640
+First, the retry storm.
+
+21
+00:00:47,160 --> 00:00:49,300
+A retry is trying a failed call again.
+
+22
+00:00:50,119 --> 00:00:51,419
+And retries are good.
+
+23
+00:00:51,999 --> 00:00:53,339
+Many failures are brief,
+
+24
+00:00:53,499 --> 00:00:55,399
+and a second try often works.
+
+25
+00:00:56,288 --> 00:00:58,528
+In lesson one point three we drew the line.
+
+26
+00:00:59,321 --> 00:01:02,401
+A five hundred error, or “too many requests”,
+
+27
+00:01:02,201 --> 00:01:04,581
+often means try again later.
+
+28
+00:01:05,393 --> 00:01:07,873
+A four hundred error means fix the request.
+
+29
+00:01:09,500 --> 00:01:11,100
+A retry storm is when many
+
+30
+00:01:10,900 --> 00:01:12,580
+callers retry too fast,
+
+31
+00:01:12,700 --> 00:01:15,220
+too often, or in too many layers at once.
+
+32
+00:01:16,117 --> 00:01:17,737
+The extra calls overwhelm
+
+33
+00:01:17,537 --> 00:01:18,657
+a service that was only
+
+34
+00:01:18,457 --> 00:01:21,317
+briefly struggling, and stop it from recovering.
+
+35
+00:01:22,867 --> 00:01:24,747
+You'll see the number of calls to a service
+
+36
+00:01:24,547 --> 00:01:26,987
+jump far above the number of real requests.
+
+37
+00:01:27,969 --> 00:01:30,409
+A short fault turns into a long outage.
+
+38
+00:01:31,194 --> 00:01:32,594
+The service recovers,
+
+39
+00:01:32,554 --> 00:01:34,894
+then falls over again, in waves.
+
+40
+00:01:36,500 --> 00:01:37,460
+Why does it happen?
+
+41
+00:01:37,660 --> 00:01:39,360
+Each layer adds its own retries,
+
+42
+00:01:39,480 --> 00:01:40,820
+which seems sensible locally.
+
+43
+00:01:41,666 --> 00:01:43,226
+The chat app retries.
+
+44
+00:01:43,686 --> 00:01:45,186
+The question service retries.
+
+45
+00:01:46,099 --> 00:01:48,039
+The library inside it retries.
+
+46
+00:01:48,982 --> 00:01:51,342
+They retry immediately, with no wait.
+
+47
+00:01:52,143 --> 00:01:54,243
+Or they all wait exactly the same time,
+
+48
+00:01:54,443 --> 00:01:55,843
+so they all come back together.
+
+49
+00:01:57,367 --> 00:01:58,427
+And retries multiply.
+
+50
+00:01:58,767 --> 00:02:00,127
+Three tries in the chat app,
+
+51
+00:02:00,047 --> 00:02:01,887
+times three in the question service,
+
+52
+00:02:02,087 --> 00:02:04,047
+is up to nine calls for one question.
+
+53
+00:02:05,104 --> 00:02:06,804
+All arriving exactly when the
+
+54
+00:02:06,604 --> 00:02:08,404
+provider can least handle them.
+
+55
+00:02:09,767 --> 00:02:11,067
+The fix has a few parts.
+
+56
+00:02:12,064 --> 00:02:13,804
+Retry in one layer only,
+
+57
+00:02:14,064 --> 00:02:15,804
+usually the one closest to
+
+58
+00:02:15,604 --> 00:02:16,644
+the struggling service.
+
+59
+00:02:17,614 --> 00:02:19,754
+Cap the tries at two or three.
+
+60
+00:02:20,540 --> 00:02:21,460
+Wait between them,
+
+61
+00:02:21,260 --> 00:02:23,060
+and make the wait grow each time.
+
+62
+00:02:23,935 --> 00:02:26,395
+One second, then two, then four.
+
+63
+00:02:27,226 --> 00:02:29,206
+That's called exponential backoff.
+
+64
+00:02:29,526 --> 00:02:31,746
+Add a small random extra, called jitter,
+
+65
+00:02:31,546 --> 00:02:33,586
+so callers don't come back in step.
+
+66
+00:02:35,067 --> 00:02:37,347
+Retry only errors that can succeed later.
+
+67
+00:02:38,206 --> 00:02:40,326
+Respect a “retry after” time
+
+68
+00:02:40,126 --> 00:02:41,466
+if the service gives one.
+
+69
+00:02:42,244 --> 00:02:44,384
+Set a time budget, and past it,
+
+70
+00:02:44,484 --> 00:02:45,984
+stop and tell the person.
+
+71
+00:02:46,816 --> 00:02:48,376
+And when failures keep coming,
+
+72
+00:02:48,536 --> 00:02:49,956
+stop calling for a while.
+
+73
+00:02:50,744 --> 00:02:51,804
+That's a circuit breaker,
+
+74
+00:02:51,904 --> 00:02:53,644
+which we'll meet in module twelve.
+
+75
+00:02:55,233 --> 00:02:57,353
+The second antipattern is no caching.
+
+76
+00:02:58,234 --> 00:03:00,554
+A cache keeps the result of expensive work,
+
+77
+00:03:00,634 --> 00:03:02,294
+so the next request for the
+
+78
+00:03:02,094 --> 00:03:03,634
+same thing can reuse it.
+
+79
+00:03:04,320 --> 00:03:06,260
+No caching means recomputing
+
+80
+00:03:06,060 --> 00:03:08,260
+the same result over and over,
+
+81
+00:03:08,380 --> 00:03:11,020
+when it rarely changes and is often asked for.
+
+82
+00:03:12,433 --> 00:03:13,813
+You'll see the same requests,
+
+83
+00:03:13,613 --> 00:03:15,153
+with the same answers,
+
+84
+00:03:14,953 --> 00:03:16,753
+again and again in the logs.
+
+85
+00:03:17,674 --> 00:03:19,114
+Bills that grow with traffic,
+
+86
+00:03:18,914 --> 00:03:20,874
+for work that doesn't change.
+
+87
+00:03:21,784 --> 00:03:23,904
+A step that's slow every single time,
+
+88
+00:03:24,284 --> 00:03:25,444
+not just the first time.
+
+89
+00:03:26,867 --> 00:03:29,567
+It happens because caching adds decisions.
+
+90
+00:03:30,572 --> 00:03:31,852
+How long to keep things.
+
+91
+00:03:32,828 --> 00:03:34,228
+How to remove stale ones.
+
+92
+00:03:35,192 --> 00:03:37,412
+And a risk, of showing something outdated,
+
+93
+00:03:37,212 --> 00:03:39,572
+or something a person may not see.
+
+94
+00:03:39,952 --> 00:03:41,472
+Skipping it is simpler.
+
+95
+00:03:42,933 --> 00:03:43,553
+The fix:
+
+96
+00:03:43,853 --> 00:03:45,313
+find work that's expensive,
+
+97
+00:03:45,433 --> 00:03:47,073
+repeated, and slow to change.
+
+98
+00:03:47,982 --> 00:03:48,922
+Keep the result.
+
+99
+00:03:49,222 --> 00:03:51,042
+Decide what makes the copy stale.
+
+100
+00:03:51,825 --> 00:03:53,685
+And put everything that changes the result
+
+101
+00:03:53,485 --> 00:03:55,765
+into the key, including who is asking.
+
+102
+00:03:56,565 --> 00:03:58,285
+Module six covers how.
+
+103
+00:03:59,733 --> 00:04:00,553
+In our pipeline,
+
+104
+00:04:00,913 --> 00:04:03,593
+the model provider is where retries matter most.
+
+105
+00:04:04,483 --> 00:04:05,583
+It's the slowest,
+
+106
+00:04:05,603 --> 00:04:07,703
+most limited part of the question path.
+
+107
+00:04:08,465 --> 00:04:10,665
+Say both the chat app and the question
+
+108
+00:04:10,465 --> 00:04:13,085
+service retry three times, at once.
+
+109
+00:04:13,986 --> 00:04:16,006
+The provider has a two-minute slowdown.
+
+110
+00:04:16,797 --> 00:04:19,057
+Each question becomes up to nine calls.
+
+111
+00:04:19,968 --> 00:04:21,308
+The limit fills faster.
+
+112
+00:04:21,648 --> 00:04:22,668
+More calls fail.
+
+113
+00:04:22,988 --> 00:04:23,848
+More retries.
+
+114
+00:04:26,033 --> 00:04:26,593
+The fix:
+
+115
+00:04:26,393 --> 00:04:28,533
+only the question service retries,
+
+116
+00:04:28,333 --> 00:04:31,073
+at most three times, with growing random waits.
+
+117
+00:04:31,978 --> 00:04:35,158
+The chat app shows “answers are slow right now”,
+
+118
+00:04:35,358 --> 00:04:36,998
+instead of retrying silently.
+
+119
+00:04:37,901 --> 00:04:39,401
+And if most calls are failing,
+
+120
+00:04:39,501 --> 00:04:40,481
+the question service
+
+121
+00:04:40,281 --> 00:04:42,801
+stops calling for a short while, and says so.
+
+122
+00:04:44,233 --> 00:04:45,153
+And no caching?
+
+123
+00:04:45,373 --> 00:04:46,813
+Picture the nightly run
+
+124
+00:04:46,613 --> 00:04:48,113
+sending every chunk to the
+
+125
+00:04:47,913 --> 00:04:50,153
+embedding service, though most haven't changed.
+
+126
+00:04:51,020 --> 00:04:52,980
+Store a short fingerprint of each
+
+127
+00:04:52,780 --> 00:04:54,480
+chunk's text, called a hash.
+
+128
+00:04:55,368 --> 00:04:58,248
+Then embed only the chunks whose hash changed.
+
+129
+00:04:59,128 --> 00:05:01,368
+If two percent change on a typical day,
+
+130
+00:05:01,488 --> 00:05:03,448
+that's about fifty times less work,
+
+131
+00:05:03,588 --> 00:05:04,548
+money, and allowance.
+
+132
+00:05:06,167 --> 00:05:07,427
+For your design document,
+
+133
+00:05:07,567 --> 00:05:09,767
+write a retry rule for every outside call.
+
+134
+00:05:10,546 --> 00:05:12,366
+Which layer, how many tries,
+
+135
+00:05:12,706 --> 00:05:14,426
+what waits, which errors.
+
+136
+00:05:15,392 --> 00:05:17,412
+And list the repeated expensive work,
+
+137
+00:05:17,212 --> 00:05:19,752
+with what would make a cached copy stale.
+
+138
+00:05:21,133 --> 00:05:22,633
+Next, in the capsule,
+
+139
+00:05:22,953 --> 00:05:25,573
+we'll ask an AI assistant to review a
+
+140
+00:05:25,373 --> 00:05:27,863
+design for all ten antipatterns,
+
+141
+00:05:27,663 --> 00:05:29,353
+and check what comes back.
+

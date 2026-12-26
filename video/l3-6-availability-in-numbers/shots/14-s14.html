@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s14: two copies at 99% each. Both down at once: one percent of one percent, one in ten thousand. Together
+// 99.99%, four nines. That is why failover and replicas are the main tools for availability.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s14', p, f);
+WB.init($('#stage')); WB.seed(141);
+const T = NARR.words('s14').duration, mu = S.mu;
+// two copies on the left
+const cY = [190, 410];
+cY.forEach((y, k) => { DRAW.box(120, y, 260, 120, 'copy', 0.1 + k * 0.3, { size: 48 });
+  WB.text('99%', 410, y + 16, A('ninety-nine', 0) - 0.1 + k * 0.3, { size: 60, dur: 0.3 });
+  WB.text('down 1%', 410, y + 88, A('down', 0) - 0.1 + k * 0.3, { size: 40, color: mu, dur: 0.4 }); });
+// both down at once: one percent of one percent
+const G = S.layer(), C = 40, G1 = 720, G2 = 1380, GY = 190, bd = A('Both');
+const grid = (gx, t0) => { for (let k = 0; k <= 10; k++) {
+  WB.line(gx, GY + k * C, gx + 10 * C, GY + k * C, t0 + k * 0.03, 0.2, G.o({ w: 3, color: mu, amp: 0.5 }));
+  WB.line(gx + k * C, GY, gx + k * C, GY + 10 * C, t0 + 0.3 + k * 0.03, 0.2, G.o({ w: 3, color: mu, amp: 0.5 })); } };
+grid(G1, bd - 0.3);
+const o1 = A('One', 20), o2 = A('one', 24);
+WB.fill(G1 + 2, GY + 2, C - 4, C - 4, o1, 0.3, 'var(--accent)', { opacity: 0.9, parent: G.g });
+G.text('1%', G1 + 5 * C, GY + 10 * C + 16, o1 + 0.2, { align: 'center', size: 48 });
+WB.line(G1 + C, GY, G2, GY, A('of', 22) - 0.2, 0.4, G.o({ w: 3, color: mu }));
+grid(G2, A('of', 22));
+WB.fill(G2 + 2, GY + 2, C - 4, C - 4, o2 + 0.1, 0.3, 'var(--accent)', { opacity: 0.9, parent: G.g });
+G.text('1% of 1%', G2 + 5 * C, GY + 10 * C + 16, o2, { align: 'center', size: 48 });
+G.text('1 in 10,000', 1350, 680, A('ten') - 0.2, { align: 'center', size: 72, cps: 14 });
+// together: four nines
+const tg = A('together,');
+WB.line(100, 190, 100, 530, tg - 0.3, 0.4, { w: 5, color: mu });
+WB.text('together', 120, 590, tg - 0.1, { size: 48, color: mu });
+WB.text('99.99%', 330, 576, A('ninety-nine', 34) - 0.1, { size: 72, cps: 10 });
+WB.text('four nines', 120, 690, A('four') - 0.1, { size: 64 });
+WB.line(120, 770, 400, 770, A('nines.', 40) + 0.1, 0.4, { w: 6 });
+WB.text('two ordinary copies', 120, 790, A('ordinary') - 0.1, { size: 40, color: mu });
+// the main tools: failover and replicas (the grids clear first)
+const fo = A('failover'), rp = A('replicas');
+const I = S.layer();
+DRAW.server(760, 260, 170, 110, fo - 0.5, I.o());
+DRAW.cross(845, 315, 30, fo - 0.1, I.o({ w: 7 }));
+WB.arrow(950, 315, 1060, 315, fo + 0.1, 0.3, I.o({ w: 6, head: 18 }));
+DRAW.server(1080, 260, 170, 110, fo + 0.2, I.o());
+I.text('failover', 1005, 420, fo, { align: 'center', size: 52 });
+[0, 1, 2].forEach((k) => DRAW.db(1480 + k * 120, 270, 90, 70, rp - 0.4 + k * 0.2, I.o({ w: 5 })));
+I.text('replicas', 1600, 420, rp, { align: 'center', size: 52 });
+I.text('the main tools for availability', 1300, 560, A('tools') - 0.4, { align: 'center', size: 56, cps: 26 });
+WB.line(1000, 640, 1600, 640, A('availability.') + 0.2, 0.5, I.o({ w: 5, color: mu }));
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-31 re-voice)
+MARK.T = T; const H_ = MARK.hl, MK = WB.group();
+H_(100, 160, 560, 400, A('one', 12), { hold: 1.0, opacity: 0.23, parent: MK });   // each copy down 1%
+H_(90, 160, 560, 690, A('copies', 40), { hold: 1.0, opacity: 0.15, parent: MK });   // two ordinary copies, four nines
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  G.set(1 - prog(t, fo - 0.9, 0.6, 'inOutCubic'));
+}});
+</script></body></html>

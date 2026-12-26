@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s06: what replicas do not fix. Every replica applies every write, so replicas add reading capacity, never
+// writing capacity. If the primary cannot keep up with writes, more replicas won't help: that needs splitting.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s06', p, f);
+WB.init($('#stage')); WB.seed(61);
+const T = NARR.words('s06').duration, mu = SC.mu, F = SC.fader();
+const PX = 640, PY = 340, PW = 250, PH = 130, RX = 1170, RY = [130, 580], RW = 210, RH = 104, WX = 170, WY = 650;
+// the board
+DRAW.person(WX, WY, 0.2, { w: 7 });
+WB.text('writes', WX, WY + 14, 0.7, { align: 'center', size: 40, color: mu });
+WB.arrow(WX + 70, WY - 120, PX - PW / 2 - 14, PY + 70, 0.6, 0.4, { w: 5, head: 18 });
+SC.dbL(PX, PY, PW, PH, 'primary', 0.8, { w: 7 });
+RY.forEach((y, i) => WB.arrow(PX + PW / 2 + 14, PY + 70, RX - RW / 2 - 14, y + 55, 1.4 + i * 0.2, 0.4, { w: 5, head: 18 }));
+RY.forEach((y, i) => SC.dbL(RX, y, RW, RH, 'replica', 1.7 + i * 0.3, { w: 6 }));
+WB.text('not fixed', 640, 90, A('not') - 0.2, { align: 'center', size: 56 });
+// every replica applies every write: glow behind each replica
+const ap = A('apply') - 0.2, GL = RY.map((y) => SC.glow(RX - RW / 2 - 16, y - 40, RW + 32, RH + 80));
+// right panel: reading capacity grows, writing capacity does not
+const P1 = F.group(A('That') - 0.3, 0, 0.5), BB = 800, BH = 110, XR = 1480, XW = 1700, BW = 130;
+const blk = (x, k, t0, G, fill = true) => { WB.rect(x, BB - (k + 1) * BH, BW, BH, t0, 0.35, G.o({ w: 6 }));
+  if (fill) WB.fill(x + 4, BB - (k + 1) * BH + 4, BW - 8, BH - 8, t0 + 0.3, 0.3, 'var(--tint)', { opacity: 0.4, parent: G.g }); };
+const rc = A('reading') - 0.4;
+WB.line(1440, BB, 1860, BB, rc - 0.3, 0.4, P1.o({ w: 5, color: mu }));
+[0, 1, 2].forEach((k) => blk(XR, k, rc + k * 0.35, P1));
+P1.text('reads', XR + BW / 2, BB + 12, rc + 0.2, { align: 'center', size: 44 });
+const wc = A('writing') - 0.3;
+blk(XW, 0, wc, P1);
+P1.text('writes', XW + BW / 2, BB + 12, wc + 0.2, { align: 'center', size: 44 });
+SC.dashRect(XW, BB - 3 * BH, BW, 2 * BH, wc + 0.4, 0.6, P1.o({ w: 4, color: mu }));
+DRAW.cross(XW + BW / 2, BB - 2 * BH, 50, A('capacity.', 20) + 0.1, P1.o({ w: 9, color: 'var(--accent)' }));
+// the primary cannot keep up: writes pile up in front of it
+const ku = A('keep') - 0.3;
+SC.warn(PX, PY - 140, 0.8, ku, { w: 6 });
+// more replicas won't help
+const mr = A('more') - 0.2;
+SC.dashRect(RX - 80, 345, 160, 90, mr, 0.6, { w: 4, color: mu });
+DRAW.cross(RX, 390, 40, A('help.') - 0.2, { w: 8 });
+// that needs splitting (next lesson)
+const P2 = F.group();
+const th = A('That') - 0.1, SX = 1640;
+DRAW.db(SX, 220, 240, 120, th, P2.o({ w: 7 }));
+SC.dashLine(SX, 150, SX, 420, A('splitting') - 0.2, 0.5, P2.o({ w: 5, color: 'var(--ink)' }));
+const sp = A('splitting') + 0.4;
+WB.arrow(SX - 40, 440, SX - 120, 520, sp, 0.3, P2.o({ w: 5, head: 16 })); WB.arrow(SX + 40, 440, SX + 120, 520, sp + 0.15, 0.3, P2.o({ w: 5, head: 16 }));
+DRAW.db(SX - 150, 550, 150, 80, sp + 0.3, P2.o({ w: 6 })); DRAW.db(SX + 150, 550, 150, 80, sp + 0.5, P2.o({ w: 6 }));
+P2.text('next lesson', SX, 720, A('next') - 0.2, { align: 'center', size: 48, color: mu });
+// write tokens: writer -> primary -> both replicas; after "keep up" they arrive faster and queue at the primary
+const tg = WB.group(), W = [];
+const qT = A('keep') - 0.2;
+for (let s = A('Every', 0) - 0.3, q = 0; s < A('That') - 0.4 && q < 9; s += s < qT ? 0.75 : 0.45) { W.push(s); if (s >= qT) q++; }
+const wA = [WX + 70, WY - 120], wB = [PX - PW / 2 + 30, PY + 80], pO = [PX + PW / 2 - 30, PY + 80];
+const toks = W.map((s, i) => ({ s, a: SC.token('diamond', 12, tg), r: RY.map(() => SC.token('diamond', 11, tg)) }));
+// split tokens: the old database's tokens move to the halves
+const tg2 = WB.group(); P2.g.appendChild(tg2);
+const sT = SC.KINDS.map((k) => SC.token(k, 14, tg2));
+MARK.T = T; const MK = WB.group();
+MARK.hl(SX - 240, 490, 480, 160, A('lesson.') - 0.1, { hold: 0.9, opacity: 0.3, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  GL.forEach((g, i) => (g.style.opacity = 0.3 * (prog(t, ap + i * 0.3, 0.3) - prog(t, ap + 1.6, 0.4))));
+  let q = 0;
+  toks.forEach(({ s, a, r }) => {
+    if (s >= qT) { // queued: stops in line before the primary
+      const k = q++, qx = wB[0] - 44 - k * 28, qy = wB[1] + 6 + k * 13;
+      SC.travel(a, t, ...wA, qx, qy, s, 0.6, { out: A('That') - 0.3 }); r.forEach((x) => x.set(0, 0, 0)); return; }
+    SC.travel(a, t, ...wA, ...wB, s, 0.6, { out: s + 0.6 });
+    r.forEach((x, i) => SC.travel(x, t, ...pO, RX - RW / 2 + 40, RY[i] + 60, s + 0.7, 0.7, { show: s + 0.65, out: s + 1.4 }));
+  });
+  SC.KINDS.forEach((k, i) => { const fx = SX - 60 + i * 40, half = i < 2 ? -1 : 1, tx = SX + half * 150 + (i % 2 ? 22 : -22);
+    SC.travel(sT[i], t, fx, 290, tx, 600, sp + 0.9 + i * 0.12, 0.7, { show: th + 0.5, arc: 20 }); });
+}});
+</script></body></html>

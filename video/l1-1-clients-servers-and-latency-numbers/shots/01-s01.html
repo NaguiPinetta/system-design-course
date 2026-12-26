@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script>
+// Scene s01. A('phrase') = time the phrase is said; T = scene length.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s01', p, f);
+WB.init($('#stage')); WB.seed(101);
+const T = NARR.words('s01').duration, mu = 'var(--muted)';
+const L = S.csLayers();
+const tm = { lap: A('computers') - 0.7, srv: A('computers') - 0.1, head: A('same') - 0.1, ask: A('asks') - 0.2, ans: A('answers') - 0.2 };
+S.csBoard(tm, L);
+const rq = S.dot(14), rs = S.dot(14);
+// after the first exchange the conversation keeps going: request, response, request...
+function cyc(t) {
+  const c0 = tm.ans + 1.4, per = 2.6;
+  if (t < c0) return [prog(t, tm.ask + 0.4, 0.8, 'inOutSine'), prog(t, tm.ans + 0.4, 0.8, 'inOutSine'), t >= tm.ask + 0.4 && t < tm.ask + 1.3, t >= tm.ans + 0.4 && t < tm.ans + 1.3];
+  const u = (t - c0) % per;
+  return [u / 1.0, (u - 1.3) / 1.0, u < 1.0, u >= 1.3 && u < 2.3];
+}
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const [a, b, sa, sb] = cyc(t);
+  rq.set(...S.along(S.CS.req, a), sa); rs.set(...S.along(S.CS.res, b), sb);
+}});
+</script></body></html>

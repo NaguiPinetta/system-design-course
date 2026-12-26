@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s13: improper instantiation. Left: every request gets its own new object (a cube under each request),
+// and then every cube goes into the trash. Right: the alternative, one object created once and shared by all
+// the requests around it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s13', p, f);
+WB.init($('#stage')); WB.seed(113);
+const T = NARR.words('s13').duration, mu = SC.mu;
+DRAW.title('improper instantiation', 0.15);
+// left: a new object for every request, then thrown away
+const cr = A('creating'), ag = A('again'), ev = A('every'), th = A('throwing');
+const X = [200, 340, 480, 620], TC = [cr - 0.2, ag - 0.2, ev - 0.2, ev + 0.4];
+const CUBES = X.map((x, k) => { const g = WB.group();
+  SC.cube(x, 470, 0.9, TC[k] + 0.3, { w: 6, parent: g, fill: 0.25 });
+  return g; });
+const REQ = X.map(() => SC.token(WB.group(), 1.6));
+WB.text('every request', 410, 210, ev - 0.2, { align: 'center', size: 48 });
+SC.trash(780, 640, 1.1, th - 0.5, { w: 6 });
+// right: create once and share
+WB.line(960, 220, 960, 840, A('when') - 0.4, 0.5, { w: 4, color: mu });
+const cc = A('create');
+SC.cube(1400, 480, 1.5, cc - 0.2, { w: 8, fill: 0.3 });
+WB.text('once', 1400, 590, A('once') - 0.1, { align: 'center', size: 56, cls: 'accent' });
+const sh = A('share');
+const SP = [[1130, 300], [1670, 300], [1130, 680], [1670, 680]];
+SP.forEach(([x, y], k) => { const t0 = sh - 0.3 + k * 0.45; WB.line(x + (x < 1400 ? 30 : -30), y + (y < 480 ? 25 : -25), 1400 + (x < 1400 ? -80 : 80), 480 + (y < 480 ? -60 : 60), t0 + 0.3, 0.3, { w: 5, color: mu }); });
+const SH = SP.map(() => SC.token(WB.group(), 1.6));
+// motion marks
+MARK.T = T; const MK = WB.group();
+MARK.hl(1250, 330, 300, 300, A('it.', 20) + 0.4, { hold: 0.8, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+  REQ.forEach((g, k) => { SC.fly(g, t, TC[k] - 0.3, TC[k] + 0.2, [X[k], 240], [X[k], 340], th + 0.3 + k * 0.3 + 0.4); });
+  CUBES.forEach((g, k) => { const t1 = th + 0.1 + k * 0.3, p = prog(t, t1, 0.5, 'inQuad');
+    const cx = X[k] + (780 - X[k]) * p, cy = 470 + 200 * p, sc = 1 - 0.5 * p;
+    g.setAttribute('transform', `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${sc.toFixed(3)}) translate(${-X[k]} -470)`);
+    g.style.opacity = p < 0.95 ? 1 : 0; });
+  SH.forEach((g, k) => SC.fly(g, t, sh - 0.4 + k * 0.45, sh - 0.1 + k * 0.45, SP[k], SP[k]));
+}});
+</script></body></html>

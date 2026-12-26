@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s19: the design document. List the main reads of the metadata store; for each, primary or replica and how
+// old the data may be (none, a few seconds, a minute); then the lag you would alert on.
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s19', p, f);
+WB.init($('#stage')); WB.seed(191);
+const T = NARR.words('s19').duration, mu = SC.mu;
+// the page
+const X0 = 250, X1 = 1670, Y0 = 90, Y1 = 870;
+WB.poly([[X0, Y0], [X1 - 70, Y0], [X1, Y0 + 70], [X1, Y1], [X0, Y1], [X0, Y0]], 0.2, 0.9, { w: 6, amp: 1 });
+WB.poly([[X1 - 70, Y0], [X1 - 70, Y0 + 70], [X1, Y0 + 70]], 1.0, 0.25, { w: 5, amp: 0.5 });
+WB.text('design document', 960, 108, A('design') - 0.2, { align: 'center', size: 52 });
+// the table
+const C = [X0 + 40, 740, 1210, X1 - 40], HY = 230, RY = [330, 450, 570];
+const tb = A('list') - 0.3;
+WB.line(C[0], HY + 64, C[3], HY + 64, tb, 0.5, { w: 5 });
+[1, 2].forEach((k) => WB.line(C[k], HY - 10, C[k], RY[2] + 90, tb + 0.2 + k * 0.1, 0.4, { w: 4, color: mu }));
+WB.text('main reads', (C[0] + C[1]) / 2, HY, A('main') - 0.1, { align: 'center', size: 44 });
+DRAW.db(1540, 160, 80, 40, A('metadata') - 0.2, { w: 4 });
+const RD = ['dashboards', 'permission check', 'source listings'];
+RD.forEach((s, i) => { WB.text(s, C[0] + 30, RY[i], A('reads') + 0.3 + i * 0.4, { size: 42 });
+  WB.line(C[0], RY[i] + 90, C[3], RY[i] + 90, A('reads') + 0.5 + i * 0.4, 0.4, { w: 3, color: mu }); });
+const pr = A('primary') - 0.3;
+WB.text('primary or replica', (C[1] + C[2]) / 2, HY, pr, { align: 'center', size: 42 });
+['replica', 'primary', 'replica'].forEach((s, i) => WB.text(s, (C[1] + C[2]) / 2, RY[i], A('replica,') + 0.2 + i * 0.3, { align: 'center', size: 42 }));
+const ho = A('old') - 0.3;
+WB.text('how old?', (C[2] + C[3]) / 2, HY, ho, { align: 'center', size: 44 });
+WB.text('none', (C[2] + C[3]) / 2, RY[1], A('None,') - 0.1, { align: 'center', size: 42 });
+WB.text('a few seconds', (C[2] + C[3]) / 2, RY[2], A('few') - 0.3, { align: 'center', size: 42 });
+WB.text('a minute', (C[2] + C[3]) / 2, RY[0], A('minute.') - 0.2, { align: 'center', size: 42 });
+// the lag to alert on
+const la = A('lag') - 0.5;
+SC.bell(C[0] + 60, 770, 0.8, la, { w: 6 });
+WB.text('alert on lag:', C[0] + 130, 730, la + 0.3, { size: 46 });
+WB.text('?', C[0] + 470, 714, A('alert') + 0.1, { size: 64, dur: 0.15 });
+WB.circle(C[0] + 487, 760, 46, A('on.') - 0.1, 0.5, { w: 6, amp: 2, color: 'var(--accent)' });
+MARK.T = T; const MK = WB.group();
+MARK.hl(C[0] + 4, HY - 10, C[1] - C[0] - 8, RY[2] + 96 - HY, A('store.') - 0.1, { hold: 1.2, opacity: 0.22, parent: MK });
+MARK.hl(C[2] + 4, HY - 10, C[3] - C[2] - 8, 90, A('data') - 0.1, { hold: 1.0, opacity: 0.35, parent: MK });
+[['None,', 1], ['few', 2], ['minute.', 0]].forEach(([w, r]) => MARK.hl(C[2] + 4, RY[r] - 10, C[3] - C[2] - 8, 90, A(w) - 0.1, { hold: 0.5, opacity: 0.35, parent: MK }));
+MARK.hl(C[2] + 4, HY - 10, C[3] - C[2] - 8, RY[2] + 96 - HY, A('Then') - 0.2, { hold: 0.9, opacity: 0.22, parent: MK });
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); }});
+</script></body></html>

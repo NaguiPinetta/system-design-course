@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s10: the second pattern. The old system (odd marks) on the left, the new one on the right, and a layer
+// between them; a record crosses it, odd on the way in, clean on the way out.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s10', p, f);
+WB.init($('#stage')); WB.seed(110);
+const T = NARR.words('s10').duration, mu = SC.mu, ac = 'var(--accent)';
+WB.text('the second pattern', 960, 70, 0.3, { align: 'center', size: 48, color: mu, cps: 26 });
+const ac0 = A('anti-corruption');
+WB.text('the anti-corruption layer', 960, 150, ac0 - 0.2, { align: 'center', size: 84, cps: 22 });
+WB.line(560, 262, 1360, 256, A('layer.') + 0.3, 0.5, { w: 8, color: ac });
+// old and new
+DRAW.box(140, 400, 460, 300, null, 0.4, { w: 7 });
+WB.text('old system', 370, 420, 0.7, { align: 'center', size: 44 });
+WB.text('#  ?  _', 370, 540, 1.0, { align: 'center', size: 64, color: mu });
+DRAW.box(1320, 400, 460, 300, null, 0.8, { w: 7 });
+WB.text('new system', 1550, 420, 1.1, { align: 'center', size: 44 });
+// the layer between
+const ly = A('layer.');
+WB.rect(890, 360, 140, 380, ac0 - 0.1, 0.5, { w: 7 });
+WB.fill(894, 364, 132, 372, ac0 + 0.3, 0.4, 'var(--tint)', { opacity: 0.3 });
+// a record crossing
+const TK = WB.group();
+const card = (lbl) => { const g = SC.el('g', {}, TK); SC.el('rect', { x: -60, y: -40, width: 120, height: 80, rx: 6, fill: 'var(--ground)', stroke: 'var(--ink)', 'stroke-width': 5 }, g);
+  const tx = SC.el('text', { x: 0, y: 14, 'text-anchor': 'middle', 'font-size': 44, 'font-weight': 700, fill: 'var(--ink)' }, g); tx.style.fontFamily = 'var(--hand)'; tx.textContent = lbl; g.style.opacity = 0; return g; };
+const c1 = card('#?'), c2 = card('ok');
+WB.arrow(610, 640, 880, 640, 1.3, 0.3, { w: 5, head: 16 }); WB.arrow(1040, 640, 1310, 640, ly - 0.1, 0.3, { w: 5, head: 16 });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const s = 1.4, m = ly + 0.3;
+  SC.track(c1, [[s, 520, 560, 0], [s + 0.2, 520, 560, 1], [m, 960, 560, 1], [m + 0.2, 960, 560, 0]], t);
+  SC.track(c2, [[m, 960, 560, 0], [m + 0.2, 960, 560, 1], [m + 1.2, 1460, 560, 1]], t);
+} });
+</script></body></html>

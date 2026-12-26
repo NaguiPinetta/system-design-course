@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s11 (cut from s10): checklist row 1: every input is one you gave or a labelled assumption; any other
+// number is invented until proven otherwise.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s11', p, f);
+WB.init($('#stage')); WB.seed(111);
+const T = NARR.words('s11').duration, mu = S.mu;
+const F = S.fader(), G = F.group(), Gd = F.group(0.5, 0.5);
+G.text('a quick checklist', 450, 40, 0, { align: 'center', size: 56, dur: 0.3 });
+S.checklist(G, Gd, 0, 0, { d: 0.12, labelAt: A('input') - 0.2, hiAt: A('Is', 0) - 0.2, tickAt: A('otherwise.') + 0.5 });
+// the reply page from s10, redrawn fast
+S.robot(1830, 40, 0.45, 0, { head: true, parent: G.g, speed: 6 });
+DRAW.doc(1000, 200, 760, 640, 0, { parent: G.g, lines: 0, dur: 0.1 });
+const LY = [340, 460, 580, 700];
+LY.forEach((y, k) => WB.line(1060, y, 1300 - (k % 2) * 50, y, 0.1 + k * 0.05, 0.15, G.o({ w: 5, color: mu })));
+WB.arrow(860, 520, 980, 520, 0.2, 0.15, G.o({ w: 6, head: 20, color: mu }));
+// one you gave
+const gv = A('gave,') - 0.4;
+G.k(S.chip(1330, LY[0] - 10, 'you gave', gv, G.o({ size: 40, w: 5 })).el);
+S.tick(1014, LY[0] - 2, gv + 0.6, G.o({ w: 6, s: 0.75 }));
+// or labelled as an assumption
+const lb = A('labelled') - 0.3;
+S.tag(1330, LY[1] - 10, 280, 64, lb, G.o({ w: 5 }));
+G.text('assumption', 1484, LY[1] - 38, lb + 0.3, { align: 'center', size: 38 });
+S.tick(1014, LY[1] - 2, A('assumption?') + 0.3, G.o({ w: 6, s: 0.75 }));
+// any other number: invented until proven otherwise
+const an = A('Any') - 0.2;
+const num = G.text('#', 1370, LY[2] - 66, an, { size: 80, dur: 0.15 });
+WB.circle(1395, LY[2] - 14, 64, A('invented') - 0.3, 0.5, G.o({ w: 7, color: 'var(--accent)' }));
+G.text('invented?', 1580, LY[2] - 44, A('invented') + 0.1, { align: 'center', size: 44 });
+const pv = A('proven') - 0.3;
+S.magnifier(1120, LY[3] + 60, 44, pv, G.o({ w: 7 }));
+G.text('prove it', 1230, LY[3] + 50, pv + 0.3, { size: 44, color: mu });
+// motion marks: a light tint on the thing named, so the picture keeps moving through the pauses (MARK.hl, TASK-25 re-voice)
+MARK.T = T; const H_ = MARK.hl;
+H_(1010, 300, 740, 220, A('clearly'), { opacity: 0.32 });   // one you gave, or clearly labelled: the two lines
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); F.apply(t); }});
+</script></body></html>

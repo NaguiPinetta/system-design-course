@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s07: adoption (who asked this week, out of who could) and the return rate (last week's people back).
+const { prog, keys, $ } = MG; const A = (p, f) => NARR.at('s07', p, f);
+WB.init($('#stage')); WB.seed(71);
+const T = NARR.words('s07').duration, mu = L94.mu;
+const t0 = Math.min(0.3, A('adoption') - 0.4);
+L94.badge('who', t0);
+WB.text('adoption', 505, 112, A('adoption') - 0.2, { align: 'center', size: 60 });
+// everyone who could ask, and who asked this week
+const df = A('different'), as = A('asked'), cd = A('could.');
+const ASK = [0, 2, 3, 5, 7, 8, 11, 14, 16];
+for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) { const n = r * 6 + c, x = 230 + c * 110, top = 270 + r * 150;
+  if (ASK.includes(n)) WB.fill(x - 40, top - 6, 80, 138, as - 0.1 + ASK.indexOf(n) * 0.08, 0.3, 'var(--tint)', { opacity: 0.3 });
+  L94.person(x, top, 0.62, df - 0.3 + n * 0.05, { w: 5 }); }
+WB.text('asked this week', 320, 192, as + 0.4, { align: 'center', size: 40, color: mu });
+WB.rect(165, 250, 680, 470, cd - 0.5, 0.6, { w: 4, color: mu });
+WB.text('could ask', 740, 192, cd - 0.1, { align: 'center', size: 40, color: mu });
+// return rate: last week's people, who came back this week
+const rr = A('return'), lw = A('last'), cb = A('came');
+WB.text('return rate', 1440, 112, rr - 0.2, { align: 'center', size: 60 });
+WB.text('last week', 1200, 250, lw - 0.1, { align: 'center', size: 44 });
+WB.text('this week', 1640, 250, A('this', 26) - 0.1, { align: 'center', size: 44 });
+const LW = [[1140, 320], [1260, 320], [1140, 480], [1260, 480]];
+LW.forEach(([x, y], k) => L94.person(x, y, 0.62, lw + 0.1 + k * 0.12, { w: 5 }));
+const back = [1, 3], TW = [[1640, 320], [1640, 480]];
+back.forEach((i, k) => { const [x, y] = LW[i], [x2, y2] = TW[k];
+  WB.arrow(x + 50, y + 66, x2 - 60, y2 + 66, cb - 0.1 + k * 0.25, 0.45, { w: 5, head: 18 });
+  L94.person(x2, y2, 0.62, cb + 0.3 + k * 0.25, { w: 5 }); });
+WB.rect(1060, 230, 760, 490, rr + 0.2, 0.6, { w: 4, color: mu });
+// a tool tried once and abandoned: high first number, low second
+const hi = A('high'), lo = A('low');
+const M = [[165, 680], [1060, 760]];
+M.forEach(([x, w], k) => WB.rect(x, 770, w, 56, (k ? lo : hi) - 0.5, 0.45, { w: 5 }));
+const f1 = WB.fill(169, 774, 672 * 0.85, 48, hi - 0.1, 0.8, 'var(--tint)', { opacity: 0.55 });
+const f2 = WB.fill(1064, 774, 752 * 0.18, 48, lo - 0.1, 0.6, 'var(--accent)', { opacity: 0.8 });
+WB.text('high', 169 + 672 * 0.85 + 12, 776, hi + 0.6, { size: 40 });
+WB.text('low', 1064 + 752 * 0.18 + 20, 776, lo + 0.5, { size: 40, cls: 'accent' });
+// abandon: last week's other two do not come back
+const ab = A('abandon');
+[0, 2].forEach((i, k) => DRAW.cross(LW[i][0], LW[i][1] + 66, 34, ab - 0.1 + k * 0.2, { w: 6, color: mu }));
+MARK.T = T; const MK = WB.group();
+MARK.hl(1080, 300, 260, 340, A('try') + 0.1, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(1080, 240, 260, 400, A('last') + 0.4, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(1540, 240, 260, 400, A('this', 26) + 0.4, { hold: 0.5, opacity: 0.25, parent: MK });
+MARK.hl(1060, 230, 760, 490, A('second') + 0.4, { hold: 0.5, opacity: 0.15, parent: MK });
+MARK.hl(165, 250, 680, 470, A('this') - 0.1, { hold: 0.5, opacity: 0.12, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); MARK.marks(t);
+}});
+</script></body></html>

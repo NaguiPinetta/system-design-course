@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s15: send it to two reviewers and a decider (gavel), at least two working days ahead (calendar), one hour of review
+// (clock sector), a note-taker fills the findings table; then fix every blocker, answer every should-fix with a task
+// or a decision, send the revised version back, and the decider scores it.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s15', p, f);
+WB.init($('#stage')); WB.seed(115);
+const T = NARR.words('s15').duration, mu = SC.mu, ac = SC.ac, F = SC.fader();
+const out = A('You', 20) - 0.4;
+const DOC = F.group(out, 0, 0.6);
+SC.docPage(90, 120, 210, 280, 0.3, DOC.o({ w: 6, d: 0.6 }));
+const sd = A('send');
+WB.arrow(320, 260, 440, 260, sd - 0.1, 0.3, DOC.o({ w: 6, head: 18 }));
+const RV = F.group(out, 0, 0.6);
+[540, 700].forEach((x, k) => SC.person(x, 420, A('two') + k * 0.15, { s: 0.85, parent: RV.g }));
+RV.text('two reviewers', 620, 430, A('reviewers') - 0.1, { align: 'center', size: 40 });
+// the decider stays
+const dc = A('decider,');
+SC.person(900, 420, dc - 0.3, { s: 0.85 });
+const GV = SC.gavel(990, 300, 0.6, dc, { w: 6 });
+WB.text('decider', 920, 430, dc + 0.1, { align: 'center', size: 40 });
+// two working days ahead
+const CAL = F.group(out, 0, 0.6);
+const cells = SC.calendar(1140, 140, 260, 210, A('working') - 0.4, { w: 6, cols: 4, rows: 2, parent: CAL.g });
+[0, 1].forEach((k) => DRAW.tick(cells[k][0] - 20, cells[k][1] - 4, A('days') + k * 0.15, CAL.o({ w: 5 })));
+CAL.text('two days ahead', 1270, 370, A('ahead.') - 0.3, { align: 'center', size: 40 });
+// one hour of review
+const oh = A('One');
+const CK = F.group(out, 0, 0.6);
+WB.circle(1660, 250, 100, oh - 0.3, 0.4, CK.o({ w: 6 }));
+const sec = SC.sector(CK.g); sec.setAttribute('d', SC.sectorD(1660, 250, 92, 0, 59.9));
+CK.text('one hour', 1660, 370, oh + 0.1, { align: 'center', size: 40 });
+// the note-taker and the findings table
+const nt = A('note-taker');
+SC.person(220, 840, nt - 0.3, { s: 0.9 });
+const cols = [['finding', 400], ['severity', 300], ['answer', 340]];
+const tb = SC.table(400, 540, cols, 3, 76, A('findings') - 0.3, { w: 6, size: 40 });
+const ry = (k) => tb.y + tb.rh * (k + 1.5);
+[0, 1, 2].forEach((k) => WB.line(tb.x + 30, ry(k), tb.x + 300 - k * 50, ry(k), A('fills') + k * 0.2, 0.25, { w: 5 }));
+WB.text('note-taker', 220, 600, nt + 0.1, { align: 'center', size: 40 });
+// fix every blocker
+const bl = A('blocker,');
+SC.stopSign(tb.cx[1] + 245, ry(0), 26, bl - 0.3, { w: 5, color: ac });
+WB.text('blocker', tb.cx[1] + 30, ry(0) - 24, bl - 0.2, { size: 38 });
+DRAW.tick(tb.cx[2] + 130, ry(0) - 4, A('fix', 20) + 0.6, { w: 7 });
+WB.text('fixed', tb.cx[2] + 30, ry(0) - 24, A('fix', 20) + 0.5, { size: 38 });
+// every should-fix: a task or a decision
+const shf = A('should-fix');
+[1, 2].forEach((k) => WB.text('should-fix', tb.cx[1] + 30, ry(k) - 24, shf - 0.1 + (k - 1) * 0.2, { size: 38 }));
+WB.text('task', tb.cx[2] + 30, ry(1) - 24, A('task') - 0.1, { size: 38 });
+WB.text('decision', tb.cx[2] + 30, ry(2) - 24, A('decision,') - 0.1, { size: 38 });
+// send the revised version back
+const rv = A('revised');
+SC.docPage(1250, 140, 190, 250, rv - 0.5, { w: 6, d: 0.6 });
+WB.text('revised', 1345, 400, rv, { align: 'center', size: 40 });
+WB.arrow(1230, 260, 1060, 260, A('back.') - 0.2, 0.35, { w: 6, head: 18 });
+// the decider scores it
+const sc = A('scores');
+SC.card(1560, 120, 240, 300, sc - 0.5, { w: 6 });
+WB.text('score', 1680, 140, sc - 0.2, { align: 'center', size: 40 });
+[0, 1, 2].forEach((k) => { WB.line(1590, 240 + k * 60, 1700, 240 + k * 60, sc + k * 0.15, 0.15, { w: 4, color: mu }); DRAW.tick(1720, 236 + k * 60, sc + 0.2 + k * 0.15, { w: 5, s: 0.7 }); });
+MARK.T = T; const MK = WB.group();
+MARK.hl(480, 160, 520, 290, A('decider,') + 0.5, { hold: 0.4, opacity: 0.3, parent: MK });
+MARK.hl(1130, 130, 280, 230, A('ahead.') + 0.1, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(tb.x, tb.y, tb.W, tb.H, A('table.') + 0.3, { hold: 0.6, opacity: 0.25, parent: MK });
+MARK.hl(tb.x, tb.y + tb.rh, tb.W, tb.rh, A('blocker,') + 0.3, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1240, 130, 210, 320, A('version') - 0.1, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(1550, 110, 260, 320, A('it.', 40) + 0.3, { hold: 0.6, opacity: 0.4, parent: MK });
+MARK.hl(1550, 140, 220, 240, A('hour') + 0.5, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(tb.x, tb.y + tb.rh * 2, tb.W, tb.rh * 2, A('should-fix') + 0.4, { hold: 0.4, opacity: 0.45, parent: MK });
+MARK.hl(tb.cx[2], tb.y + tb.rh * 2, 340, tb.rh * 2, A('decision,') + 0.3, { hold: 0.4, opacity: 0.45, parent: MK });
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  sec.style.opacity = 0.35 * prog(t, oh + 0.2, 0.5);
+  const g = -30 * (prog(t, sc - 0.1, 0.2) - prog(t, sc + 0.15, 0.2));
+  GV.setAttribute('transform', `rotate(${g.toFixed(1)} 990 372)`);
+}});
+</script></body></html>

@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s02: "That's a sidecar." The same car comes back fast; the co-driver gets the name.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s02', p, f);
+WB.init($('#stage')); WB.seed(202);
+const T = NARR.words('s02').duration, mu = S11.mu, ac = 'var(--accent)';
+const CX = 640, CY = 440;
+const ROAD = WB.group();
+for (let k = 0; k < 18; k++) { const x = -120 + k * 130; WB.line(x, 190, x + 70, 190, 0.05 + k * 0.02, 0.1, { w: 5, color: mu, parent: ROAD });
+  WB.line(x, 690, x + 70, 690, 0.08 + k * 0.02, 0.1, { w: 5, color: mu, parent: ROAD }); }
+const CAR = WB.group();
+const pos = S11.car(CX, CY, 0.05, { parent: CAR });
+[-22, 22].forEach((d, k) => WB.line(CX + 250, CY + d, CX + 375, CY + d, 0.5 + k * 0.08, 0.2, { w: 5, color: mu, parent: CAR }));
+const [dx, dy] = pos.driver, [cx2, cy2] = pos.co;
+const DIM = WB.group(); CAR.appendChild(DIM);
+S11.seat(dx, dy, 0.3, { parent: DIM });
+WB.circle(pos.wheel[0], pos.wheel[1], 12, 0.5, 0.25, { ry: 46, w: 6, parent: DIM });
+const dl = WB.text('driver', CX - 200, dy - 32, 0.4, { align: 'center', size: 46 });
+S11.seat(cx2, cy2, 0.35, { color: ac, parent: CAR });
+WB.text('co-driver', CX - 200, cy2 - 32, 0.45, { align: 'center', size: 46, cls: 'accent' });
+// the name: a ring round her seat and a big word
+const sc = A('sidecar');
+WB.fill(cx2 - 80, cy2 - 70, 200, 140, Math.max(sc - 0.3, 0.9), 0.4, 'var(--tint)', { opacity: 0.3 });
+WB.circle(cx2 + 6, cy2, 110, sc - 0.4, 0.5, { ry: 80, w: 7, amp: 3 });
+SC.arc(800, 790, cx2 + 40, cy2 + 92, 50, sc - 0.1, 0.4, { w: 6 });
+WB.text('sidecar', 1040, 712, sc - 0.1, { align: 'center', size: 110, cls: 'accent', cps: 16 });
+WB.line(870, 856, 1210, 856, sc + 0.6, 0.4, { w: 7, color: mu });
+MG.scene({ duration: T, render(t) {
+  WB.render(t);
+  const v = (u) => 1; let off = 0; for (let u = 0; u < t; u += 1 / 30) off += 9;
+  ROAD.setAttribute('transform', `translate(${(-(off % 130)).toFixed(1)} 0)`);
+  const d = 1 - 0.65 * prog(t, sc - 0.6, 0.5, 'inOutCubic'); DIM.style.opacity = d; dl.style.opacity = d; ROAD.style.opacity = 0.4 + 0.6 * d;
+}});
+</script></body></html>

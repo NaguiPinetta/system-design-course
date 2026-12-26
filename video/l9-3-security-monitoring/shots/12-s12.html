@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// s12: or in a document: hidden instructions in a wiki page reach the model when an innocent person asks. Indirect prompt injection.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s12', p, f);
+WB.init($('#stage')); WB.seed(121);
+const T = NARR.words('s12').duration, mu = 'var(--muted)';
+WB.text('in a document', 960, 66, 0.3, { align: 'center', size: 60, cps: 24 });
+WB.line(760, 150, 1160, 150, A('document.') - 0.6, 0.5, { w: 5, color: mu });
+// someone hides instructions in a wiki page
+const dc = A('document.');
+DRAW.doc(340, 220, 200, 250, dc - 0.2, { w: 6, lines: 0 });
+[280, 450].forEach((y, k) => WB.line(370, y, k ? 470 : 500, y, dc + 0.3 + k * 0.15, 0.25, { w: 5, color: mu }));
+const so = A('Someone');
+DRAW.person(160, 470, so - 0.3, { s: 0.8 });
+const hi = A('hides');
+WB.arrow(220, 380, 330, 360, hi - 0.2, 0.3, { w: 5, head: 16 });
+SC.dashLine(370, 365, 510, 365, A('instructions') - 0.1, 0.5, { w: 6, color: 'var(--accent)', dash: 14, gap: 10 });
+WB.text('wiki page', 440, 484, A('wiki') - 0.1, { align: 'center', size: 42 });
+// the pipeline collects it into the index
+const co = A('collects.');
+WB.arrow(560, 340, 760, 340, A('pipeline') - 0.2, 0.4, { w: 5, head: 20 });
+WB.text('collects', 660, 270, A('pipeline'), { align: 'center', size: 38, color: mu });
+DRAW.db(870, 280, 170, 110, co - 0.3, { w: 6 });
+WB.text('index', 870, 420, co, { align: 'center', size: 42 });
+// an innocent person asks about holidays
+const ip = A('innocent');
+DRAW.person(170, 860, ip - 0.3, { s: 0.9 });
+const ho = A('holidays,');
+SC.bubble(250, 560, 300, 90, A('asks') - 0.2, { w: 5 });
+WB.text('holidays?', 400, 576, ho - 0.1, { align: 'center', size: 46 });
+// search finds that page
+const se = A('search');
+DRAW.box(650, 650, 240, 110, 'search', se - 0.2, { size: 44 });
+WB.arrow(560, 620, 640, 680, se + 0.1, 0.3, { w: 5, head: 16 });
+const fi = A('finds');
+WB.arrow(845, 478, 790, 640, fi - 0.1, 0.4, { w: 5, head: 18 });
+DRAW.doc(890, 510, 70, 90, A('page,', 24) - 0.3, { w: 4, lines: 0 });
+WB.line(902, 555, 948, 555, A('page,', 24), 0.2, { w: 5, color: 'var(--accent)' });
+// the instruction reaches the model
+const ins = A('instruction');
+WB.arrow(900, 705, 1170, 705, ins - 0.1, 0.5, { w: 8, head: 24 });
+const md = A('model.');
+WB.rect(1190, 610, 250, 190, A('reaches') - 0.2, 0.5, { w: 7 });
+WB.circle(1275, 680, 18, A('reaches') + 0.2, 0.2, { w: 6 }); WB.circle(1355, 680, 18, A('reaches') + 0.3, 0.2, { w: 6 });
+WB.line(1275, 750, 1355, 750, A('reaches') + 0.4, 0.2, { w: 6 });
+WB.text('model', 1315, 812, md - 0.1, { align: 'center', size: 42 });
+// indirect prompt injection; the more dangerous kind
+const ind = A('indirect');
+WB.text('indirect', 1460, 250, ind - 0.1, { align: 'center', size: 56 });
+WB.text('prompt injection', 1460, 320, A('prompt') - 0.1, { align: 'center', size: 56 });
+WB.line(1230, 404, 1690, 404, A('injection.') + 0.1, 0.5, { w: 6, color: mu });
+const dg = A('dangerous');
+WB.poly([[1650, 700], [1720, 580], [1790, 700]], dg - 0.3, 0.5, { w: 7, closed: true, amp: 0.6 });
+WB.text('!', 1716, 612, dg + 0.1, { align: 'center', size: 70 });
+// the person asking did nothing wrong
+const nw = A('nothing');
+WB.fill(110, 690, 120, 180, A('person', 44) - 0.1, 0.4, 'var(--tint)', { opacity: 0.3 });
+DRAW.tick(140, 640, nw - 0.1, { w: 8 });
+MARK.T = T; const MK = WB.group();
+MARK.hl(300, 200, 290, 390, A('injection.') + 0.4, { hold: 0.5, opacity: 0.45, parent: MK });
+MARK.hl(80, 560, 480, 320, A('wrong.') + 0.5, { hold: 0.5, opacity: 0.33, parent: MK });
+MARK.hl(1210, 230, 500, 200, A('asking', 46) - 0.1, { hold: 0.6, opacity: 0.45, parent: MK });   // hold fix: the name of the attack
+MG.scene({ duration: T, render(t) { WB.render(t); MARK.marks(t); } });
+</script></body></html>

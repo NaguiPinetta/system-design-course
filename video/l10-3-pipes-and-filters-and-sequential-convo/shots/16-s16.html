@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../lib/base.css"><link rel="stylesheet" href="../lib/wb.css"></head><body><div class="stage" id="stage"></div><script src="../lib/mg.js"></script><script src="../lib/narration-times.js"></script><script src="../lib/narration.js"></script><script src="../lib/wb.js"></script><script src="../lib/draw.js"></script><script src="../lib/scene.js"></script><script src="../lib/marks.js"></script><script>
+// Scene s16: a strictly ordered queue means one worker: far too slow. But order only matters within a group: the
+// messages sort into one lane per document (A, B, C); all the messages about one document form a group.
+const { prog, $ } = MG; const A = (p, f) => NARR.at('s16', p, f);
+WB.init($('#stage')); WB.seed(316);
+const T = NARR.words('s16').duration, mu = SC.mu, ac = 'var(--accent)', F = SC.fader();
+S10.strip(0.1, 0);
+const bt = A('But'), QG = F.group(bt - 0.3, 0, 0.5);
+SC.queueBox(0.4, { x: 300, y: 400, w: 820, h: 110, parent: QG.g, fill: 0.12 });
+QG.text('strictly ordered', 710, 300, A('strictly') - 0.1, { align: 'center', size: 46 });
+// one worker, far too slow
+const ow = A('one');
+S10.worker(1350, 405, 200, 100, ow - 0.3, QG.o({ w: 7 }));
+WB.arrow(1128, 455, 1340, 455, ow - 0.1, 0.3, QG.o({ w: 6, head: 18 }));
+QG.text('one worker', 1450, 530, ow + 0.1, { align: 'center', size: 46 });
+S10.hourglass(1450, 330, 0.7, A('slow.') - 0.5, QG.o({ w: 7, color: ac }));
+QG.text('far too slow', 1450, 610, A('Far') - 0.1, { align: 'center', size: 46, cls: 'accent' });
+// within a group: one lane per document
+const LY = { A: 300, B: 450, C: 600 }, gr = A('group.');
+['A', 'B', 'C'].forEach((d, k) => { L3.pipe(640, LY[d], 520, 100, bt + 0.2 + k * 0.2, { n: 0, fill: 0.1 });
+  WB.text('doc ' + d, 540, LY[d] + 22, gr - 0.4 + k * 0.2, { align: 'center', size: 46 }); });
+WB.text('order matters only here', 900, 760, A('matters') - 0.1, { align: 'center', size: 44, color: mu });
+WB.fill(644, LY.A + 4, 512, 92, A('All') - 0.1, 0.6, 'var(--tint)', { opacity: 0.4 });
+WB.text('all about one document', 1450, LY.A + 22, A('document.') - 0.6, { align: 'center', size: 44 });
+// six messages: in the queue, then sorted into their lanes (order kept inside each lane)
+const L = ['A', 'B', 'A', 'C', 'B', 'A'], TG = WB.group(), tags = L.map((d) => L3.tag(TG, d, { w: 80, h: 70, size: 42 }));
+const lanePos = L.map((d, i) => L.slice(0, i).filter((x) => x === d).length);
+const sortAt = bt + 0.4;
+MARK.T = T; const MK = WB.group();
+MG.scene({ duration: T, render(t) {
+  WB.render(t); F.apply(t); MARK.marks(t);
+  tags.forEach((g, i) => { const x0 = 1060 - i * 140, y0 = 455, x1 = 1100 - lanePos[i] * 130, y1 = LY[L[i]] + 50;
+    const p = prog(t, sortAt + i * 0.12, 0.8, 'inOutCubic');
+    SC.place(g, x0 + (x1 - x0) * p, y0 + (y1 - y0) * p, prog(t, 0.6 + i * 0.12, 0.3)); });
+} });
+</script></body></html>
