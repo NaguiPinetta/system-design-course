@@ -1,4 +1,4 @@
-# TASK-62: Lesson 0.1 video served by the Pages site (phone test)
+# TASK-62: Lesson videos served by the Pages site, so they play on phones
 
 **Owner request (2026-12-26):** "yes, shrink one and put it on GitHub Pages"
 
@@ -14,5 +14,6 @@ be smaller (1.89 GB today).
 3. The Pages workflow downloads those files, checks the SHA-256 and puts them in the site's `media/` folder.
 4. `sync.mjs` points those lessons to the site; all other lessons keep playing from the release.
 
-## Out of scope
-The other 93 videos: only after the owner has seen this one play on a phone.
+## Second step
+The owner saw Lesson 0.1 play on a phone and asked for the rest (2026-12-26: "yes it plays, do the other 93"). The same is done for the
+other 93 videos. The workflow stops if the whole site is larger than 950 MB.
