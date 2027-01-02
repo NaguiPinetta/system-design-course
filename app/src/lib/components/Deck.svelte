@@ -1,12 +1,13 @@
 <script>
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import { onMount, tick } from 'svelte';
 	import Md from './Md.svelte';
 	import Sort from './Sort.svelte';
 	import Choice from './Choice.svelte';
 	import Backoff from './Backoff.svelte';
 	import LessonText from './LessonText.svelte';
-	import { store, withBase } from '$lib/store.js';
+	import { store, withBase } from '#lib/store.js';
+	const base = resolve('/').replace(/\/$/, ''); // the site's address without the last slash
 
 	let { data } = $props();
 	const cards = $derived(data.cards);

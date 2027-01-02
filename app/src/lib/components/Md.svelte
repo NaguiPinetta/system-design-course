@@ -1,6 +1,7 @@
 <script>
-	import { base } from '$app/paths';
-	import { withBase } from '$lib/store.js';
+	import { resolve } from '$app/paths';
+	import { withBase } from '#lib/store.js';
+	const base = resolve('/').replace(/\/$/, ''); // the site's address without the last slash
 	let { html = '', class: cls = '' } = $props();
 	const enhance = (node) => {
 		const run = () => {

@@ -1,4 +1,4 @@
-import { toc } from '$lib/content.js';
+import { toc } from '#lib/content.js';
 
 export function load() {
 	const t = toc();
